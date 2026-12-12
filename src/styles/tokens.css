@@ -1,0 +1,47 @@
+/* Design tokens：顏色、字體與間距只在這裡定義，元件不寫死。 */
+:root {
+  color-scheme: light dark;
+
+  --font-sans: system-ui, -apple-system, 'PingFang TC', 'Noto Sans TC', 'Segoe UI', sans-serif;
+  --font-mono: ui-monospace, 'SF Mono', Menlo, monospace;
+
+  --color-bg: #f7f6f3;
+  --color-surface: #ffffff;
+  --color-border: #e2e0da;
+  --color-text: #1f1f1d;
+  --color-muted: #6b6a65;
+  --color-accent: #2f6f5e;
+  --color-accent-contrast: #ffffff;
+  --color-accent-soft: #e3efe9;
+  --color-danger: #b3261e;
+  --color-danger-soft: #fbeaea;
+  --color-synonym: #2f5f8f;
+  --color-antonym: #8f4a2f;
+
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+  --space-6: 32px;
+
+  --radius: 10px;
+  --shadow: 0 1px 2px rgb(0 0 0 / 0.06);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-bg: #161615;
+    --color-surface: #1f1f1d;
+    --color-border: #34332f;
+    --color-text: #ecebe6;
+    --color-muted: #9a988f;
+    --color-accent: #6bb39c;
+    --color-accent-contrast: #10201b;
+    --color-accent-soft: #22332d;
+    --color-danger: #f2b8b5;
+    --color-danger-soft: #3a2120;
+    --color-synonym: #8cb8e6;
+    --color-antonym: #e6a98c;
+  }
+}

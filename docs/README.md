@@ -1,0 +1,61 @@
+# Docs（功能與文件導覽）
+
+這裡按功能指出「先讀什麼」與「實作大致在哪裡」。術語、資料夾責任與各份根文件負責什麼，見根目錄 `README.md` 的 Terminology、Repository Map 與 Documentation ownership。本頁只管 `docs/` 內部的分類與功能導覽，不是逐檔清單。
+
+## 依任務查找（Find by task）
+
+- 修改專案文件前：讀 [rules/documentation-rules.md](rules/documentation-rules.md)，並閱讀受影響文件的上下文。
+- 完成涉及行為、介面、資料、工作流程或文件的變更時：依 [workflows/documentation-sync-workflow.md](workflows/documentation-sync-workflow.md) 檢查需要同步的文件。
+- 交付前：依 [rules/verification-rules.md](rules/verification-rules.md) 驗證。
+- 修改功能或子系統前：依下方功能導覽閱讀對應契約。
+- 尋找本 repo 的操作流程：查 `docs/workflows/`；尋找可攜的 skill：查 [skills/README.md](../skills/README.md)。
+
+## 功能導覽（Feature navigation）
+
+先依功能找到相關資料夾與起始文件，再沿文件中的引用讀精確契約。
+
+| 功能／工作範圍 | 主要資料夾 | 從這裡開始讀 |
+| --- | --- | --- |
+| 整體架構、API 與模組狀態 | `src/`、`server/`、`shared/` | [specs/architecture-spec.md](specs/architecture-spec.md) |
+| 資料模型、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md) |
+| Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |
+| 字卡與 SRS | `shared/srs.ts`、`src/modules/ReviewView.tsx` | [specs/data-model-spec.md](specs/data-model-spec.md) 的 SRS 章節 |
+| AI 模式（Prompt Bridge、Cloud API、Local LLM） | 待建立 | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) |
+| 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |
+| 畫面與樣式 | `src/modules/`、`src/components/`、`src/styles/` | [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |
+| 建置、測試與交付 | `tests/`、`package.json` | [tech/tech-stack.md](tech/tech-stack.md)、[rules/verification-rules.md](rules/verification-rules.md) |
+| 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |
+| Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
+
+## 文件分類與放置規則（Classification & placement rules）
+
+`docs/` 依「這份文件回答什麼問題」與「讀者是否必須遵守」分類。新增、移動或拆分文件前，先用下表定位。
+
+| 資料夾 | 回答的問題 | 約束力 |
+| --- | --- | --- |
+| `docs/specs/` | 系統精確怎麼運作：架構、schema、資料流與行為 | 描述，以它為準 |
+| `docs/rules/` | 什麼不能退化、交付前要檢查什麼 | 必須遵守 |
+| `docs/workflows/` | 本 repo 的一件事從頭到尾依序怎麼做 | 照步驟執行 |
+| `docs/guide/` | 做判斷需要的知識：原則、影響範圍、排查要點 | 照原則判斷 |
+| `docs/templates/` | 本專案起稿時套用的填寫範本 | 選用，結果仍須符合契約 |
+| `docs/design/` | 為什麼這樣設計：理念、取捨、決策與演進 | 解釋，不直接約束 |
+| `docs/tech/` | 用了什麼技術、目前怎麼實作 | 描述現況 |
+| `docs/agents/` | 跨專案可攜的 Agent 護欄、驗收、工作流與踩坑紀錄 | 依各檔用途 |
+
+放置判斷：
+
+- **流程 vs 知識 vs 條件**：
+  - 從開始到驗收的固定順序（例：新增一門語言）→ `workflows/`。
+  - 判斷原則或影響範圍，步驟只是其中一部分 → `guide/`。
+  - 結果必須符合的條件（schema、格式）→ `specs/` 或 `rules/`。workflow 和 guide 連到 spec，不抄寫 schema。
+
+- **spec vs rules**：定義只寫在 `specs/`；`rules/` 每條寫「什麼不能退化」，需要細節時連到 spec 的章節。
+- **workflow vs skill**：能帶到其他 repo 用、可單獨觸發 → `skills/`；只在本 repo 有意義 → `docs/workflows/`。同一個流程只有一個家。
+- **要求 vs 由來**：要求本身留在 `rules/` 或 `guide/`；由來與思考演進放 `design/`，以連結互指。
+- **`docs/agents/` 例外**：內容跨專案通用、要能整包帶到其他 repo，所以保留為獨立目錄；與 `AGENTS.md`、`rules/` 重複的內容以連結代替。
+
+## 維護方式（Maintenance）
+
+- 只更新實際受影響的文件；不維護完整逐檔索引，也不為了補齊目錄建立空文件。
+- 文件責任或功能歸屬改變時，更新本頁導覽；資料夾責任改變時，同步更新根目錄 `README.md` 的 Repository Map。
+- `docs/` 內文件使用 kebab-case，檔名後綴標明類別（`README.md` 除外）：`specs/` 用 `-spec.md`、`rules/` 用 `-rules.md`、`workflows/` 用 `-workflow.md`、`guide/` 用 `-guide.md`、`templates/` 用 `-templates.md`、`design/` 用 `-design.md`（跨主題的日誌與原則以 `design-` 開頭）。`tech/` 不設後綴；`agents/` 的檔名固定。

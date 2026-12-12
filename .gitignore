@@ -1,0 +1,17 @@
+node_modules/
+dist/
+coverage/
+*.tsbuildinfo
+.DS_Store
+*.log
+
+# 本機設定與 API Key
+.env
+.env.*
+!.env.example
+
+# 預設 Vault：個人資料不進 Noema 主 repo
+/vault/
+
+# 本機 Agent 與工具設定
+.claude/

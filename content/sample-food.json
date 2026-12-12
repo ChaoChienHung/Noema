@@ -1,0 +1,49 @@
+{
+  "format": "noema",
+  "version": 1,
+  "concepts": [
+    { "id": "concept.rice", "gloss": "rice（穀物／食物）", "tags": ["food", "sample"] },
+    { "id": "concept.water", "gloss": "water", "tags": ["food", "sample"] },
+    { "id": "concept.big", "gloss": "big / large", "tags": ["sample"] },
+    { "id": "concept.small", "gloss": "small", "tags": ["sample"] }
+  ],
+  "lexemes": [
+    { "id": "lex.zh.mi", "conceptId": "concept.rice", "lang": "zh-Hant", "form": "米", "pronunciation": "mǐ", "examples": [{ "text": "我去買一包米。", "translation": "I'm going to buy a bag of rice." }], "langData": { "measureWord": "包" } },
+    { "id": "lex.zh.fan", "conceptId": "concept.rice", "lang": "zh-Hant", "form": "飯", "pronunciation": "fàn", "examples": [{ "text": "我吃了一碗飯。", "translation": "I ate a bowl of rice." }], "langData": { "measureWord": "碗" } },
+    { "id": "lex.zh.dao", "conceptId": "concept.rice", "lang": "zh-Hant", "form": "稻", "pronunciation": "dào", "examples": [{ "text": "田裡種滿了稻。" }] },
+    { "id": "lex.id.beras", "conceptId": "concept.rice", "lang": "id", "form": "beras", "examples": [{ "text": "Saya membeli sekarung beras.", "translation": "我買了一袋米。" }] },
+    { "id": "lex.id.nasi", "conceptId": "concept.rice", "lang": "id", "form": "nasi", "examples": [{ "text": "Saya makan nasi goreng.", "translation": "我吃炒飯。" }] },
+    { "id": "lex.id.padi", "conceptId": "concept.rice", "lang": "id", "form": "padi", "examples": [{ "text": "Petani menanam padi di sawah.", "translation": "農夫在田裡種稻。" }] },
+    { "id": "lex.en.rice", "conceptId": "concept.rice", "lang": "en", "form": "rice", "pronunciation": "/raɪs/", "examples": [{ "text": "I had rice for lunch." }] },
+    { "id": "lex.zh.shui", "conceptId": "concept.water", "lang": "zh-Hant", "form": "水", "pronunciation": "shuǐ", "examples": [{ "text": "請給我一杯水。" }], "langData": { "measureWord": "杯" } },
+    { "id": "lex.id.air", "conceptId": "concept.water", "lang": "id", "form": "air", "examples": [{ "text": "Minta segelas air.", "translation": "請給我一杯水。" }] },
+    { "id": "lex.en.water", "conceptId": "concept.water", "lang": "en", "form": "water", "examples": [{ "text": "Can I have a glass of water?" }] },
+    { "id": "lex.zh.da", "conceptId": "concept.big", "lang": "zh-Hant", "form": "大", "pronunciation": "dà", "examples": [] },
+    { "id": "lex.id.besar", "conceptId": "concept.big", "lang": "id", "form": "besar", "examples": [] },
+    { "id": "lex.en.big", "conceptId": "concept.big", "lang": "en", "form": "big", "examples": [] },
+    { "id": "lex.en.large", "conceptId": "concept.big", "lang": "en", "form": "large", "examples": [] },
+    { "id": "lex.zh.xiao", "conceptId": "concept.small", "lang": "zh-Hant", "form": "小", "pronunciation": "xiǎo", "examples": [] },
+    { "id": "lex.id.kecil", "conceptId": "concept.small", "lang": "id", "form": "kecil", "examples": [] },
+    { "id": "lex.en.small", "conceptId": "concept.small", "lang": "en", "form": "small", "examples": [] }
+  ],
+  "splits": [
+    { "conceptId": "concept.rice", "lang": "zh-Hant", "note": "米是生的穀粒，飯是煮熟的，稻是田裡還沒收割的植物。", "lexemeIds": ["lex.zh.mi", "lex.zh.fan", "lex.zh.dao"] },
+    { "conceptId": "concept.rice", "lang": "id", "note": "beras 是生米，nasi 是煮熟的飯，padi 是田裡的稻。", "lexemeIds": ["lex.id.beras", "lex.id.nasi", "lex.id.padi"] }
+  ],
+  "relations": [
+    { "id": "rel.en.big-large", "type": "synonym", "fromLexemeId": "lex.en.big", "toLexemeId": "lex.en.large" },
+    { "id": "rel.en.big-small", "type": "antonym", "fromLexemeId": "lex.en.big", "toLexemeId": "lex.en.small" },
+    { "id": "rel.zh.da-xiao", "type": "antonym", "fromLexemeId": "lex.zh.da", "toLexemeId": "lex.zh.xiao" },
+    { "id": "rel.id.besar-kecil", "type": "antonym", "fromLexemeId": "lex.id.besar", "toLexemeId": "lex.id.kecil" }
+  ],
+  "cards": [
+    { "id": "card.rice.zh-id", "conceptId": "concept.rice", "frontLang": "zh-Hant", "backLang": "id" },
+    { "id": "card.water.zh-id", "conceptId": "concept.water", "frontLang": "zh-Hant", "backLang": "id" },
+    { "id": "card.big.zh-id", "conceptId": "concept.big", "frontLang": "zh-Hant", "backLang": "id" },
+    { "id": "card.small.zh-id", "conceptId": "concept.small", "frontLang": "zh-Hant", "backLang": "id" }
+  ],
+  "questions": [
+    { "id": "q.rice.nasi", "type": "mcq", "lang": "id", "prompt": "「我吃炒飯」的印尼文是 Saya makan ___ goreng.", "options": ["beras", "nasi", "padi"], "answer": "nasi", "explanation": "煮熟的飯是 nasi；beras 是生米，padi 是田裡的稻。", "conceptIds": ["concept.rice"], "difficulty": 2, "source": "manual", "tags": ["food", "sample"] },
+    { "id": "q.water.air", "type": "fill_in_blank", "lang": "id", "prompt": "Minta segelas {{air}}.（請給我一杯水。）", "conceptIds": ["concept.water"], "difficulty": 1, "source": "manual", "tags": ["food", "sample"] }
+  ]
+}
