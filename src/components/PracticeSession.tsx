@@ -14,7 +14,7 @@ interface Props {
 }
 
 /**
- * 單元練習：每題第一次作答的結果寫進 SRS（對 = 記得、錯 = 忘了），
+ * 每集的練習：每題第一次作答的結果寫進 SRS（對 = 記得、錯 = 忘了），
  * 答錯的題目排到最後再出一次，直到全部答對。
  */
 export function PracticeSession({ exercises, onFinish, finishActions, onQuit }: Props) {
@@ -54,7 +54,7 @@ export function PracticeSession({ exercises, onFinish, finishActions, onQuit }: 
         <span className="empty-icon">
           <Icon name="check" size={28} />
         </span>
-        <h3>這一幕練完了</h3>
+        <h3>這一集練完了</h3>
         <p className="muted">
           第一次就答對 {right} / {exercises.length} 題。練過的內容會依記憶排程出現在「複習」。
         </p>

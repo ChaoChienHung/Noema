@@ -1,32 +1,43 @@
 import { useMemo, useState } from 'react'
-import type { ContentGraph } from '../../shared/graph.ts'
+import type { ContentGraph, Missing } from '../../shared/graph.ts'
 import { ConceptDetail } from '../components/ConceptDetail.tsx'
+import { FillMissing, MissingBadge } from '../components/FillMissing.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { conceptLabel } from '../conceptLabel.ts'
-import { isMonolingual, type Settings } from '../settings.ts'
+import { conceptLabel, conceptSubtitle } from '../conceptLabel.ts'
+import type { Settings } from '../settings.ts'
 
 interface Props {
   graph: ContentGraph
   settings: Settings
   onOpenPacks: () => void
+  onChange: () => Promise<void>
 }
 
 /** 左邊是概念列表，右邊是選中概念的局部圖。手機上一次只顯示一邊。 */
-export function ConceptsView({ graph, settings, onOpenPacks }: Props) {
+export function ConceptsView({ graph, settings, onOpenPacks, onChange }: Props) {
   const [query, setQuery] = useState('')
   const [selectedId, setSelectedId] = useState<string>()
+  const [onlyMissing, setOnlyMissing] = useState(false)
   const { concepts } = graph.content
+  const { learnLang, systemLang } = settings
+
+  const missing = useMemo(
+    () => new Map<string, Missing[]>(concepts.map((c) => [c.id, graph.missing(c.id, learnLang, systemLang)])),
+    [concepts, graph, learnLang, systemLang],
+  )
+  const missingCount = concepts.filter((c) => missing.get(c.id)?.length).length
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
-    if (!q) return concepts
     return concepts.filter(
       (c) =>
-        c.gloss.toLowerCase().includes(q) ||
-        c.tags.some((t) => t.toLowerCase().includes(q)) ||
-        graph.wordsFor(c.id).some((w) => w.lexeme.form.toLowerCase().includes(q)),
+        (!onlyMissing || missing.get(c.id)?.length) &&
+        (!q ||
+          c.gloss?.toLowerCase().includes(q) ||
+          c.tags.some((t) => t.toLowerCase().includes(q)) ||
+          graph.wordsFor(c.id).some((w) => w.lexeme.form.toLowerCase().includes(q))),
     )
-  }, [concepts, graph, query])
+  }, [concepts, graph, query, onlyMissing, missing])
 
   const selected = (selectedId && graph.concept(selectedId)) || list[0]
 
@@ -45,14 +56,6 @@ export function ConceptsView({ graph, settings, onOpenPacks }: Props) {
     )
   }
 
-  const subtitle = (id: string) =>
-    isMonolingual(settings)
-      ? ''
-      : graph
-          .wordsFor(id, settings.systemLang)
-          .map((w) => w.lexeme.form)
-          .join(' / ')
-
   return (
     <div className={selectedId ? 'concepts has-selection' : 'concepts'}>
       <aside className="concept-list">
@@ -65,7 +68,17 @@ export function ConceptsView({ graph, settings, onOpenPacks }: Props) {
             onChange={(e) => setQuery(e.target.value)}
           />
         </label>
-        <p className="list-meta muted small">{list.length} 個概念</p>
+        <div className="list-meta">
+          <span className="muted small">{list.length} 個概念</span>
+          <button
+            className={onlyMissing ? 'pill active' : 'pill'}
+            aria-pressed={onlyMissing}
+            onClick={() => setOnlyMissing((v) => !v)}
+          >
+            待補
+            <span className="pill-count">{missingCount}</span>
+          </button>
+        </div>
         <ul>
           {list.map((c) => (
             <li key={c.id}>
@@ -75,9 +88,15 @@ export function ConceptsView({ graph, settings, onOpenPacks }: Props) {
               >
                 <span className="concept-title">
                   {conceptLabel(graph, c, settings)}
-                  {subtitle(c.id) && <span className="concept-subtitle">{subtitle(c.id)}</span>}
+                  {conceptSubtitle(graph, c, settings) && (
+                    <span className="concept-subtitle">{conceptSubtitle(graph, c, settings)}</span>
+                  )}
                 </span>
-                <span className="concept-gloss">{c.gloss}</span>
+                {missing.get(c.id)?.length ? (
+                  <MissingBadge missing={missing.get(c.id)!} settings={settings} />
+                ) : (
+                  c.gloss && <span className="concept-gloss">{c.gloss}</span>
+                )}
               </button>
             </li>
           ))}
@@ -90,7 +109,12 @@ export function ConceptsView({ graph, settings, onOpenPacks }: Props) {
           </button>
           <header className="concept-header">
             <h2 lang={settings.learnLang}>{conceptLabel(graph, selected, settings)}</h2>
-            <p className="concept-header-gloss">{selected.gloss}</p>
+            {conceptSubtitle(graph, selected, settings) && (
+              <p className="concept-header-gloss" lang={systemLang}>
+                {conceptSubtitle(graph, selected, settings)}
+              </p>
+            )}
+            {selected.gloss && <p className="muted small">{selected.gloss}</p>}
             {selected.tags.length > 0 && (
               <p className="tags">
                 {selected.tags.map((t) => (
@@ -101,6 +125,16 @@ export function ConceptsView({ graph, settings, onOpenPacks }: Props) {
               </p>
             )}
           </header>
+          {!!missing.get(selected.id)?.length && (
+            <FillMissing
+              key={selected.id}
+              graph={graph}
+              concept={selected}
+              missing={missing.get(selected.id)!}
+              settings={settings}
+              onChange={onChange}
+            />
+          )}
           <ConceptDetail graph={graph} concept={selected} settings={settings} onNavigate={setSelectedId} />
         </section>
       )}

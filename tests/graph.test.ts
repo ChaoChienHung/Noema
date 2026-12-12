@@ -44,4 +44,26 @@ describe('ContentGraph（局部視圖）', () => {
     ])
     expect(graph.split('concept.water', ['en'])).toEqual([])
   })
+
+  it('單字卡缺什麼：雙語看系統語言的詞，單語看學習語言的定義，不跨詞推導', () => {
+    expect(graph.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual([])
+    expect(graph.missing('concept.cooked_rice', 'en', 'en')).toEqual(['definition'])
+    expect(graph.missing('concept.water', 'xx', 'zh-Hant')).toEqual(['word'])
+
+    const content = structuredClone(parsed.value)
+    // 拿掉中文的詞之後，就算英文的詞還連著其他概念，也不會借別的概念的中文來當翻譯
+    content.senses = content.senses.filter((s) => !(s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.zh.')))
+    const withoutZh = new ContentGraph(content)
+    expect(withoutZh.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual(['translation'])
+
+    const sense = content.senses.find((s) => s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.en.'))!
+    sense.definition = 'rice that has been cooked'
+    expect(new ContentGraph(content).missing('concept.cooked_rice', 'en', 'en')).toEqual([])
+  })
+
+  it('依寫法找詞：不分大小寫，限定語言', () => {
+    expect(graph.lexemesByForm('zh-Hant', ' 飯 ').map((l) => l.id)).toEqual(['lex.zh.fan'])
+    expect(graph.lexemesByForm('en', 'RICE').map((l) => l.id)).toEqual(['lex.en.rice'])
+    expect(graph.lexemesByForm('id', '飯')).toEqual([])
+  })
 })

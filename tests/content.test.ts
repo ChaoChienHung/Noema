@@ -5,7 +5,7 @@ import { checkReferences, parseExchangeFile } from '../shared/exchange.ts'
 
 /**
  * content/ 裡的每個內容包都必須能直接匯入。
- * 語言課程（languages/<lang>/course.json）的練習指向故事的單元，匯入時會連同 stories/ 一起帶上，這裡也一樣。
+ * 語言課程（languages/<lang>/course.json）的練習指向故事的集，匯入時會連同 stories/ 一起帶上，這裡也一樣。
  */
 describe('content/ 內容包', async () => {
   const files = (await readdir('content', { recursive: true })).filter((f) => f.endsWith('.json')).sort()

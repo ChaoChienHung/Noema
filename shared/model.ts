@@ -7,8 +7,8 @@
  *   Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Concept
  * 一個詞可以連到多個概念（一詞多義），一個概念也可以有多個詞（同義詞）。
  *
- * 學習路線：故事（Story）分成章（Chapter）與單元（Unit），一個故事可以用在多個語言。
- * 單元帶進該語言的字母／音標（Symbol）與題目（Question），學完後進 SRS 用不同題型複習。
+ * 學習路線：故事（Story）分成章（Chapter）與集（Episode），一個故事可以用在多個語言。
+ * 集帶進該語言的字母／音標（Symbol）與題目（Question），學完後進 SRS 用不同題型複習。
  */
 import { z } from 'zod'
 import { isKnownLanguage } from './languages.ts'
@@ -26,9 +26,13 @@ const example = z.object({
   translations: z.record(lang, z.string().min(1)).optional(),
 })
 
+/**
+ * 概念：語言無關的錨點，意思由連到它的詞決定，畫面上也用詞來顯示。
+ * gloss 是選填的備註（給編輯的人看），不當作翻譯或定義。
+ */
 export const conceptSchema = z.object({
   id,
-  gloss: z.string().min(1),
+  gloss: z.string().min(1).optional(),
   image: z.string().optional(),
   tags,
   createdAt: timestamp,
@@ -72,6 +76,8 @@ export const senseSchema = z.object({
   id,
   lexemeId: id,
   conceptId: id,
+  /** 這個詞在這個意思下的定義，用詞本身的語言寫；單語模式的單字卡背面顯示它 */
+  definition: z.string().min(1).optional(),
   note: z.string().min(1).optional(),
   register: z.enum(REGISTERS).optional(),
   examples: z.array(example).default([]),
@@ -101,12 +107,12 @@ export const symbolSchema = z.object({
   examples: z.array(symbolExample).default([]),
   /** 學習順序，小的先出 */
   order: z.number().int().min(0),
-  /** 屬於哪個單元；有單元的字母要在單元練習過才會進複習 */
-  unitId: id.optional(),
+  /** 屬於哪一集；屬於某一集的字母要在那一集練習過才會進複習 */
+  episodeId: id.optional(),
   tags,
 })
 
-/** 台詞裡要強調的部分（通常是這一幕的文法）用 [[ ]] 標起來，例：I [[am]] Mia. */
+/** 台詞裡要強調的部分（通常是這一集的文法）用 [[ ]] 標起來，例：I [[am]] Mia. */
 export const HIGHLIGHT_PATTERN = /\[\[([^[\]]+)\]\]/g
 
 /**
@@ -117,7 +123,7 @@ const localized = z
   .record(lang, z.string().min(1))
   .refine((r) => Object.keys(r).length > 0, { message: '至少要有一種語言的文字' })
 
-/** 單元說明的段落：文字、提示、表格（例：動詞變化表）、例句。 */
+/** 集說明的段落：文字、提示、表格（例：動詞變化表）、例句。 */
 export const lessonBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('text'), text: z.string().min(1) }),
   z.object({ type: z.literal('tip'), text: z.string().min(1) }),
@@ -135,32 +141,32 @@ export const scriptLineSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('line'), speaker: id, text: localized }),
 ])
 
-/** 某個語言版本在這一幕要學的東西：例：英文版學 be 動詞、韓文版學 이다。 */
-export const unitLessonSchema = z.object({
+/** 某個語言版本在這一集要學的東西：例：英文版學 be 動詞、韓文版學 이다。 */
+export const episodeLessonSchema = z.object({
   topic: z.string().min(1),
   summary: z.string().min(1).optional(),
   blocks: z.array(lessonBlockSchema).default([]),
 })
 
 /**
- * 單元：故事的一幕。先讀劇本，再看這個語言版本的說明，最後做練習。
- * 練習的字母與題目用 unitId 指回單元，並且只屬於某個語言。
+ * 集（Episode）：故事的一段。先讀劇本，再看這個語言版本的說明，最後做練習。
+ * 練習的字母與題目用 episodeId 指回集，並且只屬於某個語言。
  */
-export const storyUnitSchema = z.object({
+export const storyEpisodeSchema = z.object({
   id,
   title: localized,
   /** 場景說明，例：「Mia 到了宿舍，室友 Jake 來開門。」 */
   setting: localized.optional(),
   script: z.array(scriptLineSchema).default([]),
-  /** 語言代碼 → 這一幕在該語言要學什麼；沒有的語言，這一幕在那個語言只能讀劇本 */
-  lessons: z.record(lang, unitLessonSchema).default({}),
+  /** 語言代碼 → 這一集在該語言要學什麼；沒有的語言，這一集在那個語言只能讀劇本 */
+  lessons: z.record(lang, episodeLessonSchema).default({}),
 })
 
 export const chapterSchema = z.object({
   id,
   title: localized,
   summary: localized.optional(),
-  units: z.array(storyUnitSchema).min(1),
+  episodes: z.array(storyEpisodeSchema).min(1),
 })
 
 export const characterSchema = z.object({
@@ -169,7 +175,7 @@ export const characterSchema = z.object({
 })
 
 /**
- * 故事：整套學習路線的劇本，分成多個章（Chapter），每章有多個單元（Unit）。
+ * 故事：整套學習路線的劇本，分成多個章（Chapter），每章有多個集（Episode）。
  * 從零開始：第一章先學發音，台詞從最短的句子開始。可以有多個故事，讓路線不無聊。
  */
 export const storySchema = z
@@ -183,22 +189,22 @@ export const storySchema = z
   })
   .superRefine((story, ctx) => {
     const speakers = new Set(story.characters.map((c) => c.id))
-    // 章與單元的 ID 在故事裡不能重複（單元 ID 也會被題目與字母的 unitId 參照）
+    // 章與集的 ID 在故事裡不能重複（集 ID 也會被題目與字母的 episodeId 參照）
     const ids = new Set<string>()
     story.chapters.forEach((chapter, ci) => {
       if (ids.has(chapter.id)) ctx.addIssue({ code: 'custom', message: `ID 重複：${chapter.id}`, path: ['chapters', ci, 'id'] })
       ids.add(chapter.id)
-      chapter.units.forEach((unit, ui) => {
-        if (ids.has(unit.id)) {
-          ctx.addIssue({ code: 'custom', message: `ID 重複：${unit.id}`, path: ['chapters', ci, 'units', ui, 'id'] })
+      chapter.episodes.forEach((episode, ui) => {
+        if (ids.has(episode.id)) {
+          ctx.addIssue({ code: 'custom', message: `ID 重複：${episode.id}`, path: ['chapters', ci, 'episodes', ui, 'id'] })
         }
-        ids.add(unit.id)
-        unit.script.forEach((line, li) => {
+        ids.add(episode.id)
+        episode.script.forEach((line, li) => {
           if (line.type === 'line' && !speakers.has(line.speaker)) {
             ctx.addIssue({
               code: 'custom',
               message: `找不到角色 ${line.speaker}`,
-              path: ['chapters', ci, 'units', ui, 'script', li, 'speaker'],
+              path: ['chapters', ci, 'episodes', ui, 'script', li, 'speaker'],
             })
           }
         })
@@ -238,8 +244,8 @@ export const questionSchema = z
     answer: z.string().optional(),
     explanation: z.string().optional(),
     passageId: id.optional(),
-    /** 屬於哪個單元；有單元的題目要在單元練習過才會進複習 */
-    unitId: id.optional(),
+    /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
+    episodeId: id.optional(),
     conceptIds: z.array(id).default([]),
     difficulty: z.number().int().min(1).max(5).optional(),
     source: z.enum(['manual', 'ai', 'import']),
@@ -310,8 +316,8 @@ export type Sense = z.infer<typeof senseSchema>
 export type LangSymbol = z.infer<typeof symbolSchema>
 export type LessonBlock = z.infer<typeof lessonBlockSchema>
 export type ScriptLine = z.infer<typeof scriptLineSchema>
-export type UnitLesson = z.infer<typeof unitLessonSchema>
-export type StoryUnit = z.infer<typeof storyUnitSchema>
+export type EpisodeLesson = z.infer<typeof episodeLessonSchema>
+export type StoryEpisode = z.infer<typeof storyEpisodeSchema>
 export type Chapter = z.infer<typeof chapterSchema>
 export type Story = z.infer<typeof storySchema>
 export type Localized = Record<string, string>

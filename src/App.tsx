@@ -17,7 +17,7 @@ import { Select } from './components/Select.tsx'
 import { useDismiss } from './components/useDismiss.ts'
 
 const TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle: string }[] = [
-  { id: 'roadmap', label: '學習路線', icon: 'route', title: '學習路線', subtitle: '跟著故事一幕一幕往下讀：先讀劇本，再學這一幕的文法，最後換你上場。' },
+  { id: 'roadmap', label: '學習路線', icon: 'route', title: '學習路線', subtitle: '跟著故事一集一集往下讀：先讀劇本，再學這一集的文法，最後換你上場。' },
   { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '練過的內容依記憶排程回來，用不同題型再練一次。' },
   { id: 'cards', label: '字卡', icon: 'check', title: '字卡', subtitle: '所有字卡與複習狀態：標成已熟練就不再出現在複習裡。' },
   { id: 'concepts', label: '概念', icon: 'graph', title: '概念', subtitle: '以概念為中心：詞義、同義、反義與細分。' },
@@ -39,8 +39,8 @@ export function App() {
   const [today] = useState(() => toDateString(new Date()))
   const graph = useMemo(() => (snapshot ? new ContentGraph(snapshot.content) : undefined), [snapshot])
   const queue = useMemo(
-    () => (graph && snapshot ? buildQueue(graph, snapshot.progress, settings.learnLang, today) : undefined),
-    [graph, snapshot, settings.learnLang, today],
+    () => (graph && snapshot ? buildQueue(graph, snapshot.progress, settings.learnLang, settings.systemLang, today) : undefined),
+    [graph, snapshot, settings.learnLang, settings.systemLang, today],
   )
   const dueTotal = queue ? queue.dueExercises.length + queue.dueConcepts.length : 0
 
@@ -139,7 +139,7 @@ export function App() {
           />
         )}
         {graph && tab === 'concepts' && (
-          <ConceptsView graph={graph} settings={settings} onOpenPacks={() => openTab('content')} />
+          <ConceptsView graph={graph} settings={settings} onOpenPacks={() => openTab('content')} onChange={reload} />
         )}
         {snapshot && graph && tab === 'cards' && (
           <CardsView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />

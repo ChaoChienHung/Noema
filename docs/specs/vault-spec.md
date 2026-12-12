@@ -16,7 +16,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
   concepts/<conceptId>.json         { concept, relations[] }   relations 只放 from 是這個概念的
   lexemes/<lang>/<lexemeId>.json    { lexeme, senses[] }       詞與它的所有詞義
   languages/<lang>/symbols.json     { symbols[] }              字母與音標，依 order 排序
-  stories/<storyId>.json            { story }                  學習路線的故事（章、單元、劇本、各語言的課）
+  stories/<storyId>.json            { story }                  學習路線的故事（章、集、劇本、各語言的課）
   passages/<passageId>.json         { passage }
   questions/<questionId>.json       { question }
   progress/review-states.json       ReviewState[]
@@ -25,7 +25,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 - 詞可以連到多個概念，所以詞自己一個檔案，依語言分資料夾；詞義跟著詞。在不同電腦修改不同的詞或概念時不會產生 Git 衝突。
 - 概念關係存在 `from` 那一端的概念檔；對稱關係只存一筆。
 - 字母一個語言一個檔案：數量固定、很少改，一個檔案比較好讀。
-- 故事一個檔案：章與單元是有順序的一整份劇本，多語言的台詞與課程都在裡面。題目還是一題一個檔案，用 `unitId` 指回單元。
+- 故事一個檔案：章與集是有順序的一整份劇本，多語言的台詞與課程都在裡面。題目還是一題一個檔案，用 `episodeId` 指回集。
 - 進度放在 `progress/`，要分享內容但不分享進度時，排除這個資料夾即可。
 - API Key 與其他設定不放在 Vault。
 

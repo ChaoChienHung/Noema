@@ -25,6 +25,14 @@ export interface SplitRow {
   words: Record<string, Lexeme[]>
 }
 
+/**
+ * 單字卡缺的資料；有任何一項就鎖住，不進複習。
+ * - word：這個概念還沒有學習語言的詞（還不是字卡，只出現在概念頁的「待補」）
+ * - translation：系統語言和學習語言不同，但沒有系統語言的詞
+ * - definition：單語模式，學習語言的詞都沒有定義
+ */
+export type Missing = 'word' | 'translation' | 'definition'
+
 export class ContentGraph {
   readonly content: ContentData
   private readonly concepts: Map<string, Concept>
@@ -60,6 +68,21 @@ export class ContentGraph {
   /** 在某語言裡有詞的概念，也就是這個語言可以複習的字卡。 */
   reviewableConcepts(lang: string): Concept[] {
     return this.content.concepts.filter((c) => this.wordsFor(c.id, lang).length > 0)
+  }
+
+  /** 單字卡缺什麼；空陣列表示資料齊全。只看直接連在概念上的詞，不跨詞推導翻譯。 */
+  missing(conceptId: string, learnLang: string, systemLang: string): Missing[] {
+    const learnWords = this.wordsFor(conceptId, learnLang)
+    if (!learnWords.length) return ['word']
+    if (systemLang === learnLang) return learnWords.some((w) => w.sense.definition) ? [] : ['definition']
+    return this.wordsFor(conceptId, systemLang).length ? [] : ['translation']
+  }
+
+  /** 某語言裡寫法相同的詞（不分大小寫、忽略前後空白）。 */
+  lexemesByForm(lang: string, form: string): Lexeme[] {
+    const key = form.trim().toLowerCase()
+    if (!key) return []
+    return this.content.lexemes.filter((l) => l.lang === lang && l.form.toLowerCase() === key)
   }
 
   /** 某個詞連到的所有概念。 */

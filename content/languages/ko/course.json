@@ -30,7 +30,7 @@
         }
       ],
       "order": 1,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -55,7 +55,7 @@
         }
       ],
       "order": 2,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -81,7 +81,7 @@
       ],
       "order": 3,
       "note": "嘴張開、不圓唇的「ㄛ」，和 ㅗ 要分清楚。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -106,7 +106,7 @@
         }
       ],
       "order": 4,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -132,7 +132,7 @@
       ],
       "order": 5,
       "note": "圓唇的「ㄛ」。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -157,7 +157,7 @@
         }
       ],
       "order": 6,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -182,7 +182,7 @@
         }
       ],
       "order": 7,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -207,7 +207,7 @@
         }
       ],
       "order": 8,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -233,7 +233,7 @@
       ],
       "order": 9,
       "note": "嘴角往兩邊拉、不圓唇的「ㄨ」。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -258,7 +258,7 @@
         }
       ],
       "order": 10,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -292,7 +292,7 @@
       ],
       "order": 11,
       "note": "字首接近不送氣的 k，在兩個母音之間會濁化成 g。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -317,7 +317,7 @@
         }
       ],
       "order": 12,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -343,7 +343,7 @@
       ],
       "order": 13,
       "note": "字首接近不送氣的 t，在兩個母音之間會濁化成 d。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -377,7 +377,7 @@
       ],
       "order": 14,
       "note": "字首與母音之間是輕彈舌的 r；收尾（받침）是 l。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -402,7 +402,7 @@
         }
       ],
       "order": 15,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -436,7 +436,7 @@
       ],
       "order": 16,
       "note": "字首接近不送氣的 p，在兩個母音之間會濁化成 b。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -462,7 +462,7 @@
       ],
       "order": 17,
       "note": "接 ㅣ、ㅑ、ㅕ 等 y 類母音時接近「ㄒ」。收尾唸成 t。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -496,7 +496,7 @@
       ],
       "order": 18,
       "note": "放在字首只是佔位、不發音；放在收尾唸 ng。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -522,7 +522,7 @@
       ],
       "order": 19,
       "note": "接近「ㄐ」，母音之間會濁化。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -556,7 +556,7 @@
       ],
       "order": 20,
       "note": "ㅈ 的送氣版，接近「ㄑ」。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -582,7 +582,7 @@
       ],
       "order": 21,
       "note": "ㄱ 的送氣版，接近「ㄎ」。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -608,7 +608,7 @@
       ],
       "order": 22,
       "note": "ㄷ 的送氣版，接近「ㄊ」。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -634,7 +634,7 @@
       ],
       "order": 23,
       "note": "ㅂ 的送氣版，接近「ㄆ」。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -659,7 +659,7 @@
         }
       ],
       "order": 24,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -685,7 +685,7 @@
       ],
       "order": 25,
       "note": "緊音：喉嚨繃緊、不送氣，比 ㄱ 更硬。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -711,7 +711,7 @@
       ],
       "order": 26,
       "note": "ㄷ 的緊音。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -745,7 +745,7 @@
       ],
       "order": 27,
       "note": "ㅂ 的緊音。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -771,7 +771,7 @@
       ],
       "order": 28,
       "note": "ㅅ 的緊音。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -797,7 +797,7 @@
       ],
       "order": 29,
       "note": "ㅈ 的緊音。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -823,7 +823,7 @@
       ],
       "order": 30,
       "note": "現代首爾話裡 ㅐ 和 ㅔ 幾乎同音，靠拼字分辨。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -848,7 +848,7 @@
         }
       ],
       "order": 31,
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -874,7 +874,7 @@
       ],
       "order": 32,
       "note": "和 ㅐ 幾乎同音。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -907,7 +907,7 @@
         }
       ],
       "order": 33,
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -933,7 +933,7 @@
       ],
       "order": 34,
       "note": "ㅗ + ㅏ。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -959,7 +959,7 @@
       ],
       "order": 35,
       "note": "ㅗ + ㅐ；和 ㅚ、ㅞ 唸起來幾乎一樣。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -985,7 +985,7 @@
       ],
       "order": 36,
       "note": "ㅗ + ㅣ，現代多唸成 we。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -1011,7 +1011,7 @@
       ],
       "order": 37,
       "note": "ㅜ + ㅓ。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -1037,7 +1037,7 @@
       ],
       "order": 38,
       "note": "ㅜ + ㅔ。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -1063,7 +1063,7 @@
       ],
       "order": 39,
       "note": "ㅜ + ㅣ。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]
@@ -1089,7 +1089,7 @@
       ],
       "order": 40,
       "note": "ㅡ + ㅣ。字首唸 ui，子音後唸 i，所有格「의」常唸 e。",
-      "unitId": "semester.c1-taxi",
+      "episodeId": "semester.c1-taxi",
       "tags": [
         "script"
       ]

@@ -6,7 +6,7 @@
  *     concepts/<conceptId>.json     概念 + 從它出發的概念關係
  *     lexemes/<lang>/<lexemeId>.json 詞 + 它的詞義（連到哪些概念）
  *     languages/<lang>/symbols.json 字母與音標（不進圖譜）
- *     stories/<storyId>.json        學習路線的故事（章、單元、劇本與各語言的課）
+ *     stories/<storyId>.json        學習路線的故事（章、集、劇本與各語言的課）
  *     passages/<passageId>.json     閱讀文章
  *     questions/<questionId>.json   題目
  *     progress/review-states.json   個人 SRS 進度（和內容分開）

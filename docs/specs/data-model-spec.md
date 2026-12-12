@@ -17,6 +17,9 @@ Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Conc
   - 概念拆分：上層概念的下層概念（`is_a` 指向它）在各語言各用哪些詞。
 
 - 畫面只顯示局部圖：以某個概念為中心、往外一層，不建整體圖。
+- **概念是錨點**：概念本身沒有名稱，意思由連到它的詞決定。畫面上的名稱一律從詞來（`src/conceptLabel.ts`）：大字是學習語言的詞，小字是系統語言的詞；缺系統語言的詞時小字留空，不拿其他語言補，語言再多也只顯示這兩種。學習語言也沒有詞時，才依序用系統語言的詞、任何語言的詞、`gloss`。
+- **翻譯只看直接連在同一個概念上的詞，不跨詞推導**：例如英文 you 同時連到「你」與「你們」兩個概念，從 kamu 經過 you 去找中文會找錯，所以不這樣做；缺翻譯就讓字卡鎖住，等使用者補（見下方「字卡與 SRS」）。
+- **細微差異的處理**：只是語感、正式程度不同 → 同一個概念，寫在 Sense 的 `note`、`register`；意思範圍不同（把 A 換成 B 放進例句會錯）→ 拆成不同概念，用 `contrasts_with` 或共同的 `is_a` 上層連起來；某語言特有、沒有對應詞 → 自己一個概念，只有那個語言的詞。
 
 ## 學習路線（故事）
 
@@ -25,16 +28,16 @@ Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Conc
 ```text
 Story（故事，語言無關）
  └─ Chapter（章）
-     └─ Unit（單元 = 故事的一幕）
+     └─ Episode（集）
          ├─ script：旁白與台詞（多語言）
-         └─ lessons[lang]：這一幕在該語言要學什麼（文法說明、表格、例句）
-Symbol / Question ──unitId──▶ Unit（只屬於一個語言）
+         └─ lessons[lang]：這一集在該語言要學什麼（文法說明、表格、例句）
+Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 ```
 
 - **同一個故事換學習語言就成立**：旁白與標題用系統語言顯示；台詞用學習語言顯示，系統語言的版本當翻譯。某個語言還沒有台詞時，顯示原文並提示。
-- 每一幕依語言學不同的東西：英文版第一章學 KK 音標、第二章學 be 動詞與時態；韓文版同一幕學한글與이다。沒有該語言 `lessons` 的一幕，在那個語言只能讀劇本。
+- 每一集依語言學不同的東西：英文版第一章學 KK 音標、第二章學 be 動詞與時態；韓文版同一集學한글與이다。沒有該語言 `lessons` 的一集，在那個語言只能讀劇本。
 - 故事要從零開始：第一章先學發音，台詞從短句開始；情節要連貫（伏筆、回收），不能只是隨意的情境。可以有多個故事，讓路線不無聊。
-- 單元的流程：讀劇本 → 看這一幕的說明 → 練習（這一幕的字母與題目）。單元完成與否不另外存：單元裡每個項目都有 ReviewState 就算練習過（`shared/roadmap.ts`）。前面有練習的單元沒完成時，後面的單元標成「鎖住」，但仍然可以讀、可以練。
+- 集的流程：讀劇本 → 看這一集的說明 → 練習（這一集的字母與題目）。集完成與否不另外存：集裡每個項目都有 ReviewState 就算練習過（`shared/roadmap.ts`）。前面有練習的集沒完成時，後面的集標成「鎖住」，但仍然可以讀、可以練。
 - **Symbol**（字母與音標：韓文字母、注音符號、英文 KK 音標、印尼文的特殊拼法）沒有概念，語意只透過例詞選填，不連到圖譜。
 
 ## 共通規則
@@ -48,14 +51,14 @@ Symbol / Question ──unitId──▶ Unit（只屬於一個語言）
 
 | 實體 | 主要欄位 | 識別鍵 | 說明 |
 | --- | --- | --- | --- |
-| Concept | `id`、`gloss`、`image?`、`tags`、時間戳 | `id` | 語言無關的意義。`gloss` 是給人看的簡短說明，任一語言皆可。文法、詞綴、量詞等語言特有資訊**不放**這裡。 |
+| Concept | `id`、`gloss?`、`image?`、`tags`、時間戳 | `id` | 語言無關的錨點，意思由連到它的詞決定。`gloss` 是選填的編輯備註，任一語言皆可，不當作翻譯或定義。文法、詞綴、量詞等語言特有資訊**不放**這裡。 |
 | ConceptRelation | `from`、`type`、`to` | `from:type:to`（對稱關係兩端排序） | 概念之間的關係，見下表。不能指向自己；`is_a`、`part_of` 不能形成循環。 |
 | Lexeme | `id`、`lang`、`form`、`pronunciation?`、`langData?`、時間戳 | `id` | 某語言的一個詞或詞組。語言特有欄位放 `langData`（例：中文量詞 `{ "measureWord": "碗" }`、韓文漢字詞 `{ "hanja": "食事" }`）。`shared/languages.ts` 的 `LANG_DATA_LABELS` 列出的欄位會顯示在詞旁邊。至少要有一個詞義。 |
-| Sense | `id`、`lexemeId`、`conceptId`、`note?`、`register?`、`examples[]` | `id` | 詞義：詞與概念之間的一條邊。語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`。同一個詞不能連到同一個概念兩次。 |
-| Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、單元的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, units[] }`；單元是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與單元的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
-| Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`unitId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`unitId` 指向學習路線的單元。 |
+| Sense | `id`、`lexemeId`、`conceptId`、`definition?`、`note?`、`register?`、`examples[]` | `id` | 詞義：詞與概念之間的一條邊，像字典裡的一個義項。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`。同一個詞不能連到同一個概念兩次。 |
+| Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
+| Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`conceptIds[]`、`tags` | `id` | 閱讀測驗文章。 |
-| Question | `id`、`type`、`lang`、`instruction?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`unitId?`、`conceptIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction` 是作答說明（例：「改成過去式」）；`unitId` 指向學習路線的單元。 |
+| Question | `id`、`type`、`lang`、`instruction?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`conceptIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction` 是作答說明（例：「改成過去式」）；`episodeId` 指向學習路線的集。 |
 | ReviewState | `itemType`（`concept` / `symbol` / `question`）、`itemId`、`lang?`、`easeFactor`、`intervalDays`、`repetitions`、`dueDate`、`lastReviewedAt?`、`mastered?` | `itemType:itemId[:lang]` | 個人 SRS 進度，和內容分開存放。`concept` 必須有 `lang`。`mastered` 為已熟練：不再進複習。 |
 
 概念關係：
@@ -96,13 +99,15 @@ Symbol / Question ──unitId──▶ Unit（只屬於一個語言）
 - Sense 的 `lexemeId`、`conceptId` 必須存在；同一組詞與概念只能有一個詞義。
 - 每個 Lexeme 至少要有一個 Sense。
 - Passage 與 Question 的 `conceptIds` 必須存在；Question 的 `passageId` 必須存在。
-- Symbol 與 Question 的 `unitId` 必須指到存在的單元，而且那一幕要有該項目語言的 `lessons`。單元 ID 在所有故事之間也不能重複。
+- Symbol 與 Question 的 `episodeId` 必須指到存在的集，而且那一集要有該項目語言的 `lessons`。集 ID 在所有故事之間也不能重複。
 
 ## 字卡與 SRS
 
 - 複習分兩副牌：
-  - **練習題**：學習路線上練過的字母與題目，依內容換題型：字母用「選出缺的音」（例詞讀音挖空）、「這個字母怎麼念」、「這個詞裡有哪個音」輪流出；題目用選擇、填空、句子改寫。答對記「記得 4」、答錯記「忘了 1」。屬於某個單元的項目要先在單元練過才會進複習；不屬於單元的照舊直接進複習。字母與題目本身屬於某個語言，進度不記 `lang`。
+  - **練習題**：學習路線上練過的字母與題目，依內容換題型：字母用「選出缺的音」（例詞讀音挖空）、「這個字母怎麼念」、「這個詞裡有哪個音」輪流出；題目用選擇、填空、句子改寫。答對記「記得 4」、答錯記「忘了 1」。屬於某一集的項目要先在集練過才會進複習；不屬於集的照舊直接進複習。字母與題目本身屬於某個語言，進度不記 `lang`。
   - **單字卡**：概念在學習語言裡有詞，就是一張卡，不另外存。進度依「概念 × 語言」記錄，所以同一個概念換一個學習語言是另一張卡。正面是學習語言的詞，附上第一個例句當語境（一詞多義時只看詞分不出意思）；背面是概念的局部視圖。
+  - **鎖住（待補）**：單字卡的「意思」雙語時是系統語言的詞（翻譯），單語時是學習語言的詞義上的 `definition`。缺的話這張卡鎖住，不進複習，字卡頁標出缺什麼並可以當場補上（`ContentGraph.missing`）。鎖住是從資料算出來的，不另外存。概念還沒有學習語言的詞時還不是字卡，只出現在概念頁的「待補」。
+  - 字母卡與題目卡不鎖：它們的背面是讀音、例詞與作答說明，本來就跟著內容包。
 - SM-2（`shared/srs.ts`），只用這一種排程：評分 0–5，3 以上算記得；單字卡的四個按鈕為「忘了 1、困難 3、記得 4、簡單 5」。
   - 記得：間隔依 1 天 → 6 天 → `round(間隔 × ease)` 成長，`repetitions + 1`。
   - 忘記：`repetitions` 歸零，間隔 1 天。
@@ -146,6 +151,6 @@ Symbol / Question ──unitId──▶ Unit（只屬於一個語言）
   4. 對合併結果做參照完整性檢查。
   5. 寫入 Vault。
 
-- 附帶的內容包：`content/*.json` 是主題內容包；`content/stories/<storyId>.json` 是故事；`content/languages/<lang>/course.json` 是該語言的字母與題目（指向故事的單元）。「內容」分頁列出主題內容包與各語言的學習路線，加入學習路線時連同所有故事一起匯入；使用者按下才匯入，不自動寫進 Vault。
+- 附帶的內容包：`content/*.json` 是主題內容包；`content/stories/<storyId>.json` 是故事；`content/languages/<lang>/course.json` 是該語言的字母與題目（指向故事的集）。「內容」分頁列出主題內容包與各語言的學習路線，加入學習路線時連同所有故事一起匯入；使用者按下才匯入，不自動寫進 Vault。
 - 匯出可依標籤與語言篩選（Symbol 依自己的 `lang` 與 `tags`）：被選中的題目與文章參照到的概念一併帶上；只帶出連到這些概念的詞義與詞；被選中的字母與題目所屬的故事也帶上，讓匯出檔自足。
 - `version` 改變時，匯入器要能讀舊版本，或明確拒絕並說明原因。

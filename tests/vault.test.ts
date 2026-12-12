@@ -9,7 +9,7 @@ const samplePath = path.resolve('content/sample-food.json')
 const koCoursePath = path.resolve('content/languages/ko/course.json')
 const storyPath = path.resolve('content/stories/semester.json')
 
-/** 韓文課程連同故事（課程的 unitId 指向故事的單元） */
+/** 韓文課程連同故事（課程的 episodeId 指向故事的集） */
 async function koCourse() {
   const course = JSON.parse(await readFile(koCoursePath, 'utf8'))
   const story = JSON.parse(await readFile(storyPath, 'utf8'))
@@ -98,7 +98,7 @@ describe('Vault 匯入/匯出', () => {
   })
 
   it('驗證失敗或參照錯誤時不寫入任何檔案', async () => {
-    const bad = await post('/api/import', { file: { format: 'noema', version: 1, concepts: [{ id: 'x' }] } })
+    const bad = await post('/api/import', { file: { format: 'noema', version: 1, concepts: [{ id: 'x', gloss: '' }] } })
     expect(bad.status).toBe(400)
     expect(bad.json.issues[0].path).toBe('concepts[0].gloss')
 
@@ -155,12 +155,12 @@ describe("學習路線", () => {
     expect((await post('/api/import', { file })).json.report.unchanged.stories).toBe(1)
   })
 
-  it('匯入找不到的單元時不寫入', async () => {
+  it('匯入找不到的集時不寫入', async () => {
     const file = await koCourse()
-    file.symbols[0].unitId = 'ko.nope'
+    file.symbols[0].episodeId = 'ko.nope'
     const res = await post('/api/import', { file })
     expect(res.status).toBe(400)
-    expect(res.json.issues.map((i: { path: string }) => i.path)).toEqual(['symbols[0].unitId'])
+    expect(res.json.issues.map((i: { path: string }) => i.path)).toEqual(['symbols[0].episodeId'])
     expect((await vault.loadContent()).stories).toEqual([])
   })
 

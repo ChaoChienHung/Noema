@@ -19,7 +19,7 @@
 | 整體架構、API 與模組狀態 | `src/`、`server/`、`shared/` | [specs/architecture-spec.md](specs/architecture-spec.md) |
 | 資料模型、知識圖譜、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/graph.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md)；新增或整理概念前讀 [guide/concept-modeling-guide.md](guide/concept-modeling-guide.md) |
 | Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |
-| 學習路線（故事、章、單元）與練習題 | `shared/roadmap.ts`、`shared/exercise.ts`、`src/modules/RoadmapView.tsx`、`content/stories/`、`content/languages/` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「學習路線（故事）」；畫面見 [specs/ui-design-spec.md](specs/ui-design-spec.md) |
+| 學習路線（故事、章、集）與練習題 | `shared/roadmap.ts`、`shared/exercise.ts`、`src/modules/RoadmapView.tsx`、`content/stories/`、`content/languages/` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「學習路線（故事）」；畫面見 [specs/ui-design-spec.md](specs/ui-design-spec.md) |
 | 字卡、SRS、已熟練與語言設定 | `shared/srs.ts`、`src/modules/ReviewView.tsx`、`src/modules/CardsView.tsx`、`src/reviewQueue.ts`、`src/settings.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「字卡與 SRS」「使用者設定」 |
 | AI 模式（Prompt Bridge、Cloud API、Local LLM） | 待建立 | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) |
 | 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |

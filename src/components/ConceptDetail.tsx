@@ -1,7 +1,7 @@
 import type { ContentGraph, Neighbor, WordSense } from '../../shared/graph.ts'
 import { languageName, LANGUAGES, LANG_DATA_LABELS } from '../../shared/languages.ts'
 import type { Concept } from '../../shared/model.ts'
-import { conceptLabel } from '../conceptLabel.ts'
+import { conceptLabel, conceptSubtitle, meaningLabel } from '../conceptLabel.ts'
 import { isMonolingual, type Settings } from '../settings.ts'
 
 const REGISTER_LABELS = { formal: '正式', neutral: '中性', informal: '口語' } as const
@@ -12,7 +12,7 @@ const NEIGHBOR_GROUPS: { relation: Neighbor['relation']; label: string }[] = [
   { relation: 'part_of', label: '是…的一部分' },
   { relation: 'part_of_inverse', label: '包含' },
   { relation: 'opposite_of', label: '反義' },
-  { relation: 'contrasts_with', label: '對照' },
+  { relation: 'contrasts_with', label: '容易搞混' },
   { relation: 'relates_to', label: '相關' },
 ]
 
@@ -88,7 +88,7 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
             <tbody>
               {split.map((row) => (
                 <tr key={row.concept.id}>
-                  <td>{conceptLink(row.concept, row.concept.gloss)}</td>
+                  <td>{conceptLink(row.concept, meaningLabel(graph, row.concept, settings))}</td>
                   {splitLangs.map((l) => (
                     <td key={l} lang={l}>
                       {row.words[l].map((x) => x.form).join(' / ') || <span className="muted">—</span>}
@@ -115,8 +115,8 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
                     {items.map((n) => (
                       <span key={n.concept.id} className={`chip relation-${g.relation}`}>
                         {conceptLink(n.concept)}
-                        {!n.concept.gloss.toLowerCase().startsWith(conceptLabel(graph, n.concept, settings).toLowerCase()) && (
-                          <span className="chip-note">{n.concept.gloss}</span>
+                        {conceptSubtitle(graph, n.concept, settings) && (
+                          <span className="chip-note">{conceptSubtitle(graph, n.concept, settings)}</span>
                         )}
                       </span>
                     ))}
@@ -178,6 +178,11 @@ function WordItem({
         )}
         {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
       </div>
+      {sense.definition && (
+        <p className="sense-definition" lang={lexeme.lang}>
+          {sense.definition}
+        </p>
+      )}
       {sense.note && <p className="sense-note">{sense.note}</p>}
       {sense.examples.map((ex, i) => {
         const translation = mono ? undefined : ex.translations?.[settings.systemLang]
@@ -196,7 +201,7 @@ function WordItem({
               {others.map((c, i) => (
                 <span key={c.id}>
                   {i > 0 && '、'}
-                  {conceptLink(c, c.gloss)}
+                  {conceptLink(c, meaningLabel(graph, c, settings))}
                 </span>
               ))}
             </span>

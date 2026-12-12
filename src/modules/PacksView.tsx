@@ -15,11 +15,11 @@ function packSummary(data: unknown, lang?: string): string {
   const parts = ENTITY_KINDS.filter((k) => ['concepts', 'lexemes', 'symbols', 'questions'].includes(k) && file[k]?.length).map(
     (k) => `${KIND_LABELS[k]} ${file[k]!.length}`,
   )
-  const lessons = (file.stories as { chapters?: { units?: { lessons?: Record<string, unknown> }[] }[] }[] | undefined)
+  const lessons = (file.stories as { chapters?: { episodes?: { lessons?: Record<string, unknown> }[] }[] }[] | undefined)
     ?.flatMap((st) => st.chapters ?? [])
-    .flatMap((c) => c.units ?? [])
+    .flatMap((c) => c.episodes ?? [])
     .filter((u) => lang && u.lessons?.[lang]).length
-  if (lessons) parts.unshift(`${lessons} 幕`)
+  if (lessons) parts.unshift(`${lessons} 集`)
   return parts.join(' · ') || '—'
 }
 
@@ -108,7 +108,7 @@ export function PacksView({
       <section className="pack-section">
         <div className="section-head">
           <h2>語言包</h2>
-          <p className="muted small">跟著故事學：同一個故事換個語言就能用。每個語言有自己的發音、文法單元與練習題。</p>
+          <p className="muted small">跟著故事學：同一個故事換個語言就能用。每個語言有自己的發音、文法課與練習題。</p>
         </div>
         <ul className="pack-list">{languagePacks.map(row)}</ul>
       </section>

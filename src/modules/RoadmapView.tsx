@@ -2,7 +2,7 @@ import { useMemo, useState } from 'react'
 import { questionExercise, splitHighlights, stripHighlights, symbolExercise, type Exercise } from '../../shared/exercise.ts'
 import { READING_LABELS, languageName } from '../../shared/languages.ts'
 import type { LangSymbol, LessonBlock, Story } from '../../shared/model.ts'
-import { buildRoadmap, localize, storiesFor, type RoadmapUnit } from '../../shared/roadmap.ts'
+import { buildRoadmap, localize, storiesFor, type RoadmapEpisode } from '../../shared/roadmap.ts'
 import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { PracticeSession } from '../components/PracticeSession.tsx'
@@ -19,8 +19,8 @@ interface Props {
 }
 
 /**
- * 學習路線：左邊是故事的目錄（章 → 單元），右邊像讀小說一樣讀選中的那一幕：
- * 旁白用系統語言、台詞用學習語言，讀完看這一幕的文法說明，最後做練習。
+ * 學習路線：左邊是故事的目錄（章 → 集），右邊像讀小說一樣讀選中的那一集：
+ * 旁白用系統語言、台詞用學習語言，讀完看這一集的文法說明，最後做練習。
  * 練過的內容進 SRS，到「複習」用不同題型複習。
  */
 export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenReview }: Props) {
@@ -38,7 +38,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
 
   const selected =
     roadmap &&
-    (roadmap.units.find((u) => u.unit.id === chosenId) ?? roadmap.next ?? roadmap.units[0])
+    (roadmap.episodes.find((u) => u.episode.id === chosenId) ?? roadmap.next ?? roadmap.episodes[0])
 
   if (!roadmap || !selected) {
     return (
@@ -47,7 +47,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
           <Icon name="route" size={28} />
         </span>
         <h2>還沒有 {languageName(learnLang)} 的學習路線</h2>
-        <p className="muted">加入 {languageName(learnLang)} 的學習路線，就能從故事的第一幕開始。</p>
+        <p className="muted">加入 {languageName(learnLang)} 的學習路線，就能從故事的第一集開始。</p>
         <button className="primary" onClick={onOpenPacks}>
           挑選內容包
         </button>
@@ -55,13 +55,13 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
     )
   }
 
-  const following = roadmap.units[selected.number]
-  const practiceable = roadmap.units.filter((u) => u.total > 0)
+  const following = roadmap.episodes[selected.number]
+  const practiceable = roadmap.episodes.filter((u) => u.total > 0)
   const done = practiceable.filter((u) => u.status === 'done').length
-  const title = (u: RoadmapUnit) => localize(u.unit.title, systemLang)
+  const title = (u: RoadmapEpisode) => localize(u.episode.title, systemLang)
 
-  function open(unit: RoadmapUnit) {
-    setChosenId(unit.unit.id)
+  function open(episode: RoadmapEpisode) {
+    setChosenId(episode.episode.id)
     setPracticing(false)
     setMobileOpen(true)
     window.scrollTo({ top: 0 })
@@ -86,7 +86,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
             <p className="route-title">{localize(roadmap.story.title, systemLang)}</p>
           )}
           <p className="muted small">
-            {languageName(learnLang)} · 完成 {done} / {practiceable.length} 幕
+            {languageName(learnLang)} · 完成 {done} / {practiceable.length} 集
           </p>
           <div className="progress-track">
             <div
@@ -95,12 +95,12 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
             />
           </div>
         </div>
-        {roadmap.chapters.map(({ chapter, units }) => (
+        {roadmap.chapters.map(({ chapter, episodes }) => (
           <section key={chapter.id} className="route-stage">
             <h3 className="route-stage-title">{localize(chapter.title, systemLang)}</h3>
             <ol className="route-list">
-              {units.map((u) => (
-                <li key={u.unit.id}>
+              {episodes.map((u) => (
+                <li key={u.episode.id}>
                   <button
                     className={`route-item ${u.status}${u === selected ? ' active' : ''}${u.total === 0 ? ' draft' : ''}`}
                     aria-current={u === selected ? 'step' : undefined}
@@ -136,11 +136,11 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
         {practicing ? (
           <>
             <p className="scene-kicker">
-              第 {selected.number} 幕 · {title(selected)} · 練習
+              第 {selected.number} 集 · {title(selected)} · 練習
             </p>
             <PracticeSession
-              key={selected.unit.id}
-              exercises={unitExercises(selected, snapshot.content.symbols)}
+              key={selected.episode.id}
+              exercises={episodeExercises(selected, snapshot.content.symbols)}
               onFinish={onChange}
               onQuit={() => {
                 // 中途離開也要重新載入：已作答的題目已經寫進進度
@@ -151,12 +151,12 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
                 <>
                   {following && (
                     <button className="primary" onClick={() => open(following)}>
-                      下一幕：{title(following)}
+                      下一集：{title(following)}
                       <Icon name="arrowRight" size={16} />
                     </button>
                   )}
                   <button onClick={onOpenReview}>去複習</button>
-                  <button onClick={() => setPracticing(false)}>回到這一幕</button>
+                  <button onClick={() => setPracticing(false)}>回到這一集</button>
                 </>
               }
             />
@@ -166,11 +166,11 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
             entry={selected}
             story={roadmap.story}
             settings={settings}
-            blocker={roadmap.units.find((u) => u.number < selected.number && u.total > 0 && u.status !== 'done')}
+            blocker={roadmap.episodes.find((u) => u.number < selected.number && u.total > 0 && u.status !== 'done')}
             onOpen={open}
             onPractice={() => {
-              // 固定在這一幕：練完重新載入後，「下一個該學的」會換成下一幕
-              setChosenId(selected.unit.id)
+              // 固定在這一集：練完重新載入後，「下一個該學的」會換成下一集
+              setChosenId(selected.episode.id)
               setPracticing(true)
               window.scrollTo({ top: 0 })
             }}
@@ -181,7 +181,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
   )
 }
 
-function unitExercises(u: RoadmapUnit, pool: readonly LangSymbol[]): Exercise[] {
+function episodeExercises(u: RoadmapEpisode, pool: readonly LangSymbol[]): Exercise[] {
   return [
     ...u.symbols.map((s) => symbolExercise(s, pool)).filter((e): e is Exercise => e !== undefined),
     ...u.questions.map(questionExercise),
@@ -196,18 +196,18 @@ function SceneDetail({
   onOpen,
   onPractice,
 }: {
-  entry: RoadmapUnit
+  entry: RoadmapEpisode
   story: Story
   settings: Settings
-  blocker?: RoadmapUnit
-  onOpen: (u: RoadmapUnit) => void
+  blocker?: RoadmapEpisode
+  onOpen: (u: RoadmapEpisode) => void
   onPractice: () => void
 }) {
   const { learnLang, systemLang } = settings
   const mono = isMonolingual(settings)
   const [showTranslation, setShowTranslation] = useState(true)
-  const firstInChapter = u.chapter.units[0].id === u.unit.id
-  const lines = u.unit.script.filter((l) => l.type === 'line')
+  const firstInChapter = u.chapter.episodes[0].id === u.episode.id
+  const lines = u.episode.script.filter((l) => l.type === 'line')
   const missingLines = lines.filter((l) => !l.text[learnLang]).length
   const characters = new Map(story.characters.map((c) => [c.id, c]))
   const spoken = lines.flatMap((l) => (l.text[learnLang] ? [stripHighlights(l.text[learnLang])] : []))
@@ -221,9 +221,9 @@ function SceneDetail({
         </div>
       )}
       <header className="scene-header">
-        <p className="scene-kicker">第 {u.number} 幕</p>
-        <h2>{localize(u.unit.title, systemLang)}</h2>
-        {u.unit.setting && <p className="scene-setting">{localize(u.unit.setting, systemLang)}</p>}
+        <p className="scene-kicker">第 {u.number} 集</p>
+        <h2>{localize(u.episode.title, systemLang)}</h2>
+        {u.episode.setting && <p className="scene-setting">{localize(u.episode.setting, systemLang)}</p>}
       </header>
 
       <div className="reader-tools">
@@ -245,11 +245,11 @@ function SceneDetail({
       </div>
 
       {missingLines > 0 && (
-        <p className="notice">這一幕有 {missingLines} 句台詞還沒有 {languageName(learnLang)} 版本，先顯示原文。</p>
+        <p className="notice">這一集有 {missingLines} 句台詞還沒有 {languageName(learnLang)} 版本，先顯示原文。</p>
       )}
 
       <div className="story-text">
-        {u.unit.script.map((line, i) => {
+        {u.episode.script.map((line, i) => {
           if (line.type === 'narration') {
             return (
               <p key={i} className="narration">
@@ -291,7 +291,7 @@ function SceneDetail({
       {u.lesson ? (
         <section className="lesson">
           <header className="lesson-head">
-            <p className="scene-kicker">這一幕學什麼</p>
+            <p className="scene-kicker">這一集學什麼</p>
             <h3>{u.lesson.topic}</h3>
             {u.lesson.summary && <p className="muted">{u.lesson.summary}</p>}
           </header>
@@ -301,17 +301,17 @@ function SceneDetail({
           {u.symbols.length > 0 && <SymbolGrid symbols={u.symbols} />}
         </section>
       ) : (
-        <p className="notice">這一幕在 {languageName(learnLang)} 版還沒有課程，可以先讀劇本、往下一幕走。</p>
+        <p className="notice">這一集在 {languageName(learnLang)} 版還沒有課程，可以先讀劇本、往下一集走。</p>
       )}
 
       {blocker && (
         <p className="notice">
           <Icon name="lock" size={14} />
-          前面還有沒練完的一幕：
+          前面還有沒練完的一集：
           <button className="link" onClick={() => onOpen(blocker)}>
-            {localize(blocker.unit.title, systemLang)}
+            {localize(blocker.episode.title, systemLang)}
           </button>
-          。這一幕仍然可以先讀、先練。
+          。這一集仍然可以先讀、先練。
         </p>
       )}
 
@@ -393,7 +393,7 @@ function LessonBlockView({ block, lang, settings }: { block: LessonBlock; lang: 
 
 function SymbolGrid({ symbols }: { symbols: LangSymbol[] }) {
   return (
-    <section className="symbol-grid" aria-label="這一幕的音">
+    <section className="symbol-grid" aria-label="這一集的音">
       {symbols.map((s) => {
         const ex = s.examples[0]
         const reading = Object.entries(s.readings)[0]

@@ -20,7 +20,7 @@
         }
       ],
       "order": 1,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -43,7 +43,7 @@
         }
       ],
       "order": 2,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -66,7 +66,7 @@
         }
       ],
       "order": 3,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -89,7 +89,7 @@
         }
       ],
       "order": 4,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -120,7 +120,7 @@
       ],
       "order": 5,
       "note": "弱化的「ㄜ」（e pepet），最常見的唸法。拼字上和 é 一樣寫 e，只能靠記。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -151,7 +151,7 @@
       ],
       "order": 6,
       "note": "像「ㄝ」（e taling）。平常寫成 e，字典用 é 標出來。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -174,7 +174,7 @@
         }
       ],
       "order": 7,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -197,7 +197,7 @@
         }
       ],
       "order": 8,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -228,7 +228,7 @@
       ],
       "order": 9,
       "note": "唸「ㄑ」或英文 ch，不是 k。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -252,7 +252,7 @@
       ],
       "order": 10,
       "note": "像英文 j。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -276,7 +276,7 @@
       ],
       "order": 11,
       "note": "像英文 y。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -300,7 +300,7 @@
       ],
       "order": 12,
       "note": "舌尖彈舌或打滾。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -331,7 +331,7 @@
       ],
       "order": 13,
       "note": "一個音，像「ㄋ」加上 ㄧ 的口型。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -355,7 +355,7 @@
       ],
       "order": 14,
       "note": "一個音，像 ㄥ 的尾巴；字首也會出現（ngantuk）。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -379,7 +379,7 @@
       ],
       "order": 15,
       "note": "ng 之後再加一個 g，和 ng 不同。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -410,7 +410,7 @@
       ],
       "order": 16,
       "note": "在字尾通常是喉塞音，聽起來像突然停住，不唸出 k。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -434,7 +434,7 @@
       ],
       "order": 17,
       "note": "阿拉伯語借詞，像「ㄏ」。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -458,7 +458,7 @@
       ],
       "order": 18,
       "note": "像英文 sh。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]

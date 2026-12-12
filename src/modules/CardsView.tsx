@@ -1,12 +1,13 @@
 import { useMemo, useState } from 'react'
 import { reviewKey } from '../../shared/exchange.ts'
-import type { ContentGraph } from '../../shared/graph.ts'
+import type { ContentGraph, Missing } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
-import type { ReviewState } from '../../shared/model.ts'
+import type { Concept, ReviewState } from '../../shared/model.ts'
 import { isDue, toDateString } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
+import { AddWord } from '../components/AddWord.tsx'
+import { FillMissing, MissingBadge } from '../components/FillMissing.tsx'
 import { Icon } from '../components/Icon.tsx'
-import { IssueList } from '../components/IssueList.tsx'
 import type { Settings } from '../settings.ts'
 
 interface Props {
@@ -28,15 +29,26 @@ interface Card {
   state?: ReviewState
   status: Status
   due: boolean
+  /** 單字卡缺的資料；有的話鎖住，不進複習 */
+  missing: Missing[]
+  concept?: Concept
 }
 
 const KIND_LABELS: Record<Kind, string> = { word: '單字', symbol: '字母', question: '題目' }
 const STATUS_LABELS: Record<Status, string> = { new: '還沒學', learning: '學習中', mastered: '已熟練' }
-const FILTERS = ['all', 'due', 'learning', 'mastered', 'new'] as const
+const FILTERS = ['all', 'due', 'learning', 'mastered', 'new', 'locked'] as const
 type Filter = (typeof FILTERS)[number]
-const FILTER_LABELS: Record<Filter, string> = { all: '全部', due: '今天到期', learning: '學習中', mastered: '已熟練', new: '還沒學' }
+const FILTER_LABELS: Record<Filter, string> = {
+  all: '全部',
+  due: '今天到期',
+  learning: '學習中',
+  mastered: '已熟練',
+  new: '還沒學',
+  locked: '待補',
+}
 
 function nextLabel(card: Card, today: string): string {
+  if (card.missing.length) return '補齊後才會複習'
   if (!card.state) return '—'
   if (card.state.mastered) return '不再複習'
   if (card.state.dueDate <= today) return '今天'
@@ -46,6 +58,7 @@ function nextLabel(card: Card, today: string): string {
 /**
  * 字卡管理：學習語言的所有字卡（單字、字母、題目）與它們的複習狀態。
  * 可以手動標成已熟練（不進複習）；取消時選重新計算或接續原本的進度。也可以新增單字。
+ * 單字卡背面：系統語言和學習語言不同時是翻譯，相同時是定義；缺的話鎖住，點「補上」補齊。
  */
 export function CardsView({ graph, progress, settings, onChange }: Props) {
   const { learnLang, systemLang } = settings
@@ -55,13 +68,15 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
   const [query, setQuery] = useState('')
   const [confirming, setConfirming] = useState<string>()
   const [busy, setBusy] = useState<string>()
+  const [filling, setFilling] = useState<string>()
   const [error, setError] = useState<string>()
 
   const cards = useMemo(() => {
     const states = new Map(progress.map((s) => [reviewKey(s), s]))
-    const make = (kind: Kind, item: Card['item'], front: string, back: string): Card => {
+    const make = (kind: Kind, item: Card['item'], front: string, back: string, extra: Partial<Card> = {}): Card => {
       const key = reviewKey(item)
       const state = states.get(key)
+      const missing = extra.missing ?? []
       return {
         key,
         kind,
@@ -70,20 +85,28 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
         back,
         state,
         status: !state ? 'new' : state.mastered ? 'mastered' : 'learning',
-        due: state ? isDue(state, today) : false,
+        due: state && !missing.length ? isDue(state, today) : false,
+        missing,
+        concept: extra.concept,
       }
     }
     return [
       ...graph.reviewableConcepts(learnLang).map((c) => {
-        const words = graph.wordsFor(c.id, learnLang).map((w) => w.lexeme.form)
-        const meaning =
+        const learnWords = graph.wordsFor(c.id, learnLang)
+        const back =
           systemLang === learnLang
-            ? c.gloss
+            ? learnWords.find((w) => w.sense.definition)?.sense.definition ?? ''
             : graph
                 .wordsFor(c.id, systemLang)
                 .map((w) => w.lexeme.form)
-                .join('、') || c.gloss
-        return make('word', { itemType: 'concept', itemId: c.id, lang: learnLang }, words.join(' / '), meaning)
+                .join('、')
+        return make(
+          'word',
+          { itemType: 'concept', itemId: c.id, lang: learnLang },
+          learnWords.map((w) => w.lexeme.form).join(' / '),
+          back,
+          { missing: graph.missing(c.id, learnLang, systemLang), concept: c },
+        )
       }),
       ...graph.content.symbols
         .filter((s) => s.lang === learnLang)
@@ -102,6 +125,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
       learning: cards.filter((c) => c.status === 'learning').length,
       mastered: cards.filter((c) => c.status === 'mastered').length,
       new: cards.filter((c) => c.status === 'new').length,
+      locked: cards.filter((c) => c.missing.length).length,
     }),
     [cards],
   )
@@ -110,7 +134,8 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
   const shown = cards.filter(
     (c) =>
       (kind === 'all' || c.kind === kind) &&
-      (filter === 'all' || (filter === 'due' ? c.due : c.status === filter)) &&
+      (filter === 'all' ||
+        (filter === 'due' ? c.due : filter === 'locked' ? c.missing.length > 0 : c.status === filter)) &&
       (!q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q)),
   )
 
@@ -144,7 +169,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
         </label>
       </div>
 
-      <AddWord settings={settings} onChange={onChange} />
+      <AddWord graph={graph} settings={settings} onChange={onChange} />
 
       <div className="pills" role="radiogroup" aria-label="狀態">
         {FILTERS.map((f) => (
@@ -162,12 +187,25 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
       ) : (
         <ul className="card-list">
           {shown.map((card) => (
-            <li key={card.key} className={`card-row ${card.status}`}>
+            <li key={card.key} className={`card-row ${card.status}${card.missing.length ? ' locked' : ''}`}>
               <div className="card-main">
                 <span className="card-front-text" lang={learnLang}>
                   {card.front}
                 </span>
-                {card.back && <span className="muted small">{card.back}</span>}
+                {card.missing.length ? (
+                  <span className="row">
+                    <MissingBadge missing={card.missing} settings={settings} />
+                    <button className="link small" onClick={() => setFilling(filling === card.key ? undefined : card.key)}>
+                      補上
+                    </button>
+                  </span>
+                ) : (
+                  card.back && (
+                    <span className="muted small" lang={systemLang === learnLang ? learnLang : systemLang}>
+                      {card.back}
+                    </span>
+                  )
+                )}
               </div>
               <span className="tag">{KIND_LABELS[card.kind]}</span>
               <div className="card-schedule">
@@ -186,6 +224,18 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
                 />
                 已熟練
               </label>
+              {filling === card.key && card.concept && (
+                <div className="card-confirm">
+                  <FillMissing
+                    graph={graph}
+                    concept={card.concept}
+                    missing={card.missing}
+                    settings={settings}
+                    onChange={onChange}
+                    onDone={() => setFilling(undefined)}
+                  />
+                </div>
+              )}
               {confirming === card.key && (
                 <div className="card-confirm" role="dialog" aria-label="回到複習">
                   <p className="small">回到複習：要從頭重新計算，還是接續原本的進度？</p>
@@ -209,88 +259,3 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
   )
 }
 
-/** 新增單字：建立概念、學習語言的詞與詞義，走一般的匯入流程（驗證、合併、參照檢查）。 */
-function AddWord({ settings, onChange }: { settings: Settings; onChange: () => Promise<void> }) {
-  const { learnLang, systemLang } = settings
-  const [form, setForm] = useState('')
-  const [pronunciation, setPronunciation] = useState('')
-  const [meaning, setMeaning] = useState('')
-  const [example, setExample] = useState('')
-  const [message, setMessage] = useState<string>()
-  const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
-
-  async function submit(e: React.FormEvent) {
-    e.preventDefault()
-    if (!form.trim() || !meaning.trim()) return
-    const conceptId = `concept.user.${crypto.randomUUID()}`
-    const lexeme = (lang: string, text: string, extra: object = {}) => ({
-      id: `lex.${lang}.${crypto.randomUUID()}`,
-      lang,
-      form: text.trim(),
-      ...extra,
-    })
-    const word = lexeme(learnLang, form, pronunciation.trim() ? { pronunciation: pronunciation.trim() } : {})
-    const lexemes = [word]
-    const senses = [
-      {
-        id: `sense.${crypto.randomUUID()}`,
-        lexemeId: word.id,
-        conceptId,
-        examples: example.trim() ? [{ text: example.trim() }] : [],
-      },
-    ]
-    if (systemLang !== learnLang) {
-      const translation = lexeme(systemLang, meaning)
-      lexemes.push(translation)
-      senses.push({ id: `sense.${crypto.randomUUID()}`, lexemeId: translation.id, conceptId, examples: [] })
-    }
-    try {
-      await api.importContent({
-        format: 'noema',
-        version: 1,
-        concepts: [{ id: conceptId, gloss: meaning.trim(), tags: ['my-words'] }],
-        lexemes,
-        senses,
-      })
-      setMessage(`已新增「${form.trim()}」`)
-      setIssues([])
-      setForm('')
-      setPronunciation('')
-      setMeaning('')
-      setExample('')
-      await onChange()
-    } catch (err) {
-      setMessage(err instanceof Error ? err.message : String(err))
-      setIssues(err instanceof ApiError ? err.issues : [])
-    }
-  }
-
-  return (
-    <details className="panel add-word">
-      <summary>新增單字</summary>
-      <form className="add-word-form" onSubmit={(e) => void submit(e)}>
-        <label className="field">
-          <span className="field-label">{languageName(learnLang)}</span>
-          <input lang={learnLang} required value={form} onChange={(e) => setForm(e.target.value)} />
-        </label>
-        <label className="field">
-          <span className="field-label">讀音（選填）</span>
-          <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} />
-        </label>
-        <label className="field">
-          <span className="field-label">意思（{languageName(systemLang)}）</span>
-          <input lang={systemLang} required value={meaning} onChange={(e) => setMeaning(e.target.value)} />
-        </label>
-        <label className="field wide">
-          <span className="field-label">例句（選填）</span>
-          <input lang={learnLang} value={example} onChange={(e) => setExample(e.target.value)} />
-        </label>
-        <button className="primary" type="submit">
-          加入字卡
-        </button>
-      </form>
-      {message && <p className="message">{message}</p>}
-      <IssueList issues={issues} />
-    </details>
-  )
-}

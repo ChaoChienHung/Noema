@@ -22,7 +22,7 @@
       ],
       "order": 1,
       "note": "不送氣，聽起來比英文的 b 清。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -47,7 +47,7 @@
       ],
       "order": 2,
       "note": "送氣。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -71,7 +71,7 @@
         }
       ],
       "order": 3,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -95,7 +95,7 @@
         }
       ],
       "order": 4,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -120,7 +120,7 @@
       ],
       "order": 5,
       "note": "不送氣。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -145,7 +145,7 @@
       ],
       "order": 6,
       "note": "送氣。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -169,7 +169,7 @@
         }
       ],
       "order": 7,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -193,7 +193,7 @@
         }
       ],
       "order": 8,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -218,7 +218,7 @@
       ],
       "order": 9,
       "note": "不送氣。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -243,7 +243,7 @@
       ],
       "order": 10,
       "note": "送氣。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -268,7 +268,7 @@
       ],
       "order": 11,
       "note": "舌根摩擦，比英文的 h 粗。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -293,7 +293,7 @@
       ],
       "order": 12,
       "note": "只接 ㄧ、ㄩ。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -318,7 +318,7 @@
       ],
       "order": 13,
       "note": "只接 ㄧ、ㄩ。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -343,7 +343,7 @@
       ],
       "order": 14,
       "note": "只接 ㄧ、ㄩ。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -368,7 +368,7 @@
       ],
       "order": 15,
       "note": "捲舌音。單獨成音節時不寫韻母（知 = ㄓ）。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -393,7 +393,7 @@
       ],
       "order": 16,
       "note": "捲舌、送氣。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -418,7 +418,7 @@
       ],
       "order": 17,
       "note": "捲舌。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -443,7 +443,7 @@
       ],
       "order": 18,
       "note": "捲舌。",
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -467,7 +467,7 @@
         }
       ],
       "order": 19,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -491,7 +491,7 @@
         }
       ],
       "order": 20,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -515,7 +515,7 @@
         }
       ],
       "order": 21,
-      "unitId": "semester.c1-plane",
+      "episodeId": "semester.c1-plane",
       "tags": [
         "script"
       ]
@@ -540,7 +540,7 @@
       ],
       "order": 22,
       "note": "單獨成音節時拼音寫成 yi。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -565,7 +565,7 @@
       ],
       "order": 23,
       "note": "單獨成音節時拼音寫成 wu。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -590,7 +590,7 @@
       ],
       "order": 24,
       "note": "圓唇的 ㄧ。拼音在 j、q、x、y 後面寫成 u。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -614,7 +614,7 @@
         }
       ],
       "order": 25,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -638,7 +638,7 @@
         }
       ],
       "order": 26,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -662,7 +662,7 @@
         }
       ],
       "order": 27,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -687,7 +687,7 @@
       ],
       "order": 28,
       "note": "幾乎只出現在 ㄧㄝ、ㄩㄝ。",
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -711,7 +711,7 @@
         }
       ],
       "order": 29,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -735,7 +735,7 @@
         }
       ],
       "order": 30,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -759,7 +759,7 @@
         }
       ],
       "order": 31,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -783,7 +783,7 @@
         }
       ],
       "order": 32,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -807,7 +807,7 @@
         }
       ],
       "order": 33,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -831,7 +831,7 @@
         }
       ],
       "order": 34,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -855,7 +855,7 @@
         }
       ],
       "order": 35,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -879,7 +879,7 @@
         }
       ],
       "order": 36,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -903,7 +903,7 @@
         }
       ],
       "order": 37,
-      "unitId": "semester.c1-arrival",
+      "episodeId": "semester.c1-arrival",
       "tags": [
         "script"
       ]
@@ -928,7 +928,7 @@
       ],
       "order": 38,
       "note": "高平。注音通常省略不寫。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -953,7 +953,7 @@
       ],
       "order": 39,
       "note": "上揚。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -978,7 +978,7 @@
       ],
       "order": 40,
       "note": "先降後升；兩個三聲相連時，前一個變成二聲（你好 → ní hǎo）。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -1003,7 +1003,7 @@
       ],
       "order": 41,
       "note": "全降。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
@@ -1028,7 +1028,7 @@
       ],
       "order": 42,
       "note": "又輕又短，注音寫在前面（˙ㄇㄚ）。",
-      "unitId": "semester.c1-baggage",
+      "episodeId": "semester.c1-baggage",
       "tags": [
         "script"
       ]
