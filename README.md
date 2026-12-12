@@ -1,6 +1,6 @@
 # Noema
 
-以「名詞概念（Noun Concept）」為核心的多語言學習工具，給 `git pull` 下來的人在自己電腦上使用。目前支援中文、英文、印尼文，之後會加入西班牙文、法文等語言。架構是 TypeScript 全端：React 前端加上一個小的 Node 本機伺服器，學習內容與進度存成 Vault 資料夾裡的 JSON 檔，可以放進另一個 private Git repo 同步。靜態學習模組不需要 AI，動態模組透過 Prompt Bridge、雲端 API 或本地 LLM 三種模式執行。
+以「名詞概念（Noun Concept）」為核心的多語言學習工具，給 `git pull` 下來的人在自己電腦上使用。目前支援中文、英文、印尼文、韓文，之後會加入西班牙文、法文等語言。架構是 TypeScript 全端：React 前端加上一個小的 Node 本機伺服器，學習內容與進度存成 Vault 資料夾裡的 JSON 檔，可以放進另一個 private Git repo 同步。靜態學習模組不需要 AI，動態模組透過 Prompt Bridge、雲端 API 或本地 LLM 三種模式執行。
 
 ## Quick start
 
@@ -20,11 +20,14 @@
 
 共同術語（精確 schema 見 [docs/specs/data-model-spec.md](docs/specs/data-model-spec.md)）：
 
-- **Concept（概念）**：語言無關的學習單位，以 Concept ID 識別，目前以名詞為主。
-- **Lexeme（詞）**：某個語言裡表達某個 Concept 的詞，含詞形、發音、例句。一個 Concept 在一個語言裡可以有多個 Lexeme。
-- **Concept Split（概念拆分）**：一個 Concept 在某語言裡分成多個 Lexeme 時，記錄它們的區分方式。例：中文「米 / 飯 / 稻」↔ 印尼文 `beras / nasi / padi`。
-- **Relation（關係）**：Lexeme 之間的同義、反義關係，只在局部視圖顯示一層。
-- **Card（字卡）**：SRS 複習的單位，指向一個 Concept 與一組語言方向。
+- **Concept（概念）**：語言無關的意義，以 Concept ID 識別，目前以名詞為主。
+- **Lexeme（詞）**：某個語言裡的一個詞或詞組，含詞形與發音。
+- **Sense（詞義）**：詞與概念之間的一條邊，附語感說明與例句。一個詞可以有多個詞義（一詞多義），一個概念可以有多個詞（同義詞）。
+- **Concept Relation（概念關係）**：概念之間有型別的關係，例如 `is_a`、`opposite_of`。
+- **Knowledge Graph / Local Graph（知識圖譜 / 局部圖）**：詞、詞義、概念與概念關係構成的圖。畫面只顯示以某個概念為中心、往外一層的局部圖。
+- **Concept Split（概念拆分）**：上層概念在各語言被分成哪些詞，從圖推導。例：稻米 → 米 / 飯 / 稻 ↔ `beras / nasi / padi` ↔ rice。
+- **Card（字卡）**：概念在學習語言裡有詞就是一張卡，進度依「概念 × 語言」記錄；不另外存。
+- **System Language / Learning Language（系統語言 / 學習語言）**：翻譯用的語言與正在學的語言，相同時為單語模式，不顯示翻譯。
 - **Question（題目）**：選擇題、填空題，或掛在 Passage 下的閱讀測驗題。
 - **Passage（文章）**：閱讀測驗的文章。
 - **Review State（複習狀態）**：個人的 SRS 進度，和內容分開儲存、分開匯出。
@@ -99,7 +102,7 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 - **拿掉 Prompt Bridge 與 BYOK**：一般學習者不會自己申請 API Key，也不會一直複製貼上。改由後端統一呼叫 Flash-Lite 等級的便宜模型，成本自行吸收或放進訂閱費。短文批改每次只要幾百個 token，一個重度使用者一天大約只要幾美分。
 - **對話與故事做成 App 內功能**：Prompt Bridge 的切換流程會傷留存，上市版本要讓這些最吸引人的模組在 App 內完成，練習資料才能回饋到 SRS。
 - **雲端儲存取代 Vault**：一般使用者不會用 Git，需要帳號與雲端同步。
-- **內容品質審核**：三種語言的閱讀文章、同義/反義詞關係、題目，即使由 AI 預先產生，也需要母語者審過。這會是主要成本。
+- **內容品質審核**：各語言的閱讀文章、同義/反義詞關係、題目，即使由 AI 預先產生，也需要母語者審過。這會是主要成本。
 - **官方內容包**：提供經過審核的概念與題庫內容包，使用者自建內容則作為補充。
 
 ## Documentation ownership

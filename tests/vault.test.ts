@@ -38,7 +38,7 @@ describe('Vault 匯入/匯出', () => {
   it('round-trip：匯入 → 匯出 → 匯入到新的 Vault，內容相同', async () => {
     const res = await post('/api/import', { file: await sampleFile() })
     expect(res.status).toBe(200)
-    expect(res.json.report.added.concepts).toBe(4)
+    expect(res.json.report.added.concepts).toBe(8)
 
     const exported = await (await app.request('/api/export')).json()
     const dir2 = await mkdtemp(path.join(tmpdir(), 'noema-vault-'))
@@ -58,27 +58,33 @@ describe('Vault 匯入/匯出', () => {
     }
   })
 
-  it('依概念分檔儲存，詞與拆分放在概念檔裡', async () => {
+  it('概念與詞分檔：關係、字卡跟著概念；詞義跟著詞，依語言分資料夾', async () => {
     await post('/api/import', { file: await sampleFile() })
-    expect((await readdir(path.join(dir, 'concepts'))).sort()).toEqual([
-      'concept.big.json',
-      'concept.rice.json',
-      'concept.small.json',
-      'concept.water.json',
-    ])
-    const rice = JSON.parse(await readFile(path.join(dir, 'concepts', 'concept.rice.json'), 'utf8'))
-    expect(rice.lexemes).toHaveLength(7)
-    expect(rice.splits).toHaveLength(2)
+    expect((await readdir(path.join(dir, 'concepts'))).length).toBe(8)
+    expect((await readdir(path.join(dir, 'lexemes'))).sort()).toEqual(['en', 'id', 'ko', 'zh-Hant'])
+    const cooked = JSON.parse(await readFile(path.join(dir, 'concepts', 'concept.cooked_rice.json'), 'utf8'))
+    expect(cooked.relations).toHaveLength(2)
+    const rice = JSON.parse(await readFile(path.join(dir, 'lexemes', 'en', 'lex.en.rice.json'), 'utf8'))
+    expect(rice.senses).toHaveLength(3)
+  })
+
+  it('刪除或換語言的詞，舊檔案會被移除', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const content = await vault.loadContent()
+    content.lexemes = content.lexemes.map((l) => (l.id === 'lex.en.meal' ? { ...l, lang: 'id' } : l))
+    await vault.saveContent(content)
+    expect(await readdir(path.join(dir, 'lexemes', 'en'))).not.toContain('lex.en.meal.json')
+    expect(await readdir(path.join(dir, 'lexemes', 'id'))).toContain('lex.en.meal.json')
   })
 
   it('重複匯入相同內容不會改動檔案', async () => {
     const file = await sampleFile()
     await post('/api/import', { file })
-    const target = path.join(dir, 'concepts', 'concept.rice.json')
+    const target = path.join(dir, 'lexemes', 'en', 'lex.en.rice.json')
     const before = (await stat(target)).mtimeMs
     await new Promise((r) => setTimeout(r, 20))
     const res = await post('/api/import', { file })
-    expect(res.json.report.unchanged.concepts).toBe(4)
+    expect(res.json.report.unchanged.concepts).toBe(8)
     expect((await stat(target)).mtimeMs).toBe(before)
   })
 
@@ -88,7 +94,7 @@ describe('Vault 匯入/匯出', () => {
     expect(bad.json.issues[0].path).toBe('concepts[0].gloss')
 
     const orphan = await post('/api/import', {
-      file: { format: 'noema', version: 1, lexemes: [{ id: 'l1', conceptId: 'nope', lang: 'en', form: 'x' }] },
+      file: { format: 'noema', version: 1, senses: [{ id: 's1', lexemeId: 'nope', conceptId: 'nope' }] },
     })
     expect(orphan.status).toBe(400)
     expect(await readdir(dir)).toEqual(['vault.json'])
@@ -96,13 +102,13 @@ describe('Vault 匯入/匯出', () => {
 
   it('dryRun 只回報告不寫入', async () => {
     const res = await post('/api/import', { file: await sampleFile(), dryRun: true })
-    expect(res.json.report.added.concepts).toBe(4)
+    expect(res.json.report.added.concepts).toBe(8)
     expect((await vault.loadContent()).concepts).toEqual([])
   })
 
   it('匯出內容不含進度；進度另外匯出', async () => {
     await post('/api/import', { file: await sampleFile() })
-    await post('/api/review', { itemType: 'card', itemId: 'card.rice.zh-id', rating: 4 })
+    await post('/api/review', { itemType: 'concept', itemId: 'concept.cooked_rice', lang: 'id', rating: 4 })
     const exported = await (await app.request('/api/export')).json()
     expect(JSON.stringify(exported)).not.toContain('easeFactor')
     const progress = (await (await app.request('/api/export/progress')).json()) as any
@@ -111,27 +117,40 @@ describe('Vault 匯入/匯出', () => {
 
   it('Vault 裡手改壞的檔案會回報檔名與欄位', async () => {
     await post('/api/import', { file: await sampleFile() })
-    const target = path.join(dir, 'concepts', 'concept.water.json')
+    const target = path.join(dir, 'lexemes', 'id', 'lex.id.air.json')
     const json = JSON.parse(await readFile(target, 'utf8'))
-    json.lexemes[0].lang = 'xx'
+    json.senses[0].register = 'casual'
     await writeFile(target, JSON.stringify(json))
     const res = await app.request('/api/vault')
     expect(res.status).toBe(500)
     const body = (await res.json()) as any
-    expect(body.issues[0].path).toBe('concepts/concept.water.json:lexemes[0].lang')
+    expect(body.issues[0].path).toBe('lexemes/id/lex.id.air.json:senses[0].register')
   })
 })
 
 describe('複習', () => {
   it('更新進度檔', async () => {
     await post('/api/import', { file: await sampleFile() })
-    const res = await post('/api/review', { itemType: 'card', itemId: 'card.rice.zh-id', rating: 4 })
+    const res = await post('/api/review', { itemType: 'concept', itemId: 'concept.cooked_rice', lang: 'id', rating: 4 })
     expect(res.json.repetitions).toBe(1)
     expect(await vault.loadProgress()).toHaveLength(1)
   })
 
-  it('不存在的項目回 404', async () => {
-    const res = await post('/api/review', { itemType: 'card', itemId: 'nope', rating: 4 })
-    expect(res.status).toBe(404)
+  it('同一個概念在不同語言的進度分開記', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    await post('/api/review', { itemType: 'concept', itemId: 'concept.cooked_rice', lang: 'id', rating: 4 })
+    await post('/api/review', { itemType: 'concept', itemId: 'concept.cooked_rice', lang: 'en', rating: 1 })
+    const states = await vault.loadProgress()
+    expect(states.map((s) => [s.lang, s.repetitions])).toEqual([
+      ['en', 0],
+      ['id', 1],
+    ])
+  })
+
+  it('不存在的項目、或該語言沒有詞的概念回 404', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    expect((await post('/api/review', { itemType: 'concept', itemId: 'nope', lang: 'id', rating: 4 })).status).toBe(404)
+    expect((await post('/api/review', { itemType: 'concept', itemId: 'concept.rice', lang: 'id', rating: 4 })).status).toBe(404)
+    expect((await post('/api/review', { itemType: 'concept', itemId: 'concept.water', rating: 4 })).status).toBe(400)
   })
 })

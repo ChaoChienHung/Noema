@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, isDue, review } from '../shared/srs.ts'
 
-const item = { itemType: 'card' as const, itemId: 'k1' }
+const item = { itemType: 'concept' as const, itemId: 'c1', lang: 'id' }
 const day = (d: string) => new Date(`${d}T09:00:00`)
 
 describe('SM-2', () => {

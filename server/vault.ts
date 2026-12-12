@@ -3,10 +3,10 @@
  *
  *   <vault>/
  *     vault.json                    檔頭與格式版本
- *     concepts/<conceptId>.json     概念 + 各語言的詞 + 概念拆分 + 字卡
+ *     concepts/<conceptId>.json     概念 + 從它出發的概念關係
+ *     lexemes/<lang>/<lexemeId>.json 詞 + 它的詞義（連到哪些概念）
  *     passages/<passageId>.json     閱讀文章
  *     questions/<questionId>.json   題目
- *     relations.json                同義/反義關係
  *     progress/review-states.json   個人 SRS 進度（和內容分開）
  *
  * 規格見 docs/specs/vault-spec.md。
@@ -18,25 +18,27 @@ import { formatIssues } from './issues.ts'
 import {
   EXCHANGE_VERSION,
   ID_PATTERN,
-  cardSchema,
   conceptSchema,
-  conceptSplitSchema,
+  conceptRelationSchema,
   emptyContent,
   lexemeSchema,
   passageSchema,
   questionSchema,
-  relationSchema,
   reviewStateSchema,
+  senseSchema,
   type ContentData,
   type ReviewState,
 } from '../shared/model.ts'
 import { reviewKey } from '../shared/exchange.ts'
+import { isKnownLanguage } from '../shared/languages.ts'
 
-const conceptBundleSchema = z.object({
+const conceptFileSchema = z.object({
   concept: conceptSchema,
-  lexemes: z.array(lexemeSchema).default([]),
-  splits: z.array(conceptSplitSchema).default([]),
-  cards: z.array(cardSchema).default([]),
+  relations: z.array(conceptRelationSchema).default([]),
+})
+const lexemeFileSchema = z.object({
+  lexeme: lexemeSchema,
+  senses: z.array(senseSchema).default([]),
 })
 const passageFileSchema = z.object({ passage: passageSchema })
 const questionFileSchema = z.object({ question: questionSchema })
@@ -88,6 +90,14 @@ async function listJsonIds(dir: string): Promise<string[]> {
   return names.filter((n) => n.endsWith('.json')).map((n) => n.slice(0, -'.json'.length))
 }
 
+async function listDirs(dir: string): Promise<string[]> {
+  const entries = await readdir(dir, { withFileTypes: true }).catch((err: NodeJS.ErrnoException) => {
+    if (err.code === 'ENOENT') return []
+    throw err
+  })
+  return entries.filter((e) => e.isDirectory()).map((e) => e.name)
+}
+
 /** ID 已由 schema 限制字元；這裡再檢查一次，確保不會寫到 Vault 外面。 */
 function entityFile(dir: string, id: string): string {
   if (!ID_PATTERN.test(id)) throw new VaultError(`不合法的 ID：${id}`)
@@ -111,8 +121,8 @@ export class Vault {
   private get questionsDir() {
     return path.join(this.root, 'questions')
   }
-  private get relationsFile() {
-    return path.join(this.root, 'relations.json')
+  private get lexemesDir() {
+    return path.join(this.root, 'lexemes')
   }
   private get progressFile() {
     return path.join(this.root, 'progress', 'review-states.json')
@@ -146,19 +156,37 @@ export class Vault {
 
     for (const id of await listJsonIds(this.conceptsDir)) {
       const rel = `concepts/${id}.json`
-      const parsed = conceptBundleSchema.safeParse(await readJson(path.join(this.conceptsDir, `${id}.json`)))
+      const parsed = conceptFileSchema.safeParse(await readJson(path.join(this.conceptsDir, `${id}.json`)))
       if (!parsed.success) {
         issues.push(...formatIssues(parsed.error, rel))
         continue
       }
-      const b = parsed.data
-      if (b.concept.id !== id) issues.push({ path: rel, message: `檔名與 concept.id（${b.concept.id}）不一致` })
-      const foreign = [...b.lexemes, ...b.splits, ...b.cards].find((x) => x.conceptId !== b.concept.id)
-      if (foreign) issues.push({ path: rel, message: `內含屬於其他概念（${foreign.conceptId}）的項目` })
-      content.concepts.push(b.concept)
-      content.lexemes.push(...b.lexemes)
-      content.splits.push(...b.splits)
-      content.cards.push(...b.cards)
+      const f = parsed.data
+      if (f.concept.id !== id) issues.push({ path: rel, message: `檔名與 concept.id（${f.concept.id}）不一致` })
+      if (f.relations.some((r) => r.from !== id)) issues.push({ path: rel, message: '關係的 from 必須是這個概念' })
+      content.concepts.push(f.concept)
+      content.relations.push(...f.relations)
+    }
+    for (const langDir of await listDirs(this.lexemesDir)) {
+      if (!isKnownLanguage(langDir)) {
+        issues.push({ path: `lexemes/${langDir}/`, message: '不在語言註冊表中的語言資料夾' })
+        continue
+      }
+      const dir = path.join(this.lexemesDir, langDir)
+      for (const id of await listJsonIds(dir)) {
+        const rel = `lexemes/${langDir}/${id}.json`
+        const parsed = lexemeFileSchema.safeParse(await readJson(path.join(dir, `${id}.json`)))
+        if (!parsed.success) {
+          issues.push(...formatIssues(parsed.error, rel))
+          continue
+        }
+        const f = parsed.data
+        if (f.lexeme.id !== id) issues.push({ path: rel, message: `檔名與 lexeme.id（${f.lexeme.id}）不一致` })
+        if (f.lexeme.lang !== langDir) issues.push({ path: rel, message: `lexeme.lang（${f.lexeme.lang}）與資料夾不一致` })
+        if (f.senses.some((s) => s.lexemeId !== id)) issues.push({ path: rel, message: '詞義的 lexemeId 必須是這個詞' })
+        content.lexemes.push(f.lexeme)
+        content.senses.push(...f.senses)
+      }
     }
     for (const id of await listJsonIds(this.passagesDir)) {
       const rel = `passages/${id}.json`
@@ -174,9 +202,6 @@ export class Vault {
       else if (parsed.data.question.id !== id) issues.push({ path: rel, message: '檔名與 question.id 不一致' })
       else content.questions.push(parsed.data.question)
     }
-    const relations = z.array(relationSchema).safeParse((await readJson(this.relationsFile)) ?? [])
-    if (!relations.success) issues.push(...formatIssues(relations.error, 'relations.json'))
-    else content.relations = relations.data
 
     if (issues.length) throw new VaultError('Vault 內有格式錯誤的檔案', issues)
     return content
@@ -184,25 +209,35 @@ export class Vault {
 
   /** 把整份內容寫回 Vault：只寫有變的檔案，刪掉已不存在的項目。 */
   async saveContent(content: ContentData): Promise<void> {
-    const byConcept = new Map(
+    const conceptFiles = new Map(
       content.concepts.map((concept) => [
         concept.id,
-        { concept, lexemes: [] as ContentData['lexemes'], splits: [] as ContentData['splits'], cards: [] as ContentData['cards'] },
+        { concept, relations: [] as ContentData['relations'] },
       ]),
     )
-    const bundleOf = (conceptId: string) => {
-      const b = byConcept.get(conceptId)
-      if (!b) throw new VaultError(`找不到概念 ${conceptId}，無法寫入`)
-      return b
+    const conceptFile = (conceptId: string) => {
+      const f = conceptFiles.get(conceptId)
+      if (!f) throw new VaultError(`找不到概念 ${conceptId}，無法寫入`)
+      return f
     }
-    content.lexemes.forEach((l) => bundleOf(l.conceptId).lexemes.push(l))
-    content.splits.forEach((s) => bundleOf(s.conceptId).splits.push(s))
-    content.cards.forEach((c) => bundleOf(c.conceptId).cards.push(c))
+    content.relations.forEach((r) => conceptFile(r.from).relations.push(r))
 
-    await this.syncDir(this.conceptsDir, new Map([...byConcept].map(([id, b]) => [id, toJson(b)])))
+    const lexemeFiles = new Map(content.lexemes.map((lexeme) => [lexeme.id, { lexeme, senses: [] as ContentData['senses'] }]))
+    for (const s of content.senses) {
+      const f = lexemeFiles.get(s.lexemeId)
+      if (!f) throw new VaultError(`找不到詞 ${s.lexemeId}，無法寫入`)
+      f.senses.push(s)
+    }
+
+    await this.syncDir(this.conceptsDir, new Map([...conceptFiles].map(([id, f]) => [id, toJson(f)])))
+    const langs = new Set([...(await listDirs(this.lexemesDir)), ...content.lexemes.map((l) => l.lang)])
+    for (const lang of langs) {
+      if (!isKnownLanguage(lang)) continue
+      const files = [...lexemeFiles.values()].filter((f) => f.lexeme.lang === lang)
+      await this.syncDir(path.join(this.lexemesDir, lang), new Map(files.map((f) => [f.lexeme.id, toJson(f)])))
+    }
     await this.syncDir(this.passagesDir, new Map(content.passages.map((p) => [p.id, toJson({ passage: p })])))
     await this.syncDir(this.questionsDir, new Map(content.questions.map((q) => [q.id, toJson({ question: q })])))
-    await writeIfChanged(this.relationsFile, toJson(content.relations))
   }
 
   private async syncDir(dir: string, files: Map<string, string>): Promise<void> {

@@ -1,74 +1,210 @@
-import { LANGUAGES } from '../../shared/languages.ts'
-import type { Concept, ContentData, Lexeme } from '../../shared/model.ts'
+import type { ContentGraph, Neighbor, WordSense } from '../../shared/graph.ts'
+import { languageName, LANGUAGES, LANG_DATA_LABELS } from '../../shared/languages.ts'
+import type { Concept } from '../../shared/model.ts'
+import { conceptLabel } from '../conceptLabel.ts'
+import { isMonolingual, type Settings } from '../settings.ts'
 
-/** 單一概念的各語言詞形，以及概念拆分的說明。 */
-export function ConceptDetail({
-  concept,
-  content,
-  langs = LANGUAGES.map((l) => l.code),
-}: {
+const REGISTER_LABELS = { formal: '正式', neutral: '中性', informal: '口語' } as const
+
+const NEIGHBOR_GROUPS: { relation: Neighbor['relation']; label: string }[] = [
+  { relation: 'is_a', label: '屬於' },
+  { relation: 'is_a_inverse', label: '細分為' },
+  { relation: 'part_of', label: '是…的一部分' },
+  { relation: 'part_of_inverse', label: '包含' },
+  { relation: 'opposite_of', label: '反義' },
+  { relation: 'contrasts_with', label: '對照' },
+  { relation: 'relates_to', label: '相關' },
+]
+
+interface Props {
+  graph: ContentGraph
   concept: Concept
-  content: ContentData
-  langs?: string[]
-}) {
-  const lexemes = content.lexemes.filter((l) => l.conceptId === concept.id)
+  settings: Settings
+  /** 提供時，相關概念可以點擊跳轉 */
+  onNavigate?: (conceptId: string) => void
+}
+
+/** 以一個概念為中心、往外一層的局部視圖。 */
+export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
+  const mono = isMonolingual(settings)
+  const learnWords = graph.wordsFor(concept.id, settings.learnLang)
+  const systemWords = mono ? [] : graph.wordsFor(concept.id, settings.systemLang)
+  const otherLangs = LANGUAGES.map((l) => l.code).filter((l) => l !== settings.learnLang && l !== settings.systemLang)
+  const splitLangs = mono ? [settings.learnLang] : [settings.learnLang, settings.systemLang]
+  const split = graph.split(concept.id, splitLangs)
+  const neighbors = graph.neighbors(concept.id)
+
+  const conceptLink = (c: Concept, text = conceptLabel(graph, c, settings)) =>
+    onNavigate ? (
+      <button className="link" onClick={() => onNavigate(c.id)} title={c.gloss}>
+        {text}
+      </button>
+    ) : (
+      <span title={c.gloss}>{text}</span>
+    )
+
   return (
     <div className="concept-detail">
-      {langs.map((code) => {
-        const words = lexemes.filter((l) => l.lang === code)
-        if (!words.length) return null
-        const split = content.splits.find((s) => s.conceptId === concept.id && s.lang === code)
-        const ordered = split
-          ? (split.lexemeIds.map((id) => words.find((w) => w.id === id)).filter(Boolean) as Lexeme[])
-          : words
-        return (
-          <section key={code} className="lang-block" lang={code}>
-            <h3 className="lang-name">{LANGUAGES.find((l) => l.code === code)?.name ?? code}</h3>
-            <ul className="lexemes">
-              {ordered.map((w) => (
-                <li key={w.id}>
-                  <span className="form">{w.form}</span>
-                  {w.pronunciation && <span className="pron">{w.pronunciation}</span>}
-                  <RelationTags lexeme={w} content={content} />
-                  {w.examples.map((ex, i) => (
-                    <p key={i} className="example">
-                      {ex.text}
-                      {ex.translation && <span className="muted"> — {ex.translation}</span>}
-                    </p>
+      <section className="lang-block" lang={settings.learnLang}>
+        <h3 className="lang-name">{languageName(settings.learnLang)}</h3>
+        {learnWords.length === 0 ? (
+          <p className="muted">這個概念在 {languageName(settings.learnLang)} 還沒有詞。</p>
+        ) : (
+          <ul className="lexemes">
+            {learnWords.map((w) => (
+              <WordItem key={w.sense.id} word={w} graph={graph} concept={concept} settings={settings} conceptLink={conceptLink} />
+            ))}
+          </ul>
+        )}
+      </section>
+
+      {systemWords.length > 0 && (
+        <section className="lang-block" lang={settings.systemLang}>
+          <h3 className="lang-name">{languageName(settings.systemLang)}</h3>
+          <p className="translation-words">
+            {systemWords.map((w, i) => (
+              <span key={w.sense.id}>
+                {i > 0 && ' / '}
+                <span className="form-small">{w.lexeme.form}</span>
+                {w.sense.note && <span className="muted">（{w.sense.note}）</span>}
+              </span>
+            ))}
+          </p>
+        </section>
+      )}
+
+      {split.length > 0 && (
+        <section className="lang-block">
+          <h3 className="lang-name">細分</h3>
+          <table className="split-table">
+            <thead>
+              <tr>
+                <th />
+                {splitLangs.map((l) => (
+                  <th key={l}>{languageName(l)}</th>
+                ))}
+              </tr>
+            </thead>
+            <tbody>
+              {split.map((row) => (
+                <tr key={row.concept.id}>
+                  <td>{conceptLink(row.concept, row.concept.gloss)}</td>
+                  {splitLangs.map((l) => (
+                    <td key={l} lang={l}>
+                      {row.words[l].map((x) => x.form).join(' / ') || <span className="muted">—</span>}
+                    </td>
                   ))}
-                </li>
+                </tr>
               ))}
-            </ul>
-            {split && (
-              <p className="split-note">
-                <strong>拆成 {split.lexemeIds.length} 個詞：</strong>
-                {split.note}
+            </tbody>
+          </table>
+        </section>
+      )}
+
+      {neighbors.length > 0 && (
+        <section className="lang-block">
+          <h3 className="lang-name">相關概念</h3>
+          <dl className="neighbors">
+            {NEIGHBOR_GROUPS.map((g) => {
+              const items = neighbors.filter((n) => n.relation === g.relation)
+              if (!items.length) return null
+              return (
+                <div key={g.relation}>
+                  <dt>{g.label}</dt>
+                  <dd>
+                    {items.map((n, i) => (
+                      <span key={n.concept.id}>
+                        {i > 0 && '、'}
+                        {conceptLink(n.concept)}
+                        {!n.concept.gloss.toLowerCase().startsWith(conceptLabel(graph, n.concept, settings).toLowerCase()) && (
+                          <span className="muted small">（{n.concept.gloss}）</span>
+                        )}
+                      </span>
+                    ))}
+                  </dd>
+                </div>
+              )
+            })}
+          </dl>
+        </section>
+      )}
+
+      {otherLangs.some((l) => graph.wordsFor(concept.id, l).length) && (
+        <details className="lang-block other-langs">
+          <summary className="muted">其他語言</summary>
+          {otherLangs.map((l) => {
+            const words = graph.wordsFor(concept.id, l)
+            if (!words.length) return null
+            return (
+              <p key={l} lang={l}>
+                <span className="muted">{languageName(l)}：</span>
+                {words.map((w) => w.lexeme.form).join(' / ')}
               </p>
-            )}
-          </section>
-        )
-      })}
+            )
+          })}
+        </details>
+      )}
     </div>
   )
 }
 
-/** 同義/反義詞的局部視圖：只顯示相鄰一層。 */
-function RelationTags({ lexeme, content }: { lexeme: Lexeme; content: ContentData }) {
-  const related = content.relations
-    .filter((r) => r.fromLexemeId === lexeme.id || r.toLexemeId === lexeme.id)
-    .map((r) => ({
-      type: r.type,
-      other: content.lexemes.find((l) => l.id === (r.fromLexemeId === lexeme.id ? r.toLexemeId : r.fromLexemeId)),
-    }))
-    .filter((r) => r.other)
-  if (!related.length) return null
+function WordItem({
+  word,
+  graph,
+  concept,
+  settings,
+  conceptLink,
+}: {
+  word: WordSense
+  graph: ContentGraph
+  concept: Concept
+  settings: Settings
+  conceptLink: (c: Concept, text?: string) => React.ReactNode
+}) {
+  const { lexeme, sense } = word
+  const mono = isMonolingual(settings)
+  const others = graph.otherMeanings(lexeme.id, concept.id)
+  const antonyms = graph.antonyms(lexeme.id)
   return (
-    <span className="relations">
-      {related.map((r, i) => (
-        <span key={i} className={`relation ${r.type}`}>
-          {r.type === 'synonym' ? '≈' : '↔'} {r.other!.form}
-        </span>
-      ))}
-    </span>
+    <li>
+      <span className="form">{lexeme.form}</span>
+      {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
+      {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
+        key in LANG_DATA_LABELS && typeof value === 'string' ? (
+          <span key={key} className="badge">
+            {LANG_DATA_LABELS[key]} {value}
+          </span>
+        ) : null,
+      )}
+      {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
+      {sense.note && <p className="sense-note">{sense.note}</p>}
+      {sense.examples.map((ex, i) => {
+        const translation = mono ? undefined : ex.translations?.[settings.systemLang]
+        return (
+          <p key={i} className="example">
+            {ex.text}
+            {translation && <span className="muted"> — {translation}</span>}
+          </p>
+        )
+      })}
+      {(others.length > 0 || antonyms.length > 0) && (
+        <p className="word-links">
+          {others.length > 0 && (
+            <span>
+              也表示：
+              {others.map((c, i) => (
+                <span key={c.id}>
+                  {i > 0 && '、'}
+                  {conceptLink(c, c.gloss)}
+                </span>
+              ))}
+            </span>
+          )}
+          {antonyms.length > 0 && (
+            <span className="relation antonym">反義：{antonyms.map((a) => a.form).join('、')}</span>
+          )}
+        </p>
+      )}
+    </li>
   )
 }

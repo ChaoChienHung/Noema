@@ -31,7 +31,7 @@ export function addDays(date: string, days: number): string {
 
 export function review(
   previous: ReviewState | undefined,
-  item: Pick<ReviewState, 'itemType' | 'itemId'>,
+  item: Pick<ReviewState, 'itemType' | 'itemId' | 'lang'>,
   rating: Rating,
   now: Date = new Date(),
 ): ReviewState {
@@ -54,6 +54,7 @@ export function review(
   return {
     itemType: item.itemType,
     itemId: item.itemId,
+    ...(item.lang ? { lang: item.lang } : {}),
     easeFactor: Math.round(nextEase * 1000) / 1000,
     intervalDays: nextInterval,
     repetitions: nextReps,

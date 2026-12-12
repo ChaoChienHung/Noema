@@ -17,9 +17,9 @@
 | 功能／工作範圍 | 主要資料夾 | 從這裡開始讀 |
 | --- | --- | --- |
 | 整體架構、API 與模組狀態 | `src/`、`server/`、`shared/` | [specs/architecture-spec.md](specs/architecture-spec.md) |
-| 資料模型、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md) |
+| 資料模型、知識圖譜、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/graph.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md)；新增或整理概念前讀 [guide/concept-modeling-guide.md](guide/concept-modeling-guide.md) |
 | Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |
-| 字卡與 SRS | `shared/srs.ts`、`src/modules/ReviewView.tsx` | [specs/data-model-spec.md](specs/data-model-spec.md) 的 SRS 章節 |
+| 字卡、SRS 與語言設定 | `shared/srs.ts`、`src/modules/ReviewView.tsx`、`src/settings.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「字卡與 SRS」「使用者設定」 |
 | AI 模式（Prompt Bridge、Cloud API、Local LLM） | 待建立 | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) |
 | 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |
 | 畫面與樣式 | `src/modules/`、`src/components/`、`src/styles/` | [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |

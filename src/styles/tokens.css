@@ -15,7 +15,6 @@
   --color-accent-soft: #e3efe9;
   --color-danger: #b3261e;
   --color-danger-soft: #fbeaea;
-  --color-synonym: #2f5f8f;
   --color-antonym: #8f4a2f;
 
   --space-1: 4px;
@@ -41,7 +40,6 @@
     --color-accent-soft: #22332d;
     --color-danger: #f2b8b5;
     --color-danger-soft: #3a2120;
-    --color-synonym: #8cb8e6;
     --color-antonym: #e6a98c;
   }
 }

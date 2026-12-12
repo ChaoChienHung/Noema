@@ -9,15 +9,22 @@ function sample(): ContentData {
     {
       format: 'noema',
       version: 1,
-      concepts: [{ id: 'c.rice', gloss: 'rice', tags: ['food'] }, { id: 'c.big', gloss: 'big' }],
-      lexemes: [
-        { id: 'l.zh.mi', conceptId: 'c.rice', lang: 'zh-Hant', form: '米' },
-        { id: 'l.zh.fan', conceptId: 'c.rice', lang: 'zh-Hant', form: '飯' },
-        { id: 'l.id.nasi', conceptId: 'c.rice', lang: 'id', form: 'nasi' },
-        { id: 'l.en.big', conceptId: 'c.big', lang: 'en', form: 'big' },
+      concepts: [
+        { id: 'c.rice', gloss: 'rice', tags: ['food'] },
+        { id: 'c.cooked', gloss: 'cooked rice', tags: ['food'] },
+        { id: 'c.big', gloss: 'big' },
       ],
-      splits: [{ conceptId: 'c.rice', lang: 'zh-Hant', note: '生的 vs 熟的', lexemeIds: ['l.zh.mi', 'l.zh.fan'] }],
-      cards: [{ id: 'k1', conceptId: 'c.rice', frontLang: 'zh-Hant', backLang: 'id' }],
+      relations: [{ from: 'c.cooked', type: 'is_a', to: 'c.rice' }],
+      lexemes: [
+        { id: 'l.zh.fan', lang: 'zh-Hant', form: '飯' },
+        { id: 'l.id.nasi', lang: 'id', form: 'nasi' },
+        { id: 'l.en.big', lang: 'en', form: 'big' },
+      ],
+      senses: [
+        { id: 's1', lexemeId: 'l.zh.fan', conceptId: 'c.cooked' },
+        { id: 's2', lexemeId: 'l.id.nasi', conceptId: 'c.cooked' },
+        { id: 's3', lexemeId: 'l.en.big', conceptId: 'c.big' },
+      ],
     },
     NOW,
   )
@@ -48,7 +55,7 @@ describe('parseExchangeFile', () => {
     const parsed = parseExchangeFile({
       format: 'noema',
       version: 1,
-      lexemes: [{ id: 'l1', conceptId: 'c1', lang: 'xx', form: 'a' }],
+      lexemes: [{ id: 'l1', lang: 'xx', form: 'a' }],
     })
     expect(parsed.ok).toBe(false)
     if (parsed.ok) return
@@ -93,13 +100,31 @@ describe('checkReferences', () => {
     expect(checkReferences(sample())).toEqual([])
   })
 
-  it('找出懸空參照與不屬於該概念的拆分', () => {
+  it('找出懸空參照、沒有詞義的詞與重複的詞義', () => {
     const content = sample()
-    content.lexemes.push({ ...content.lexemes[0], id: 'l.orphan', conceptId: 'c.none' })
-    content.splits.push({ conceptId: 'c.rice', lang: 'id', note: 'x', lexemeIds: ['l.id.nasi', 'l.zh.mi'] })
+    content.senses.push({ id: 's4', lexemeId: 'l.none', conceptId: 'c.none', examples: [] })
+    content.senses.push({ id: 's5', lexemeId: 'l.zh.fan', conceptId: 'c.cooked', examples: [] })
+    content.lexemes.push({ ...content.lexemes[0], id: 'l.orphan' })
     const paths = checkReferences(content).map((i) => i.path)
-    expect(paths).toContain('lexemes[4].conceptId')
-    expect(paths).toContain('splits[1].lexemeIds[1]')
+    expect(paths).toEqual(['senses[3].lexemeId', 'senses[3].conceptId', 'senses[4]', 'lexemes[3]'])
+  })
+
+  it('is_a 不能形成循環', () => {
+    const content = sample()
+    content.relations.push({ from: 'c.rice', type: 'is_a', to: 'c.cooked' })
+    expect(checkReferences(content).map((i) => i.message)).toEqual(['is_a 關係形成循環：c.cooked → c.rice → c.cooked'])
+  })
+
+  it('對稱關係 a↔b 與 b↔a 視為重複', () => {
+    const parsed = parseExchangeFile({
+      format: 'noema',
+      version: 1,
+      relations: [
+        { from: 'a', type: 'opposite_of', to: 'b' },
+        { from: 'b', type: 'opposite_of', to: 'a' },
+      ],
+    })
+    expect(parsed.ok).toBe(false)
   })
 })
 
@@ -108,12 +133,12 @@ describe('mergeContent', () => {
     const existing = sample()
     const incoming = sample()
     incoming.concepts[0] = { ...incoming.concepts[0], updatedAt: '2027-01-01T00:00:00.000Z' }
-    incoming.concepts[1] = { ...incoming.concepts[1], gloss: 'large' }
-    incoming.concepts.push({ ...incoming.concepts[1], id: 'c.new' })
+    incoming.concepts[2] = { ...incoming.concepts[2], gloss: 'large' }
+    incoming.concepts.push({ ...incoming.concepts[2], id: 'c.new' })
 
     const { result, report } = mergeContent(existing, incoming)
     expect(report.added.concepts).toBe(1)
-    expect(report.unchanged.concepts).toBe(1)
+    expect(report.unchanged.concepts).toBe(2)
     expect(report.conflicts).toHaveLength(1)
     expect(report.conflicts[0].key).toBe('c.big')
     expect(result.concepts.find((c) => c.id === 'c.big')?.gloss).toBe('big')
@@ -130,16 +155,18 @@ describe('mergeContent', () => {
 })
 
 describe('filterContent', () => {
-  it('依語言篩選時只留該語言的詞與拆分', () => {
+  it('依語言篩選時只留該語言的詞與詞義', () => {
     const filtered = filterContent(sample(), { lang: 'id' })
     expect(filtered.lexemes.map((l) => l.id)).toEqual(['l.id.nasi'])
-    expect(filtered.splits).toEqual([])
-    expect(filtered.cards).toHaveLength(1)
+    expect(filtered.senses.map((s) => s.id)).toEqual(['s2'])
+    expect(checkReferences(filtered)).toEqual([])
   })
 
   it('依標籤篩選，結果仍然參照完整', () => {
     const filtered = filterContent(sample(), { tag: 'food' })
-    expect(filtered.concepts.map((c) => c.id)).toEqual(['c.rice'])
+    expect(filtered.concepts.map((c) => c.id)).toEqual(['c.rice', 'c.cooked'])
+    expect(filtered.relations).toHaveLength(1)
+    expect(filtered.lexemes.map((l) => l.id)).toEqual(['l.zh.fan', 'l.id.nasi'])
     expect(checkReferences(filtered)).toEqual([])
   })
 })

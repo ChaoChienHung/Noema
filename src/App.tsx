@@ -1,5 +1,8 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
+import { ContentGraph } from '../shared/graph.ts'
+import { LANGUAGES } from '../shared/languages.ts'
 import { api, ApiError, type VaultSnapshot } from './api.ts'
+import { useSettings } from './settings.ts'
 import { ConceptsView } from './modules/ConceptsView.tsx'
 import { ReviewView } from './modules/ReviewView.tsx'
 import { ExchangeView } from './modules/ExchangeView.tsx'
@@ -16,6 +19,8 @@ export function App() {
   const [tab, setTab] = useState<TabId>('review')
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [error, setError] = useState<ApiError>()
+  const [settings, updateSettings] = useSettings()
+  const graph = useMemo(() => (snapshot ? new ContentGraph(snapshot.content) : undefined), [snapshot])
 
   const reload = useCallback(async () => {
     try {
@@ -53,6 +58,28 @@ export function App() {
             </button>
           ))}
         </nav>
+        <div className="lang-settings">
+          <label>
+            <span className="muted">系統語言</span>
+            <select value={settings.systemLang} onChange={(e) => updateSettings({ systemLang: e.target.value })}>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label>
+            <span className="muted">學習語言</span>
+            <select value={settings.learnLang} onChange={(e) => updateSettings({ learnLang: e.target.value })}>
+              {LANGUAGES.map((l) => (
+                <option key={l.code} value={l.code}>
+                  {l.name}
+                </option>
+              ))}
+            </select>
+          </label>
+        </div>
       </header>
 
       <main className="app-main">
@@ -64,8 +91,10 @@ export function App() {
           </section>
         )}
         {!snapshot && !error && <p className="muted">載入中…</p>}
-        {snapshot && tab === 'review' && <ReviewView snapshot={snapshot} onChange={reload} />}
-        {snapshot && tab === 'concepts' && <ConceptsView content={snapshot.content} />}
+        {snapshot && graph && tab === 'review' && (
+          <ReviewView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />
+        )}
+        {graph && tab === 'concepts' && <ConceptsView graph={graph} settings={settings} />}
         {snapshot && tab === 'exchange' && <ExchangeView snapshot={snapshot} onChange={reload} />}
       </main>
 

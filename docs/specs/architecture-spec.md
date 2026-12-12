@@ -12,6 +12,7 @@ Noema 是在本機執行的 TypeScript 全端 App：React 前端 + Hono 本機�
 本機伺服器（server/，預設 127.0.0.1:5174）
   路由（server/app.ts）
      ├── shared/exchange.ts   驗證、合併、參照檢查、篩選（唯一的批次寫入流程）
+     ├── shared/graph.ts      從知識圖譜推導局部視圖（同義、反義、多義、細分）
      ├── shared/srs.ts        SM-2 排程（純函式）
      ├── server/vault.ts      讀寫 Vault 檔案（唯一碰檔案的地方）
      └── AI Provider（待實作） Mode B / C 經由伺服器呼叫，API Key 留在 .env.local
@@ -34,7 +35,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | GET | `/api/export/progress` | 匯出進度檔 |
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
 | POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準 |
-| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating }`，回傳新的 Review State |
+| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating, lang? }`（`concept` 必須有 `lang`），回傳新的 Review State |
 
 錯誤回應格式：`{ error: string, issues?: { path, message }[] }`。驗證錯誤回 400；Vault 內檔案損壞回 500，`issues[].path` 以 `檔案:欄位路徑` 標示。
 
@@ -42,9 +43,9 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 
 | 模組 | 類型 | 狀態 |
 | --- | --- | --- |
-| 字卡 + SRS 複習 | 靜態 | 已實作 |
-| 概念瀏覽、概念拆分顯示 | 靜態 | 已實作 |
-| 同義/反義詞局部視圖 | 靜態 | 已實作（在概念詳細中顯示相鄰一層） |
+| 字卡 + SRS 複習（依學習語言，支援單語模式） | 靜態 | 已實作 |
+| 概念局部圖：詞義、同義、反義、一詞多義、細分、相關概念（可點擊跳轉） | 靜態 | 已實作 |
+| 系統語言／學習語言設定 | 靜態 | 已實作（介面文字尚未多語化） |
 | 匯入/匯出（含衝突處理） | 靜態 | 已實作 |
 | 選擇題、填空題、閱讀測驗練習 | 靜態 | 資料模型已有，畫面待實作 |
 | 內容編輯器（手動建立） | 靜態 | 待實作 |

@@ -22,12 +22,26 @@
   - **Acceptance:** 能依到期順序練習題目；填空題比對 `{{答案}}`；答完顯示 `explanation`；閱讀測驗先顯示文章再出題。
 
 - [ ] P1 手動建立內容
-  - **Scope:** Concept + Lexeme + Concept Split 編輯器；選擇題、填空題（`{{blank}}` 語法，參考 Mentorion 的 `ManualQuestionComposer`）、閱讀測驗（Passage + 多題）；建立概念時可勾選要產生哪些方向的字卡。
+  - **Scope:** Concept、Lexeme、Sense、概念關係的編輯器（新增詞時可搜尋並連到既有概念）；選擇題、填空題（`{{blank}}` 語法，參考 Mentorion 的 `ManualQuestionComposer`）、閱讀測驗（Passage + 多題）。
   - **Acceptance:** 建立的內容走 `/api/import` 的同一套驗證寫入；錯誤顯示在對應欄位旁。
 
-- [ ] P1 同義/反義詞可點擊跳轉
-  - **Context:** 概念詳細已顯示相鄰一層的關係，但不能點。
-  - **Acceptance:** 點擊相關詞時切換到該詞所屬的概念。
+- [ ] P1 介面多語化
+  - **Context:** 系統語言目前只影響翻譯，介面文字固定是中文。
+  - **Scope:** `src/` 的介面字串集中到一個語言檔，依 `systemLang` 顯示；先支援 `zh-Hant`、`en`、`id`、`ko`。
+  - **Acceptance:** 切換系統語言後，所有介面文字跟著改變；缺少的翻譯退回英文。
+
+- [ ] P2 韓文用言變化與韓文字母練習
+  - **Context:** 加入韓文後，形容詞與動詞只存辭書形（크다），實際文本（例如韓漫對白）多半是變化後的形式（커요、큰）。
+  - **Scope:** 韓文 Lexeme 的 `langData` 記錄變化類型；練習畫面能從變化形找回辭書形；另加韓文字母（한글）拼讀練習。
+  - **Acceptance:** 看到 커요 能查到 크다 的概念頁；字母練習離線可用。
+
+- [ ] P2 反方向字卡（產出）
+  - **Context:** 目前字卡是「看學習語言的詞 → 想意思」（辨識）。
+  - **Acceptance:** 可選擇加入「看系統語言或圖片 → 說出學習語言的詞」的卡片，進度與辨識卡分開記；單語模式下不提供。
+
+- [ ] P2 詞的局部視圖
+  - **Context:** 目前局部圖以概念為中心；從詞出發看它的所有意思也很有用。
+  - **Acceptance:** 點擊詞時顯示該詞所有詞義與各自連到的概念。
 
 - [ ] P2 AI Provider 層與 Mode B
   - **Scope:** `server/`、`shared/`；依 [ai-provider-spec](docs/specs/ai-provider-spec.md)。

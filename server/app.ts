@@ -16,6 +16,7 @@ import {
   type Resolution,
 } from '../shared/exchange.ts'
 import { review, type Rating } from '../shared/srs.ts'
+import { ContentGraph } from '../shared/graph.ts'
 
 const importBodySchema = z.object({
   file: z.unknown(),
@@ -25,8 +26,9 @@ const importBodySchema = z.object({
 })
 
 const reviewBodySchema = z.object({
-  itemType: z.enum(['card', 'question']),
+  itemType: z.enum(['concept', 'question']),
   itemId: z.string(),
+  lang: z.string().optional(),
   rating: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
 })
 
@@ -101,16 +103,22 @@ export function createApp(vault: Vault) {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
     const { itemType, itemId, rating } = body.data
+    // 概念的進度依語言分開；題目本身就屬於某個語言，不記 lang
+    const lang = itemType === 'concept' ? body.data.lang : undefined
+    if (itemType === 'concept' && !lang) return c.json({ error: '複習概念時必須指定 lang' }, 400)
     return vault.exclusive(async () => {
       const content = await vault.loadContent()
       const exists =
-        itemType === 'card' ? content.cards.some((x) => x.id === itemId) : content.questions.some((x) => x.id === itemId)
-      if (!exists) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
+        itemType === 'concept'
+          ? new ContentGraph(content).wordsFor(itemId, lang).length > 0
+          : content.questions.some((x) => x.id === itemId)
+      if (!exists) return c.json({ error: `找不到 ${itemType} ${itemId}${lang ? `（${lang}）` : ''}` }, 404)
       const progress = await vault.loadProgress()
-      const key = reviewKey({ itemType, itemId })
+      const item = { itemType, itemId, lang }
+      const key = reviewKey(item)
       const next = review(
         progress.find((s) => reviewKey(s) === key),
-        { itemType, itemId },
+        item,
         rating as Rating,
       )
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])

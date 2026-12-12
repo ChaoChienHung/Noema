@@ -65,6 +65,10 @@ pre {
   color: var(--color-muted);
 }
 
+.small {
+  font-size: 0.85em;
+}
+
 .row {
   display: flex;
   flex-wrap: wrap;
@@ -171,6 +175,12 @@ pre {
   background: transparent;
 }
 
+.concept-gloss {
+  display: block;
+  font-size: 0.78em;
+  color: var(--color-muted);
+}
+
 .concept-item.active {
   background: var(--color-accent-soft);
 }
@@ -232,19 +242,117 @@ pre {
   font-size: 0.85em;
 }
 
-.relation.synonym {
-  color: var(--color-synonym);
-}
-
 .relation.antonym {
   color: var(--color-antonym);
 }
 
-.split-note {
-  padding: var(--space-2) var(--space-3);
+.lang-settings {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  font-size: 0.85em;
+}
+
+.lang-settings label {
+  display: flex;
+  align-items: center;
+  gap: var(--space-1);
+  white-space: nowrap;
+}
+
+.lang-settings select {
+  padding: var(--space-1) var(--space-2);
+}
+
+button.link {
+  padding: 0;
+  border: none;
+  background: none;
+  color: var(--color-accent);
+  text-decoration: underline;
+  text-underline-offset: 2px;
+}
+
+.gloss {
+  margin-top: calc(-1 * var(--space-3));
+}
+
+.badge {
+  margin-left: var(--space-2);
+  padding: 0 var(--space-2);
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  font-size: 0.75em;
+  color: var(--color-muted);
+}
+
+.sense-note {
+  margin: var(--space-1) 0;
+  padding: var(--space-1) var(--space-3);
   border-left: 3px solid var(--color-accent);
   background: var(--color-accent-soft);
   border-radius: 0 var(--radius) var(--radius) 0;
+  font-size: 0.95em;
+}
+
+.word-links {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  margin: var(--space-1) 0 0;
+  font-size: 0.9em;
+}
+
+.form-small {
+  font-weight: 600;
+}
+
+.split-table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+.split-table th,
+.split-table td {
+  padding: var(--space-1) var(--space-2);
+  border-bottom: 1px solid var(--color-border);
+  text-align: left;
+}
+
+.split-table th {
+  font-weight: 500;
+  color: var(--color-muted);
+  font-size: 0.85em;
+}
+
+.neighbors {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+}
+
+.neighbors div {
+  display: flex;
+  gap: var(--space-3);
+}
+
+.neighbors dt {
+  min-width: 6em;
+  color: var(--color-muted);
+}
+
+.neighbors dd {
+  margin: 0;
+}
+
+.other-langs summary {
+  cursor: pointer;
+  padding: var(--space-3) 0;
+}
+
+.card-context {
+  margin-top: calc(-1 * var(--space-4));
+  color: var(--color-muted);
 }
 
 /* Review */

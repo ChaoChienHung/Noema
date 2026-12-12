@@ -1,6 +1,11 @@
 /**
  * 資料模型與交換格式的 schema（唯一來源）。
  * 契約見 docs/specs/data-model-spec.md；修改欄位前先詢問作者。
+ *
+ * 知識圖譜：
+ *   Lexeme（某語言的詞）──Sense（詞義）──▶ Concept（語言無關的意義）
+ *   Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Concept
+ * 一個詞可以連到多個概念（一詞多義），一個概念也可以有多個詞（同義詞）。
  */
 import { z } from 'zod'
 import { isKnownLanguage } from './languages.ts'
@@ -12,6 +17,11 @@ const id = z.string().regex(ID_PATTERN, 'ID 只能包含英數字、點、底線
 const lang = z.string().refine(isKnownLanguage, { message: '不在語言註冊表中的語言代碼' })
 const timestamp = z.iso.datetime({ offset: true })
 const tags = z.array(z.string().min(1)).default([])
+/** 例句；translations 以語言代碼為鍵，依使用者的系統語言顯示。 */
+const example = z.object({
+  text: z.string().min(1),
+  translations: z.record(lang, z.string().min(1)).optional(),
+})
 
 export const conceptSchema = z.object({
   id,
@@ -22,42 +32,47 @@ export const conceptSchema = z.object({
   updatedAt: timestamp,
 })
 
+/** 有方向的關係：from is_a to（from 是 to 的一種）、from part_of to。 */
+export const DIRECTED_RELATIONS = ['is_a', 'part_of'] as const
+/** 對稱的關係：存一筆，兩個方向都成立。 */
+export const SYMMETRIC_RELATIONS = ['opposite_of', 'contrasts_with', 'relates_to'] as const
+export const RELATION_TYPES = [...DIRECTED_RELATIONS, ...SYMMETRIC_RELATIONS] as const
+export type RelationType = (typeof RELATION_TYPES)[number]
+
+export function isSymmetric(type: RelationType): boolean {
+  return (SYMMETRIC_RELATIONS as readonly string[]).includes(type)
+}
+
+export const conceptRelationSchema = z
+  .object({
+    from: id,
+    type: z.enum(RELATION_TYPES),
+    to: id,
+  })
+  .refine((r) => r.from !== r.to, { message: '關係不能指向自己', path: ['to'] })
+
 export const lexemeSchema = z.object({
   id,
-  conceptId: id,
   lang,
   form: z.string().min(1),
   pronunciation: z.string().optional(),
-  examples: z.array(z.object({ text: z.string().min(1), translation: z.string().optional() })).default([]),
+  /** 語言特有欄位，例：中文量詞 { measureWord: "碗" }、印尼文詞根 { root: "makan" } */
   langData: z.record(z.string(), z.unknown()).optional(),
   createdAt: timestamp,
   updatedAt: timestamp,
 })
 
-export const conceptSplitSchema = z.object({
+export const REGISTERS = ['formal', 'neutral', 'informal'] as const
+
+/** 詞義：詞與概念之間的一條邊。語感、正式程度、用法差異寫在這裡，不另開概念。 */
+export const senseSchema = z.object({
+  id,
+  lexemeId: id,
   conceptId: id,
-  lang,
-  note: z.string().min(1),
-  lexemeIds: z.array(id).min(2, '概念拆分至少要有兩個詞'),
+  note: z.string().min(1).optional(),
+  register: z.enum(REGISTERS).optional(),
+  examples: z.array(example).default([]),
 })
-
-export const relationSchema = z
-  .object({
-    id,
-    type: z.enum(['synonym', 'antonym']),
-    fromLexemeId: id,
-    toLexemeId: id,
-  })
-  .refine((r) => r.fromLexemeId !== r.toLexemeId, { message: '關係不能指向自己', path: ['toLexemeId'] })
-
-export const cardSchema = z
-  .object({
-    id,
-    conceptId: id,
-    frontLang: lang,
-    backLang: lang,
-  })
-  .refine((c) => c.frontLang !== c.backLang, { message: '正反面語言不能相同', path: ['backLang'] })
 
 export const passageSchema = z.object({
   id,
@@ -98,15 +113,22 @@ export const questionSchema = z
     }
   })
 
-export const reviewStateSchema = z.object({
-  itemType: z.enum(['card', 'question']),
+/**
+ * 複習進度。字卡不另外存：概念在學習語言裡有詞，就是一張卡，
+ * 所以概念的進度依「概念 × 語言」分開記（itemType: concept 時必須有 lang）。
+ */
+export const reviewStateSchema = z
+  .object({
+  itemType: z.enum(['concept', 'question']),
   itemId: id,
+  lang: lang.optional(),
   easeFactor: z.number().min(1.3),
   intervalDays: z.number().int().min(0),
   repetitions: z.number().int().min(0),
   dueDate: z.iso.date(),
   lastReviewedAt: timestamp.optional(),
 })
+  .refine((s) => s.itemType !== 'concept' || s.lang !== undefined, { message: '概念的進度必須有 lang', path: ['lang'] })
 
 export const EXCHANGE_VERSION = 1
 
@@ -115,10 +137,9 @@ export const exchangeFileSchema = z.object({
   version: z.literal(EXCHANGE_VERSION),
   exportedAt: timestamp.optional(),
   concepts: z.array(conceptSchema).default([]),
+  relations: z.array(conceptRelationSchema).default([]),
   lexemes: z.array(lexemeSchema).default([]),
-  splits: z.array(conceptSplitSchema).default([]),
-  relations: z.array(relationSchema).default([]),
-  cards: z.array(cardSchema).default([]),
+  senses: z.array(senseSchema).default([]),
   passages: z.array(passageSchema).default([]),
   questions: z.array(questionSchema).default([]),
 })
@@ -131,10 +152,9 @@ export const progressFileSchema = z.object({
 })
 
 export type Concept = z.infer<typeof conceptSchema>
+export type ConceptRelation = z.infer<typeof conceptRelationSchema>
 export type Lexeme = z.infer<typeof lexemeSchema>
-export type ConceptSplit = z.infer<typeof conceptSplitSchema>
-export type Relation = z.infer<typeof relationSchema>
-export type Card = z.infer<typeof cardSchema>
+export type Sense = z.infer<typeof senseSchema>
 export type Passage = z.infer<typeof passageSchema>
 export type Question = z.infer<typeof questionSchema>
 export type ReviewState = z.infer<typeof reviewStateSchema>
@@ -144,15 +164,25 @@ export type ProgressFile = z.infer<typeof progressFileSchema>
 /** 內容本體（交換格式去掉檔頭），也是 Vault 載入後的記憶體表示。 */
 export type ContentData = Omit<ExchangeFile, 'format' | 'version' | 'exportedAt'>
 
-export const ENTITY_KINDS = ['concepts', 'lexemes', 'splits', 'relations', 'cards', 'passages', 'questions'] as const
+export const ENTITY_KINDS = ['concepts', 'relations', 'lexemes', 'senses', 'passages', 'questions'] as const
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 
 export function emptyContent(): ContentData {
-  return { concepts: [], lexemes: [], splits: [], relations: [], cards: [], passages: [], questions: [] }
+  return { concepts: [], relations: [], lexemes: [], senses: [], passages: [], questions: [] }
 }
 
-/** 每種實體在合併時用的鍵；Concept Split 沒有自己的 ID，以「概念 + 語言」識別。 */
-export function entityKey(kind: EntityKind, item: { id?: string; conceptId?: string; lang?: string }): string {
-  if (kind === 'splits') return `${item.conceptId}:${item.lang}`
-  return item.id as string
+/**
+ * 每種實體在合併時用的鍵。概念關係沒有自己的 ID，以「from:type:to」識別；
+ * 對稱關係把兩端排序，讓 a↔b 與 b↔a 視為同一筆。
+ */
+export function entityKey(kind: EntityKind, item: object): string {
+  if (kind === 'relations') {
+    const r = item as ConceptRelation
+    if (isSymmetric(r.type)) {
+      const [a, b] = [r.from, r.to].sort()
+      return `${a}:${r.type}:${b}`
+    }
+    return `${r.from}:${r.type}:${r.to}`
+  }
+  return (item as { id: string }).id
 }

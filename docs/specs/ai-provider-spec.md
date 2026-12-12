@@ -14,9 +14,9 @@ interface LearningTaskRequest {
     | 'conversation'           // 對話練習
     | 'story_generation'       // 故事/對話產生
     | 'content_generation'     // 產生題目、字卡（輸出交換格式）
-  targetLang: string           // 學習的語言
-  nativeLang: string           // 解說用的語言
-  concepts: { conceptId: string; forms: Record<string, string[]> }[] // 相關概念與各語言詞形
+  learnLang: string            // 學習語言
+  systemLang: string           // 解說用的系統語言；和 learnLang 相同時用單語解說
+  concepts: { conceptId: string; gloss: string; forms: Record<string, string[]> }[] // 相關概念與各語言詞形
   userInput?: string           // 使用者的造句或回覆
   history?: { role: 'user' | 'assistant'; content: string }[] // 對話用
   options?: Record<string, unknown> // 例：句型 ID、難度、題數

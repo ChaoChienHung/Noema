@@ -8,10 +8,9 @@ import sampleFood from '../../content/sample-food.json'
 
 const KIND_LABELS: Record<(typeof ENTITY_KINDS)[number], string> = {
   concepts: '概念',
+  relations: '概念關係',
   lexemes: '詞',
-  splits: '概念拆分',
-  relations: '關係',
-  cards: '字卡',
+  senses: '詞義',
   passages: '文章',
   questions: '題目',
 }

@@ -62,10 +62,10 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 ## Repo-wide non-regression invariants
 
 - **單一 schema**：所有資料型別與驗證規則只定義在 `shared/model.ts`（zod），前端、伺服器與測試共用。契約見 `docs/specs/data-model-spec.md`。
-- **概念為核心**：學習內容以語言無關的 Concept ID 為主鍵；各語言的詞（Lexeme）掛在 Concept 上。語言特有的文法不得塞進 Concept 模型。
+- **概念為核心的知識圖譜**：詞（Lexeme）透過詞義（Sense）多對多連到語言無關的概念（Concept），概念之間用有型別的關係連接。同義、反義、一詞多義、概念拆分一律從圖推導（`shared/graph.ts`），不另外存。語言特有的文法不得塞進 Concept 模型。畫面只顯示局部圖。
 - **單一寫入入口**：手動建立、AI 產生、Prompt Bridge 貼回與檔案匯入，全部經過 `shared/exchange.ts` 的驗證、合併與參照檢查，任何一步失敗都不寫入。
 - **Vault 是 Git 友善的檔案**：一個概念一個 JSON 檔，內容沒變就不重寫，輸出順序穩定。ID 同時是檔名，只允許 `ID_PATTERN` 的字元。預設 `./vault/` 在 `.gitignore` 內，個人資料不得進 Noema 主 repo。契約見 `docs/specs/vault-spec.md`。
-- **內容與進度分離**：SRS 進度（Review State）存在 `progress/`，分開匯出；內容匯出檔不得含進度、設定或 API Key。
+- **內容與進度分離**：SRS 進度（Review State）存在 `progress/`，分開匯出；內容匯出檔不得含進度、設定或 API Key。使用者設定（系統語言、學習語言）只存在瀏覽器。
 - **靜態模組零 AI 依賴**：字卡、SRS、同義/反義詞、閱讀測驗、選擇題、填空題在沒有任何 API Key、離線時都要能完整使用。
 - **統一 AI 介面**：動態模組只送出 `LearningTaskRequest`；Mode B 與 Mode C 共用同一個 OpenAI 相容 client，切換只改 `baseUrl` 與 `model`。契約見 `docs/specs/ai-provider-spec.md`。
 - **最小工具鏈**：`npm install && npm run dev` 就能在本機跑起來，不需要雲端帳號或其他語言的執行環境。只提交 source；`dist/`、`node_modules/` 留在 `.gitignore`。

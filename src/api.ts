@@ -54,6 +54,6 @@ export const api = {
 
   exportProgress: () => request<ProgressFile>('/api/export/progress'),
 
-  review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating) =>
-    postJson<ReviewState>('/api/review', { itemType, itemId, rating }),
+  review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating, lang?: string) =>
+    postJson<ReviewState>('/api/review', { itemType, itemId, rating, lang }),
 }

@@ -2,8 +2,8 @@
 
 ## Snapshot
 
-- Updated: 2026-12-11. Branch: `main`。
-- Stopping point: 第一版可執行的 App 完成（本機伺服器 + Vault + 匯入/匯出 + 字卡 SRS），文件已同步成新架構。`npm test`（25 個）、`npm run lint`、`npm run build` 通過，並在瀏覽器用暫時 Vault 實際操作過。等待作者審查，見 `REVIEW.md`。
+- Updated: 2026-12-12. Branch: `main`。
+- Stopping point: 資料模型已改成多對多知識圖譜（詞 —詞義→ 概念），加上系統語言／學習語言設定，並加入韓文（`ko`，含漢字詞顯示），文件已同步。`npm test`、`npm run lint`、`npm run build` 通過，並在瀏覽器用暫時 Vault 實際操作過。等待作者審查，見 `REVIEW.md`。
 - Working tree: 用 `git status --short` 確認是否已 commit。
 
 ## In-progress work
