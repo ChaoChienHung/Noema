@@ -1,0 +1,1098 @@
+{
+  "format": "noema",
+  "version": 1,
+  "symbols": [
+    {
+      "id": "sym.ko.a",
+      "lang": "ko",
+      "symbol": "ㅏ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "a",
+        "ipa": "/a/"
+      },
+      "examples": [
+        {
+          "text": "나",
+          "reading": "na",
+          "translations": {
+            "zh-Hant": "我",
+            "en": "I"
+          }
+        },
+        {
+          "text": "아이",
+          "reading": "ai",
+          "translations": {
+            "zh-Hant": "小孩",
+            "en": "child"
+          }
+        }
+      ],
+      "order": 1,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ya",
+      "lang": "ko",
+      "symbol": "ㅑ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "ya",
+        "ipa": "/ja/"
+      },
+      "examples": [
+        {
+          "text": "야구",
+          "reading": "yagu",
+          "translations": {
+            "zh-Hant": "棒球",
+            "en": "baseball"
+          }
+        }
+      ],
+      "order": 2,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.eo",
+      "lang": "ko",
+      "symbol": "ㅓ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "eo",
+        "ipa": "/ʌ/"
+      },
+      "examples": [
+        {
+          "text": "어머니",
+          "reading": "eomeoni",
+          "translations": {
+            "zh-Hant": "母親",
+            "en": "mother"
+          }
+        }
+      ],
+      "order": 3,
+      "note": "嘴張開、不圓唇的「ㄛ」，和 ㅗ 要分清楚。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.yeo",
+      "lang": "ko",
+      "symbol": "ㅕ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "yeo",
+        "ipa": "/jʌ/"
+      },
+      "examples": [
+        {
+          "text": "여자",
+          "reading": "yeoja",
+          "translations": {
+            "zh-Hant": "女生",
+            "en": "woman"
+          }
+        }
+      ],
+      "order": 4,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.o",
+      "lang": "ko",
+      "symbol": "ㅗ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "o",
+        "ipa": "/o/"
+      },
+      "examples": [
+        {
+          "text": "오이",
+          "reading": "oi",
+          "translations": {
+            "zh-Hant": "小黃瓜",
+            "en": "cucumber"
+          }
+        }
+      ],
+      "order": 5,
+      "note": "圓唇的「ㄛ」。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.yo",
+      "lang": "ko",
+      "symbol": "ㅛ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "yo",
+        "ipa": "/jo/"
+      },
+      "examples": [
+        {
+          "text": "요리",
+          "reading": "yori",
+          "translations": {
+            "zh-Hant": "料理",
+            "en": "cooking"
+          }
+        }
+      ],
+      "order": 6,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.u",
+      "lang": "ko",
+      "symbol": "ㅜ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "u",
+        "ipa": "/u/"
+      },
+      "examples": [
+        {
+          "text": "우유",
+          "reading": "uyu",
+          "translations": {
+            "zh-Hant": "牛奶",
+            "en": "milk"
+          }
+        }
+      ],
+      "order": 7,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.yu",
+      "lang": "ko",
+      "symbol": "ㅠ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "yu",
+        "ipa": "/ju/"
+      },
+      "examples": [
+        {
+          "text": "유리",
+          "reading": "yuri",
+          "translations": {
+            "zh-Hant": "玻璃",
+            "en": "glass"
+          }
+        }
+      ],
+      "order": 8,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.eu",
+      "lang": "ko",
+      "symbol": "ㅡ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "eu",
+        "ipa": "/ɯ/"
+      },
+      "examples": [
+        {
+          "text": "크다",
+          "reading": "keuda",
+          "translations": {
+            "zh-Hant": "大",
+            "en": "big"
+          }
+        }
+      ],
+      "order": 9,
+      "note": "嘴角往兩邊拉、不圓唇的「ㄨ」。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.i",
+      "lang": "ko",
+      "symbol": "ㅣ",
+      "group": "基本母音",
+      "readings": {
+        "rr": "i",
+        "ipa": "/i/"
+      },
+      "examples": [
+        {
+          "text": "김치",
+          "reading": "gimchi",
+          "translations": {
+            "zh-Hant": "泡菜",
+            "en": "kimchi"
+          }
+        }
+      ],
+      "order": 10,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.g",
+      "lang": "ko",
+      "symbol": "ㄱ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "g / k",
+        "ipa": "/k/"
+      },
+      "examples": [
+        {
+          "text": "가방",
+          "reading": "gabang",
+          "translations": {
+            "zh-Hant": "包包",
+            "en": "bag"
+          }
+        },
+        {
+          "text": "고기",
+          "reading": "gogi",
+          "translations": {
+            "zh-Hant": "肉",
+            "en": "meat"
+          }
+        }
+      ],
+      "order": 11,
+      "note": "字首接近不送氣的 k，在兩個母音之間會濁化成 g。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.n",
+      "lang": "ko",
+      "symbol": "ㄴ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "n",
+        "ipa": "/n/"
+      },
+      "examples": [
+        {
+          "text": "나무",
+          "reading": "namu",
+          "translations": {
+            "zh-Hant": "樹",
+            "en": "tree"
+          }
+        }
+      ],
+      "order": 12,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.d",
+      "lang": "ko",
+      "symbol": "ㄷ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "d / t",
+        "ipa": "/t/"
+      },
+      "examples": [
+        {
+          "text": "다리",
+          "reading": "dari",
+          "translations": {
+            "zh-Hant": "腿；橋",
+            "en": "leg; bridge"
+          }
+        }
+      ],
+      "order": 13,
+      "note": "字首接近不送氣的 t，在兩個母音之間會濁化成 d。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.r",
+      "lang": "ko",
+      "symbol": "ㄹ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "r / l",
+        "ipa": "/ɾ/, /l/"
+      },
+      "examples": [
+        {
+          "text": "라면",
+          "reading": "ramyeon",
+          "translations": {
+            "zh-Hant": "泡麵",
+            "en": "ramen"
+          }
+        },
+        {
+          "text": "물",
+          "reading": "mul",
+          "translations": {
+            "zh-Hant": "水",
+            "en": "water"
+          }
+        }
+      ],
+      "order": 14,
+      "note": "字首與母音之間是輕彈舌的 r；收尾（받침）是 l。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.m",
+      "lang": "ko",
+      "symbol": "ㅁ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "m",
+        "ipa": "/m/"
+      },
+      "examples": [
+        {
+          "text": "엄마",
+          "reading": "eomma",
+          "translations": {
+            "zh-Hant": "媽媽",
+            "en": "mom"
+          }
+        }
+      ],
+      "order": 15,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.b",
+      "lang": "ko",
+      "symbol": "ㅂ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "b / p",
+        "ipa": "/p/"
+      },
+      "examples": [
+        {
+          "text": "밥",
+          "reading": "bap",
+          "translations": {
+            "zh-Hant": "飯",
+            "en": "rice; meal"
+          }
+        },
+        {
+          "text": "바다",
+          "reading": "bada",
+          "translations": {
+            "zh-Hant": "海",
+            "en": "sea"
+          }
+        }
+      ],
+      "order": 16,
+      "note": "字首接近不送氣的 p，在兩個母音之間會濁化成 b。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.s",
+      "lang": "ko",
+      "symbol": "ㅅ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "s",
+        "ipa": "/s/"
+      },
+      "examples": [
+        {
+          "text": "사람",
+          "reading": "saram",
+          "translations": {
+            "zh-Hant": "人",
+            "en": "person"
+          }
+        }
+      ],
+      "order": 17,
+      "note": "接 ㅣ、ㅑ、ㅕ 等 y 類母音時接近「ㄒ」。收尾唸成 t。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ng",
+      "lang": "ko",
+      "symbol": "ㅇ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "（不發音）/ ng",
+        "ipa": "∅ / /ŋ/"
+      },
+      "examples": [
+        {
+          "text": "아이",
+          "reading": "ai",
+          "translations": {
+            "zh-Hant": "小孩",
+            "en": "child"
+          }
+        },
+        {
+          "text": "강",
+          "reading": "gang",
+          "translations": {
+            "zh-Hant": "江",
+            "en": "river"
+          }
+        }
+      ],
+      "order": 18,
+      "note": "放在字首只是佔位、不發音；放在收尾唸 ng。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.j",
+      "lang": "ko",
+      "symbol": "ㅈ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "j",
+        "ipa": "/tɕ/"
+      },
+      "examples": [
+        {
+          "text": "집",
+          "reading": "jip",
+          "translations": {
+            "zh-Hant": "家",
+            "en": "house"
+          }
+        }
+      ],
+      "order": 19,
+      "note": "接近「ㄐ」，母音之間會濁化。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ch",
+      "lang": "ko",
+      "symbol": "ㅊ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "ch",
+        "ipa": "/tɕʰ/"
+      },
+      "examples": [
+        {
+          "text": "차",
+          "reading": "cha",
+          "translations": {
+            "zh-Hant": "車；茶",
+            "en": "car; tea"
+          }
+        },
+        {
+          "text": "친구",
+          "reading": "chingu",
+          "translations": {
+            "zh-Hant": "朋友",
+            "en": "friend"
+          }
+        }
+      ],
+      "order": 20,
+      "note": "ㅈ 的送氣版，接近「ㄑ」。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.k",
+      "lang": "ko",
+      "symbol": "ㅋ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "k",
+        "ipa": "/kʰ/"
+      },
+      "examples": [
+        {
+          "text": "커피",
+          "reading": "keopi",
+          "translations": {
+            "zh-Hant": "咖啡",
+            "en": "coffee"
+          }
+        }
+      ],
+      "order": 21,
+      "note": "ㄱ 的送氣版，接近「ㄎ」。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.t",
+      "lang": "ko",
+      "symbol": "ㅌ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "t",
+        "ipa": "/tʰ/"
+      },
+      "examples": [
+        {
+          "text": "토끼",
+          "reading": "tokki",
+          "translations": {
+            "zh-Hant": "兔子",
+            "en": "rabbit"
+          }
+        }
+      ],
+      "order": 22,
+      "note": "ㄷ 的送氣版，接近「ㄊ」。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.p",
+      "lang": "ko",
+      "symbol": "ㅍ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "p",
+        "ipa": "/pʰ/"
+      },
+      "examples": [
+        {
+          "text": "포도",
+          "reading": "podo",
+          "translations": {
+            "zh-Hant": "葡萄",
+            "en": "grape"
+          }
+        }
+      ],
+      "order": 23,
+      "note": "ㅂ 的送氣版，接近「ㄆ」。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.h",
+      "lang": "ko",
+      "symbol": "ㅎ",
+      "group": "基本子音",
+      "readings": {
+        "rr": "h",
+        "ipa": "/h/"
+      },
+      "examples": [
+        {
+          "text": "하나",
+          "reading": "hana",
+          "translations": {
+            "zh-Hant": "一（固有數詞）",
+            "en": "one"
+          }
+        }
+      ],
+      "order": 24,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.kk",
+      "lang": "ko",
+      "symbol": "ㄲ",
+      "group": "雙子音（緊音）",
+      "readings": {
+        "rr": "kk",
+        "ipa": "/k͈/"
+      },
+      "examples": [
+        {
+          "text": "꽃",
+          "reading": "kkot",
+          "translations": {
+            "zh-Hant": "花",
+            "en": "flower"
+          }
+        }
+      ],
+      "order": 25,
+      "note": "緊音：喉嚨繃緊、不送氣，比 ㄱ 更硬。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.tt",
+      "lang": "ko",
+      "symbol": "ㄸ",
+      "group": "雙子音（緊音）",
+      "readings": {
+        "rr": "tt",
+        "ipa": "/t͈/"
+      },
+      "examples": [
+        {
+          "text": "떡",
+          "reading": "tteok",
+          "translations": {
+            "zh-Hant": "年糕",
+            "en": "rice cake"
+          }
+        }
+      ],
+      "order": 26,
+      "note": "ㄷ 的緊音。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.pp",
+      "lang": "ko",
+      "symbol": "ㅃ",
+      "group": "雙子音（緊音）",
+      "readings": {
+        "rr": "pp",
+        "ipa": "/p͈/"
+      },
+      "examples": [
+        {
+          "text": "빵",
+          "reading": "ppang",
+          "translations": {
+            "zh-Hant": "麵包",
+            "en": "bread"
+          }
+        },
+        {
+          "text": "아빠",
+          "reading": "appa",
+          "translations": {
+            "zh-Hant": "爸爸",
+            "en": "dad"
+          }
+        }
+      ],
+      "order": 27,
+      "note": "ㅂ 的緊音。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ss",
+      "lang": "ko",
+      "symbol": "ㅆ",
+      "group": "雙子音（緊音）",
+      "readings": {
+        "rr": "ss",
+        "ipa": "/s͈/"
+      },
+      "examples": [
+        {
+          "text": "쌀",
+          "reading": "ssal",
+          "translations": {
+            "zh-Hant": "米",
+            "en": "rice (uncooked)"
+          }
+        }
+      ],
+      "order": 28,
+      "note": "ㅅ 的緊音。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.jj",
+      "lang": "ko",
+      "symbol": "ㅉ",
+      "group": "雙子音（緊音）",
+      "readings": {
+        "rr": "jj",
+        "ipa": "/t͈ɕ/"
+      },
+      "examples": [
+        {
+          "text": "진짜",
+          "reading": "jinjja",
+          "translations": {
+            "zh-Hant": "真的",
+            "en": "really"
+          }
+        }
+      ],
+      "order": 29,
+      "note": "ㅈ 的緊音。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ae",
+      "lang": "ko",
+      "symbol": "ㅐ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "ae",
+        "ipa": "/ɛ/"
+      },
+      "examples": [
+        {
+          "text": "개",
+          "reading": "gae",
+          "translations": {
+            "zh-Hant": "狗",
+            "en": "dog"
+          }
+        }
+      ],
+      "order": 30,
+      "note": "現代首爾話裡 ㅐ 和 ㅔ 幾乎同音，靠拼字分辨。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.yae",
+      "lang": "ko",
+      "symbol": "ㅒ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "yae",
+        "ipa": "/jɛ/"
+      },
+      "examples": [
+        {
+          "text": "얘기",
+          "reading": "yaegi",
+          "translations": {
+            "zh-Hant": "聊天、話",
+            "en": "talk"
+          }
+        }
+      ],
+      "order": 31,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.e",
+      "lang": "ko",
+      "symbol": "ㅔ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "e",
+        "ipa": "/e/"
+      },
+      "examples": [
+        {
+          "text": "게",
+          "reading": "ge",
+          "translations": {
+            "zh-Hant": "螃蟹",
+            "en": "crab"
+          }
+        }
+      ],
+      "order": 32,
+      "note": "和 ㅐ 幾乎同音。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ye",
+      "lang": "ko",
+      "symbol": "ㅖ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "ye",
+        "ipa": "/je/"
+      },
+      "examples": [
+        {
+          "text": "예",
+          "reading": "ye",
+          "translations": {
+            "zh-Hant": "是（回答）",
+            "en": "yes"
+          }
+        },
+        {
+          "text": "시계",
+          "reading": "sigye",
+          "translations": {
+            "zh-Hant": "時鐘",
+            "en": "clock"
+          }
+        }
+      ],
+      "order": 33,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.wa",
+      "lang": "ko",
+      "symbol": "ㅘ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "wa",
+        "ipa": "/wa/"
+      },
+      "examples": [
+        {
+          "text": "사과",
+          "reading": "sagwa",
+          "translations": {
+            "zh-Hant": "蘋果",
+            "en": "apple"
+          }
+        }
+      ],
+      "order": 34,
+      "note": "ㅗ + ㅏ。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.wae",
+      "lang": "ko",
+      "symbol": "ㅙ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "wae",
+        "ipa": "/wɛ/"
+      },
+      "examples": [
+        {
+          "text": "돼지",
+          "reading": "dwaeji",
+          "translations": {
+            "zh-Hant": "豬",
+            "en": "pig"
+          }
+        }
+      ],
+      "order": 35,
+      "note": "ㅗ + ㅐ；和 ㅚ、ㅞ 唸起來幾乎一樣。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.oe",
+      "lang": "ko",
+      "symbol": "ㅚ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "oe",
+        "ipa": "/we/"
+      },
+      "examples": [
+        {
+          "text": "회사",
+          "reading": "hoesa",
+          "translations": {
+            "zh-Hant": "公司",
+            "en": "company"
+          }
+        }
+      ],
+      "order": 36,
+      "note": "ㅗ + ㅣ，現代多唸成 we。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.wo",
+      "lang": "ko",
+      "symbol": "ㅝ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "wo",
+        "ipa": "/wʌ/"
+      },
+      "examples": [
+        {
+          "text": "뭐",
+          "reading": "mwo",
+          "translations": {
+            "zh-Hant": "什麼",
+            "en": "what"
+          }
+        }
+      ],
+      "order": 37,
+      "note": "ㅜ + ㅓ。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.we",
+      "lang": "ko",
+      "symbol": "ㅞ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "we",
+        "ipa": "/we/"
+      },
+      "examples": [
+        {
+          "text": "웨이터",
+          "reading": "weiteo",
+          "translations": {
+            "zh-Hant": "服務生",
+            "en": "waiter"
+          }
+        }
+      ],
+      "order": 38,
+      "note": "ㅜ + ㅔ。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.wi",
+      "lang": "ko",
+      "symbol": "ㅟ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "wi",
+        "ipa": "/wi/"
+      },
+      "examples": [
+        {
+          "text": "귀",
+          "reading": "gwi",
+          "translations": {
+            "zh-Hant": "耳朵",
+            "en": "ear"
+          }
+        }
+      ],
+      "order": 39,
+      "note": "ㅜ + ㅣ。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.ko.ui",
+      "lang": "ko",
+      "symbol": "ㅢ",
+      "group": "複合母音",
+      "readings": {
+        "rr": "ui",
+        "ipa": "/ɰi/"
+      },
+      "examples": [
+        {
+          "text": "의사",
+          "reading": "uisa",
+          "translations": {
+            "zh-Hant": "醫生",
+            "en": "doctor"
+          }
+        }
+      ],
+      "order": 40,
+      "note": "ㅡ + ㅣ。字首唸 ui，子音後唸 i，所有格「의」常唸 e。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    }
+  ]
+}

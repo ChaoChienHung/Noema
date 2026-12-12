@@ -45,8 +45,8 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
 
   return (
     <div className="concept-detail">
-      <section className="lang-block" lang={settings.learnLang}>
-        <h3 className="lang-name">{languageName(settings.learnLang)}</h3>
+      <section className="detail-section" lang={settings.learnLang}>
+        <h3 className="section-title">{languageName(settings.learnLang)}</h3>
         {learnWords.length === 0 ? (
           <p className="muted">這個概念在 {languageName(settings.learnLang)} 還沒有詞。</p>
         ) : (
@@ -59,8 +59,8 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
       </section>
 
       {systemWords.length > 0 && (
-        <section className="lang-block" lang={settings.systemLang}>
-          <h3 className="lang-name">{languageName(settings.systemLang)}</h3>
+        <section className="detail-section" lang={settings.systemLang}>
+          <h3 className="section-title">{languageName(settings.systemLang)}</h3>
           <p className="translation-words">
             {systemWords.map((w, i) => (
               <span key={w.sense.id}>
@@ -74,8 +74,8 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
       )}
 
       {split.length > 0 && (
-        <section className="lang-block">
-          <h3 className="lang-name">細分</h3>
+        <section className="detail-section">
+          <h3 className="section-title">細分</h3>
           <table className="split-table">
             <thead>
               <tr>
@@ -102,8 +102,8 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
       )}
 
       {neighbors.length > 0 && (
-        <section className="lang-block">
-          <h3 className="lang-name">相關概念</h3>
+        <section className="detail-section">
+          <h3 className="section-title">相關概念</h3>
           <dl className="neighbors">
             {NEIGHBOR_GROUPS.map((g) => {
               const items = neighbors.filter((n) => n.relation === g.relation)
@@ -112,12 +112,11 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
                 <div key={g.relation}>
                   <dt>{g.label}</dt>
                   <dd>
-                    {items.map((n, i) => (
-                      <span key={n.concept.id}>
-                        {i > 0 && '、'}
+                    {items.map((n) => (
+                      <span key={n.concept.id} className={`chip relation-${g.relation}`}>
                         {conceptLink(n.concept)}
                         {!n.concept.gloss.toLowerCase().startsWith(conceptLabel(graph, n.concept, settings).toLowerCase()) && (
-                          <span className="muted small">（{n.concept.gloss}）</span>
+                          <span className="chip-note">{n.concept.gloss}</span>
                         )}
                       </span>
                     ))}
@@ -130,7 +129,7 @@ export function ConceptDetail({ graph, concept, settings, onNavigate }: Props) {
       )}
 
       {otherLangs.some((l) => graph.wordsFor(concept.id, l).length) && (
-        <details className="lang-block other-langs">
+        <details className="detail-section other-langs">
           <summary className="muted">其他語言</summary>
           {otherLangs.map((l) => {
             const words = graph.wordsFor(concept.id, l)
@@ -166,24 +165,26 @@ function WordItem({
   const others = graph.otherMeanings(lexeme.id, concept.id)
   const antonyms = graph.antonyms(lexeme.id)
   return (
-    <li>
-      <span className="form">{lexeme.form}</span>
-      {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
-      {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
-        key in LANG_DATA_LABELS && typeof value === 'string' ? (
-          <span key={key} className="badge">
-            {LANG_DATA_LABELS[key]} {value}
-          </span>
-        ) : null,
-      )}
-      {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
+    <li className="word">
+      <div className="word-head">
+        <span className="form">{lexeme.form}</span>
+        {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
+        {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
+          key in LANG_DATA_LABELS && typeof value === 'string' ? (
+            <span key={key} className="badge">
+              {LANG_DATA_LABELS[key]} {value}
+            </span>
+          ) : null,
+        )}
+        {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
+      </div>
       {sense.note && <p className="sense-note">{sense.note}</p>}
       {sense.examples.map((ex, i) => {
         const translation = mono ? undefined : ex.translations?.[settings.systemLang]
         return (
           <p key={i} className="example">
-            {ex.text}
-            {translation && <span className="muted"> — {translation}</span>}
+            <span lang={lexeme.lang}>{ex.text}</span>
+            {translation && <span className="example-translation">{translation}</span>}
           </p>
         )
       })}

@@ -14,6 +14,8 @@ export const RATING_BUTTONS: readonly { rating: Rating; label: string }[] = [
 ]
 
 export const INITIAL_EASE = 2.5
+/** 下次複習超過這麼多天，就問使用者要不要標成已熟練（不自動拿掉）。 */
+export const GRADUATION_DAYS = 365
 export const MIN_EASE = 1.3
 
 /** 本地日期 YYYY-MM-DD */
@@ -60,10 +62,42 @@ export function review(
     repetitions: nextReps,
     dueDate: addDays(toDateString(now), nextInterval),
     lastReviewedAt: now.toISOString(),
+    ...(previous?.mastered ? { mastered: true } : {}),
   }
 }
 
-/** 沒有狀態的項目（從未複習）視為今天到期。 */
+/** 這次複習後間隔超過一年、還沒標成已熟練：該問使用者了。 */
+export function shouldAskMastered(state: ReviewState): boolean {
+  return !state.mastered && state.intervalDays >= GRADUATION_DAYS
+}
+
+/**
+ * 標成已熟練或取消。取消時 restart 重新計算（從頭開始、今天到期），否則接續原本的排程。
+ * 從沒複習過的項目直接標成已熟練時，建立一筆今天的狀態。
+ */
+export function setMastered(
+  previous: ReviewState | undefined,
+  item: Pick<ReviewState, 'itemType' | 'itemId' | 'lang'>,
+  mastered: boolean,
+  restart = false,
+  now: Date = new Date(),
+): ReviewState {
+  const fresh: ReviewState = {
+    itemType: item.itemType,
+    itemId: item.itemId,
+    ...(item.lang ? { lang: item.lang } : {}),
+    easeFactor: INITIAL_EASE,
+    intervalDays: 0,
+    repetitions: 0,
+    dueDate: toDateString(now),
+  }
+  const base = previous ?? fresh
+  if (mastered) return { ...base, mastered: true }
+  const { mastered: _m, ...rest } = base
+  return restart ? { ...fresh, ...(rest.lastReviewedAt ? { lastReviewedAt: rest.lastReviewedAt } : {}) } : rest
+}
+
+/** 沒有狀態的項目（從未複習）視為今天到期；已熟練的不再到期。 */
 export function isDue(state: ReviewState | undefined, today: string): boolean {
-  return !state || state.dueDate <= today
+  return !state || (!state.mastered && state.dueDate <= today)
 }

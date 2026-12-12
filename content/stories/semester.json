@@ -1,0 +1,1681 @@
+{
+  "format": "noema",
+  "version": 1,
+  "stories": [
+    {
+      "id": "semester",
+      "title": {
+        "zh-Hant": "Mia 的交換學期"
+      },
+      "summary": {
+        "zh-Hant": "Mia 從台北出發，到國外當一學期的交換學生。奶奶的明信片上只寫了一句：「去看看雪吧。」"
+      },
+      "characters": [
+        {
+          "id": "mia",
+          "name": {
+            "zh-Hant": "Mia",
+            "en": "Mia"
+          }
+        },
+        {
+          "id": "attendant",
+          "name": {
+            "zh-Hant": "空服員",
+            "en": "Flight attendant"
+          }
+        },
+        {
+          "id": "officer",
+          "name": {
+            "zh-Hant": "海關人員",
+            "en": "Officer"
+          }
+        },
+        {
+          "id": "stranger",
+          "name": {
+            "zh-Hant": "深色外套的男人",
+            "en": "Man"
+          }
+        },
+        {
+          "id": "driver",
+          "name": {
+            "zh-Hant": "司機",
+            "en": "Driver"
+          }
+        },
+        {
+          "id": "jake",
+          "name": {
+            "zh-Hant": "Jake",
+            "en": "Jake"
+          }
+        },
+        {
+          "id": "mom",
+          "name": {
+            "zh-Hant": "媽媽",
+            "en": "Mom"
+          }
+        },
+        {
+          "id": "daniel",
+          "name": {
+            "zh-Hant": "Daniel",
+            "en": "Daniel"
+          }
+        }
+      ],
+      "chapters": [
+        {
+          "id": "semester.c1",
+          "title": {
+            "zh-Hant": "第一章　出發"
+          },
+          "summary": {
+            "zh-Hant": "Mia 第一次一個人出國。先把耳朵打開：這一章學發音。"
+          },
+          "units": [
+            {
+              "id": "semester.c1-plane",
+              "title": {
+                "zh-Hant": "飛機上"
+              },
+              "setting": {
+                "zh-Hant": "深夜的航班，Mia 靠著窗，口袋裡放著奶奶寄來的明信片。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Mia 二十歲，從沒離開過台北。這學期她要到國外當交換學生，一個人。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "出發前，奶奶塞給她一張明信片，上面只寫了一句話：「去看看雪吧。」Mia 從沒看過雪。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "空服員推著餐車走過來，笑著問了一句話。Mia 只聽懂一半，緊張得握緊了明信片。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "attendant",
+                  "text": {
+                    "en": "Would you like to [[sit]] by the window?",
+                    "zh-Hant": "你想坐靠窗的位子嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes, please. I want to [[see]] the [[sea]].",
+                    "zh-Hant": "好，麻煩了。我想看海。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "attendant",
+                  "text": {
+                    "en": "Here's your [[seat]]. Would you like a [[snack]]?",
+                    "zh-Hant": "這是你的座位。要點心嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Just a [[cup]] of [[tea]], thank you.",
+                    "zh-Hant": "一杯茶就好，謝謝。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "說出口的那一刻，Mia 發現：只要把音念清楚，對方就聽得懂。她鬆了一口氣，看著窗外的雲。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "母音",
+                  "summary": "14 個單母音，先分清楚長短音。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "KK 音標是台灣的字典和課本最常用的美式發音標記。一個符號固定對應一個音，不像英文拼字那樣同一個字母有好幾種念法。"
+                    },
+                    {
+                      "type": "text",
+                      "text": "母音分長短、鬆緊。很多單字只差在這一點，念錯就變成另一個字。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "長／緊",
+                        "短／鬆"
+                      ],
+                      "rows": [
+                        [
+                          "[i] sheep 綿羊",
+                          "[ɪ] ship 船"
+                        ],
+                        [
+                          "[u] pool 水池",
+                          "[ʊ] pull 拉"
+                        ],
+                        [
+                          "[ɛ] bed 床",
+                          "[æ] bad 壞的"
+                        ],
+                        [
+                          "[ɑ] hot 熱的",
+                          "[ʌ] hut 小屋"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "[ɝ] 出現在重音節（bird），[ɚ] 出現在輕音節（teacher）；[ə] 是最輕、最常見的弱音。"
+                    }
+                  ]
+                },
+                "zh-Hant": {
+                  "topic": "聲母",
+                  "summary": "21 個聲母：字音開頭的子音。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "注音符號是台灣學中文發音的工具。一個字的讀音通常由聲母、韻母和聲調組成，例：爸 ㄅㄚˋ。"
+                    },
+                    {
+                      "type": "tip",
+                      "text": "ㄅ ㄉ ㄍ 不送氣，ㄆ ㄊ ㄎ 送氣：手放在嘴前，念送氣音會感覺到一股氣。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "基本母音",
+                  "summary": "10 個基本母音。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "韓文字母（한글）是拼音文字：子音和母音組成一個方塊字，例：ㄴ + ㅏ = 나。"
+                    },
+                    {
+                      "type": "tip",
+                      "text": "母音單獨寫成字時，前面要加不發音的 ㅇ：ㅏ 寫成 아。"
+                    }
+                  ]
+                },
+                "id": {
+                  "topic": "母音與雙母音",
+                  "summary": "a i u e o 與 ai、au。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "印尼文用拉丁字母，拼字和發音幾乎一對一，看到就念得出來。"
+                    },
+                    {
+                      "type": "tip",
+                      "text": "字母 e 有兩種念法：弱的 [ə]（besar）和清楚的 [e]（enak），要靠單字記。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c1-arrival",
+              "title": {
+                "zh-Hant": "入境"
+              },
+              "setting": {
+                "zh-Hant": "飛機降落，Mia 排在長長的入境隊伍裡，心跳得很快。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "輪到 Mia 了。櫃檯後面的海關人員抬起頭，表情看不出是好是壞。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "officer",
+                  "text": {
+                    "en": "Hi. [[Why]] are you here?",
+                    "zh-Hant": "你好。你來這裡做什麼？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "I'm a student. I'll study here for [[five]] months.",
+                    "zh-Hant": "我是學生，會在這裡讀五個月。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "officer",
+                  "text": {
+                    "en": "[[How]] [[old]] are you?",
+                    "zh-Hant": "你幾歲？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Twenty. [[I]] [[enjoy]] learning English.",
+                    "zh-Hant": "二十歲。我很喜歡學英文。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "officer",
+                  "text": {
+                    "en": "OK. Have a good [[time]] in [[town]].",
+                    "zh-Hant": "好，祝你在這裡玩得愉快。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "蓋章的聲音很清脆。Mia 走出閘門時，才發現自己一直憋著氣。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "雙母音",
+                  "summary": "從一個母音滑到另一個母音。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "雙母音念的時候，嘴型要從第一個音滑到第二個音，滑得完整才自然。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "音標",
+                        "從 → 到",
+                        "例詞"
+                      ],
+                      "rows": [
+                        [
+                          "[aɪ]",
+                          "[a] → [ɪ]",
+                          "my、time"
+                        ],
+                        [
+                          "[aʊ]",
+                          "[a] → [ʊ]",
+                          "now、house"
+                        ],
+                        [
+                          "[ɔɪ]",
+                          "[ɔ] → [ɪ]",
+                          "boy、coin"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "[e] 和 [o] 在 KK 裡寫成單一符號，實際上也有一點滑音（day、go）。"
+                    }
+                  ]
+                },
+                "zh-Hant": {
+                  "topic": "介音與韻母",
+                  "summary": "ㄧ ㄨ ㄩ 與 13 個韻母。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "介音 ㄧ ㄨ ㄩ 可以放在聲母和韻母中間，例：家 ㄐㄧㄚ。韻母是字音的主要母音部分。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "基本子音",
+                  "summary": "14 個基本子音。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "子音依發音位置造字：ㄱ 像舌根抬起的樣子，ㄴ 像舌尖碰上齒齦。"
+                    }
+                  ]
+                },
+                "id": {
+                  "topic": "子音與拼法",
+                  "summary": "c、ng、ny 等和英文不同的拼法。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "c 念 [tʃ]（cari），ny 和 ng 各是一個音。r 要捲舌彈音。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c1-baggage",
+              "title": {
+                "zh-Hant": "找行李"
+              },
+              "setting": {
+                "zh-Hant": "行李轉盤一圈又一圈，Mia 的粉紅色行李箱一直沒出現。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "行李箱裡有奶奶的明信片。Mia 盯著轉盤，越看越慌。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "一位穿著深色外套的男人幫她把一個黑色大包拉了下來。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Excuse me, I [[think]] [[that]]'s my [[bag]].",
+                    "zh-Hant": "不好意思，我想那是我的包包。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "stranger",
+                  "text": {
+                    "en": "[[This]] [[big]] black one?",
+                    "zh-Hant": "這個黑色的大包嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "No, the [[pink]] one with the [[zip]].",
+                    "zh-Hant": "不是，是有拉鍊的那個粉紅色的。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "stranger",
+                  "text": {
+                    "en": "Here you go.",
+                    "zh-Hant": "給你。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "[[Thanks]] so much!",
+                    "zh-Hant": "非常感謝！"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "男人揮揮手就走了。Mia 沒問他的名字，只記得他身上有咖啡的味道。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "子音（一）：成對的子音",
+                  "summary": "嘴型一樣，差在聲帶有沒有振動。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這一組子音兩兩成對：嘴巴和舌頭的位置一樣，左邊聲帶不振動（無聲），右邊振動（有聲）。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "無聲",
+                        "有聲",
+                        "例詞"
+                      ],
+                      "rows": [
+                        [
+                          "[p]",
+                          "[b]",
+                          "pen / bed"
+                        ],
+                        [
+                          "[t]",
+                          "[d]",
+                          "ten / dog"
+                        ],
+                        [
+                          "[k]",
+                          "[g]",
+                          "cat / go"
+                        ],
+                        [
+                          "[f]",
+                          "[v]",
+                          "fan / van"
+                        ],
+                        [
+                          "[θ]",
+                          "[ð]",
+                          "think / this"
+                        ],
+                        [
+                          "[s]",
+                          "[z]",
+                          "sun / zoo"
+                        ],
+                        [
+                          "[ʃ]",
+                          "[ʒ]",
+                          "she / usual"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "手放在喉嚨上念 [s] 再念 [z]，念 [z] 時會感覺到振動。"
+                    }
+                  ]
+                },
+                "zh-Hant": {
+                  "topic": "聲調",
+                  "summary": "四聲與輕聲：同樣的音，聲調不同就是不同的字。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "中文有四個聲調和輕聲。媽 ㄇㄚ、麻 ㄇㄚˊ、馬 ㄇㄚˇ、罵 ㄇㄚˋ 是四個不同的字。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "雙子音（緊音）",
+                  "summary": "ㄲ ㄸ ㅃ ㅆ ㅉ：喉嚨用力、不送氣。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "韓文的 ㄱ／ㅋ／ㄲ 是一般音、送氣音、緊音三種對立，中文和英文都沒有這種區分，要多聽。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c1-taxi",
+              "title": {
+                "zh-Hant": "搭計程車"
+              },
+              "setting": {
+                "zh-Hant": "外面下著小雨。Mia 坐上計程車，把宿舍的地址念給司機聽。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Mia 把寫著地址的紙條握在手裡，練習了好幾遍才開口。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "driver",
+                  "text": {
+                    "en": "[[Where]] to?",
+                    "zh-Hant": "要去哪裡？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "[[Lincoln]] [[Road]], please. [[Number]] [[nine]].",
+                    "zh-Hant": "林肯路九號，麻煩了。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "driver",
+                  "text": {
+                    "en": "[[Long]] flight?",
+                    "zh-Hant": "飛很久嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes, I'm [[really]] tired. Can I pay by [[cash]]?",
+                    "zh-Hant": "對，我好累。可以付現嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "driver",
+                  "text": {
+                    "en": "Sure. [[Just]] give it to me when we arrive.",
+                    "zh-Hant": "可以，到的時候給我就好。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "雨刷來回擺動，城市的燈一盞一盞往後退。這裡就是她接下來半年的家了。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "子音（二）：鼻音、流音與其他",
+                  "summary": "[tʃ] [dʒ]、鼻音、[l] 和 [r]。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "[tʃ] 和 [dʒ] 也是一對無聲／有聲（chair / jam）。"
+                    },
+                    {
+                      "type": "text",
+                      "text": "鼻音 [m] [n] [ŋ] 從鼻子出氣。[ŋ] 只出現在字中或字尾，例：sing、long。"
+                    },
+                    {
+                      "type": "text",
+                      "text": "[l] 舌尖頂住上排牙齒後面；[r] 舌尖往後捲、不碰到任何地方。字尾的 [l]（ball）比較暗，像輕輕的「ㄡ」。"
+                    },
+                    {
+                      "type": "tip",
+                      "text": "[w] 和 [j] 是半母音：嘴型像 [u] 和 [i]，但很快滑到下一個音（we、yes）。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "複合母音",
+                  "summary": "ㅐ ㅔ ㅘ ㅝ 等 11 個。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "複合母音由兩個母音組成。現代首爾話裡 ㅐ 和 ㅔ 幾乎念成一樣。"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "semester.c2",
+          "title": {
+            "zh-Hant": "第二章　新家"
+          },
+          "summary": {
+            "zh-Hant": "宿舍、室友和新的日常。開始用最基本的句子介紹自己和身邊的人。"
+          },
+          "units": [
+            {
+              "id": "semester.c2-roommate",
+              "title": {
+                "zh-Hant": "見到室友"
+              },
+              "setting": {
+                "zh-Hant": "宿舍的門打開，一個高個子的男生探出頭來。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Mia 拖著行李站在門口，深呼吸，按了門鈴。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "Hi! You [[are]] Mia, right?",
+                    "zh-Hant": "嗨！你是 Mia 吧？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes, I [[am]]. [[Are]] you Jake?",
+                    "zh-Hant": "對，我是。你是 Jake 嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "Yes. This [[is]] your room, and the kitchen [[is]] downstairs.",
+                    "zh-Hant": "對。這是你的房間，廚房在樓下。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Great. [[Are]] the other students here?",
+                    "zh-Hant": "太好了。其他學生在嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "No, they [[aren't]] here yet. They [[are]] on a trip.",
+                    "zh-Hant": "不在，他們還沒回來，去旅行了。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Jake 幫她把行李提上樓。房間不大，窗外看得到一棵很高的樹。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "be 動詞：am / is / are",
+                  "summary": "「是」「在」：依主詞選 am、is、are。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "be 動詞表示「是」或「在」。現在式有三種形式，依主詞決定。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "主詞",
+                        "be 動詞",
+                        "縮寫"
+                      ],
+                      "rows": [
+                        [
+                          "I",
+                          "am",
+                          "I'm"
+                        ],
+                        [
+                          "he / she / it、單數名詞",
+                          "is",
+                          "he's / she's / it's"
+                        ],
+                        [
+                          "you / we / they、複數名詞",
+                          "are",
+                          "you're / we're / they're"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "否定句：在 be 動詞後面加 not。疑問句：把 be 動詞移到主詞前面。"
+                    },
+                    {
+                      "type": "examples",
+                      "items": [
+                        {
+                          "text": "I am a student.",
+                          "translations": {
+                            "zh-Hant": "我是學生。"
+                          }
+                        },
+                        {
+                          "text": "She isn't at home.",
+                          "translations": {
+                            "zh-Hant": "她不在家。"
+                          }
+                        },
+                        {
+                          "text": "Are they your friends?",
+                          "translations": {
+                            "zh-Hant": "他們是你的朋友嗎？"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "is not 可以縮寫成 isn't，are not 縮寫成 aren't；am not 沒有常用的縮寫，用 I'm not。"
+                    }
+                  ]
+                },
+                "zh-Hant": {
+                  "topic": "基本句型",
+                  "summary": "主詞 + 動詞 + 受詞；動詞不變化。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "이다 與 있다",
+                  "summary": "「是」與「有／在」。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                },
+                "id": {
+                  "topic": "基本句型與 ada",
+                  "summary": "主詞 + 動詞；ada 表示「有／在」。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c2-routine",
+              "title": {
+                "zh-Hant": "宿舍的一天"
+              },
+              "setting": {
+                "zh-Hant": "第一個晚上，Jake 在廚房跟 Mia 介紹大家的生活習慣。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "廚房的冰箱上貼著一張值日表，三個人的名字：Jake、Amy，還有剛加上去的 Mia。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "I [[get]] up at six. I [[run]] every morning.",
+                    "zh-Hant": "我六點起床，每天早上都跑步。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Wow. [[Does]] Amy run too?",
+                    "zh-Hant": "哇。Amy 也跑步嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "No, she [[doesn't]]. She [[sleeps]] until ten and [[works]] at night.",
+                    "zh-Hant": "不，她不跑。她睡到十點，晚上工作。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "What [[do]] you [[do]] on weekends?",
+                    "zh-Hant": "你週末都做什麼？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "I usually [[cook]]. Amy [[watches]] movies.",
+                    "zh-Hant": "我通常煮飯，Amy 看電影。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Mia 心想：Amy 晚上在哪裡工作呢？她還沒見過這位室友。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "現在簡單式",
+                  "summary": "習慣與事實；第三人稱單數加 -s。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "現在簡單式用在習慣、反覆發生的事，以及不會變的事實。"
+                    },
+                    {
+                      "type": "text",
+                      "text": "主詞是第三人稱單數（he、she、it、單數名詞）時，動詞要加 -s。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "規則",
+                        "原形",
+                        "第三人稱單數"
+                      ],
+                      "rows": [
+                        [
+                          "一般加 -s",
+                          "work",
+                          "works"
+                        ],
+                        [
+                          "s、sh、ch、x、o 結尾加 -es",
+                          "watch / go",
+                          "watches / goes"
+                        ],
+                        [
+                          "子音 + y 結尾，y 改 i 加 -es",
+                          "study",
+                          "studies"
+                        ],
+                        [
+                          "不規則",
+                          "have",
+                          "has"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "否定與疑問用 do／does，後面的動詞回到原形。"
+                    },
+                    {
+                      "type": "examples",
+                      "items": [
+                        {
+                          "text": "He walks to school every day.",
+                          "translations": {
+                            "zh-Hant": "他每天走路上學。"
+                          }
+                        },
+                        {
+                          "text": "Water boils at 100°C.",
+                          "translations": {
+                            "zh-Hant": "水在攝氏一百度沸騰。"
+                          }
+                        },
+                        {
+                          "text": "She doesn't eat meat.",
+                          "translations": {
+                            "zh-Hant": "她不吃肉。"
+                          }
+                        },
+                        {
+                          "text": "Do you like music?",
+                          "translations": {
+                            "zh-Hant": "你喜歡音樂嗎？"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "does 已經帶了 -s，後面的動詞就不再加：Does he work? 不是 Does he works?"
+                    }
+                  ]
+                },
+                "zh-Hant": {
+                  "topic": "量詞",
+                  "summary": "一本書、一隻貓：名詞前面要用對的量詞。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "해요體",
+                  "summary": "日常最常用的禮貌語尾。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                },
+                "id": {
+                  "topic": "me- 字首",
+                  "summary": "動詞前綴與鼻音變化。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c2-call",
+              "title": {
+                "zh-Hant": "視訊回家"
+              },
+              "setting": {
+                "zh-Hant": "週日晚上，台北已經是週一早上。媽媽打視訊電話來。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "鍋子裡的番茄炒蛋正冒著煙，手機響了。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mom",
+                  "text": {
+                    "en": "Hi, Mia! What [[are]] you [[doing]]?",
+                    "zh-Hant": "嗨，Mia！你在做什麼？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "I [[am cooking]] dinner. Jake [[is helping]] me.",
+                    "zh-Hant": "我在煮晚餐，Jake 在幫我。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mom",
+                  "text": {
+                    "en": "[[Is]] it [[raining]] there?",
+                    "zh-Hant": "那邊在下雨嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes, it [[is raining]] again. But we [[are having]] fun.",
+                    "zh-Hant": "對，又在下雨了。不過我們玩得很開心。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mom",
+                  "text": {
+                    "en": "[[Is]] Grandma's postcard still with you?",
+                    "zh-Hant": "奶奶的明信片還在你身上嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes. I [[am looking]] at it right now.",
+                    "zh-Hant": "在，我現在正看著它。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "掛掉電話，Mia 把明信片貼在書桌前的牆上。窗外還在下雨，不是雪。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "現在進行式",
+                  "summary": "正在發生的事：be + V-ing。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "現在進行式表示「現在正在做」，或這段期間暫時在做的事。形式是 am／is／are + 動詞-ing。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "規則",
+                        "原形",
+                        "-ing"
+                      ],
+                      "rows": [
+                        [
+                          "一般直接加",
+                          "read",
+                          "reading"
+                        ],
+                        [
+                          "不發音的 e 結尾，去 e 加 -ing",
+                          "make",
+                          "making"
+                        ],
+                        [
+                          "短母音 + 單一子音結尾，重複子音",
+                          "run / swim",
+                          "running / swimming"
+                        ],
+                        [
+                          "ie 結尾，改 y 加 -ing",
+                          "lie",
+                          "lying"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "examples",
+                      "items": [
+                        {
+                          "text": "I am reading a book now.",
+                          "translations": {
+                            "zh-Hant": "我現在正在看書。"
+                          }
+                        },
+                        {
+                          "text": "They are playing outside.",
+                          "translations": {
+                            "zh-Hant": "他們正在外面玩。"
+                          }
+                        },
+                        {
+                          "text": "Is it raining?",
+                          "translations": {
+                            "zh-Hant": "在下雨嗎？"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "表示狀態的動詞（know、like、want、believe）通常不用進行式：I know him，不說 I am knowing him。"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "semester.c3",
+          "title": {
+            "zh-Hant": "第三章　日常"
+          },
+          "summary": {
+            "zh-Hant": "週末出遊、找打工、計畫下一趟旅行。開始講過去發生的事和未來的打算。"
+          },
+          "units": [
+            {
+              "id": "semester.c3-market",
+              "title": {
+                "zh-Hant": "週末出遊"
+              },
+              "setting": {
+                "zh-Hant": "週一早上，Jake 端著咖啡，問 Mia 週末過得怎麼樣。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Mia 週末一個人去了市場，第一次自己搭公車、自己點餐。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "How [[was]] your weekend?",
+                    "zh-Hant": "你週末過得怎樣？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Great! I [[went]] to Pike Place Market. I [[tried]] fresh fish and [[bought]] some flowers.",
+                    "zh-Hant": "很棒！我去了派克市場，吃了新鮮的魚，還買了花。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "[[Did]] you [[see]] the gum wall?",
+                    "zh-Hant": "你有看到口香糖牆嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes, I [[did]]! But I [[didn't]] [[stay]] long. It [[was]] so crowded.",
+                    "zh-Hant": "有！不過我沒待很久，人太多了。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Mia 買的花插在廚房的杯子裡。Jake 說，Amy 工作的咖啡店最近在找人。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "過去簡單式",
+                  "summary": "過去發生、已經結束的事：-ed 與不規則動詞。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "過去簡單式用在過去某個時間發生、而且已經結束的事，常和 yesterday、last week、ago 一起出現。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "規則",
+                        "原形",
+                        "過去式"
+                      ],
+                      "rows": [
+                        [
+                          "一般加 -ed",
+                          "work",
+                          "worked"
+                        ],
+                        [
+                          "e 結尾加 -d",
+                          "live",
+                          "lived"
+                        ],
+                        [
+                          "短母音 + 單一子音，重複子音",
+                          "stop",
+                          "stopped"
+                        ],
+                        [
+                          "子音 + y，y 改 i 加 -ed",
+                          "study",
+                          "studied"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "-ed 有三種念法：無聲子音後念 [t]（worked），有聲音後念 [d]（played），t、d 結尾念 [ɪd]（wanted）。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "原形",
+                        "過去式"
+                      ],
+                      "rows": [
+                        [
+                          "go",
+                          "went"
+                        ],
+                        [
+                          "eat",
+                          "ate"
+                        ],
+                        [
+                          "see",
+                          "saw"
+                        ],
+                        [
+                          "have",
+                          "had"
+                        ],
+                        [
+                          "buy",
+                          "bought"
+                        ],
+                        [
+                          "take",
+                          "took"
+                        ],
+                        [
+                          "be",
+                          "was / were"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "否定與疑問用 did，後面的動詞回到原形。"
+                    },
+                    {
+                      "type": "examples",
+                      "items": [
+                        {
+                          "text": "We visited Tainan last summer.",
+                          "translations": {
+                            "zh-Hant": "我們去年夏天去了台南。"
+                          }
+                        },
+                        {
+                          "text": "I didn't see him yesterday.",
+                          "translations": {
+                            "zh-Hant": "我昨天沒看到他。"
+                          }
+                        },
+                        {
+                          "text": "Did you finish your homework?",
+                          "translations": {
+                            "zh-Hant": "你寫完作業了嗎？"
+                          }
+                        }
+                      ]
+                    }
+                  ]
+                },
+                "zh-Hant": {
+                  "topic": "了、過、著",
+                  "summary": "中文不改動詞，用這些字表示完成、經驗與持續。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                },
+                "ko": {
+                  "topic": "過去式",
+                  "summary": "-았어요／-었어요。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                },
+                "id": {
+                  "topic": "sudah、sedang、akan",
+                  "summary": "動詞不變，用時間詞表示已經、正在、將要。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c3-interview",
+              "title": {
+                "zh-Hant": "咖啡店面試"
+              },
+              "setting": {
+                "zh-Hant": "學校旁邊的小咖啡店。店長從吧檯後面走出來，Mia 覺得他有點眼熟。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "店裡很香，是咖啡豆的味道。Mia 想起機場那個幫她找行李的人。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "daniel",
+                  "text": {
+                    "en": "Hi, I'm Daniel. [[Have]] we [[met]] before?",
+                    "zh-Hant": "嗨，我是 Daniel。我們是不是見過？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes! At the airport. The pink bag!",
+                    "zh-Hant": "對！在機場，粉紅色的行李箱！"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "daniel",
+                  "text": {
+                    "en": "[[Have]] you ever [[worked]] in a café?",
+                    "zh-Hant": "你在咖啡店工作過嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "No, I [[haven't]]. But I [[have made]] coffee at home for years.",
+                    "zh-Hant": "沒有，不過我在家煮咖啡好幾年了。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "daniel",
+                  "text": {
+                    "en": "How long [[have]] you [[lived]] here?",
+                    "zh-Hant": "你在這裡住多久了？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "I [[have lived]] here since September.",
+                    "zh-Hant": "我九月就住在這裡了。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "daniel",
+                  "text": {
+                    "en": "[[Have]] you [[finished]] the form?",
+                    "zh-Hant": "表格填完了嗎？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Yes, I [[have]]. Here it is.",
+                    "zh-Hant": "填完了，在這裡。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "Daniel 笑了：「明天開始上班吧。」原來 Amy 晚上工作的地方，就是這裡。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "過去分詞與現在完成式",
+                  "summary": "have / has + 過去分詞：經驗、持續到現在。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "過去分詞是動詞的第三種形式。規則動詞和過去式一樣加 -ed；不規則動詞要個別記。"
+                    },
+                    {
+                      "type": "table",
+                      "headers": [
+                        "原形",
+                        "過去式",
+                        "過去分詞"
+                      ],
+                      "rows": [
+                        [
+                          "go",
+                          "went",
+                          "gone"
+                        ],
+                        [
+                          "eat",
+                          "ate",
+                          "eaten"
+                        ],
+                        [
+                          "see",
+                          "saw",
+                          "seen"
+                        ],
+                        [
+                          "write",
+                          "wrote",
+                          "written"
+                        ],
+                        [
+                          "take",
+                          "took",
+                          "taken"
+                        ],
+                        [
+                          "do",
+                          "did",
+                          "done"
+                        ],
+                        [
+                          "be",
+                          "was / were",
+                          "been"
+                        ],
+                        [
+                          "have",
+                          "had",
+                          "had"
+                        ]
+                      ]
+                    },
+                    {
+                      "type": "text",
+                      "text": "現在完成式是 have／has + 過去分詞，用在三種情況：到現在為止的經驗、從過去持續到現在、剛剛完成而且和現在有關。"
+                    },
+                    {
+                      "type": "examples",
+                      "items": [
+                        {
+                          "text": "I have been to Japan twice.",
+                          "translations": {
+                            "zh-Hant": "我去過日本兩次。"
+                          }
+                        },
+                        {
+                          "text": "She has lived here since 2015.",
+                          "translations": {
+                            "zh-Hant": "她從 2015 年就住在這裡。"
+                          }
+                        },
+                        {
+                          "text": "We have already eaten.",
+                          "translations": {
+                            "zh-Hant": "我們已經吃過了。"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "有明確的過去時間（yesterday、in 2019）就用過去式：I saw him yesterday，不說 I have seen him yesterday。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c3-snow",
+              "title": {
+                "zh-Hant": "學期結束前"
+              },
+              "setting": {
+                "zh-Hant": "學期快結束了。Mia 和 Jake 在宿舍門口聊放假的計畫。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "這幾個月，Mia 存下了打工的錢。她想去看看奶奶說的雪。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "What [[are]] you [[going to do]] after the semester?",
+                    "zh-Hant": "學期結束後你要做什麼？"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "I [[am going to travel]] to New York. I've already booked my ticket.",
+                    "zh-Hant": "我要去紐約玩，機票已經訂好了。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "Nice! I [[will drive]] you to the airport.",
+                    "zh-Hant": "不錯耶！我載你去機場。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Really? Thanks! I [[will miss]] you.",
+                    "zh-Hant": "真的嗎？謝謝！我會想你的。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "jake",
+                  "text": {
+                    "en": "Look at the sky. It [[is going to snow]], so leave early.",
+                    "zh-Hant": "你看天空，快下雪了，早點出門。"
+                  }
+                },
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "天空灰灰的，空氣突然變冷。第一片雪花落在 Mia 的手背上。"
+                  }
+                },
+                {
+                  "type": "line",
+                  "speaker": "mia",
+                  "text": {
+                    "en": "Grandma, I [[am going to send]] you a photo. I [[will]] never [[forget]] this.",
+                    "zh-Hant": "奶奶，我要傳一張照片給你。我永遠不會忘記這一刻。"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "未來式：will 與 be going to",
+                  "summary": "當下決定用 will，事先計畫用 be going to。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "will + 原形：說話當下才決定的事、承諾、對未來的猜測。"
+                    },
+                    {
+                      "type": "text",
+                      "text": "be going to + 原形：事先已經計畫好的事，或眼前有跡象、快要發生的事。"
+                    },
+                    {
+                      "type": "examples",
+                      "items": [
+                        {
+                          "text": "I'll help you.",
+                          "translations": {
+                            "zh-Hant": "我來幫你。"
+                          }
+                        },
+                        {
+                          "text": "We're going to visit Kyoto next month.",
+                          "translations": {
+                            "zh-Hant": "我們下個月要去京都。"
+                          }
+                        },
+                        {
+                          "text": "Look at the clouds. It's going to rain.",
+                          "translations": {
+                            "zh-Hant": "看那些雲，要下雨了。"
+                          }
+                        }
+                      ]
+                    },
+                    {
+                      "type": "tip",
+                      "text": "will not 縮寫成 won't。"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        },
+        {
+          "id": "semester.c4",
+          "title": {
+            "zh-Hant": "第四章　回家（準備中）"
+          },
+          "summary": {
+            "zh-Hant": "回到台北之後的故事，劇本還在寫。"
+          },
+          "units": [
+            {
+              "id": "semester.c4-home",
+              "title": {
+                "zh-Hant": "回到台北"
+              },
+              "setting": {
+                "zh-Hant": "回到台北，Mia 跟朋友分享這學期的事。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "（劇本準備中）"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "被動語態",
+                  "summary": "be + 過去分詞：強調動作的承受者。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "semester.c4-again",
+              "title": {
+                "zh-Hant": "如果再去一次"
+              },
+              "setting": {
+                "zh-Hant": "Mia 想像如果能再去一次。"
+              },
+              "script": [
+                {
+                  "type": "narration",
+                  "text": {
+                    "zh-Hant": "（劇本準備中）"
+                  }
+                }
+              ],
+              "lessons": {
+                "en": {
+                  "topic": "條件句",
+                  "summary": "if 子句：真實與假設的情況。",
+                  "blocks": [
+                    {
+                      "type": "text",
+                      "text": "這個單元的說明和練習還在準備中。"
+                    }
+                  ]
+                }
+              }
+            }
+          ]
+        }
+      ],
+      "tags": [
+        "course"
+      ]
+    }
+  ]
+}

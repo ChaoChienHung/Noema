@@ -6,6 +6,15 @@ import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
 
 const samplePath = path.resolve('content/sample-food.json')
+const koCoursePath = path.resolve('content/languages/ko/course.json')
+const storyPath = path.resolve('content/stories/semester.json')
+
+/** 韓文課程連同故事（課程的 unitId 指向故事的單元） */
+async function koCourse() {
+  const course = JSON.parse(await readFile(koCoursePath, 'utf8'))
+  const story = JSON.parse(await readFile(storyPath, 'utf8'))
+  return { ...course, stories: story.stories }
+}
 let dir: string
 let vault: Vault
 let app: ReturnType<typeof createApp>
@@ -128,6 +137,45 @@ describe('Vault 匯入/匯出', () => {
   })
 })
 
+describe("學習路線", () => {
+  it('字母存在 languages/<lang>/symbols.json，依學習順序排序，可 round-trip', async () => {
+    const file = await koCourse()
+    expect((await post('/api/import', { file: { ...file, symbols: [...file.symbols].reverse() } })).status).toBe(200)
+    const saved = JSON.parse(await readFile(path.join(dir, 'languages', 'ko', 'symbols.json'), 'utf8'))
+    expect(saved.symbols.map((s: { symbol: string }) => s.symbol).slice(0, 3)).toEqual(['ㅏ', 'ㅑ', 'ㅓ'])
+    expect((await vault.loadContent()).symbols).toHaveLength(file.symbols.length)
+    expect((await post('/api/import', { file })).json.report.unchanged.symbols).toBe(file.symbols.length)
+  })
+
+  it('故事存在 stories/<storyId>.json，可 round-trip', async () => {
+    const file = await koCourse()
+    expect((await post('/api/import', { file })).status).toBe(200)
+    const saved = JSON.parse(await readFile(path.join(dir, 'stories', 'semester.json'), 'utf8'))
+    expect(saved.story.id).toBe('semester')
+    expect((await post('/api/import', { file })).json.report.unchanged.stories).toBe(1)
+  })
+
+  it('匯入找不到的單元時不寫入', async () => {
+    const file = await koCourse()
+    file.symbols[0].unitId = 'ko.nope'
+    const res = await post('/api/import', { file })
+    expect(res.status).toBe(400)
+    expect(res.json.issues.map((i: { path: string }) => i.path)).toEqual(['symbols[0].unitId'])
+    expect((await vault.loadContent()).stories).toEqual([])
+  })
+
+  it('字母的 lang 與資料夾不一致時回報', async () => {
+    await post('/api/import', { file: await koCourse() })
+    const target = path.join(dir, 'languages', 'ko', 'symbols.json')
+    const saved = JSON.parse(await readFile(target, 'utf8'))
+    saved.symbols[0].lang = 'id'
+    await writeFile(target, JSON.stringify(saved))
+    await expect(vault.loadContent()).rejects.toMatchObject({
+      issues: [{ path: 'languages/ko/symbols.json:symbols[0].lang' }],
+    })
+  })
+})
+
 describe('複習', () => {
   it('更新進度檔', async () => {
     await post('/api/import', { file: await sampleFile() })
@@ -145,6 +193,27 @@ describe('複習', () => {
       ['en', 0],
       ['id', 1],
     ])
+  })
+
+  it('複習字母', async () => {
+    await post('/api/import', { file: await koCourse() })
+    expect((await post('/api/review', { itemType: 'symbol', itemId: 'sym.ko.g', rating: 4 })).status).toBe(200)
+    expect((await vault.loadProgress()).map((s) => [s.itemType, s.itemId, s.lang])).toEqual([['symbol', 'sym.ko.g', undefined]])
+    expect((await post('/api/review', { itemType: 'symbol', itemId: 'sym.ko.nope', rating: 4 })).status).toBe(404)
+  })
+
+  it('標成已熟練、取消時接續或重新計算', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const item = { itemType: 'concept', itemId: 'concept.cooked_rice', lang: 'id' }
+    await post('/api/review', { ...item, rating: 4 })
+    await post('/api/review', { ...item, rating: 4 })
+    expect((await post('/api/progress/mastered', { ...item, mastered: true })).json.mastered).toBe(true)
+    const kept = (await post('/api/progress/mastered', { ...item, mastered: false })).json
+    expect([kept.repetitions, kept.mastered]).toEqual([2, undefined])
+    await post('/api/progress/mastered', { ...item, mastered: true })
+    const restarted = (await post('/api/progress/mastered', { ...item, mastered: false, restart: true })).json
+    expect([restarted.repetitions, restarted.intervalDays]).toEqual([0, 0])
+    expect((await post('/api/progress/mastered', { ...item, itemId: 'nope', mastered: true })).status).toBe(404)
   })
 
   it('不存在的項目、或該語言沒有詞的概念回 404', async () => {

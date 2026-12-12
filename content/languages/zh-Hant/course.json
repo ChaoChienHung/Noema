@@ -1,0 +1,1037 @@
+{
+  "format": "noema",
+  "version": 1,
+  "symbols": [
+    {
+      "id": "sym.zh.b",
+      "lang": "zh-Hant",
+      "symbol": "ㄅ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "b",
+        "ipa": "/p/"
+      },
+      "examples": [
+        {
+          "text": "爸",
+          "reading": "ㄅㄚˋ bà",
+          "translations": {
+            "en": "dad"
+          }
+        }
+      ],
+      "order": 1,
+      "note": "不送氣，聽起來比英文的 b 清。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.p",
+      "lang": "zh-Hant",
+      "symbol": "ㄆ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "p",
+        "ipa": "/pʰ/"
+      },
+      "examples": [
+        {
+          "text": "怕",
+          "reading": "ㄆㄚˋ pà",
+          "translations": {
+            "en": "to fear"
+          }
+        }
+      ],
+      "order": 2,
+      "note": "送氣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.m",
+      "lang": "zh-Hant",
+      "symbol": "ㄇ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "m",
+        "ipa": "/m/"
+      },
+      "examples": [
+        {
+          "text": "媽",
+          "reading": "ㄇㄚ mā",
+          "translations": {
+            "en": "mom"
+          }
+        }
+      ],
+      "order": 3,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.f",
+      "lang": "zh-Hant",
+      "symbol": "ㄈ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "f",
+        "ipa": "/f/"
+      },
+      "examples": [
+        {
+          "text": "飯",
+          "reading": "ㄈㄢˋ fàn",
+          "translations": {
+            "en": "rice; meal"
+          }
+        }
+      ],
+      "order": 4,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.d",
+      "lang": "zh-Hant",
+      "symbol": "ㄉ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "d",
+        "ipa": "/t/"
+      },
+      "examples": [
+        {
+          "text": "大",
+          "reading": "ㄉㄚˋ dà",
+          "translations": {
+            "en": "big"
+          }
+        }
+      ],
+      "order": 5,
+      "note": "不送氣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.t",
+      "lang": "zh-Hant",
+      "symbol": "ㄊ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "t",
+        "ipa": "/tʰ/"
+      },
+      "examples": [
+        {
+          "text": "他",
+          "reading": "ㄊㄚ tā",
+          "translations": {
+            "en": "he"
+          }
+        }
+      ],
+      "order": 6,
+      "note": "送氣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.n",
+      "lang": "zh-Hant",
+      "symbol": "ㄋ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "n",
+        "ipa": "/n/"
+      },
+      "examples": [
+        {
+          "text": "你",
+          "reading": "ㄋㄧˇ nǐ",
+          "translations": {
+            "en": "you"
+          }
+        }
+      ],
+      "order": 7,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.l",
+      "lang": "zh-Hant",
+      "symbol": "ㄌ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "l",
+        "ipa": "/l/"
+      },
+      "examples": [
+        {
+          "text": "來",
+          "reading": "ㄌㄞˊ lái",
+          "translations": {
+            "en": "to come"
+          }
+        }
+      ],
+      "order": 8,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.g",
+      "lang": "zh-Hant",
+      "symbol": "ㄍ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "g",
+        "ipa": "/k/"
+      },
+      "examples": [
+        {
+          "text": "哥",
+          "reading": "ㄍㄜ gē",
+          "translations": {
+            "en": "older brother"
+          }
+        }
+      ],
+      "order": 9,
+      "note": "不送氣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.k",
+      "lang": "zh-Hant",
+      "symbol": "ㄎ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "k",
+        "ipa": "/kʰ/"
+      },
+      "examples": [
+        {
+          "text": "看",
+          "reading": "ㄎㄢˋ kàn",
+          "translations": {
+            "en": "to look"
+          }
+        }
+      ],
+      "order": 10,
+      "note": "送氣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.h",
+      "lang": "zh-Hant",
+      "symbol": "ㄏ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "h",
+        "ipa": "/x/"
+      },
+      "examples": [
+        {
+          "text": "好",
+          "reading": "ㄏㄠˇ hǎo",
+          "translations": {
+            "en": "good"
+          }
+        }
+      ],
+      "order": 11,
+      "note": "舌根摩擦，比英文的 h 粗。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.j",
+      "lang": "zh-Hant",
+      "symbol": "ㄐ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "j",
+        "ipa": "/tɕ/"
+      },
+      "examples": [
+        {
+          "text": "家",
+          "reading": "ㄐㄧㄚ jiā",
+          "translations": {
+            "en": "home"
+          }
+        }
+      ],
+      "order": 12,
+      "note": "只接 ㄧ、ㄩ。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.q",
+      "lang": "zh-Hant",
+      "symbol": "ㄑ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "q",
+        "ipa": "/tɕʰ/"
+      },
+      "examples": [
+        {
+          "text": "去",
+          "reading": "ㄑㄩˋ qù",
+          "translations": {
+            "en": "to go"
+          }
+        }
+      ],
+      "order": 13,
+      "note": "只接 ㄧ、ㄩ。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.x",
+      "lang": "zh-Hant",
+      "symbol": "ㄒ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "x",
+        "ipa": "/ɕ/"
+      },
+      "examples": [
+        {
+          "text": "小",
+          "reading": "ㄒㄧㄠˇ xiǎo",
+          "translations": {
+            "en": "small"
+          }
+        }
+      ],
+      "order": 14,
+      "note": "只接 ㄧ、ㄩ。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.zh",
+      "lang": "zh-Hant",
+      "symbol": "ㄓ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "zh(i)",
+        "ipa": "/ʈʂ/"
+      },
+      "examples": [
+        {
+          "text": "知",
+          "reading": "ㄓ zhī",
+          "translations": {
+            "en": "to know"
+          }
+        }
+      ],
+      "order": 15,
+      "note": "捲舌音。單獨成音節時不寫韻母（知 = ㄓ）。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.ch",
+      "lang": "zh-Hant",
+      "symbol": "ㄔ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "ch(i)",
+        "ipa": "/ʈʂʰ/"
+      },
+      "examples": [
+        {
+          "text": "吃",
+          "reading": "ㄔ chī",
+          "translations": {
+            "en": "to eat"
+          }
+        }
+      ],
+      "order": 16,
+      "note": "捲舌、送氣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.sh",
+      "lang": "zh-Hant",
+      "symbol": "ㄕ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "sh(i)",
+        "ipa": "/ʂ/"
+      },
+      "examples": [
+        {
+          "text": "水",
+          "reading": "ㄕㄨㄟˇ shuǐ",
+          "translations": {
+            "en": "water"
+          }
+        }
+      ],
+      "order": 17,
+      "note": "捲舌。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.r",
+      "lang": "zh-Hant",
+      "symbol": "ㄖ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "r(i)",
+        "ipa": "/ʐ/"
+      },
+      "examples": [
+        {
+          "text": "日",
+          "reading": "ㄖˋ rì",
+          "translations": {
+            "en": "day; sun"
+          }
+        }
+      ],
+      "order": 18,
+      "note": "捲舌。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.z",
+      "lang": "zh-Hant",
+      "symbol": "ㄗ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "z(i)",
+        "ipa": "/ts/"
+      },
+      "examples": [
+        {
+          "text": "字",
+          "reading": "ㄗˋ zì",
+          "translations": {
+            "en": "character"
+          }
+        }
+      ],
+      "order": 19,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.c",
+      "lang": "zh-Hant",
+      "symbol": "ㄘ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "c(i)",
+        "ipa": "/tsʰ/"
+      },
+      "examples": [
+        {
+          "text": "菜",
+          "reading": "ㄘㄞˋ cài",
+          "translations": {
+            "en": "dish; vegetable"
+          }
+        }
+      ],
+      "order": 20,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.s",
+      "lang": "zh-Hant",
+      "symbol": "ㄙ",
+      "group": "聲母",
+      "readings": {
+        "pinyin": "s(i)",
+        "ipa": "/s/"
+      },
+      "examples": [
+        {
+          "text": "三",
+          "reading": "ㄙㄢ sān",
+          "translations": {
+            "en": "three"
+          }
+        }
+      ],
+      "order": 21,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.i",
+      "lang": "zh-Hant",
+      "symbol": "ㄧ",
+      "group": "介音",
+      "readings": {
+        "pinyin": "i / y",
+        "ipa": "/i/"
+      },
+      "examples": [
+        {
+          "text": "一",
+          "reading": "ㄧ yī",
+          "translations": {
+            "en": "one"
+          }
+        }
+      ],
+      "order": 22,
+      "note": "單獨成音節時拼音寫成 yi。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.u",
+      "lang": "zh-Hant",
+      "symbol": "ㄨ",
+      "group": "介音",
+      "readings": {
+        "pinyin": "u / w",
+        "ipa": "/u/"
+      },
+      "examples": [
+        {
+          "text": "五",
+          "reading": "ㄨˇ wǔ",
+          "translations": {
+            "en": "five"
+          }
+        }
+      ],
+      "order": 23,
+      "note": "單獨成音節時拼音寫成 wu。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.yu",
+      "lang": "zh-Hant",
+      "symbol": "ㄩ",
+      "group": "介音",
+      "readings": {
+        "pinyin": "ü / yu",
+        "ipa": "/y/"
+      },
+      "examples": [
+        {
+          "text": "魚",
+          "reading": "ㄩˊ yú",
+          "translations": {
+            "en": "fish"
+          }
+        }
+      ],
+      "order": 24,
+      "note": "圓唇的 ㄧ。拼音在 j、q、x、y 後面寫成 u。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.a",
+      "lang": "zh-Hant",
+      "symbol": "ㄚ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "a",
+        "ipa": "/a/"
+      },
+      "examples": [
+        {
+          "text": "八",
+          "reading": "ㄅㄚ bā",
+          "translations": {
+            "en": "eight"
+          }
+        }
+      ],
+      "order": 25,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.o",
+      "lang": "zh-Hant",
+      "symbol": "ㄛ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "o",
+        "ipa": "/o/"
+      },
+      "examples": [
+        {
+          "text": "波",
+          "reading": "ㄅㄛ bō",
+          "translations": {
+            "en": "wave"
+          }
+        }
+      ],
+      "order": 26,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.e",
+      "lang": "zh-Hant",
+      "symbol": "ㄜ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "e",
+        "ipa": "/ɤ/"
+      },
+      "examples": [
+        {
+          "text": "餓",
+          "reading": "ㄜˋ è",
+          "translations": {
+            "en": "hungry"
+          }
+        }
+      ],
+      "order": 27,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.eh",
+      "lang": "zh-Hant",
+      "symbol": "ㄝ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "ê / e",
+        "ipa": "/e/"
+      },
+      "examples": [
+        {
+          "text": "姐",
+          "reading": "ㄐㄧㄝˇ jiě",
+          "translations": {
+            "en": "older sister"
+          }
+        }
+      ],
+      "order": 28,
+      "note": "幾乎只出現在 ㄧㄝ、ㄩㄝ。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.ai",
+      "lang": "zh-Hant",
+      "symbol": "ㄞ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "ai",
+        "ipa": "/ai/"
+      },
+      "examples": [
+        {
+          "text": "愛",
+          "reading": "ㄞˋ ài",
+          "translations": {
+            "en": "love"
+          }
+        }
+      ],
+      "order": 29,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.ei",
+      "lang": "zh-Hant",
+      "symbol": "ㄟ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "ei",
+        "ipa": "/ei/"
+      },
+      "examples": [
+        {
+          "text": "黑",
+          "reading": "ㄏㄟ hēi",
+          "translations": {
+            "en": "black"
+          }
+        }
+      ],
+      "order": 30,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.ao",
+      "lang": "zh-Hant",
+      "symbol": "ㄠ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "ao",
+        "ipa": "/au/"
+      },
+      "examples": [
+        {
+          "text": "包",
+          "reading": "ㄅㄠ bāo",
+          "translations": {
+            "en": "bag; to wrap"
+          }
+        }
+      ],
+      "order": 31,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.ou",
+      "lang": "zh-Hant",
+      "symbol": "ㄡ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "ou",
+        "ipa": "/ou/"
+      },
+      "examples": [
+        {
+          "text": "狗",
+          "reading": "ㄍㄡˇ gǒu",
+          "translations": {
+            "en": "dog"
+          }
+        }
+      ],
+      "order": 32,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.an",
+      "lang": "zh-Hant",
+      "symbol": "ㄢ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "an",
+        "ipa": "/an/"
+      },
+      "examples": [
+        {
+          "text": "山",
+          "reading": "ㄕㄢ shān",
+          "translations": {
+            "en": "mountain"
+          }
+        }
+      ],
+      "order": 33,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.en",
+      "lang": "zh-Hant",
+      "symbol": "ㄣ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "en",
+        "ipa": "/ən/"
+      },
+      "examples": [
+        {
+          "text": "人",
+          "reading": "ㄖㄣˊ rén",
+          "translations": {
+            "en": "person"
+          }
+        }
+      ],
+      "order": 34,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.ang",
+      "lang": "zh-Hant",
+      "symbol": "ㄤ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "ang",
+        "ipa": "/aŋ/"
+      },
+      "examples": [
+        {
+          "text": "糖",
+          "reading": "ㄊㄤˊ táng",
+          "translations": {
+            "en": "sugar"
+          }
+        }
+      ],
+      "order": 35,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.eng",
+      "lang": "zh-Hant",
+      "symbol": "ㄥ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "eng",
+        "ipa": "/əŋ/"
+      },
+      "examples": [
+        {
+          "text": "冷",
+          "reading": "ㄌㄥˇ lěng",
+          "translations": {
+            "en": "cold"
+          }
+        }
+      ],
+      "order": 36,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.er",
+      "lang": "zh-Hant",
+      "symbol": "ㄦ",
+      "group": "韻母",
+      "readings": {
+        "pinyin": "er",
+        "ipa": "/ɚ/"
+      },
+      "examples": [
+        {
+          "text": "二",
+          "reading": "ㄦˋ èr",
+          "translations": {
+            "en": "two"
+          }
+        }
+      ],
+      "order": 37,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.tone1",
+      "lang": "zh-Hant",
+      "symbol": "ˉ",
+      "group": "聲調",
+      "readings": {
+        "pinyin": "ā（第一聲）",
+        "ipa": "˥ 55"
+      },
+      "examples": [
+        {
+          "text": "媽",
+          "reading": "ㄇㄚ mā",
+          "translations": {
+            "en": "mom"
+          }
+        }
+      ],
+      "order": 38,
+      "note": "高平。注音通常省略不寫。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.tone2",
+      "lang": "zh-Hant",
+      "symbol": "ˊ",
+      "group": "聲調",
+      "readings": {
+        "pinyin": "á（第二聲）",
+        "ipa": "˧˥ 35"
+      },
+      "examples": [
+        {
+          "text": "麻",
+          "reading": "ㄇㄚˊ má",
+          "translations": {
+            "en": "hemp; numb"
+          }
+        }
+      ],
+      "order": 39,
+      "note": "上揚。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.tone3",
+      "lang": "zh-Hant",
+      "symbol": "ˇ",
+      "group": "聲調",
+      "readings": {
+        "pinyin": "ǎ（第三聲）",
+        "ipa": "˨˩˦ 214"
+      },
+      "examples": [
+        {
+          "text": "馬",
+          "reading": "ㄇㄚˇ mǎ",
+          "translations": {
+            "en": "horse"
+          }
+        }
+      ],
+      "order": 40,
+      "note": "先降後升；兩個三聲相連時，前一個變成二聲（你好 → ní hǎo）。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.tone4",
+      "lang": "zh-Hant",
+      "symbol": "ˋ",
+      "group": "聲調",
+      "readings": {
+        "pinyin": "à（第四聲）",
+        "ipa": "˥˩ 51"
+      },
+      "examples": [
+        {
+          "text": "罵",
+          "reading": "ㄇㄚˋ mà",
+          "translations": {
+            "en": "to scold"
+          }
+        }
+      ],
+      "order": 41,
+      "note": "全降。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.zh.tone5",
+      "lang": "zh-Hant",
+      "symbol": "˙",
+      "group": "聲調",
+      "readings": {
+        "pinyin": "a（輕聲）",
+        "ipa": "輕短"
+      },
+      "examples": [
+        {
+          "text": "嗎",
+          "reading": "ㄇㄚ˙ ma",
+          "translations": {
+            "en": "question particle"
+          }
+        }
+      ],
+      "order": 42,
+      "note": "又輕又短，注音寫在前面（˙ㄇㄚ）。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    }
+  ]
+}

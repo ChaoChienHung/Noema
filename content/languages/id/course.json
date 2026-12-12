@@ -1,0 +1,467 @@
+{
+  "format": "noema",
+  "version": 1,
+  "symbols": [
+    {
+      "id": "sym.id.a",
+      "lang": "id",
+      "symbol": "a",
+      "group": "母音",
+      "readings": {
+        "ipa": "/a/"
+      },
+      "examples": [
+        {
+          "text": "apa",
+          "translations": {
+            "zh-Hant": "什麼",
+            "en": "what"
+          }
+        }
+      ],
+      "order": 1,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.i",
+      "lang": "id",
+      "symbol": "i",
+      "group": "母音",
+      "readings": {
+        "ipa": "/i/"
+      },
+      "examples": [
+        {
+          "text": "ini",
+          "translations": {
+            "zh-Hant": "這個",
+            "en": "this"
+          }
+        }
+      ],
+      "order": 2,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.u",
+      "lang": "id",
+      "symbol": "u",
+      "group": "母音",
+      "readings": {
+        "ipa": "/u/"
+      },
+      "examples": [
+        {
+          "text": "buku",
+          "translations": {
+            "zh-Hant": "書",
+            "en": "book"
+          }
+        }
+      ],
+      "order": 3,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.o",
+      "lang": "id",
+      "symbol": "o",
+      "group": "母音",
+      "readings": {
+        "ipa": "/o/, /ɔ/"
+      },
+      "examples": [
+        {
+          "text": "orang",
+          "translations": {
+            "zh-Hant": "人",
+            "en": "person"
+          }
+        }
+      ],
+      "order": 4,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.e_pepet",
+      "lang": "id",
+      "symbol": "e",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ə/"
+      },
+      "examples": [
+        {
+          "text": "besar",
+          "translations": {
+            "zh-Hant": "大",
+            "en": "big"
+          }
+        },
+        {
+          "text": "empat",
+          "translations": {
+            "zh-Hant": "四",
+            "en": "four"
+          }
+        }
+      ],
+      "order": 5,
+      "note": "弱化的「ㄜ」（e pepet），最常見的唸法。拼字上和 é 一樣寫 e，只能靠記。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.e_taling",
+      "lang": "id",
+      "symbol": "é",
+      "group": "母音",
+      "readings": {
+        "ipa": "/e/, /ɛ/"
+      },
+      "examples": [
+        {
+          "text": "enak",
+          "translations": {
+            "zh-Hant": "好吃",
+            "en": "tasty"
+          }
+        },
+        {
+          "text": "meja",
+          "translations": {
+            "zh-Hant": "桌子",
+            "en": "table"
+          }
+        }
+      ],
+      "order": 6,
+      "note": "像「ㄝ」（e taling）。平常寫成 e，字典用 é 標出來。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.ai",
+      "lang": "id",
+      "symbol": "ai",
+      "group": "雙母音",
+      "readings": {
+        "ipa": "/ai/"
+      },
+      "examples": [
+        {
+          "text": "pantai",
+          "translations": {
+            "zh-Hant": "海灘",
+            "en": "beach"
+          }
+        }
+      ],
+      "order": 7,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.au",
+      "lang": "id",
+      "symbol": "au",
+      "group": "雙母音",
+      "readings": {
+        "ipa": "/au/"
+      },
+      "examples": [
+        {
+          "text": "pulau",
+          "translations": {
+            "zh-Hant": "島",
+            "en": "island"
+          }
+        }
+      ],
+      "order": 8,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.c",
+      "lang": "id",
+      "symbol": "c",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/tʃ/"
+      },
+      "examples": [
+        {
+          "text": "cari",
+          "translations": {
+            "zh-Hant": "找",
+            "en": "to look for"
+          }
+        },
+        {
+          "text": "kecil",
+          "translations": {
+            "zh-Hant": "小",
+            "en": "small"
+          }
+        }
+      ],
+      "order": 9,
+      "note": "唸「ㄑ」或英文 ch，不是 k。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.j",
+      "lang": "id",
+      "symbol": "j",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/dʒ/"
+      },
+      "examples": [
+        {
+          "text": "jalan",
+          "translations": {
+            "zh-Hant": "路",
+            "en": "road"
+          }
+        }
+      ],
+      "order": 10,
+      "note": "像英文 j。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.y",
+      "lang": "id",
+      "symbol": "y",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/j/"
+      },
+      "examples": [
+        {
+          "text": "saya",
+          "translations": {
+            "zh-Hant": "我",
+            "en": "I"
+          }
+        }
+      ],
+      "order": 11,
+      "note": "像英文 y。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.r",
+      "lang": "id",
+      "symbol": "r",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/r/"
+      },
+      "examples": [
+        {
+          "text": "rumah",
+          "translations": {
+            "zh-Hant": "房子",
+            "en": "house"
+          }
+        }
+      ],
+      "order": 12,
+      "note": "舌尖彈舌或打滾。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.ny",
+      "lang": "id",
+      "symbol": "ny",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/ɲ/"
+      },
+      "examples": [
+        {
+          "text": "nyanyi",
+          "translations": {
+            "zh-Hant": "唱歌",
+            "en": "to sing"
+          }
+        },
+        {
+          "text": "banyak",
+          "translations": {
+            "zh-Hant": "很多",
+            "en": "many"
+          }
+        }
+      ],
+      "order": 13,
+      "note": "一個音，像「ㄋ」加上 ㄧ 的口型。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.ng",
+      "lang": "id",
+      "symbol": "ng",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/ŋ/"
+      },
+      "examples": [
+        {
+          "text": "bangun",
+          "translations": {
+            "zh-Hant": "起床",
+            "en": "to wake up"
+          }
+        }
+      ],
+      "order": 14,
+      "note": "一個音，像 ㄥ 的尾巴；字首也會出現（ngantuk）。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.ngg",
+      "lang": "id",
+      "symbol": "ngg",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/ŋɡ/"
+      },
+      "examples": [
+        {
+          "text": "tangga",
+          "translations": {
+            "zh-Hant": "樓梯",
+            "en": "stairs"
+          }
+        }
+      ],
+      "order": 15,
+      "note": "ng 之後再加一個 g，和 ng 不同。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.k_final",
+      "lang": "id",
+      "symbol": "-k",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/ʔ/"
+      },
+      "examples": [
+        {
+          "text": "tidak",
+          "translations": {
+            "zh-Hant": "不",
+            "en": "no"
+          }
+        },
+        {
+          "text": "anak",
+          "translations": {
+            "zh-Hant": "小孩",
+            "en": "child"
+          }
+        }
+      ],
+      "order": 16,
+      "note": "在字尾通常是喉塞音，聽起來像突然停住，不唸出 k。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.kh",
+      "lang": "id",
+      "symbol": "kh",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/x/"
+      },
+      "examples": [
+        {
+          "text": "khusus",
+          "translations": {
+            "zh-Hant": "特別",
+            "en": "special"
+          }
+        }
+      ],
+      "order": 17,
+      "note": "阿拉伯語借詞，像「ㄏ」。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.id.sy",
+      "lang": "id",
+      "symbol": "sy",
+      "group": "子音與拼法",
+      "readings": {
+        "ipa": "/ʃ/"
+      },
+      "examples": [
+        {
+          "text": "syarat",
+          "translations": {
+            "zh-Hant": "條件",
+            "en": "condition"
+          }
+        }
+      ],
+      "order": 18,
+      "note": "像英文 sh。",
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    }
+  ]
+}

@@ -5,6 +5,8 @@
  *     vault.json                    檔頭與格式版本
  *     concepts/<conceptId>.json     概念 + 從它出發的概念關係
  *     lexemes/<lang>/<lexemeId>.json 詞 + 它的詞義（連到哪些概念）
+ *     languages/<lang>/symbols.json 字母與音標（不進圖譜）
+ *     stories/<storyId>.json        學習路線的故事（章、單元、劇本與各語言的課）
  *     passages/<passageId>.json     閱讀文章
  *     questions/<questionId>.json   題目
  *     progress/review-states.json   個人 SRS 進度（和內容分開）
@@ -26,6 +28,8 @@ import {
   questionSchema,
   reviewStateSchema,
   senseSchema,
+  symbolSchema,
+  storySchema,
   type ContentData,
   type ReviewState,
 } from '../shared/model.ts'
@@ -40,6 +44,8 @@ const lexemeFileSchema = z.object({
   lexeme: lexemeSchema,
   senses: z.array(senseSchema).default([]),
 })
+const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
+const storyFileSchema = z.object({ story: storySchema })
 const passageFileSchema = z.object({ passage: passageSchema })
 const questionFileSchema = z.object({ question: questionSchema })
 const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(EXCHANGE_VERSION) })
@@ -124,6 +130,12 @@ export class Vault {
   private get lexemesDir() {
     return path.join(this.root, 'lexemes')
   }
+  private get languagesDir() {
+    return path.join(this.root, 'languages')
+  }
+  private get storiesDir() {
+    return path.join(this.root, 'stories')
+  }
   private get progressFile() {
     return path.join(this.root, 'progress', 'review-states.json')
   }
@@ -188,6 +200,31 @@ export class Vault {
         content.senses.push(...f.senses)
       }
     }
+    for (const langDir of await listDirs(this.languagesDir)) {
+      if (!isKnownLanguage(langDir)) {
+        issues.push({ path: `languages/${langDir}/`, message: '不在語言註冊表中的語言資料夾' })
+        continue
+      }
+      const rel = `languages/${langDir}/symbols.json`
+      const raw = await readJson(path.join(this.languagesDir, langDir, 'symbols.json'))
+      if (raw === undefined) continue
+      const parsed = symbolsFileSchema.safeParse(raw)
+      if (!parsed.success) {
+        issues.push(...formatIssues(parsed.error, rel))
+        continue
+      }
+      parsed.data.symbols.forEach((s, i) => {
+        if (s.lang !== langDir) issues.push({ path: `${rel}:symbols[${i}].lang`, message: `lang（${s.lang}）與資料夾不一致` })
+      })
+      content.symbols.push(...parsed.data.symbols)
+    }
+    for (const id of await listJsonIds(this.storiesDir)) {
+      const rel = `stories/${id}.json`
+      const parsed = storyFileSchema.safeParse(await readJson(path.join(this.storiesDir, `${id}.json`)))
+      if (!parsed.success) issues.push(...formatIssues(parsed.error, rel))
+      else if (parsed.data.story.id !== id) issues.push({ path: rel, message: '檔名與 story.id 不一致' })
+      else content.stories.push(parsed.data.story)
+    }
     for (const id of await listJsonIds(this.passagesDir)) {
       const rel = `passages/${id}.json`
       const parsed = passageFileSchema.safeParse(await readJson(path.join(this.passagesDir, `${id}.json`)))
@@ -236,8 +273,23 @@ export class Vault {
       const files = [...lexemeFiles.values()].filter((f) => f.lexeme.lang === lang)
       await this.syncDir(path.join(this.lexemesDir, lang), new Map(files.map((f) => [f.lexeme.id, toJson(f)])))
     }
+    const symbolLangs = new Set([...(await listDirs(this.languagesDir)), ...content.symbols.map((s) => s.lang)])
+    for (const lang of symbolLangs) {
+      if (!isKnownLanguage(lang)) continue
+      const symbols = content.symbols
+        .filter((s) => s.lang === lang)
+        .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+      await this.syncFile(path.join(this.languagesDir, lang, 'symbols.json'), symbols.length ? { symbols } : undefined)
+    }
+    await this.syncDir(this.storiesDir, new Map(content.stories.map((st) => [st.id, toJson({ story: st })])))
     await this.syncDir(this.passagesDir, new Map(content.passages.map((p) => [p.id, toJson({ passage: p })])))
     await this.syncDir(this.questionsDir, new Map(content.questions.map((q) => [q.id, toJson({ question: q })])))
+  }
+
+  /** 有內容就寫（沒變不寫），沒有就刪掉。 */
+  private async syncFile(file: string, value: unknown): Promise<void> {
+    if (value === undefined) await rm(file, { force: true })
+    else await writeIfChanged(file, toJson(value))
   }
 
   private async syncDir(dir: string, files: Map<string, string>): Promise<void> {

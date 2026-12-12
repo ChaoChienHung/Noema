@@ -32,3 +32,42 @@ describe('SM-2', () => {
     expect(isDue(s, '2026-12-12')).toBe(true)
   })
 })
+
+describe('已熟練', async () => {
+  const { setMastered, shouldAskMastered, isDue, GRADUATION_DAYS } = await import('../shared/srs.ts')
+  const item = { itemType: 'concept' as const, itemId: 'c', lang: 'en' }
+  const old = {
+    ...item,
+    easeFactor: 2.6,
+    intervalDays: 400,
+    repetitions: 7,
+    dueDate: '2026-01-01',
+    lastReviewedAt: '2025-01-01T00:00:00.000Z',
+  }
+
+  it('間隔超過一年、還沒標成已熟練時才問', () => {
+    expect(shouldAskMastered({ ...old, intervalDays: GRADUATION_DAYS })).toBe(true)
+    expect(shouldAskMastered({ ...old, intervalDays: GRADUATION_DAYS - 1 })).toBe(false)
+    expect(shouldAskMastered({ ...old, mastered: true })).toBe(false)
+  })
+
+  it('已熟練的不再到期；複習後仍保持已熟練', () => {
+    const m = setMastered(old, item, true)
+    expect(isDue(m, '2030-01-01')).toBe(false)
+    expect(review(m, item, 4).mastered).toBe(true)
+  })
+
+  it('取消已熟練：接續保留排程，重新計算從頭開始', () => {
+    const m = setMastered(old, item, true)
+    const kept = setMastered(m, item, false)
+    expect(kept).toEqual(old)
+    const now = new Date(2026, 11, 12)
+    const restarted = setMastered(m, item, false, true, now)
+    expect(restarted).toMatchObject({ repetitions: 0, intervalDays: 0, easeFactor: 2.5, dueDate: '2026-12-12' })
+    expect(restarted.mastered).toBeUndefined()
+  })
+
+  it('沒複習過的也能直接標成已熟練', () => {
+    expect(setMastered(undefined, item, true)).toMatchObject({ repetitions: 0, mastered: true })
+  })
+})

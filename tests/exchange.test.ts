@@ -109,6 +109,13 @@ describe('checkReferences', () => {
     expect(paths).toEqual(['senses[3].lexemeId', 'senses[3].conceptId', 'senses[4]', 'lexemes[3]'])
   })
 
+  it('同一個語言的字母不能重複', () => {
+    const content = sample()
+    const sym = { lang: 'ko', symbol: 'ㄱ', group: '子音', readings: {}, examples: [], order: 1, tags: [] }
+    content.symbols.push({ ...sym, id: 'sym.a' }, { ...sym, id: 'sym.b' }, { ...sym, id: 'sym.c', lang: 'zh-Hant' })
+    expect(checkReferences(content).map((i) => i.path)).toEqual(['symbols[1]'])
+  })
+
   it('is_a 不能形成循環', () => {
     const content = sample()
     content.relations.push({ from: 'c.rice', type: 'is_a', to: 'c.cooked' })

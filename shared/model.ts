@@ -6,6 +6,9 @@
  *   Lexeme（某語言的詞）──Sense（詞義）──▶ Concept（語言無關的意義）
  *   Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Concept
  * 一個詞可以連到多個概念（一詞多義），一個概念也可以有多個詞（同義詞）。
+ *
+ * 學習路線：故事（Story）分成章（Chapter）與單元（Unit），一個故事可以用在多個語言。
+ * 單元帶進該語言的字母／音標（Symbol）與題目（Question），學完後進 SRS 用不同題型複習。
  */
 import { z } from 'zod'
 import { isKnownLanguage } from './languages.ts'
@@ -74,6 +77,135 @@ export const senseSchema = z.object({
   examples: z.array(example).default([]),
 })
 
+/** 字母／音標的例詞：只是文字，不連到圖譜。 */
+const symbolExample = z.object({
+  text: z.string().min(1),
+  reading: z.string().min(1).optional(),
+  translations: z.record(lang, z.string().min(1)).optional(),
+})
+
+/**
+ * 語言包裡的發音單位：韓文字母、注音符號、KK 音標、印尼文的特殊拼法等。
+ * 不屬於概念圖譜，語意只透過例詞選填。
+ */
+export const symbolSchema = z.object({
+  id,
+  lang,
+  /** 卡片正面顯示的符號，例：ㄱ、ㄅ、[æ]、ny */
+  symbol: z.string().min(1),
+  /** 分組，依語言自訂，例：基本子音、複合母音、聲調 */
+  group: z.string().min(1),
+  /** 標音方式 → 值，例：{ rr: "g/k", ipa: "/k/" }；標籤見 shared/languages.ts 的 READING_LABELS */
+  readings: z.record(z.string().min(1), z.string().min(1)).default({}),
+  note: z.string().min(1).optional(),
+  examples: z.array(symbolExample).default([]),
+  /** 學習順序，小的先出 */
+  order: z.number().int().min(0),
+  /** 屬於哪個單元；有單元的字母要在單元練習過才會進複習 */
+  unitId: id.optional(),
+  tags,
+})
+
+/** 台詞裡要強調的部分（通常是這一幕的文法）用 [[ ]] 標起來，例：I [[am]] Mia. */
+export const HIGHLIGHT_PATTERN = /\[\[([^[\]]+)\]\]/g
+
+/**
+ * 多語言文字：語言代碼 → 文字。故事是語言無關的，同一個故事換學習語言就成立：
+ * 旁白、標題用系統語言顯示；台詞用學習語言顯示，系統語言的版本當翻譯。
+ */
+const localized = z
+  .record(lang, z.string().min(1))
+  .refine((r) => Object.keys(r).length > 0, { message: '至少要有一種語言的文字' })
+
+/** 單元說明的段落：文字、提示、表格（例：動詞變化表）、例句。 */
+export const lessonBlockSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('text'), text: z.string().min(1) }),
+  z.object({ type: z.literal('tip'), text: z.string().min(1) }),
+  z.object({
+    type: z.literal('table'),
+    headers: z.array(z.string()).min(1),
+    rows: z.array(z.array(z.string())).min(1),
+  }),
+  z.object({ type: z.literal('examples'), items: z.array(example).min(1) }),
+])
+
+/** 劇本的一段：旁白（系統語言）或某個角色的台詞（學習語言，系統語言的版本當翻譯）。 */
+export const scriptLineSchema = z.discriminatedUnion('type', [
+  z.object({ type: z.literal('narration'), text: localized }),
+  z.object({ type: z.literal('line'), speaker: id, text: localized }),
+])
+
+/** 某個語言版本在這一幕要學的東西：例：英文版學 be 動詞、韓文版學 이다。 */
+export const unitLessonSchema = z.object({
+  topic: z.string().min(1),
+  summary: z.string().min(1).optional(),
+  blocks: z.array(lessonBlockSchema).default([]),
+})
+
+/**
+ * 單元：故事的一幕。先讀劇本，再看這個語言版本的說明，最後做練習。
+ * 練習的字母與題目用 unitId 指回單元，並且只屬於某個語言。
+ */
+export const storyUnitSchema = z.object({
+  id,
+  title: localized,
+  /** 場景說明，例：「Mia 到了宿舍，室友 Jake 來開門。」 */
+  setting: localized.optional(),
+  script: z.array(scriptLineSchema).default([]),
+  /** 語言代碼 → 這一幕在該語言要學什麼；沒有的語言，這一幕在那個語言只能讀劇本 */
+  lessons: z.record(lang, unitLessonSchema).default({}),
+})
+
+export const chapterSchema = z.object({
+  id,
+  title: localized,
+  summary: localized.optional(),
+  units: z.array(storyUnitSchema).min(1),
+})
+
+export const characterSchema = z.object({
+  id,
+  name: localized,
+})
+
+/**
+ * 故事：整套學習路線的劇本，分成多個章（Chapter），每章有多個單元（Unit）。
+ * 從零開始：第一章先學發音，台詞從最短的句子開始。可以有多個故事，讓路線不無聊。
+ */
+export const storySchema = z
+  .object({
+    id,
+    title: localized,
+    summary: localized.optional(),
+    characters: z.array(characterSchema).default([]),
+    chapters: z.array(chapterSchema).min(1),
+    tags,
+  })
+  .superRefine((story, ctx) => {
+    const speakers = new Set(story.characters.map((c) => c.id))
+    // 章與單元的 ID 在故事裡不能重複（單元 ID 也會被題目與字母的 unitId 參照）
+    const ids = new Set<string>()
+    story.chapters.forEach((chapter, ci) => {
+      if (ids.has(chapter.id)) ctx.addIssue({ code: 'custom', message: `ID 重複：${chapter.id}`, path: ['chapters', ci, 'id'] })
+      ids.add(chapter.id)
+      chapter.units.forEach((unit, ui) => {
+        if (ids.has(unit.id)) {
+          ctx.addIssue({ code: 'custom', message: `ID 重複：${unit.id}`, path: ['chapters', ci, 'units', ui, 'id'] })
+        }
+        ids.add(unit.id)
+        unit.script.forEach((line, li) => {
+          if (line.type === 'line' && !speakers.has(line.speaker)) {
+            ctx.addIssue({
+              code: 'custom',
+              message: `找不到角色 ${line.speaker}`,
+              path: ['chapters', ci, 'units', ui, 'script', li, 'speaker'],
+            })
+          }
+        })
+      })
+    })
+  })
+
 export const passageSchema = z.object({
   id,
   lang,
@@ -83,19 +215,31 @@ export const passageSchema = z.object({
   tags,
 })
 
-/** 填空題的空格語法：{{答案}} */
+/** 填空題的空格語法：{{答案}}；可接受多種寫法時用 | 分隔，第一個是標準答案，例：{{is not|isn't}} */
 export const BLANK_PATTERN = /\{\{([^{}]+)\}\}/g
+
+/**
+ * 題型：
+ *   mcq            選擇題（options + answer）
+ *   fill_in_blank  填空題（prompt 裡的 {{答案}}）
+ *   transform      句子改寫（prompt 是原句，instruction 說要怎麼改，answer 用 | 分隔可接受的寫法）
+ */
+export const QUESTION_TYPES = ['mcq', 'fill_in_blank', 'transform'] as const
 
 export const questionSchema = z
   .object({
     id,
-    type: z.enum(['mcq', 'fill_in_blank']),
+    type: z.enum(QUESTION_TYPES),
     lang,
+    /** 作答說明，例：「選出正確的形式」「改成過去式」 */
+    instruction: z.string().min(1).optional(),
     prompt: z.string().min(1),
     options: z.array(z.string().min(1)).optional(),
     answer: z.string().optional(),
     explanation: z.string().optional(),
     passageId: id.optional(),
+    /** 屬於哪個單元；有單元的題目要在單元練習過才會進複習 */
+    unitId: id.optional(),
     conceptIds: z.array(id).default([]),
     difficulty: z.number().int().min(1).max(5).optional(),
     source: z.enum(['manual', 'ai', 'import']),
@@ -108,6 +252,10 @@ export const questionSchema = z
       } else if (!q.answer || !q.options.includes(q.answer)) {
         ctx.addIssue({ code: 'custom', message: '選擇題的答案必須是選項之一', path: ['answer'] })
       }
+    } else if (q.type === 'transform') {
+      if (!q.answer?.split('|').some((a) => a.trim())) {
+        ctx.addIssue({ code: 'custom', message: '改寫題必須有答案', path: ['answer'] })
+      }
     } else if (!q.prompt.match(BLANK_PATTERN)) {
       ctx.addIssue({ code: 'custom', message: '填空題的題目至少要有一個 {{答案}} 空格', path: ['prompt'] })
     }
@@ -119,7 +267,7 @@ export const questionSchema = z
  */
 export const reviewStateSchema = z
   .object({
-  itemType: z.enum(['concept', 'question']),
+  itemType: z.enum(['concept', 'symbol', 'question']),
   itemId: id,
   lang: lang.optional(),
   easeFactor: z.number().min(1.3),
@@ -127,6 +275,8 @@ export const reviewStateSchema = z
   repetitions: z.number().int().min(0),
   dueDate: z.iso.date(),
   lastReviewedAt: timestamp.optional(),
+  /** 已熟練：不再進複習；取消時可選重新計算或接續原本的排程 */
+  mastered: z.boolean().optional(),
 })
   .refine((s) => s.itemType !== 'concept' || s.lang !== undefined, { message: '概念的進度必須有 lang', path: ['lang'] })
 
@@ -140,6 +290,8 @@ export const exchangeFileSchema = z.object({
   relations: z.array(conceptRelationSchema).default([]),
   lexemes: z.array(lexemeSchema).default([]),
   senses: z.array(senseSchema).default([]),
+  symbols: z.array(symbolSchema).default([]),
+  stories: z.array(storySchema).default([]),
   passages: z.array(passageSchema).default([]),
   questions: z.array(questionSchema).default([]),
 })
@@ -155,6 +307,14 @@ export type Concept = z.infer<typeof conceptSchema>
 export type ConceptRelation = z.infer<typeof conceptRelationSchema>
 export type Lexeme = z.infer<typeof lexemeSchema>
 export type Sense = z.infer<typeof senseSchema>
+export type LangSymbol = z.infer<typeof symbolSchema>
+export type LessonBlock = z.infer<typeof lessonBlockSchema>
+export type ScriptLine = z.infer<typeof scriptLineSchema>
+export type UnitLesson = z.infer<typeof unitLessonSchema>
+export type StoryUnit = z.infer<typeof storyUnitSchema>
+export type Chapter = z.infer<typeof chapterSchema>
+export type Story = z.infer<typeof storySchema>
+export type Localized = Record<string, string>
 export type Passage = z.infer<typeof passageSchema>
 export type Question = z.infer<typeof questionSchema>
 export type ReviewState = z.infer<typeof reviewStateSchema>
@@ -164,11 +324,11 @@ export type ProgressFile = z.infer<typeof progressFileSchema>
 /** 內容本體（交換格式去掉檔頭），也是 Vault 載入後的記憶體表示。 */
 export type ContentData = Omit<ExchangeFile, 'format' | 'version' | 'exportedAt'>
 
-export const ENTITY_KINDS = ['concepts', 'relations', 'lexemes', 'senses', 'passages', 'questions'] as const
+export const ENTITY_KINDS = ['concepts', 'relations', 'lexemes', 'senses', 'symbols', 'stories', 'passages', 'questions'] as const
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 
 export function emptyContent(): ContentData {
-  return { concepts: [], relations: [], lexemes: [], senses: [], passages: [], questions: [] }
+  return { concepts: [], relations: [], lexemes: [], senses: [], symbols: [], stories: [], passages: [], questions: [] }
 }
 
 /**

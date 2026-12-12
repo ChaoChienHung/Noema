@@ -15,7 +15,7 @@ import {
   toProgressFile,
   type Resolution,
 } from '../shared/exchange.ts'
-import { review, type Rating } from '../shared/srs.ts'
+import { review, setMastered, type Rating } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
 
 const importBodySchema = z.object({
@@ -26,11 +26,29 @@ const importBodySchema = z.object({
 })
 
 const reviewBodySchema = z.object({
-  itemType: z.enum(['concept', 'question']),
+  itemType: z.enum(['concept', 'symbol', 'question']),
   itemId: z.string(),
   lang: z.string().optional(),
   rating: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
 })
+
+const masteredBodySchema = z.object({
+  itemType: z.enum(['concept', 'symbol', 'question']),
+  itemId: z.string(),
+  lang: z.string().optional(),
+  mastered: z.boolean(),
+  /** 取消已熟練時：true 重新計算，false 接續原本的排程 */
+  restart: z.boolean().default(false),
+})
+
+type ItemType = z.infer<typeof reviewBodySchema>['itemType']
+
+async function itemExists(vault: Vault, itemType: ItemType, itemId: string, lang?: string) {
+  const content = await vault.loadContent()
+  if (itemType === 'concept') return new ContentGraph(content).wordsFor(itemId, lang).length > 0
+  if (itemType === 'symbol') return content.symbols.some((x) => x.id === itemId)
+  return content.questions.some((x) => x.id === itemId)
+}
 
 export function createApp(vault: Vault) {
   const app = new Hono()
@@ -103,16 +121,11 @@ export function createApp(vault: Vault) {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
     const { itemType, itemId, rating } = body.data
-    // 概念的進度依語言分開；題目本身就屬於某個語言，不記 lang
+    // 概念的進度依語言分開；字母與題目本身就屬於某個語言，不記 lang
     const lang = itemType === 'concept' ? body.data.lang : undefined
     if (itemType === 'concept' && !lang) return c.json({ error: '複習概念時必須指定 lang' }, 400)
     return vault.exclusive(async () => {
-      const content = await vault.loadContent()
-      const exists =
-        itemType === 'concept'
-          ? new ContentGraph(content).wordsFor(itemId, lang).length > 0
-          : content.questions.some((x) => x.id === itemId)
-      if (!exists) return c.json({ error: `找不到 ${itemType} ${itemId}${lang ? `（${lang}）` : ''}` }, 404)
+      if (!(await itemExists(vault, itemType, itemId, lang))) return c.json({ error: `找不到 ${itemType} ${itemId}${lang ? `（${lang}）` : ''}` }, 404)
       const progress = await vault.loadProgress()
       const item = { itemType, itemId, lang }
       const key = reviewKey(item)
@@ -120,6 +133,29 @@ export function createApp(vault: Vault) {
         progress.find((s) => reviewKey(s) === key),
         item,
         rating as Rating,
+      )
+      await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
+      return c.json(next)
+    })
+  })
+
+  /** 標成已熟練（不再進複習），或取消（重新計算或接續原本的排程）。 */
+  app.post('/api/progress/mastered', async (c) => {
+    const body = masteredBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    const { itemType, itemId, mastered, restart } = body.data
+    const lang = itemType === 'concept' ? body.data.lang : undefined
+    if (itemType === 'concept' && !lang) return c.json({ error: '概念必須指定 lang' }, 400)
+    return vault.exclusive(async () => {
+      if (!(await itemExists(vault, itemType, itemId, lang))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
+      const progress = await vault.loadProgress()
+      const item = { itemType, itemId, lang }
+      const key = reviewKey(item)
+      const next = setMastered(
+        progress.find((s) => reviewKey(s) === key),
+        item,
+        mastered,
+        restart,
       )
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
       return c.json(next)

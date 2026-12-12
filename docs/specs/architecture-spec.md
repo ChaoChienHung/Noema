@@ -35,7 +35,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | GET | `/api/export/progress` | 匯出進度檔 |
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
 | POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準 |
-| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating, lang? }`（`concept` 必須有 `lang`），回傳新的 Review State |
+| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating, lang? }`（`itemType` 為 `concept`、`symbol` 或 `question`；`concept` 必須有 `lang`），回傳新的 Review State |
+| POST | `/api/progress/mastered` | 標成已熟練或取消：`{ itemType, itemId, lang?, mastered, restart? }`；取消時 `restart` 為 true 重新計算，否則接續原本的排程 |
 
 錯誤回應格式：`{ error: string, issues?: { path, message }[] }`。驗證錯誤回 400；Vault 內檔案損壞回 500，`issues[].path` 以 `檔案:欄位路徑` 標示。
 
@@ -43,11 +44,15 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 
 | 模組 | 類型 | 狀態 |
 | --- | --- | --- |
-| 字卡 + SRS 複習（依學習語言，支援單語模式） | 靜態 | 已實作 |
+| 學習路線：故事 → 章 → 單元，小說式劇本、各語言的文法說明、單元練習 | 靜態 | 已實作（第一個故事英文版完整，中韓印只有字母與骨架課程） |
+| SRS 複習：練習題（依內容換題型）與單字卡兩副牌、快捷鍵、下次間隔預覽、瀏覽器語音朗讀、365 天後詢問已熟練 | 靜態 | 已實作 |
+| 字卡管理：篩選、已熟練勾選（取消時接續或重新計算）、新增單字 | 靜態 | 已實作（還不能編輯或刪除既有的卡） |
+| 字母與音標：韓文字母、注音符號、英文 KK 音標、印尼文發音 | 靜態 | 已實作（`content/languages/`） |
 | 概念局部圖：詞義、同義、反義、一詞多義、細分、相關概念（可點擊跳轉） | 靜態 | 已實作 |
 | 系統語言／學習語言設定 | 靜態 | 已實作（介面文字尚未多語化） |
 | 匯入/匯出（含衝突處理） | 靜態 | 已實作 |
-| 選擇題、填空題、閱讀測驗練習 | 靜態 | 資料模型已有，畫面待實作 |
+| 選擇題、填空題、句子改寫 | 靜態 | 已實作（學習路線與複習） |
+| 閱讀測驗練習 | 靜態 | 資料模型已有，畫面待實作 |
 | 內容編輯器（手動建立） | 靜態 | 待實作 |
 | 句型替換造句、進階造句 | 動態 | 待實作（預設 Mode B） |
 | 對話練習、故事/對話產生 | 動態 | 待實作（預設 Mode A） |

@@ -6,7 +6,7 @@
 
 1. 安裝 Node.js 22.12+。
 2. 執行 `npm install && npm run dev`。
-3. 開啟 <http://localhost:5173>，到「匯入 / 匯出」按「載入範例內容包」試用。
+3. 開啟 <http://localhost:5173>，到「內容」加入想學的語言的學習路線，回到「學習路線」從第一幕開始。
 
 資料預設存在 repo 內的 `./vault/`（已在 `.gitignore`，不會被提交）。
 
@@ -27,10 +27,12 @@
 - **Knowledge Graph / Local Graph（知識圖譜 / 局部圖）**：詞、詞義、概念與概念關係構成的圖。畫面只顯示以某個概念為中心、往外一層的局部圖。
 - **Concept Split（概念拆分）**：上層概念在各語言被分成哪些詞，從圖推導。例：稻米 → 米 / 飯 / 稻 ↔ `beras / nasi / padi` ↔ rice。
 - **Card（字卡）**：概念在學習語言裡有詞就是一張卡，進度依「概念 × 語言」記錄；不另外存。
+- **Story / Chapter / Unit（故事 / 章 / 單元）**：學習路線。故事語言無關，換學習語言就成立；每個單元是一幕劇本，並帶著各語言這一幕要學的文法與練習。
+- **Symbol（字母與音標）**：每個語言獨有、不進圖譜的發音單位，例如韓文字母、注音符號、英文 KK 音標，放在學習路線的第一章。
 - **System Language / Learning Language（系統語言 / 學習語言）**：翻譯用的語言與正在學的語言，相同時為單語模式，不顯示翻譯。
-- **Question（題目）**：選擇題、填空題，或掛在 Passage 下的閱讀測驗題。
+- **Question（題目）**：選擇題、填空題、句子改寫，或掛在 Passage 下的閱讀測驗題。
 - **Passage（文章）**：閱讀測驗的文章。
-- **Review State（複習狀態）**：個人的 SRS 進度，和內容分開儲存、分開匯出。
+- **Review State（複習狀態）**：個人的 SRS 進度，和內容分開儲存、分開匯出；標成已熟練的項目不再進複習。
 - **Vault**：存放內容與進度的資料夾，一個概念一個 JSON 檔；預設 `./vault/`，可指到獨立的 Git repo。
 - **Exchange Format（交換格式）**：匯入/匯出用的 JSON 格式，帶 `version` 欄位；也是 Prompt Bridge 貼回的格式。
 - **Content Pack（內容包）**：交換格式的檔案，放在 `content/` 可直接匯入。
@@ -46,12 +48,12 @@
 noema/
 ├── src/                       # React 前端
 │   ├── api.ts                 # 前端唯一的資料入口（呼叫本機 API）
-│   ├── modules/               # 各學習模組的畫面（複習、概念、匯入/匯出…）
+│   ├── modules/               # 各學習模組的畫面（學習路線、複習、字卡、概念、內容包、匯入/匯出…）
 │   ├── components/            # 共用元件
 │   └── styles/                # design tokens 與樣式
 ├── server/                    # 本機 API 伺服器（Hono）與 Vault 檔案存取
 ├── shared/                    # 前後端共用：schema、交換格式、SRS、語言註冊表
-├── content/                   # 內容包（交換格式 JSON），可直接匯入
+├── content/                   # 內容包（交換格式 JSON），可直接匯入；stories/ 是故事，languages/<lang>/ 是各語言的課程
 ├── tests/                     # 自動化測試（`npm test`）
 ├── vault/                     # 預設 Vault（個人資料，不提交；首次執行時建立）
 │

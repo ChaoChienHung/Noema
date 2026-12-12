@@ -1,0 +1,1851 @@
+{
+  "format": "noema",
+  "version": 1,
+  "symbols": [
+    {
+      "id": "sym.en.i",
+      "lang": "en",
+      "symbol": "[i]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/iː/"
+      },
+      "examples": [
+        {
+          "text": "see",
+          "reading": "[si]",
+          "translations": {
+            "zh-Hant": "看見"
+          }
+        },
+        {
+          "text": "eat",
+          "reading": "[it]",
+          "translations": {
+            "zh-Hant": "吃"
+          }
+        }
+      ],
+      "order": 1,
+      "note": "長、嘴角拉開；和 [ɪ] 是不同的音（sheep / ship）。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.ih",
+      "lang": "en",
+      "symbol": "[ɪ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ɪ/"
+      },
+      "examples": [
+        {
+          "text": "sit",
+          "reading": "[sɪt]",
+          "translations": {
+            "zh-Hant": "坐"
+          }
+        },
+        {
+          "text": "ship",
+          "reading": "[ʃɪp]",
+          "translations": {
+            "zh-Hant": "船"
+          }
+        }
+      ],
+      "order": 2,
+      "note": "短、放鬆，介於 ㄧ 和 ㄝ 之間。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.e",
+      "lang": "en",
+      "symbol": "[e]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/eɪ/"
+      },
+      "examples": [
+        {
+          "text": "day",
+          "reading": "[de]",
+          "translations": {
+            "zh-Hant": "天"
+          }
+        },
+        {
+          "text": "cake",
+          "reading": "[kek]",
+          "translations": {
+            "zh-Hant": "蛋糕"
+          }
+        }
+      ],
+      "order": 3,
+      "note": "KK 寫 [e]，實際有滑向 [ɪ]，IPA 寫 /eɪ/。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.eh",
+      "lang": "en",
+      "symbol": "[ɛ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ɛ/"
+      },
+      "examples": [
+        {
+          "text": "bed",
+          "reading": "[bɛd]",
+          "translations": {
+            "zh-Hant": "床"
+          }
+        }
+      ],
+      "order": 4,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.ae",
+      "lang": "en",
+      "symbol": "[æ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/æ/"
+      },
+      "examples": [
+        {
+          "text": "cat",
+          "reading": "[kæt]",
+          "translations": {
+            "zh-Hant": "貓"
+          }
+        },
+        {
+          "text": "bad",
+          "reading": "[bæd]",
+          "translations": {
+            "zh-Hant": "壞"
+          }
+        }
+      ],
+      "order": 5,
+      "note": "嘴張大、介於 ㄚ 和 ㄝ 之間；和 [ɛ] 要分清楚（bad / bed）。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.a",
+      "lang": "en",
+      "symbol": "[ɑ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ɑ/"
+      },
+      "examples": [
+        {
+          "text": "hot",
+          "reading": "[hɑt]",
+          "translations": {
+            "zh-Hant": "熱"
+          }
+        },
+        {
+          "text": "father",
+          "reading": "[ˋfɑðɚ]",
+          "translations": {
+            "zh-Hant": "父親"
+          }
+        }
+      ],
+      "order": 6,
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.aw",
+      "lang": "en",
+      "symbol": "[ɔ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ɔ/"
+      },
+      "examples": [
+        {
+          "text": "law",
+          "reading": "[lɔ]",
+          "translations": {
+            "zh-Hant": "法律"
+          }
+        },
+        {
+          "text": "dog",
+          "reading": "[dɔg]",
+          "translations": {
+            "zh-Hant": "狗"
+          }
+        }
+      ],
+      "order": 7,
+      "note": "很多美國人唸得和 [ɑ] 一樣。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.o",
+      "lang": "en",
+      "symbol": "[o]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/oʊ/"
+      },
+      "examples": [
+        {
+          "text": "go",
+          "reading": "[go]",
+          "translations": {
+            "zh-Hant": "去"
+          }
+        },
+        {
+          "text": "boat",
+          "reading": "[bot]",
+          "translations": {
+            "zh-Hant": "船"
+          }
+        }
+      ],
+      "order": 8,
+      "note": "KK 寫 [o]，實際有滑向 [ʊ]，IPA 寫 /oʊ/。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.uh",
+      "lang": "en",
+      "symbol": "[ʊ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ʊ/"
+      },
+      "examples": [
+        {
+          "text": "book",
+          "reading": "[bʊk]",
+          "translations": {
+            "zh-Hant": "書"
+          }
+        }
+      ],
+      "order": 9,
+      "note": "短、放鬆的 ㄨ。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.u",
+      "lang": "en",
+      "symbol": "[u]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/uː/"
+      },
+      "examples": [
+        {
+          "text": "food",
+          "reading": "[fud]",
+          "translations": {
+            "zh-Hant": "食物"
+          }
+        }
+      ],
+      "order": 10,
+      "note": "長、圓唇的 ㄨ。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.wedge",
+      "lang": "en",
+      "symbol": "[ʌ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ʌ/"
+      },
+      "examples": [
+        {
+          "text": "cup",
+          "reading": "[kʌp]",
+          "translations": {
+            "zh-Hant": "杯子"
+          }
+        }
+      ],
+      "order": 11,
+      "note": "重音節裡短促的「ㄜ／ㄚ」。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.schwa",
+      "lang": "en",
+      "symbol": "[ə]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ə/"
+      },
+      "examples": [
+        {
+          "text": "about",
+          "reading": "[əˋbaʊt]",
+          "translations": {
+            "zh-Hant": "關於"
+          }
+        },
+        {
+          "text": "banana",
+          "reading": "[bəˋnænə]",
+          "translations": {
+            "zh-Hant": "香蕉"
+          }
+        }
+      ],
+      "order": 12,
+      "note": "只出現在輕音節，又輕又短。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.er",
+      "lang": "en",
+      "symbol": "[ɝ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ɝː/"
+      },
+      "examples": [
+        {
+          "text": "bird",
+          "reading": "[bɝd]",
+          "translations": {
+            "zh-Hant": "鳥"
+          }
+        }
+      ],
+      "order": 13,
+      "note": "重音節的捲舌母音。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.schwar",
+      "lang": "en",
+      "symbol": "[ɚ]",
+      "group": "母音",
+      "readings": {
+        "ipa": "/ɚ/"
+      },
+      "examples": [
+        {
+          "text": "teacher",
+          "reading": "[ˋtitʃɚ]",
+          "translations": {
+            "zh-Hant": "老師"
+          }
+        }
+      ],
+      "order": 14,
+      "note": "輕音節的捲舌母音。",
+      "unitId": "semester.c1-plane",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.ai",
+      "lang": "en",
+      "symbol": "[aɪ]",
+      "group": "雙母音",
+      "readings": {
+        "ipa": "/aɪ/"
+      },
+      "examples": [
+        {
+          "text": "my",
+          "reading": "[maɪ]",
+          "translations": {
+            "zh-Hant": "我的"
+          }
+        }
+      ],
+      "order": 15,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.au",
+      "lang": "en",
+      "symbol": "[aʊ]",
+      "group": "雙母音",
+      "readings": {
+        "ipa": "/aʊ/"
+      },
+      "examples": [
+        {
+          "text": "now",
+          "reading": "[naʊ]",
+          "translations": {
+            "zh-Hant": "現在"
+          }
+        }
+      ],
+      "order": 16,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.oi",
+      "lang": "en",
+      "symbol": "[ɔɪ]",
+      "group": "雙母音",
+      "readings": {
+        "ipa": "/ɔɪ/"
+      },
+      "examples": [
+        {
+          "text": "boy",
+          "reading": "[bɔɪ]",
+          "translations": {
+            "zh-Hant": "男孩"
+          }
+        }
+      ],
+      "order": 17,
+      "unitId": "semester.c1-arrival",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.p",
+      "lang": "en",
+      "symbol": "[p]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/p/"
+      },
+      "examples": [
+        {
+          "text": "pen",
+          "reading": "[pɛn]",
+          "translations": {
+            "zh-Hant": "筆"
+          }
+        }
+      ],
+      "order": 18,
+      "note": "字首送氣；s 後面不送氣（spin）。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.b",
+      "lang": "en",
+      "symbol": "[b]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/b/"
+      },
+      "examples": [
+        {
+          "text": "big",
+          "reading": "[bɪg]",
+          "translations": {
+            "zh-Hant": "大"
+          }
+        }
+      ],
+      "order": 19,
+      "note": "有聲，聲帶要震動。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.t",
+      "lang": "en",
+      "symbol": "[t]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/t/"
+      },
+      "examples": [
+        {
+          "text": "ten",
+          "reading": "[tɛn]",
+          "translations": {
+            "zh-Hant": "十"
+          }
+        }
+      ],
+      "order": 20,
+      "note": "美式在母音之間常變成輕彈的 d（water）。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.d",
+      "lang": "en",
+      "symbol": "[d]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/d/"
+      },
+      "examples": [
+        {
+          "text": "dog",
+          "reading": "[dɔg]",
+          "translations": {
+            "zh-Hant": "狗"
+          }
+        }
+      ],
+      "order": 21,
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.k",
+      "lang": "en",
+      "symbol": "[k]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/k/"
+      },
+      "examples": [
+        {
+          "text": "cat",
+          "reading": "[kæt]",
+          "translations": {
+            "zh-Hant": "貓"
+          }
+        }
+      ],
+      "order": 22,
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.g",
+      "lang": "en",
+      "symbol": "[g]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/ɡ/"
+      },
+      "examples": [
+        {
+          "text": "go",
+          "reading": "[go]",
+          "translations": {
+            "zh-Hant": "去"
+          }
+        }
+      ],
+      "order": 23,
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.f",
+      "lang": "en",
+      "symbol": "[f]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/f/"
+      },
+      "examples": [
+        {
+          "text": "fish",
+          "reading": "[fɪʃ]",
+          "translations": {
+            "zh-Hant": "魚"
+          }
+        }
+      ],
+      "order": 24,
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.v",
+      "lang": "en",
+      "symbol": "[v]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/v/"
+      },
+      "examples": [
+        {
+          "text": "very",
+          "reading": "[ˋvɛrɪ]",
+          "translations": {
+            "zh-Hant": "非常"
+          }
+        }
+      ],
+      "order": 25,
+      "note": "上齒輕咬下唇、聲帶震動，不是 [b]。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.th",
+      "lang": "en",
+      "symbol": "[θ]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/θ/"
+      },
+      "examples": [
+        {
+          "text": "think",
+          "reading": "[θɪŋk]",
+          "translations": {
+            "zh-Hant": "想"
+          }
+        }
+      ],
+      "order": 26,
+      "note": "舌尖輕放在上下齒之間吹氣，無聲。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.dh",
+      "lang": "en",
+      "symbol": "[ð]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/ð/"
+      },
+      "examples": [
+        {
+          "text": "this",
+          "reading": "[ðɪs]",
+          "translations": {
+            "zh-Hant": "這個"
+          }
+        }
+      ],
+      "order": 27,
+      "note": "[θ] 的有聲版。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.s",
+      "lang": "en",
+      "symbol": "[s]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/s/"
+      },
+      "examples": [
+        {
+          "text": "sun",
+          "reading": "[sʌn]",
+          "translations": {
+            "zh-Hant": "太陽"
+          }
+        }
+      ],
+      "order": 28,
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.z",
+      "lang": "en",
+      "symbol": "[z]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/z/"
+      },
+      "examples": [
+        {
+          "text": "zoo",
+          "reading": "[zu]",
+          "translations": {
+            "zh-Hant": "動物園"
+          }
+        }
+      ],
+      "order": 29,
+      "note": "[s] 的有聲版。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.sh",
+      "lang": "en",
+      "symbol": "[ʃ]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/ʃ/"
+      },
+      "examples": [
+        {
+          "text": "she",
+          "reading": "[ʃi]",
+          "translations": {
+            "zh-Hant": "她"
+          }
+        }
+      ],
+      "order": 30,
+      "note": "圓唇，不完全等於 ㄕ。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.zh",
+      "lang": "en",
+      "symbol": "[ʒ]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/ʒ/"
+      },
+      "examples": [
+        {
+          "text": "vision",
+          "reading": "[ˋvɪʒən]",
+          "translations": {
+            "zh-Hant": "視力"
+          }
+        }
+      ],
+      "order": 31,
+      "note": "[ʃ] 的有聲版。",
+      "unitId": "semester.c1-baggage",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.ch",
+      "lang": "en",
+      "symbol": "[tʃ]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/tʃ/"
+      },
+      "examples": [
+        {
+          "text": "chair",
+          "reading": "[tʃɛr]",
+          "translations": {
+            "zh-Hant": "椅子"
+          }
+        }
+      ],
+      "order": 32,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.j",
+      "lang": "en",
+      "symbol": "[dʒ]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/dʒ/"
+      },
+      "examples": [
+        {
+          "text": "job",
+          "reading": "[dʒɑb]",
+          "translations": {
+            "zh-Hant": "工作"
+          }
+        }
+      ],
+      "order": 33,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.h",
+      "lang": "en",
+      "symbol": "[h]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/h/"
+      },
+      "examples": [
+        {
+          "text": "hat",
+          "reading": "[hæt]",
+          "translations": {
+            "zh-Hant": "帽子"
+          }
+        }
+      ],
+      "order": 34,
+      "note": "只是吐氣，比 ㄏ 輕。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.m",
+      "lang": "en",
+      "symbol": "[m]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/m/"
+      },
+      "examples": [
+        {
+          "text": "man",
+          "reading": "[mæn]",
+          "translations": {
+            "zh-Hant": "男人"
+          }
+        }
+      ],
+      "order": 35,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.n",
+      "lang": "en",
+      "symbol": "[n]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/n/"
+      },
+      "examples": [
+        {
+          "text": "no",
+          "reading": "[no]",
+          "translations": {
+            "zh-Hant": "不"
+          }
+        }
+      ],
+      "order": 36,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.ng",
+      "lang": "en",
+      "symbol": "[ŋ]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/ŋ/"
+      },
+      "examples": [
+        {
+          "text": "sing",
+          "reading": "[sɪŋ]",
+          "translations": {
+            "zh-Hant": "唱歌"
+          }
+        }
+      ],
+      "order": 37,
+      "note": "像 ㄥ 的尾巴，不要多發一個 g。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.l",
+      "lang": "en",
+      "symbol": "[l]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/l/"
+      },
+      "examples": [
+        {
+          "text": "leg",
+          "reading": "[lɛg]",
+          "translations": {
+            "zh-Hant": "腿"
+          }
+        }
+      ],
+      "order": 38,
+      "note": "在字尾是較暗的 l（ball）。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.r",
+      "lang": "en",
+      "symbol": "[r]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/ɹ/"
+      },
+      "examples": [
+        {
+          "text": "red",
+          "reading": "[rɛd]",
+          "translations": {
+            "zh-Hant": "紅色"
+          }
+        }
+      ],
+      "order": 39,
+      "note": "舌頭捲起但不碰上顎，不彈舌。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.w",
+      "lang": "en",
+      "symbol": "[w]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/w/"
+      },
+      "examples": [
+        {
+          "text": "water",
+          "reading": "[ˋwɔtɚ]",
+          "translations": {
+            "zh-Hant": "水"
+          }
+        }
+      ],
+      "order": 40,
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    },
+    {
+      "id": "sym.en.y",
+      "lang": "en",
+      "symbol": "[j]",
+      "group": "子音",
+      "readings": {
+        "ipa": "/j/"
+      },
+      "examples": [
+        {
+          "text": "yes",
+          "reading": "[jɛs]",
+          "translations": {
+            "zh-Hant": "是"
+          }
+        }
+      ],
+      "order": 41,
+      "note": "KK 的 [j] 是 y 的音，不是 j。",
+      "unitId": "semester.c1-taxi",
+      "tags": [
+        "script"
+      ]
+    }
+  ],
+  "questions": [
+    {
+      "id": "q.en.be.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的 be 動詞",
+      "prompt": "I ___ a student.",
+      "options": [
+        "am",
+        "is",
+        "are"
+      ],
+      "answer": "am",
+      "explanation": "主詞是 I，用 am。",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.02",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的 be 動詞",
+      "prompt": "They ___ in the kitchen.",
+      "options": [
+        "am",
+        "is",
+        "are"
+      ],
+      "answer": "are",
+      "explanation": "they 是複數，用 are。",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.03",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "填入 am、is 或 are",
+      "prompt": "My sister {{is}} twelve years old.",
+      "explanation": "my sister 是第三人稱單數，用 is。",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.04",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "填入 am、is 或 are",
+      "prompt": "We {{are}} not tired.",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.05",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "填入 am、is 或 are",
+      "prompt": "{{Is}} he your teacher?",
+      "explanation": "疑問句把 be 動詞移到主詞前面。",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.06",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的 be 動詞",
+      "prompt": "The books ___ on the table.",
+      "options": [
+        "is",
+        "are",
+        "am"
+      ],
+      "answer": "are",
+      "explanation": "the books 是複數名詞，用 are。",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成否定句",
+      "prompt": "She is busy.",
+      "answer": "She is not busy.|She isn't busy.|She's not busy.",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.08",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成疑問句",
+      "prompt": "You are from Taiwan.",
+      "answer": "Are you from Taiwan?",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "He ___ to school by bus.",
+      "options": [
+        "go",
+        "goes",
+        "going"
+      ],
+      "answer": "goes",
+      "explanation": "主詞 he 是第三人稱單數，go 加 -es。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 watch 的正確形式填空",
+      "prompt": "My mother {{watches}} TV every evening.",
+      "explanation": "ch 結尾加 -es。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.03",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 study 的正確形式填空",
+      "prompt": "Tom {{studies}} English on Mondays.",
+      "explanation": "子音 + y 結尾，y 改 i 加 -es。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.04",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 play 的正確形式填空",
+      "prompt": "They {{play}} basketball after school.",
+      "explanation": "主詞是 they，動詞用原形。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.05",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "___ she like coffee?",
+      "options": [
+        "Do",
+        "Does",
+        "Is"
+      ],
+      "answer": "Does",
+      "explanation": "主詞 she 是第三人稱單數，疑問句用 does。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.06",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "Water ___ at 100 degrees Celsius.",
+      "options": [
+        "boil",
+        "boils",
+        "is boiling"
+      ],
+      "answer": "boils",
+      "explanation": "不會變的事實用現在簡單式。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成否定句",
+      "prompt": "He likes fish.",
+      "answer": "He does not like fish.|He doesn't like fish.",
+      "explanation": "does not 後面的動詞回到原形 like。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.08",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成疑問句",
+      "prompt": "Your father works in a bank.",
+      "answer": "Does your father work in a bank?",
+      "explanation": "does 移到前面，動詞回到原形 work。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "Listen! The baby ___.",
+      "options": [
+        "cries",
+        "is crying",
+        "cry"
+      ],
+      "answer": "is crying",
+      "explanation": "Listen! 表示現在正在發生，用進行式。",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 read 的現在進行式填空",
+      "prompt": "I {{am reading}} a book now.",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.03",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 swim 的現在進行式填空",
+      "prompt": "They {{are swimming}} in the pool.",
+      "explanation": "swim 是短母音 + 單一子音，重複 m 再加 -ing。",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.04",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 make 的現在進行式填空",
+      "prompt": "She {{is making}} dinner right now.",
+      "explanation": "make 去 e 加 -ing。",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.05",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "What ___ you doing?",
+      "options": [
+        "are",
+        "is",
+        "do"
+      ],
+      "answer": "are",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.06",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "I ___ the answer.",
+      "options": [
+        "am knowing",
+        "know",
+        "knows"
+      ],
+      "answer": "know",
+      "explanation": "know 是表示狀態的動詞，不用進行式。",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成現在進行式",
+      "prompt": "He writes a letter.",
+      "answer": "He is writing a letter.|He's writing a letter.",
+      "explanation": "write 去 e 加 -ing。",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.08",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成疑問句",
+      "prompt": "The children are sleeping.",
+      "answer": "Are the children sleeping?",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.01",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 visit 的過去式填空",
+      "prompt": "We {{visited}} our grandparents last weekend.",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 stop 的過去式填空",
+      "prompt": "She {{stopped}} the car.",
+      "explanation": "stop 是短母音 + 單一子音，重複 p 再加 -ed。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.03",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "I ___ to the beach yesterday.",
+      "options": [
+        "go",
+        "went",
+        "gone"
+      ],
+      "answer": "went",
+      "explanation": "go 的過去式是不規則的 went；gone 是過去分詞。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.04",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 be 的過去式填空",
+      "prompt": "They {{were}} at home last night.",
+      "explanation": "they 用 were。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.05",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "___ you see the movie?",
+      "options": [
+        "Did",
+        "Do",
+        "Were"
+      ],
+      "answer": "Did",
+      "explanation": "過去式的疑問句用 did，後面動詞用原形 see。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.06",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 study 的過去式填空",
+      "prompt": "My brother {{studied}} hard for the test.",
+      "explanation": "子音 + y，y 改 i 加 -ed。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成過去式",
+      "prompt": "I eat breakfast at seven.",
+      "answer": "I ate breakfast at seven.",
+      "explanation": "eat 的過去式是 ate。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.08",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成否定句",
+      "prompt": "He bought a new phone.",
+      "answer": "He did not buy a new phone.|He didn't buy a new phone.",
+      "explanation": "did not 後面的動詞回到原形 buy。",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "I have never ___ sushi.",
+      "options": [
+        "ate",
+        "eaten",
+        "eat"
+      ],
+      "answer": "eaten",
+      "explanation": "have 後面接過去分詞 eaten。",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 finish 的現在完成式填空",
+      "prompt": "She {{has finished}} her homework already.",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.03",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 live 的現在完成式填空",
+      "prompt": "We {{have lived}} here since 2015.",
+      "explanation": "since 2015 表示從過去持續到現在。",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.04",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "___ you ever been to Japan?",
+      "options": [
+        "Have",
+        "Has",
+        "Did"
+      ],
+      "answer": "Have",
+      "explanation": "問經驗用現在完成式；主詞 you 用 have。",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.05",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "I ___ him yesterday.",
+      "options": [
+        "have seen",
+        "saw",
+        "seen"
+      ],
+      "answer": "saw",
+      "explanation": "yesterday 是明確的過去時間，用過去式。",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.06",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 write 的過去分詞填空",
+      "prompt": "He has {{written}} three books.",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成現在完成式",
+      "prompt": "They finish the project.",
+      "answer": "They have finished the project.|They've finished the project.",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.08",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成疑問句",
+      "prompt": "She has eaten lunch.",
+      "answer": "Has she eaten lunch?",
+      "explanation": "把 has 移到主詞前面。",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "Look at those clouds! It ___ rain.",
+      "options": [
+        "is going to",
+        "will",
+        "goes to"
+      ],
+      "answer": "is going to",
+      "explanation": "眼前有跡象、快要發生的事用 be going to。",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "填入 will 或 be going to 的正確形式",
+      "prompt": "Don't worry, I {{will}} call you tonight.",
+      "explanation": "承諾用 will。",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.03",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "填入 will 或 be going to 的正確形式",
+      "prompt": "We {{are going to}} visit Kyoto next month. We already booked the hotel.",
+      "explanation": "已經訂好飯店，是事先計畫，用 be going to。",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.04",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "She ___ come to the party. She's sick.",
+      "options": [
+        "won't",
+        "doesn't",
+        "isn't"
+      ],
+      "answer": "won't",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.05",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "What ___ you going to do this weekend?",
+      "options": [
+        "are",
+        "will",
+        "do"
+      ],
+      "answer": "are",
+      "explanation": "be going to 的 be 依主詞變化，you 用 are。",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.06",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成未來式（用 will）",
+      "prompt": "I help you.",
+      "answer": "I will help you.|I'll help you.",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成否定句",
+      "prompt": "They will be late.",
+      "answer": "They will not be late.|They won't be late.",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.08",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "填入 will 或 be going to 的正確形式",
+      "prompt": "He {{is going to}} study abroad next year. He has already got his visa.",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.be.09",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "依照這一幕的對話填空",
+      "prompt": "Jake: This {{is}} your room, and the kitchen {{is}} downstairs.",
+      "unitId": "semester.c2-roommate",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-simple.09",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "依照這一幕的對話選出正確的形式",
+      "prompt": "Amy ___ until ten.",
+      "options": [
+        "sleep",
+        "sleeps",
+        "is sleeping"
+      ],
+      "answer": "sleeps",
+      "explanation": "說的是 Amy 每天的習慣，主詞第三人稱單數，用 sleeps。",
+      "unitId": "semester.c2-routine",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-continuous.09",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "依照這一幕的對話填空（cook、help）",
+      "prompt": "Mia: I {{am cooking}} dinner. Jake {{is helping}} me.",
+      "unitId": "semester.c2-call",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.past-simple.09",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "Mia 在說上週末的事，改成過去式",
+      "prompt": "I go to Pike Place Market and buy some flowers.",
+      "answer": "I went to Pike Place Market and bought some flowers.",
+      "unitId": "semester.c3-market",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.present-perfect.09",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "依照這一幕的對話選出正確的形式",
+      "prompt": "Mia ___ in Seattle since September.",
+      "options": [
+        "lived",
+        "has lived",
+        "is living"
+      ],
+      "answer": "has lived",
+      "explanation": "since September 表示從過去持續到現在，用現在完成式。",
+      "unitId": "semester.c3-interview",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "q.en.future.09",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "依照這一幕的對話選出正確的形式",
+      "prompt": "Jake offers: \"I ___ you to the airport.\"",
+      "options": [
+        "will drive",
+        "am going to drive",
+        "drive"
+      ],
+      "answer": "will drive",
+      "explanation": "Jake 是當下臨時決定要幫忙，用 will。",
+      "unitId": "semester.c3-snow",
+      "source": "manual",
+      "tags": [
+        "course"
+      ]
+    }
+  ]
+}

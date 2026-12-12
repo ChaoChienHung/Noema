@@ -2,17 +2,22 @@
  * 使用者設定，存在瀏覽器 localStorage（個人偏好，不進 Vault、不進匯出檔）。
  * - systemLang：系統語言，介面與翻譯用的語言。
  * - learnLang：正在學的語言。和系統語言相同時不顯示任何翻譯（單語模式）。
+ * - theme：外觀，system 跟隨作業系統。
  */
 import { useCallback, useState } from 'react'
 import { isKnownLanguage } from '../shared/languages.ts'
 
+export const THEMES = ['system', 'light', 'dark'] as const
+export type Theme = (typeof THEMES)[number]
+
 export interface Settings {
   systemLang: string
   learnLang: string
+  theme: Theme
 }
 
 const STORAGE_KEY = 'noema.settings'
-const DEFAULTS: Settings = { systemLang: 'zh-Hant', learnLang: 'id' }
+const DEFAULTS: Settings = { systemLang: 'zh-Hant', learnLang: 'id', theme: 'system' }
 
 function load(): Settings {
   try {
@@ -20,6 +25,7 @@ function load(): Settings {
     return {
       systemLang: raw.systemLang && isKnownLanguage(raw.systemLang) ? raw.systemLang : DEFAULTS.systemLang,
       learnLang: raw.learnLang && isKnownLanguage(raw.learnLang) ? raw.learnLang : DEFAULTS.learnLang,
+      theme: raw.theme && (THEMES as readonly string[]).includes(raw.theme) ? raw.theme : DEFAULTS.theme,
     }
   } catch {
     return DEFAULTS

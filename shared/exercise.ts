@@ -1,0 +1,265 @@
+/**
+ * 練習題：把字母與題目轉成可以作答的形式，並檢查答案。純函式，單元練習與複習共用。
+ *
+ *   字母  → 看例詞選音標（例詞的讀音挖空）／看字母選讀音／看例詞選字母
+ *   題目  → 選擇題、填空題、句子改寫
+ *   概念  → 不在這裡，仍用字卡
+ */
+import type { LangSymbol, Question } from './model.ts'
+import { BLANK_PATTERN, HIGHLIGHT_PATTERN } from './model.ts'
+
+export type Segment = string | { blank: number }
+
+export type Exercise =
+  | {
+      kind: 'choice'
+      itemType: 'symbol' | 'question'
+      itemId: string
+      lang: string
+      instruction: string
+      /** 題幹；字母題可能是例詞 */
+      prompt: string
+      /** 題幹下方的提示，例：挖空的讀音 */
+      cue?: string
+      /** 可以播放的文字（例詞） */
+      audio?: string
+      options: string[]
+      answer: string
+      /** 選項是學習語言的文字（字母），用來設定 lang 屬性 */
+      optionsInLang: boolean
+      explanation?: string
+    }
+  | {
+      kind: 'blank'
+      itemType: 'question'
+      itemId: string
+      lang: string
+      instruction: string
+      segments: Segment[]
+      /** 每個空格可接受的寫法，第一個是標準答案 */
+      blanks: string[][]
+      explanation?: string
+    }
+  | {
+      kind: 'write'
+      itemType: 'question'
+      itemId: string
+      lang: string
+      instruction: string
+      prompt: string
+      accepted: string[]
+      explanation?: string
+    }
+
+/** 依字串決定的洗牌：同一題每次顯示的順序一樣，不會因為重新渲染而跳動。 */
+export function seededShuffle<T>(items: readonly T[], seed: string): T[] {
+  let h = 2166136261
+  for (const ch of seed) h = Math.imul(h ^ ch.charCodeAt(0), 16777619)
+  const next = () => {
+    h ^= h << 13
+    h ^= h >>> 17
+    h ^= h << 5
+    return (h >>> 0) / 4294967296
+  }
+  const out = [...items]
+  for (let i = out.length - 1; i > 0; i--) {
+    const j = Math.floor(next() * (i + 1))
+    ;[out[i], out[j]] = [out[j], out[i]]
+  }
+  return out
+}
+
+/** 比對答案時忽略大小寫、多餘空白、彎引號與句尾標點。 */
+export function normalizeAnswer(text: string): string {
+  return text
+    .normalize('NFC')
+    .replace(/[‘’ʼ]/g, "'")
+    .replace(/[“”]/g, '"')
+    .replace(/\s+/g, ' ')
+    .trim()
+    .replace(/[\s.!?。！？,，]+$/u, '')
+    .toLowerCase()
+}
+
+export function isAccepted(response: string, accepted: readonly string[]): boolean {
+  const r = normalizeAnswer(response)
+  return r !== '' && accepted.some((a) => normalizeAnswer(a) === r)
+}
+
+export function splitAlternatives(text: string): string[] {
+  return text
+    .split('|')
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
+/** 把「She {{is}} a {{teacher|tutor}}.」拆成文字與空格。 */
+export function parseBlanks(prompt: string): { segments: Segment[]; blanks: string[][] } {
+  const segments: Segment[] = []
+  const blanks: string[][] = []
+  let last = 0
+  for (const m of prompt.matchAll(BLANK_PATTERN)) {
+    if (m.index > last) segments.push(prompt.slice(last, m.index))
+    segments.push({ blank: blanks.length })
+    blanks.push(splitAlternatives(m[1]))
+    last = m.index + m[0].length
+  }
+  if (last < prompt.length) segments.push(prompt.slice(last))
+  return { segments, blanks }
+}
+
+/** 把填空題的空格填回標準答案，用來顯示完整句子。 */
+export function fillBlanks(segments: Segment[], blanks: string[][]): string {
+  return segments.map((s) => (typeof s === 'string' ? s : blanks[s.blank][0])).join('')
+}
+
+const DEFAULT_INSTRUCTION = { mcq: '選出正確的答案', fill_in_blank: '填入空格', transform: '改寫句子' } as const
+
+export function questionExercise(q: Question): Exercise {
+  const instruction = q.instruction ?? DEFAULT_INSTRUCTION[q.type]
+  const base = { itemType: 'question' as const, itemId: q.id, lang: q.lang, instruction, explanation: q.explanation }
+  if (q.type === 'mcq') {
+    return {
+      ...base,
+      kind: 'choice',
+      prompt: q.prompt,
+      options: seededShuffle(q.options ?? [], q.id),
+      answer: q.answer ?? '',
+      optionsInLang: true,
+    }
+  }
+  if (q.type === 'fill_in_blank') return { ...base, kind: 'blank', ...parseBlanks(q.prompt) }
+  return { ...base, kind: 'write', prompt: q.prompt, accepted: splitAlternatives(q.answer ?? '') }
+}
+
+/** 字母本身去掉括號與斜線，用來在讀音裡找它，例：[æ] → æ */
+function core(symbol: string): string {
+  return symbol.replace(/^[[/]|[\]/]$/g, '')
+}
+
+/** 優先用給人看的拼音（羅馬拼音、漢語拼音），沒有才用 IPA。 */
+function primaryReading(s: LangSymbol): string | undefined {
+  const entries = Object.entries(s.readings)
+  return (entries.find(([k]) => k !== 'ipa') ?? entries[0])?.[1]
+}
+
+const OPTION_COUNT = 4
+
+/** 從同語言（優先同組）的其他字母挑干擾選項。 */
+function distractors<T>(target: LangSymbol, pool: readonly LangSymbol[], value: (s: LangSymbol) => T | undefined): T[] {
+  const answer = value(target)
+  const candidates = pool.filter((s) => s.id !== target.id && s.lang === target.lang)
+  const sameGroup = seededShuffle(candidates.filter((s) => s.group === target.group), target.id)
+  const others = seededShuffle(candidates.filter((s) => s.group !== target.group), target.id)
+  const out: T[] = []
+  for (const s of [...sameGroup, ...others]) {
+    const v = value(s)
+    if (v === undefined || v === answer || out.includes(v)) continue
+    out.push(v)
+    if (out.length === OPTION_COUNT - 1) break
+  }
+  return out
+}
+
+/**
+ * 字母題，依資料能做的挑一種：
+ *   1. 例詞的讀音裡找得到這個字母 → 讀音挖空，選出缺的音標（英文 KK、注音）
+ *   2. 有和字母本身不同的讀音 → 看字母選讀音（韓文字母 → 羅馬拼音）
+ *   3. 都沒有 → 看例詞選字母
+ * `variant` 讓複習時可以換另一種形式（有多種可用時）。
+ */
+export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], variant = 0): Exercise | undefined {
+  const base = { kind: 'choice' as const, itemType: 'symbol' as const, itemId: symbol.id, lang: symbol.lang, explanation: symbol.note }
+  const c = core(symbol.symbol)
+  const forms: (() => Exercise | undefined)[] = []
+
+  const example = symbol.examples.find((ex) => ex.reading?.includes(c))
+  if (example?.reading) {
+    forms.push(() => {
+      const wrong = distractors(symbol, pool, (s) => s.symbol)
+      if (!wrong.length) return undefined
+      return {
+        ...base,
+        instruction: '選出缺的音',
+        prompt: example.text,
+        cue: example.reading!.replaceAll(c, '＿'),
+        audio: example.text,
+        options: seededShuffle([symbol.symbol, ...wrong], symbol.id),
+        answer: symbol.symbol,
+        optionsInLang: true,
+      }
+    })
+  }
+  const reading = primaryReading(symbol)
+  if (reading && core(reading) !== c) {
+    forms.push(() => {
+      const wrong = distractors(symbol, pool, primaryReading)
+      if (!wrong.length) return undefined
+      return {
+        ...base,
+        instruction: '這個字母怎麼念？',
+        prompt: symbol.symbol,
+        audio: symbol.examples[0]?.text,
+        options: seededShuffle([reading, ...wrong], symbol.id),
+        answer: reading,
+        optionsInLang: false,
+      }
+    })
+  }
+  const anyExample = symbol.examples[0]
+  if (anyExample) {
+    forms.push(() => {
+      const wrong = distractors(symbol, pool, (s) => (anyExample.text.includes(core(s.symbol)) ? undefined : s.symbol))
+      if (!wrong.length) return undefined
+      return {
+        ...base,
+        instruction: /^[[/]/.test(symbol.symbol) ? '這個詞裡有哪個音？' : '這個詞裡有哪個字母？',
+        prompt: anyExample.text,
+        // 讀音裡就有答案（例：[si] 裡的 i）時不顯示，免得直接看到答案
+        cue: anyExample.reading?.includes(c) ? undefined : anyExample.reading,
+        audio: anyExample.text,
+        options: seededShuffle([symbol.symbol, ...wrong], symbol.id),
+        answer: symbol.symbol,
+        optionsInLang: true,
+      }
+    })
+  }
+  for (let i = 0; i < forms.length; i++) {
+    const ex = forms[(variant + i) % forms.length]()
+    if (ex) return ex
+  }
+  return undefined
+}
+
+export type Response = { kind: 'choice'; value: string } | { kind: 'blank'; values: string[] } | { kind: 'write'; value: string }
+
+export function checkExercise(ex: Exercise, response: Response): boolean {
+  if (ex.kind === 'choice' && response.kind === 'choice') return response.value === ex.answer
+  if (ex.kind === 'blank' && response.kind === 'blank') {
+    return ex.blanks.every((accepted, i) => isAccepted(response.values[i] ?? '', accepted))
+  }
+  if (ex.kind === 'write' && response.kind === 'write') return isAccepted(response.value, ex.accepted)
+  return false
+}
+
+/** 作答正確記「記得」，答錯記「忘了」，接到同一套 SM-2 排程。 */
+export const CORRECT_RATING = 4
+export const WRONG_RATING = 1
+
+/** 把對話裡 [[ ]] 標起來的部分拆出來，讓畫面可以強調。 */
+export function splitHighlights(text: string): { text: string; mark: boolean }[] {
+  const out: { text: string; mark: boolean }[] = []
+  let last = 0
+  for (const m of text.matchAll(HIGHLIGHT_PATTERN)) {
+    if (m.index > last) out.push({ text: text.slice(last, m.index), mark: false })
+    out.push({ text: m[1], mark: true })
+    last = m.index + m[0].length
+  }
+  if (last < text.length) out.push({ text: text.slice(last), mark: false })
+  return out
+}
+
+/** 去掉強調記號，給語音合成與比對用。 */
+export function stripHighlights(text: string): string {
+  return text.replace(HIGHLIGHT_PATTERN, '$1')
+}

@@ -15,7 +15,14 @@ import {
   type ExchangeFile,
   type ProgressFile,
   type ReviewState,
+  type Story,
+  type StoryUnit,
 } from './model.ts'
+
+/** 故事裡依順序排好的所有單元 */
+export function storyUnits(story: Story): StoryUnit[] {
+  return story.chapters.flatMap((c) => c.units)
+}
 
 export interface ValidationIssue {
   /** 例："lexemes[3].conceptId" */
@@ -33,7 +40,7 @@ function formatPath(path: readonly PropertyKey[]): string {
 }
 
 const TIMESTAMPED: readonly EntityKind[] = ['concepts', 'lexemes']
-const NEEDS_ID: readonly EntityKind[] = ['concepts', 'lexemes', 'senses', 'passages', 'questions']
+const NEEDS_ID: readonly EntityKind[] = ['concepts', 'lexemes', 'senses', 'symbols', 'stories', 'passages', 'questions']
 
 /**
  * AI 或外部工具產生的內容常省略 id、時間戳與 source；在驗證前補上。
@@ -138,9 +145,36 @@ export function checkReferences(content: ContentData): ValidationIssue[] {
     }
   })
 
+  const symbolKeys = new Map<string, number>()
+  content.symbols.forEach((s, i) => {
+    const key = `${s.lang}:${s.symbol}`
+    const first = symbolKeys.get(key)
+    if (first !== undefined) {
+      issues.push({ path: `symbols[${i}]`, message: `與 symbols[${first}] 重複：${s.lang} 的 ${s.symbol} 已經存在` })
+    } else {
+      symbolKeys.set(key, i)
+    }
+  })
+
+  const unitById = new Map<string, StoryUnit>()
+  content.stories.forEach((story, si) => {
+    for (const unit of storyUnits(story)) {
+      if (unitById.has(unit.id)) issues.push({ path: `stories[${si}]`, message: `單元 ID ${unit.id} 和其他故事重複` })
+      unitById.set(unit.id, unit)
+    }
+  })
+  const checkUnit = (path: string, unitId: string | undefined, lang: string) => {
+    if (unitId === undefined) return
+    const unit = unitById.get(unitId)
+    if (!unit) issues.push({ path, message: `找不到單元 ${unitId}` })
+    else if (!unit.lessons[lang]) issues.push({ path, message: `單元 ${unitId} 沒有 ${lang} 的課，不能放 ${lang} 的練習` })
+  }
+  content.symbols.forEach((s, i) => checkUnit(`symbols[${i}].unitId`, s.unitId, s.lang))
+
   content.passages.forEach((p, i) => p.conceptIds.forEach((cid, j) => missingConcept(`passages[${i}].conceptIds[${j}]`, cid)))
   content.questions.forEach((q, i) => {
     q.conceptIds.forEach((cid, j) => missingConcept(`questions[${i}].conceptIds[${j}]`, cid))
+    checkUnit(`questions[${i}].unitId`, q.unitId, q.lang)
     if (q.passageId && !passageIds.has(q.passageId)) {
       issues.push({ path: `questions[${i}].passageId`, message: `找不到文章 ${q.passageId}` })
     }
@@ -279,6 +313,15 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
   // 被選中的文章與題目參照到的概念也要帶上
   for (const item of [...passages, ...questions]) item.conceptIds.forEach((cid) => conceptIds.add(cid))
 
+  // 故事：符合標籤的、有這個語言課程的，加上被選中的字母與題目所屬的故事
+  const symbols = content.symbols.filter((s) => (!lang || s.lang === lang) && (!tag || s.tags.includes(tag)))
+  const usedUnits = new Set([...symbols, ...questions].flatMap((item) => (item.unitId ? [item.unitId] : [])))
+  const stories = content.stories.filter(
+    (story) =>
+      storyUnits(story).some((u) => usedUnits.has(u.id)) ||
+      ((!tag || story.tags.includes(tag)) && (!lang || storyUnits(story).some((u) => u.lessons[lang]))),
+  )
+
   const lexemeById = new Map(content.lexemes.map((l) => [l.id, l]))
   const senses = content.senses.filter((s) => {
     const lex = lexemeById.get(s.lexemeId)
@@ -290,6 +333,8 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
     relations: content.relations.filter((r) => conceptIds.has(r.from) && conceptIds.has(r.to)),
     lexemes: content.lexemes.filter((l) => lexemeIds.has(l.id)),
     senses,
+    symbols,
+    stories,
     passages,
     questions,
   }
