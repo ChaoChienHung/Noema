@@ -45,20 +45,26 @@ describe('ContentGraph（局部視圖）', () => {
     expect(graph.split('concept.water', ['en'])).toEqual([])
   })
 
-  it('單字卡缺什麼：雙語看系統語言的詞，單語看學習語言的定義，不跨詞推導', () => {
-    expect(graph.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual([])
+  it('單字卡缺什麼：要有學習語言的詞，和用系統語言寫的定義；翻譯是選填', () => {
     expect(graph.missing('concept.cooked_rice', 'en', 'en')).toEqual(['definition'])
-    expect(graph.missing('concept.water', 'xx', 'zh-Hant')).toEqual(['word'])
+    expect(graph.missing('concept.water', 'xx', 'en')).toEqual(['word'])
 
     const content = structuredClone(parsed.value)
-    // 拿掉中文的詞之後，就算英文的詞還連著其他概念，也不會借別的概念的中文來當翻譯
-    content.senses = content.senses.filter((s) => !(s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.zh.')))
-    const withoutZh = new ContentGraph(content)
-    expect(withoutZh.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual(['translation'])
-
     const sense = content.senses.find((s) => s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.en.'))!
     sense.definition = 'rice that has been cooked'
-    expect(new ContentGraph(content).missing('concept.cooked_rice', 'en', 'en')).toEqual([])
+    // 拿掉中文的詞也不會鎖：翻譯不影響鎖定，只是待填
+    content.senses = content.senses.filter((s) => !(s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.zh.')))
+    const g = new ContentGraph(content)
+    expect(g.missing('concept.cooked_rice', 'en', 'en')).toEqual([])
+    expect(g.needsTranslation('concept.cooked_rice', 'en', 'en')).toBe(false)
+    expect(g.needsTranslation('concept.cooked_rice', 'en', 'zh-Hant')).toBe(true)
+    // 系統語言是中文時，英文的定義不算：要有中文寫的定義
+    expect(g.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual(['definition'])
+    sense.definitionTranslations = { 'zh-Hant': '煮熟的米' }
+    const g2 = new ContentGraph(content)
+    expect(g2.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual([])
+    expect(g2.definitionFor('concept.cooked_rice', 'en', 'zh-Hant')).toBe('煮熟的米')
+    expect(g2.definitionFor('concept.cooked_rice', 'en', 'en')).toBe('rice that has been cooked')
   })
 
   it('依寫法找詞：不分大小寫，限定語言', () => {

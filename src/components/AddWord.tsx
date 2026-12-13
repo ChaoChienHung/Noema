@@ -29,9 +29,9 @@ interface RelationRow {
 const NEW = 'new'
 
 /**
- * 新增單字：學習語言的詞＋翻譯（雙語）或定義（單語）。
+ * 新增單字：學習語言的詞＋用系統語言寫的定義（必填）；雙語模式下翻譯與學習語言的定義選填。
  * - 翻譯對到現有的概念時直接接上，繼承那個概念已有的關係；對到好幾個時讓使用者挑。
- * - 可以加多條關係，受詞是現有的概念，或當場新增一個詞（只有詞，會是一張待補的鎖住卡）。
+ * - 可以加多條關係，受詞是現有的概念，或當場新增一個詞（只有詞、沒有定義，會是一張待補的鎖住卡）。
  * 全部走一般的匯入流程（驗證、合併、參照檢查）。
  */
 export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; settings: Settings; onChange: () => Promise<void> }) {
@@ -41,6 +41,7 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
   const [pronunciation, setPronunciation] = useState('')
   const [translation, setTranslation] = useState('')
   const [definition, setDefinition] = useState('')
+  const [ownDefinition, setOwnDefinition] = useState('')
   const [example, setExample] = useState('')
   const [choice, setChoice] = useState<string>()
   const [relations, setRelations] = useState<RelationRow[]>([])
@@ -64,6 +65,7 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
     setPronunciation('')
     setTranslation('')
     setDefinition('')
+    setOwnDefinition('')
     setExample('')
     setChoice(undefined)
     setRelations([])
@@ -71,7 +73,7 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (!form.trim() || (mono ? !definition.trim() : !translation.trim())) return
+    if (!form.trim() || !definition.trim()) return
     if (!attachTo) {
       setMessage('「' + translation.trim() + '」對到好幾個意思，請先選一個')
       return
@@ -79,7 +81,12 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
     const draft = emptyDraft()
     const conceptId = attachTo === NEW ? newConceptId() : attachTo
     if (attachTo === NEW) draft.concepts.push({ id: conceptId, tags: ['my-words'] })
-    const added = attachWord(graph, draft, conceptId, learnLang, form, { pronunciation, definition, example })
+    const added = attachWord(graph, draft, conceptId, learnLang, form, {
+      pronunciation,
+      // 單語模式兩個鍵相同，只會留下系統語言（也就是學習語言）的定義
+      definitions: { [learnLang]: ownDefinition, [systemLang]: definition },
+      example,
+    })
     if (!added) {
       setMessage(`「${form.trim()}」已經在這個意思上了`)
       return
@@ -134,10 +141,9 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
         </label>
         {!mono && (
           <label className="field">
-            <span className="field-label">翻譯（{languageName(systemLang)}）</span>
+            <span className="field-label">翻譯（{languageName(systemLang)}，選填）</span>
             <input
               lang={systemLang}
-              required
               value={translation}
               onChange={(e) => {
                 setTranslation(e.target.value)
@@ -175,11 +181,15 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
         )}
 
         <label className="field wide">
-          <span className="field-label">
-            定義（{languageName(learnLang)}{mono ? '' : '，選填'}）
-          </span>
-          <input lang={learnLang} required={mono} value={definition} onChange={(e) => setDefinition(e.target.value)} />
+          <span className="field-label">定義（{languageName(systemLang)}）</span>
+          <input lang={systemLang} required value={definition} onChange={(e) => setDefinition(e.target.value)} />
         </label>
+        {!mono && (
+          <label className="field wide">
+            <span className="field-label">定義（{languageName(learnLang)}，選填）</span>
+            <input lang={learnLang} value={ownDefinition} onChange={(e) => setOwnDefinition(e.target.value)} />
+          </label>
+        )}
         <label className="field wide">
           <span className="field-label">例句（選填）</span>
           <input lang={learnLang} value={example} onChange={(e) => setExample(e.target.value)} />

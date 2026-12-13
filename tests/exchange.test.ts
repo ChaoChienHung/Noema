@@ -62,6 +62,20 @@ describe('parseExchangeFile', () => {
     expect(parsed.issues).toContainEqual({ path: 'lexemes[0].lang', message: '不在語言註冊表中的語言代碼' })
   })
 
+  it('其他語言寫的定義：鍵要是註冊的語言', () => {
+    const file = (sense: Record<string, unknown>) => ({
+      format: 'noema',
+      version: 1,
+      concepts: [{ id: 'c1' }],
+      lexemes: [{ id: 'l1', lang: 'id', form: 'kaldu' }],
+      senses: [{ id: 's1', lexemeId: 'l1', conceptId: 'c1', ...sense }],
+    })
+    expect(parseExchangeFile(file({ definition: 'air rebusan daging', definitionTranslations: { 'zh-Hant': '燉肉的湯' } })).ok).toBe(true)
+    expect(parseExchangeFile(file({ definition: 'air rebusan daging', definitionTranslations: { xx: '?' } })).ok).toBe(false)
+    // 只有其他語言的定義、沒有詞本身語言的定義也可以
+    expect(parseExchangeFile(file({ definitionTranslations: { 'zh-Hant': '燉肉的湯' } })).ok).toBe(true)
+  })
+
   it('拒絕不安全的 ID（會被當成檔名）', () => {
     const parsed = parseExchangeFile({ format: 'noema', version: 1, concepts: [{ id: '../evil', gloss: 'x' }] })
     expect(parsed.ok).toBe(false)

@@ -28,10 +28,18 @@ export interface SplitRow {
 /**
  * 單字卡缺的資料；有任何一項就鎖住，不進複習。
  * - word：這個概念還沒有學習語言的詞（還不是字卡，只出現在概念頁的「待補」）
- * - translation：系統語言和學習語言不同，但沒有系統語言的詞
- * - definition：單語模式，學習語言的詞都沒有定義
+ * - definition：學習語言的詞都沒有用系統語言寫的定義
+ * 翻譯（系統語言的詞）是選填，缺了不鎖，見 ContentGraph.needsTranslation。
  */
-export type Missing = 'word' | 'translation' | 'definition'
+export type Missing = 'word' | 'definition'
+
+/**
+ * 詞義用某個語言寫的定義：和詞同語言時是 definition，否則是 definitionTranslations 裡那個語言的版本。
+ * 系統語言是使用者的母語，字卡上的定義一律用系統語言顯示。
+ */
+export function definitionIn({ sense, lexeme }: WordSense, lang: string): string | undefined {
+  return lexeme.lang === lang ? sense.definition : sense.definitionTranslations?.[lang]
+}
 
 export class ContentGraph {
   readonly content: ContentData
@@ -70,12 +78,28 @@ export class ContentGraph {
     return this.content.concepts.filter((c) => this.wordsFor(c.id, lang).length > 0)
   }
 
-  /** 單字卡缺什麼；空陣列表示資料齊全。只看直接連在概念上的詞，不跨詞推導翻譯。 */
+  /**
+   * 單字卡缺什麼；空陣列表示資料齊全。要有學習語言的詞，而且至少一個詞義有用系統語言寫的定義。
+   * 學習語言和系統語言相同時，就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。
+   */
   missing(conceptId: string, learnLang: string, systemLang: string): Missing[] {
     const learnWords = this.wordsFor(conceptId, learnLang)
     if (!learnWords.length) return ['word']
-    if (systemLang === learnLang) return learnWords.some((w) => w.sense.definition) ? [] : ['definition']
-    return this.wordsFor(conceptId, systemLang).length ? [] : ['translation']
+    return learnWords.some((w) => definitionIn(w, systemLang)) ? [] : ['definition']
+  }
+
+  /** 雙語模式下還沒有系統語言的詞（翻譯）：選填，不鎖卡，只是待填。 */
+  needsTranslation(conceptId: string, learnLang: string, systemLang: string): boolean {
+    return learnLang !== systemLang && !this.wordsFor(conceptId, systemLang).length
+  }
+
+  /** 卡片背面要顯示的定義：第一個有系統語言定義的學習語言詞義。 */
+  definitionFor(conceptId: string, learnLang: string, systemLang: string): string | undefined {
+    for (const w of this.wordsFor(conceptId, learnLang)) {
+      const text = definitionIn(w, systemLang)
+      if (text) return text
+    }
+    return undefined
   }
 
   /** 某語言裡寫法相同的詞（不分大小寫、忽略前後空白）。 */

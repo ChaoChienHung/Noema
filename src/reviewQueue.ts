@@ -25,7 +25,7 @@ export function exerciseItemId(item: ExerciseItem): string {
 /**
  * 學習語言的兩副牌與今天到期的項目。
  * 屬於某一集的字母與題目，要先在學習路線上練習過才會進複習；字母依學習順序排在題目前面。
- * 缺翻譯或定義的單字卡是鎖住的，不進複習（見 ContentGraph.missing）。
+ * 學習語言缺詞或缺定義的單字卡是鎖住的，不進複習（見 ContentGraph.missing）。
  */
 export function buildQueue(
   graph: ContentGraph,

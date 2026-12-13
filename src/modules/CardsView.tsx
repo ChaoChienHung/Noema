@@ -31,6 +31,8 @@ interface Card {
   due: boolean
   /** 單字卡缺的資料；有的話鎖住，不進複習 */
   missing: Missing[]
+  /** 雙語模式下這張單字卡還沒有系統語言的翻譯（選填，不鎖卡，只是待填） */
+  needsTranslation?: boolean
   concept?: Concept
 }
 
@@ -58,7 +60,8 @@ function nextLabel(card: Card, today: string): string {
 /**
  * 字卡管理：學習語言的所有字卡（單字、字母、題目）與它們的複習狀態。
  * 可以手動標成已熟練（不進複習）；取消時選重新計算或接續原本的進度。也可以新增單字。
- * 單字卡背面：系統語言和學習語言不同時是翻譯，相同時是定義；缺的話鎖住，點「補上」補齊。
+ * 單字卡背面：系統語言的翻譯（雙語模式、選填）與用系統語言寫的定義。
+ * 缺系統語言的定義就鎖住，點「補上」補齊；缺翻譯不鎖，可以點「補翻譯」填上。
  */
 export function CardsView({ graph, progress, settings, onChange }: Props) {
   const { learnLang, systemLang } = settings
@@ -87,25 +90,32 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
         status: !state ? 'new' : state.mastered ? 'mastered' : 'learning',
         due: state && !missing.length ? isDue(state, today) : false,
         missing,
+        needsTranslation: extra.needsTranslation,
         concept: extra.concept,
       }
     }
     return [
       ...graph.reviewableConcepts(learnLang).map((c) => {
         const learnWords = graph.wordsFor(c.id, learnLang)
-        const back =
+        const definition = graph.definitionFor(c.id, learnLang, systemLang)
+        const translation =
           systemLang === learnLang
-            ? learnWords.find((w) => w.sense.definition)?.sense.definition ?? ''
+            ? undefined
             : graph
                 .wordsFor(c.id, systemLang)
                 .map((w) => w.lexeme.form)
                 .join('、')
+        const back = [translation, definition].filter(Boolean).join(' · ')
         return make(
           'word',
           { itemType: 'concept', itemId: c.id, lang: learnLang },
           learnWords.map((w) => w.lexeme.form).join(' / '),
           back,
-          { missing: graph.missing(c.id, learnLang, systemLang), concept: c },
+          {
+            missing: graph.missing(c.id, learnLang, systemLang),
+            needsTranslation: graph.needsTranslation(c.id, learnLang, systemLang),
+            concept: c,
+          },
         )
       }),
       ...graph.content.symbols
@@ -200,11 +210,18 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
                     </button>
                   </span>
                 ) : (
-                  card.back && (
-                    <span className="muted small" lang={systemLang === learnLang ? learnLang : systemLang}>
-                      {card.back}
-                    </span>
-                  )
+                  <span className="row">
+                    {card.back && (
+                      <span className="muted small" lang={systemLang}>
+                        {card.back}
+                      </span>
+                    )}
+                    {card.needsTranslation && (
+                      <button className="link small" onClick={() => setFilling(filling === card.key ? undefined : card.key)}>
+                        補{languageName(systemLang)}翻譯
+                      </button>
+                    )}
+                  </span>
                 )}
               </div>
               <span className="tag">{KIND_LABELS[card.kind]}</span>

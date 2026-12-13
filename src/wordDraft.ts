@@ -8,7 +8,14 @@ import type { RelationType } from '../shared/model.ts'
 export interface Draft {
   concepts: { id: string; tags?: string[] }[]
   lexemes: { id: string; lang: string; form: string; pronunciation?: string }[]
-  senses: { id: string; lexemeId: string; conceptId: string; definition?: string; examples: { text: string }[] }[]
+  senses: {
+    id: string
+    lexemeId: string
+    conceptId: string
+    definition?: string
+    definitionTranslations?: Record<string, string>
+    examples: { text: string }[]
+  }[]
   relations: { from: string; type: RelationType; to: string }[]
 }
 
@@ -19,6 +26,7 @@ export const newConceptId = () => `concept.user.${crypto.randomUUID()}`
 /**
  * 把某語言的詞接到概念上。同一語言已經有寫法相同的詞時沿用它（一詞多義），否則建立新詞。
  * 這個詞已經接在這個概念上時什麼都不加，回傳 false。
+ * definitions 以語言代碼為鍵：和詞同語言的放進 definition，其他語言的放進 definitionTranslations。
  */
 export function attachWord(
   graph: ContentGraph,
@@ -26,7 +34,7 @@ export function attachWord(
   conceptId: string,
   lang: string,
   form: string,
-  extra: { pronunciation?: string; definition?: string; example?: string } = {},
+  extra: { pronunciation?: string; definitions?: Record<string, string>; example?: string } = {},
 ): boolean {
   const text = form.trim()
   if (!text) return false
@@ -43,14 +51,32 @@ export function attachWord(
       ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
     })
   }
+  const { definition, definitionTranslations } = splitDefinitions(lang, extra.definitions)
   draft.senses.push({
     id: `sense.${crypto.randomUUID()}`,
     lexemeId,
     conceptId,
-    ...(extra.definition?.trim() ? { definition: extra.definition.trim() } : {}),
+    ...(definition ? { definition } : {}),
+    ...(definitionTranslations ? { definitionTranslations } : {}),
     examples: extra.example?.trim() ? [{ text: extra.example.trim() }] : [],
   })
   return true
+}
+
+/** 把「語言 → 定義」分成詞本身語言的 definition 與其他語言的 definitionTranslations；空白的略過。 */
+export function splitDefinitions(
+  lang: string,
+  definitions: Record<string, string> = {},
+): { definition?: string; definitionTranslations?: Record<string, string> } {
+  let definition: string | undefined
+  const others: Record<string, string> = {}
+  for (const [l, text] of Object.entries(definitions)) {
+    const t = text.trim()
+    if (!t) continue
+    if (l === lang) definition = t
+    else others[l] = t
+  }
+  return { definition, definitionTranslations: Object.keys(others).length ? others : undefined }
 }
 
 export function toExchangeFile(draft: Draft) {

@@ -18,7 +18,7 @@ Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Conc
 
 - 畫面只顯示局部圖：以某個概念為中心、往外一層，不建整體圖。
 - **概念是錨點**：概念本身沒有名稱，意思由連到它的詞決定。畫面上的名稱一律從詞來（`src/conceptLabel.ts`）：大字是學習語言的詞，小字是系統語言的詞；缺系統語言的詞時小字留空，不拿其他語言補，語言再多也只顯示這兩種。學習語言也沒有詞時，才依序用系統語言的詞、任何語言的詞、`gloss`。
-- **翻譯只看直接連在同一個概念上的詞，不跨詞推導**：例如英文 you 同時連到「你」與「你們」兩個概念，從 kamu 經過 you 去找中文會找錯，所以不這樣做；缺翻譯就讓字卡鎖住，等使用者補（見下方「字卡與 SRS」）。
+- **翻譯只看直接連在同一個概念上的詞，不跨詞推導**：例如英文 you 同時連到「你」與「你們」兩個概念，從 kamu 經過 you 去找中文會找錯，所以不這樣做；沒有直接連著的翻譯就不顯示翻譯，讓使用者自己補（見下方「字卡與 SRS」）。
 - **細微差異的處理**：只是語感、正式程度不同 → 同一個概念，寫在 Sense 的 `note`、`register`；意思範圍不同（把 A 換成 B 放進例句會錯）→ 拆成不同概念，用 `contrasts_with` 或共同的 `is_a` 上層連起來；某語言特有、沒有對應詞 → 自己一個概念，只有那個語言的詞。
 
 ## 學習路線（故事）
@@ -54,7 +54,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | Concept | `id`、`gloss?`、`image?`、`tags`、時間戳 | `id` | 語言無關的錨點，意思由連到它的詞決定。`gloss` 是選填的編輯備註，任一語言皆可，不當作翻譯或定義。文法、詞綴、量詞等語言特有資訊**不放**這裡。 |
 | ConceptRelation | `from`、`type`、`to` | `from:type:to`（對稱關係兩端排序） | 概念之間的關係，見下表。不能指向自己；`is_a`、`part_of` 不能形成循環。 |
 | Lexeme | `id`、`lang`、`form`、`pronunciation?`、`langData?`、時間戳 | `id` | 某語言的一個詞或詞組。語言特有欄位放 `langData`（例：中文量詞 `{ "measureWord": "碗" }`、韓文漢字詞 `{ "hanja": "食事" }`）。`shared/languages.ts` 的 `LANG_DATA_LABELS` 列出的欄位會顯示在詞旁邊。至少要有一個詞義。 |
-| Sense | `id`、`lexemeId`、`conceptId`、`definition?`、`note?`、`register?`、`examples[]` | `id` | 詞義：詞與概念之間的一條邊，像字典裡的一個義項。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`。同一個詞不能連到同一個概念兩次。 |
+| Sense | `id`、`lexemeId`、`conceptId`、`definition?`、`definitionTranslations?`、`note?`、`register?`、`examples[]` | `id` | 詞義：詞與概念之間的一條邊，像字典裡的一個義項。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`。同一個詞不能連到同一個概念兩次。 |
 | Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
 | Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`conceptIds[]`、`tags` | `id` | 閱讀測驗文章。 |
@@ -106,7 +106,9 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - 複習分兩副牌：
   - **練習題**：學習路線上練過的字母與題目，依內容換題型：字母用「選出缺的音」（例詞讀音挖空）、「這個字母怎麼念」、「這個詞裡有哪個音」輪流出；題目用選擇、填空、句子改寫。答對記「記得 4」、答錯記「忘了 1」。屬於某一集的項目要先在集練過才會進複習；不屬於集的照舊直接進複習。字母與題目本身屬於某個語言，進度不記 `lang`。
   - **單字卡**：概念在學習語言裡有詞，就是一張卡，不另外存。進度依「概念 × 語言」記錄，所以同一個概念換一個學習語言是另一張卡。正面是學習語言的詞，附上第一個例句當語境（一詞多義時只看詞分不出意思）；背面是概念的局部視圖。
-  - **鎖住（待補）**：單字卡的「意思」雙語時是系統語言的詞（翻譯），單語時是學習語言的詞義上的 `definition`。缺的話這張卡鎖住，不進複習，字卡頁標出缺什麼並可以當場補上（`ContentGraph.missing`）。鎖住是從資料算出來的，不另外存。概念還沒有學習語言的詞時還不是字卡，只出現在概念頁的「待補」。
+  - **鎖住（待補）**：單字卡一定要有**用系統語言寫的定義**：學習語言的詞義裡，至少一個要有系統語言的定義（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡鎖住，不進複習，字卡頁標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。概念還沒有學習語言的詞時還不是字卡，只出現在概念頁的「待補」。
+  - **翻譯是選填**：只在雙語模式出現，是連在同一個概念上的系統語言的詞。缺了不鎖，只標成待填（`ContentGraph.needsTranslation`），可以「補翻譯」。單語模式沒有翻譯。
+  - 同義詞、反義詞從圖推導，選填，有才顯示，跟語言設定無關。
   - 字母卡與題目卡不鎖：它們的背面是讀音、例詞與作答說明，本來就跟著內容包。
 - SM-2（`shared/srs.ts`），只用這一種排程：評分 0–5，3 以上算記得；單字卡的四個按鈕為「忘了 1、困難 3、記得 4、簡單 5」。
   - 記得：間隔依 1 天 → 6 天 → `round(間隔 × ease)` 成長，`repetitions + 1`。
@@ -120,7 +122,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 存在瀏覽器 localStorage（`src/settings.ts`），不進 Vault、不進匯出檔：
 
-- `systemLang`（系統語言）：翻譯與介面用的語言。目前介面文字只有中文，系統語言只影響翻譯顯示。
+- `systemLang`（系統語言）：使用者的母語，翻譯、定義與介面用的語言。目前介面文字只有中文，系統語言決定翻譯與定義用哪個語言顯示。
 - `learnLang`（學習語言）：正在學的語言，決定學習路線、字卡與概念頁以哪個語言為主。
 - 兩者相同時是**單語模式**：不顯示任何翻譯，改用同語言的同義詞、反義詞、其他意思與語感說明來理解。
 

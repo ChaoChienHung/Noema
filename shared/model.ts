@@ -72,16 +72,22 @@ export const lexemeSchema = z.object({
 export const REGISTERS = ['formal', 'neutral', 'informal'] as const
 
 /** 詞義：詞與概念之間的一條邊。語感、正式程度、用法差異寫在這裡，不另開概念。 */
-export const senseSchema = z.object({
-  id,
-  lexemeId: id,
-  conceptId: id,
-  /** 這個詞在這個意思下的定義，用詞本身的語言寫；單語模式的單字卡背面顯示它 */
-  definition: z.string().min(1).optional(),
-  note: z.string().min(1).optional(),
-  register: z.enum(REGISTERS).optional(),
-  examples: z.array(example).default([]),
-})
+export const senseSchema = z
+  .object({
+    id,
+    lexemeId: id,
+    conceptId: id,
+    /** 這個詞在這個意思下的定義，用詞本身的語言寫 */
+    definition: z.string().min(1).optional(),
+    /**
+     * 同一個定義用其他語言寫的版本，以語言代碼為鍵。單字卡要有用系統語言寫的定義才不會鎖住：
+     * 系統語言和詞同語言時看 definition，否則看這裡（見 graph.ts 的 definitionIn）。
+     */
+    definitionTranslations: z.record(lang, z.string().min(1)).optional(),
+    note: z.string().min(1).optional(),
+    register: z.enum(REGISTERS).optional(),
+    examples: z.array(example).default([]),
+  })
 
 /** 字母／音標的例詞：只是文字，不連到圖譜。 */
 const symbolExample = z.object({

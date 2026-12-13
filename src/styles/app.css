@@ -664,6 +664,12 @@ kbd {
   line-height: 1.6;
 }
 
+.definition-source {
+  display: block;
+  color: var(--text-muted);
+  font-size: 0.9em;
+}
+
 .sense-note {
   padding: var(--space-2) var(--space-3);
   border-left: 3px solid var(--accent);

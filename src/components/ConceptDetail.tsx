@@ -1,4 +1,4 @@
-import type { ContentGraph, Neighbor, WordSense } from '../../shared/graph.ts'
+import { definitionIn, type ContentGraph, type Neighbor, type WordSense } from '../../shared/graph.ts'
 import { languageName, LANGUAGES, LANG_DATA_LABELS } from '../../shared/languages.ts'
 import type { Concept } from '../../shared/model.ts'
 import { conceptLabel, conceptSubtitle, meaningLabel } from '../conceptLabel.ts'
@@ -161,6 +161,9 @@ function WordItem({
   conceptLink: (c: Concept, text?: string) => React.ReactNode
 }) {
   const { lexeme, sense } = word
+  // 定義用系統語言（母語）顯示；詞本身語言的定義有的話放在下面當參考
+  const systemDefinition = definitionIn(word, settings.systemLang)
+  const ownDefinition = lexeme.lang !== settings.systemLang ? sense.definition : undefined
   const mono = isMonolingual(settings)
   const others = graph.otherMeanings(lexeme.id, concept.id)
   const antonyms = graph.antonyms(lexeme.id)
@@ -178,9 +181,14 @@ function WordItem({
         )}
         {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
       </div>
-      {sense.definition && (
-        <p className="sense-definition" lang={lexeme.lang}>
-          {sense.definition}
+      {(systemDefinition || ownDefinition) && (
+        <p className="sense-definition">
+          {systemDefinition && <span lang={settings.systemLang}>{systemDefinition}</span>}
+          {ownDefinition && (
+            <span className="definition-source" lang={lexeme.lang}>
+              {ownDefinition}
+            </span>
+          )}
         </p>
       )}
       {sense.note && <p className="sense-note">{sense.note}</p>}
