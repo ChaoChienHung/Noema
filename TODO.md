@@ -51,18 +51,15 @@
   - **Context:** 目前局部圖以概念為中心；從詞出發看它的所有意思也很有用。
   - **Acceptance:** 點擊詞時顯示該詞所有詞義與各自連到的概念。
 
-- [ ] P2 AI Provider 層與 Mode B
-  - **Scope:** `server/`、`shared/`；依 [ai-provider-spec](docs/specs/ai-provider-spec.md)。
-  - **Acceptance:** 在 `.env.local` 設定 `baseUrl`、`model`、API Key 後，前端能透過本機 API 送出 `LearningTaskRequest`；用假的 fetch 測試 request 格式與 HTTP 429 處理；Key 不會出現在任何 API 回應中。
+- [ ] P2 通用的 `LearningTaskRequest`
+  - **Scope:** `server/ai.ts`、`shared/`；依 [ai-provider-spec](docs/specs/ai-provider-spec.md)。AI 出題已有自己的請求格式（`shared/questionBridge.ts`），之後的 task 再收斂成 `LearningTaskRequest`。
+  - **Acceptance:** 前端能透過本機 API 送出 `LearningTaskRequest`；用假的 fetch 測試 request 格式與 HTTP 429 處理；Key 不會出現在任何 API 回應中。
 
-- [ ] P2 AI 產生題目與字卡（Mode B）
-  - **Acceptance:** 產生結果以交換格式回傳，走同一個匯入預覽與衝突處理流程。
+- [ ] P2 AI 產生字卡（Mode A / B）
+  - **Acceptance:** 沿用 AI 出題的 Prompt / 解析方式，產生結果以交換格式回傳，走同一個匯入預覽與衝突處理流程。
 
-- [ ] P2 Prompt Bridge（Mode A）
-  - **Acceptance:**
-    - 產生的 Prompt 要求外部 AI 只輸出交換格式 JSON。
-    - 「複製並開啟 Web App」按鈕（Gemini / ChatGPT / Claude）。
-    - 貼回內容走匯入流程；新內容進入 SRS。對話、故事本身不追蹤進度。
+- [ ] P2 Prompt Bridge 的「複製並開啟 Web App」
+  - **Acceptance:** 出題 Prompt 旁加按鈕（Gemini / ChatGPT / Claude）：複製後開新分頁；對話、故事的 Prompt 也用同一套。
 
 - [ ] P2 句型替換造句（Mode B）
   - **Acceptance:** 使用者用目前的 Concept 套入句型，AI 回傳正確與否與修正建議。
@@ -97,3 +94,4 @@
 - 「同步」按鈕：由本機伺服器在 Vault 裡執行 `git add`、`commit`、`pull`、`push`。
 - Chrome Side Panel 擴充功能。
 - 新增語言：西班牙文、法文。
+- Vault 規模與伺服器記憶體快取：用假資料量過（每個概念 4 種語言的詞，都有定義與例句）。1,000 個概念（約 5,000 檔）讀整個 Vault 要 0.4 秒；5,000 個概念（約 25,000 檔）要 2.4–2.7 秒，內容沒變的存檔要 3.9 秒，建圖譜索引只要 14 ms。檔案數不是問題，一個詞一個檔還能減少 Git 衝突。瓶頸在每個 API 請求都重讀整個 Vault。可能做法：不改檔案結構，只在 `server/vault.ts`、`server/app.ts` 加記憶體快取。啟動時讀一次；自己寫入時直接更新快取，只寫有變動的檔案；外部改動（git pull、手動編輯）用檔案監看或修改時間偵測後重讀，維持「重新整理就看得到」。磁碟區塊會把小檔撐大（25,000 檔約佔 98 MB），實際內容小得多，不構成問題。

@@ -36,6 +36,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
 | POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準 |
 | POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating, lang? }`（`itemType` 為 `concept`、`symbol` 或 `question`；`concept` 必須有 `lang`），回傳新的 Review State |
+| GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
+| POST | `/api/ai/questions` | 用 LLM API 出題：`{ conceptIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |
 | POST | `/api/progress/mastered` | 標成已熟練或取消：`{ itemType, itemId, lang?, mastered, restart? }`；取消時 `restart` 為 true 重新計算，否則接續原本的排程 |
 
 錯誤回應格式：`{ error: string, issues?: { path, message }[] }`。驗證錯誤回 400；Vault 內檔案損壞回 500，`issues[].path` 以 `檔案:欄位路徑` 標示。
@@ -53,9 +55,11 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | 匯入/匯出（含衝突處理） | 靜態 | 已實作 |
 | 選擇題、填空題、句子改寫 | 靜態 | 已實作（學習路線與複習） |
 | 閱讀測驗練習 | 靜態 | 資料模型已有，畫面待實作 |
-| 內容編輯器（手動建立） | 靜態 | 待實作 |
+| 新增題目：手動輸入（選擇、填空挖空、改寫），先進待匯入清單再一次匯入 | 靜態 | 已實作（「內容」頁；還不能編輯或刪除既有題目） |
+| 內容編輯器（手動建立概念以外的內容） | 靜態 | 待實作 |
 | 句型替換造句、進階造句 | 動態 | 待實作（預設 Mode B） |
 | 對話練習、故事/對話產生 | 動態 | 待實作（預設 Mode A） |
-| AI 產生題目與字卡 | 動態 | 待實作（結果走匯入流程） |
+| AI 產生題目 | 動態 | 已實作：Prompt Bridge（產生 Prompt、貼回解析）與 LLM API（沒設定時鎖住）；結果走同一個待匯入清單與匯入流程 |
+| AI 產生字卡 | 動態 | 待實作（結果走匯入流程） |
 
 靜態模組在沒有 API Key、離線時必須完整可用。

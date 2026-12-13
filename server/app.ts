@@ -17,6 +17,10 @@ import {
 } from '../shared/exchange.ts'
 import { review, setMastered, type Rating } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
+import { QUESTION_TYPES } from '../shared/model.ts'
+import { isKnownLanguage } from '../shared/languages.ts'
+import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
+import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 
 const importBodySchema = z.object({
   file: z.unknown(),
@@ -41,6 +45,18 @@ const masteredBodySchema = z.object({
   restart: z.boolean().default(false),
 })
 
+const knownLang = z.string().refine(isKnownLanguage)
+
+const aiQuestionsBodySchema = z.object({
+  conceptIds: z.array(z.string()).min(1),
+  types: z.array(z.enum(QUESTION_TYPES)).min(1),
+  count: z.number().int().min(1).max(50),
+  learnLang: knownLang,
+  systemLang: knownLang,
+  notes: z.string().optional(),
+  tags: z.array(z.string().min(1)).default([]),
+})
+
 type ItemType = z.infer<typeof reviewBodySchema>['itemType']
 
 async function itemExists(vault: Vault, itemType: ItemType, itemId: string, lang?: string) {
@@ -50,7 +66,14 @@ async function itemExists(vault: Vault, itemType: ItemType, itemId: string, lang
   return content.questions.some((x) => x.id === itemId)
 }
 
-export function createApp(vault: Vault) {
+export interface AppOptions {
+  /** Mode B / C 的設定；沒有時 AI 相關功能鎖住 */
+  ai?: AiConfig
+  /** 測試用：取代全域 fetch */
+  fetch?: FetchLike
+}
+
+export function createApp(vault: Vault, options: AppOptions = {}) {
   const app = new Hono()
 
   app.onError((err, c) => {
@@ -60,6 +83,36 @@ export function createApp(vault: Vault) {
   })
 
   app.get('/api/health', (c) => c.json({ ok: true }))
+
+  /** AI（Mode B / C）是否設定好；只回傳模型名稱，不回傳端點與 API Key。 */
+  app.get('/api/ai/status', (c) => c.json({ available: Boolean(options.ai), model: options.ai?.model }))
+
+  /**
+   * 用 LLM API 出題：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
+   * 只回傳解析好的交換格式檔案，不寫入；寫入一律由前端再送 /api/import。
+   */
+  app.post('/api/ai/questions', async (c) => {
+    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    const body = aiQuestionsBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    const graph = new ContentGraph(await vault.loadContent())
+    const missing = body.data.conceptIds.filter((id) => !graph.concept(id))
+    if (missing.length) return c.json({ error: `找不到概念 ${missing.join('、')}` }, 400)
+    let reply: string
+    try {
+      reply = await chatComplete(options.ai, buildQuestionPrompt(graph, body.data), options.fetch)
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
+    const parsed = parseQuestionReply(reply, {
+      learnLang: body.data.learnLang,
+      knownConceptIds: new Set(graph.content.concepts.map((x) => x.id)),
+      tags: body.data.tags,
+    })
+    if (!parsed.ok) return c.json({ error: 'AI 回答的題目驗證失敗', issues: parsed.issues, reply }, 422)
+    return c.json({ ok: true, file: parsed.file, reply })
+  })
 
   app.get('/api/vault', async (c) => {
     const [content, progress] = await Promise.all([vault.loadContent(), vault.loadProgress()])

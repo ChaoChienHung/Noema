@@ -90,11 +90,11 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 
 | 模式 | 說明 | 適用 |
 | :--- | :--- | :--- |
-| A — Prompt Bridge | 產生 Prompt，讓你複製到 Gemini、ChatGPT、Claude 等 Web App 使用，結果再貼回匯入 | 對話練習、故事產生 |
-| B — Cloud API | OpenAI 相容端點（Gemini API、OpenRouter、Groq 等），API Key 存在 `.env.local` | 造句批改等短文字任務 |
+| A — Prompt Bridge | 產生 Prompt，讓你複製到 Gemini、ChatGPT、Claude 等 Web App 使用，結果再貼回匯入 | AI 出題、對話練習、故事產生 |
+| B — Cloud API | OpenAI 相容端點（Gemini API、OpenRouter、Groq 等），在 `.env.local` 設定 `NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL`、`NOEMA_AI_API_KEY` | AI 出題、造句批改等短文字任務 |
 | C — Local LLM | Ollama / LM Studio 等本地 OpenAI 相容端點 | 離線備援 |
 
-三種模式都尚未實作；完整契約見 [docs/specs/ai-provider-spec.md](docs/specs/ai-provider-spec.md)。
+目前只有「AI 出題」（「內容」頁 →「新增題目」）用到 Mode A 與 Mode B；沒設定 LLM API 時，API 選項會鎖住，改用 Prompt Bridge。完整契約見 [docs/specs/ai-provider-spec.md](docs/specs/ai-provider-spec.md)。
 
 ## Future Direction
 

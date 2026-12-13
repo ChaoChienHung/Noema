@@ -1,6 +1,6 @@
 # AI Provider 規格（AI Provider Spec）
 
-> 狀態：尚未實作。MVP 先做 Mode A 與 Mode B；Mode C 列在 `TODO.md` 的 Discussion。
+> 狀態：只有「AI 出題」已實作（見下方〈AI 出題〉），Mode A 與 Mode B 都可用；`LearningTaskRequest` 的通用版本與其他 task 尚未實作。Mode C 列在 `TODO.md` 的 Discussion（設定方式與 Mode B 相同，已可接本地端點，但沒有測過真的本地 LLM）。
 
 動態模組只送出 `LearningTaskRequest`，由 AI Provider 層依使用者設定決定用哪個模式執行。Mode B 與 Mode C 經由本機伺服器呼叫，API Key 只存在伺服器讀取的 `.env.local`，前端拿不到。
 
@@ -35,7 +35,7 @@ interface LearningTaskRequest {
 ## Mode B — Cloud API
 
 - 本機伺服器呼叫 OpenAI 相容的 `POST {baseUrl}/chat/completions`，前端只呼叫本機 API。
-- 設定放 `.env.local`：`NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL`、`NOEMA_AI_API_KEY`（名稱待實作時確認）。
+- 設定放 `.env.local`：`NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL`（兩個都有才算設定好）、`NOEMA_AI_API_KEY`（本地 LLM 可省略）。client 在 `server/ai.ts`。
   - 例：Gemini `https://generativelanguage.googleapis.com/v1beta/openai`、OpenRouter `https://openrouter.ai/api/v1`、Groq `https://api.groq.com/openai/v1`。
 
 - 需要結構化輸出時要求 JSON，並在寫入前用和匯入相同的驗證器檢查；驗證失敗就顯示錯誤，不寫入。
@@ -50,3 +50,20 @@ interface LearningTaskRequest {
 
 - 每個動態模組可個別指定模式；預設：造句類用 B，對話與故事用 A。
 - Mode B 回傳 HTTP 429、或 Mode C 連不上時，顯示一鍵切換到 Mode A 的提示。
+
+## AI 出題（已實作）
+
+「內容」頁的「新增題目」有兩種方式：手動輸入，或「AI 新增題目」。AI 新增題目先選要考的詞（學習語言裡有詞的概念）、題型、題數、標籤與其他要求，再選：
+
+- **用 LLM API 產生（Mode B / C）**：`GET /api/ai/status` 回報沒設定時按鈕鎖住並說明要設定哪些環境變數。伺服器用和 Mode A 相同的 Prompt 呼叫模型、解析回答，只回傳題目、不寫入。
+- **產生 Prompt（Mode A）**：顯示可複製的 Prompt；使用者把任何 LLM 的回答整段貼回，在瀏覽器解析。
+
+兩條路的 Prompt 與解析都在 `shared/questionBridge.ts`（`buildQuestionPrompt`、`parseQuestionReply`）：
+
+- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`explanation` 用系統語言（單語模式全用學習語言）；填空題用 `{{答案|也接受的寫法}}`；`conceptIds` 只能用列出的概念。
+- 解析容許回答包在 ```` ```json ```` 區塊或前後有說明文字；接受完整交換格式、只有 `{ questions }`、或直接一個題目陣列。缺的 `lang`、`source`（`ai`；手動輸入為 `manual`）、`id`（`q.<lang>.<source>.<8 碼>`）會補上，標籤合併進每一題。
+- 題目以外的內容（概念、詞…）一律拒絕，請改用「匯入」。
+- 錯誤用「第 N 題 · 欄位」標示（例：`第 2 題 · answer 選擇題的答案必須是選項之一`），包括找不到的概念與重複的 ID；有任何錯誤就整批不收，使用者可直接改貼上的文字再解析。
+
+手動輸入、LLM API 與貼回的題目都先進「待匯入」清單預覽（可逐題移除），按「匯入 N 題」後才送 `/api/import`，走同一套驗證、合併、衝突選擇與參照檢查。
+

@@ -1,0 +1,139 @@
+import { describe, expect, it } from 'vitest'
+import { parseExchangeFile } from '../shared/exchange.ts'
+import { ContentGraph } from '../shared/graph.ts'
+import { emptyContent, type ContentData } from '../shared/model.ts'
+import { buildQuestionPrompt, extractJson, parseQuestionReply } from '../shared/questionBridge.ts'
+
+function graph(): ContentGraph {
+  const parsed = parseExchangeFile({
+    format: 'noema',
+    version: 1,
+    concepts: [{ id: 'c.eat' }],
+    lexemes: [
+      { id: 'l.id.makan', lang: 'id', form: 'makan' },
+      { id: 'l.zh.chi', lang: 'zh-Hant', form: '吃' },
+    ],
+    senses: [
+      { id: 's1', lexemeId: 'l.id.makan', conceptId: 'c.eat', definitionTranslations: { 'zh-Hant': '把食物放進嘴裡吞下' } },
+      { id: 's2', lexemeId: 'l.zh.chi', conceptId: 'c.eat' },
+    ],
+  })
+  if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
+  const content: ContentData = { ...emptyContent(), ...parsed.value }
+  return new ContentGraph(content)
+}
+
+const opts = { learnLang: 'id', knownConceptIds: new Set(['c.eat']) }
+
+describe('buildQuestionPrompt', () => {
+  it('列出概念、詞、系統語言的詞與定義，並要求交換格式', () => {
+    const prompt = buildQuestionPrompt(graph(), { conceptIds: ['c.eat'], types: ['mcq', 'fill_in_blank'], count: 5, learnLang: 'id', systemLang: 'zh-Hant', notes: '難度 2' })
+    expect(prompt).toContain('出 5 題')
+    expect(prompt).toContain('conceptId: c.eat')
+    expect(prompt).toContain('makan')
+    expect(prompt).toContain('吃')
+    expect(prompt).toContain('把食物放進嘴裡吞下')
+    expect(prompt).toContain('"format": "noema"')
+    expect(prompt).toContain('{{答案')
+    expect(prompt).toContain('難度 2')
+    expect(prompt).not.toContain('"transform"')
+  })
+})
+
+describe('extractJson', () => {
+  it('剝掉 ```json 圍欄與前後的說明文字', () => {
+    expect(extractJson('好的，以下是題目：\n```json\n{"a":1}\n```\n祝學習順利')).toBe('{"a":1}')
+  })
+  it('沒有圍欄時取第一個括號到最後一個括號', () => {
+    expect(extractJson('結果：[{"a":1}] 完')).toBe('[{"a":1}]')
+  })
+})
+
+describe('parseQuestionReply', () => {
+  const reply = [
+    '```json',
+    JSON.stringify({
+      format: 'noema',
+      version: 1,
+      questions: [
+        { type: 'mcq', prompt: 'Saya ___ nasi.', options: ['makan', 'minum', 'tidur', 'pergi'], answer: 'makan', conceptIds: ['c.eat'] },
+        { type: 'fill_in_blank', prompt: 'Dia {{makan|memakan}} roti.', conceptIds: ['c.eat'] },
+        { type: 'transform', instruction: '改成否定句', prompt: 'Saya makan.', answer: 'Saya tidak makan.' },
+      ],
+    }),
+    '```',
+  ].join('\n')
+
+  it('一次解析多題，補上 lang、source、id 與標籤', () => {
+    const result = parseQuestionReply(reply, { ...opts, tags: ['ai-batch'] })
+    if (!result.ok) throw new Error(JSON.stringify(result.issues))
+    expect(result.questions).toHaveLength(3)
+    for (const q of result.questions) {
+      expect(q.lang).toBe('id')
+      expect(q.source).toBe('ai')
+      expect(q.id).toMatch(/^q\.id\.ai\./)
+      expect(q.tags).toContain('ai-batch')
+    }
+    expect(new Set(result.questions.map((q) => q.id)).size).toBe(3)
+  })
+
+  it('接受直接的題目陣列，保留已有的 id 與 source', () => {
+    const result = parseQuestionReply([{ id: 'q.mine', type: 'fill_in_blank', prompt: '{{makan}}', source: 'manual' }], opts)
+    expect(result.ok && result.questions[0]).toMatchObject({ id: 'q.mine', source: 'manual' })
+  })
+
+  it('不是 JSON 時回報', () => {
+    const result = parseQuestionReply('抱歉，我無法出題', opts)
+    expect(result.ok).toBe(false)
+    if (!result.ok) expect(result.issues[0].message).toContain('不是合法的 JSON')
+  })
+
+  it('空的回答、沒有題目陣列、空陣列都回報', () => {
+    expect(parseQuestionReply('  ', opts).ok).toBe(false)
+    const noQuestions = parseQuestionReply('{"format":"noema","version":1}', opts)
+    expect(!noQuestions.ok && noQuestions.issues[0].path).toBe('questions')
+    expect(parseQuestionReply('[]', opts).ok).toBe(false)
+  })
+
+  it('指出哪一題、哪個欄位錯', () => {
+    const result = parseQuestionReply(
+      JSON.stringify([
+        { type: 'fill_in_blank', prompt: 'Dia {{makan}} roti.' },
+        { type: 'mcq', prompt: 'x', options: ['a', 'b'], answer: 'c' },
+        { type: 'fill_in_blank', prompt: '沒有空格' },
+        { type: 'essay', prompt: 'x' },
+        'oops',
+      ]),
+      opts,
+    )
+    expect(result.ok).toBe(false)
+    if (result.ok) return
+    const paths = result.issues.map((i) => i.path)
+    expect(paths).toContain('第 2 題 · answer')
+    expect(paths).toContain('第 3 題 · prompt')
+    expect(paths).toContain('第 4 題 · type')
+    expect(paths).toContain('第 5 題')
+    expect(paths.some((p) => p.startsWith('第 1 題'))).toBe(false)
+  })
+
+  it('找不到的概念指到題目上', () => {
+    const result = parseQuestionReply([{ type: 'fill_in_blank', prompt: '{{x}}', conceptIds: ['c.eat', 'c.nope'] }], opts)
+    expect(!result.ok && result.issues).toEqual([{ path: '第 1 題 · conceptIds[1]', message: '找不到概念 c.nope' }])
+  })
+
+  it('重複的 id 指到題目上', () => {
+    const result = parseQuestionReply(
+      [
+        { id: 'q.a', type: 'fill_in_blank', prompt: '{{x}}' },
+        { id: 'q.a', type: 'fill_in_blank', prompt: '{{y}}' },
+      ],
+      opts,
+    )
+    expect(!result.ok && result.issues[0].path).toBe('第 2 題')
+  })
+
+  it('不接受題目以外的內容', () => {
+    const result = parseQuestionReply({ questions: [{ type: 'fill_in_blank', prompt: '{{x}}' }], concepts: [{ id: 'c.x' }] }, opts)
+    expect(!result.ok && result.issues[0].path).toBe('concepts')
+  })
+})

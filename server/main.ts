@@ -6,6 +6,7 @@
 import { existsSync } from 'node:fs'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
+import { aiConfigFromEnv } from './ai.ts'
 import { createApp } from './app.ts'
 import { Vault } from './vault.ts'
 
@@ -17,7 +18,8 @@ const port = Number(process.env.NOEMA_PORT ?? 5174)
 const vault = new Vault(process.env.NOEMA_VAULT ?? './vault')
 await vault.init()
 
-const app = createApp(vault)
+const ai = aiConfigFromEnv()
+const app = createApp(vault, { ai })
 if (existsSync('dist/index.html')) {
   app.use('/*', serveStatic({ root: './dist' }))
   app.get('*', serveStatic({ path: './dist/index.html' }))
@@ -26,4 +28,5 @@ if (existsSync('dist/index.html')) {
 serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {
   console.log(`Noema API: http://127.0.0.1:${info.port}`)
   console.log(`Vault: ${vault.root}`)
+  console.log(`LLM API: ${ai ? ai.model : '未設定（AI 出題用 Prompt Bridge）'}`)
 })

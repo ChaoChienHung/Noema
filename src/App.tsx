@@ -11,6 +11,7 @@ import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
 import { CardsView } from './modules/CardsView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
+import { QuestionsView } from './modules/QuestionsView.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
 import { Select } from './components/Select.tsx'
@@ -21,7 +22,7 @@ const TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle:
   { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '練過的內容依記憶排程回來，用不同題型再練一次。' },
   { id: 'cards', label: '字卡', icon: 'check', title: '字卡', subtitle: '所有字卡與複習狀態：標成已熟練就不再出現在複習裡。' },
   { id: 'concepts', label: '概念', icon: 'graph', title: '概念', subtitle: '以概念為中心：詞義、同義、反義與細分。' },
-  { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '加入 Noema 附帶的內容包，或匯入、匯出你自己的 JSON 檔。' },
+  { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '加入 Noema 附帶的內容包、新增題目，或匯入、匯出你自己的 JSON 檔。' },
 ]
 type TabId = 'roadmap' | 'review' | 'cards' | 'concepts' | 'content'
 
@@ -144,9 +145,16 @@ export function App() {
         {snapshot && graph && tab === 'cards' && (
           <CardsView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />
         )}
-        {snapshot && tab === 'content' && (
+        {snapshot && graph && tab === 'content' && (
           <div className="content-page">
             <PacksView snapshot={snapshot} settings={settings} onChange={reload} />
+            <section className="pack-section">
+              <div className="section-head">
+                <h2>題目</h2>
+                <p className="muted small">自己出題，或讓 AI 出題（LLM API 或複製 Prompt 再貼回）。</p>
+              </div>
+              <QuestionsView graph={graph} settings={settings} onChange={reload} />
+            </section>
             <section className="pack-section">
               <div className="section-head">
                 <h2>匯入 / 匯出</h2>

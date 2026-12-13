@@ -64,3 +64,8 @@
     - 故事情節與英文台詞是否適合從零開始（第一章的台詞對初學者可能偏長）。
     - 練習題第一次作答就寫進 SRS（對 = 記得、錯 = 忘了）是否合適。
     - 對話裡的單字一鍵加成字卡還沒做；字卡頁還不能編輯或刪除既有的卡。
+
+- [ ] 新增題目：手動輸入與 AI 出題（LLM API / Prompt Bridge）
+  - **Delivered:** 「內容」頁加上「新增題目」：手動輸入（選擇題標正解、填空題反白挖空成 `{{答案}}`、改寫題），或「AI 新增題目」——選詞、題型、題數後「用 LLM API 產生」（`.env.local` 沒設定 `NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL` 時鎖住）或「產生 Prompt」貼到任何 LLM 再把回答貼回解析。三種來源都先進待匯入清單預覽，一次匯入多題，寫入仍走 `/api/import`。新增 `shared/questionBridge.ts`（Prompt 與解析）、`server/ai.ts`（OpenAI 相容 client）、`/api/ai/status`、`/api/ai/questions`（只解析不寫入）。交換格式與 Vault 結構沒有改。
+  - **Evidence:** `npm test` 84 個測試（新增：Prompt 內容、剝圍欄、多題解析與補欄位、錯誤指到「第 N 題 · 欄位」、未知概念、重複 ID、拒絕題目以外的內容；LLM API 未設定時 409、假端點的 request 格式與 Bearer、回答錯誤 422、429 → 502、不寫入 Vault）、`npm run lint`、`npm run build` 通過。瀏覽器用暫時 Vault（中文學習語言）：選詞 → 產生 Prompt、貼回含說明文字的 ```json 回答（第 1 題 answer 錯 → 顯示「第 1 題 · answer」）、修正後解析 2 題、手動反白挖空 1 題、一次匯入 3 題並確認 Vault 檔案；LLM API 未設定時按鈕鎖住；375px 無水平捲動。**沒有**用真的 LLM API 在瀏覽器測（只有假端點的單元測試）；沒有看淺色主題。
+  - **Review focus:** Prompt 的出題規則是否合你的需求（參考 Ludwigia 的 vocabulary-drill）；環境變數名稱 `NOEMA_AI_*`；題目 ID 格式 `q.<lang>.<ai|manual>.<8 碼>`；新增題目放在「內容」頁是否合適。

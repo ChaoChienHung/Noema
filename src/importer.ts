@@ -26,7 +26,7 @@ function summarize(report: MergeReport): string {
  * 內容匯入的共用流程（內容包分頁與匯入/匯出分頁都用）：
  * 先 dryRun 預覽，沒有衝突就直接匯入，有衝突就讓使用者逐筆選。
  */
-export function useImporter(onChange: () => Promise<void>) {
+export function useImporter(onChange: () => Promise<void>, onCommitted?: () => void) {
   const [pending, setPending] = useState<{ file: unknown; report: MergeReport }>()
   const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
   const [issues, setIssues] = useState<ValidationIssue[]>([])
@@ -43,6 +43,7 @@ export function useImporter(onChange: () => Promise<void>) {
       const { report } = await api.importContent(file, { resolutions: chosen })
       setPending(undefined)
       setMessage(`已匯入 — ${summarize(report)}`)
+      onCommitted?.()
       await onChange()
       return true
     } catch (err) {

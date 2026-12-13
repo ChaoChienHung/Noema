@@ -6,10 +6,13 @@ import type { Rating } from '../shared/srs.ts'
 export class ApiError extends Error {
   readonly issues: ValidationIssue[]
   readonly report?: MergeReport
-  constructor(message: string, issues: ValidationIssue[] = [], report?: MergeReport) {
+  /** AI 出題失敗時，模型的原始回答 */
+  readonly reply?: string
+  constructor(message: string, issues: ValidationIssue[] = [], report?: MergeReport, reply?: string) {
     super(message)
     this.issues = issues
     this.report = report
+    this.reply = reply
   }
 }
 
@@ -21,7 +24,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
     throw new ApiError('連不到本機伺服器，請確認 npm run dev 正在執行')
   }
   const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(body.error ?? `HTTP ${res.status}`, body.issues ?? [], body.report)
+  if (!res.ok) throw new ApiError(body.error ?? `HTTP ${res.status}`, body.issues ?? [], body.report, body.reply)
   return body as T
 }
 
@@ -59,6 +62,19 @@ export const api = {
     mastered: boolean,
     restart = false,
   ) => postJson<ReviewState>('/api/progress/mastered', { ...item, mastered, restart }),
+
+  aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
+
+  /** 用 LLM API 出題：只回傳解析好的題目，不寫入（寫入仍走 importContent） */
+  aiQuestions: (body: {
+    conceptIds: string[]
+    types: string[]
+    count: number
+    learnLang: string
+    systemLang: string
+    notes?: string
+    tags?: string[]
+  }) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/questions', body),
 
   review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating, lang?: string) =>
     postJson<ReviewState>('/api/review', { itemType, itemId, rating, lang }),

@@ -2214,6 +2214,177 @@ kbd {
 }
 
 /* ---------- 響應式 ---------- */
+/* ---------- 新增題目（手動、LLM API、Prompt Bridge） ---------- */
+.question-studio .segmented {
+  align-self: flex-start;
+}
+
+.ai-composer,
+.manual-composer,
+.bridge,
+.question-batch {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.question-studio .field-label {
+  display: flex;
+  gap: var(--space-3);
+  align-items: baseline;
+}
+
+.question-studio input:not([type='checkbox'], [type='radio']) {
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  min-width: 0;
+}
+
+.question-studio textarea {
+  font-family: inherit;
+  font-size: 0.95em;
+}
+
+.question-studio .bridge textarea[readonly] {
+  font-family: var(--font-mono);
+  font-size: 0.8em;
+}
+
+.concept-picker {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  max-height: 220px;
+  overflow-y: auto;
+  padding: var(--space-2);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.concept-picker .pick {
+  display: inline-flex;
+  gap: var(--space-2);
+  align-items: baseline;
+  padding: 4px 12px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  cursor: pointer;
+}
+
+.concept-picker .pick.chosen {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.concept-picker .pick input {
+  margin: 0;
+}
+
+.ai-options {
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr) minmax(0, 2fr);
+  gap: var(--space-3);
+}
+
+.ai-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2) var(--space-3);
+  align-items: center;
+}
+
+.ai-actions p {
+  flex-basis: 100%;
+}
+
+.bridge {
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.bridge > button,
+.manual-composer .pills,
+.manual-composer .select {
+  align-self: flex-start;
+}
+
+.mcq-options {
+  margin: 0;
+  padding: 0;
+  border: none;
+}
+
+.mcq-option {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.mcq-options .link {
+  align-self: flex-start;
+}
+
+.row.spread {
+  justify-content: space-between;
+}
+
+.question-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.question-preview {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-3);
+  align-items: start;
+  padding: var(--space-3) var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.question-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.blank-answer {
+  padding: 0 4px;
+  border-bottom: 2px solid var(--accent);
+  border-radius: 3px;
+  background: var(--accent-soft);
+  color: inherit;
+}
+
+.question-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  color: var(--text-secondary);
+  font-size: 0.9em;
+}
+
+.question-options .correct {
+  color: var(--accent);
+  font-weight: 600;
+}
+
 @media (max-width: 960px) {
   .exchange {
     grid-template-columns: minmax(0, 1fr);
@@ -2425,6 +2596,14 @@ kbd {
 
   .conflict-sides {
     grid-template-columns: 1fr;
+  }
+
+  .ai-options {
+    grid-template-columns: 100px minmax(0, 1fr);
+  }
+
+  .ai-options .wide {
+    grid-column: 1 / -1;
   }
 }
 
