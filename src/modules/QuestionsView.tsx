@@ -223,7 +223,7 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
   }
 
   function parseReply() {
-    const result = parseQuestionReply(reply, { learnLang: settings.learnLang, knownConceptIds, tags })
+    const result = parseQuestionReply(reply, { learnLang: settings.learnLang, systemLang: settings.systemLang, knownConceptIds, tags })
     if (!result.ok) {
       report('解析失敗，修正後再試一次（可以直接改下面的文字）', result.issues)
       return
@@ -411,7 +411,7 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
       ...(type === 'transform' ? { answer: answer.trim() } : {}),
       conceptIds: conceptId ? [conceptId] : [],
     }
-    const result = parseQuestionReply([question], { learnLang: learn, knownConceptIds, source: 'manual' })
+    const result = parseQuestionReply([question], { learnLang: learn, systemLang: settings.systemLang, knownConceptIds, source: 'manual' })
     if (!result.ok) {
       setIssues(result.issues.map((i) => ({ ...i, path: i.path.replace(/^第 1 題 · /, '') })))
       setMessage(undefined)

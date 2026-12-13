@@ -107,6 +107,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     }
     const parsed = parseQuestionReply(reply, {
       learnLang: body.data.learnLang,
+      systemLang: body.data.systemLang,
       knownConceptIds: new Set(graph.content.concepts.map((x) => x.id)),
       tags: body.data.tags,
     })

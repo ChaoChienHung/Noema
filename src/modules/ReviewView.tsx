@@ -232,7 +232,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
     const exercise =
       current.itemType === 'symbol'
         ? symbolExercise(current.symbol, graph.content.symbols, previousReps)
-        : questionExercise(current.question)
+        : questionExercise(current.question, { graph, systemLang: settings.systemLang })
     return (
       <section className="review">
         {toolbar}

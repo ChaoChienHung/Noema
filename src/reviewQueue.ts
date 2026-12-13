@@ -1,4 +1,5 @@
 import { reviewKey } from '../shared/exchange.ts'
+import { questionSupportsSystemLang } from '../shared/exercise.ts'
 import type { ContentGraph } from '../shared/graph.ts'
 import type { Concept, LangSymbol, Question, ReviewState } from '../shared/model.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
@@ -39,7 +40,9 @@ export function buildQueue(
   const symbols = graph.content.symbols
     .filter((s) => s.lang === learnLang && isIntroduced(s, 'symbol', s.id, seen))
     .sort((a, b) => a.order - b.order)
-  const questions = graph.content.questions.filter((q) => q.lang === learnLang && isIntroduced(q, 'question', q.id, seen))
+  const questions = graph.content.questions.filter(
+    (q) => q.lang === learnLang && questionSupportsSystemLang(q, systemLang) && isIntroduced(q, 'question', q.id, seen),
+  )
   const exercises: ExerciseItem[] = [
     ...symbols.map((symbol) => ({ itemType: 'symbol' as const, symbol })),
     ...questions.map((question) => ({ itemType: 'question' as const, question })),

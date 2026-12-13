@@ -5,6 +5,7 @@
  *   題目  → 選擇題、填空題、句子改寫
  *   概念  → 不在這裡，仍用字卡
  */
+import type { ContentGraph } from './graph.ts'
 import type { LangSymbol, Question } from './model.ts'
 import { BLANK_PATTERN, HIGHLIGHT_PATTERN } from './model.ts'
 
@@ -35,6 +36,7 @@ export type Exercise =
       itemId: string
       lang: string
       instruction: string
+      cue?: string
       segments: Segment[]
       /** 每個空格可接受的寫法，第一個是標準答案 */
       blanks: string[][]
@@ -113,9 +115,32 @@ export function fillBlanks(segments: Segment[], blanks: string[][]): string {
   return segments.map((s) => (typeof s === 'string' ? s : blanks[s.blank][0])).join('')
 }
 
+/** 題目有指定支援的系統語言時，必須與目前系統語言一致才考。 */
+export function questionSupportsSystemLang(q: Question, systemLang: string): boolean {
+  return !q.systemLang || q.systemLang === systemLang
+}
+
+function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang: string }): string | undefined {
+  if (!context || !q.conceptIds.length) return undefined
+  const entries = q.conceptIds
+    .map((cid) => {
+      const def = context.graph.definitionFor(cid, q.lang, context.systemLang)
+      const trans =
+        context.systemLang !== q.lang
+          ? context.graph
+              .wordsFor(cid, context.systemLang)
+              .map((w) => w.lexeme.form)
+              .join('、')
+          : ''
+      return [trans, def].filter(Boolean).join(' — ')
+    })
+    .filter(Boolean)
+  return entries.length ? entries.join('；') : undefined
+}
+
 const DEFAULT_INSTRUCTION = { mcq: '選出正確的答案', fill_in_blank: '填入空格', transform: '改寫句子' } as const
 
-export function questionExercise(q: Question): Exercise {
+export function questionExercise(q: Question, context?: { graph: ContentGraph; systemLang: string }): Exercise {
   const instruction = q.instruction ?? DEFAULT_INSTRUCTION[q.type]
   const base = { itemType: 'question' as const, itemId: q.id, lang: q.lang, instruction, explanation: q.explanation }
   if (q.type === 'mcq') {
@@ -128,7 +153,10 @@ export function questionExercise(q: Question): Exercise {
       optionsInLang: true,
     }
   }
-  if (q.type === 'fill_in_blank') return { ...base, kind: 'blank', ...parseBlanks(q.prompt) }
+  if (q.type === 'fill_in_blank') {
+    const cue = fillInBlankCue(q, context)
+    return { ...base, kind: 'blank', ...(cue ? { cue } : {}), ...parseBlanks(q.prompt) }
+  }
   return { ...base, kind: 'write', prompt: q.prompt, accepted: splitAlternatives(q.answer ?? '') }
 }
 

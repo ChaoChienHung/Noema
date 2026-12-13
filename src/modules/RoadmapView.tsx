@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import { questionExercise, splitHighlights, stripHighlights, symbolExercise, type Exercise } from '../../shared/exercise.ts'
+import { questionExercise, questionSupportsSystemLang, splitHighlights, stripHighlights, symbolExercise, type Exercise } from '../../shared/exercise.ts'
+import { ContentGraph } from '../../shared/graph.ts'
 import { READING_LABELS, languageName } from '../../shared/languages.ts'
 import type { LangSymbol, LessonBlock, Story } from '../../shared/model.ts'
 import { buildRoadmap, localize, storiesFor, type RoadmapEpisode } from '../../shared/roadmap.ts'
@@ -28,6 +29,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
   const stories = useMemo(() => storiesFor(snapshot.content, learnLang), [snapshot, learnLang])
   const [storyId, setStoryId] = useState<string>()
   const story = stories.find((s) => s.id === storyId) ?? stories[0]
+  const graph = useMemo(() => new ContentGraph(snapshot.content), [snapshot.content])
   const roadmap = useMemo(
     () => (story ? buildRoadmap(story, snapshot.content, snapshot.progress, learnLang) : undefined),
     [story, snapshot, learnLang],
@@ -140,7 +142,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
             </p>
             <PracticeSession
               key={selected.episode.id}
-              exercises={episodeExercises(selected, snapshot.content.symbols)}
+              exercises={episodeExercises(selected, snapshot.content.symbols, graph, systemLang)}
               onFinish={onChange}
               onQuit={() => {
                 // 中途離開也要重新載入：已作答的題目已經寫進進度
@@ -181,10 +183,10 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
   )
 }
 
-function episodeExercises(u: RoadmapEpisode, pool: readonly LangSymbol[]): Exercise[] {
+function episodeExercises(u: RoadmapEpisode, pool: readonly LangSymbol[], graph: ContentGraph, systemLang: string): Exercise[] {
   return [
     ...u.symbols.map((s) => symbolExercise(s, pool)).filter((e): e is Exercise => e !== undefined),
-    ...u.questions.map(questionExercise),
+    ...u.questions.filter((q) => questionSupportsSystemLang(q, systemLang)).map((q) => questionExercise(q, { graph, systemLang })),
   ]
 }
 

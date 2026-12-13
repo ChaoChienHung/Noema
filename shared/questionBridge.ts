@@ -102,6 +102,8 @@ export function extractJson(text: string): string {
 export interface ReplyOptions {
   /** 沒寫 lang 的題目用這個語言 */
   learnLang: string
+  /** 沒寫 systemLang 的題目用這個系統語言 */
+  systemLang?: string
   /** 已知的概念 ID；給了就先檢查 conceptIds，讓錯誤指到題目上 */
   knownConceptIds?: ReadonlySet<string>
   /** 每題都加上的標籤 */
@@ -148,6 +150,7 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
     }
     const q: Record<string, unknown> = { ...item }
     q.lang ??= opts.learnLang
+    if (opts.systemLang) q.systemLang ??= opts.systemLang
     q.source ??= opts.source ?? 'ai'
     q.id ??= `q.${String(q.lang)}.${q.source}.${shortId()}`
     if (opts.tags?.length) q.tags = [...new Set([...(Array.isArray(q.tags) ? (q.tags as string[]) : []), ...opts.tags])]

@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
 import { reviewKey } from '../../shared/exchange.ts'
+import { questionSupportsSystemLang } from '../../shared/exercise.ts'
 import type { ContentGraph, Missing } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Concept, ReviewState } from '../../shared/model.ts'
@@ -123,7 +124,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
         .sort((a, b) => a.order - b.order)
         .map((s) => make('symbol', { itemType: 'symbol', itemId: s.id }, s.symbol, Object.values(s.readings).join(' · ') || s.group)),
       ...graph.content.questions
-        .filter((q) => q.lang === learnLang)
+        .filter((q) => q.lang === learnLang && questionSupportsSystemLang(q, systemLang))
         .map((q) => make('question', { itemType: 'question', itemId: q.id }, q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'), q.instruction ?? '')),
     ]
   }, [graph, progress, learnLang, systemLang, today])

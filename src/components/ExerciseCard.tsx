@@ -112,6 +112,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           submit({ kind: 'blank', values })
         }}
       >
+        {exercise.cue && <p className="exercise-cue">{exercise.cue}</p>}
         <p className="exercise-sentence" lang={exercise.lang}>
           {exercise.segments.map((seg, i) =>
             typeof seg === 'string' ? (

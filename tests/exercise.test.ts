@@ -1,8 +1,10 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { checkExercise, isAccepted, parseBlanks, questionExercise, seededShuffle, symbolExercise } from '../shared/exercise.ts'
+import { checkExercise, isAccepted, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, symbolExercise } from '../shared/exercise.ts'
 import { parseExchangeFile } from '../shared/exchange.ts'
-import { questionSchema, type LangSymbol } from '../shared/model.ts'
+import { ContentGraph } from '../shared/graph.ts'
+import { emptyContent, questionSchema, type ContentData, type LangSymbol } from '../shared/model.ts'
+import { buildQueue } from '../src/reviewQueue.ts'
 
 describe('答案比對', () => {
   it('忽略大小寫、空白、彎引號與句尾標點，接受 | 分隔的寫法', () => {
@@ -39,6 +41,75 @@ describe('題目練習', () => {
     const write = questionExercise(q({ type: 'transform', prompt: 'You are from Taiwan.', answer: 'Are you from Taiwan?' }))
     expect(write.kind === 'write' && write.instruction).toBe('改寫句子')
     expect(checkExercise(write, { kind: 'write', value: 'are you from taiwan' })).toBe(true)
+  })
+
+  it('依題目支援的系統語言篩選是否出題，並對填空題補上概念定義與翻譯提示', () => {
+    const parsed = parseExchangeFile({
+      format: 'noema',
+      version: 1,
+      concepts: [{ id: 'c.phenomenal' }],
+      lexemes: [
+        { id: 'l.en.phenomenal', lang: 'en', form: 'phenomenal' },
+        { id: 'l.zh.phenomenal', lang: 'zh-Hant', form: '驚艷的、非凡的' },
+      ],
+      senses: [
+        {
+          id: 's.en.phenomenal',
+          lexemeId: 'l.en.phenomenal',
+          conceptId: 'c.phenomenal',
+          definition: 'very remarkable; extraordinary',
+          definitionTranslations: { 'zh-Hant': '極為出色、令人驚嘆的' },
+        },
+        { id: 's.zh.phenomenal', lexemeId: 'l.zh.phenomenal', conceptId: 'c.phenomenal' },
+      ],
+      questions: [
+        {
+          id: 'q.zh',
+          type: 'fill_in_blank',
+          lang: 'en',
+          systemLang: 'zh-Hant',
+          prompt: 'The local cuisine was {{phenomenal}}.',
+          conceptIds: ['c.phenomenal'],
+          source: 'manual',
+        },
+        {
+          id: 'q.any',
+          type: 'fill_in_blank',
+          lang: 'en',
+          prompt: 'The view was {{phenomenal}}.',
+          conceptIds: ['c.phenomenal'],
+          source: 'manual',
+        },
+      ],
+    })
+    if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
+    const content: ContentData = { ...emptyContent(), ...parsed.value }
+    const graph = new ContentGraph(content)
+    const qZh = content.questions[0]
+    const qAny = content.questions[1]
+
+    expect(questionSupportsSystemLang(qZh, 'zh-Hant')).toBe(true)
+    expect(questionSupportsSystemLang(qZh, 'en')).toBe(false)
+    expect(questionSupportsSystemLang(qAny, 'en')).toBe(true)
+
+    const zhQueue = buildQueue(graph, [], 'en', 'zh-Hant', '2026-12-13')
+    expect(zhQueue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.zh', 'q.any'])
+    const enQueue = buildQueue(graph, [], 'en', 'en', '2026-12-13')
+    expect(enQueue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.any'])
+
+    const bilingualBlank = questionExercise(qZh, { graph, systemLang: 'zh-Hant' })
+    expect(bilingualBlank.kind).toBe('blank')
+    if (bilingualBlank.kind === 'blank') {
+      expect(bilingualBlank.cue).toContain('驚艷的、非凡的')
+      expect(bilingualBlank.cue).toContain('極為出色、令人驚嘆的')
+    }
+
+    const monolingualBlank = questionExercise(qAny, { graph, systemLang: 'en' })
+    expect(monolingualBlank.kind).toBe('blank')
+    if (monolingualBlank.kind === 'blank') {
+      expect(monolingualBlank.cue).toContain('very remarkable; extraordinary')
+      expect(monolingualBlank.cue).not.toContain('驚艷的、非凡的')
+    }
   })
 })
 

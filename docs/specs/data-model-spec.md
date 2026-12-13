@@ -58,7 +58,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
 | Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`conceptIds[]`、`tags` | `id` | 閱讀測驗文章。 |
-| Question | `id`、`type`、`lang`、`instruction?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`conceptIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction` 是作答說明（例：「改成過去式」）；`episodeId` 指向學習路線的集。 |
+| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`conceptIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`systemLang` 為選填的支援系統語言（未填表示不限）；與目前系統語言不一致時不出題。`instruction` 是作答說明（例：「改成過去式」）；`episodeId` 指向學習路線的集。 |
 | ReviewState | `itemType`（`concept` / `symbol` / `question`）、`itemId`、`lang?`、`easeFactor`、`intervalDays`、`repetitions`、`dueDate`、`lastReviewedAt?`、`mastered?` | `itemType:itemId[:lang]` | 個人 SRS 進度，和內容分開存放。`concept` 必須有 `lang`。`mastered` 為已熟練：不再進複習。 |
 
 概念關係：
@@ -104,7 +104,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 ## 字卡與 SRS
 
 - 複習分兩副牌：
-  - **練習題**：學習路線上練過的字母與題目，依內容換題型：字母用「選出缺的音」（例詞讀音挖空）、「這個字母怎麼念」、「這個詞裡有哪個音」輪流出；題目用選擇、填空、句子改寫。答對記「記得 4」、答錯記「忘了 1」。屬於某一集的項目要先在集練過才會進複習；不屬於集的照舊直接進複習。字母與題目本身屬於某個語言，進度不記 `lang`。
+  - **練習題**：學習路線上練過的字母與題目，依內容換題型：字母用「選出缺的音」（例詞讀音挖空）、「這個字母怎麼念」、「這個詞裡有哪個音」輪流出；題目用選擇、填空、句子改寫。填空題若有連回 `conceptIds`，會自動從圖譜補上該概念在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 4」、答錯記「忘了 1」。屬於某一集的項目要先在集練過才會進複習；不屬於集的照舊直接進複習。字母與題目本身屬於某個語言，進度不記 `lang`。
   - **單字卡**：概念在學習語言裡有詞，就是一張卡，不另外存。進度依「概念 × 語言」記錄，所以同一個概念換一個學習語言是另一張卡。正面是學習語言的詞，附上第一個例句當語境（一詞多義時只看詞分不出意思）；背面是概念的局部視圖。
   - **鎖住（待補）**：單字卡一定要有**用系統語言寫的定義**：學習語言的詞義裡，至少一個要有系統語言的定義（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡鎖住，不進複習，字卡頁標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。概念還沒有學習語言的詞時還不是字卡，只出現在概念頁的「待補」。
   - **翻譯是選填**：只在雙語模式出現，是連在同一個概念上的系統語言的詞。缺了不鎖，只標成待填（`ContentGraph.needsTranslation`），可以「補翻譯」。單語模式沒有翻譯。

@@ -243,6 +243,8 @@ export const questionSchema = z
     id,
     type: z.enum(QUESTION_TYPES),
     lang,
+    /** 題目支援的系統語言（未填則不限）；與目前系統語言不一致時不出題。 */
+    systemLang: lang.optional(),
     /** 作答說明，例：「選出正確的形式」「改成過去式」 */
     instruction: z.string().min(1).optional(),
     prompt: z.string().min(1),
