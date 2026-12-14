@@ -17,9 +17,10 @@ import {
 } from '../shared/exchange.ts'
 import { review, setMastered, type Rating } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { QUESTION_TYPES } from '../shared/model.ts'
+import { PRACTICE_MODES, QUESTION_TYPES, practiceSessionSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
+import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 
 const importBodySchema = z.object({
@@ -55,6 +56,36 @@ const aiQuestionsBodySchema = z.object({
   systemLang: knownLang,
   notes: z.string().optional(),
   tags: z.array(z.string().min(1)).default([]),
+})
+
+const practiceSessionCreateSchema = z.object({
+  id: z.string().optional(),
+  mode: z.enum(PRACTICE_MODES),
+  lang: knownLang,
+  systemLang: knownLang.optional(),
+  title: z.string().min(1),
+  passageId: z.string().optional(),
+  conceptIds: z.array(z.string()).default([]),
+  prompt: z.string().optional(),
+  input: z.string().default(''),
+  feedback: z.string().default(''),
+  score: z
+    .object({
+      correct: z.number().int().min(0),
+      total: z.number().int().min(1),
+    })
+    .optional(),
+  reviewSource: z.enum(['bridge', 'api', 'static', 'manual']).default('manual'),
+  createdAt: z.string().optional(),
+})
+
+const aiPracticeReviewBodySchema = z.object({
+  mode: z.enum(PRACTICE_MODES),
+  learnLang: knownLang,
+  systemLang: knownLang,
+  title: z.string().min(1),
+  prompt: z.string().optional(),
+  input: z.string().min(1),
 })
 
 type ItemType = z.infer<typeof reviewBodySchema>['itemType']
@@ -116,8 +147,12 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   })
 
   app.get('/api/vault', async (c) => {
-    const [content, progress] = await Promise.all([vault.loadContent(), vault.loadProgress()])
-    return c.json({ vaultPath: vault.root, content, progress })
+    const [content, progress, practiceSessions] = await Promise.all([
+      vault.loadContent(),
+      vault.loadProgress(),
+      vault.loadPracticeSessions(),
+    ])
+    return c.json({ vaultPath: vault.root, content, progress, practiceSessions })
   })
 
   app.get('/api/export', async (c) => {
@@ -128,7 +163,10 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     return c.json(toExchangeFile(content))
   })
 
-  app.get('/api/export/progress', async (c) => c.json(toProgressFile(await vault.loadProgress())))
+  app.get('/api/export/progress', async (c) => {
+    const [progress, practiceSessions] = await Promise.all([vault.loadProgress(), vault.loadPracticeSessions()])
+    return c.json(toProgressFile(progress, undefined, practiceSessions))
+  })
 
   /** 匯入內容：驗證 → 合併 → 參照檢查 → 寫入。任何一步失敗都不寫入。dryRun 只回傳報告。 */
   app.post('/api/import', async (c) => {
@@ -167,8 +205,63 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
         }
       }
       await vault.saveProgress([...merged.values()])
+      if (parsed.value.practiceSessions.length) {
+        const mergedSessions = new Map((await vault.loadPracticeSessions()).map((ps) => [ps.id, ps]))
+        for (const ps of parsed.value.practiceSessions) {
+          const current = mergedSessions.get(ps.id)
+          if (!current || ps.createdAt > current.createdAt) {
+            mergedSessions.set(ps.id, ps)
+            updated++
+          }
+        }
+        await vault.savePracticeSessions([...mergedSessions.values()])
+      }
       return c.json({ ok: true, updated })
     })
+  })
+
+  /** 記錄一次實戰練習（閱讀測驗題組、對話、翻譯）；不進 SM-2 排程。 */
+  app.post('/api/practice-sessions', async (c) => {
+    const rawBody = practiceSessionCreateSchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!rawBody.success) return c.json({ error: '請求格式錯誤' }, 400)
+    const now = new Date().toISOString()
+    const full = practiceSessionSchema.safeParse({
+      ...rawBody.data,
+      id: rawBody.data.id ?? `prac.${Date.now()}.${globalThis.crypto.randomUUID().slice(0, 8)}`,
+      createdAt: rawBody.data.createdAt ?? now,
+    })
+    if (!full.success) return c.json({ error: '練習紀錄格式錯誤' }, 400)
+
+    return vault.exclusive(async () => {
+      const existing = await vault.loadPracticeSessions()
+      await vault.savePracticeSessions([full.data, ...existing.filter((s) => s.id !== full.data.id)])
+      return c.json(full.data, 201)
+    })
+  })
+
+  app.delete('/api/practice-sessions/:id', async (c) => {
+    const id = c.req.param('id')
+    return vault.exclusive(async () => {
+      const existing = await vault.loadPracticeSessions()
+      const next = existing.filter((s) => s.id !== id)
+      if (next.length === existing.length) return c.json({ error: `找不到練習紀錄 ${id}` }, 404)
+      await vault.savePracticeSessions(next)
+      return c.json({ ok: true })
+    })
+  })
+
+  /** 用 LLM API 審核對話／翻譯／閱讀理解作答；不寫入，由使用者決定是否儲存。 */
+  app.post('/api/ai/practice-review', async (c) => {
+    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    const body = aiPracticeReviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    try {
+      const feedback = await chatComplete(options.ai, buildPracticeReviewPrompt(body.data), options.fetch)
+      return c.json({ ok: true, feedback })
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
   })
 
   app.post('/api/review', async (c) => {

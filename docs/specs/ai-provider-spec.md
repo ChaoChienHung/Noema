@@ -67,3 +67,10 @@ interface LearningTaskRequest {
 
 手動輸入、LLM API 與貼回的題目都先進「待匯入」清單預覽（可逐題移除），按「匯入 N 題」後才送 `/api/import`，走同一套驗證、合併、衝突選擇與參照檢查。
 
+## 實戰練習審核（對話／翻譯，已實作）
+
+「複習」頁內的「實戰練習（`PracticeView`）」提供對話與翻譯練習，Prompt 組裝在 `shared/practiceBridge.ts`（`buildPracticeReviewPrompt`）：
+
+- **Mode A（Prompt Bridge）**：點「複製審核 Prompt」複製包含學習語言、系統語言、主題、原文／情境與作答的提示詞，貼到任意 Web LLM 後把評語貼回並儲存為 `PracticeSession`。
+- **Mode B / C（LLM API）**：呼叫 `POST /api/ai/practice-review`（未設定 LLM 時回傳 `409` 並提示改用 Prompt Bridge），由伺服器呼叫 `chatComplete` 取得評語後填入欄位，經使用者確認後寫入 `progress/practice-sessions.json`。
+

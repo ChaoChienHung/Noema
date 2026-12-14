@@ -64,6 +64,11 @@
 - [ ] P2 句型替換造句（Mode B）
   - **Acceptance:** 使用者用目前的 Concept 套入句型，AI 回傳正確與否與修正建議。
 
+- [ ] P2 每個 Vault 檔案帶 `kind` 與 `schemaVersion` 標頭
+  - **Context:** 目前一個實體一個檔，以最外層的鍵（如 `"question"`）區分類型；版本只存在 `vault.json` 與匯出檔，整個 Vault 共用一個版本。字卡仍從概念、詞與詞義推導，不另存成檔。
+  - **Scope:** `shared/model.ts` 改成以 `kind`、`schemaVersion` 判別的 schema，各類型可以個別遷移；`server/vault.ts` 讀寫；`shared/exchange.ts` 與 AI 出題的解析共用同一套。這會改 Vault 結構與交換格式，開工前要和作者確認，並附上現有 Noema-Vault 的遷移。
+  - **Acceptance:** 每個檔案都寫成 `{ "kind", "schemaVersion", "data" }`；舊格式的 Vault 能自動遷移；未知類型或較新版本的檔案只把該檔標成唯讀並警告，App 仍可使用；有對應測試。
+
 - [ ] P2 Vault 損壞時的提示
   - **Context:** 目前 Vault 有壞檔時整個 App 只顯示錯誤清單。
   - **Acceptance:** 錯誤畫面說明可能原因（Git 衝突標記、手動編輯錯誤）與修正方式。

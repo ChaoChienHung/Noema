@@ -2605,6 +2605,138 @@ kbd {
   .ai-options .wide {
     grid-column: 1 / -1;
   }
+
+  .study-mode-tabs {
+    flex-wrap: wrap;
+    border-radius: var(--radius-md);
+  }
+}
+
+/* ---------- 3-mode Review / Reading / Practice ---------- */
+.study-modes {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  max-width: 780px;
+}
+
+.study-mode-tabs {
+  align-self: flex-start;
+  flex-wrap: wrap;
+}
+
+.review-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-3);
+}
+
+.reading,
+.reading-runner,
+.practice-studio {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.passage-list,
+.passage-questions,
+.session-cards {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.passage-snippet {
+  color: var(--text-secondary);
+  font-size: 0.92rem;
+  line-height: 1.65;
+}
+
+.passage-body {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  line-height: 1.75;
+  color: var(--text-primary);
+}
+
+.option.selected {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.session-list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.session-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+  padding: var(--space-2) 0;
+  border-bottom: 1px solid var(--border-subtle);
+}
+
+.session-row:last-child {
+  border-bottom: none;
+}
+
+.session-item {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-page);
+  padding: var(--space-3) var(--space-4);
+}
+
+.session-summary {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  cursor: pointer;
+  list-style: none;
+}
+
+.session-title {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  min-width: 0;
+}
+
+.session-detail {
+  margin-top: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.session-feedback {
+  white-space: pre-wrap;
+  font-family: var(--font-sans);
+  font-size: 0.92rem;
+  line-height: 1.6;
+  color: var(--text-secondary);
+  margin: 0;
+}
+
+.row.wrap {
+  flex-wrap: wrap;
+}
+
+.link.danger {
+  color: var(--danger);
 }
 
 @media (prefers-reduced-motion: reduce) {

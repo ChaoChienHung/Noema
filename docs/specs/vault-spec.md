@@ -20,6 +20,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
   passages/<passageId>.json         { passage }
   questions/<questionId>.json       { question }
   progress/review-states.json       ReviewState[]
+  progress/practice-sessions.json   PracticeSession[]
 ```
 
 - 詞可以連到多個概念，所以詞自己一個檔案，依語言分資料夾；詞義跟著詞。在不同電腦修改不同的詞或概念時不會產生 Git 衝突。
@@ -37,7 +38,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
   - 已不存在的概念、詞、故事、文章、題目，刪除對應檔案；詞換了語言時，從舊語言資料夾移到新的。
   - 先寫暫存檔再 rename，避免寫到一半的檔案。
 
-- JSON 以 2 空格縮排、結尾換行；進度依 `itemType:itemId[:lang]` 排序，讓 diff 穩定。已熟練的項目在進度裡多一個 `"mastered": true`。
+- JSON 以 2 空格縮排、結尾換行；進度依 `itemType:itemId[:lang]` 排序，`practice-sessions.json` 依 `createdAt` 新到舊排序，讓 diff 穩定。已熟練的項目在進度裡多一個 `"mastered": true`。
 - 寫入路徑以 ID 組成，寫入前再檢查一次 `ID_PATTERN`，不會寫到 Vault 外。
 - 寫入操作排隊執行（`Vault.exclusive`），不會同時寫同一個檔案。
 

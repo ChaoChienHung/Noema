@@ -294,6 +294,31 @@ export const reviewStateSchema = z
 })
   .refine((s) => s.itemType !== 'concept' || s.lang !== undefined, { message: '概念的進度必須有 lang', path: ['lang'] })
 
+/** 實戰與題組練習模式（不進 SM-2 排程）：閱讀測驗、對話練習、翻譯練習 */
+export const PRACTICE_MODES = ['reading', 'dialogue', 'translation'] as const
+export type PracticeMode = (typeof PRACTICE_MODES)[number]
+
+export const practiceSessionSchema = z.object({
+  id,
+  mode: z.enum(PRACTICE_MODES),
+  lang,
+  systemLang: lang.optional(),
+  title: z.string().min(1),
+  passageId: id.optional(),
+  conceptIds: z.array(id).default([]),
+  prompt: z.string().optional(),
+  input: z.string().default(''),
+  feedback: z.string().default(''),
+  score: z
+    .object({
+      correct: z.number().int().min(0),
+      total: z.number().int().min(1),
+    })
+    .optional(),
+  reviewSource: z.enum(['bridge', 'api', 'static', 'manual']).default('manual'),
+  createdAt: timestamp,
+})
+
 export const EXCHANGE_VERSION = 1
 
 export const exchangeFileSchema = z.object({
@@ -315,6 +340,7 @@ export const progressFileSchema = z.object({
   version: z.literal(EXCHANGE_VERSION),
   exportedAt: timestamp.optional(),
   reviewStates: z.array(reviewStateSchema).default([]),
+  practiceSessions: z.array(practiceSessionSchema).default([]),
 })
 
 export type Concept = z.infer<typeof conceptSchema>
@@ -332,6 +358,7 @@ export type Localized = Record<string, string>
 export type Passage = z.infer<typeof passageSchema>
 export type Question = z.infer<typeof questionSchema>
 export type ReviewState = z.infer<typeof reviewStateSchema>
+export type PracticeSession = z.infer<typeof practiceSessionSchema>
 export type ExchangeFile = z.infer<typeof exchangeFileSchema>
 export type ProgressFile = z.infer<typeof progressFileSchema>
 

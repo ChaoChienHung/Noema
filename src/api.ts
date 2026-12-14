@@ -1,6 +1,6 @@
 /** 前端唯一的資料入口：所有讀寫都透過本機 API，不直接碰檔案。 */
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
-import type { ContentData, ExchangeFile, ProgressFile, ReviewState } from '../shared/model.ts'
+import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, ReviewState } from '../shared/model.ts'
 import type { Rating } from '../shared/srs.ts'
 
 export class ApiError extends Error {
@@ -36,6 +36,7 @@ export interface VaultSnapshot {
   vaultPath: string
   content: ContentData
   progress: ReviewState[]
+  practiceSessions: PracticeSession[]
 }
 
 export const api = {
@@ -78,4 +79,30 @@ export const api = {
 
   review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating, lang?: string) =>
     postJson<ReviewState>('/api/review', { itemType, itemId, rating, lang }),
+
+  savePracticeSession: (session: {
+    mode: PracticeMode
+    lang: string
+    systemLang?: string
+    title: string
+    passageId?: string
+    conceptIds?: string[]
+    prompt?: string
+    input?: string
+    feedback?: string
+    score?: { correct: number; total: number }
+    reviewSource?: 'bridge' | 'api' | 'static' | 'manual'
+  }) => postJson<PracticeSession>('/api/practice-sessions', session),
+
+  deletePracticeSession: (id: string) =>
+    request<{ ok: true }>(`/api/practice-sessions/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  aiPracticeReview: (body: {
+    mode: PracticeMode
+    learnLang: string
+    systemLang: string
+    title: string
+    prompt?: string
+    input: string
+  }) => postJson<{ ok: true; feedback: string }>('/api/ai/practice-review', body),
 }

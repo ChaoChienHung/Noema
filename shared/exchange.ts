@@ -13,6 +13,7 @@ import {
   type ContentData,
   type EntityKind,
   type ExchangeFile,
+  type PracticeSession,
   type ProgressFile,
   type ReviewState,
   type Story,
@@ -344,8 +345,12 @@ export function toExchangeFile(content: ContentData, now = new Date().toISOStrin
   return { format: 'noema', version: EXCHANGE_VERSION, exportedAt: now, ...content }
 }
 
-export function toProgressFile(reviewStates: ReviewState[], now = new Date().toISOString()): ProgressFile {
-  return { format: 'noema-progress', version: EXCHANGE_VERSION, exportedAt: now, reviewStates }
+export function toProgressFile(
+  reviewStates: ReviewState[],
+  now = new Date().toISOString(),
+  practiceSessions: PracticeSession[] = [],
+): ProgressFile {
+  return { format: 'noema-progress', version: EXCHANGE_VERSION, exportedAt: now, reviewStates, practiceSessions }
 }
 
 export function reviewKey(s: Pick<ReviewState, 'itemType' | 'itemId' | 'lang'>): string {

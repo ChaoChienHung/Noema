@@ -25,12 +25,14 @@ import {
   emptyContent,
   lexemeSchema,
   passageSchema,
+  practiceSessionSchema,
   questionSchema,
   reviewStateSchema,
   senseSchema,
   symbolSchema,
   storySchema,
   type ContentData,
+  type PracticeSession,
   type ReviewState,
 } from '../shared/model.ts'
 import { reviewKey } from '../shared/exchange.ts'
@@ -138,6 +140,9 @@ export class Vault {
   }
   private get progressFile() {
     return path.join(this.root, 'progress', 'review-states.json')
+  }
+  private get practiceSessionsFile() {
+    return path.join(this.root, 'progress', 'practice-sessions.json')
   }
 
   /** 寫入操作排隊執行，避免同時寫同一個檔案。 */
@@ -311,5 +316,21 @@ export class Vault {
   async saveProgress(states: ReviewState[]): Promise<void> {
     const sorted = [...states].sort((a, b) => reviewKey(a).localeCompare(reviewKey(b)))
     await writeIfChanged(this.progressFile, toJson(sorted))
+  }
+
+  async loadPracticeSessions(): Promise<PracticeSession[]> {
+    const parsed = z.array(practiceSessionSchema).safeParse((await readJson(this.practiceSessionsFile)) ?? [])
+    if (!parsed.success) {
+      throw new VaultError('練習紀錄檔格式錯誤', formatIssues(parsed.error, 'progress/practice-sessions.json'))
+    }
+    return parsed.data
+  }
+
+  /** 依建立時間新到舊（同時間依 id）排序後寫入，讓 Git diff 穩定。 */
+  async savePracticeSessions(sessions: PracticeSession[]): Promise<void> {
+    const sorted = [...sessions].sort(
+      (a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id),
+    )
+    await writeIfChanged(this.practiceSessionsFile, toJson(sorted))
   }
 }

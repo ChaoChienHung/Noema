@@ -7,6 +7,8 @@ import { THEMES, useSettings, type Settings, type Theme } from './settings.ts'
 import { buildQueue } from './reviewQueue.ts'
 import { ConceptsView } from './modules/ConceptsView.tsx'
 import { ReviewView } from './modules/ReviewView.tsx'
+import { ReadingView } from './modules/ReadingView.tsx'
+import { PracticeView } from './modules/PracticeView.tsx'
 import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
 import { CardsView } from './modules/CardsView.tsx'
@@ -25,6 +27,13 @@ const TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle:
   { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '加入 Noema 附帶的內容包、新增題目，或匯入、匯出你自己的 JSON 檔。' },
 ]
 type TabId = 'roadmap' | 'review' | 'cards' | 'concepts' | 'content'
+type StudyMode = 'sm2' | 'reading' | 'practice'
+
+const STUDY_MODES: readonly { id: StudyMode; label: string }[] = [
+  { id: 'sm2', label: 'SM-2 單題複習' },
+  { id: 'reading', label: '閱讀測驗' },
+  { id: 'practice', label: '實戰練習（LLM）' },
+]
 
 const THEME_META: Record<Theme, { label: string; icon: IconName }> = {
   system: { label: '系統', icon: 'monitor' },
@@ -34,6 +43,7 @@ const THEME_META: Record<Theme, { label: string; icon: IconName }> = {
 
 export function App() {
   const [tab, setTab] = useState<TabId>('roadmap')
+  const [studyMode, setStudyMode] = useState<StudyMode>('sm2')
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [error, setError] = useState<ApiError>()
   const [settings, updateSettings] = useSettings()
@@ -129,15 +139,49 @@ export function App() {
           />
         )}
         {snapshot && graph && queue && tab === 'review' && (
-          <ReviewView
-            graph={graph}
-            queue={queue}
-            progress={snapshot.progress}
-            settings={settings}
-            onChange={reload}
-            onOpenPacks={() => openTab('content')}
-            onOpenRoadmap={() => openTab('roadmap')}
-          />
+          <div className="study-modes">
+            <div className="segmented study-mode-tabs" role="tablist" aria-label="複習與練習模式">
+              {STUDY_MODES.map((m) => (
+                <button
+                  key={m.id}
+                  role="tab"
+                  aria-selected={studyMode === m.id}
+                  className={studyMode === m.id ? 'active' : ''}
+                  onClick={() => setStudyMode(m.id)}
+                >
+                  {m.label}
+                  {m.id === 'sm2' && dueTotal > 0 && <span className="count">{dueTotal}</span>}
+                </button>
+              ))}
+            </div>
+            {studyMode === 'sm2' && (
+              <ReviewView
+                graph={graph}
+                queue={queue}
+                progress={snapshot.progress}
+                settings={settings}
+                onChange={reload}
+                onOpenPacks={() => openTab('content')}
+                onOpenRoadmap={() => openTab('roadmap')}
+              />
+            )}
+            {studyMode === 'reading' && (
+              <ReadingView
+                graph={graph}
+                practiceSessions={snapshot.practiceSessions}
+                settings={settings}
+                onChange={reload}
+                onOpenPacks={() => openTab('content')}
+              />
+            )}
+            {studyMode === 'practice' && (
+              <PracticeView
+                practiceSessions={snapshot.practiceSessions}
+                settings={settings}
+                onChange={reload}
+              />
+            )}
+          </div>
         )}
         {graph && tab === 'concepts' && (
           <ConceptsView graph={graph} settings={settings} onOpenPacks={() => openTab('content')} onChange={reload} />
