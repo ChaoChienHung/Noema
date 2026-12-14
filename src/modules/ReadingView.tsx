@@ -188,6 +188,7 @@ function PassageRunner({
   )
   const [choices, setChoices] = useState<Record<string, string>>({})
   const [blanks, setBlanks] = useState<Record<string, string[]>>({})
+  const [multis, setMultis] = useState<Record<string, string[]>>({})
   const [writes, setWrites] = useState<Record<string, string>>({})
   const [graded, setGraded] = useState<GradedQuestion[]>()
   const [busy, setBusy] = useState(false)
@@ -201,6 +202,9 @@ function PassageRunner({
       if (exercise.kind === 'choice') {
         response = { kind: 'choice', value: choices[question.id] ?? '' }
         correctAnswer = exercise.answer
+      } else if (exercise.kind === 'multi') {
+        response = { kind: 'multi', values: multis[question.id] ?? [] }
+        correctAnswer = exercise.answers.join('、')
       } else if (exercise.kind === 'blank') {
         response = { kind: 'blank', values: blanks[question.id] ?? [] }
         correctAnswer = fillBlanks(exercise.segments, exercise.blanks)
@@ -241,6 +245,7 @@ function PassageRunner({
   function reset() {
     setChoices({})
     setBlanks({})
+    setMultis({})
     setWrites({})
     setGraded(undefined)
     setError(undefined)
@@ -318,6 +323,51 @@ function PassageRunner({
                             className={`option ${state}`}
                             lang={exercise.optionsInLang ? exercise.lang : undefined}
                             onClick={() => setChoices((prev) => ({ ...prev, [question.id]: opt }))}
+                          >
+                            <kbd>{oi + 1}</kbd>
+                            {opt}
+                          </button>
+                        )
+                      })}
+                    </div>
+                  </>
+                )}
+
+                {exercise.kind === 'multi' && (
+                  <>
+                    <div className="exercise-prompt" lang={exercise.lang}>
+                      {exercise.prompt}
+                    </div>
+                    <div className="options" role="group" aria-label="可複選">
+                      {exercise.options.map((opt, oi) => {
+                        const selected = (multis[question.id] ?? []).includes(opt)
+                        const isAnswer = exercise.answers.includes(opt)
+                        const state = !outcome
+                          ? selected
+                            ? 'selected'
+                            : ''
+                          : isAnswer
+                            ? selected
+                              ? 'correct'
+                              : 'missed'
+                            : selected
+                              ? 'wrong'
+                              : 'dim'
+                        return (
+                          <button
+                            key={opt}
+                            type="button"
+                            role="checkbox"
+                            aria-checked={selected}
+                            disabled={Boolean(outcome)}
+                            className={`option ${state}`}
+                            lang={exercise.optionsInLang ? exercise.lang : undefined}
+                            onClick={() =>
+                              setMultis((prev) => {
+                                const cur = prev[question.id] ?? []
+                                return { ...prev, [question.id]: cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt] }
+                              })
+                            }
                           >
                             <kbd>{oi + 1}</kbd>
                             {opt}

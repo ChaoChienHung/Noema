@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
+import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
@@ -138,8 +139,8 @@ function QuestionPreview({ question: q, graph, settings }: { question: Question;
       {q.options && (
         <ul className="question-options" lang={q.lang}>
           {q.options.map((o) => (
-            <li key={o} className={o === q.answer ? 'correct' : ''}>
-              {o === q.answer && <Icon name="check" size={14} />} {o}
+            <li key={o} className={o === q.answer || q.answers?.includes(o) ? 'correct' : ''}>
+              {(o === q.answer || q.answers?.includes(o)) && <Icon name="check" size={14} />} {o}
             </li>
           ))}
         </ul>
@@ -233,13 +234,15 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
     report(`已解析 ${result.questions.length} 題，加入待匯入清單`)
   }
 
-  async function copyPrompt() {
-    if (!prompt) return
+  async function copyPrompt(): Promise<boolean> {
+    if (!prompt) return false
     try {
       await navigator.clipboard.writeText(prompt)
       report('已複製 Prompt，貼到任何 LLM（Gemini、ChatGPT、Claude…），再把回答貼到下面')
+      return true
     } catch {
       report('無法存取剪貼簿，請手動選取上面的文字複製')
+      return false
     }
   }
 
@@ -340,6 +343,7 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
               <button className="link small" onClick={() => void copyPrompt()}>
                 複製
               </button>
+              <OpenLlmButtons onCopy={copyPrompt} />
             </span>
             <textarea readOnly rows={8} value={prompt} aria-label="出題 Prompt" onFocus={(e) => e.currentTarget.select()} />
           </div>
@@ -378,6 +382,8 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
   const [prompt, setPrompt] = useState('')
   const [options, setOptions] = useState(['', '', '', ''])
   const [correct, setCorrect] = useState(0)
+  /** 多選題：所有正確選項的位置 */
+  const [corrects, setCorrects] = useState<number[]>([])
   const [answer, setAnswer] = useState('')
   const [explanation, setExplanation] = useState('')
   const [conceptId, setConceptId] = useState(NO_CONCEPT)
@@ -408,6 +414,9 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
       ...(instruction.trim() ? { instruction: instruction.trim() } : {}),
       ...(explanation.trim() ? { explanation: explanation.trim() } : {}),
       ...(type === 'mcq' ? { options: cleaned.filter(Boolean), answer: cleaned[correct] } : {}),
+      ...(type === 'multi_select'
+        ? { options: cleaned.filter(Boolean), answers: corrects.map((i) => cleaned[i]).filter(Boolean) }
+        : {}),
       ...(type === 'transform' ? { answer: answer.trim() } : {}),
       conceptIds: conceptId ? [conceptId] : [],
     }
@@ -423,6 +432,7 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
     setPrompt('')
     setOptions(['', '', '', ''])
     setCorrect(0)
+    setCorrects([])
     setAnswer('')
     setExplanation('')
   }
@@ -463,12 +473,21 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
         />
       </div>
 
-      {type === 'mcq' && (
+      {(type === 'mcq' || type === 'multi_select') && (
         <fieldset className="field mcq-options">
-          <legend className="field-label">選項（點圓圈標出正確答案）</legend>
+          <legend className="field-label">{type === 'multi_select' ? '選項（勾選所有正確答案，可複選）' : '選項（點圓圈標出正確答案）'}</legend>
           {options.map((o, i) => (
             <div key={i} className="mcq-option">
-              <input type="radio" name="correct" checked={correct === i} onChange={() => setCorrect(i)} aria-label={`第 ${i + 1} 個選項是正確答案`} />
+              {type === 'multi_select' ? (
+                <input
+                  type="checkbox"
+                  checked={corrects.includes(i)}
+                  onChange={() => setCorrects((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort((a, b) => a - b)))}
+                  aria-label={`第 ${i + 1} 個選項是正確答案`}
+                />
+              ) : (
+                <input type="radio" name="correct" checked={correct === i} onChange={() => setCorrect(i)} aria-label={`第 ${i + 1} 個選項是正確答案`} />
+              )}
               <input
                 lang={learn}
                 value={o}
@@ -483,6 +502,7 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
                   onClick={() => {
                     setOptions(options.filter((_, j) => j !== i))
                     setCorrect((c) => (c === i ? 0 : c > i ? c - 1 : c))
+                    setCorrects((cur) => cur.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x)))
                   }}
                 >
                   <Icon name="close" size={14} />

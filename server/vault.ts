@@ -13,6 +13,7 @@
  *
  * 規格見 docs/specs/vault-spec.md。
  */
+import { watch, type FSWatcher } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
@@ -72,6 +73,11 @@ async function readJson(file: string): Promise<unknown | undefined> {
     if ((err as NodeJS.ErrnoException).code === 'ENOENT') return undefined
     throw err
   }
+  if (/^(<{7}|={7}|>{7})( |$)/m.test(text)) {
+    throw new VaultError(`檔案裡有 Git 衝突標記：${file}`, [
+      { path: file, message: 'Git 衝突標記（<<<<<<< / ======= / >>>>>>>）：合併時有衝突還沒解決' },
+    ])
+  }
   try {
     return JSON.parse(text)
   } catch (err) {
@@ -112,12 +118,105 @@ function entityFile(dir: string, id: string): string {
   return path.join(dir, `${id}.json`)
 }
 
+export interface VaultOptions {
+  /**
+   * 記憶體快取：讀過一次就留在記憶體，之後的請求不再重讀整個 Vault。
+   * 用 fs.watch 監看整個 Vault，任何檔案變動（自己寫入、git pull、手動編輯）都讓快取失效，
+   * 下一個請求重讀，維持「重新整理就看得到」。監看啟動失敗就不快取（每次重讀，行為和以前一樣）。
+   */
+  cache?: boolean
+}
+
+type CacheEntry<T> = { generation: number; value: T }
+
 export class Vault {
   readonly root: string
   private queue: Promise<unknown> = Promise.resolve()
+  private readonly cacheEnabled: boolean
+  private watcher?: FSWatcher
+  /** 每次偵測到變動就加一；讀檔期間若有變動，讀到的結果不放進快取 */
+  private generation = 0
+  private contentCache?: CacheEntry<ContentData>
+  private progressCache?: CacheEntry<ReviewState[]>
+  private sessionsCache?: CacheEntry<PracticeSession[]>
 
-  constructor(root: string) {
+  constructor(root: string, options: VaultOptions = {}) {
     this.root = path.resolve(root)
+    this.cacheEnabled = options.cache ?? false
+  }
+
+  /** 是否正在使用快取（監看有成功啟動）。 */
+  get caching(): boolean {
+    return this.watcher !== undefined
+  }
+
+  /** 讓所有快取失效；外部變動、自己寫入都會呼叫。 */
+  invalidate(): void {
+    this.generation++
+    this.contentCache = undefined
+    this.progressCache = undefined
+    this.sessionsCache = undefined
+  }
+
+  /** 停止監看（測試與關閉伺服器用）。 */
+  close(): void {
+    this.watcher?.close()
+    this.watcher = undefined
+  }
+
+  private startWatching(): void {
+    if (!this.cacheEnabled || this.watcher) return
+    try {
+      this.watcher = watch(this.root, { recursive: true }, (_event, file) => {
+        // 自己寫入時的暫存檔（*.tmp）會接著 rename 成正式檔，那次事件就足以失效
+        if (typeof file === 'string' && file.endsWith('.tmp')) return
+        this.invalidate()
+      })
+      this.watcher.on('error', () => {
+        this.close()
+        this.invalidate()
+      })
+    } catch {
+      this.watcher = undefined
+    }
+  }
+
+  private async cached<T>(
+    get: () => CacheEntry<T> | undefined,
+    set: (entry: CacheEntry<T>) => void,
+    read: () => Promise<T>,
+  ): Promise<T> {
+    if (!this.caching) return read()
+    const hit = get()
+    if (hit && hit.generation === this.generation) return structuredClone(hit.value)
+    const generation = this.generation
+    const value = await read()
+    if (generation === this.generation) set({ generation, value: structuredClone(value) })
+    return value
+  }
+
+  async loadContent(): Promise<ContentData> {
+    return this.cached(
+      () => this.contentCache,
+      (e) => (this.contentCache = e),
+      () => this.readContent(),
+    )
+  }
+
+  async loadProgress(): Promise<ReviewState[]> {
+    return this.cached(
+      () => this.progressCache,
+      (e) => (this.progressCache = e),
+      () => this.readProgress(),
+    )
+  }
+
+  async loadPracticeSessions(): Promise<PracticeSession[]> {
+    return this.cached(
+      () => this.sessionsCache,
+      (e) => (this.sessionsCache = e),
+      () => this.readPracticeSessions(),
+    )
   }
 
   private get conceptsDir() {
@@ -159,15 +258,16 @@ export class Vault {
     if (header === undefined) {
       await mkdir(this.root, { recursive: true })
       await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: EXCHANGE_VERSION }))
-      return
+    } else {
+      const parsed = vaultHeaderSchema.safeParse(header)
+      if (!parsed.success) {
+        throw new VaultError(`${headerFile} 不是支援的 Noema Vault 版本`, formatIssues(parsed.error, 'vault.json'))
+      }
     }
-    const parsed = vaultHeaderSchema.safeParse(header)
-    if (!parsed.success) {
-      throw new VaultError(`${headerFile} 不是支援的 Noema Vault 版本`, formatIssues(parsed.error, 'vault.json'))
-    }
+    this.startWatching()
   }
 
-  async loadContent(): Promise<ContentData> {
+  private async readContent(): Promise<ContentData> {
     const content = emptyContent()
     const issues: { path: string; message: string }[] = []
 
@@ -251,6 +351,7 @@ export class Vault {
 
   /** 把整份內容寫回 Vault：只寫有變的檔案，刪掉已不存在的項目。 */
   async saveContent(content: ContentData): Promise<void> {
+    this.invalidate()
     const conceptFiles = new Map(
       content.concepts.map((concept) => [
         concept.id,
@@ -289,6 +390,8 @@ export class Vault {
     await this.syncDir(this.storiesDir, new Map(content.stories.map((st) => [st.id, toJson({ story: st })])))
     await this.syncDir(this.passagesDir, new Map(content.passages.map((p) => [p.id, toJson({ passage: p })])))
     await this.syncDir(this.questionsDir, new Map(content.questions.map((q) => [q.id, toJson({ question: q })])))
+    // 寫入期間若有請求讀到一半的狀態，這裡再失效一次，不依賴監看事件的時機
+    this.invalidate()
   }
 
   /** 有內容就寫（沒變不寫），沒有就刪掉。 */
@@ -304,7 +407,7 @@ export class Vault {
     }
   }
 
-  async loadProgress(): Promise<ReviewState[]> {
+  private async readProgress(): Promise<ReviewState[]> {
     const parsed = z.array(reviewStateSchema).safeParse((await readJson(this.progressFile)) ?? [])
     if (!parsed.success) {
       throw new VaultError('進度檔格式錯誤', formatIssues(parsed.error, 'progress/review-states.json'))
@@ -314,11 +417,13 @@ export class Vault {
 
   /** 依識別鍵排序後寫入，讓 Git diff 穩定。 */
   async saveProgress(states: ReviewState[]): Promise<void> {
+    this.invalidate()
     const sorted = [...states].sort((a, b) => reviewKey(a).localeCompare(reviewKey(b)))
     await writeIfChanged(this.progressFile, toJson(sorted))
+    this.invalidate()
   }
 
-  async loadPracticeSessions(): Promise<PracticeSession[]> {
+  private async readPracticeSessions(): Promise<PracticeSession[]> {
     const parsed = z.array(practiceSessionSchema).safeParse((await readJson(this.practiceSessionsFile)) ?? [])
     if (!parsed.success) {
       throw new VaultError('練習紀錄檔格式錯誤', formatIssues(parsed.error, 'progress/practice-sessions.json'))
@@ -328,9 +433,11 @@ export class Vault {
 
   /** 依建立時間新到舊（同時間依 id）排序後寫入，讓 Git diff 穩定。 */
   async savePracticeSessions(sessions: PracticeSession[]): Promise<void> {
+    this.invalidate()
     const sorted = [...sessions].sort(
       (a, b) => b.createdAt.localeCompare(a.createdAt) || a.id.localeCompare(b.id),
     )
     await writeIfChanged(this.practiceSessionsFile, toJson(sorted))
+    this.invalidate()
   }
 }

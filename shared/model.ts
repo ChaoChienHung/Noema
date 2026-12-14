@@ -232,11 +232,12 @@ export const BLANK_PATTERN = /\{\{([^{}]+)\}\}/g
 
 /**
  * 題型：
- *   mcq            選擇題（options + answer）
+ *   mcq            選擇題（options + answer，只有一個正確）
+ *   multi_select   多選題（options + answers，一個或多個正確，例：選出所有同義詞）
  *   fill_in_blank  填空題（prompt 裡的 {{答案}}）
  *   transform      句子改寫（prompt 是原句，instruction 說要怎麼改，answer 用 | 分隔可接受的寫法）
  */
-export const QUESTION_TYPES = ['mcq', 'fill_in_blank', 'transform'] as const
+export const QUESTION_TYPES = ['mcq', 'multi_select', 'fill_in_blank', 'transform'] as const
 
 export const questionSchema = z
   .object({
@@ -250,6 +251,8 @@ export const questionSchema = z
     prompt: z.string().min(1),
     options: z.array(z.string().min(1)).optional(),
     answer: z.string().optional(),
+    /** 多選題的所有正確選項（一個或多個），每個都必須是選項之一 */
+    answers: z.array(z.string().min(1)).optional(),
     explanation: z.string().optional(),
     passageId: id.optional(),
     /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
@@ -265,6 +268,16 @@ export const questionSchema = z
         ctx.addIssue({ code: 'custom', message: '選擇題至少要有兩個選項', path: ['options'] })
       } else if (!q.answer || !q.options.includes(q.answer)) {
         ctx.addIssue({ code: 'custom', message: '選擇題的答案必須是選項之一', path: ['answer'] })
+      }
+    } else if (q.type === 'multi_select') {
+      if (!q.options || q.options.length < 2) {
+        ctx.addIssue({ code: 'custom', message: '多選題至少要有兩個選項', path: ['options'] })
+      } else if (new Set(q.options).size !== q.options.length) {
+        ctx.addIssue({ code: 'custom', message: '多選題的選項不能重複', path: ['options'] })
+      } else if (!q.answers?.length) {
+        ctx.addIssue({ code: 'custom', message: '多選題至少要有一個正確答案', path: ['answers'] })
+      } else if (!q.answers.every((a) => q.options!.includes(a))) {
+        ctx.addIssue({ code: 'custom', message: '多選題的每個答案都必須是選項之一', path: ['answers'] })
       }
     } else if (q.type === 'transform') {
       if (!q.answer?.split('|').some((a) => a.trim())) {

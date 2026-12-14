@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import { languageName } from '../../shared/languages.ts'
 import type { PracticeSession } from '../../shared/model.ts'
 import { buildPracticeReviewPrompt } from '../../shared/practiceBridge.ts'
@@ -66,10 +67,10 @@ export function PracticeView({ practiceSessions, settings, onChange }: Props) {
     [practiceSessions, learnLang, historyFilter],
   )
 
-  async function copyPrompt() {
+  async function copyPrompt(): Promise<boolean> {
     if (!title.trim() || !input.trim()) {
       setError('請先填寫練習主題與你的作答／對話內容。')
-      return
+      return false
     }
     const text = buildPracticeReviewPrompt({
       mode,
@@ -79,12 +80,18 @@ export function PracticeView({ practiceSessions, settings, onChange }: Props) {
       prompt: prompt.trim() || undefined,
       input: input.trim(),
     })
-    await navigator.clipboard.writeText(text)
+    try {
+      await navigator.clipboard.writeText(text)
+    } catch {
+      setError('無法存取剪貼簿，請稍後再試或改用 LLM API 審核。')
+      return false
+    }
     setReviewSource('bridge')
     setCopied(true)
     setError(undefined)
     setNotice('已複製審核 Prompt，貼到任意 LLM 後可把評語貼回下方儲存。')
     window.setTimeout(() => setCopied(false), 2000)
+    return true
   }
 
   async function runAiReview() {
@@ -219,6 +226,7 @@ export function PracticeView({ practiceSessions, settings, onChange }: Props) {
             {copied ? <Icon name="check" size={16} /> : <Icon name="sparkle" size={16} />}
             {copied ? '已複製審核 Prompt' : '複製審核 Prompt（Mode A）'}
           </button>
+          <OpenLlmButtons onCopy={copyPrompt} />
           <button type="button" disabled={!aiStatus.available || reviewBusy} onClick={() => void runAiReview()}>
             {reviewBusy ? 'LLM 審核中…' : aiStatus.available ? `用 LLM API 審核（${aiStatus.model}）` : 'LLM API 未設定（請改用複製 Prompt）'}
           </button>

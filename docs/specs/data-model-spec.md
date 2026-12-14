@@ -76,6 +76,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 題型規則：
 
 - `mcq`：至少兩個 `options`，`answer` 必須是其中之一。
+- `multi_select`：至少兩個不重複的 `options`，`answers`（陣列）至少一個且每個都必須是選項之一；可有多個正確答案（例：選出所有同義詞）。作答時全部選中且沒有多選才算對。
 - `fill_in_blank`：`prompt` 至少有一個 `{{答案}}` 空格；可接受多種寫法時用 `|` 分隔，第一個是標準答案（例：`{{is not|isn't}}`）。
 - `transform`（句子改寫）：`prompt` 是原句，`instruction` 說要怎麼改，`answer` 必填，用 `|` 分隔可接受的寫法。
 - 對答案時忽略大小寫、多餘空白、彎引號與句尾標點（`shared/exercise.ts`）。

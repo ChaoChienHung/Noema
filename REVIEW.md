@@ -2,6 +2,17 @@
 
 ## Awaiting review
 
+- [ ] 2026-12-14 一批：多選題、Vault 記憶體快取、手機同網段連線、Vault 損壞提示、Prompt Bridge 複製並開啟
+  - **Delivered:**
+    - **多選題 `multi_select`**（一題可有多個正確答案，例：選出所有同義詞）：`shared/model.ts` 新增題型與選填 `answers`（至少 1 個、都必須是選項、選項不可重複）；舊題目與交換格式完全相容（只新增，不改既有欄位）。`shared/exercise.ts` 新增 `kind: 'multi'` 練習與判分（集合相等：全選中且沒多選才對）；`shared/questionBridge.ts` 出題 Prompt 加入多選題規則與範例（只在選了這個題型時出現）。畫面：`ExerciseCard`（複習，可用數字鍵切換勾選）、`ReadingView`（閱讀測驗）、`QuestionsView`（手動出題用核取方塊標多個正解、題庫列表標出所有正解）、複習篩選加「多選題」。作答後：選對綠框、漏選虛線框、選錯紅框。
+    - **Vault 記憶體快取**（架構建議，依 TODO Discussion 的設計）：`server/vault.ts` 的 `Vault(root, { cache: true })` 讀過一次就留在記憶體；`fs.watch`（recursive）監看整個 Vault，任何變動（自己寫入、git pull、手動編輯）都讓快取失效，下一個請求重讀，維持「重新整理就看得到」。寫入前後都主動失效；讀檔期間若有變動，讀到的結果不放進快取（generation 計數）；回傳 `structuredClone` 複本避免呼叫端改到快取。監看啟動失敗就自動退回不快取。`server/main.ts` 預設開啟，`NOEMA_CACHE=0` 可關。檔案結構不變。
+    - **手機同網段連線（MVP）**：`npm run dev:lan`（Vite `--host`；API 仍只綁 127.0.0.1，由 Vite 轉發 `/api`，所以不用 CORS）。README 加說明與安全提醒（沒有登入，只在自己的熱點或信任的網路用）。Tailscale 寫進 `TODO.md` Discussion 待研究。
+    - **Vault 損壞時的提示**（TODO P2）：`server/vault.ts` 讀到 Git 衝突標記時直接說「有 Git 衝突標記」；`src/vaultHints.ts` 依錯誤推測原因（衝突標記／JSON 語法／欄位不符／vault.json 版本）並給修正方式，錯誤畫面顯示在問題清單上方。
+    - **Prompt Bridge「複製並開啟」**（TODO P2）：`src/components/OpenLlmButtons.tsx`，出題 Prompt 與實戰練習審核 Prompt 旁都有「複製並開啟 Gemini／ChatGPT／Claude」；複製失敗就不開分頁並顯示原因。
+    - **窄螢幕修正**：複習題型篩選在 375px 會擠成一字一行（多了「多選題」後更明顯），改成橫向捲動。
+  - **Evidence:** `npx vitest run` 98 個通過（新增：多選題練習與判分、Prompt 規則與解析錯誤欄位、快取 4 個〔預設關、寫入後讀得到且回傳複本、外部改動由監看偵測、`invalidate()`〕、損壞提示 2 個）；`npm run lint`、`npm run build` 通過。瀏覽器用暫時 Vault（`NOEMA_VAULT`=scratchpad、:5184／:5185）：匯入一題多選題，直接在磁碟寫入進度檔後重新整理即出現在複習（驗證快取會偵測外部改動）；只選一個正解按「檢查」→ 判錯、正解綠框、漏選虛線框、顯示解析；375px 看過。`dev:lan` 以區網 IP 驗證頁面與 `/api` 可用、API 直連區網被拒。**沒有**用真的手機、沒有量大型 Vault 的快取效益。
+  - **Review focus:** 多選題判分是否要「部分給分」（目前全對才算對，接 SM-2 的記得／忘了）；快取預設開啟是否 OK（若 Vault 放在網路磁碟或 `fs.watch` 不可靠的系統，用 `NOEMA_CACHE=0`）；`TODO.md` 的「P1 題目練習畫面」經檢查已由複習／閱讀測驗／題目畫面完成，已從 TODO 移除。
+
 - [ ] Repo 文件骨架
   - **Delivered:** 根文件（`AGENTS.md`、`README.md`、`TODO.md`、`HANDOFF.md`、`REVIEW.md`）、`docs/`（README、specs、rules、workflows、design、tech、agents）、`skills/README.md`。架構參考 Ludwigia。
   - **Evidence:** `AGENTS.md` < 12 KiB、`HANDOFF.md` < 6 KiB；文件間的相對連結都指向存在的檔案。

@@ -1156,6 +1156,12 @@ kbd {
   opacity: 0.5;
 }
 
+/* 多選題：正確但沒選到 */
+.option.missed {
+  border-color: var(--rate-good);
+  border-style: dashed;
+}
+
 .exercise-form {
   display: flex;
   flex-direction: column;
@@ -2746,4 +2752,36 @@ kbd {
     animation: none !important;
     transition: none !important;
   }
+}
+
+/* Vault 讀取失敗時的原因與修正提示 */
+.vault-hint {
+  margin: var(--space-2) 0;
+  padding: var(--space-2) var(--space-3);
+  border-left: 3px solid var(--danger);
+  background: var(--danger-soft);
+  border-radius: 4px;
+}
+
+.vault-hint p {
+  margin: 0.15rem 0;
+}
+
+/* Prompt Bridge：複製並開啟 LLM 網頁版 */
+.open-llm {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+/* 複習題型篩選：題型變多時在窄螢幕橫向捲動，不要把標籤擠成一字一行 */
+.review-toolbar .segmented {
+  max-width: 100%;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+
+.review-toolbar .segmented > button {
+  white-space: nowrap;
+  flex-shrink: 0;
 }

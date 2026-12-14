@@ -15,7 +15,8 @@ for (const file of ['.env.local', '.env']) {
 }
 
 const port = Number(process.env.NOEMA_PORT ?? 5174)
-const vault = new Vault(process.env.NOEMA_VAULT ?? './vault')
+// NOEMA_CACHE=0 可關閉記憶體快取（每個請求都重讀 Vault）
+const vault = new Vault(process.env.NOEMA_VAULT ?? './vault', { cache: process.env.NOEMA_CACHE !== '0' })
 await vault.init()
 
 const ai = aiConfigFromEnv()
@@ -27,6 +28,6 @@ if (existsSync('dist/index.html')) {
 
 serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {
   console.log(`Noema API: http://127.0.0.1:${info.port}`)
-  console.log(`Vault: ${vault.root}`)
+  console.log(`Vault: ${vault.root}${vault.caching ? '（記憶體快取：開）' : ''}`)
   console.log(`LLM API: ${ai ? ai.model : '未設定（AI 出題用 Prompt Bridge）'}`)
 })

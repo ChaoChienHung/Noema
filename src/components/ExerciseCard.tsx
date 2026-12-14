@@ -24,6 +24,8 @@ function isTyping(target: EventTarget | null): boolean {
 export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
   const [chosen, setChosen] = useState<string>()
   const [values, setValues] = useState<string[]>([])
+  /** 多選題目前勾選的選項 */
+  const [picked, setPicked] = useState<string[]>([])
   const [text, setText] = useState('')
   const [result, setResult] = useState<boolean>()
   const firstInput = useRef<HTMLInputElement>(null)
@@ -56,6 +58,13 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           const correct = checkExercise(exercise, { kind: 'choice', value: option })
           setResult(correct)
           onAnswered(correct)
+        }
+      }
+      if (exercise.kind === 'multi' && !checked && !isTyping(e.target)) {
+        const option = exercise.options[Number(e.key) - 1]
+        if (option !== undefined) {
+          e.preventDefault()
+          setPicked((prev) => (prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]))
         }
       }
     }
@@ -101,6 +110,58 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           })}
         </div>
       </>
+    )
+  } else if (exercise.kind === 'multi') {
+    correctAnswer = exercise.answers.join('、')
+    body = (
+      <form
+        className="exercise-form"
+        onSubmit={(e) => {
+          e.preventDefault()
+          if (picked.length) submit({ kind: 'multi', values: picked })
+        }}
+      >
+        <div className="exercise-prompt" lang={exercise.lang}>
+          {exercise.prompt}
+        </div>
+        <div className="options" role="group" aria-label="可複選">
+          {exercise.options.map((option, i) => {
+            const isPicked = picked.includes(option)
+            const isAnswer = exercise.answers.includes(option)
+            const state = !checked
+              ? isPicked
+                ? 'selected'
+                : ''
+              : isAnswer
+                ? isPicked
+                  ? 'correct'
+                  : 'missed'
+                : isPicked
+                  ? 'wrong'
+                  : 'dim'
+            return (
+              <button
+                key={option}
+                type="button"
+                role="checkbox"
+                aria-checked={isPicked}
+                className={`option ${state}`}
+                disabled={checked}
+                lang={exercise.optionsInLang ? exercise.lang : undefined}
+                onClick={() => setPicked((prev) => (prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]))}
+              >
+                <kbd>{i + 1}</kbd>
+                {option}
+              </button>
+            )
+          })}
+        </div>
+        {!checked && (
+          <button className="primary check" type="submit" disabled={!picked.length}>
+            檢查 <kbd>Enter</kbd>
+          </button>
+        )}
+      </form>
     )
   } else if (exercise.kind === 'blank') {
     correctAnswer = fillBlanks(exercise.segments, exercise.blanks)

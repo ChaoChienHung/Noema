@@ -12,6 +12,7 @@ export type QuestionType = (typeof QUESTION_TYPES)[number]
 
 export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
   mcq: '選擇題',
+  multi_select: '多選題',
   fill_in_blank: '填空題',
   transform: '句子改寫',
 }
@@ -31,6 +32,9 @@ export interface QuestionPromptOptions {
 function exampleFor(type: QuestionType, conceptId: string) {
   if (type === 'mcq') {
     return { type, instruction: '…', prompt: '…', options: ['…', '…', '…', '…'], answer: '（和其中一個選項完全相同）', explanation: '…', conceptIds: [conceptId] }
+  }
+  if (type === 'multi_select') {
+    return { type, instruction: '…（說明可複選）', prompt: '…', options: ['…', '…', '…', '…'], answers: ['（所有正確選項，各自和選項完全相同）'], explanation: '…', conceptIds: [conceptId] }
   }
   if (type === 'transform') {
     return { type, instruction: '…（說明要怎麼改）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', conceptIds: [conceptId] }
@@ -71,6 +75,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
       : `1. 題目句子、選項與答案用${learn}；instruction（作答說明）與 explanation（簡短解析）用${system}。`,
     '2. 每題只考一個詞，句子要自然、有語境，能看出詞的意思或語感；不要只是字典式解釋。',
     '3. mcq：options 給 4 個，只有一個正確；answer 必須和其中一個選項一字不差。',
+    "3-1. multi_select：options 給 4–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差；instruction 要說明可複選。",
     '4. fill_in_blank：prompt 裡用 {{答案}} 標出空格；有多種可接受寫法時用 | 分隔，第一個是標準答案，例 {{is not|isn\'t}}。不要給 options 與 answer。',
     '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
     '6. conceptIds 只能填下面列出的 conceptId。',

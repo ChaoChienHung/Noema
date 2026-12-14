@@ -13,7 +13,7 @@
 ### 用獨立的 private repo 當 Vault
 
 1. 在 GitHub 建立 private repo（例如 `Noema-Vault`），clone 到 Noema 旁邊：`git clone <url> ../Noema-Vault`。
-2. 複製 `.env.example` 成 `.env.local`，設定 `NOEMA_VAULT=../Noema-Vault`。
+2. 複製 `.env.example` 成 `.env.local`，設定 `NOEMA_VAULT=../Noema-Vault`。伺服器預設把 Vault 快取在記憶體並監看檔案變動（git pull、手動編輯後重新整理就看得到）；`NOEMA_CACHE=0` 可關閉。
 3. 重新啟動 `npm run dev`。之後在 `../Noema-Vault` 裡自己 `git add`、`commit`、`push` 即可同步。
 
 ## Terminology
@@ -80,11 +80,14 @@ noema/
 
 ```bash
 npm run dev       # 本機開發：API 伺服器（:5174）+ Vite（:5173）
+npm run dev:lan   # 同上，但 Vite 對區網開放，手機用印出的 Network 網址開啟
 npm test          # 完整測試
 npm run lint      # oxlint + 型別檢查
 npm run build     # 產生 dist/
 npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 ```
+
+用手機連（同一個網路，例如手機開熱點、電腦連上）：跑 `npm run dev:lan`，手機瀏覽器開 Vite 印出的 `Network: http://<電腦區網 IP>:5173/`。API 伺服器仍只聽 `127.0.0.1`，手機的 `/api` 由 Vite 轉發，不需要 CORS。沒有登入機制，同一網路上的人都能讀寫 Vault，只在自己的熱點或信任的網路使用；外出連線（Tailscale）見 `TODO.md` 的 Discussion。
 
 ## AI 模式
 

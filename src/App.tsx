@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { vaultErrorHints } from './vaultHints.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { LANGUAGES, languageName } from '../shared/languages.ts'
 import { toDateString } from '../shared/srs.ts'
@@ -124,6 +125,18 @@ export function App() {
         {error && (
           <section className="panel error">
             <p>{error.message}</p>
+            {vaultErrorHints(error.message, error.issues).map((h) => (
+              <div key={h.cause} className="vault-hint">
+                <p>
+                  <strong>可能原因：</strong>
+                  {h.cause}
+                </p>
+                <p>
+                  <strong>怎麼修：</strong>
+                  {h.fix}
+                </p>
+              </div>
+            ))}
             <IssueList issues={error.issues} />
             <button onClick={() => void reload()}>重新載入</button>
           </section>

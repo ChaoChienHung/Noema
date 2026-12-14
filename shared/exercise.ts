@@ -31,6 +31,19 @@ export type Exercise =
       explanation?: string
     }
   | {
+      kind: 'multi'
+      itemType: 'question'
+      itemId: string
+      lang: string
+      instruction: string
+      prompt: string
+      options: string[]
+      /** 所有正確選項；全部選中且沒有多選才算對 */
+      answers: string[]
+      optionsInLang: boolean
+      explanation?: string
+    }
+  | {
       kind: 'blank'
       itemType: 'question'
       itemId: string
@@ -138,7 +151,12 @@ function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang
   return entries.length ? entries.join('；') : undefined
 }
 
-const DEFAULT_INSTRUCTION = { mcq: '選出正確的答案', fill_in_blank: '填入空格', transform: '改寫句子' } as const
+const DEFAULT_INSTRUCTION = {
+  mcq: '選出正確的答案',
+  multi_select: '選出所有正確的答案（可複選）',
+  fill_in_blank: '填入空格',
+  transform: '改寫句子',
+} as const
 
 export function questionExercise(q: Question, context?: { graph: ContentGraph; systemLang: string }): Exercise {
   const instruction = q.instruction ?? DEFAULT_INSTRUCTION[q.type]
@@ -150,6 +168,16 @@ export function questionExercise(q: Question, context?: { graph: ContentGraph; s
       prompt: q.prompt,
       options: seededShuffle(q.options ?? [], q.id),
       answer: q.answer ?? '',
+      optionsInLang: true,
+    }
+  }
+  if (q.type === 'multi_select') {
+    return {
+      ...base,
+      kind: 'multi',
+      prompt: q.prompt,
+      options: seededShuffle(q.options ?? [], q.id),
+      answers: q.answers ?? [],
       optionsInLang: true,
     }
   }
@@ -259,10 +287,18 @@ export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], 
   return undefined
 }
 
-export type Response = { kind: 'choice'; value: string } | { kind: 'blank'; values: string[] } | { kind: 'write'; value: string }
+export type Response =
+  | { kind: 'choice'; value: string }
+  | { kind: 'multi'; values: string[] }
+  | { kind: 'blank'; values: string[] }
+  | { kind: 'write'; value: string }
 
 export function checkExercise(ex: Exercise, response: Response): boolean {
   if (ex.kind === 'choice' && response.kind === 'choice') return response.value === ex.answer
+  if (ex.kind === 'multi' && response.kind === 'multi') {
+    const picked = new Set(response.values)
+    return picked.size === ex.answers.length && ex.answers.every((a) => picked.has(a))
+  }
   if (ex.kind === 'blank' && response.kind === 'blank') {
     return ex.blanks.every((accepted, i) => isAccepted(response.values[i] ?? '', accepted))
   }

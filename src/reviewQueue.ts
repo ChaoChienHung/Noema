@@ -8,7 +8,7 @@ import { isDue } from '../shared/srs.ts'
 /** exercise：字母與題目，用練習題複習；concept：單字，用字卡複習 */
 export type Deck = 'exercise' | 'concept'
 
-export type ReviewFilter = 'all' | 'concept' | 'mcq' | 'fill_in_blank' | 'transform' | 'symbol'
+export type ReviewFilter = 'all' | 'concept' | 'mcq' | 'multi_select' | 'fill_in_blank' | 'transform' | 'symbol'
 
 export type ExerciseItem = { itemType: 'symbol'; symbol: LangSymbol } | { itemType: 'question'; question: Question }
 
@@ -63,7 +63,7 @@ function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
   return out
 }
 
-const FILTERS: readonly ReviewFilter[] = ['all', 'concept', 'mcq', 'fill_in_blank', 'transform', 'symbol']
+const FILTERS: readonly ReviewFilter[] = ['all', 'concept', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol']
 
 /**
  * 學習語言的 SM-2 單題複習佇列與今天到期的項目。

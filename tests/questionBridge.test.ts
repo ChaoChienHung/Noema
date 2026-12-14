@@ -138,3 +138,32 @@ describe('parseQuestionReply', () => {
     expect(!result.ok && result.issues[0].path).toBe('concepts')
   })
 })
+
+describe('多選題（multi_select）', () => {
+  const base = { learnLang: 'id' }
+  it('Prompt 只在選了多選題時說明 answers 規則', () => {
+    const g = new ContentGraph(emptyContent())
+    const withMulti = buildQuestionPrompt(g, { conceptIds: [], types: ['multi_select'], count: 3, learnLang: 'id', systemLang: 'zh-Hant' })
+    expect(withMulti).toContain('multi_select')
+    expect(withMulti).toContain('"answers"')
+    const without = buildQuestionPrompt(g, { conceptIds: [], types: ['mcq'], count: 3, learnLang: 'id', systemLang: 'zh-Hant' })
+    expect(without).not.toContain('"answers"')
+  })
+
+  it('解析多個正確答案；答案不在選項裡時指出欄位', () => {
+    const ok = parseQuestionReply(
+      [{ type: 'multi_select', prompt: 'Kata mana yang berarti "besar"?', options: ['besar', 'kecil', 'raya'], answers: ['besar', 'raya'] }],
+      base,
+    )
+    if (!ok.ok) throw new Error(JSON.stringify(ok.issues))
+    expect(ok.questions[0].answers).toEqual(['besar', 'raya'])
+
+    const bad = parseQuestionReply([{ type: 'multi_select', prompt: 'p', options: ['a', 'b'], answers: ['c'] }], base)
+    expect(bad.ok).toBe(false)
+    if (bad.ok) return
+    expect(bad.issues.some((i) => i.path.includes('answers'))).toBe(true)
+
+    const none = parseQuestionReply([{ type: 'multi_select', prompt: 'p', options: ['a', 'b'] }], base)
+    expect(none.ok).toBe(false)
+  })
+})

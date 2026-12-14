@@ -16,11 +16,6 @@
 
 ## Agent-friendly
 
-- [ ] P1 題目練習畫面
-  - **Context:** 選擇題、填空題、閱讀測驗的資料模型與驗證已完成，還沒有練習畫面。
-  - **Scope:** `src/modules/`；複習結果用 `itemType: "question"` 寫進 Review State。
-  - **Acceptance:** 能依到期順序練習題目；填空題比對 `{{答案}}`；答完顯示 `explanation`；閱讀測驗先顯示文章再出題。
-
 - [ ] P1 手動建立內容
   - **Scope:** Concept、Lexeme、Sense、概念關係的編輯器（新增詞時可搜尋並連到既有概念）；選擇題、填空題（`{{blank}}` 語法，參考 Mentorion 的 `ManualQuestionComposer`）、閱讀測驗（Passage + 多題）。
   - **Acceptance:** 建立的內容走 `/api/import` 的同一套驗證寫入；錯誤顯示在對應欄位旁。
@@ -58,9 +53,6 @@
 - [ ] P2 AI 產生字卡（Mode A / B）
   - **Acceptance:** 沿用 AI 出題的 Prompt / 解析方式，產生結果以交換格式回傳，走同一個匯入預覽與衝突處理流程。
 
-- [ ] P2 Prompt Bridge 的「複製並開啟 Web App」
-  - **Acceptance:** 出題 Prompt 旁加按鈕（Gemini / ChatGPT / Claude）：複製後開新分頁；對話、故事的 Prompt 也用同一套。
-
 - [ ] P2 句型替換造句（Mode B）
   - **Acceptance:** 使用者用目前的 Concept 套入句型，AI 回傳正確與否與修正建議。
 
@@ -68,10 +60,6 @@
   - **Context:** 目前一個實體一個檔，以最外層的鍵（如 `"question"`）區分類型；版本只存在 `vault.json` 與匯出檔，整個 Vault 共用一個版本。字卡仍從概念、詞與詞義推導，不另存成檔。
   - **Scope:** `shared/model.ts` 改成以 `kind`、`schemaVersion` 判別的 schema，各類型可以個別遷移；`server/vault.ts` 讀寫；`shared/exchange.ts` 與 AI 出題的解析共用同一套。這會改 Vault 結構與交換格式，開工前要和作者確認，並附上現有 Noema-Vault 的遷移。
   - **Acceptance:** 每個檔案都寫成 `{ "kind", "schemaVersion", "data" }`；舊格式的 Vault 能自動遷移；未知類型或較新版本的檔案只把該檔標成唯讀並警告，App 仍可使用；有對應測試。
-
-- [ ] P2 Vault 損壞時的提示
-  - **Context:** 目前 Vault 有壞檔時整個 App 只顯示錯誤清單。
-  - **Acceptance:** 錯誤畫面說明可能原因（Git 衝突標記、手動編輯錯誤）與修正方式。
 
 - [ ] P3 前端 bundle 拆分
   - **Context:** zod 隨 `shared/` 進入前端 bundle（約 330 KB）。本機工具影響不大，有需要再處理。
@@ -99,4 +87,5 @@
 - 「同步」按鈕：由本機伺服器在 Vault 裡執行 `git add`、`commit`、`pull`、`push`。
 - Chrome Side Panel 擴充功能。
 - 新增語言：西班牙文、法文。
-- Vault 規模與伺服器記憶體快取：用假資料量過（每個概念 4 種語言的詞，都有定義與例句）。1,000 個概念（約 5,000 檔）讀整個 Vault 要 0.4 秒；5,000 個概念（約 25,000 檔）要 2.4–2.7 秒，內容沒變的存檔要 3.9 秒，建圖譜索引只要 14 ms。檔案數不是問題，一個詞一個檔還能減少 Git 衝突。瓶頸在每個 API 請求都重讀整個 Vault。可能做法：不改檔案結構，只在 `server/vault.ts`、`server/app.ts` 加記憶體快取。啟動時讀一次；自己寫入時直接更新快取，只寫有變動的檔案；外部改動（git pull、手動編輯）用檔案監看或修改時間偵測後重讀，維持「重新整理就看得到」。磁碟區塊會把小檔撐大（25,000 檔約佔 98 MB），實際內容小得多，不構成問題。
+- Vault 規模與伺服器記憶體快取：已實作（`Vault({ cache: true })` + `fs.watch` 失效，見 `REVIEW.md` 2026-12-14）。量測背景：5,000 個概念（約 25,000 檔）讀整個 Vault 要 2.4–2.7 秒，建圖譜索引 14 ms，瓶頸在每個請求重讀。之後若要省掉重讀也可以改成只重讀變動的檔案。
+- 外出時用手機連本機（Tailscale，之後研究）：熱點同網段的 `dev:lan` 只在電腦旁邊可用。Tailscale 以 WireGuard 建私人點對點網路（tailnet），每台裝置得到固定 `100.x.y.z` IP 與 MagicDNS 名稱，協調伺服器只交換金鑰、資料不經過它，打不通時才經 DERP 中繼（仍加密）。手機與電腦登入同一帳號後，手機用 5G 也能連回家裡的電腦，且外人連不到（不同於 ngrok 公開網址；本 App 沒有登入牆，不應公開到網路）。待確認：Vite `server.allowedHosts` 要加 MagicDNS 名稱；`tailscale serve` 可提供 `https://<機器>.<tailnet>.ts.net` 憑證，讓加入主畫面的 PWA 能用離線快取與推播。

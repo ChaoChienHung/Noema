@@ -27,6 +27,7 @@ const FILTER_LABELS: Record<ReviewFilter, string> = {
   all: '全部',
   concept: '單字卡',
   mcq: '選擇題',
+  multi_select: '多選題',
   fill_in_blank: '填空題',
   transform: '句子改寫',
   symbol: '字母',
@@ -60,7 +61,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
   const { dueByFilter, totalByFilter, doneTodayTotal, sm2Counts } = queue
   const visibleFilters = useMemo(
     () =>
-      (['all', 'concept', 'mcq', 'fill_in_blank', 'transform', 'symbol'] as const).filter(
+      (['all', 'concept', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol'] as const).filter(
         (f) => f === 'all' || f === 'concept' || f === 'mcq' || f === 'fill_in_blank' || totalByFilter[f] > 0,
       ),
     [totalByFilter],

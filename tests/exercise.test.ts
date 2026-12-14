@@ -167,3 +167,28 @@ describe('對話的強調記號', () => {
     expect(stripHighlights('[[Are]] you [[Jake]]?')).toBe('Are you Jake?')
   })
 })
+
+describe('多選題', () => {
+  it('全部選中且沒有多選才算對，順序不影響', async () => {
+    const { questionExercise, checkExercise } = await import('../shared/exercise.ts')
+    const ex = questionExercise({
+      id: 'q.syn.big',
+      type: 'multi_select',
+      lang: 'en',
+      prompt: 'Which words mean "big"?',
+      options: ['large', 'tiny', 'huge', 'narrow'],
+      answers: ['large', 'huge'],
+      conceptIds: [],
+      source: 'manual',
+      tags: [],
+    })
+    expect(ex.kind).toBe('multi')
+    if (ex.kind !== 'multi') return
+    expect(ex.instruction).toContain('可複選')
+    expect([...ex.options].sort()).toEqual(['huge', 'large', 'narrow', 'tiny'])
+    expect(checkExercise(ex, { kind: 'multi', values: ['huge', 'large'] })).toBe(true)
+    expect(checkExercise(ex, { kind: 'multi', values: ['large'] })).toBe(false)
+    expect(checkExercise(ex, { kind: 'multi', values: ['large', 'huge', 'tiny'] })).toBe(false)
+    expect(checkExercise(ex, { kind: 'multi', values: [] })).toBe(false)
+  })
+})
