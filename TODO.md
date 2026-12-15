@@ -7,6 +7,8 @@
 - 每個 checkbox 一個任務，寫清楚結果與驗收條件。
 - 只在會影響實作時記錄範圍與依賴。
 - 長期想法留在這裡，直到被接受、否決或完成。
+- 一個任務可以是大方向，底下再縮排兩格列出選填子項（`  - [ ]`）；子項是朝父項推進的步驟時，驗收條件寫在父項，子項各自交付時寫在子項。
+- 子項全部勾選或刪除後才勾父項；`python3 tools/check_docs.py` 會標出「父項已勾、子項未勾」。
 
 ## Task classification
 
@@ -64,6 +66,12 @@
 - [ ] P3 前端 bundle 拆分
   - **Context:** zod 隨 `shared/` 進入前端 bundle（約 330 KB）。本機工具影響不大，有需要再處理。
 
+- [ ] P2 字卡消失後再出現時的進度處理
+  - **Context:** 字卡從「概念 × 語言」推導，不另外存；刪掉詞會讓字卡消失，但 `ReviewState` 和內容分開存放，舊紀錄還在。之後同一個概念的詞加回來，字卡會重新出現。
+  - **Decision（2026-12-15）:** 刪除時不清掉 `ReviewState`，讓它當孤兒留著（便宜，也能救回誤刪）。字卡回來時預設接續舊排程，舊 `dueDate` 已過就當天到期，交給 SM-2 處理逾期，不另外重算。只有回來的是另一個詞（同一個概念換了詞形）才從頭開始：`ReviewState` 記下當時的 lexeme id，對不上就重設。
+  - **Scope:** `shared/srs.ts` 與讀取 `ReviewState` 的地方；`docs/specs/data-model-spec.md`「字卡與 SRS」同步。介面若要讓使用者選，沿用取消「已熟練」時的「接續原本進度／重新計算」。
+  - **Acceptance:** 刪詞再加回同一個詞，排程延續；換成不同詞形，排程從今天重新開始；刪除不會移除進度檔裡的紀錄。
+
 ## Author-driven
 
 - [ ] P1 第一批種子內容
@@ -87,5 +95,6 @@
 - 「同步」按鈕：由本機伺服器在 Vault 裡執行 `git add`、`commit`、`pull`、`push`。
 - Chrome Side Panel 擴充功能。
 - 新增語言：西班牙文、法文。
+- 語言包拆成獨立 repo：暫不拆（2026-12-15 決定）。`content/languages/` 四個語言約 104 KB，拆出去省不到記憶體，卻要跨 repo 對 schema 版本、多 clone 一個 repo、兩邊一起測。若在意執行時記憶體，先改成只載入正在學的語言；等語言包帶音檔、圖片等大檔時再評估另一個 repo、Git LFS 或 release 附件。
 - Vault 規模與伺服器記憶體快取：已實作（`Vault({ cache: true })` + `fs.watch` 失效，見 `REVIEW.md` 2026-12-14）。量測背景：5,000 個概念（約 25,000 檔）讀整個 Vault 要 2.4–2.7 秒，建圖譜索引 14 ms，瓶頸在每個請求重讀。之後若要省掉重讀也可以改成只重讀變動的檔案。
 - 外出時用手機連本機（Tailscale，之後研究）：熱點同網段的 `dev:lan` 只在電腦旁邊可用。Tailscale 以 WireGuard 建私人點對點網路（tailnet），每台裝置得到固定 `100.x.y.z` IP 與 MagicDNS 名稱，協調伺服器只交換金鑰、資料不經過它，打不通時才經 DERP 中繼（仍加密）。手機與電腦登入同一帳號後，手機用 5G 也能連回家裡的電腦，且外人連不到（不同於 ngrok 公開網址；本 App 沒有登入牆，不應公開到網路）。待確認：Vite `server.allowedHosts` 要加 MagicDNS 名稱；`tailscale serve` 可提供 `https://<機器>.<tailnet>.ts.net` 憑證，讓加入主畫面的 PWA 能用離線快取與推播。
