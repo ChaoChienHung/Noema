@@ -11,8 +11,8 @@ describe('Vault 損壞提示', () => {
     try {
       const vault = new Vault(dir)
       await vault.init()
-      await mkdir(path.join(dir, 'concepts'), { recursive: true })
-      await writeFile(path.join(dir, 'concepts', 'c.a.json'), '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> main\n')
+      await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
+      await writeFile(path.join(dir, 'lexemes', 'en', 'l.a.json'), '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> main\n')
       const err = await vault.loadContent().catch((e: unknown) => e)
       expect(err).toBeInstanceOf(VaultError)
       const { message, issues } = err as VaultError

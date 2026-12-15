@@ -11,5 +11,5 @@
 
 ## 適用場景與迭代方向（Candidate Workflows & Next Directions）
 
-- **批次產生內容包**：由 Agent 依主題產生 Concept、Lexeme、Concept Split 與題目，輸出到 `content/`。
+- **批次產生內容包**：由 Agent 依主題產生 Lexeme、Sense、詞義關係與題目，輸出到 `content/`。
 - **內容包巡檢**：定期檢查 `content/` 內各內容包能否通過最新版本的匯入驗證器。

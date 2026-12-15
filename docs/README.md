@@ -17,7 +17,7 @@
 | 功能／工作範圍 | 主要資料夾 | 從這裡開始讀 |
 | --- | --- | --- |
 | 整體架構、API 與模組狀態 | `src/`、`server/`、`shared/` | [specs/architecture-spec.md](specs/architecture-spec.md) |
-| 資料模型、知識圖譜、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/graph.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md)；新增或整理概念前讀 [guide/concept-modeling-guide.md](guide/concept-modeling-guide.md) |
+| 資料模型、知識圖譜、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/graph.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md)；新增或整理詞義與關係前讀 [guide/sense-modeling-guide.md](guide/sense-modeling-guide.md) |
 | Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |
 | 學習路線（故事、章、集）與練習題 | `shared/roadmap.ts`、`shared/exercise.ts`、`src/modules/RoadmapView.tsx`、`content/stories/`、`content/languages/` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「學習路線（故事）」；畫面見 [specs/ui-design-spec.md](specs/ui-design-spec.md) |
 | 字卡、SRS、已熟練與語言設定 | `shared/srs.ts`、`src/modules/ReviewView.tsx`、`src/modules/CardsView.tsx`、`src/reviewQueue.ts`、`src/settings.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「字卡與 SRS」「使用者設定」 |
@@ -26,6 +26,7 @@
 | 畫面與樣式 | `src/modules/`、`src/components/`、`src/styles/` | [specs/ui-design-spec.md](specs/ui-design-spec.md)（tokens、版面、複習互動）；驗收見 [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |
 | 建置、測試與交付 | `tests/`、`package.json` | [tech/tech-stack.md](tech/tech-stack.md)、[rules/verification-rules.md](rules/verification-rules.md) |
 | 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |
+| 為什麼移除 Concept、改以詞義為核心；v1 → v2 遷移 | `shared/model.ts`、`shared/graph.ts`、`shared/migrate.ts`、`server/vault.ts` | [design/sense-centric-model-design.md](design/sense-centric-model-design.md)（背景與決定）；現行規則以 [specs/data-model-spec.md](specs/data-model-spec.md) 為準 |
 | Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
 
 ## 文件分類與放置規則（Classification & placement rules）

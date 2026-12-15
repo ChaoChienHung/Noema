@@ -5,7 +5,7 @@
  *   題目  → 選擇題、填空題、句子改寫
  *   概念  → 不在這裡，仍用字卡
  */
-import type { ContentGraph } from './graph.ts'
+import { definitionIn, type ContentGraph } from './graph.ts'
 import type { LangSymbol, Question } from './model.ts'
 import { BLANK_PATTERN, HIGHLIGHT_PATTERN } from './model.ts'
 
@@ -133,15 +133,18 @@ export function questionSupportsSystemLang(q: Question, systemLang: string): boo
   return !q.systemLang || q.systemLang === systemLang
 }
 
+/** 填空題的提示：題目連到的詞義用系統語言寫的定義，雙語模式另補系統語言的翻譯。 */
 function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang: string }): string | undefined {
-  if (!context || !q.conceptIds.length) return undefined
-  const entries = q.conceptIds
-    .map((cid) => {
-      const def = context.graph.definitionFor(cid, q.lang, context.systemLang)
+  if (!context || !q.senseIds.length) return undefined
+  const entries = q.senseIds
+    .map((sid) => {
+      const word = context.graph.word(sid)
+      if (!word) return ''
+      const def = definitionIn(word, context.systemLang)
       const trans =
         context.systemLang !== q.lang
           ? context.graph
-              .wordsFor(cid, context.systemLang)
+              .translations(sid, context.systemLang)
               .map((w) => w.lexeme.form)
               .join('、')
           : ''

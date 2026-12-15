@@ -2,46 +2,46 @@
  * 新增單字、補資料、建立關係時共用的小工具：組出要送進一般匯入流程的資料。
  * 一律走 /api/import（驗證 → 合併 → 參照檢查），不另開寫入入口。
  */
-import type { ContentGraph } from '../shared/graph.ts'
-import type { RelationType } from '../shared/model.ts'
+import { relationTypeOf, type ContentGraph, type RelationKind } from '../shared/graph.ts'
+import { EXCHANGE_VERSION, normalizeRelation, type RelationType, type SOURCES } from '../shared/model.ts'
+
+type Source = (typeof SOURCES)[number]
 
 export interface Draft {
-  concepts: { id: string; tags?: string[] }[]
-  lexemes: { id: string; lang: string; form: string; pronunciation?: string }[]
+  lexemes: { id: string; lang: string; form: string; pronunciation?: string; tags?: string[] }[]
   senses: {
     id: string
     lexemeId: string
-    conceptId: string
     definition?: string
     definitionTranslations?: Record<string, string>
     examples: { text: string }[]
+    source: Source
   }[]
   relations: { from: string; type: RelationType; to: string }[]
 }
 
-export const emptyDraft = (): Draft => ({ concepts: [], lexemes: [], senses: [], relations: [] })
+export const emptyDraft = (): Draft => ({ lexemes: [], senses: [], relations: [] })
 
-export const newConceptId = () => `concept.user.${crypto.randomUUID()}`
+/** 關係的另一端：現有的詞義，或當場新增的詞（新的詞義，還沒有定義，是一張待補的卡）。 */
+export type Target = { kind: 'existing'; senseId: string } | { kind: 'new'; lang: string; form: string }
 
 /**
- * 把某語言的詞接到概念上。同一語言已經有寫法相同的詞時沿用它（一詞多義），否則建立新詞。
- * 這個詞已經接在這個概念上時什麼都不加，回傳 false。
+ * 加一個新的詞義。同一語言已經有寫法相同的詞時接在它底下（一詞多義），否則建立新詞。
  * definitions 以語言代碼為鍵：和詞同語言的放進 definition，其他語言的放進 definitionTranslations。
+ * 回傳新詞義的 ID；form 是空白時回傳 undefined。
  */
-export function attachWord(
+export function addSense(
   graph: ContentGraph,
   draft: Draft,
-  conceptId: string,
   lang: string,
   form: string,
-  extra: { pronunciation?: string; definitions?: Record<string, string>; example?: string } = {},
-): boolean {
+  extra: { pronunciation?: string; definitions?: Record<string, string>; example?: string; source?: Source; tags?: string[] } = {},
+): string | undefined {
   const text = form.trim()
-  if (!text) return false
+  if (!text) return undefined
   const existing =
     graph.lexemesByForm(lang, text)[0] ??
     draft.lexemes.find((l) => l.lang === lang && l.form.toLowerCase() === text.toLowerCase())
-  if (existing && graph.wordsFor(conceptId, lang).some((w) => w.lexeme.id === existing.id)) return false
   const lexemeId = existing?.id ?? `lex.${lang}.${crypto.randomUUID()}`
   if (!existing) {
     draft.lexemes.push({
@@ -49,18 +49,34 @@ export function attachWord(
       lang,
       form: text,
       ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
+      ...(extra.tags?.length ? { tags: extra.tags } : {}),
     })
   }
   const { definition, definitionTranslations } = splitDefinitions(lang, extra.definitions)
+  const id = `sense.${crypto.randomUUID()}`
   draft.senses.push({
-    id: `sense.${crypto.randomUUID()}`,
+    id,
     lexemeId,
-    conceptId,
     ...(definition ? { definition } : {}),
     ...(definitionTranslations ? { definitionTranslations } : {}),
     examples: extra.example?.trim() ? [{ text: extra.example.trim() }] : [],
+    source: extra.source ?? 'manual',
   })
-  return true
+  return id
+}
+
+/** 關係的另一端要接到哪個詞義：現有的直接用；新的就建一個沒有定義的詞義。 */
+export function resolveTarget(graph: ContentGraph, draft: Draft, target: Target, source: Source = 'manual'): string | undefined {
+  if (target.kind === 'existing') return target.senseId
+  return addSense(graph, draft, target.lang, target.form, { source, tags: ['my-words'] })
+}
+
+/** 加一條關係（對稱，存排序後的方向）；同一條或連到自己時略過。 */
+export function relate(graph: ContentGraph, draft: Draft, a: string, kind: RelationKind, b: string): void {
+  if (a === b || graph.hasRelation(a, kind, b)) return
+  const relation = normalizeRelation({ from: a, type: relationTypeOf(kind), to: b })
+  if (draft.relations.some((r) => r.from === relation.from && r.to === relation.to && r.type === relation.type)) return
+  draft.relations.push(relation)
 }
 
 /** 把「語言 → 定義」分成詞本身語言的 definition 與其他語言的 definitionTranslations；空白的略過。 */
@@ -80,5 +96,5 @@ export function splitDefinitions(
 }
 
 export function toExchangeFile(draft: Draft) {
-  return { format: 'noema', version: 1, ...draft }
+  return { format: 'noema', version: EXCHANGE_VERSION, ...draft }
 }

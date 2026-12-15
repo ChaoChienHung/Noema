@@ -1,103 +1,16 @@
 {
   "format": "noema",
-  "version": 1,
-  "concepts": [
-    {
-      "id": "concept.rice",
-      "gloss": "rice（稻米，總稱）",
-      "tags": [
-        "food",
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.rice_grain",
-      "gloss": "rice grain（生米）",
-      "tags": [
-        "food",
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.cooked_rice",
-      "gloss": "cooked rice（煮熟的飯）",
-      "tags": [
-        "food",
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.rice_plant",
-      "gloss": "rice plant（稻子）",
-      "tags": [
-        "food",
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.meal",
-      "gloss": "meal（一餐）",
-      "tags": [
-        "food",
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.water",
-      "gloss": "water",
-      "tags": [
-        "food",
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.big",
-      "gloss": "big / large",
-      "tags": [
-        "sample"
-      ]
-    },
-    {
-      "id": "concept.small",
-      "gloss": "small",
-      "tags": [
-        "sample"
-      ]
-    }
-  ],
-  "relations": [
-    {
-      "from": "concept.rice_grain",
-      "type": "is_a",
-      "to": "concept.rice"
-    },
-    {
-      "from": "concept.cooked_rice",
-      "type": "is_a",
-      "to": "concept.rice"
-    },
-    {
-      "from": "concept.rice_plant",
-      "type": "is_a",
-      "to": "concept.rice"
-    },
-    {
-      "from": "concept.cooked_rice",
-      "type": "relates_to",
-      "to": "concept.meal"
-    },
-    {
-      "from": "concept.big",
-      "type": "opposite_of",
-      "to": "concept.small"
-    }
-  ],
+  "version": 2,
   "lexemes": [
     {
       "id": "lex.zh.daomi",
       "lang": "zh-Hant",
       "form": "稻米",
-      "pronunciation": "dàomǐ"
+      "pronunciation": "dàomǐ",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.zh.mi",
@@ -106,7 +19,11 @@
       "pronunciation": "mǐ",
       "langData": {
         "measureWord": "包"
-      }
+      },
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.zh.fan",
@@ -115,13 +32,21 @@
       "pronunciation": "fàn",
       "langData": {
         "measureWord": "碗"
-      }
+      },
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.zh.dao",
       "lang": "zh-Hant",
       "form": "稻",
-      "pronunciation": "dào"
+      "pronunciation": "dào",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.zh.shui",
@@ -130,98 +55,163 @@
       "pronunciation": "shuǐ",
       "langData": {
         "measureWord": "杯"
-      }
+      },
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.zh.da",
       "lang": "zh-Hant",
       "form": "大",
-      "pronunciation": "dà"
+      "pronunciation": "dà",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.zh.xiao",
       "lang": "zh-Hant",
       "form": "小",
-      "pronunciation": "xiǎo"
+      "pronunciation": "xiǎo",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.id.beras",
       "lang": "id",
-      "form": "beras"
+      "form": "beras",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.id.nasi",
       "lang": "id",
-      "form": "nasi"
+      "form": "nasi",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.id.padi",
       "lang": "id",
-      "form": "padi"
+      "form": "padi",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.id.air",
       "lang": "id",
-      "form": "air"
+      "form": "air",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.id.besar",
       "lang": "id",
-      "form": "besar"
+      "form": "besar",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.id.kecil",
       "lang": "id",
-      "form": "kecil"
+      "form": "kecil",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.en.rice",
       "lang": "en",
       "form": "rice",
-      "pronunciation": "/raɪs/"
+      "pronunciation": "/raɪs/",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.en.meal",
       "lang": "en",
-      "form": "meal"
+      "form": "meal",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.en.water",
       "lang": "en",
-      "form": "water"
+      "form": "water",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.en.big",
       "lang": "en",
-      "form": "big"
+      "form": "big",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.en.large",
       "lang": "en",
-      "form": "large"
+      "form": "large",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.en.small",
       "lang": "en",
-      "form": "small"
+      "form": "small",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.ssal",
       "lang": "ko",
       "form": "쌀",
-      "pronunciation": "ssal"
+      "pronunciation": "ssal",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.bap",
       "lang": "ko",
       "form": "밥",
-      "pronunciation": "bap"
+      "pronunciation": "bap",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.byeo",
       "lang": "ko",
       "form": "벼",
-      "pronunciation": "byeo"
+      "pronunciation": "byeo",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.siksa",
@@ -230,39 +220,51 @@
       "pronunciation": "siksa",
       "langData": {
         "hanja": "食事"
-      }
+      },
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.mul",
       "lang": "ko",
       "form": "물",
-      "pronunciation": "mul"
+      "pronunciation": "mul",
+      "tags": [
+        "food",
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.keuda",
       "lang": "ko",
       "form": "크다",
-      "pronunciation": "keuda"
+      "pronunciation": "keuda",
+      "tags": [
+        "sample"
+      ]
     },
     {
       "id": "lex.ko.jakda",
       "lang": "ko",
       "form": "작다",
-      "pronunciation": "jakda"
+      "pronunciation": "jakda",
+      "tags": [
+        "sample"
+      ]
     }
   ],
   "senses": [
     {
       "id": "sense.zh.daomi",
       "lexemeId": "lex.zh.daomi",
-      "conceptId": "concept.rice",
       "register": "formal",
       "note": "總稱，多用於農業、產業等書面語境。"
     },
     {
       "id": "sense.zh.mi",
       "lexemeId": "lex.zh.mi",
-      "conceptId": "concept.rice_grain",
       "examples": [
         {
           "text": "我去買一包米。",
@@ -276,7 +278,6 @@
     {
       "id": "sense.zh.fan.cooked",
       "lexemeId": "lex.zh.fan",
-      "conceptId": "concept.cooked_rice",
       "examples": [
         {
           "text": "我吃了一碗飯。",
@@ -290,7 +291,6 @@
     {
       "id": "sense.zh.fan.meal",
       "lexemeId": "lex.zh.fan",
-      "conceptId": "concept.meal",
       "note": "「吃飯」常泛指吃一餐，不一定有吃米飯。",
       "examples": [
         {
@@ -305,7 +305,6 @@
     {
       "id": "sense.zh.dao",
       "lexemeId": "lex.zh.dao",
-      "conceptId": "concept.rice_plant",
       "examples": [
         {
           "text": "田裡種滿了稻。",
@@ -319,7 +318,6 @@
     {
       "id": "sense.zh.shui",
       "lexemeId": "lex.zh.shui",
-      "conceptId": "concept.water",
       "examples": [
         {
           "text": "請給我一杯水。",
@@ -332,18 +330,15 @@
     },
     {
       "id": "sense.zh.da",
-      "lexemeId": "lex.zh.da",
-      "conceptId": "concept.big"
+      "lexemeId": "lex.zh.da"
     },
     {
       "id": "sense.zh.xiao",
-      "lexemeId": "lex.zh.xiao",
-      "conceptId": "concept.small"
+      "lexemeId": "lex.zh.xiao"
     },
     {
       "id": "sense.id.beras",
       "lexemeId": "lex.id.beras",
-      "conceptId": "concept.rice_grain",
       "examples": [
         {
           "text": "Saya membeli sekarung beras.",
@@ -357,7 +352,6 @@
     {
       "id": "sense.id.nasi.cooked",
       "lexemeId": "lex.id.nasi",
-      "conceptId": "concept.cooked_rice",
       "examples": [
         {
           "text": "Saya makan nasi goreng.",
@@ -371,7 +365,6 @@
     {
       "id": "sense.id.nasi.meal",
       "lexemeId": "lex.id.nasi",
-      "conceptId": "concept.meal",
       "register": "informal",
       "note": "口語中「makan nasi」常泛指吃正餐，和中文「吃飯」很像。",
       "examples": [
@@ -387,7 +380,6 @@
     {
       "id": "sense.id.padi",
       "lexemeId": "lex.id.padi",
-      "conceptId": "concept.rice_plant",
       "examples": [
         {
           "text": "Petani menanam padi di sawah.",
@@ -401,7 +393,6 @@
     {
       "id": "sense.id.air",
       "lexemeId": "lex.id.air",
-      "conceptId": "concept.water",
       "examples": [
         {
           "text": "Minta segelas air.",
@@ -414,18 +405,15 @@
     },
     {
       "id": "sense.id.besar",
-      "lexemeId": "lex.id.besar",
-      "conceptId": "concept.big"
+      "lexemeId": "lex.id.besar"
     },
     {
       "id": "sense.id.kecil",
-      "lexemeId": "lex.id.kecil",
-      "conceptId": "concept.small"
+      "lexemeId": "lex.id.kecil"
     },
     {
       "id": "sense.en.rice.grain",
       "lexemeId": "lex.en.rice",
-      "conceptId": "concept.rice_grain",
       "note": "英文生米、熟飯、稻子都叫 rice，需要時說 uncooked rice、rice plant 等。",
       "examples": [
         {
@@ -440,7 +428,6 @@
     {
       "id": "sense.en.rice.cooked",
       "lexemeId": "lex.en.rice",
-      "conceptId": "concept.cooked_rice",
       "examples": [
         {
           "text": "I had rice for lunch.",
@@ -454,7 +441,6 @@
     {
       "id": "sense.en.rice.plant",
       "lexemeId": "lex.en.rice",
-      "conceptId": "concept.rice_plant",
       "examples": [
         {
           "text": "Rice grows in flooded fields.",
@@ -467,13 +453,11 @@
     },
     {
       "id": "sense.en.meal",
-      "lexemeId": "lex.en.meal",
-      "conceptId": "concept.meal"
+      "lexemeId": "lex.en.meal"
     },
     {
       "id": "sense.en.water",
       "lexemeId": "lex.en.water",
-      "conceptId": "concept.water",
       "examples": [
         {
           "text": "Can I have a glass of water?",
@@ -487,25 +471,21 @@
     {
       "id": "sense.en.big",
       "lexemeId": "lex.en.big",
-      "conceptId": "concept.big",
       "register": "neutral"
     },
     {
       "id": "sense.en.large",
       "lexemeId": "lex.en.large",
-      "conceptId": "concept.big",
       "register": "formal",
       "note": "比 big 正式，常用於尺寸、數量（a large amount）。"
     },
     {
       "id": "sense.en.small",
-      "lexemeId": "lex.en.small",
-      "conceptId": "concept.small"
+      "lexemeId": "lex.en.small"
     },
     {
       "id": "sense.ko.ssal",
       "lexemeId": "lex.ko.ssal",
-      "conceptId": "concept.rice_grain",
       "examples": [
         {
           "text": "쌀 한 포대를 샀어요.",
@@ -519,7 +499,6 @@
     {
       "id": "sense.ko.bap.cooked",
       "lexemeId": "lex.ko.bap",
-      "conceptId": "concept.cooked_rice",
       "examples": [
         {
           "text": "밥 한 공기 주세요.",
@@ -533,7 +512,6 @@
     {
       "id": "sense.ko.bap.meal",
       "lexemeId": "lex.ko.bap",
-      "conceptId": "concept.meal",
       "register": "informal",
       "note": "「밥 먹었어?」字面是「吃飯了嗎」，常當問候用，和中文、印尼文的說法很像。",
       "examples": [
@@ -549,7 +527,6 @@
     {
       "id": "sense.ko.byeo",
       "lexemeId": "lex.ko.byeo",
-      "conceptId": "concept.rice_plant",
       "examples": [
         {
           "text": "논에 벼가 자라고 있어요.",
@@ -563,7 +540,6 @@
     {
       "id": "sense.ko.siksa",
       "lexemeId": "lex.ko.siksa",
-      "conceptId": "concept.meal",
       "register": "formal",
       "note": "漢字詞（食事），比 밥 正式，常見於餐廳、公告與敬語。",
       "examples": [
@@ -579,7 +555,6 @@
     {
       "id": "sense.ko.mul",
       "lexemeId": "lex.ko.mul",
-      "conceptId": "concept.water",
       "examples": [
         {
           "text": "물 좀 주세요.",
@@ -593,7 +568,6 @@
     {
       "id": "sense.ko.keuda",
       "lexemeId": "lex.ko.keuda",
-      "conceptId": "concept.big",
       "note": "韓文形容詞是用言，會像動詞一樣變化：크다 → 커요、큰 집（大房子）。",
       "examples": [
         {
@@ -608,7 +582,6 @@
     {
       "id": "sense.ko.jakda",
       "lexemeId": "lex.ko.jakda",
-      "conceptId": "concept.small",
       "examples": [
         {
           "text": "방이 작아요.",
@@ -618,6 +591,283 @@
           }
         }
       ]
+    }
+  ],
+  "relations": [
+    {
+      "from": "sense.id.beras",
+      "type": "synonym",
+      "to": "sense.zh.mi"
+    },
+    {
+      "from": "sense.en.rice.grain",
+      "type": "synonym",
+      "to": "sense.zh.mi"
+    },
+    {
+      "from": "sense.ko.ssal",
+      "type": "synonym",
+      "to": "sense.zh.mi"
+    },
+    {
+      "from": "sense.en.rice.grain",
+      "type": "synonym",
+      "to": "sense.id.beras"
+    },
+    {
+      "from": "sense.id.beras",
+      "type": "synonym",
+      "to": "sense.ko.ssal"
+    },
+    {
+      "from": "sense.en.rice.grain",
+      "type": "synonym",
+      "to": "sense.ko.ssal"
+    },
+    {
+      "from": "sense.id.nasi.cooked",
+      "type": "synonym",
+      "to": "sense.zh.fan.cooked"
+    },
+    {
+      "from": "sense.en.rice.cooked",
+      "type": "synonym",
+      "to": "sense.zh.fan.cooked"
+    },
+    {
+      "from": "sense.ko.bap.cooked",
+      "type": "synonym",
+      "to": "sense.zh.fan.cooked"
+    },
+    {
+      "from": "sense.en.rice.cooked",
+      "type": "synonym",
+      "to": "sense.id.nasi.cooked"
+    },
+    {
+      "from": "sense.id.nasi.cooked",
+      "type": "synonym",
+      "to": "sense.ko.bap.cooked"
+    },
+    {
+      "from": "sense.en.rice.cooked",
+      "type": "synonym",
+      "to": "sense.ko.bap.cooked"
+    },
+    {
+      "from": "sense.id.nasi.meal",
+      "type": "synonym",
+      "to": "sense.zh.fan.meal"
+    },
+    {
+      "from": "sense.en.meal",
+      "type": "synonym",
+      "to": "sense.zh.fan.meal"
+    },
+    {
+      "from": "sense.ko.bap.meal",
+      "type": "synonym",
+      "to": "sense.zh.fan.meal"
+    },
+    {
+      "from": "sense.ko.siksa",
+      "type": "synonym",
+      "to": "sense.zh.fan.meal"
+    },
+    {
+      "from": "sense.en.meal",
+      "type": "synonym",
+      "to": "sense.id.nasi.meal"
+    },
+    {
+      "from": "sense.id.nasi.meal",
+      "type": "synonym",
+      "to": "sense.ko.bap.meal"
+    },
+    {
+      "from": "sense.id.nasi.meal",
+      "type": "synonym",
+      "to": "sense.ko.siksa"
+    },
+    {
+      "from": "sense.en.meal",
+      "type": "synonym",
+      "to": "sense.ko.bap.meal"
+    },
+    {
+      "from": "sense.en.meal",
+      "type": "synonym",
+      "to": "sense.ko.siksa"
+    },
+    {
+      "from": "sense.ko.bap.meal",
+      "type": "synonym",
+      "to": "sense.ko.siksa"
+    },
+    {
+      "from": "sense.id.padi",
+      "type": "synonym",
+      "to": "sense.zh.dao"
+    },
+    {
+      "from": "sense.en.rice.plant",
+      "type": "synonym",
+      "to": "sense.zh.dao"
+    },
+    {
+      "from": "sense.ko.byeo",
+      "type": "synonym",
+      "to": "sense.zh.dao"
+    },
+    {
+      "from": "sense.en.rice.plant",
+      "type": "synonym",
+      "to": "sense.id.padi"
+    },
+    {
+      "from": "sense.id.padi",
+      "type": "synonym",
+      "to": "sense.ko.byeo"
+    },
+    {
+      "from": "sense.en.rice.plant",
+      "type": "synonym",
+      "to": "sense.ko.byeo"
+    },
+    {
+      "from": "sense.id.air",
+      "type": "synonym",
+      "to": "sense.zh.shui"
+    },
+    {
+      "from": "sense.en.water",
+      "type": "synonym",
+      "to": "sense.zh.shui"
+    },
+    {
+      "from": "sense.ko.mul",
+      "type": "synonym",
+      "to": "sense.zh.shui"
+    },
+    {
+      "from": "sense.en.water",
+      "type": "synonym",
+      "to": "sense.id.air"
+    },
+    {
+      "from": "sense.id.air",
+      "type": "synonym",
+      "to": "sense.ko.mul"
+    },
+    {
+      "from": "sense.en.water",
+      "type": "synonym",
+      "to": "sense.ko.mul"
+    },
+    {
+      "from": "sense.id.besar",
+      "type": "synonym",
+      "to": "sense.zh.da"
+    },
+    {
+      "from": "sense.en.big",
+      "type": "synonym",
+      "to": "sense.zh.da"
+    },
+    {
+      "from": "sense.en.large",
+      "type": "synonym",
+      "to": "sense.zh.da"
+    },
+    {
+      "from": "sense.ko.keuda",
+      "type": "synonym",
+      "to": "sense.zh.da"
+    },
+    {
+      "from": "sense.en.big",
+      "type": "synonym",
+      "to": "sense.id.besar"
+    },
+    {
+      "from": "sense.en.large",
+      "type": "synonym",
+      "to": "sense.id.besar"
+    },
+    {
+      "from": "sense.id.besar",
+      "type": "synonym",
+      "to": "sense.ko.keuda"
+    },
+    {
+      "from": "sense.en.big",
+      "type": "synonym",
+      "to": "sense.en.large"
+    },
+    {
+      "from": "sense.en.big",
+      "type": "synonym",
+      "to": "sense.ko.keuda"
+    },
+    {
+      "from": "sense.en.large",
+      "type": "synonym",
+      "to": "sense.ko.keuda"
+    },
+    {
+      "from": "sense.id.kecil",
+      "type": "synonym",
+      "to": "sense.zh.xiao"
+    },
+    {
+      "from": "sense.en.small",
+      "type": "synonym",
+      "to": "sense.zh.xiao"
+    },
+    {
+      "from": "sense.ko.jakda",
+      "type": "synonym",
+      "to": "sense.zh.xiao"
+    },
+    {
+      "from": "sense.en.small",
+      "type": "synonym",
+      "to": "sense.id.kecil"
+    },
+    {
+      "from": "sense.id.kecil",
+      "type": "synonym",
+      "to": "sense.ko.jakda"
+    },
+    {
+      "from": "sense.en.small",
+      "type": "synonym",
+      "to": "sense.ko.jakda"
+    },
+    {
+      "from": "sense.zh.da",
+      "type": "antonym",
+      "to": "sense.zh.xiao"
+    },
+    {
+      "from": "sense.id.besar",
+      "type": "antonym",
+      "to": "sense.id.kecil"
+    },
+    {
+      "from": "sense.en.big",
+      "type": "antonym",
+      "to": "sense.en.small"
+    },
+    {
+      "from": "sense.en.large",
+      "type": "antonym",
+      "to": "sense.en.small"
+    },
+    {
+      "from": "sense.ko.jakda",
+      "type": "antonym",
+      "to": "sense.ko.keuda"
     }
   ],
   "questions": [
@@ -633,14 +883,14 @@
       ],
       "answer": "nasi",
       "explanation": "煮熟的飯是 nasi；beras 是生米，padi 是田裡的稻。",
-      "conceptIds": [
-        "concept.cooked_rice"
-      ],
       "difficulty": 2,
       "source": "manual",
       "tags": [
         "food",
         "sample"
+      ],
+      "senseIds": [
+        "sense.id.nasi.cooked"
       ]
     },
     {
@@ -648,14 +898,14 @@
       "type": "fill_in_blank",
       "lang": "id",
       "prompt": "Minta segelas {{air}}.（請給我一杯水。）",
-      "conceptIds": [
-        "concept.water"
-      ],
       "difficulty": 1,
       "source": "manual",
       "tags": [
         "food",
         "sample"
+      ],
+      "senseIds": [
+        "sense.id.air"
       ]
     },
     {
@@ -670,14 +920,14 @@
       ],
       "answer": "밥",
       "explanation": "煮熟的飯是 밥；쌀 是生米，벼 是田裡的稻。",
-      "conceptIds": [
-        "concept.cooked_rice"
-      ],
       "difficulty": 2,
       "source": "manual",
       "tags": [
         "food",
         "sample"
+      ],
+      "senseIds": [
+        "sense.ko.bap.cooked"
       ]
     }
   ]

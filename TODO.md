@@ -19,7 +19,8 @@
 ## Agent-friendly
 
 - [ ] P1 手動建立內容
-  - **Scope:** Concept、Lexeme、Sense、概念關係的編輯器（新增詞時可搜尋並連到既有概念）；選擇題、填空題（`{{blank}}` 語法，參考 Mentorion 的 `ManualQuestionComposer`）、閱讀測驗（Passage + 多題）。
+  - **Context:** 新增單字（新的詞或新的意思）與在詞庫新增、移除詞義關係已經可以用。
+  - **Scope:** 編輯與刪除既有的詞、詞義（定義、例句、讀音、標籤）；選擇題、填空題（`{{blank}}` 語法，參考 Mentorion 的 `ManualQuestionComposer`）、閱讀測驗（Passage + 多題）。
   - **Acceptance:** 建立的內容走 `/api/import` 的同一套驗證寫入；錯誤顯示在對應欄位旁。
 
 - [ ] P1 介面多語化
@@ -30,7 +31,7 @@
 - [ ] P2 韓文用言變化
   - **Context:** 形容詞與動詞只存辭書形（크다），實際文本（例如韓漫對白）多半是變化後的形式（커요、큰）。
   - **Scope:** 韓文 Lexeme 的 `langData` 記錄變化類型；練習畫面能從變化形找回辭書形。可能放進語言包（`languages/ko/`）的文法部分。
-  - **Acceptance:** 看到 커요 能查到 크다 的概念頁。
+  - **Acceptance:** 看到 커요 能查到 크다 在詞庫的定義組。
 
 - [ ] P2 韓文拼字練習與收尾音
   - **Context:** 字母卡只練單一字母；讀韓文還要會把字母拼成音節（ㄱ + ㅏ = 가）與收尾音（받침）的唸法。
@@ -44,9 +45,10 @@
   - **Context:** 目前字卡是「看學習語言的詞 → 想意思」（辨識）。
   - **Acceptance:** 可選擇加入「看系統語言或圖片 → 說出學習語言的詞」的卡片，進度與辨識卡分開記；單語模式下不提供。
 
-- [ ] P2 詞的局部視圖
-  - **Context:** 目前局部圖以概念為中心；從詞出發看它的所有意思也很有用。
-  - **Acceptance:** 點擊詞時顯示該詞所有詞義與各自連到的概念。
+- [ ] P2 用多語言 embedding 推薦相關詞
+  - **Context:** 「推薦單字」目前只從已有的關係往外走一步（`ContentGraph.recommend`），圖還稀疏時推薦很少。設計見 [sense-centric-model-design.md](docs/design/sense-centric-model-design.md)「推薦相關詞」的第二階段。
+  - **Scope:** 用多語言的 word／sentence embedding（不用只支援單一語言的 word2vec）算詞義之間的相似度，當推薦的補充來源；要能離線、不進 Vault 內容檔。選哪個模型、算好的向量放哪裡，開工前要和作者確認（可能是新依賴）。
+  - **Acceptance:** 沒有任何關係的詞義也能看到推薦；推薦一樣點了才連上；沒有 embedding 時退回現在的一步推薦。
 
 - [ ] P2 通用的 `LearningTaskRequest`
   - **Scope:** `server/ai.ts`、`shared/`；依 [ai-provider-spec](docs/specs/ai-provider-spec.md)。AI 出題已有自己的請求格式（`shared/questionBridge.ts`），之後的 task 再收斂成 `LearningTaskRequest`。
@@ -56,10 +58,10 @@
   - **Acceptance:** 沿用 AI 出題的 Prompt / 解析方式，產生結果以交換格式回傳，走同一個匯入預覽與衝突處理流程。
 
 - [ ] P2 句型替換造句（Mode B）
-  - **Acceptance:** 使用者用目前的 Concept 套入句型，AI 回傳正確與否與修正建議。
+  - **Acceptance:** 使用者用目前在學的詞套入句型，AI 回傳正確與否與修正建議。
 
 - [ ] P2 每個 Vault 檔案帶 `kind` 與 `schemaVersion` 標頭
-  - **Context:** 目前一個實體一個檔，以最外層的鍵（如 `"question"`）區分類型；版本只存在 `vault.json` 與匯出檔，整個 Vault 共用一個版本。字卡仍從概念、詞與詞義推導，不另存成檔。
+  - **Context:** 目前一個實體一個檔，以最外層的鍵（如 `"question"`）區分類型；版本只存在 `vault.json` 與匯出檔，整個 Vault 共用一個版本。字卡仍從詞義推導，不另存成檔。
   - **Scope:** `shared/model.ts` 改成以 `kind`、`schemaVersion` 判別的 schema，各類型可以個別遷移；`server/vault.ts` 讀寫；`shared/exchange.ts` 與 AI 出題的解析共用同一套。這會改 Vault 結構與交換格式，開工前要和作者確認，並附上現有 Noema-Vault 的遷移。
   - **Acceptance:** 每個檔案都寫成 `{ "kind", "schemaVersion", "data" }`；舊格式的 Vault 能自動遷移；未知類型或較新版本的檔案只把該檔標成唯讀並警告，App 仍可使用；有對應測試。
 
@@ -67,19 +69,19 @@
   - **Context:** zod 隨 `shared/` 進入前端 bundle（約 330 KB）。本機工具影響不大，有需要再處理。
 
 - [ ] P2 字卡消失後再出現時的進度處理
-  - **Context:** 字卡從「概念 × 語言」推導，不另外存；刪掉詞會讓字卡消失，但 `ReviewState` 和內容分開存放，舊紀錄還在。之後同一個概念的詞加回來，字卡會重新出現。
-  - **Decision（2026-12-15）:** 刪除時不清掉 `ReviewState`，讓它當孤兒留著（便宜，也能救回誤刪）。字卡回來時預設接續舊排程，舊 `dueDate` 已過就當天到期，交給 SM-2 處理逾期，不另外重算。只有回來的是另一個詞（同一個概念換了詞形）才從頭開始：`ReviewState` 記下當時的 lexeme id，對不上就重設。
+  - **Context:** 字卡就是詞義，進度依詞義 ID（`sense:<id>`）記錄；刪掉詞義會讓字卡消失，但 `ReviewState` 和內容分開存放，舊紀錄還在。同一個詞義 ID 加回來（例如重新匯入內容包），字卡會重新出現。
+  - **Decision（2026-12-15）:** 刪除時不清掉 `ReviewState`，讓它當孤兒留著（便宜，也能救回誤刪）。字卡回來時預設接續舊排程，舊 `dueDate` 已過就當天到期，交給 SM-2 處理逾期，不另外重算。換成另一個詞時詞義 ID 本來就不同，自然從頭開始（改成詞義為核心後，原本「記下 lexeme id」的做法不需要了）。
   - **Scope:** `shared/srs.ts` 與讀取 `ReviewState` 的地方；`docs/specs/data-model-spec.md`「字卡與 SRS」同步。介面若要讓使用者選，沿用取消「已熟練」時的「接續原本進度／重新計算」。
-  - **Acceptance:** 刪詞再加回同一個詞，排程延續；換成不同詞形，排程從今天重新開始；刪除不會移除進度檔裡的紀錄。
+  - **Acceptance:** 刪掉詞義再加回同一個 ID，排程延續；刪除不會移除進度檔裡的紀錄。
 
 ## Author-driven
 
 - [ ] P1 第一批種子內容
-  - **Decision needed:** 先做哪個主題（例：食物、家庭、地點）與多少個 Concept。
+  - **Decision needed:** 先做哪個主題（例：食物、家庭、地點）與多少個詞。
   - **Acceptance:** `content/` 有一個可匯入的內容包，通過 `tests/content.test.ts`。
 
 - [ ] P2 句型清單
-  - **Decision needed:** 三種語言各自的基本句型，以及如何對應到 Concept。
+  - **Decision needed:** 三種語言各自的基本句型，以及如何對應到詞義。
 
 - [ ] P2 進度檔的 Git 衝突策略
   - **Decision needed:** 兩台電腦都複習過時 `progress/review-states.json` 容易衝突。選項：維持單檔並以較新為準、改成每個項目一行（JSON Lines）、或每天一個檔案。
@@ -96,5 +98,5 @@
 - Chrome Side Panel 擴充功能。
 - 新增語言：西班牙文、法文。
 - 語言包拆成獨立 repo：暫不拆（2026-12-15 決定）。`content/languages/` 四個語言約 104 KB，拆出去省不到記憶體，卻要跨 repo 對 schema 版本、多 clone 一個 repo、兩邊一起測。若在意執行時記憶體，先改成只載入正在學的語言；等語言包帶音檔、圖片等大檔時再評估另一個 repo、Git LFS 或 release 附件。
-- Vault 規模與伺服器記憶體快取：已實作（`Vault({ cache: true })` + `fs.watch` 失效，見 `REVIEW.md` 2026-12-14）。量測背景：5,000 個概念（約 25,000 檔）讀整個 Vault 要 2.4–2.7 秒，建圖譜索引 14 ms，瓶頸在每個請求重讀。之後若要省掉重讀也可以改成只重讀變動的檔案。
+- Vault 規模與伺服器記憶體快取：已實作（`Vault({ cache: true })` + `fs.watch` 失效，見 `REVIEW.md` 2026-12-14）。量測背景（version 1 時）：5,000 個概念（約 25,000 檔）讀整個 Vault 要 2.4–2.7 秒，建圖譜索引 14 ms，瓶頸在每個請求重讀。之後若要省掉重讀也可以改成只重讀變動的檔案。
 - 外出時用手機連本機（Tailscale，之後研究）：熱點同網段的 `dev:lan` 只在電腦旁邊可用。Tailscale 以 WireGuard 建私人點對點網路（tailnet），每台裝置得到固定 `100.x.y.z` IP 與 MagicDNS 名稱，協調伺服器只交換金鑰、資料不經過它，打不通時才經 DERP 中繼（仍加密）。手機與電腦登入同一帳號後，手機用 5G 也能連回家裡的電腦，且外人連不到（不同於 ngrok 公開網址；本 App 沒有登入牆，不應公開到網路）。待確認：Vite `server.allowedHosts` 要加 MagicDNS 名稱；`tailscale serve` 可提供 `https://<機器>.<tailnet>.ts.net` 憑證，讓加入主畫面的 PWA 能用離線快取與推播。

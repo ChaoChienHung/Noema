@@ -2,10 +2,11 @@
  * 資料模型與交換格式的 schema（唯一來源）。
  * 契約見 docs/specs/data-model-spec.md；修改欄位前先詢問作者。
  *
- * 知識圖譜：
- *   Lexeme（某語言的詞）──Sense（詞義）──▶ Concept（語言無關的意義）
- *   Concept ──ConceptRelation（is_a、part_of、opposite_of…）──▶ Concept
- * 一個詞可以連到多個概念（一詞多義），一個概念也可以有多個詞（同義詞）。
+ * 知識圖譜（詞義為核心）：
+ *   Lexeme（某語言的詞）──▶ Sense（詞義：一個定義、一張單字卡）
+ *   Sense ──SenseRelation（synonym、antonym、contrast）── Sense
+ * 一詞多義是同一個詞底下的多個詞義；同義、反義、容易混淆都連在詞義上，雙向、不遞移。
+ * 兩端語言不同的 synonym 就是翻譯。
  *
  * 學習路線：故事（Story）分成章（Chapter）與集（Episode），一個故事可以用在多個語言。
  * 集帶進該語言的字母／音標（Symbol）與題目（Question），學完後進 SRS 用不同題型複習。
@@ -27,36 +28,26 @@ const example = z.object({
 })
 
 /**
- * 概念：語言無關的錨點，意思由連到它的詞決定，畫面上也用詞來顯示。
- * gloss 是選填的備註（給編輯的人看），不當作翻譯或定義。
+ * 詞義之間的關係，全部是對稱的（存一筆、兩邊都成立），也都不遞移：
+ *   synonym   同義；兩端語言不同時就是翻譯
+ *   antonym   反義，只連同一個語言
+ *   contrast  容易混淆、值得並排比較，只連同一個語言
  */
-export const conceptSchema = z.object({
-  id,
-  gloss: z.string().min(1).optional(),
-  image: z.string().optional(),
-  tags,
-  createdAt: timestamp,
-  updatedAt: timestamp,
-})
-
-/** 有方向的關係：from is_a to（from 是 to 的一種）、from part_of to。 */
-export const DIRECTED_RELATIONS = ['is_a', 'part_of'] as const
-/** 對稱的關係：存一筆，兩個方向都成立。 */
-export const SYMMETRIC_RELATIONS = ['opposite_of', 'contrasts_with', 'relates_to'] as const
-export const RELATION_TYPES = [...DIRECTED_RELATIONS, ...SYMMETRIC_RELATIONS] as const
+export const RELATION_TYPES = ['synonym', 'antonym', 'contrast'] as const
 export type RelationType = (typeof RELATION_TYPES)[number]
+/** 只能連同一個語言的關係 */
+export const SAME_LANG_RELATIONS: readonly RelationType[] = ['antonym', 'contrast']
 
-export function isSymmetric(type: RelationType): boolean {
-  return (SYMMETRIC_RELATIONS as readonly string[]).includes(type)
-}
-
-export const conceptRelationSchema = z
+export const senseRelationSchema = z
   .object({
     from: id,
     type: z.enum(RELATION_TYPES),
     to: id,
   })
   .refine((r) => r.from !== r.to, { message: '關係不能指向自己', path: ['to'] })
+
+/** 內容從哪裡來：自己加的、AI 產生的、匯入的。字卡頁的「待補」依此分組。 */
+export const SOURCES = ['manual', 'ai', 'import'] as const
 
 export const lexemeSchema = z.object({
   id,
@@ -65,18 +56,21 @@ export const lexemeSchema = z.object({
   pronunciation: z.string().optional(),
   /** 語言特有欄位，例：中文量詞 { measureWord: "碗" }、印尼文詞根 { root: "makan" } */
   langData: z.record(z.string(), z.unknown()).optional(),
+  tags,
   createdAt: timestamp,
   updatedAt: timestamp,
 })
 
 export const REGISTERS = ['formal', 'neutral', 'informal'] as const
 
-/** 詞義：詞與概念之間的一條邊。語感、正式程度、用法差異寫在這裡，不另開概念。 */
+/**
+ * 詞義：詞的一個意思，像字典裡的一個義項，也是一張單字卡。
+ * 同義、反義、翻譯都連在詞義上；語感、正式程度、用法差異寫在 note、register。
+ */
 export const senseSchema = z
   .object({
     id,
     lexemeId: id,
-    conceptId: id,
     /** 這個詞在這個意思下的定義，用詞本身的語言寫 */
     definition: z.string().min(1).optional(),
     /**
@@ -87,6 +81,7 @@ export const senseSchema = z
     note: z.string().min(1).optional(),
     register: z.enum(REGISTERS).optional(),
     examples: z.array(example).default([]),
+    source: z.enum(SOURCES).default('import'),
   })
 
 /** 字母／音標的例詞：只是文字，不連到圖譜。 */
@@ -223,7 +218,7 @@ export const passageSchema = z.object({
   lang,
   title: z.string().min(1),
   body: z.string().min(1),
-  conceptIds: z.array(id).default([]),
+  senseIds: z.array(id).default([]),
   tags,
 })
 
@@ -257,9 +252,9 @@ export const questionSchema = z
     passageId: id.optional(),
     /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
     episodeId: id.optional(),
-    conceptIds: z.array(id).default([]),
+    senseIds: z.array(id).default([]),
     difficulty: z.number().int().min(1).max(5).optional(),
-    source: z.enum(['manual', 'ai', 'import']),
+    source: z.enum(SOURCES),
     tags,
   })
   .superRefine((q, ctx) => {
@@ -289,14 +284,15 @@ export const questionSchema = z
   })
 
 /**
- * 複習進度。字卡不另外存：概念在學習語言裡有詞，就是一張卡，
- * 所以概念的進度依「概念 × 語言」分開記（itemType: concept 時必須有 lang）。
+ * 複習進度。字卡不另外存：每個詞義就是一張單字卡（itemType: sense）。
+ * 詞義、字母、題目本身都屬於某個語言，所以進度不用另外記語言。
  */
-export const reviewStateSchema = z
-  .object({
-  itemType: z.enum(['concept', 'symbol', 'question']),
+export const REVIEW_ITEM_TYPES = ['sense', 'symbol', 'question'] as const
+export type ReviewItemType = (typeof REVIEW_ITEM_TYPES)[number]
+
+export const reviewStateSchema = z.object({
+  itemType: z.enum(REVIEW_ITEM_TYPES),
   itemId: id,
-  lang: lang.optional(),
   easeFactor: z.number().min(1.3),
   intervalDays: z.number().int().min(0),
   repetitions: z.number().int().min(0),
@@ -305,7 +301,6 @@ export const reviewStateSchema = z
   /** 已熟練：不再進複習；取消時可選重新計算或接續原本的排程 */
   mastered: z.boolean().optional(),
 })
-  .refine((s) => s.itemType !== 'concept' || s.lang !== undefined, { message: '概念的進度必須有 lang', path: ['lang'] })
 
 /** 實戰與題組練習模式（不進 SM-2 排程）：閱讀測驗、對話練習、翻譯練習 */
 export const PRACTICE_MODES = ['reading', 'dialogue', 'translation'] as const
@@ -318,7 +313,7 @@ export const practiceSessionSchema = z.object({
   systemLang: lang.optional(),
   title: z.string().min(1),
   passageId: id.optional(),
-  conceptIds: z.array(id).default([]),
+  senseIds: z.array(id).default([]),
   prompt: z.string().optional(),
   input: z.string().default(''),
   feedback: z.string().default(''),
@@ -332,16 +327,16 @@ export const practiceSessionSchema = z.object({
   createdAt: timestamp,
 })
 
-export const EXCHANGE_VERSION = 1
+/** 2：移除 Concept，改以詞義為核心（v1 的檔案在匯入時遷移，見 shared/migrate.ts） */
+export const EXCHANGE_VERSION = 2
 
 export const exchangeFileSchema = z.object({
   format: z.literal('noema'),
   version: z.literal(EXCHANGE_VERSION),
   exportedAt: timestamp.optional(),
-  concepts: z.array(conceptSchema).default([]),
-  relations: z.array(conceptRelationSchema).default([]),
   lexemes: z.array(lexemeSchema).default([]),
   senses: z.array(senseSchema).default([]),
+  relations: z.array(senseRelationSchema).default([]),
   symbols: z.array(symbolSchema).default([]),
   stories: z.array(storySchema).default([]),
   passages: z.array(passageSchema).default([]),
@@ -356,8 +351,7 @@ export const progressFileSchema = z.object({
   practiceSessions: z.array(practiceSessionSchema).default([]),
 })
 
-export type Concept = z.infer<typeof conceptSchema>
-export type ConceptRelation = z.infer<typeof conceptRelationSchema>
+export type SenseRelation = z.infer<typeof senseRelationSchema>
 export type Lexeme = z.infer<typeof lexemeSchema>
 export type Sense = z.infer<typeof senseSchema>
 export type LangSymbol = z.infer<typeof symbolSchema>
@@ -378,24 +372,24 @@ export type ProgressFile = z.infer<typeof progressFileSchema>
 /** 內容本體（交換格式去掉檔頭），也是 Vault 載入後的記憶體表示。 */
 export type ContentData = Omit<ExchangeFile, 'format' | 'version' | 'exportedAt'>
 
-export const ENTITY_KINDS = ['concepts', 'relations', 'lexemes', 'senses', 'symbols', 'stories', 'passages', 'questions'] as const
+export const ENTITY_KINDS = ['lexemes', 'senses', 'relations', 'symbols', 'stories', 'passages', 'questions'] as const
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 
 export function emptyContent(): ContentData {
-  return { concepts: [], relations: [], lexemes: [], senses: [], symbols: [], stories: [], passages: [], questions: [] }
+  return { lexemes: [], senses: [], relations: [], symbols: [], stories: [], passages: [], questions: [] }
+}
+
+/** 關係都是對稱的：把兩端排序，讓 a↔b 與 b↔a 是同一筆。存檔時也用這個方向。 */
+export function normalizeRelation<T extends SenseRelation>(r: T): T {
+  return r.from <= r.to ? r : { ...r, from: r.to, to: r.from }
 }
 
 /**
- * 每種實體在合併時用的鍵。概念關係沒有自己的 ID，以「from:type:to」識別；
- * 對稱關係把兩端排序，讓 a↔b 與 b↔a 視為同一筆。
+ * 每種實體在合併時用的鍵。關係沒有自己的 ID，以排序後的「from:type:to」識別。
  */
 export function entityKey(kind: EntityKind, item: object): string {
   if (kind === 'relations') {
-    const r = item as ConceptRelation
-    if (isSymmetric(r.type)) {
-      const [a, b] = [r.from, r.to].sort()
-      return `${a}:${r.type}:${b}`
-    }
+    const r = normalizeRelation(item as SenseRelation)
     return `${r.from}:${r.type}:${r.to}`
   }
   return (item as { id: string }).id

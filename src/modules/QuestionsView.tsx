@@ -16,7 +16,7 @@ import { Icon } from '../components/Icon.tsx'
 import { ImportResult } from '../components/ImportResult.tsx'
 import { IssueList } from '../components/IssueList.tsx'
 import { Select } from '../components/Select.tsx'
-import { conceptLabel, conceptSubtitle } from '../conceptLabel.ts'
+import { senseGloss, senseTitle } from '../senseLabel.ts'
 import { useImporter } from '../importer.ts'
 import type { Settings } from '../settings.ts'
 
@@ -36,7 +36,7 @@ export function QuestionsView({ graph, settings, onChange }: Props) {
   const [mode, setMode] = useState<Mode>('ai')
   const [batch, setBatch] = useState<Question[]>([])
   const importer = useImporter(onChange, () => setBatch([]))
-  const knownConceptIds = useMemo(() => new Set(graph.content.concepts.map((c) => c.id)), [graph])
+  const knownSenseIds = useMemo(() => new Set(graph.content.senses.map((s) => s.id)), [graph])
 
   const add = (questions: Question[]) => {
     setBatch((current) => [...current, ...questions])
@@ -71,9 +71,9 @@ export function QuestionsView({ graph, settings, onChange }: Props) {
       </div>
 
       {mode === 'ai' ? (
-        <AiComposer graph={graph} settings={settings} knownConceptIds={knownConceptIds} onAdd={add} />
+        <AiComposer graph={graph} settings={settings} knownSenseIds={knownSenseIds} onAdd={add} />
       ) : (
-        <ManualComposer graph={graph} settings={settings} knownConceptIds={knownConceptIds} onAdd={add} />
+        <ManualComposer graph={graph} settings={settings} knownSenseIds={knownSenseIds} onAdd={add} />
       )}
 
       {batch.length > 0 && (
@@ -113,14 +113,14 @@ export function QuestionsView({ graph, settings, onChange }: Props) {
 /** 題目預覽：填空題的空格顯示標準答案，選擇題標出正解。 */
 function QuestionPreview({ question: q, graph, settings }: { question: Question; graph: ContentGraph; settings: Settings }) {
   const parts = q.type === 'fill_in_blank' ? q.prompt.split(BLANK_PATTERN) : [q.prompt]
-  const concepts = q.conceptIds.map((id) => graph.concept(id)).filter((c) => c !== undefined)
+  const words = q.senseIds.map((id) => graph.word(id)).filter((w) => w !== undefined)
   return (
     <div className="question-body">
       <div className="tags">
         <span className="tag accent">{QUESTION_TYPE_LABELS[q.type]}</span>
-        {concepts.map((c) => (
-          <span key={c.id} className="tag">
-            {conceptLabel(graph, c, settings)}
+        {words.map((w) => (
+          <span key={w.sense.id} className="tag" title={senseGloss(graph, w, settings)}>
+            {senseTitle(graph, w)}
           </span>
         ))}
       </div>
@@ -158,24 +158,24 @@ function QuestionPreview({ question: q, graph, settings }: { question: Question;
 interface ComposerProps {
   graph: ContentGraph
   settings: Settings
-  knownConceptIds: ReadonlySet<string>
+  knownSenseIds: ReadonlySet<string>
   onAdd: (questions: Question[]) => void
 }
 
-/** 學習語言裡有詞的概念，依顯示名稱排序。 */
-function useLearnConcepts(graph: ContentGraph, settings: Settings) {
+/** 學習語言的詞義（一個意思一個），依詞排序；subtitle 用來分辨同形的詞義。 */
+function useLearnSenses(graph: ContentGraph, settings: Settings) {
   return useMemo(
     () =>
       graph
-        .reviewableConcepts(settings.learnLang)
-        .map((c) => ({ concept: c, label: conceptLabel(graph, c, settings), subtitle: conceptSubtitle(graph, c, settings) }))
+        .words(settings.learnLang)
+        .map((w) => ({ id: w.sense.id, label: senseTitle(graph, w), subtitle: senseGloss(graph, w, settings) }))
         .sort((a, b) => a.label.localeCompare(b.label)),
     [graph, settings],
   )
 }
 
-function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) {
-  const concepts = useLearnConcepts(graph, settings)
+function AiComposer({ graph, settings, knownSenseIds, onAdd }: ComposerProps) {
+  const senses = useLearnSenses(graph, settings)
   const [query, setQuery] = useState('')
   const [selected, setSelected] = useState<string[]>([])
   const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
@@ -194,12 +194,12 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
     api.aiStatus().then(setAi, () => setAi({ available: false }))
   }, [])
 
-  const shown = concepts.filter(
+  const shown = senses.filter(
     ({ label, subtitle }) => !query.trim() || `${label} ${subtitle}`.toLowerCase().includes(query.trim().toLowerCase()),
   )
   const ready = selected.length > 0 && types.length > 0 && count >= 1
   const tags = tag.trim() ? [tag.trim()] : []
-  const request = { conceptIds: selected, types, count, learnLang: settings.learnLang, systemLang: settings.systemLang, notes }
+  const request = { senseIds: selected, types, count, learnLang: settings.learnLang, systemLang: settings.systemLang, notes }
 
   const report = (text: string | undefined, list: ValidationIssue[] = [], raw?: string) => {
     setMessage(text)
@@ -224,7 +224,7 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
   }
 
   function parseReply() {
-    const result = parseQuestionReply(reply, { learnLang: settings.learnLang, systemLang: settings.systemLang, knownConceptIds, tags })
+    const result = parseQuestionReply(reply, { learnLang: settings.learnLang, systemLang: settings.systemLang, knownSenseIds, tags })
     if (!result.ok) {
       report('解析失敗，修正後再試一次（可以直接改下面的文字）', result.issues)
       return
@@ -262,18 +262,18 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
           <button
             className="link small"
             disabled={!shown.length}
-            onClick={() => setSelected((s) => [...new Set([...s, ...shown.map((x) => x.concept.id)])])}
+            onClick={() => setSelected((s) => [...new Set([...s, ...shown.map((x) => x.id)])])}
           >
             全選列出的 {shown.length} 個
           </button>
         </div>
-        {concepts.length === 0 ? (
+        {senses.length === 0 ? (
           <p className="muted small">{languageName(settings.learnLang)}還沒有任何詞，先到「字卡」新增單字或加入內容包。</p>
         ) : (
-          <div className="concept-picker" role="group" aria-label="要考的詞">
-            {shown.map(({ concept, label, subtitle }) => (
-              <label key={concept.id} className={selected.includes(concept.id) ? 'pick chosen' : 'pick'}>
-                <input type="checkbox" checked={selected.includes(concept.id)} onChange={() => toggle(concept.id)} />
+          <div className="sense-pick-list" role="group" aria-label="要考的詞">
+            {shown.map(({ id, label, subtitle }) => (
+              <label key={id} className={selected.includes(id) ? 'pick chosen' : 'pick'}>
+                <input type="checkbox" checked={selected.includes(id)} onChange={() => toggle(id)} />
                 <span lang={settings.learnLang}>{label}</span>
                 {subtitle && <span className="muted small">{subtitle}</span>}
               </label>
@@ -373,10 +373,10 @@ function AiComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) 
   )
 }
 
-const NO_CONCEPT = ''
+const NO_SENSE = ''
 
-function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerProps) {
-  const concepts = useLearnConcepts(graph, settings)
+function ManualComposer({ graph, settings, knownSenseIds, onAdd }: ComposerProps) {
+  const senses = useLearnSenses(graph, settings)
   const [type, setType] = useState<QuestionType>('fill_in_blank')
   const [instruction, setInstruction] = useState('')
   const [prompt, setPrompt] = useState('')
@@ -386,7 +386,7 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
   const [corrects, setCorrects] = useState<number[]>([])
   const [answer, setAnswer] = useState('')
   const [explanation, setExplanation] = useState('')
-  const [conceptId, setConceptId] = useState(NO_CONCEPT)
+  const [senseId, setSenseId] = useState(NO_SENSE)
   const [issues, setIssues] = useState<ValidationIssue[]>([])
   const [message, setMessage] = useState<string>()
   const promptRef = useRef<HTMLTextAreaElement>(null)
@@ -418,9 +418,9 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
         ? { options: cleaned.filter(Boolean), answers: corrects.map((i) => cleaned[i]).filter(Boolean) }
         : {}),
       ...(type === 'transform' ? { answer: answer.trim() } : {}),
-      conceptIds: conceptId ? [conceptId] : [],
+      senseIds: senseId ? [senseId] : [],
     }
-    const result = parseQuestionReply([question], { learnLang: learn, systemLang: settings.systemLang, knownConceptIds, source: 'manual' })
+    const result = parseQuestionReply([question], { learnLang: learn, systemLang: settings.systemLang, knownSenseIds, source: 'manual' })
     if (!result.ok) {
       setIssues(result.issues.map((i) => ({ ...i, path: i.path.replace(/^第 1 題 · /, '') })))
       setMessage(undefined)
@@ -533,10 +533,10 @@ function ManualComposer({ graph, settings, knownConceptIds, onAdd }: ComposerPro
       <div className="field">
         <span className="field-label">考的詞（選填）</span>
         <Select
-          value={conceptId}
-          onChange={setConceptId}
+          value={senseId}
+          onChange={setSenseId}
           ariaLabel="考的詞"
-          options={[{ value: NO_CONCEPT, label: '不指定' }, ...concepts.map((c) => ({ value: c.concept.id, label: c.label, hint: c.subtitle }))]}
+          options={[{ value: NO_SENSE, label: '不指定' }, ...senses.map((c) => ({ value: c.id, label: c.label, hint: c.subtitle }))]}
         />
       </div>
 

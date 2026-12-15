@@ -16,7 +16,7 @@ interface LearningTaskRequest {
     | 'content_generation'     // 產生題目、字卡（輸出交換格式）
   learnLang: string            // 學習語言
   systemLang: string           // 解說用的系統語言；和 learnLang 相同時用單語解說
-  concepts: { conceptId: string; gloss: string; forms: Record<string, string[]> }[] // 相關概念與各語言詞形
+  senses: { senseId: string; form: string; definition?: string; translations: string[] }[] // 相關詞義：學習語言的詞、系統語言的定義與翻譯
   userInput?: string           // 使用者的造句或回覆
   history?: { role: 'user' | 'assistant'; content: string }[] // 對話用
   options?: Record<string, unknown> // 例：句型 ID、難度、題數
@@ -53,17 +53,17 @@ interface LearningTaskRequest {
 
 ## AI 出題（已實作）
 
-「內容」頁的「新增題目」有兩種方式：手動輸入，或「AI 新增題目」。AI 新增題目先選要考的詞（學習語言裡有詞的概念）、題型、題數、標籤與其他要求，再選：
+「內容」頁的「新增題目」有兩種方式：手動輸入，或「AI 新增題目」。AI 新增題目先選要考的詞（學習語言的詞義）、題型、題數、標籤與其他要求，再選：
 
 - **用 LLM API 產生（Mode B / C）**：`GET /api/ai/status` 回報沒設定時按鈕鎖住並說明要設定哪些環境變數。伺服器用和 Mode A 相同的 Prompt 呼叫模型、解析回答，只回傳題目、不寫入。
 - **產生 Prompt（Mode A）**：顯示可複製的 Prompt；使用者把任何 LLM 的回答整段貼回，在瀏覽器解析。
 
 兩條路的 Prompt 與解析都在 `shared/questionBridge.ts`（`buildQuestionPrompt`、`parseQuestionReply`）：
 
-- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`explanation` 用系統語言（單語模式全用學習語言）；填空題用 `{{答案|也接受的寫法}}`；`conceptIds` 只能用列出的概念。
+- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`explanation` 用系統語言（單語模式全用學習語言）；填空題用 `{{答案|也接受的寫法}}`；`senseIds` 只能用列出的詞義。
 - 解析容許回答包在 ```` ```json ```` 區塊或前後有說明文字；接受完整交換格式、只有 `{ questions }`、或直接一個題目陣列。缺的 `lang`、`source`（`ai`；手動輸入為 `manual`）、`id`（`q.<lang>.<source>.<8 碼>`）會補上，標籤合併進每一題。
-- 題目以外的內容（概念、詞…）一律拒絕，請改用「匯入」。
-- 錯誤用「第 N 題 · 欄位」標示（例：`第 2 題 · answer 選擇題的答案必須是選項之一`），包括找不到的概念與重複的 ID；有任何錯誤就整批不收，使用者可直接改貼上的文字再解析。
+- 題目以外的內容（詞、詞義、關係…）一律拒絕，請改用「匯入」。
+- 錯誤用「第 N 題 · 欄位」標示（例：`第 2 題 · answer 選擇題的答案必須是選項之一`），包括找不到的詞義與重複的 ID；有任何錯誤就整批不收，使用者可直接改貼上的文字再解析。
 
 手動輸入、LLM API 與貼回的題目都先進「待匯入」清單預覽（可逐題移除），按「匯入 N 題」後才送 `/api/import`，走同一套驗證、合併、衝突選擇與參照檢查。
 

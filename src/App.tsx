@@ -6,7 +6,7 @@ import { toDateString } from '../shared/srs.ts'
 import { api, ApiError, type VaultSnapshot } from './api.ts'
 import { THEMES, useSettings, type Settings, type Theme } from './settings.ts'
 import { buildQueue } from './reviewQueue.ts'
-import { ConceptsView } from './modules/ConceptsView.tsx'
+import { WordsView } from './modules/WordsView.tsx'
 import { ReviewView } from './modules/ReviewView.tsx'
 import { ReadingView } from './modules/ReadingView.tsx'
 import { PracticeView } from './modules/PracticeView.tsx'
@@ -24,10 +24,10 @@ const TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle:
   { id: 'roadmap', label: '學習路線', icon: 'route', title: '學習路線', subtitle: '跟著故事一集一集往下讀：先讀劇本，再學這一集的文法，最後換你上場。' },
   { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '練過的內容依記憶排程回來，用不同題型再練一次。' },
   { id: 'cards', label: '字卡', icon: 'check', title: '字卡', subtitle: '所有字卡與複習狀態：標成已熟練就不再出現在複習裡。' },
-  { id: 'concepts', label: '概念', icon: 'graph', title: '概念', subtitle: '以概念為中心：詞義、同義、反義與細分。' },
+  { id: 'words', label: '詞庫', icon: 'graph', title: '詞庫', subtitle: '每個詞依意思分組：同義、反義、翻譯，各有一張局部圖。' },
   { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '加入 Noema 附帶的內容包、新增題目，或匯入、匯出你自己的 JSON 檔。' },
 ]
-type TabId = 'roadmap' | 'review' | 'cards' | 'concepts' | 'content'
+type TabId = 'roadmap' | 'review' | 'cards' | 'words' | 'content'
 type StudyMode = 'sm2' | 'reading' | 'practice'
 
 const STUDY_MODES: readonly { id: StudyMode; label: string }[] = [
@@ -45,6 +45,8 @@ const THEME_META: Record<Theme, { label: string; icon: IconName }> = {
 export function App() {
   const [tab, setTab] = useState<TabId>('roadmap')
   const [studyMode, setStudyMode] = useState<StudyMode>('sm2')
+  /** 要在詞庫打開的詞義；nonce 讓同一個詞義也能再點一次 */
+  const [wordFocus, setWordFocus] = useState<{ senseId: string; nonce: number }>()
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [error, setError] = useState<ApiError>()
   const [settings, updateSettings] = useSettings()
@@ -54,7 +56,7 @@ export function App() {
     () => (graph && snapshot ? buildQueue(graph, snapshot.progress, settings.learnLang, settings.systemLang, today) : undefined),
     [graph, snapshot, settings.learnLang, settings.systemLang, today],
   )
-  const dueTotal = queue ? queue.dueExercises.length + queue.dueConcepts.length : 0
+  const dueTotal = queue ? queue.dueExercises.length + queue.dueWords.length : 0
 
   useEffect(() => {
     if (settings.theme === 'system') document.documentElement.removeAttribute('data-theme')
@@ -196,11 +198,20 @@ export function App() {
             )}
           </div>
         )}
-        {graph && tab === 'concepts' && (
-          <ConceptsView graph={graph} settings={settings} onOpenPacks={() => openTab('content')} onChange={reload} />
+        {graph && tab === 'words' && (
+          <WordsView graph={graph} settings={settings} focus={wordFocus} onOpenPacks={() => openTab('content')} onChange={reload} />
         )}
         {snapshot && graph && tab === 'cards' && (
-          <CardsView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />
+          <CardsView
+            graph={graph}
+            progress={snapshot.progress}
+            settings={settings}
+            onChange={reload}
+            onOpenWord={(senseId) => {
+              setWordFocus({ senseId, nonce: Date.now() })
+              openTab('words')
+            }}
+          />
         )}
         {snapshot && graph && tab === 'content' && (
           <div className="content-page">

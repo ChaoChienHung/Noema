@@ -178,7 +178,7 @@ describe('多選題', () => {
       prompt: 'Which words mean "big"?',
       options: ['large', 'tiny', 'huge', 'narrow'],
       answers: ['large', 'huge'],
-      conceptIds: [],
+      senseIds: [],
       source: 'manual',
       tags: [],
     })

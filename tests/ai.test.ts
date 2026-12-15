@@ -26,7 +26,7 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-const body = { conceptIds: ['concept.rice'], types: ['fill_in_blank'], count: 2, learnLang: 'id', systemLang: 'zh-Hant' }
+const body = { senseIds: ['sense.id.beras'], types: ['fill_in_blank'], count: 2, learnLang: 'id', systemLang: 'zh-Hant' }
 
 /** 假的 OpenAI 相容端點：記下請求，回傳固定的文字 */
 function fakeLlm(content: string, status = 200) {
@@ -59,7 +59,7 @@ describe('/api/ai', () => {
   })
 
   it('呼叫模型、解析成題目，但不寫入 Vault', async () => {
-    const reply = '```json\n{"format":"noema","version":1,"questions":[{"type":"fill_in_blank","prompt":"Saya beli {{beras}}.","conceptIds":["concept.rice"]},{"type":"mcq","prompt":"?","options":["beras","air"],"answer":"beras"}]}\n```'
+    const reply = '```json\n{"format":"noema","version":2,"questions":[{"type":"fill_in_blank","prompt":"Saya beli {{beras}}.","senseIds":["sense.id.beras"]},{"type":"mcq","prompt":"?","options":["beras","air"],"answer":"beras"}]}\n```'
     const llm = fakeLlm(reply)
     const app = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'test-model', apiKey: 'k' }, fetch: llm.fetch })
     expect(await (await app.request('/api/ai/status')).json()).toEqual({ available: true, model: 'test-model' })
@@ -73,7 +73,7 @@ describe('/api/ai', () => {
     expect((llm.calls[0].init.headers as Record<string, string>).Authorization).toBe('Bearer k')
     const sent = JSON.parse(llm.calls[0].init.body as string)
     expect(sent.model).toBe('test-model')
-    expect(sent.messages[0].content).toContain('conceptId: concept.rice')
+    expect(sent.messages[0].content).toContain('senseId: sense.id.beras')
     expect((await vault.loadContent()).questions).toHaveLength(before)
   })
 
@@ -90,6 +90,6 @@ describe('/api/ai', () => {
     const res = await post(app, '/api/ai/questions', body)
     expect(res.status).toBe(502)
     expect(res.json.error).toContain('429')
-    expect((await post(app, '/api/ai/questions', { ...body, conceptIds: ['concept.nope'] })).status).toBe(400)
+    expect((await post(app, '/api/ai/questions', { ...body, senseIds: ['sense.nope'] })).status).toBe(400)
   })
 })

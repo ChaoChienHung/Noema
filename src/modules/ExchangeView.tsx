@@ -23,7 +23,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
   const [lang, setLang] = useState('')
   const [dragging, setDragging] = useState(false)
 
-  const tags = [...new Set(snapshot.content.concepts.flatMap((c) => c.tags))].sort()
+  const tags = [...new Set(snapshot.content.lexemes.flatMap((l) => l.tags))].sort()
 
   async function preview(file: unknown) {
     if (await importer.preview(file)) setText('')
@@ -44,8 +44,11 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
     if (data === undefined) return
     if (data?.format === 'noema-progress') {
       try {
-        const { updated } = await api.importProgress(data)
-        setMessage(`已匯入進度，更新 ${updated} 筆`)
+        const { updated, migration } = await api.importProgress(data)
+        const dropped = migration?.droppedReviewStates
+          ? `；舊版（version 1）的單字卡進度記在概念上，對不到詞義，略過 ${migration.droppedReviewStates} 筆`
+          : ''
+        setMessage(`已匯入進度，更新 ${updated} 筆${dropped}`)
         await onChange()
       } catch (err) {
         fail(err)
@@ -97,7 +100,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
           <summary>貼上 JSON</summary>
           <textarea
             rows={8}
-            placeholder='{"format": "noema", "version": 1, "concepts": [...]}'
+            placeholder='{"format": "noema", "version": 2, "lexemes": [...], "senses": [...]}'
             value={text}
             onChange={(e) => setText(e.target.value)}
           />

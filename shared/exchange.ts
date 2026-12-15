@@ -3,12 +3,15 @@
  * 所有批次寫入（檔案匯入、AI 產生、Prompt Bridge 貼回）都走這裡，不另開旁路。
  */
 import { isDeepStrictEqual } from './equal.ts'
+import { emptyReport, isVersion1, migrateContentV1, migrateProgressV1, type MigrationReport } from './migrate.ts'
 import {
+  SAME_LANG_RELATIONS,
   ENTITY_KINDS,
   EXCHANGE_VERSION,
   emptyContent,
   entityKey,
   exchangeFileSchema,
+  normalizeRelation,
   progressFileSchema,
   type ContentData,
   type EntityKind,
@@ -26,12 +29,14 @@ export function storyEpisodes(story: Story): StoryEpisode[] {
 }
 
 export interface ValidationIssue {
-  /** 例："lexemes[3].conceptId" */
+  /** 例："senses[3].lexemeId" */
   path: string
   message: string
 }
 
-export type ParseResult<T> = { ok: true; value: T } | { ok: false; issues: ValidationIssue[] }
+export type ParseResult<T> =
+  | { ok: true; value: T; /** 舊版（v1）檔案遷移時捨棄的東西 */ migration?: MigrationReport }
+  | { ok: false; issues: ValidationIssue[] }
 
 function formatPath(path: readonly PropertyKey[]): string {
   return path.reduce<string>((acc, seg) => {
@@ -40,8 +45,8 @@ function formatPath(path: readonly PropertyKey[]): string {
   }, '')
 }
 
-const TIMESTAMPED: readonly EntityKind[] = ['concepts', 'lexemes']
-const NEEDS_ID: readonly EntityKind[] = ['concepts', 'lexemes', 'senses', 'symbols', 'stories', 'passages', 'questions']
+const TIMESTAMPED: readonly EntityKind[] = ['lexemes']
+const NEEDS_ID: readonly EntityKind[] = ['lexemes', 'senses', 'symbols', 'stories', 'passages', 'questions']
 
 /**
  * AI 或外部工具產生的內容常省略 id、時間戳與 source；在驗證前補上。
@@ -61,15 +66,20 @@ function normalizeRaw(raw: unknown, now: string): unknown {
         next.createdAt ??= now
         next.updatedAt ??= next.createdAt
       }
-      if (kind === 'questions') next.source ??= 'import'
+      if (kind === 'questions' || kind === 'senses') next.source ??= 'import'
       return next
     })
   }
   return file
 }
 
-/** 解析並驗證一份交換格式檔案（已 JSON.parse 的物件）。 */
+/** 解析並驗證一份交換格式檔案（已 JSON.parse 的物件）。v1 的檔案先遷移成 v2。 */
 export function parseExchangeFile(raw: unknown, now = new Date().toISOString()): ParseResult<ExchangeFile> {
+  let migration: MigrationReport | undefined
+  if (isVersion1(raw)) {
+    migration = emptyReport()
+    raw = migrateContentV1(raw, migration).file
+  }
   const result = exchangeFileSchema.safeParse(normalizeRaw(raw, now))
   if (!result.success) {
     return {
@@ -79,10 +89,21 @@ export function parseExchangeFile(raw: unknown, now = new Date().toISOString()):
   }
   const dupes = findDuplicateKeys(result.data)
   if (dupes.length) return { ok: false, issues: dupes }
-  return { ok: true, value: result.data }
+  // 關係是對稱的，一律存成排序後的方向，Vault 與合併才不會把 a↔b、b↔a 當成兩筆
+  const value = { ...result.data, relations: result.data.relations.map(normalizeRelation) }
+  return { ok: true, value, ...(migration ? { migration } : {}) }
 }
 
+/**
+ * 解析進度檔。v1 的單字卡進度記在概念上，單獨匯入時對不到詞義，會被捨棄並記在 migration 裡；
+ * 要保留就和內容一起升級 Vault（見 server/vault.ts）。
+ */
 export function parseProgressFile(raw: unknown): ParseResult<ProgressFile> {
+  let migration: MigrationReport | undefined
+  if (isVersion1(raw)) {
+    migration = emptyReport()
+    raw = migrateProgressV1(raw, new Map(), migration)
+  }
   const result = progressFileSchema.safeParse(raw)
   if (!result.success) {
     return {
@@ -90,7 +111,7 @@ export function parseProgressFile(raw: unknown): ParseResult<ProgressFile> {
       issues: result.error.issues.map((i) => ({ path: formatPath(i.path) || '(檔案)', message: i.message })),
     }
   }
-  return { ok: true, value: result.data }
+  return { ok: true, value: result.data, ...(migration ? { migration } : {}) }
 }
 
 function findDuplicateKeys(content: ContentData): ValidationIssue[] {
@@ -113,36 +134,30 @@ function findDuplicateKeys(content: ContentData): ValidationIssue[] {
 /** 檢查整體資料的參照完整性（通常對「合併後」的結果執行）。 */
 export function checkReferences(content: ContentData): ValidationIssue[] {
   const issues: ValidationIssue[] = []
-  const conceptIds = new Set(content.concepts.map((c) => c.id))
-  const lexemeIds = new Set(content.lexemes.map((l) => l.id))
+  const lexemeById = new Map(content.lexemes.map((l) => [l.id, l]))
+  const senseLang = new Map(content.senses.map((s) => [s.id, lexemeById.get(s.lexemeId)?.lang]))
   const passageIds = new Set(content.passages.map((p) => p.id))
-  const missingConcept = (path: string, cid: string) => {
-    if (!conceptIds.has(cid)) issues.push({ path, message: `找不到概念 ${cid}` })
+  const missingSense = (path: string, sid: string) => {
+    if (!senseLang.has(sid)) issues.push({ path, message: `找不到詞義 ${sid}` })
   }
 
-  content.relations.forEach((r, i) => {
-    missingConcept(`relations[${i}].from`, r.from)
-    missingConcept(`relations[${i}].to`, r.to)
-  })
-  issues.push(...findHierarchyCycles(content))
-
-  const senseKeys = new Map<string, number>()
   const lexemesWithSense = new Set<string>()
   content.senses.forEach((s, i) => {
-    if (!lexemeIds.has(s.lexemeId)) issues.push({ path: `senses[${i}].lexemeId`, message: `找不到詞 ${s.lexemeId}` })
-    missingConcept(`senses[${i}].conceptId`, s.conceptId)
+    if (!lexemeById.has(s.lexemeId)) issues.push({ path: `senses[${i}].lexemeId`, message: `找不到詞 ${s.lexemeId}` })
     lexemesWithSense.add(s.lexemeId)
-    const key = `${s.lexemeId}→${s.conceptId}`
-    const first = senseKeys.get(key)
-    if (first !== undefined) {
-      issues.push({ path: `senses[${i}]`, message: `與 senses[${first}] 重複：同一個詞連到同一個概念兩次` })
-    } else {
-      senseKeys.set(key, i)
-    }
   })
   content.lexemes.forEach((l, i) => {
     if (!lexemesWithSense.has(l.id)) {
-      issues.push({ path: `lexemes[${i}]`, message: `詞 ${l.id}（${l.form}）沒有連到任何概念，至少需要一個詞義` })
+      issues.push({ path: `lexemes[${i}]`, message: `詞 ${l.id}（${l.form}）沒有任何詞義，至少需要一個` })
+    }
+  })
+
+  content.relations.forEach((r, i) => {
+    missingSense(`relations[${i}].from`, r.from)
+    missingSense(`relations[${i}].to`, r.to)
+    const [a, b] = [senseLang.get(r.from), senseLang.get(r.to)]
+    if (a && b && SAME_LANG_RELATIONS.includes(r.type) && a !== b) {
+      issues.push({ path: `relations[${i}]`, message: `${r.type} 只能連同一個語言的詞義（${a} ↔ ${b}）` })
     }
   })
 
@@ -172,45 +187,14 @@ export function checkReferences(content: ContentData): ValidationIssue[] {
   }
   content.symbols.forEach((s, i) => checkEpisode(`symbols[${i}].episodeId`, s.episodeId, s.lang))
 
-  content.passages.forEach((p, i) => p.conceptIds.forEach((cid, j) => missingConcept(`passages[${i}].conceptIds[${j}]`, cid)))
+  content.passages.forEach((p, i) => p.senseIds.forEach((sid, j) => missingSense(`passages[${i}].senseIds[${j}]`, sid)))
   content.questions.forEach((q, i) => {
-    q.conceptIds.forEach((cid, j) => missingConcept(`questions[${i}].conceptIds[${j}]`, cid))
+    q.senseIds.forEach((sid, j) => missingSense(`questions[${i}].senseIds[${j}]`, sid))
     checkEpisode(`questions[${i}].episodeId`, q.episodeId, q.lang)
     if (q.passageId && !passageIds.has(q.passageId)) {
       issues.push({ path: `questions[${i}].passageId`, message: `找不到文章 ${q.passageId}` })
     }
   })
-  return issues
-}
-
-/** is_a 與 part_of 是上下層關係，不能繞成環。 */
-function findHierarchyCycles(content: ContentData): ValidationIssue[] {
-  const issues: ValidationIssue[] = []
-  for (const type of ['is_a', 'part_of'] as const) {
-    const edges = new Map<string, string[]>()
-    for (const r of content.relations) {
-      if (r.type === type) edges.set(r.from, [...(edges.get(r.from) ?? []), r.to])
-    }
-    const state = new Map<string, 'visiting' | 'done'>()
-    const visit = (node: string, path: string[]): string[] | undefined => {
-      if (state.get(node) === 'done') return undefined
-      if (state.get(node) === 'visiting') return [...path.slice(path.indexOf(node)), node]
-      state.set(node, 'visiting')
-      for (const next of edges.get(node) ?? []) {
-        const cycle = visit(next, [...path, node])
-        if (cycle) return cycle
-      }
-      state.set(node, 'done')
-      return undefined
-    }
-    for (const node of edges.keys()) {
-      const cycle = visit(node, [])
-      if (cycle) {
-        issues.push({ path: 'relations', message: `${type} 關係形成循環：${cycle.join(' → ')}` })
-        break
-      }
-    }
-  }
   return issues
 }
 
@@ -287,13 +271,16 @@ export interface ExportFilter {
 
 /**
  * 依標籤與語言篩選要匯出的內容。
- * 被選中的文章與題目參照到的概念會一併帶上；只帶出連到這些概念的詞義與詞，讓匯出檔自足。
+ * 詞依自己的 tags 與 lang 篩選，帶上它所有的詞義；被選中的文章與題目參照到的詞義（連同詞）也一併帶上。
+ * 關係只保留兩端都在匯出檔裡的，讓匯出檔自足；所以只匯出一個語言時，跨語言的翻譯不會帶出去。
  */
 export function filterContent(content: ContentData, filter: ExportFilter = {}): ContentData {
   const { tag, lang } = filter
   if (!tag && !lang) return content
 
-  const conceptIds = new Set(content.concepts.filter((c) => !tag || c.tags.includes(tag)).map((c) => c.id))
+  const lexemeIds = new Set(
+    content.lexemes.filter((l) => (!tag || l.tags.includes(tag)) && (!lang || l.lang === lang)).map((l) => l.id),
+  )
   const passages = content.passages.filter((p) => (!tag || p.tags.includes(tag)) && (!lang || p.lang === lang))
   const passageIds = new Set(passages.map((p) => p.id))
   const questions = content.questions.filter(
@@ -311,8 +298,14 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
       }
     }
   }
-  // 被選中的文章與題目參照到的概念也要帶上
-  for (const item of [...passages, ...questions]) item.conceptIds.forEach((cid) => conceptIds.add(cid))
+  // 被選中的文章與題目參照到的詞義，連同它的詞（和那個詞所有的詞義）也要帶上
+  const senseById = new Map(content.senses.map((s) => [s.id, s]))
+  for (const item of [...passages, ...questions]) {
+    for (const sid of item.senseIds) {
+      const sense = senseById.get(sid)
+      if (sense) lexemeIds.add(sense.lexemeId)
+    }
+  }
 
   // 故事：符合標籤的、有這個語言課程的，加上被選中的字母與題目所屬的故事
   const symbols = content.symbols.filter((s) => (!lang || s.lang === lang) && (!tag || s.tags.includes(tag)))
@@ -323,17 +316,12 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
       ((!tag || story.tags.includes(tag)) && (!lang || storyEpisodes(story).some((u) => u.lessons[lang]))),
   )
 
-  const lexemeById = new Map(content.lexemes.map((l) => [l.id, l]))
-  const senses = content.senses.filter((s) => {
-    const lex = lexemeById.get(s.lexemeId)
-    return conceptIds.has(s.conceptId) && lex !== undefined && (!lang || lex.lang === lang)
-  })
-  const lexemeIds = new Set(senses.map((s) => s.lexemeId))
+  const senses = content.senses.filter((s) => lexemeIds.has(s.lexemeId))
+  const senseIds = new Set(senses.map((s) => s.id))
   return {
-    concepts: content.concepts.filter((c) => conceptIds.has(c.id)),
-    relations: content.relations.filter((r) => conceptIds.has(r.from) && conceptIds.has(r.to)),
     lexemes: content.lexemes.filter((l) => lexemeIds.has(l.id)),
     senses,
+    relations: content.relations.filter((r) => senseIds.has(r.from) && senseIds.has(r.to)),
     symbols,
     stories,
     passages,
@@ -353,6 +341,6 @@ export function toProgressFile(
   return { format: 'noema-progress', version: EXCHANGE_VERSION, exportedAt: now, reviewStates, practiceSessions }
 }
 
-export function reviewKey(s: Pick<ReviewState, 'itemType' | 'itemId' | 'lang'>): string {
-  return s.lang ? `${s.itemType}:${s.itemId}:${s.lang}` : `${s.itemType}:${s.itemId}`
+export function reviewKey(s: Pick<ReviewState, 'itemType' | 'itemId'>): string {
+  return `${s.itemType}:${s.itemId}`
 }

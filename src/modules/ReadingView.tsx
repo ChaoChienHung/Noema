@@ -230,7 +230,7 @@ function PassageRunner({
         systemLang: settings.systemLang,
         title: passage.title,
         passageId: passage.id,
-        conceptIds: passage.conceptIds,
+        senseIds: passage.senseIds,
         score: { correct: correctCount, total: results.length },
         reviewSource: 'static',
       })
@@ -491,7 +491,7 @@ function QuickPassageForm({
       await api.importContent(
         toExchangeFile({
           ...emptyContent(),
-          passages: [{ id: passageId, lang: learnLang, title: title.trim(), body: body.trim(), conceptIds: [], tags: [] }],
+          passages: [{ id: passageId, lang: learnLang, title: title.trim(), body: body.trim(), senseIds: [], tags: [] }],
           questions: [
             {
               id: questionId,
@@ -502,7 +502,7 @@ function QuickPassageForm({
               options,
               answer: answer.trim(),
               passageId,
-              conceptIds: [],
+              senseIds: [],
               source: 'manual',
               tags: [],
             },

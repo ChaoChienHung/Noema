@@ -1,70 +1,120 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { parseExchangeFile } from '../shared/exchange.ts'
-import { ContentGraph } from '../shared/graph.ts'
+import { ContentGraph, relationAllowed, type WordSense } from '../shared/graph.ts'
 
 const parsed = parseExchangeFile(JSON.parse(await readFile('content/sample-food.json', 'utf8')))
 if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
 const graph = new ContentGraph(parsed.value)
-const forms = (xs: { form: string }[]) => xs.map((x) => x.form)
+const ids = (xs: WordSense[]) => xs.map((x) => x.sense.id).sort()
+const forms = (xs: WordSense[]) => xs.map((x) => x.lexeme.form).sort()
 
-describe('ContentGraph（局部視圖）', () => {
-  it('一個詞可以連到多個概念', () => {
-    expect(graph.conceptsOf('lex.en.rice').map((c) => c.id)).toEqual([
-      'concept.rice_grain',
-      'concept.cooked_rice',
-      'concept.rice_plant',
-    ])
-    expect(graph.otherMeanings('lex.zh.fan', 'concept.cooked_rice').map((c) => c.id)).toEqual(['concept.meal'])
+describe('ContentGraph（以詞義為中心的局部視圖）', () => {
+  it('一詞多義是同一個詞底下的多個詞義，各自有編號', () => {
+    expect(graph.sensesOf('lex.en.rice').map((s) => s.id)).toEqual(['sense.en.rice.grain', 'sense.en.rice.cooked', 'sense.en.rice.plant'])
+    expect(graph.senseNumber('sense.en.rice.cooked')).toBe(2)
+    expect(graph.senseNumber('sense.en.meal')).toBeUndefined()
   })
 
-  it('同義詞：同語言、共用概念', () => {
-    expect(forms(graph.synonyms('lex.en.big'))).toEqual(['large'])
-    expect(forms(graph.synonyms('lex.zh.mi'))).toEqual([])
+  it('同義詞：同語言的 synonym；翻譯：跨語言的 synonym', () => {
+    expect(forms(graph.synonyms('sense.en.big'))).toEqual(['large'])
+    expect(forms(graph.synonyms('sense.zh.mi'))).toEqual([])
+    expect(forms(graph.translations('sense.zh.fan.cooked'))).toEqual(['nasi', 'rice', '밥'])
+    expect(forms(graph.translations('sense.zh.fan.cooked', 'id'))).toEqual(['nasi'])
   })
 
-  it('反義詞：一條 opposite_of 讓三種語言都成立', () => {
-    expect(forms(graph.antonyms('lex.zh.da'))).toEqual(['小'])
-    expect(forms(graph.antonyms('lex.id.kecil'))).toEqual(['besar'])
-    expect(forms(graph.antonyms('lex.en.small'))).toEqual(['big', 'large'])
+  it('關係連在詞義上：同形不同義的詞不會混在一起', () => {
+    // 「飯」（煮熟的飯）的翻譯是 rice 的那一個詞義，不是 rice 的其他意思
+    expect(ids(graph.translations('sense.zh.fan.cooked', 'en'))).toEqual(['sense.en.rice.cooked'])
+    expect(ids(graph.translations('sense.zh.fan.meal', 'en'))).toEqual(['sense.en.meal'])
+    expect(graph.translations('sense.en.rice.grain', 'zh-Hant').map((w) => w.lexeme.form)).toEqual(['米'])
   })
 
-  it('鄰居包含反向的 is_a', () => {
-    const n = graph.neighbors('concept.cooked_rice').map((x) => `${x.relation}:${x.concept.id}`)
-    expect(n).toEqual(['is_a:concept.rice', 'relates_to:concept.meal'])
-    expect(graph.neighbors('concept.rice').every((x) => x.relation === 'is_a_inverse')).toBe(true)
+  it('關係雙向成立：存一筆，兩邊都看得到', () => {
+    expect(forms(graph.antonyms('sense.zh.da'))).toEqual(['小'])
+    expect(forms(graph.antonyms('sense.zh.xiao'))).toEqual(['大'])
+    expect(forms(graph.antonyms('sense.en.small'))).toEqual(['big', 'large'])
+    expect(graph.hasRelation('sense.en.large', 'antonym', 'sense.en.small')).toBe(true)
   })
 
-  it('概念拆分由 is_a 推導', () => {
-    const rows = graph.split('concept.rice', ['zh-Hant', 'id', 'en'])
-    expect(rows.map((r) => [r.concept.id, forms(r.words['zh-Hant']), forms(r.words.id), forms(r.words.en)])).toEqual([
-      ['concept.rice_grain', ['米'], ['beras'], ['rice']],
-      ['concept.cooked_rice', ['飯'], ['nasi'], ['rice']],
-      ['concept.rice_plant', ['稻'], ['padi'], ['rice']],
-    ])
-    expect(graph.split('concept.water', ['en'])).toEqual([])
+  it('關係不遞移；推薦只走一層、不含已連上的與自己', () => {
+    const content = structuredClone(parsed.value)
+    // light①（輕）↔ heavy、light②（亮）↔ dark、heavy ↔ weighty（同義）
+    content.lexemes.push(
+      ...['light', 'heavy', 'dark', 'weighty', 'bright'].map((form) => ({
+        id: `lex.en.${form}`,
+        lang: 'en',
+        form,
+        tags: [],
+        createdAt: '2026-12-15T00:00:00.000Z',
+        updatedAt: '2026-12-15T00:00:00.000Z',
+      })),
+    )
+    const sense = (id: string, lexemeId: string) => ({ id, lexemeId, examples: [], source: 'manual' as const })
+    content.senses.push(
+      sense('s.light.weight', 'lex.en.light'),
+      sense('s.light.bright', 'lex.en.light'),
+      sense('s.heavy', 'lex.en.heavy'),
+      sense('s.dark', 'lex.en.dark'),
+      sense('s.weighty', 'lex.en.weighty'),
+      sense('s.bright', 'lex.en.bright'),
+    )
+    content.relations.push(
+      { from: 's.heavy', type: 'antonym', to: 's.light.weight' },
+      { from: 's.dark', type: 'antonym', to: 's.light.bright' },
+      { from: 's.bright', type: 'synonym', to: 's.light.bright' },
+      { from: 's.heavy', type: 'synonym', to: 's.weighty' },
+    )
+    const g = new ContentGraph(content)
+    // 從 heavy 只走到「輕」的那個 light，不會串到 bright
+    expect(ids(g.antonyms('s.heavy'))).toEqual(['s.light.weight'])
+    expect(g.recommend('s.heavy', 'synonym')).toEqual([])
+    // 反義詞推薦：反義詞的同義詞、同義詞的反義詞
+    expect(ids(g.recommend('s.weighty', 'antonym'))).toEqual(['s.light.weight'])
+    expect(ids(g.recommend('s.dark', 'antonym'))).toEqual(['s.bright'])
+    expect(g.recommend('s.heavy', 'antonym')).toEqual([])
+    // 不遞移：dark 的反義詞不會自動包含 bright
+    expect(ids(g.antonyms('s.dark'))).toEqual(['s.light.bright'])
   })
 
-  it('單字卡缺什麼：要有學習語言的詞，和用系統語言寫的定義；翻譯是選填', () => {
-    expect(graph.missing('concept.cooked_rice', 'en', 'en')).toEqual(['definition'])
-    expect(graph.missing('concept.water', 'xx', 'en')).toEqual(['word'])
+  it('翻譯推薦：同義詞的翻譯、翻譯的同義詞', () => {
+    // 拿掉 large 的翻譯後，從它的同義詞 big 推薦回來
+    const content = structuredClone(parsed.value)
+    content.relations = content.relations.filter((r) => !(r.type === 'synonym' && [r.from, r.to].includes('sense.en.large') && [r.from, r.to].some((x) => !x.startsWith('sense.en.'))))
+    const g = new ContentGraph(content)
+    expect(g.translations('sense.en.large')).toEqual([])
+    expect(forms(g.recommend('sense.en.large', 'translation', 'zh-Hant'))).toEqual(['大'])
+    expect(forms(graph.recommend('sense.en.large', 'translation', 'zh-Hant'))).toEqual([])
+  })
+
+  it('關係能連哪些語言：翻譯跨語言，其他同語言', () => {
+    expect(relationAllowed('translation', 'en', 'zh-Hant')).toBe(true)
+    expect(relationAllowed('translation', 'en', 'en')).toBe(false)
+    expect(relationAllowed('antonym', 'en', 'en')).toBe(true)
+    expect(relationAllowed('synonym', 'en', 'id')).toBe(false)
+  })
+
+  it('單字卡缺什麼：要有用系統語言寫的定義；翻譯是選填', () => {
+    expect(graph.missing('sense.en.rice.cooked', 'en')).toEqual(['definition'])
 
     const content = structuredClone(parsed.value)
-    const sense = content.senses.find((s) => s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.en.'))!
+    const sense = content.senses.find((s) => s.id === 'sense.en.rice.cooked')!
     sense.definition = 'rice that has been cooked'
-    // 拿掉中文的詞也不會鎖：翻譯不影響鎖定，只是待填
-    content.senses = content.senses.filter((s) => !(s.conceptId === 'concept.cooked_rice' && s.lexemeId.startsWith('lex.zh.')))
+    // 拿掉中文的翻譯也不會鎖：翻譯不影響鎖定，只是待填
+    content.relations = content.relations.filter((r) => ![r.from, r.to].includes('sense.zh.fan.cooked'))
     const g = new ContentGraph(content)
-    expect(g.missing('concept.cooked_rice', 'en', 'en')).toEqual([])
-    expect(g.needsTranslation('concept.cooked_rice', 'en', 'en')).toBe(false)
-    expect(g.needsTranslation('concept.cooked_rice', 'en', 'zh-Hant')).toBe(true)
+    expect(g.missing('sense.en.rice.cooked', 'en')).toEqual([])
+    expect(g.needsTranslation('sense.en.rice.cooked', 'en')).toBe(false)
+    expect(g.needsTranslation('sense.en.rice.cooked', 'zh-Hant')).toBe(true)
     // 系統語言是中文時，英文的定義不算：要有中文寫的定義
-    expect(g.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual(['definition'])
+    expect(g.missing('sense.en.rice.cooked', 'zh-Hant')).toEqual(['definition'])
     sense.definitionTranslations = { 'zh-Hant': '煮熟的米' }
-    const g2 = new ContentGraph(content)
-    expect(g2.missing('concept.cooked_rice', 'en', 'zh-Hant')).toEqual([])
-    expect(g2.definitionFor('concept.cooked_rice', 'en', 'zh-Hant')).toBe('煮熟的米')
-    expect(g2.definitionFor('concept.cooked_rice', 'en', 'en')).toBe('rice that has been cooked')
+    expect(new ContentGraph(content).missing('sense.en.rice.cooked', 'zh-Hant')).toEqual([])
+  })
+
+  it('某語言的單字卡：一個詞義一張', () => {
+    expect(graph.words('en').length).toBe(8)
+    expect(graph.words('xx')).toEqual([])
   })
 
   it('依寫法找詞：不分大小寫，限定語言', () => {

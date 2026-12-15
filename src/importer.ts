@@ -1,13 +1,13 @@
 import { useState } from 'react'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
+import type { MigrationReport } from '../shared/migrate.ts'
 import { ENTITY_KINDS } from '../shared/model.ts'
 import { api, ApiError } from './api.ts'
 
 export const KIND_LABELS: Record<(typeof ENTITY_KINDS)[number], string> = {
-  concepts: '概念',
-  relations: '概念關係',
   lexemes: '詞',
   senses: '詞義',
+  relations: '詞義關係',
   symbols: '字母／音標',
   stories: '故事',
   passages: '文章',
@@ -20,6 +20,17 @@ function summarize(report: MergeReport): string {
       .map((k) => `${KIND_LABELS[k]} ${counts[k]}`)
       .join('、') || '無'
   return `新增：${part(report.added)}；未變更：${part(report.unchanged)}；衝突：${report.conflicts.length}`
+}
+
+/** 舊版（version 1）檔案遷移時捨棄了什麼；沒有就是空字串。 */
+export function describeMigration(m: MigrationReport | undefined): string {
+  if (!m) return ''
+  const relations = Object.entries(m.droppedRelations).map(([type, n]) => `${type} ${n}`)
+  const parts = [
+    relations.length ? `捨棄概念關係 ${relations.join('、')}` : '',
+    m.droppedConceptRefs ? `對不到詞義的參照 ${m.droppedConceptRefs} 個` : '',
+  ].filter(Boolean)
+  return `（舊版檔案已轉成新格式${parts.length ? `：${parts.join('；')}` : ''}）`
 }
 
 /**
@@ -40,9 +51,9 @@ export function useImporter(onChange: () => Promise<void>, onCommitted?: () => v
 
   async function commit(file: unknown, chosen: Record<string, Resolution>) {
     try {
-      const { report } = await api.importContent(file, { resolutions: chosen })
+      const { report, migration } = await api.importContent(file, { resolutions: chosen })
       setPending(undefined)
-      setMessage(`已匯入 — ${summarize(report)}`)
+      setMessage(`已匯入 — ${summarize(report)}${describeMigration(migration)}`)
       onCommitted?.()
       await onChange()
       return true

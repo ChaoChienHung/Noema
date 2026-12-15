@@ -1,75 +1,74 @@
 import { useState } from 'react'
-import type { ContentGraph, Missing } from '../../shared/graph.ts'
+import type { ContentGraph, Missing, WordSense } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
-import type { Concept } from '../../shared/model.ts'
 import { api, ApiError } from '../api.ts'
-import type { Settings } from '../settings.ts'
-import { attachWord, emptyDraft, splitDefinitions, toExchangeFile } from '../wordDraft.ts'
+import { isMonolingual, type Settings } from '../settings.ts'
+import { emptyDraft, relate, resolveTarget, splitDefinitions, toExchangeFile } from '../wordDraft.ts'
 import { IssueList } from './IssueList.tsx'
+import { TranslationChoices } from './SensePicker.tsx'
+import { useTranslationTarget } from '../useTranslationTarget.ts'
 
-function missingText(m: Missing, settings: Settings): string {
-  if (m === 'word') return `缺${languageName(settings.learnLang)}的詞`
-  return `缺${languageName(settings.systemLang)}定義`
-}
-
-/** 鎖住的單字卡／待補概念的標記：寫出缺什麼。 */
+/** 鎖住的單字卡的標記：寫出缺什麼。 */
 export function MissingBadge({ missing, settings }: { missing: Missing[]; settings: Settings }) {
+  if (!missing.length) return null
   return (
     <span className="missing-badge" title="資料補齊後才會進複習">
-      🔒 {missing.map((m) => missingText(m, settings)).join('、')}
+      🔒 缺{languageName(settings.systemLang)}定義
     </span>
   )
 }
 
 interface Props {
   graph: ContentGraph
-  concept: Concept
-  missing: Missing[]
+  word: WordSense
   settings: Settings
   onChange: () => Promise<void>
   onDone?: () => void
 }
 
 /**
- * 補資料：缺學習語言的詞、缺系統語言的定義（鎖住的原因），以及選填的系統語言翻譯。
- * 詞與翻譯是「再接一個詞到概念上」；定義寫在學習語言那個詞的詞義上，用系統語言寫。
- * missing 是空的時候，就是單純的「補翻譯」。
+ * 補資料：缺系統語言的定義（鎖住的原因），以及雙語模式下選填的翻譯。
+ * 定義寫在這個詞義上；翻譯是連到系統語言的一個詞義（跨語言的同義詞），沒有那個詞就新增一個待補的。
+ * 不缺定義時，就是單純的「補翻譯」。
  */
-export function FillMissing({ graph, concept, missing, settings, onChange, onDone }: Props) {
-  const { learnLang, systemLang } = settings
-  const [word, setWord] = useState('')
+export function FillMissing({ graph, word, settings, onChange, onDone }: Props) {
+  const { systemLang } = settings
+  const { sense, lexeme } = word
   const [translation, setTranslation] = useState('')
   const [definition, setDefinition] = useState('')
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
+  const target = useTranslationTarget(graph, systemLang, translation)
 
-  const needs = (m: Missing) => missing.includes(m)
-  // 缺學習語言的詞時，新的詞會一起帶上定義；已經有詞時，定義寫到第一個詞的詞義上
-  const firstLearnSense = graph.wordsFor(concept.id, learnLang)[0]?.sense
-  const askTranslation = graph.needsTranslation(concept.id, learnLang, systemLang)
-  const definitionNeeded = needs('definition') || needs('word')
+  const missing = graph.missing(sense.id, systemLang)
+  const askTranslation = !isMonolingual(settings) && graph.needsTranslation(sense.id, systemLang)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
+    if (target.ambiguous) {
+      setMessage(`「${translation.trim()}」有好幾個意思，請先選一個`)
+      return
+    }
     const draft = emptyDraft()
     const resolutions: Record<string, 'incoming'> = {}
-    const definitions = { [systemLang]: definition }
-    if (needs('word')) attachWord(graph, draft, concept.id, learnLang, word, { definitions })
-    if (askTranslation) attachWord(graph, draft, concept.id, systemLang, translation)
-    if (needs('definition') && firstLearnSense && definition.trim()) {
-      // 用系統語言寫的定義：學習語言和系統語言相同時是 definition，否則併進 definitionTranslations
-      const split = splitDefinitions(learnLang, definitions)
+    if (missing.length && definition.trim()) {
+      // 用系統語言寫的定義：和詞同語言時是 definition，否則併進 definitionTranslations
+      const split = splitDefinitions(lexeme.lang, { [systemLang]: definition })
       draft.senses.push({
-        ...firstLearnSense,
+        ...sense,
         ...(split.definition ? { definition: split.definition } : {}),
         ...(split.definitionTranslations
-          ? { definitionTranslations: { ...firstLearnSense.definitionTranslations, ...split.definitionTranslations } }
+          ? { definitionTranslations: { ...sense.definitionTranslations, ...split.definitionTranslations } }
           : {}),
       })
-      resolutions[`senses:${firstLearnSense.id}`] = 'incoming'
+      resolutions[`senses:${sense.id}`] = 'incoming'
     }
-    if (!draft.senses.length) return
+    if (askTranslation && target.target) {
+      const other = resolveTarget(graph, draft, target.target)
+      if (other) relate(graph, draft, sense.id, 'translation', other)
+    }
+    if (!draft.senses.length && !draft.relations.length) return
     setBusy(true)
     try {
       await api.importContent(toExchangeFile(draft), { resolutions })
@@ -94,13 +93,7 @@ export function FillMissing({ graph, concept, missing, settings, onChange, onDon
         </p>
       )}
       <div className="fill-fields">
-        {needs('word') && (
-          <label className="field">
-            <span className="field-label">{languageName(learnLang)}</span>
-            <input lang={learnLang} required value={word} onChange={(e) => setWord(e.target.value)} />
-          </label>
-        )}
-        {definitionNeeded && (
+        {missing.length > 0 && (
           <label className="field wide">
             <span className="field-label">定義（{languageName(systemLang)}）</span>
             <input lang={systemLang} required value={definition} onChange={(e) => setDefinition(e.target.value)} />
@@ -108,16 +101,22 @@ export function FillMissing({ graph, concept, missing, settings, onChange, onDon
         )}
         {askTranslation && (
           <label className="field">
-            <span className="field-label">
-              翻譯（{languageName(systemLang)}，選填）
-            </span>
-            <input lang={systemLang} value={translation} onChange={(e) => setTranslation(e.target.value)} />
+            <span className="field-label">翻譯（{languageName(systemLang)}，選填）</span>
+            <input
+              lang={systemLang}
+              value={translation}
+              onChange={(e) => {
+                setTranslation(e.target.value)
+                target.setChosen(undefined)
+              }}
+            />
           </label>
         )}
         <button className="primary" type="submit" disabled={busy}>
           補上
         </button>
       </div>
+      {askTranslation && <TranslationChoices graph={graph} settings={settings} text={translation} state={target} />}
       {message && <p className="error-text">{message}</p>}
       <IssueList issues={issues} />
     </form>

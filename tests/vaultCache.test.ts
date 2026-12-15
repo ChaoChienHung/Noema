@@ -8,8 +8,12 @@ const TS = '2026-12-14T00:00:00.000Z'
 let dir: string
 let vault: Vault
 
-const concept = (id: string) =>
-  JSON.stringify({ concept: { id, tags: [], createdAt: TS, updatedAt: TS }, relations: [] }, null, 2)
+const lexemeFile = (id: string) =>
+  JSON.stringify(
+    { lexeme: { id, lang: 'en', form: id, tags: [], createdAt: TS, updatedAt: TS }, senses: [{ id: `${id}.s`, lexemeId: id }] },
+    null,
+    2,
+  )
 
 async function waitFor(check: () => Promise<boolean>, ms = 3000): Promise<boolean> {
   const end = Date.now() + ms
@@ -39,22 +43,23 @@ describe('Vault 記憶體快取', () => {
 
   it('自己寫入後馬上讀得到；回傳的是複本，改它不會汙染快取', async () => {
     const content = await vault.loadContent()
-    expect(content.concepts).toHaveLength(0)
-    content.concepts.push({ id: 'c.apple', tags: [], createdAt: TS, updatedAt: TS })
-    expect((await vault.loadContent()).concepts).toHaveLength(0)
+    expect(content.lexemes).toHaveLength(0)
+    content.lexemes.push({ id: 'l.apple', lang: 'en', form: 'apple', tags: [], createdAt: TS, updatedAt: TS })
+    content.senses.push({ id: 's.apple', lexemeId: 'l.apple', examples: [], source: 'manual' })
+    expect((await vault.loadContent()).lexemes).toHaveLength(0)
 
     await vault.saveContent(content)
     const again = await vault.loadContent()
-    expect(again.concepts.map((c) => c.id)).toEqual(['c.apple'])
-    again.concepts.length = 0
-    expect((await vault.loadContent()).concepts).toHaveLength(1)
+    expect(again.lexemes.map((l) => l.id)).toEqual(['l.apple'])
+    again.lexemes.length = 0
+    expect((await vault.loadContent()).lexemes).toHaveLength(1)
   })
 
   it('外部改動（例：git pull、手動編輯）由監看偵測，下一次讀取就看得到', async () => {
-    expect((await vault.loadContent()).concepts).toHaveLength(0)
-    await mkdir(path.join(dir, 'concepts'), { recursive: true })
-    await writeFile(path.join(dir, 'concepts', 'c.pear.json'), concept('c.pear'))
-    const seen = await waitFor(async () => (await vault.loadContent()).concepts.some((c) => c.id === 'c.pear'))
+    expect((await vault.loadContent()).lexemes).toHaveLength(0)
+    await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
+    await writeFile(path.join(dir, 'lexemes', 'en', 'l.pear.json'), lexemeFile('l.pear'))
+    const seen = await waitFor(async () => (await vault.loadContent()).lexemes.some((l) => l.id === 'l.pear'))
     expect(seen).toBe(true)
   })
 

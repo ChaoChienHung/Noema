@@ -1,27 +1,27 @@
 import { reviewKey } from '../shared/exchange.ts'
 import { questionSupportsSystemLang } from '../shared/exercise.ts'
-import type { ContentGraph } from '../shared/graph.ts'
-import type { Concept, LangSymbol, Question, ReviewState } from '../shared/model.ts'
+import type { ContentGraph, WordSense } from '../shared/graph.ts'
+import type { LangSymbol, Question, ReviewState } from '../shared/model.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
 import { isDue } from '../shared/srs.ts'
 
-/** exercise：字母與題目，用練習題複習；concept：單字，用字卡複習 */
-export type Deck = 'exercise' | 'concept'
+/** exercise：字母與題目，用練習題複習；sense：單字（一個詞義一張），用字卡複習 */
+export type Deck = 'exercise' | 'sense'
 
-export type ReviewFilter = 'all' | 'concept' | 'mcq' | 'multi_select' | 'fill_in_blank' | 'transform' | 'symbol'
+export type ReviewFilter = 'all' | 'sense' | 'mcq' | 'multi_select' | 'fill_in_blank' | 'transform' | 'symbol'
 
 export type ExerciseItem = { itemType: 'symbol'; symbol: LangSymbol } | { itemType: 'question'; question: Question }
 
 export type ReviewItem =
-  | { kind: 'concept'; concept: Concept }
+  | { kind: 'sense'; word: WordSense }
   | { kind: 'symbol'; symbol: LangSymbol }
   | { kind: 'question'; question: Question }
 
 export interface ReviewQueue {
   exercises: ExerciseItem[]
-  concepts: Concept[]
+  words: WordSense[]
   dueExercises: ExerciseItem[]
-  dueConcepts: Concept[]
+  dueWords: WordSense[]
   allItems: ReviewItem[]
   dueItems: ReviewItem[]
   dueByFilter: Record<ReviewFilter, ReviewItem[]>
@@ -38,7 +38,7 @@ export function exerciseItemId(item: ExerciseItem): string {
 }
 
 export function reviewItemId(item: ReviewItem): string {
-  if (item.kind === 'concept') return item.concept.id
+  if (item.kind === 'sense') return item.word.sense.id
   if (item.kind === 'symbol') return item.symbol.id
   return item.question.id
 }
@@ -49,7 +49,7 @@ function toReviewItem(e: ExerciseItem): ReviewItem {
 
 function matchesFilter(item: ReviewItem, filter: ReviewFilter): boolean {
   if (filter === 'all') return true
-  if (filter === 'concept' || filter === 'symbol') return item.kind === filter
+  if (filter === 'sense' || filter === 'symbol') return item.kind === filter
   return item.kind === 'question' && item.question.type === filter
 }
 
@@ -63,13 +63,13 @@ function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
   return out
 }
 
-const FILTERS: readonly ReviewFilter[] = ['all', 'concept', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol']
+const FILTERS: readonly ReviewFilter[] = ['all', 'sense', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol']
 
 /**
  * 學習語言的 SM-2 單題複習佇列與今天到期的項目。
  * - 屬於某一集的字母與題目，要先在學習路線上練習過才會進複習；字母依學習順序排在題目前面。
  * - 掛在 Passage（閱讀測驗）底下的題目不進單題複習，留在「閱讀測驗」以題組為單位練習。
- * - 學習語言缺詞或缺定義的單字卡是鎖住的，不進複習（見 ContentGraph.missing）。
+ * - 缺系統語言定義的單字卡是鎖住的，不進複習（見 ContentGraph.missing）。
  */
 export function buildQueue(
   graph: ContentGraph,
@@ -94,25 +94,21 @@ export function buildQueue(
     ...symbols.map((symbol) => ({ itemType: 'symbol' as const, symbol })),
     ...questions.map((question) => ({ itemType: 'question' as const, question })),
   ]
-  const concepts = graph.reviewableConcepts(learnLang).filter((c) => !graph.missing(c.id, learnLang, systemLang).length)
+  const words = graph.words(learnLang).filter((w) => !graph.missing(w.sense.id, systemLang).length)
 
   const stateFor = (item: ReviewItem): ReviewState | undefined =>
-    item.kind === 'concept'
-      ? states.get(reviewKey({ itemType: 'concept', itemId: item.concept.id, lang: learnLang }))
-      : states.get(reviewKey({ itemType: item.kind, itemId: reviewItemId(item) }))
+    states.get(reviewKey({ itemType: item.kind, itemId: reviewItemId(item) }))
 
   const dueExercises = exercises.filter((e) =>
     isDue(states.get(reviewKey({ itemType: e.itemType, itemId: exerciseItemId(e) })), today),
   )
-  const dueConcepts = concepts.filter((c) =>
-    isDue(states.get(reviewKey({ itemType: 'concept', itemId: c.id, lang: learnLang })), today),
-  )
+  const dueWords = words.filter((w) => isDue(states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id })), today))
 
   const exerciseItems = exercises.map(toReviewItem)
-  const conceptItems: ReviewItem[] = concepts.map((concept) => ({ kind: 'concept', concept }))
-  const allItems = interleave(conceptItems, exerciseItems)
+  const wordItems: ReviewItem[] = words.map((word) => ({ kind: 'sense', word }))
+  const allItems = interleave(wordItems, exerciseItems)
   const dueItems = interleave(
-    dueConcepts.map((concept): ReviewItem => ({ kind: 'concept', concept })),
+    dueWords.map((word): ReviewItem => ({ kind: 'sense', word })),
     dueExercises.map(toReviewItem),
   )
 
@@ -127,7 +123,8 @@ export function buildQueue(
   const exerciseKeys = new Set(exercises.map((e) => reviewKey({ itemType: e.itemType, itemId: exerciseItemId(e) })))
   const reviewedToday = progress.filter((s) => s.lastReviewedAt && localDate(s.lastReviewedAt) === today)
   const doneExercise = reviewedToday.filter((s) => exerciseKeys.has(reviewKey(s))).length
-  const doneConcept = reviewedToday.filter((s) => s.itemType === 'concept' && s.lang === learnLang).length
+  const wordKeys = new Set(words.map((w) => reviewKey({ itemType: 'sense', itemId: w.sense.id })))
+  const doneWord = reviewedToday.filter((s) => wordKeys.has(reviewKey(s))).length
 
   let learning = 0
   let mastered = 0
@@ -139,18 +136,18 @@ export function buildQueue(
 
   return {
     exercises,
-    concepts,
+    words,
     dueExercises,
-    dueConcepts,
+    dueWords,
     allItems,
     dueItems,
     dueByFilter,
     totalByFilter,
     doneToday: {
       exercise: doneExercise,
-      concept: doneConcept,
+      sense: doneWord,
     },
-    doneTodayTotal: doneExercise + doneConcept,
+    doneTodayTotal: doneExercise + doneWord,
     sm2Counts: { learning, due: dueItems.length, mastered },
   }
 }

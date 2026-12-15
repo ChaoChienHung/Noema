@@ -6,10 +6,11 @@ import type { ReviewState } from '../../shared/model.ts'
 import { RATING_BUTTONS, review, shouldAskMastered, type Rating } from '../../shared/srs.ts'
 import { CORRECT_RATING, WRONG_RATING, questionExercise, symbolExercise } from '../../shared/exercise.ts'
 import { api, ApiError } from '../api.ts'
-import { ConceptDetail } from '../components/ConceptDetail.tsx'
+import { SenseGroup } from '../components/WordDetail.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
 import { reviewItemId, type ReviewFilter, type ReviewQueue } from '../reviewQueue.ts'
+import { senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { canSpeak, speak } from '../speech.ts'
 
@@ -25,7 +26,7 @@ interface Props {
 
 const FILTER_LABELS: Record<ReviewFilter, string> = {
   all: '全部',
-  concept: '單字卡',
+  sense: '單字卡',
   mcq: '選擇題',
   multi_select: '多選題',
   fill_in_blank: '填空題',
@@ -61,8 +62,8 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
   const { dueByFilter, totalByFilter, doneTodayTotal, sm2Counts } = queue
   const visibleFilters = useMemo(
     () =>
-      (['all', 'concept', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol'] as const).filter(
-        (f) => f === 'all' || f === 'concept' || f === 'mcq' || f === 'fill_in_blank' || totalByFilter[f] > 0,
+      (['all', 'sense', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol'] as const).filter(
+        (f) => f === 'all' || f === 'sense' || f === 'mcq' || f === 'fill_in_blank' || totalByFilter[f] > 0,
       ),
     [totalByFilter],
   )
@@ -76,10 +77,8 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
     () =>
       currentId === undefined || currentType === undefined
         ? undefined
-        : currentType === 'concept'
-          ? { itemType: 'concept' as const, itemId: currentId, lang: learnLang }
-          : { itemType: currentType, itemId: currentId },
-    [currentId, currentType, learnLang],
+        : { itemType: currentType, itemId: currentId },
+    [currentId, currentType],
   )
   const currentLabel =
     current === undefined
@@ -88,10 +87,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
         ? current.symbol.symbol
         : current.kind === 'question'
           ? current.question.prompt
-          : graph
-              .wordsFor(current.concept.id, learnLang)
-              .map((w) => w.lexeme.form)
-              .join(' / ')
+          : current.word.lexeme.form
   const previous = item ? progress.find((s) => reviewKey(s) === reviewKey(item)) : undefined
 
   const rate = useCallback(
@@ -99,7 +95,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
       if (!item || busy) return
       setBusy(true)
       try {
-        const next = await api.review(item.itemType, item.itemId, rating, 'lang' in item ? item.lang : undefined)
+        const next = await api.review(item.itemType, item.itemId, rating)
         if (shouldAskMastered(next)) setAsk({ state: next, label: currentLabel })
         setRevealed(false)
         setError(undefined)
@@ -115,7 +111,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
-      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey || !item || current?.kind !== 'concept') return
+      if (isTyping(e.target) || e.metaKey || e.ctrlKey || e.altKey || !item || current?.kind !== 'sense') return
       if (!revealed && (e.key === ' ' || e.key === 'Enter')) {
         e.preventDefault()
         setRevealed(true)
@@ -135,11 +131,11 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
 
   async function answerAsk(mastered: boolean) {
     if (!ask) return
-    const { itemType, itemId, lang } = ask.state
+    const { itemType, itemId } = ask.state
     setAsk(undefined)
     if (!mastered) return
     try {
-      await api.setMastered({ itemType, itemId, lang }, true)
+      await api.setMastered({ itemType, itemId }, true)
       await onChange()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err))
@@ -218,7 +214,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
             <>
               <h2>今天的{activeFilter === 'all' ? '單題複習' : FILTER_LABELS[activeFilter]}都完成了</h2>
               <p className="muted">
-                {languageName(learnLang)} 共 {total} {activeFilter === 'concept' ? '張' : '題'}，明天再來。
+                {languageName(learnLang)} 共 {total} {activeFilter === 'sense' ? '張' : '題'}，明天再來。
               </p>
               {activeFilter !== 'all' && dueByFilter.all.length > 0 && (
                 <button className="primary" onClick={() => setFilter('all')}>
@@ -232,7 +228,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
                 還沒有 {languageName(learnLang)} 的{activeFilter === 'all' ? '複習項目' : FILTER_LABELS[activeFilter]}
               </h2>
               <p className="muted">
-                {activeFilter === 'concept'
+                {activeFilter === 'sense'
                   ? '載入範例內容包，或匯入你自己建立的概念與詞。'
                   : '在學習路線練過的題目、或「內容」頁新增的單字卡與客觀題，會依 SM-2 排程回到這裡。'}
               </p>
@@ -292,16 +288,16 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
     )
   }
 
-  const concept = current.concept
-  const words = graph.wordsFor(concept.id, learnLang)
-  const spoken = words.map((w) => w.lexeme.form).join('、')
-  // 一詞多義時，正面只有詞會分不出是哪個意思，所以附上第一個例句當作語境
-  const context = words.flatMap((w) => w.sense.examples)[0]?.text
+  const word = current.word
+  const spoken = word.lexeme.form
+  // 一詞多義時，正面只有詞會分不出是哪個意思，所以附上這個詞義的第一個例句當作語境
+  const context = word.sense.examples[0]?.text
+  const others = graph.sensesOf(word.lexeme.id).length - 1
   const front = (
     <>
       <p className="card-kicker">{languageName(learnLang)} · 單字卡</p>
       <div className="card-front" lang={learnLang}>
-        {words.map((w) => w.lexeme.form).join(' / ')}
+        {senseTitle(graph, word)}
       </div>
       {context && (
         <p className="card-context" lang={learnLang}>
@@ -310,7 +306,14 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
       )}
     </>
   )
-  const back = <ConceptDetail graph={graph} concept={concept} settings={settings} />
+  const back = (
+    <>
+      <ol className="sense-groups compact">
+        <SenseGroup graph={graph} word={word} settings={settings} compact />
+      </ol>
+      {others > 0 && <p className="muted small">「{word.lexeme.form}」還有 {others} 個其他意思，在詞庫裡看。</p>}
+    </>
+  )
 
   return (
     <section className="review">

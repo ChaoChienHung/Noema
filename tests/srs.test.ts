@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { addDays, isDue, review } from '../shared/srs.ts'
 
-const item = { itemType: 'concept' as const, itemId: 'c1', lang: 'id' }
+const item = { itemType: 'sense' as const, itemId: 'c1' }
 const day = (d: string) => new Date(`${d}T09:00:00`)
 
 describe('SM-2', () => {
@@ -35,7 +35,7 @@ describe('SM-2', () => {
 
 describe('已熟練', async () => {
   const { setMastered, shouldAskMastered, isDue, GRADUATION_DAYS } = await import('../shared/srs.ts')
-  const item = { itemType: 'concept' as const, itemId: 'c', lang: 'en' }
+  const item = { itemType: 'sense' as const, itemId: 'c' }
   const old = {
     ...item,
     easeFactor: 2.6,

@@ -7,29 +7,29 @@ import { buildQuestionPrompt, extractJson, parseQuestionReply } from '../shared/
 function graph(): ContentGraph {
   const parsed = parseExchangeFile({
     format: 'noema',
-    version: 1,
-    concepts: [{ id: 'c.eat' }],
+    version: 2,
     lexemes: [
       { id: 'l.id.makan', lang: 'id', form: 'makan' },
       { id: 'l.zh.chi', lang: 'zh-Hant', form: '吃' },
     ],
     senses: [
-      { id: 's1', lexemeId: 'l.id.makan', conceptId: 'c.eat', definitionTranslations: { 'zh-Hant': '把食物放進嘴裡吞下' } },
-      { id: 's2', lexemeId: 'l.zh.chi', conceptId: 'c.eat' },
+      { id: 's1', lexemeId: 'l.id.makan', definitionTranslations: { 'zh-Hant': '把食物放進嘴裡吞下' } },
+      { id: 's2', lexemeId: 'l.zh.chi' },
     ],
+    relations: [{ from: 's1', type: 'synonym', to: 's2' }],
   })
   if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
   const content: ContentData = { ...emptyContent(), ...parsed.value }
   return new ContentGraph(content)
 }
 
-const opts = { learnLang: 'id', knownConceptIds: new Set(['c.eat']) }
+const opts = { learnLang: 'id', knownSenseIds: new Set(['s1']) }
 
 describe('buildQuestionPrompt', () => {
-  it('列出概念、詞、系統語言的詞與定義，並要求交換格式', () => {
-    const prompt = buildQuestionPrompt(graph(), { conceptIds: ['c.eat'], types: ['mcq', 'fill_in_blank'], count: 5, learnLang: 'id', systemLang: 'zh-Hant', notes: '難度 2' })
+  it('列出詞義、詞、系統語言的翻譯與定義，並要求交換格式', () => {
+    const prompt = buildQuestionPrompt(graph(), { senseIds: ['s1'], types: ['mcq', 'fill_in_blank'], count: 5, learnLang: 'id', systemLang: 'zh-Hant', notes: '難度 2' })
     expect(prompt).toContain('出 5 題')
-    expect(prompt).toContain('conceptId: c.eat')
+    expect(prompt).toContain('senseId: s1')
     expect(prompt).toContain('makan')
     expect(prompt).toContain('吃')
     expect(prompt).toContain('把食物放進嘴裡吞下')
@@ -56,8 +56,8 @@ describe('parseQuestionReply', () => {
       format: 'noema',
       version: 1,
       questions: [
-        { type: 'mcq', prompt: 'Saya ___ nasi.', options: ['makan', 'minum', 'tidur', 'pergi'], answer: 'makan', conceptIds: ['c.eat'] },
-        { type: 'fill_in_blank', prompt: 'Dia {{makan|memakan}} roti.', conceptIds: ['c.eat'] },
+        { type: 'mcq', prompt: 'Saya ___ nasi.', options: ['makan', 'minum', 'tidur', 'pergi'], answer: 'makan', senseIds: ['s1'] },
+        { type: 'fill_in_blank', prompt: 'Dia {{makan|memakan}} roti.', senseIds: ['s1'] },
         { type: 'transform', instruction: '改成否定句', prompt: 'Saya makan.', answer: 'Saya tidak makan.' },
       ],
     }),
@@ -118,8 +118,8 @@ describe('parseQuestionReply', () => {
   })
 
   it('找不到的概念指到題目上', () => {
-    const result = parseQuestionReply([{ type: 'fill_in_blank', prompt: '{{x}}', conceptIds: ['c.eat', 'c.nope'] }], opts)
-    expect(!result.ok && result.issues).toEqual([{ path: '第 1 題 · conceptIds[1]', message: '找不到概念 c.nope' }])
+    const result = parseQuestionReply([{ type: 'fill_in_blank', prompt: '{{x}}', senseIds: ['s1', 's.nope'] }], opts)
+    expect(!result.ok && result.issues).toEqual([{ path: '第 1 題 · senseIds[1]', message: '找不到詞義 s.nope' }])
   })
 
   it('重複的 id 指到題目上', () => {
@@ -134,8 +134,8 @@ describe('parseQuestionReply', () => {
   })
 
   it('不接受題目以外的內容', () => {
-    const result = parseQuestionReply({ questions: [{ type: 'fill_in_blank', prompt: '{{x}}' }], concepts: [{ id: 'c.x' }] }, opts)
-    expect(!result.ok && result.issues[0].path).toBe('concepts')
+    const result = parseQuestionReply({ questions: [{ type: 'fill_in_blank', prompt: '{{x}}' }], lexemes: [{ id: 'l.x', lang: 'id', form: 'x' }] }, opts)
+    expect(!result.ok && result.issues[0].path).toBe('lexemes')
   })
 })
 
@@ -143,10 +143,10 @@ describe('多選題（multi_select）', () => {
   const base = { learnLang: 'id' }
   it('Prompt 只在選了多選題時說明 answers 規則', () => {
     const g = new ContentGraph(emptyContent())
-    const withMulti = buildQuestionPrompt(g, { conceptIds: [], types: ['multi_select'], count: 3, learnLang: 'id', systemLang: 'zh-Hant' })
+    const withMulti = buildQuestionPrompt(g, { senseIds: [], types: ['multi_select'], count: 3, learnLang: 'id', systemLang: 'zh-Hant' })
     expect(withMulti).toContain('multi_select')
     expect(withMulti).toContain('"answers"')
-    const without = buildQuestionPrompt(g, { conceptIds: [], types: ['mcq'], count: 3, learnLang: 'id', systemLang: 'zh-Hant' })
+    const without = buildQuestionPrompt(g, { senseIds: [], types: ['mcq'], count: 3, learnLang: 'id', systemLang: 'zh-Hant' })
     expect(without).not.toContain('"answers"')
   })
 

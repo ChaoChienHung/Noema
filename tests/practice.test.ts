@@ -14,15 +14,14 @@ describe('buildQueue（SM-2 單題混合流與 Passage 排除）', () => {
   it('排除掛在 passageId 的閱讀題、交錯排列單題流並分類過濾與統計 SM-2', () => {
     const parsed = parseExchangeFile({
       format: 'noema',
-      version: 1,
-      concepts: [{ id: 'c.apple' }, { id: 'c.book' }],
+      version: 2,
       lexemes: [
         { id: 'lex.en.apple', lang: 'en', form: 'apple' },
         { id: 'lex.en.book', lang: 'en', form: 'book' },
       ],
       senses: [
-        { id: 'sen.en.apple', lexemeId: 'lex.en.apple', conceptId: 'c.apple', definitionTranslations: { 'zh-Hant': '蘋果' } },
-        { id: 'sen.en.book', lexemeId: 'lex.en.book', conceptId: 'c.book', definitionTranslations: { 'zh-Hant': '書' } },
+        { id: 'sen.en.apple', lexemeId: 'lex.en.apple', definitionTranslations: { 'zh-Hant': '蘋果' } },
+        { id: 'sen.en.book', lexemeId: 'lex.en.book', definitionTranslations: { 'zh-Hant': '書' } },
       ],
       passages: [{ id: 'pas.1', lang: 'en', title: 'Reading One', body: 'An apple a day.' }],
       questions: [
@@ -60,9 +59,8 @@ describe('buildQueue（SM-2 單題混合流與 Passage 排除）', () => {
 
     const progress: ReviewState[] = [
       {
-        itemType: 'concept',
-        itemId: 'c.book',
-        lang: 'en',
+        itemType: 'sense',
+        itemId: 'sen.en.book',
         easeFactor: 2.5,
         intervalDays: 400,
         repetitions: 5,
@@ -81,8 +79,8 @@ describe('buildQueue（SM-2 單題混合流與 Passage 排除）', () => {
 
     const queue = buildQueue(graph, progress, 'en', 'zh-Hant', '2026-12-14')
     expect(queue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.mcq', 'q.blank'])
-    expect(queue.dueItems.map(reviewItemId)).toEqual(['c.apple', 'q.mcq', 'q.blank'])
-    expect(queue.dueByFilter.concept.map(reviewItemId)).toEqual(['c.apple'])
+    expect(queue.dueItems.map(reviewItemId)).toEqual(['sen.en.apple', 'q.mcq', 'q.blank'])
+    expect(queue.dueByFilter.sense.map(reviewItemId)).toEqual(['sen.en.apple'])
     expect(queue.dueByFilter.mcq.map(reviewItemId)).toEqual(['q.mcq'])
     expect(queue.dueByFilter.fill_in_blank.map(reviewItemId)).toEqual(['q.blank'])
     expect(queue.sm2Counts).toEqual({ learning: 1, due: 3, mastered: 1 })

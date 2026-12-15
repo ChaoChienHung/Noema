@@ -3,15 +3,14 @@
  *
  *   <vault>/
  *     vault.json                    檔頭與格式版本
- *     concepts/<conceptId>.json     概念 + 從它出發的概念關係
- *     lexemes/<lang>/<lexemeId>.json 詞 + 它的詞義（連到哪些概念）
+ *     lexemes/<lang>/<lexemeId>.json 詞 + 它的詞義 + from 是這些詞義的關係
  *     languages/<lang>/symbols.json 字母與音標（不進圖譜）
  *     stories/<storyId>.json        學習路線的故事（章、集、劇本與各語言的課）
  *     passages/<passageId>.json     閱讀文章
  *     questions/<questionId>.json   題目
  *     progress/review-states.json   個人 SRS 進度（和內容分開）
  *
- * 規格見 docs/specs/vault-spec.md。
+ * 規格見 docs/specs/vault-spec.md。version 1（有 concepts/）的 Vault 在 init 時自動升級，見 upgradeFromV1。
  */
 import { watch, type FSWatcher } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
@@ -21,14 +20,15 @@ import { formatIssues } from './issues.ts'
 import {
   EXCHANGE_VERSION,
   ID_PATTERN,
-  conceptSchema,
-  conceptRelationSchema,
   emptyContent,
+  entityKey,
   lexemeSchema,
+  normalizeRelation,
   passageSchema,
   practiceSessionSchema,
   questionSchema,
   reviewStateSchema,
+  senseRelationSchema,
   senseSchema,
   symbolSchema,
   storySchema,
@@ -36,22 +36,21 @@ import {
   type PracticeSession,
   type ReviewState,
 } from '../shared/model.ts'
-import { reviewKey } from '../shared/exchange.ts'
+import { parseExchangeFile, reviewKey } from '../shared/exchange.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
+import { emptyReport, migrateContentV1, migrateProgressV1, type MigrationReport } from '../shared/migrate.ts'
 
-const conceptFileSchema = z.object({
-  concept: conceptSchema,
-  relations: z.array(conceptRelationSchema).default([]),
-})
 const lexemeFileSchema = z.object({
   lexeme: lexemeSchema,
   senses: z.array(senseSchema).default([]),
+  relations: z.array(senseRelationSchema).default([]),
 })
 const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
 const storyFileSchema = z.object({ story: storySchema })
 const passageFileSchema = z.object({ passage: passageSchema })
 const questionFileSchema = z.object({ question: questionSchema })
 const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(EXCHANGE_VERSION) })
+const v1HeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(1) })
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -219,9 +218,6 @@ export class Vault {
     )
   }
 
-  private get conceptsDir() {
-    return path.join(this.root, 'concepts')
-  }
   private get passagesDir() {
     return path.join(this.root, 'passages')
   }
@@ -251,13 +247,18 @@ export class Vault {
     return run
   }
 
-  /** Vault 不存在就建立；已存在就檢查格式版本。 */
+  /** 最近一次 init 時從 version 1 升級的報告；沒有升級時是 undefined。 */
+  upgraded?: MigrationReport & { backup: string }
+
+  /** Vault 不存在就建立；已存在就檢查格式版本，version 1 自動升級。 */
   async init(): Promise<void> {
     const headerFile = path.join(this.root, 'vault.json')
     const header = await readJson(headerFile)
     if (header === undefined) {
       await mkdir(this.root, { recursive: true })
       await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: EXCHANGE_VERSION }))
+    } else if (v1HeaderSchema.safeParse(header).success) {
+      await this.upgradeFromV1()
     } else {
       const parsed = vaultHeaderSchema.safeParse(header)
       if (!parsed.success) {
@@ -267,23 +268,82 @@ export class Vault {
     this.startWatching()
   }
 
+  /**
+   * version 1 → 2：讀出舊的概念與詞檔，照 shared/migrate.ts 遷移內容與進度，驗證通過才寫入。
+   * 寫入前先把舊資料整份存成 migration-backup-v1.json（內容與進度），可以確認無誤後自行刪除。
+   * 任何驗證失敗都不動 Vault，直接拒絕啟動。
+   */
+  private async upgradeFromV1(): Promise<void> {
+    const conceptsDir = path.join(this.root, 'concepts')
+    const v1: Record<string, unknown[]> = { concepts: [], relations: [], lexemes: [], senses: [] }
+    for (const id of await listJsonIds(conceptsDir)) {
+      const f = (await readJson(path.join(conceptsDir, `${id}.json`))) as { concept?: unknown; relations?: unknown[] }
+      if (f?.concept) v1.concepts.push(f.concept)
+      v1.relations.push(...(f?.relations ?? []))
+    }
+    for (const lang of await listDirs(this.lexemesDir)) {
+      const dir = path.join(this.lexemesDir, lang)
+      for (const id of await listJsonIds(dir)) {
+        const f = (await readJson(path.join(dir, `${id}.json`))) as { lexeme?: unknown; senses?: unknown[] }
+        if (f?.lexeme) v1.lexemes.push(f.lexeme)
+        v1.senses.push(...(f?.senses ?? []))
+      }
+    }
+    const readAll = async (dir: string, key: string) => {
+      const items: unknown[] = []
+      for (const id of await listJsonIds(dir)) {
+        const f = (await readJson(path.join(dir, `${id}.json`))) as Record<string, unknown> | undefined
+        if (f?.[key]) items.push(f[key])
+      }
+      return items
+    }
+    const symbols: unknown[] = []
+    for (const lang of await listDirs(this.languagesDir)) {
+      const f = (await readJson(path.join(this.languagesDir, lang, 'symbols.json'))) as { symbols?: unknown[] } | undefined
+      symbols.push(...(f?.symbols ?? []))
+    }
+    const v1File = {
+      format: 'noema',
+      version: 1,
+      ...v1,
+      symbols,
+      stories: await readAll(this.storiesDir, 'story'),
+      passages: await readAll(this.passagesDir, 'passage'),
+      questions: await readAll(this.questionsDir, 'question'),
+    }
+    const v1Progress = {
+      format: 'noema-progress',
+      version: 1,
+      reviewStates: (await readJson(this.progressFile)) ?? [],
+      practiceSessions: (await readJson(this.practiceSessionsFile)) ?? [],
+    }
+
+    const report = emptyReport()
+    const { file, map } = migrateContentV1(v1File, report)
+    const content = parseExchangeFile(file)
+    if (!content.ok) throw new VaultError('Vault 從 version 1 升級失敗：內容驗證錯誤，Vault 沒有被修改', content.issues)
+    const progressRaw = migrateProgressV1(v1Progress, map, report)
+    const states = z.array(reviewStateSchema).safeParse(progressRaw.reviewStates)
+    const sessions = z.array(practiceSessionSchema).safeParse(progressRaw.practiceSessions)
+    if (!states.success || !sessions.success) {
+      const error = states.success ? sessions.error! : states.error
+      throw new VaultError('Vault 從 version 1 升級失敗：進度驗證錯誤，Vault 沒有被修改', formatIssues(error, 'progress'))
+    }
+
+    const backup = 'migration-backup-v1.json'
+    await writeIfChanged(path.join(this.root, backup), toJson({ content: v1File, progress: v1Progress }))
+    await this.saveContent(content.value)
+    await this.saveProgress(states.data)
+    await this.savePracticeSessions(sessions.data)
+    await rm(conceptsDir, { recursive: true, force: true })
+    await writeIfChanged(path.join(this.root, 'vault.json'), toJson({ format: 'noema-vault', version: EXCHANGE_VERSION }))
+    this.upgraded = { ...report, backup }
+  }
+
   private async readContent(): Promise<ContentData> {
     const content = emptyContent()
     const issues: { path: string; message: string }[] = []
 
-    for (const id of await listJsonIds(this.conceptsDir)) {
-      const rel = `concepts/${id}.json`
-      const parsed = conceptFileSchema.safeParse(await readJson(path.join(this.conceptsDir, `${id}.json`)))
-      if (!parsed.success) {
-        issues.push(...formatIssues(parsed.error, rel))
-        continue
-      }
-      const f = parsed.data
-      if (f.concept.id !== id) issues.push({ path: rel, message: `檔名與 concept.id（${f.concept.id}）不一致` })
-      if (f.relations.some((r) => r.from !== id)) issues.push({ path: rel, message: '關係的 from 必須是這個概念' })
-      content.concepts.push(f.concept)
-      content.relations.push(...f.relations)
-    }
     for (const langDir of await listDirs(this.lexemesDir)) {
       if (!isKnownLanguage(langDir)) {
         issues.push({ path: `lexemes/${langDir}/`, message: '不在語言註冊表中的語言資料夾' })
@@ -301,8 +361,11 @@ export class Vault {
         if (f.lexeme.id !== id) issues.push({ path: rel, message: `檔名與 lexeme.id（${f.lexeme.id}）不一致` })
         if (f.lexeme.lang !== langDir) issues.push({ path: rel, message: `lexeme.lang（${f.lexeme.lang}）與資料夾不一致` })
         if (f.senses.some((s) => s.lexemeId !== id)) issues.push({ path: rel, message: '詞義的 lexemeId 必須是這個詞' })
+        const own = new Set(f.senses.map((s) => s.id))
+        if (f.relations.some((r) => !own.has(r.from))) issues.push({ path: rel, message: '關係的 from 必須是這個詞的詞義' })
         content.lexemes.push(f.lexeme)
         content.senses.push(...f.senses)
+        content.relations.push(...f.relations)
       }
     }
     for (const langDir of await listDirs(this.languagesDir)) {
@@ -352,32 +415,33 @@ export class Vault {
   /** 把整份內容寫回 Vault：只寫有變的檔案，刪掉已不存在的項目。 */
   async saveContent(content: ContentData): Promise<void> {
     this.invalidate()
-    const conceptFiles = new Map(
-      content.concepts.map((concept) => [
-        concept.id,
-        { concept, relations: [] as ContentData['relations'] },
+    const lexemeFiles = new Map(
+      content.lexemes.map((lexeme) => [
+        lexeme.id,
+        { lexeme, senses: [] as ContentData['senses'], relations: [] as ContentData['relations'] },
       ]),
     )
-    const conceptFile = (conceptId: string) => {
-      const f = conceptFiles.get(conceptId)
-      if (!f) throw new VaultError(`找不到概念 ${conceptId}，無法寫入`)
-      return f
-    }
-    content.relations.forEach((r) => conceptFile(r.from).relations.push(r))
-
-    const lexemeFiles = new Map(content.lexemes.map((lexeme) => [lexeme.id, { lexeme, senses: [] as ContentData['senses'] }]))
+    const lexemeOfSense = new Map<string, string>()
     for (const s of content.senses) {
       const f = lexemeFiles.get(s.lexemeId)
       if (!f) throw new VaultError(`找不到詞 ${s.lexemeId}，無法寫入`)
       f.senses.push(s)
+      lexemeOfSense.set(s.id, s.lexemeId)
     }
-
-    await this.syncDir(this.conceptsDir, new Map([...conceptFiles].map(([id, f]) => [id, toJson(f)])))
+    // 關係是對稱的，存一筆在 from（排序後較小的那端）詞義所屬的詞檔；依識別鍵排序讓 diff 穩定
+    for (const r of [...content.relations].sort((a, b) => entityKey('relations', a).localeCompare(entityKey('relations', b)))) {
+      const relation = normalizeRelation(r)
+      const f = lexemeFiles.get(lexemeOfSense.get(relation.from) ?? '')
+      if (!f) throw new VaultError(`找不到詞義 ${relation.from}，無法寫入關係`)
+      f.relations.push(relation)
+    }
+    const fileOf = (f: { lexeme: unknown; senses: unknown[]; relations: unknown[] }) =>
+      toJson(f.relations.length ? f : { lexeme: f.lexeme, senses: f.senses })
     const langs = new Set([...(await listDirs(this.lexemesDir)), ...content.lexemes.map((l) => l.lang)])
     for (const lang of langs) {
       if (!isKnownLanguage(lang)) continue
       const files = [...lexemeFiles.values()].filter((f) => f.lexeme.lang === lang)
-      await this.syncDir(path.join(this.lexemesDir, lang), new Map(files.map((f) => [f.lexeme.id, toJson(f)])))
+      await this.syncDir(path.join(this.lexemesDir, lang), new Map(files.map((f) => [f.lexeme.id, fileOf(f)])))
     }
     const symbolLangs = new Set([...(await listDirs(this.languagesDir)), ...content.symbols.map((s) => s.lang)])
     for (const lang of symbolLangs) {

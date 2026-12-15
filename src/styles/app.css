@@ -651,12 +651,65 @@ kbd {
   font-size: 0.8em;
 }
 
-.chip.relation-opposite_of {
-  border-color: color-mix(in srgb, var(--antonym) 35%, transparent);
+/* 詞義：詞（多義時帶 ①②）＋ 簡短釋義 */
+.sense-option {
+  display: inline-flex;
+  align-items: baseline;
+  gap: var(--space-2);
+  min-width: 0;
 }
 
-.chip.relation-opposite_of .link {
-  color: var(--antonym);
+/* 詞義關係的標籤：邊框與連結用關係的顏色（tokens.css 的 --synonym 等） */
+.chip.relation-synonym {
+  --relation: var(--synonym);
+}
+
+.chip.relation-translation {
+  --relation: var(--translation);
+}
+
+.chip.relation-antonym {
+  --relation: var(--antonym);
+}
+
+.chip.relation-contrast {
+  --relation: var(--contrast);
+}
+
+.chip[class*='relation-'] {
+  border-color: color-mix(in srgb, var(--relation) 35%, transparent);
+}
+
+.chip[class*='relation-'] .link {
+  color: var(--relation);
+}
+
+/* 推薦單字：虛線、不填色，點了才連上 */
+button.chip.recommend {
+  border-style: dashed;
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 400;
+}
+
+button.chip.recommend:hover:not(:disabled) {
+  border-color: var(--relation);
+  background: color-mix(in srgb, var(--relation) 8%, transparent);
+}
+
+.chip-remove {
+  align-self: center;
+  padding: 0 2px;
+  border: none;
+  background: none;
+  color: var(--text-muted);
+  font-size: 0.75em;
+  line-height: 1;
+}
+
+.chip-remove:hover:not(:disabled) {
+  background: none;
+  color: var(--danger);
 }
 
 .sense-definition {
@@ -1425,15 +1478,15 @@ kbd {
   right: 8px;
 }
 
-/* ---------- 概念 ---------- */
-.concepts {
+/* ---------- 詞庫 ---------- */
+.words-layout {
   display: grid;
   grid-template-columns: 300px minmax(0, 1fr);
   gap: var(--space-5);
   align-items: start;
 }
 
-.concept-list {
+.word-list {
   position: sticky;
   top: var(--space-5);
   display: flex;
@@ -1480,7 +1533,7 @@ kbd {
   padding: 0 var(--space-2);
 }
 
-.concept-list ul {
+.word-list ul {
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -1490,7 +1543,7 @@ kbd {
   list-style: none;
 }
 
-.concept-item {
+.word-item {
   flex-direction: column;
   align-items: flex-start;
   gap: 0;
@@ -1503,31 +1556,31 @@ kbd {
   text-align: left;
 }
 
-.concept-item.active {
+.word-item.active {
   background: var(--accent-soft);
 }
 
-.concept-item.active .concept-title {
+.word-item.active .word-title {
   color: var(--accent);
 }
 
-.concept-title {
+.word-title {
   font-weight: 600;
 }
 
-.concept-subtitle {
+.word-subtitle {
   margin-left: var(--space-2);
   color: var(--text-secondary);
   font-weight: 400;
 }
 
-.concept-gloss {
+.word-gloss {
   color: var(--text-muted);
   font-size: 0.78em;
   font-weight: 400;
 }
 
-.concept-view {
+.word-view {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
@@ -1543,7 +1596,7 @@ kbd {
   color: var(--accent);
 }
 
-.concept-header {
+.word-header {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
@@ -1553,30 +1606,30 @@ kbd {
   background: var(--bg-surface);
 }
 
-.concept-header h2 {
+.word-header h2 {
   font-size: 2rem;
   font-weight: 700;
   letter-spacing: -0.01em;
 }
 
-.concept-header-gloss {
+.word-header-gloss {
   color: var(--text-secondary);
 }
 
-.concept-detail {
+.word-detail {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
 }
 
-.concept-view .detail-section {
+.word-view .detail-section {
   padding: var(--space-5);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
   background: var(--bg-surface);
 }
 
-/* 複習卡背面的概念視圖不另外包框，用分隔線 */
+/* 複習卡背面的詞義視圖不另外包框，用分隔線 */
 .flashcard-back .detail-section {
   padding-bottom: var(--space-4);
   border-bottom: 1px solid var(--border-subtle);
@@ -1668,78 +1721,199 @@ kbd {
   font-size: 1.05rem;
 }
 
-.split-table {
-  width: 100%;
-  border-collapse: separate;
-  border-spacing: 0;
-  overflow: hidden;
-  border: 1px solid var(--border-subtle);
-  border-radius: var(--radius-md);
+.neighbors dd .target-picker {
+  flex: 1 1 220px;
+  max-width: 320px;
 }
 
-.split-table th,
-.split-table td {
-  padding: var(--space-2) var(--space-3);
-  border-bottom: 1px solid var(--border-subtle);
-  text-align: left;
+.relations-block {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
 }
 
-.split-table tr:last-child td {
-  border-bottom: none;
+/* 定義組：一個詞義一組，各有關係與局部圖 */
+.sense-groups {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
 }
 
-.split-table th {
-  white-space: nowrap;
-  background: var(--bg-subtle);
-  color: var(--text-muted);
-  font-size: 0.75rem;
-  font-weight: 600;
-}
-
-.split-table td[lang] {
-  font-size: 1.05rem;
-  font-weight: 600;
-}
-
-.neighbors {
+.sense-group {
   display: flex;
   flex-direction: column;
   gap: var(--space-3);
-  margin: 0;
+  padding: var(--space-5);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  scroll-margin-top: var(--space-5);
 }
 
-.neighbors > div {
-  display: flex;
-  gap: var(--space-3);
-  align-items: baseline;
+.sense-group.focused {
+  border-color: var(--accent-border);
+  box-shadow: 0 0 0 3px var(--accent-soft);
 }
 
-.neighbors dt {
-  flex: none;
-  width: 6em;
-  color: var(--text-muted);
+.sense-groups.compact .sense-group {
+  padding: 0;
+  border: none;
+  background: none;
+  box-shadow: none;
+}
+
+.sense-mark {
+  color: var(--accent);
+  font-size: 1.2rem;
+  font-weight: 700;
+}
+
+.list-count {
+  padding: 0 var(--space-2);
+}
+
+.segmented.small button {
+  padding: 3px 10px;
   font-size: 0.85em;
 }
 
-.neighbors dd {
+/* 局部圖：以一個詞義為中心、往外一層 */
+.local-graph {
+  margin: 0;
+  padding-top: var(--space-3);
+  border-top: 1px dashed var(--border-subtle);
+}
+
+.local-graph svg {
+  display: block;
+  width: 100%;
+  max-height: 300px;
+  overflow: visible;
+}
+
+.lg-edge {
+  stroke: var(--relation);
+  stroke-width: 1.5;
+  opacity: 0.55;
+}
+
+.lg-edge.antonym,
+.lg-edge.contrast {
+  stroke-dasharray: 5 4;
+}
+
+.lg-edge.synonym,
+.lg-node.synonym,
+.lg-key.synonym {
+  --relation: var(--synonym);
+}
+
+.lg-edge.translation,
+.lg-node.translation,
+.lg-key.translation {
+  --relation: var(--translation);
+}
+
+.lg-edge.antonym,
+.lg-node.antonym,
+.lg-key.antonym {
+  --relation: var(--antonym);
+}
+
+.lg-edge.contrast,
+.lg-node.contrast,
+.lg-key.contrast {
+  --relation: var(--contrast);
+}
+
+.local-graph text {
+  fill: var(--text-primary);
+  font-size: 13px;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: var(--bg-surface);
+  stroke-width: 4px;
+  stroke-linejoin: round;
+}
+
+.local-graph .lg-form {
+  font-weight: 600;
+}
+
+.local-graph .lg-gloss {
+  fill: var(--text-muted);
+  font-size: 11px;
+}
+
+.local-graph .lg-more {
+  fill: var(--text-muted);
+  font-size: 11px;
+  text-anchor: end;
+}
+
+.lg-node circle {
+  fill: var(--relation);
+  stroke: var(--bg-surface);
+  stroke-width: 2;
+}
+
+.lg-node.clickable {
+  cursor: pointer;
+}
+
+.lg-node.clickable:hover .lg-form,
+.lg-node.clickable:focus-visible .lg-form {
+  fill: var(--relation);
+  text-decoration: underline;
+}
+
+.lg-node:focus-visible {
+  outline: none;
+}
+
+.lg-node:focus-visible circle {
+  stroke: var(--relation);
+  stroke-width: 4;
+}
+
+.lg-center circle {
+  fill: var(--accent);
+  stroke: var(--accent-soft);
+  stroke-width: 6;
+}
+
+.lg-center .lg-form {
+  font-size: 15px;
+}
+
+.lg-legend {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
-  margin: 0;
+  justify-content: center;
+  gap: var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.78rem;
 }
 
-.other-langs summary {
-  color: var(--text-secondary);
-  cursor: pointer;
-  font-weight: 500;
+.lg-key {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
 }
 
-.other-langs[open] summary {
-  margin-bottom: var(--space-3);
+.lg-key::before {
+  content: '';
+  width: 14px;
+  height: 0;
+  border-top: 2px solid var(--relation);
 }
 
-.other-langs p + p {
-  margin-top: var(--space-1);
+.lg-key.antonym::before,
+.lg-key.contrast::before {
+  border-top-style: dashed;
 }
 
 /* ---------- 字卡管理 ---------- */
@@ -1798,6 +1972,14 @@ kbd {
   display: flex;
   flex-direction: column;
   min-width: 0;
+}
+
+button.card-front-text {
+  align-self: flex-start;
+  max-width: 100%;
+  color: var(--text-primary);
+  font-weight: 600;
+  text-align: left;
 }
 
 .card-front-text {
@@ -2258,7 +2440,7 @@ kbd {
   font-size: 0.8em;
 }
 
-.concept-picker {
+.sense-pick-list {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
@@ -2270,7 +2452,7 @@ kbd {
   background: var(--bg-subtle);
 }
 
-.concept-picker .pick {
+.sense-pick-list .pick {
   display: inline-flex;
   gap: var(--space-2);
   align-items: baseline;
@@ -2281,12 +2463,12 @@ kbd {
   cursor: pointer;
 }
 
-.concept-picker .pick.chosen {
+.sense-pick-list .pick.chosen {
   border-color: var(--accent-border);
   background: var(--accent-soft);
 }
 
-.concept-picker .pick input {
+.sense-pick-list .pick input {
   margin: 0;
 }
 
@@ -2480,28 +2662,28 @@ kbd {
   }
 
   .roadmap,
-  .concepts {
+  .words-layout {
     display: block;
   }
 
   .route,
-  .concept-list {
+  .word-list {
     position: static;
     max-height: none;
   }
 
   .roadmap .scene,
-  .concepts .concept-view {
+  .words-layout .word-view {
     display: none;
   }
 
   .roadmap.has-selection .route,
-  .concepts.has-selection .concept-list {
+  .words-layout.has-selection .word-list {
     display: none;
   }
 
   .roadmap.has-selection .scene,
-  .concepts.has-selection .concept-view {
+  .words-layout.has-selection .word-view {
     display: flex;
   }
 
@@ -2569,8 +2751,8 @@ kbd {
     display: none;
   }
 
-  .concept-header,
-  .concept-view .detail-section,
+  .word-header,
+  .word-view .detail-section,
   .panel {
     padding: var(--space-4);
   }

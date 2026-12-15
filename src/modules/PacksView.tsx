@@ -12,7 +12,7 @@ type PackFile = Partial<Record<(typeof ENTITY_KINDS)[number], { id?: string }[]>
 
 function packSummary(data: unknown, lang?: string): string {
   const file = data as PackFile
-  const parts = ENTITY_KINDS.filter((k) => ['concepts', 'lexemes', 'symbols', 'questions'].includes(k) && file[k]?.length).map(
+  const parts = ENTITY_KINDS.filter((k) => ['lexemes', 'senses', 'symbols', 'questions'].includes(k) && file[k]?.length).map(
     (k) => `${KIND_LABELS[k]} ${file[k]!.length}`,
   )
   const lessons = (file.stories as { chapters?: { episodes?: { lessons?: Record<string, unknown> }[] }[] }[] | undefined)

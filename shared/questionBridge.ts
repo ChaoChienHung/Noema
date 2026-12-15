@@ -18,7 +18,8 @@ export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
 }
 
 export interface QuestionPromptOptions {
-  conceptIds: string[]
+  /** 要考的詞義（一個詞義是一個意思） */
+  senseIds: string[]
   types: QuestionType[]
   /** 總題數 */
   count: number
@@ -29,38 +30,41 @@ export interface QuestionPromptOptions {
 }
 
 /** 單一題目在 Prompt 範例裡的樣子；欄位與 questionSchema 一致（省略 id、source，由匯入補上）。 */
-function exampleFor(type: QuestionType, conceptId: string) {
+function exampleFor(type: QuestionType, senseId: string) {
   if (type === 'mcq') {
-    return { type, instruction: '…', prompt: '…', options: ['…', '…', '…', '…'], answer: '（和其中一個選項完全相同）', explanation: '…', conceptIds: [conceptId] }
+    return { type, instruction: '…', prompt: '…', options: ['…', '…', '…', '…'], answer: '（和其中一個選項完全相同）', explanation: '…', senseIds: [senseId] }
   }
   if (type === 'multi_select') {
-    return { type, instruction: '…（說明可複選）', prompt: '…', options: ['…', '…', '…', '…'], answers: ['（所有正確選項，各自和選項完全相同）'], explanation: '…', conceptIds: [conceptId] }
+    return { type, instruction: '…（說明可複選）', prompt: '…', options: ['…', '…', '…', '…'], answers: ['（所有正確選項，各自和選項完全相同）'], explanation: '…', senseIds: [senseId] }
   }
   if (type === 'transform') {
-    return { type, instruction: '…（說明要怎麼改）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', conceptIds: [conceptId] }
+    return { type, instruction: '…（說明要怎麼改）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', senseIds: [senseId] }
   }
-  return { type, instruction: '…', prompt: '…{{答案|也接受的寫法}}…', explanation: '…', conceptIds: [conceptId] }
+  return { type, instruction: '…', prompt: '…{{答案|也接受的寫法}}…', explanation: '…', senseIds: [senseId] }
 }
 
 /** 組出可以直接貼到任何 LLM 的出題 Prompt。 */
 export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOptions): string {
   const learn = languageName(opts.learnLang)
   const system = languageName(opts.systemLang)
-  const words = opts.conceptIds.map((cid) => {
-    const learnWords = graph.wordsFor(cid, opts.learnLang)
-    const forms = learnWords.map((w) => w.lexeme.form).join(' / ') || '（還沒有詞，請依其他語言的詞推斷）'
-    const systemForms = opts.systemLang === opts.learnLang ? '' : graph.wordsFor(cid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
-    const definition = learnWords.map((w) => definitionIn(w, opts.systemLang)).find(Boolean)
-    const parts = [`- conceptId: ${cid}`, `  詞：${forms}`]
-    if (systemForms) parts.push(`  ${system}：${systemForms}`)
+  const words = opts.senseIds.flatMap((sid) => {
+    const word = graph.word(sid)
+    if (!word) return []
+    const translations =
+      opts.systemLang === opts.learnLang ? '' : graph.translations(sid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
+    const synonyms = graph.synonyms(sid).map((w) => w.lexeme.form).join(' / ')
+    const definition = definitionIn(word, opts.systemLang)
+    const parts = [`- senseId: ${sid}`, `  詞：${word.lexeme.form}`]
+    if (translations) parts.push(`  ${system}：${translations}`)
     if (definition) parts.push(`  定義：${definition}`)
-    return parts.join('\n')
+    if (synonyms) parts.push(`  同義詞：${synonyms}`)
+    return [parts.join('\n')]
   })
   const types = opts.types.length ? opts.types : (['mcq'] as QuestionType[])
   const example = {
     format: 'noema',
     version: EXCHANGE_VERSION,
-    questions: types.map((t) => exampleFor(t, opts.conceptIds[0] ?? 'concept.id')),
+    questions: types.map((t) => exampleFor(t, opts.senseIds[0] ?? 'sense.id')),
   }
 
   return [
@@ -73,12 +77,12 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     opts.learnLang === opts.systemLang
       ? `1. 全部用${learn}寫，包括 instruction（作答說明）與 explanation（簡短解析）。`
       : `1. 題目句子、選項與答案用${learn}；instruction（作答說明）與 explanation（簡短解析）用${system}。`,
-    '2. 每題只考一個詞，句子要自然、有語境，能看出詞的意思或語感；不要只是字典式解釋。',
+    '2. 每題只考一個詞的一個意思（看定義），句子要自然、有語境，能看出詞的意思或語感；不要只是字典式解釋。',
     '3. mcq：options 給 4 個，只有一個正確；answer 必須和其中一個選項一字不差。',
     "3-1. multi_select：options 給 4–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差；instruction 要說明可複選。",
     '4. fill_in_blank：prompt 裡用 {{答案}} 標出空格；有多種可接受寫法時用 | 分隔，第一個是標準答案，例 {{is not|isn\'t}}。不要給 options 與 answer。',
     '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
-    '6. conceptIds 只能填下面列出的 conceptId。',
+    '6. senseIds 只能填下面列出的 senseId。',
     '7. 題型盡量平均分配，題目不要重複。',
     ...(opts.notes?.trim() ? [`8. ${opts.notes.trim()}`] : []),
     '',
@@ -109,8 +113,8 @@ export interface ReplyOptions {
   learnLang: string
   /** 沒寫 systemLang 的題目用這個系統語言 */
   systemLang?: string
-  /** 已知的概念 ID；給了就先檢查 conceptIds，讓錯誤指到題目上 */
-  knownConceptIds?: ReadonlySet<string>
+  /** 已知的詞義 ID；給了就先檢查 senseIds，讓錯誤指到題目上 */
+  knownSenseIds?: ReadonlySet<string>
   /** 每題都加上的標籤 */
   tags?: string[]
   /** 沒寫 source 的題目用這個來源；預設 ai */
@@ -164,9 +168,9 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
       for (const issue of result.error.issues) {
         issues.push({ path: questionLabel(i, issue.path.map(String).join('.') || undefined), message: issue.message })
       }
-    } else if (opts.knownConceptIds) {
-      result.data.conceptIds.forEach((cid, ci) => {
-        if (!opts.knownConceptIds!.has(cid)) issues.push({ path: questionLabel(i, `conceptIds[${ci}]`), message: `找不到概念 ${cid}` })
+    } else if (opts.knownSenseIds) {
+      result.data.senseIds.forEach((sid, si) => {
+        if (!opts.knownSenseIds!.has(sid)) issues.push({ path: questionLabel(i, `senseIds[${si}]`), message: `找不到詞義 ${sid}` })
       })
     }
     return q
@@ -188,5 +192,5 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
 
 /** 把多批題目合成一份交換格式檔案（手動輸入與貼回的題目一起匯入）。 */
 export function questionsFile(questions: Question[]): ExchangeFile {
-  return { format: 'noema', version: EXCHANGE_VERSION, concepts: [], relations: [], lexemes: [], senses: [], symbols: [], stories: [], passages: [], questions }
+  return { format: 'noema', version: EXCHANGE_VERSION, lexemes: [], senses: [], relations: [], symbols: [], stories: [], passages: [], questions }
 }

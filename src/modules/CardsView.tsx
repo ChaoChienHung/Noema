@@ -1,21 +1,24 @@
 import { useMemo, useState } from 'react'
 import { reviewKey } from '../../shared/exchange.ts'
 import { questionSupportsSystemLang } from '../../shared/exercise.ts'
-import type { ContentGraph, Missing } from '../../shared/graph.ts'
+import { definitionIn, type ContentGraph, type Missing, type WordSense } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
-import type { Concept, ReviewState } from '../../shared/model.ts'
+import type { ReviewState } from '../../shared/model.ts'
 import { isDue, toDateString } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
 import { FillMissing, MissingBadge } from '../components/FillMissing.tsx'
 import { Icon } from '../components/Icon.tsx'
-import type { Settings } from '../settings.ts'
+import { senseTitle } from '../senseLabel.ts'
+import { isMonolingual, type Settings } from '../settings.ts'
 
 interface Props {
   graph: ContentGraph
   progress: ReviewState[]
   settings: Settings
   onChange: () => Promise<void>
+  /** 點單字卡打開詞庫裡的那個詞義（定義組與局部圖） */
+  onOpenWord: (senseId: string) => void
 }
 
 type Kind = 'word' | 'symbol' | 'question'
@@ -24,7 +27,7 @@ type Status = 'new' | 'learning' | 'mastered'
 interface Card {
   key: string
   kind: Kind
-  item: { itemType: ReviewState['itemType']; itemId: string; lang?: string }
+  item: { itemType: ReviewState['itemType']; itemId: string }
   front: string
   back: string
   state?: ReviewState
@@ -34,12 +37,12 @@ interface Card {
   missing: Missing[]
   /** 雙語模式下這張單字卡還沒有系統語言的翻譯（選填，不鎖卡，只是待填） */
   needsTranslation?: boolean
-  concept?: Concept
+  word?: WordSense
 }
 
 const KIND_LABELS: Record<Kind, string> = { word: '單字', symbol: '字母', question: '題目' }
 const STATUS_LABELS: Record<Status, string> = { new: '還沒學', learning: '學習中', mastered: '已熟練' }
-const FILTERS = ['all', 'due', 'learning', 'mastered', 'new', 'locked'] as const
+const FILTERS = ['all', 'due', 'learning', 'mastered', 'new', 'locked', 'lockedAi'] as const
 type Filter = (typeof FILTERS)[number]
 const FILTER_LABELS: Record<Filter, string> = {
   all: '全部',
@@ -48,7 +51,11 @@ const FILTER_LABELS: Record<Filter, string> = {
   mastered: '已熟練',
   new: '還沒學',
   locked: '待補',
+  lockedAi: 'AI 推薦待補',
 }
+
+/** 鎖住的卡依來源分組：AI 一次可能塞進上百張待補的卡，和自己加的分開，才不會淹沒 */
+const isAi = (card: Card) => card.word?.sense.source === 'ai'
 
 function nextLabel(card: Card, today: string): string {
   if (card.missing.length) return '補齊後才會複習'
@@ -61,10 +68,11 @@ function nextLabel(card: Card, today: string): string {
 /**
  * 字卡管理：學習語言的所有字卡（單字、字母、題目）與它們的複習狀態。
  * 可以手動標成已熟練（不進複習）；取消時選重新計算或接續原本的進度。也可以新增單字。
- * 單字卡背面：系統語言的翻譯（雙語模式、選填）與用系統語言寫的定義。
+ * 單字卡一個詞義一張；背面是系統語言的翻譯（雙語模式、選填）與用系統語言寫的定義。點詞打開詞庫裡的定義組與局部圖。
  * 缺系統語言的定義就鎖住，點「補上」補齊；缺翻譯不鎖，可以點「補翻譯」填上。
+ * 「待補」依來源分成自己加的（含內容包）與 AI 推薦的。
  */
-export function CardsView({ graph, progress, settings, onChange }: Props) {
+export function CardsView({ graph, progress, settings, onChange, onOpenWord }: Props) {
   const { learnLang, systemLang } = settings
   const [today] = useState(() => toDateString(new Date()))
   const [kind, setKind] = useState<Kind | 'all'>('all')
@@ -92,32 +100,23 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
         due: state && !missing.length ? isDue(state, today) : false,
         missing,
         needsTranslation: extra.needsTranslation,
-        concept: extra.concept,
+        word: extra.word,
       }
     }
     return [
-      ...graph.reviewableConcepts(learnLang).map((c) => {
-        const learnWords = graph.wordsFor(c.id, learnLang)
-        const definition = graph.definitionFor(c.id, learnLang, systemLang)
-        const translation =
-          systemLang === learnLang
-            ? undefined
-            : graph
-                .wordsFor(c.id, systemLang)
-                .map((w) => w.lexeme.form)
-                .join('、')
-        const back = [translation, definition].filter(Boolean).join(' · ')
-        return make(
-          'word',
-          { itemType: 'concept', itemId: c.id, lang: learnLang },
-          learnWords.map((w) => w.lexeme.form).join(' / '),
-          back,
-          {
-            missing: graph.missing(c.id, learnLang, systemLang),
-            needsTranslation: graph.needsTranslation(c.id, learnLang, systemLang),
-            concept: c,
-          },
-        )
+      ...graph.words(learnLang).map((word) => {
+        const definition = definitionIn(word, systemLang)
+        const translation = isMonolingual(settings)
+          ? undefined
+          : graph
+              .translations(word.sense.id, systemLang)
+              .map((w) => w.lexeme.form)
+              .join('、')
+        return make('word', { itemType: 'sense', itemId: word.sense.id }, senseTitle(graph, word), [translation, definition].filter(Boolean).join(' · '), {
+          missing: graph.missing(word.sense.id, systemLang),
+          needsTranslation: !isMonolingual(settings) && graph.needsTranslation(word.sense.id, systemLang),
+          word,
+        })
       }),
       ...graph.content.symbols
         .filter((s) => s.lang === learnLang)
@@ -127,7 +126,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
         .filter((q) => q.lang === learnLang && questionSupportsSystemLang(q, systemLang))
         .map((q) => make('question', { itemType: 'question', itemId: q.id }, q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'), q.instruction ?? '')),
     ]
-  }, [graph, progress, learnLang, systemLang, today])
+  }, [graph, progress, learnLang, systemLang, today, settings])
 
   const counts = useMemo(
     () => ({
@@ -136,7 +135,8 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
       learning: cards.filter((c) => c.status === 'learning').length,
       mastered: cards.filter((c) => c.status === 'mastered').length,
       new: cards.filter((c) => c.status === 'new').length,
-      locked: cards.filter((c) => c.missing.length).length,
+      locked: cards.filter((c) => c.missing.length && !isAi(c)).length,
+      lockedAi: cards.filter((c) => c.missing.length && isAi(c)).length,
     }),
     [cards],
   )
@@ -146,7 +146,11 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
     (c) =>
       (kind === 'all' || c.kind === kind) &&
       (filter === 'all' ||
-        (filter === 'due' ? c.due : filter === 'locked' ? c.missing.length > 0 : c.status === filter)) &&
+        (filter === 'due'
+          ? c.due
+          : filter === 'locked' || filter === 'lockedAi'
+            ? c.missing.length > 0 && isAi(c) === (filter === 'lockedAi')
+            : c.status === filter)) &&
       (!q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q)),
   )
 
@@ -183,7 +187,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
       <AddWord graph={graph} settings={settings} onChange={onChange} />
 
       <div className="pills" role="radiogroup" aria-label="狀態">
-        {FILTERS.map((f) => (
+        {FILTERS.filter((f) => f !== 'lockedAi' || counts.lockedAi > 0).map((f) => (
           <button key={f} role="radio" aria-checked={filter === f} className={filter === f ? 'pill active' : 'pill'} onClick={() => setFilter(f)}>
             {FILTER_LABELS[f]}
             <span className="pill-count">{counts[f]}</span>
@@ -200,9 +204,15 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
           {shown.map((card) => (
             <li key={card.key} className={`card-row ${card.status}${card.missing.length ? ' locked' : ''}`}>
               <div className="card-main">
-                <span className="card-front-text" lang={learnLang}>
-                  {card.front}
-                </span>
+                {card.word ? (
+                  <button className="link card-front-text" lang={learnLang} title="打開定義組與局部圖" onClick={() => onOpenWord(card.word!.sense.id)}>
+                    {card.front}
+                  </button>
+                ) : (
+                  <span className="card-front-text" lang={learnLang}>
+                    {card.front}
+                  </span>
+                )}
                 {card.missing.length ? (
                   <span className="row">
                     <MissingBadge missing={card.missing} settings={settings} />
@@ -242,12 +252,11 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
                 />
                 已熟練
               </label>
-              {filling === card.key && card.concept && (
+              {filling === card.key && card.word && (
                 <div className="card-confirm">
                   <FillMissing
                     graph={graph}
-                    concept={card.concept}
-                    missing={card.missing}
+                    word={card.word}
                     settings={settings}
                     onChange={onChange}
                     onDone={() => setFilling(undefined)}

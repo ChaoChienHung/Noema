@@ -2,6 +2,17 @@
 
 ## Awaiting review
 
+- [ ] 2026-12-15 移除 Concept，改以詞義為核心（交換格式與 Vault `version` 2）
+  - **Delivered:**
+    - **模型**（`shared/model.ts`）：拿掉 Concept 與概念關係。Sense 是一張單字卡，加 `source`（`manual`／`ai`／`import`）；Lexeme 加 `tags`；新的 SenseRelation（`synonym`／`antonym`／`contrast`），全部雙向、兩端排序後存一次、不遞移。翻譯就是跨語言的 `synonym`；`antonym`、`contrast` 只能同語言（`checkReferences` 擋）。Passage、Question、PracticeSession 的 `conceptIds` → `senseIds`；ReviewState 的 `concept` + `lang` → `sense`。
+    - **圖譜**（`shared/graph.ts` 重寫）：依兩端語言分成同義／翻譯／反義／容易混淆；`recommend` 往外走一步產生推薦單字；`missing`、`needsTranslation` 改成以詞義為單位。
+    - **遷移**（`shared/migrate.ts`）：v1 內容檔、進度檔、Vault 都自動轉。同概念的詞義兩兩連 `synonym`；`opposite_of`／`contrasts_with` 只在同語言轉成 `antonym`／`contrast`；`is_a`、`part_of`、`relates_to` 捨棄並計數；概念 tags 併進詞；概念進度複製給該語言的每個詞義。Vault 啟動時升級，先寫 `migration-backup-v1.json`，驗證失敗不動 Vault。
+    - **Vault**：`concepts/` 消失；詞檔變成 `{ lexeme, senses, relations? }`，關係存在 `from` 那端。新增 `POST /api/relations/delete`。
+    - **畫面**：「概念」分頁改成「詞庫」（`WordsView` + `WordDetail`）：每個意思一個定義組，有關係標籤（可移除）、虛線的推薦單字、`＋ 加…`、SVG 局部圖（`LocalGraph`）。字卡一張一個詞義，正面可點到詞庫，「待補」分成自己加的與 AI 推薦的。新增單字可替既有的詞加新意思，關係改成同義／反義／容易混淆。複習卡背面是精簡的定義組。
+    - **內容與文件**：`content/` 全部升 version 2（`sample-food.json` 經遷移後移除 `is_a` ×3、`relates_to` ×1）。spec、AGENTS 不可退化條件、README 術語、TODO 都改寫；`concept-modeling-guide.md` 改成 `sense-modeling-guide.md`。
+  - **Evidence:** `npm test` 117 個通過（新增遷移 5、交換格式改寫、Vault 的 v1 升級與失敗不動檔、關係刪除與跨語言反義被拒）；`npm run lint`、`npm run build` 通過。瀏覽器用暫時的 **version 1** Vault（從舊版 `sample-food.json` 建、含一筆 `concept.big` 英文進度）：啟動時自動升級並印出捨棄數量，進度變成 big、large 兩張學習中的卡；詞庫看 big、rice 三個意思與局部圖；新增 tiny（翻譯 小、同義 small）並檢查寫出的檔案；接受推薦的反義 big 再移除；複習翻面；375px 無水平捲動。**沒有**對作者的 `../Noema-Vault` 跑升級；淺色主題沒看；手機寬度下局部圖的字偏小。
+  - **Review focus:** 推薦規則（反義＝反義的同義＋同義的反義）是否太寬；遷移把同概念的詞義兩兩連成 synonym，概念大時邊數是平方成長（目前範例最多 7 個詞義）；詞庫「所有語言」清單在大 Vault 的效能；`contrast` 的中文標籤「容易混淆」。
+
 - [ ] 2026-12-14 一批：多選題、Vault 記憶體快取、手機同網段連線、Vault 損壞提示、Prompt Bridge 複製並開啟
   - **Delivered:**
     - **多選題 `multi_select`**（一題可有多個正確答案，例：選出所有同義詞）：`shared/model.ts` 新增題型與選填 `answers`（至少 1 個、都必須是選項、選項不可重複）；舊題目與交換格式完全相容（只新增，不改既有欄位）。`shared/exercise.ts` 新增 `kind: 'multi'` 練習與判分（集合相等：全選中且沒多選才對）；`shared/questionBridge.ts` 出題 Prompt 加入多選題規則與範例（只在選了這個題型時出現）。畫面：`ExerciseCard`（複習，可用數字鍵切換勾選）、`ReadingView`（閱讀測驗）、`QuestionsView`（手動出題用核取方塊標多個正解、題庫列表標出所有正解）、複習篩選加「多選題」。作答後：選對綠框、漏選虛線框、選錯紅框。

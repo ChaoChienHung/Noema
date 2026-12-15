@@ -17,7 +17,7 @@ import {
 } from '../shared/exchange.ts'
 import { review, setMastered, type Rating } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { PRACTICE_MODES, QUESTION_TYPES, practiceSessionSchema } from '../shared/model.ts'
+import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
@@ -31,16 +31,14 @@ const importBodySchema = z.object({
 })
 
 const reviewBodySchema = z.object({
-  itemType: z.enum(['concept', 'symbol', 'question']),
+  itemType: z.enum(REVIEW_ITEM_TYPES),
   itemId: z.string(),
-  lang: z.string().optional(),
   rating: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
 })
 
 const masteredBodySchema = z.object({
-  itemType: z.enum(['concept', 'symbol', 'question']),
+  itemType: z.enum(REVIEW_ITEM_TYPES),
   itemId: z.string(),
-  lang: z.string().optional(),
   mastered: z.boolean(),
   /** 取消已熟練時：true 重新計算，false 接續原本的排程 */
   restart: z.boolean().default(false),
@@ -49,7 +47,7 @@ const masteredBodySchema = z.object({
 const knownLang = z.string().refine(isKnownLanguage)
 
 const aiQuestionsBodySchema = z.object({
-  conceptIds: z.array(z.string()).min(1),
+  senseIds: z.array(z.string()).min(1),
   types: z.array(z.enum(QUESTION_TYPES)).min(1),
   count: z.number().int().min(1).max(50),
   learnLang: knownLang,
@@ -65,7 +63,7 @@ const practiceSessionCreateSchema = z.object({
   systemLang: knownLang.optional(),
   title: z.string().min(1),
   passageId: z.string().optional(),
-  conceptIds: z.array(z.string()).default([]),
+  senseIds: z.array(z.string()).default([]),
   prompt: z.string().optional(),
   input: z.string().default(''),
   feedback: z.string().default(''),
@@ -90,9 +88,9 @@ const aiPracticeReviewBodySchema = z.object({
 
 type ItemType = z.infer<typeof reviewBodySchema>['itemType']
 
-async function itemExists(vault: Vault, itemType: ItemType, itemId: string, lang?: string) {
+async function itemExists(vault: Vault, itemType: ItemType, itemId: string) {
   const content = await vault.loadContent()
-  if (itemType === 'concept') return new ContentGraph(content).wordsFor(itemId, lang).length > 0
+  if (itemType === 'sense') return content.senses.some((x) => x.id === itemId)
   if (itemType === 'symbol') return content.symbols.some((x) => x.id === itemId)
   return content.questions.some((x) => x.id === itemId)
 }
@@ -127,8 +125,8 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     const body = aiQuestionsBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
     const graph = new ContentGraph(await vault.loadContent())
-    const missing = body.data.conceptIds.filter((id) => !graph.concept(id))
-    if (missing.length) return c.json({ error: `找不到概念 ${missing.join('、')}` }, 400)
+    const missing = body.data.senseIds.filter((id) => !graph.sense(id))
+    if (missing.length) return c.json({ error: `找不到詞義 ${missing.join('、')}` }, 400)
     let reply: string
     try {
       reply = await chatComplete(options.ai, buildQuestionPrompt(graph, body.data), options.fetch)
@@ -139,7 +137,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     const parsed = parseQuestionReply(reply, {
       learnLang: body.data.learnLang,
       systemLang: body.data.systemLang,
-      knownConceptIds: new Set(graph.content.concepts.map((x) => x.id)),
+      knownSenseIds: new Set(graph.content.senses.map((x) => x.id)),
       tags: body.data.tags,
     })
     if (!parsed.ok) return c.json({ error: 'AI 回答的題目驗證失敗', issues: parsed.issues, reply }, 422)
@@ -186,7 +184,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const refIssues = checkReferences(result)
       if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues, report }, 400)
       if (!body.data.dryRun) await vault.saveContent(result)
-      return c.json({ ok: true, dryRun: body.data.dryRun, report })
+      return c.json({ ok: true, dryRun: body.data.dryRun, report, migration: parsed.migration })
     })
   })
 
@@ -216,7 +214,30 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
         }
         await vault.savePracticeSessions([...mergedSessions.values()])
       }
-      return c.json({ ok: true, updated })
+      return c.json({ ok: true, updated, migration: parsed.migration })
+    })
+  })
+
+  /**
+   * 刪除一條詞義之間的關係。關係是對稱的，所以兩個方向都算同一筆，兩邊一起消失。
+   * 新增關係走 /api/import；刪除沒有對應的匯入語意，才另開這個入口，寫入前一樣做參照檢查。
+   */
+  app.post('/api/relations/delete', async (c) => {
+    const body = senseRelationSchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    const target = normalizeRelation(body.data)
+    return vault.exclusive(async () => {
+      const content = await vault.loadContent()
+      const relations = content.relations.filter((r) => {
+        const n = normalizeRelation(r)
+        return !(n.from === target.from && n.to === target.to && n.type === target.type)
+      })
+      if (relations.length === content.relations.length) return c.json({ error: '找不到這條關係' }, 404)
+      const next = { ...content, relations }
+      const refIssues = checkReferences(next)
+      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+      await vault.saveContent(next)
+      return c.json({ ok: true })
     })
   })
 
@@ -268,13 +289,10 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
     const { itemType, itemId, rating } = body.data
-    // 概念的進度依語言分開；字母與題目本身就屬於某個語言，不記 lang
-    const lang = itemType === 'concept' ? body.data.lang : undefined
-    if (itemType === 'concept' && !lang) return c.json({ error: '複習概念時必須指定 lang' }, 400)
     return vault.exclusive(async () => {
-      if (!(await itemExists(vault, itemType, itemId, lang))) return c.json({ error: `找不到 ${itemType} ${itemId}${lang ? `（${lang}）` : ''}` }, 404)
+      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
       const progress = await vault.loadProgress()
-      const item = { itemType, itemId, lang }
+      const item = { itemType, itemId }
       const key = reviewKey(item)
       const next = review(
         progress.find((s) => reviewKey(s) === key),
@@ -291,12 +309,10 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     const body = masteredBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
     const { itemType, itemId, mastered, restart } = body.data
-    const lang = itemType === 'concept' ? body.data.lang : undefined
-    if (itemType === 'concept' && !lang) return c.json({ error: '概念必須指定 lang' }, 400)
     return vault.exclusive(async () => {
-      if (!(await itemExists(vault, itemType, itemId, lang))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
+      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
       const progress = await vault.loadProgress()
-      const item = { itemType, itemId, lang }
+      const item = { itemType, itemId }
       const key = reviewKey(item)
       const next = setMastered(
         progress.find((s) => reviewKey(s) === key),

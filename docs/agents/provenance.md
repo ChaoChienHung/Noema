@@ -4,5 +4,6 @@
 
 | 日期（Date） | 工作流／改動（Workflow / Change） | 發生過的問題或漂移（What was tried / failed） | 解法／確立的護欄（Durable fix / Guardrail） |
 | --- | --- | --- | --- |
+| 2026-12-15 | 移除 Concept，關係改連在詞義上 | 概念模型靠文字規則（概念建模指南）判斷怎麼切概念，AI 與人都容易切錯；跨語言反義也只能靠自覺不要寫 | 改由 schema 與 `checkReferences` 擋：關係兩端排序存一次、不能指向自己、`antonym`／`contrast` 跨語言直接拒絕；遷移與升級有測試（`tests/migrate.test.ts`、`tests/vault.test.ts`） |
 
 <!-- 有新的踩坑與護欄調整，依格式往上追加。 -->
