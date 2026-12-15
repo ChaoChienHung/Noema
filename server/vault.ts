@@ -10,7 +10,8 @@
  *     questions/<questionId>.json   題目
  *     progress/review-states.json   個人 SRS 進度（和內容分開）
  *
- * 規格見 docs/specs/vault-spec.md。version 1（有 concepts/）的 Vault 在 init 時自動升級，見 upgradeFromV1。
+ * 規格見 docs/specs/vault-spec.md。version 1（有 concepts/）的 Vault 在 init 時自動升級，見 upgradeFromV1；
+ * 把多個詞寫在一起的詞在 init 時拆開，見 splitMultiWordForms。
  */
 import { watch, type FSWatcher } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
@@ -39,6 +40,7 @@ import {
 import { parseExchangeFile, reviewKey } from '../shared/exchange.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { emptyReport, migrateContentV1, migrateProgressV1, type MigrationReport } from '../shared/migrate.ts'
+import { remapPracticeSessions, remapReviewStates, splitMultiWordLexemes } from '../shared/splitForms.ts'
 
 const lexemeFileSchema = z.object({
   lexeme: lexemeSchema,
@@ -265,7 +267,32 @@ export class Vault {
         throw new VaultError(`${headerFile} 不是支援的 Noema Vault 版本`, formatIssues(parsed.error, 'vault.json'))
       }
     }
+    await this.splitMultiWordForms()
     this.startWatching()
+  }
+
+  /** 最近一次 init 時把多個詞寫在一起的詞拆開的報告；沒有拆時是 undefined。 */
+  splitForms?: { lexemes: number; backup: string }
+
+  /**
+   * 一個詞檔只放一個詞：把「揭穿、駁斥」這類詞拆成多個詞（規則見 shared/splitForms.ts）。
+   * 有要拆的詞時，先把整份內容與進度存成 split-backup.json，再寫回；沒有就什麼都不動。
+   */
+  private async splitMultiWordForms(): Promise<void> {
+    const content = await this.readContent()
+    const { content: next, senseMap, split } = splitMultiWordLexemes(content)
+    if (!split) return
+    const states = await this.readProgress()
+    const sessions = await this.readPracticeSessions()
+    const backup = 'split-backup.json'
+    await writeIfChanged(
+      path.join(this.root, backup),
+      toJson({ format: 'noema', version: EXCHANGE_VERSION, ...content, progress: { reviewStates: states, practiceSessions: sessions } }),
+    )
+    await this.saveContent(next)
+    await this.saveProgress(remapReviewStates(states, senseMap))
+    await this.savePracticeSessions(remapPracticeSessions(sessions, senseMap))
+    this.splitForms = { lexemes: split, backup }
   }
 
   /**

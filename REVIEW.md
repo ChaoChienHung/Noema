@@ -2,6 +2,17 @@
 
 ## Awaiting review
 
+- [ ] 2026-12-15 翻譯一個詞一個；新增單字與詞庫的 UI 優化；字卡併進詞庫
+  - **Delivered:**
+    - **拆詞**（`shared/splitForms.ts`）：最外層 `、；;／` 切開，要拆或沒定義的詞去掉括號說明（不留註記）；第一部分沿用原 ID，其他併進同寫法的詞或建新詞，關係、題目、文章、進度、練習紀錄跟著改。`parseExchangeFile` 每次套用；`Vault.init` 每次檢查，有拆時先寫 `split-backup.json`。不升 `version`。
+    - **新增單字**：只問系統語言的定義（學習語言定義改到詞庫編輯時再補）；翻譯可寫「A、B」，已有且只有一個意思的詞直接連；新增「用法說明」（`note`）與例句翻譯；`FieldLabel` 取代括號疊括號的欄位名稱；收合時是一列「＋ 新增單字」。
+    - **詞庫**：定義組可編輯（`SenseEditor`）；關係改成「名稱｜標籤列」且只列有內容的種類，下方一排虛線「＋ 同義／翻譯／反義／容易混淆」；翻譯標籤不再附釋義，沒定義的標「待補」取代「（還沒有定義）」；局部圖一兩個鄰居時左右排開、放在淺底塊；語言切換不再折行。
+    - **待補**：雙語模式下系統語言的翻譯詞不算待補（不再出現 141 個中文待補）；詞庫清單把語言切換與「只看待補」分成兩列。
+    - **字卡併進詞庫**（作者決定）：分頁剩學習路線、複習、詞庫、內容。詞庫最上面是新增單字，清單有狀態篩選下拉選單（全部／今天到期／學習中／已熟練／還沒學／待補／AI 推薦待補）與狀態小圓點，每個意思有複習狀態與「已熟練」（`CardStatusControl`，`src/cardStatus.ts`）。字母與題目卡移到內容頁（`CardsView` 只剩這兩種）。
+    - **其他**：側欄到期徽章移到列右邊（不再蓋住圖示）；卡片列的提示截成一行、還沒學不顯示「—」、種類標籤只在「全部」顯示。
+  - **Evidence:** `npm test`（新增 `tests/splitForms.test.ts` 5 個、Vault 拆詞 1 個）、`npm run lint`、`npm run build` 通過。對作者 Vault 的**複本**試跑：arak → 列隊行進／成群飄移、debunk → 揭穿／駁斥、asup → 攝取，zh-Hant 192 → 312 個詞，沒有殘留分隔符。瀏覽器用複本（:5195）：合併後的詞庫用狀態篩選切到學習中、勾已熟練並確認進度檔有 `mastered: true`；內容頁的字母與題目卡；深色桌面看詞庫、編輯 angkutan 的用法說明並確認只改到 `note`、新增 rusa（翻譯「鹿、梅花鹿」→ 兩個詞、例句翻譯有存）、字卡列；375px 看詞庫詳情，無水平捲動；淺色桌面看詞庫；主控台無錯誤。
+  - **Review focus:** 作者自己的 dev server 熱重載時已對 `../Noema-Vault` 跑了拆詞（見 `HANDOFF.md`），作者 Vault 的拆詞註記已依作者指示全部清掉，請用 `git diff` 檢查；「用法說明」這個名稱；`／` 當分隔符會不會誤拆真正的詞。
+
 - [ ] 2026-12-15 移除 Concept，改以詞義為核心（交換格式與 Vault `version` 2）
   - **Delivered:**
     - **模型**（`shared/model.ts`）：拿掉 Concept 與概念關係。Sense 是一張單字卡，加 `source`（`manual`／`ai`／`import`）；Lexeme 加 `tags`；新的 SenseRelation（`synonym`／`antonym`／`contrast`），全部雙向、兩端排序後存一次、不遞移。翻譯就是跨語言的 `synonym`；`antonym`、`contrast` 只能同語言（`checkReferences` 擋）。Passage、Question、PracticeSession 的 `conceptIds` → `senseIds`；ReviewState 的 `concept` + `lang` → `sense`。

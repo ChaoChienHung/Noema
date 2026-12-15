@@ -3,9 +3,6 @@ import { isMonolingual, type Settings } from '../settings.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
 
 const W = 560
-const H = 280
-const CX = W / 2
-const CY = H / 2
 const RX = 205
 const RY = 100
 /** 一張圖最多畫幾個鄰居；更多的列在圖下方的關係清單裡，圖上只標「還有 N 個」 */
@@ -38,8 +35,14 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
   const hidden = all.length - shown.length
   const kinds = RELATION_KINDS.filter((k) => all.some((n) => n.kind === k))
 
+  // 一兩個鄰居時左右排開、圖矮一點；更多時繞一圈
+  const flat = shown.length <= 2
+  const H = flat ? 110 : 280
+  const CY = H / 2
+  // 只有一個鄰居時，中心與鄰居一起置中
+  const CX = shown.length === 1 ? W / 2 - RX / 2 : W / 2
   const position = (i: number) => {
-    const angle = -Math.PI / 2 + (2 * Math.PI * i) / shown.length
+    const angle = (flat ? 0 : -Math.PI / 2) + (2 * Math.PI * i) / shown.length
     return { x: CX + RX * Math.cos(angle), y: CY + RY * Math.sin(angle) }
   }
 

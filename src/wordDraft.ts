@@ -14,7 +14,8 @@ export interface Draft {
     lexemeId: string
     definition?: string
     definitionTranslations?: Record<string, string>
-    examples: { text: string }[]
+    note?: string
+    examples: { text: string; translations?: Record<string, string> }[]
     source: Source
   }[]
   relations: { from: string; type: RelationType; to: string }[]
@@ -35,7 +36,16 @@ export function addSense(
   draft: Draft,
   lang: string,
   form: string,
-  extra: { pronunciation?: string; definitions?: Record<string, string>; example?: string; source?: Source; tags?: string[] } = {},
+  extra: {
+    pronunciation?: string
+    definitions?: Record<string, string>
+    note?: string
+    example?: string
+    /** 例句的翻譯：語言代碼 → 文字 */
+    exampleTranslations?: Record<string, string>
+    source?: Source
+    tags?: string[]
+  } = {},
 ): string | undefined {
   const text = form.trim()
   if (!text) return undefined
@@ -59,7 +69,8 @@ export function addSense(
     lexemeId,
     ...(definition ? { definition } : {}),
     ...(definitionTranslations ? { definitionTranslations } : {}),
-    examples: extra.example?.trim() ? [{ text: extra.example.trim() }] : [],
+    ...(extra.note?.trim() ? { note: extra.note.trim() } : {}),
+    examples: extra.example?.trim() ? [exampleOf(extra.example, extra.exampleTranslations)] : [],
     source: extra.source ?? 'manual',
   })
   return id
@@ -93,6 +104,12 @@ export function splitDefinitions(
     else others[l] = t
   }
   return { definition, definitionTranslations: Object.keys(others).length ? others : undefined }
+}
+
+/** 例句：空白的翻譯略過，沒有翻譯就不帶 translations。 */
+export function exampleOf(text: string, translations: Record<string, string> = {}): { text: string; translations?: Record<string, string> } {
+  const t = Object.fromEntries(Object.entries(translations).map(([l, v]) => [l, v.trim()]).filter(([, v]) => v))
+  return { text: text.trim(), ...(Object.keys(t).length ? { translations: t } : {}) }
 }
 
 export function toExchangeFile(draft: Draft) {

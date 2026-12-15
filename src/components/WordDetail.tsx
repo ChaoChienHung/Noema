@@ -1,12 +1,16 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
-import type { Lexeme } from '../../shared/model.ts'
+import type { Lexeme, ReviewState } from '../../shared/model.ts'
+import { progressMap, senseKey } from '../cardStatus.ts'
+import { CardStatusControl } from './MasteredToggle.tsx'
 import { api, ApiError } from '../api.ts'
 import { RELATION_LABELS, senseMark } from '../senseLabel.ts'
-import { isMonolingual, type Settings } from '../settings.ts'
+import { isMonolingual, needsDefinition, type Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FillMissing } from './FillMissing.tsx'
+import { Icon } from './Icon.tsx'
+import { SenseEditor } from './SenseEditor.tsx'
 import { IssueList } from './IssueList.tsx'
 import { LocalGraph } from './LocalGraph.tsx'
 import { SenseOption, SensePicker } from './SensePicker.tsx'
@@ -22,19 +26,23 @@ interface DetailProps {
   onNavigate?: (senseId: string) => void
   /** 提供時可以補資料、新增與刪除關係 */
   onChange?: () => Promise<void>
+  /** 提供時，要學的詞的每個意思顯示單字卡的複習狀態與「已熟練」 */
+  progress?: ReviewState[]
+  today?: string
 }
 
 /** 詞的詳情：依詞義分組，每一組是一個定義、它的同義詞、反義詞、翻譯，以及以它為中心的局部圖。 */
-export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, onChange }: DetailProps) {
+export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, onChange, progress, today }: DetailProps) {
   const senses = graph.sensesOf(lexeme.id)
+  const states = useMemo(() => progressMap(progress ?? []), [progress])
   return (
     <div className="word-detail">
       <header className="word-header">
-        <h2 lang={lexeme.lang}>
-          {lexeme.form}
-          {lexeme.pronunciation && <span className="pron"> {lexeme.pronunciation}</span>}
-        </h2>
-        <p className="row small">
+        <div className="word-header-main">
+          <h2 lang={lexeme.lang}>{lexeme.form}</h2>
+          {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
+        </div>
+        <p className="word-header-meta">
           {lexeme.lang !== settings.learnLang && <span className="badge">{languageName(lexeme.lang)}</span>}
           {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
             key in LANG_DATA_LABELS && typeof value === 'string' ? (
@@ -43,17 +51,13 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
               </span>
             ) : null,
           )}
-          <span className="muted">{senses.length > 1 ? `${senses.length} 個意思` : '1 個意思'}</span>
+          <span className="muted small">{senses.length > 1 ? `${senses.length} 個意思` : '1 個意思'}</span>
+          {lexeme.tags.map((t) => (
+            <span key={t} className="tag">
+              {t}
+            </span>
+          ))}
         </p>
-        {lexeme.tags.length > 0 && (
-          <p className="tags">
-            {lexeme.tags.map((t) => (
-              <span key={t} className="tag">
-                {t}
-              </span>
-            ))}
-          </p>
-        )}
       </header>
       <ol className="sense-groups">
         {senses.map((sense) => (
@@ -65,6 +69,11 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
             focused={sense.id === focusSenseId}
             onNavigate={onNavigate}
             onChange={onChange}
+            card={
+              progress && today && needsDefinition(lexeme.lang, settings)
+                ? { state: states.get(senseKey(sense.id)), today }
+                : undefined
+            }
           />
         ))}
       </ol>
@@ -81,17 +90,21 @@ interface GroupProps {
   onChange?: () => Promise<void>
   /** 複習卡背面：只看這一組，不能編輯 */
   compact?: boolean
+  /** 這個意思是一張單字卡時：它的進度，用來顯示狀態與「已熟練」 */
+  card?: { state?: ReviewState; today: string }
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
-export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact }: GroupProps) {
+export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, card }: GroupProps) {
   const { lexeme, sense } = word
+  const [editing, setEditing] = useState(false)
   const mono = isMonolingual(settings)
   // 定義用系統語言（母語）顯示；詞本身語言的定義有的話放在下面當參考
   const systemDefinition = definitionIn(word, settings.systemLang)
   const ownDefinition = lexeme.lang !== settings.systemLang ? sense.definition : undefined
-  const missing = graph.missing(sense.id, settings.systemLang)
+  const missing = needsDefinition(lexeme.lang, settings) ? graph.missing(sense.id, settings.systemLang) : []
   const mark = senseMark(graph, sense.id)
+  const editable = !!onChange && !compact
 
   return (
     <li
@@ -99,38 +112,69 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       id={`sense-${sense.id}`}
       ref={focused ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
     >
-      <div className="word-head">
-        {mark && <span className="sense-mark">{mark}</span>}
-        {compact && (
-          <span className="form" lang={lexeme.lang}>
-            {lexeme.form}
-          </span>
-        )}
-        {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
-        {sense.source === 'ai' && <span className="badge">AI</span>}
-      </div>
-      {(systemDefinition || ownDefinition) && (
-        <p className="sense-definition">
-          {systemDefinition && <span lang={settings.systemLang}>{systemDefinition}</span>}
-          {ownDefinition && (
-            <span className="definition-source" lang={lexeme.lang}>
-              {ownDefinition}
+      {(mark || compact || sense.register || sense.source === 'ai') && (
+        <div className="word-head">
+          {mark && <span className="sense-mark">{mark}</span>}
+          {compact && (
+            <span className="form" lang={lexeme.lang}>
+              {lexeme.form}
             </span>
           )}
-        </p>
+          {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
+          {sense.source === 'ai' && <span className="badge">AI</span>}
+        </div>
       )}
-      {sense.note && <p className="sense-note">{sense.note}</p>}
-      {sense.examples.map((ex, i) => {
-        const translation = mono ? undefined : ex.translations?.[settings.systemLang]
-        return (
-          <p key={i} className="example">
-            <span lang={lexeme.lang}>{ex.text}</span>
-            {translation && <span className="example-translation">{translation}</span>}
-          </p>
-        )
-      })}
-      {onChange && missing.length > 0 && (
-        <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />
+      {editable && !editing && !missing.length && (
+        <button type="button" className="icon-button sense-edit" aria-label="編輯這個意思" title="編輯" onClick={() => setEditing(true)}>
+          <Icon name="edit" size={15} />
+        </button>
+      )}
+      {editing && onChange ? (
+        <SenseEditor graph={graph} word={word} settings={settings} onChange={onChange} onDone={() => setEditing(false)} />
+      ) : (
+        <>
+          {(systemDefinition || ownDefinition) && (
+            <div className="sense-definition">
+              {systemDefinition && <p lang={settings.systemLang}>{systemDefinition}</p>}
+              {ownDefinition && (
+                <p className="definition-source" lang={lexeme.lang}>
+                  {ownDefinition}
+                </p>
+              )}
+            </div>
+          )}
+          {sense.note && (
+            <div className="sense-note">
+              <span className="sense-note-label">用法</span>
+              <p>{sense.note}</p>
+            </div>
+          )}
+          {sense.examples.length > 0 && (
+            <ul className="examples">
+              {sense.examples.map((ex, i) => {
+                const translation = mono ? undefined : ex.translations?.[settings.systemLang]
+                return (
+                  <li key={i} className="example">
+                    <span lang={lexeme.lang}>{ex.text}</span>
+                    {translation && <span className="example-translation">{translation}</span>}
+                  </li>
+                )
+              })}
+            </ul>
+          )}
+          {onChange && missing.length > 0 && (
+            <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />
+          )}
+        </>
+      )}
+      {card && onChange && !compact && (
+        <CardStatusControl
+          item={{ itemType: 'sense', itemId: sense.id }}
+          state={card.state}
+          today={card.today}
+          locked={missing.length > 0}
+          onChange={onChange}
+        />
       )}
       <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} />
       <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />
@@ -195,55 +239,59 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
       items: neighbors.filter((n) => n.kind === kind),
       recommended: onChange ? graph.recommend(senseId, kind, kind === 'translation' ? settings.systemLang : undefined) : [],
     }))
-    .filter((g) => onChange || g.items.length)
-  if (!groups.length) return null
+    .filter((g) => g.items.length || g.recommended.length || adding === g.kind)
+  if (!groups.length && !onChange) return null
 
-  const link = (w: WordSense) =>
+  // 翻譯本身就是系統語言的詞，不用再附釋義
+  const label = (w: WordSense, kind: RelationKind) => (
+    <SenseOption graph={graph} word={w} settings={settings} bare={kind === 'translation'} />
+  )
+  const link = (w: WordSense, kind: RelationKind) =>
     onNavigate ? (
       <button type="button" className="link" onClick={() => onNavigate(w.sense.id)}>
-        <SenseOption graph={graph} word={w} settings={settings} />
+        {label(w, kind)}
       </button>
     ) : (
-      <SenseOption graph={graph} word={w} settings={settings} />
+      label(w, kind)
     )
 
   return (
     <div className="relations-block">
-      <dl className="neighbors">
-        {groups.map(({ kind, items, recommended }) => (
-          <div key={kind}>
-            <dt>{RELATION_LABELS[kind]}</dt>
-            <dd>
-              {items.map((n) => (
-                <span key={n.sense.id} className={`chip relation-${kind}`}>
-                  {link(n)}
-                  {onChange && (
-                    <button
-                      type="button"
-                      className="chip-remove"
-                      aria-label={`移除${RELATION_LABELS[kind]}：${n.lexeme.form}`}
-                      disabled={busy}
-                      onClick={() => void run(() => api.deleteRelation(n.relation))}
-                    >
-                      ✕
-                    </button>
-                  )}
-                </span>
-              ))}
-              {recommended.map((w) => (
-                <button
-                  key={w.sense.id}
-                  type="button"
-                  className={`chip recommend relation-${kind}`}
-                  title="推薦單字：點了才會連上"
-                  disabled={busy}
-                  onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
-                >
-                  ＋ <SenseOption graph={graph} word={w} settings={settings} />
-                </button>
-              ))}
-              {onChange &&
-                (adding === kind ? (
+      {groups.length > 0 && (
+        <dl className="neighbors">
+          {groups.map(({ kind, items, recommended }) => (
+            <div key={kind} className={`neighbor-row relation-${kind}`}>
+              <dt>{RELATION_LABELS[kind]}</dt>
+              <dd>
+                {items.map((n) => (
+                  <span key={n.sense.id} className={`chip relation-${kind}`}>
+                    {link(n, kind)}
+                    {onChange && (
+                      <button
+                        type="button"
+                        className="chip-remove"
+                        aria-label={`移除${RELATION_LABELS[kind]}：${n.lexeme.form}`}
+                        disabled={busy}
+                        onClick={() => void run(() => api.deleteRelation(n.relation))}
+                      >
+                        <Icon name="close" size={12} />
+                      </button>
+                    )}
+                  </span>
+                ))}
+                {recommended.map((w) => (
+                  <button
+                    key={w.sense.id}
+                    type="button"
+                    className={`chip recommend relation-${kind}`}
+                    title="推薦單字：點了才會連上"
+                    disabled={busy}
+                    onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
+                  >
+                    <Icon name="plus" size={12} /> {label(w, kind)}
+                  </button>
+                ))}
+                {adding === kind && (
                   <SensePicker
                     graph={graph}
                     settings={settings}
@@ -252,16 +300,28 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
                     onPick={(t) => void add(kind, t)}
                     onCancel={() => setAdding(undefined)}
                   />
-                ) : (
-                  <button type="button" className="link small" disabled={busy} onClick={() => setAdding(kind)}>
-                    ＋ 加{RELATION_LABELS[kind]}
-                    {kind === 'translation' ? `（${languageName(settings.systemLang)}）` : ''}
-                  </button>
-                ))}
-            </dd>
-          </div>
-        ))}
-      </dl>
+                )}
+              </dd>
+            </div>
+          ))}
+        </dl>
+      )}
+      {onChange && (
+        <div className="relation-add" aria-label="加關係">
+          {kinds.map((kind) => (
+            <button
+              key={kind}
+              type="button"
+              className={`ghost-button small relation-${kind}`}
+              disabled={busy || adding === kind}
+              title={kind === 'translation' ? `加${languageName(settings.systemLang)}的翻譯` : undefined}
+              onClick={() => setAdding(kind)}
+            >
+              <Icon name="plus" size={12} /> {RELATION_LABELS[kind]}
+            </button>
+          ))}
+        </div>
+      )}
       {message && <p className="error-text">{message}</p>}
       <IssueList issues={issues} />
     </div>

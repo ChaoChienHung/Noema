@@ -34,6 +34,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 
 - 首次啟動時若資料夾不存在，建立資料夾與 `vault.json`；已存在但 `vault.json` 格式或版本不符時拒絕啟動。
 - **從 version 1 自動升級**：`vault.json` 是 version 1 時，啟動時讀取舊的 `concepts/` 與詞檔，依 [data-model-spec.md](data-model-spec.md)「從 version 1 遷移」轉換內容與進度。轉換結果驗證失敗就拒絕啟動、不改任何檔案；成功時先把舊資料寫成 `migration-backup-v1.json`，再寫入新內容、刪除 `concepts/`、把 `vault.json` 改成 version 2。伺服器啟動訊息列出捨棄的關係與進度數量。
+- **拆開多個詞寫在一起的詞**：每次啟動都檢查，有「A、B」這類詞時依 [data-model-spec.md](data-model-spec.md)「一個詞檔只放一個詞」拆開。拆之前把整份內容與進度寫成 `split-backup.json`，再寫回內容並把進度、練習紀錄指到拆出來的詞義；沒有要拆的就什麼都不動。伺服器啟動訊息列出拆了幾個詞。
 - 寫入整份內容時：
   - 內容與磁碟上相同的檔案不重寫，避免無意義的 Git 變更。
   - 已不存在的詞、故事、文章、題目，刪除對應檔案；詞換了語言時，從舊語言資料夾移到新的。

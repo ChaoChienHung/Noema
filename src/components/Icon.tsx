@@ -19,6 +19,8 @@ const PATHS = {
   route: 'M6 17a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM18 3a2 2 0 1 0 0 4 2 2 0 0 0 0-4zM6 17V10a3 3 0 0 1 3-3h7M18 7v7a3 3 0 0 1-3 3H8',
   lock: 'M7 11V8a5 5 0 0 1 10 0v3M5.5 11h13v10h-13z',
   close: 'M6 6l12 12M18 6 6 18',
+  plus: 'M12 5v14M5 12h14',
+  edit: 'M4 20h4L19 9l-4-4L4 16v4zm9-13 4 4',
   arrowRight: 'M5 12h14m-6-6 6 6-6 6',
   sparkle: 'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6',
 } as const

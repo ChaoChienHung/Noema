@@ -46,7 +46,7 @@ export const senseRelationSchema = z
   })
   .refine((r) => r.from !== r.to, { message: '關係不能指向自己', path: ['to'] })
 
-/** 內容從哪裡來：自己加的、AI 產生的、匯入的。字卡頁的「待補」依此分組。 */
+/** 內容從哪裡來：自己加的、AI 產生的、匯入的。詞庫的「待補」依此分組。 */
 export const SOURCES = ['manual', 'ai', 'import'] as const
 
 export const lexemeSchema = z.object({

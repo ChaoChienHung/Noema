@@ -16,6 +16,8 @@ Sense ──SenseRelation（synonym、antonym、contrast）── Sense
   - 翻譯（`synonym`，跨語言）
   - 反義（`antonym`，只能同語言）
   - 容易混淆（`contrast`，只能同語言）
+- **一個詞檔只放一個詞**：「揭穿、駁斥（迷思／假說）」這種把好幾個意思寫在一起的，要拆成「揭穿」「駁斥」兩個詞，各自連成翻譯。`shared/splitForms.ts` 在交換格式每次寫入前自動拆：在最外層的 `、`、`；`、`;`、`／` 切開；要拆的詞或沒有定義的詞（純翻譯）去掉括號說明（「適應（新環境、氣候）」→「適應」），不另外留註記：限定語寫在學習語言那個詞義的定義或 `note`。第一個部分沿用原本的詞與詞義 ID（進度跟著走），其他部分併進同寫法的詞或建新詞，連到原詞義的關係改連到每一個部分。
+- **系統語言的詞不算待補**：雙語模式下，系統語言（母語）的詞只是翻譯，不是要學的卡，沒有定義也不鎖、不列在待補（`needsDefinition`，`src/settings.ts`）。單語模式照常要定義。
 - **翻譯只看直接連著的詞義，不跨詞推導**：例如英文 you 有「你」與「你們」兩個意思，從 kamu 經過 you 去找中文會找錯，所以不這樣做。沒有直接連著的翻譯就不顯示，讓使用者自己補（見下方「字卡與 SRS」）。
 - **推薦單字**：從已有的關係往外走一步（`ContentGraph.recommend`），只當建議、點了才連上：
   - 同義：同義的同義。
@@ -56,7 +58,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | 實體 | 主要欄位 | 識別鍵 | 說明 |
 | --- | --- | --- | --- |
 | Lexeme | `id`、`lang`、`form`、`pronunciation?`、`langData?`、`tags`、時間戳 | `id` | 某語言的一個詞或詞組。語言特有欄位放 `langData`（例：中文量詞 `{ "measureWord": "碗" }`、韓文漢字詞 `{ "hanja": "食事" }`）。`shared/languages.ts` 的 `LANG_DATA_LABELS` 列出的欄位會顯示在詞旁邊。至少要有一個詞義。 |
-| Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`register?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），字卡頁的「待補」依它分成自己加的與 AI 推薦的。 |
+| Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`register?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），詞庫的「待補」依它分成自己加的與 AI 推薦的。 |
 | SenseRelation | `from`、`type`、`to` | `from:type:to`（兩端排序） | 詞義之間的關係，見下表。不能指向自己。 |
 | Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
 | Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
@@ -111,7 +113,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   - **實戰練習（`PracticeView`，LLM 輔助審核）**：涵蓋對話（`dialogue`）與翻譯（`translation`）練習，支援 Mode A（Prompt Bridge）與 Mode B/C（`/api/ai/practice-review`），將主題、作答與 LLM 評語存為 `PracticeSession`，不進 SM-2 排程。
   - **練習題規則**：屬於某一集的字母與題目要先在集練過才會進 SM-2 複習；填空題若有連回 `senseIds`，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 4」、答錯記「忘了 1」。
   - **單字卡**：學習語言的每個詞義就是一張卡，不另外存。進度依詞義記錄（`sense:<senseId>`）。正面是學習語言的詞（一詞多義時帶 ①②），附上這個詞義的第一個例句當語境；背面是這個詞義的定義組（定義、例句、關係與局部圖）。
-  - **鎖住（待補）**：單字卡一定要有**用系統語言寫的定義**（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡鎖住，不進複習，字卡頁標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。AI 產生的同義、反義詞若還不在 Vault，就新增一個沒有定義的詞義（`source: ai`），所以一開始就是鎖住的卡；字卡頁的「待補」分成自己加的與 AI 推薦的。
+  - **鎖住（待補）**：單字卡一定要有**用系統語言寫的定義**（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡鎖住，不進複習，詞庫標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。AI 產生的同義、反義詞若還不在 Vault，就新增一個沒有定義的詞義（`source: ai`），所以一開始就是鎖住的卡；詞庫的「待補」分成自己加的與 AI 推薦的。
   - **翻譯是選填**：只在雙語模式出現，是用 `synonym` 直接連著的系統語言詞義。缺了不鎖，只標成待填（`ContentGraph.needsTranslation`），可以「補翻譯」。單語模式沒有翻譯。
   - 同義、反義、容易混淆都是選填，有才顯示，跟語言設定無關。
   - 字母卡與題目卡不鎖：它們的背面是讀音、例詞與作答說明，本來就跟著內容包。
@@ -120,7 +122,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   - 忘記：`repetitions` 歸零，間隔 1 天。
   - ease 每次依評分調整，初始 2.5，最低 1.3。
   - 沒有 ReviewState 的項目視為今天到期。
-- **已熟練**：複習後下次間隔超過 365 天（`GRADUATION_DAYS`）時，不自動拿掉，而是問使用者要不要標成已熟練。標了就不再進複習；選「繼續複習」就照 SM-2 繼續，只是隔很久。「字卡」頁也能手動勾選；取消已熟練時選**接續原本進度**（保留排程）或**重新計算**（從頭開始、今天到期）。
+- **已熟練**：複習後下次間隔超過 365 天（`GRADUATION_DAYS`）時，不自動拿掉，而是問使用者要不要標成已熟練。標了就不再進複習；選「繼續複習」就照 SM-2 繼續，只是隔很久。詞庫（單字卡）與內容頁的「字母與題目卡」也能手動勾選；取消已熟練時選**接續原本進度**（保留排程）或**重新計算**（從頭開始、今天到期）。
 - SM-2 之外的閱讀題組與對話／翻譯紀錄另外存成 `PracticeSession`（`progress/practice-sessions.json`），不進 SM-2 排程。
 
 ## 使用者設定

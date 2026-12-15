@@ -10,8 +10,11 @@
 
 ## In-progress work
 
-- 2026-12-15（未提交）：**移除 Concept，改以詞義為核心**，交換格式與 Vault 升 `version` 2。細節、驗證與待審重點見 `REVIEW.md` 第一項；背景見 [docs/design/sense-centric-model-design.md](docs/design/sense-centric-model-design.md)。
-  - 作者的 `../Noema-Vault` 還是 version 1：**下次用 `npm run dev` 啟動時會自動升級**（先寫 `migration-backup-v1.json`）。建議作者先在 Vault repo commit 一次再啟動，升級後用 `git diff` 檢查。Agent 沒有對它跑過遷移。
-  - 第二階段（多語言 embedding 推薦）在 `TODO.md`。
+- 2026-12-15：移除 Concept、詞義為核心（version 2）已提交（64878ee）並 push；審查重點見 `REVIEW.md`。第二階段（多語言 embedding 推薦）在 `TODO.md`。
+- 2026-12-15（未提交）：**翻譯一個詞一個 + UI 優化**，細節見 `REVIEW.md` 第一項。
+  - `shared/splitForms.ts`：「A、B（說明）」拆成多個詞；交換格式寫入前套用，Vault 每次啟動檢查（有拆時先寫 `split-backup.json`）。
+  - **作者的 `../Noema-Vault` 已經被拆過**：作者自己開著的 `npm run dev`（tsx watch）在 agent 改伺服器時熱重載，22:44 對它跑了拆詞（141 個翻譯詞 → 單一詞，備份 `split-backup.json`）。那一版留下的舊註記「匯入時寫作「…」」與後來的「原本寫作「…」」都已依作者指示清掉；拆詞現在不留註記。Vault 的變更還沒在 Vault repo commit。
+  - 新增單字只問系統語言的定義；加用法說明、例句翻譯；詞庫可編輯詞義（`SenseEditor`）。
+  - 「字卡」分頁併進「詞庫」（狀態篩選、已熟練在每個意思上）；字母與題目卡在「內容」。
 
 其他：作者提過、還沒做：題目的編輯與刪除；光譜型詞的排列；AI 建議關係；對話裡的單字一鍵加成字卡；字卡頁編輯與刪除；中韓印的台詞與文法課程；第二個故事。

@@ -268,7 +268,7 @@ function AiComposer({ graph, settings, knownSenseIds, onAdd }: ComposerProps) {
           </button>
         </div>
         {senses.length === 0 ? (
-          <p className="muted small">{languageName(settings.learnLang)}還沒有任何詞，先到「字卡」新增單字或加入內容包。</p>
+          <p className="muted small">{languageName(settings.learnLang)}還沒有任何詞，先到「詞庫」新增單字或加入內容包。</p>
         ) : (
           <div className="sense-pick-list" role="group" aria-label="要考的詞">
             {shown.map(({ id, label, subtitle }) => (

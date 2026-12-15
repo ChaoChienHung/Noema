@@ -151,7 +151,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
         <p>
           <strong>{ask.label}</strong> 的下次複習已經在一年以後了。
         </p>
-        <p className="muted small">標成已熟練就不再出現在複習裡；之後可以在「字卡」取消。</p>
+        <p className="muted small">標成已熟練就不再出現在複習裡；之後可以在「詞庫」（字母與題目在「內容」）取消。</p>
       </div>
       <div className="row">
         <button className="primary" onClick={() => void answerAsk(true)}>

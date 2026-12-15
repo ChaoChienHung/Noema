@@ -24,6 +24,10 @@ if (vault.upgraded) {
   console.log(`Vault 已從 version 1 升級到 2（移除 Concept）。舊資料備份在 ${backup}。`)
   console.log(`  捨棄的概念關係：${dropped}；對不到詞義的題目參照 ${droppedConceptRefs} 個、單字卡進度 ${droppedReviewStates} 筆`)
 }
+if (vault.splitForms) {
+  const { lexemes, backup } = vault.splitForms
+  console.log(`已把 ${lexemes} 個多個詞寫在一起的詞拆成單一詞（例：「揭穿、駁斥」→「揭穿」「駁斥」）。拆之前的資料備份在 ${backup}。`)
+}
 
 const ai = aiConfigFromEnv()
 const app = createApp(vault, { ai })

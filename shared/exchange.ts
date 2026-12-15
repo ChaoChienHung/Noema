@@ -4,6 +4,7 @@
  */
 import { isDeepStrictEqual } from './equal.ts'
 import { emptyReport, isVersion1, migrateContentV1, migrateProgressV1, type MigrationReport } from './migrate.ts'
+import { splitMultiWordLexemes } from './splitForms.ts'
 import {
   SAME_LANG_RELATIONS,
   ENTITY_KINDS,
@@ -90,7 +91,10 @@ export function parseExchangeFile(raw: unknown, now = new Date().toISOString()):
   const dupes = findDuplicateKeys(result.data)
   if (dupes.length) return { ok: false, issues: dupes }
   // 關係是對稱的，一律存成排序後的方向，Vault 與合併才不會把 a↔b、b↔a 當成兩筆
-  const value = { ...result.data, relations: result.data.relations.map(normalizeRelation) }
+  const normalized = { ...result.data, relations: result.data.relations.map(normalizeRelation) }
+  // 一個詞檔只放一個詞：「A、B」拆成兩個詞（見 shared/splitForms.ts）
+  const { content } = splitMultiWordLexemes(normalized, now)
+  const value = { ...normalized, ...content }
   return { ok: true, value, ...(migration ? { migration } : {}) }
 }
 

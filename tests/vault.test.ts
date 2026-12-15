@@ -318,3 +318,42 @@ describe('從 version 1 升級', () => {
     }
   })
 })
+
+describe('拆開多個詞寫在一起的詞', () => {
+  it('init 時拆開、留下備份、進度跟著走；再 init 不會重拆', async () => {
+    const root = await mkdtemp(path.join(tmpdir(), 'noema-split-'))
+    const TS = '2026-12-10T00:00:00.000Z'
+    const write = async (rel: string, value: unknown) => {
+      await mkdir(path.dirname(path.join(root, rel)), { recursive: true })
+      await writeFile(path.join(root, rel), JSON.stringify(value, null, 2))
+    }
+    try {
+      await write('vault.json', { format: 'noema-vault', version: 2 })
+      await write('lexemes/en/l.en.appealing.json', {
+        lexeme: { id: 'l.en.appealing', lang: 'en', form: 'appealing', createdAt: TS, updatedAt: TS },
+        senses: [{ id: 's.en', lexemeId: 'l.en.appealing', definition: 'attractive' }],
+        relations: [{ from: 's.en', type: 'synonym', to: 's.zh' }],
+      })
+      await write('lexemes/zh-Hant/l.zh.x.json', {
+        lexeme: { id: 'l.zh.x', lang: 'zh-Hant', form: '吸引人的、有魅力的', createdAt: TS, updatedAt: TS },
+        senses: [{ id: 's.zh', lexemeId: 'l.zh.x' }],
+      })
+      await write('progress/review-states.json', [
+        { itemType: 'sense', itemId: 's.zh', easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-12-20' },
+      ])
+      const v = new Vault(root)
+      await v.init()
+      expect(v.splitForms).toEqual({ lexemes: 1, backup: 'split-backup.json' })
+      expect(await readdir(root)).toContain('split-backup.json')
+      const content = await v.loadContent()
+      expect(content.lexemes.map((l) => l.form).sort()).toEqual(['appealing', '吸引人的', '有魅力的'])
+      expect(content.relations).toHaveLength(2)
+      expect((await v.loadProgress()).map((s) => s.itemId)).toEqual(['s.zh'])
+      const again = new Vault(root)
+      await again.init()
+      expect(again.splitForms).toBeUndefined()
+    } finally {
+      await rm(root, { recursive: true, force: true })
+    }
+  })
+})

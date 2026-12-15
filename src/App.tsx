@@ -23,11 +23,10 @@ import { useDismiss } from './components/useDismiss.ts'
 const TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle: string }[] = [
   { id: 'roadmap', label: '學習路線', icon: 'route', title: '學習路線', subtitle: '跟著故事一集一集往下讀：先讀劇本，再學這一集的文法，最後換你上場。' },
   { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '練過的內容依記憶排程回來，用不同題型再練一次。' },
-  { id: 'cards', label: '字卡', icon: 'check', title: '字卡', subtitle: '所有字卡與複習狀態：標成已熟練就不再出現在複習裡。' },
-  { id: 'words', label: '詞庫', icon: 'graph', title: '詞庫', subtitle: '每個詞依意思分組：同義、反義、翻譯，各有一張局部圖。' },
-  { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '加入 Noema 附帶的內容包、新增題目，或匯入、匯出你自己的 JSON 檔。' },
+  { id: 'words', label: '詞庫', icon: 'graph', title: '詞庫', subtitle: '你的單字：一個意思就是一張字卡，有複習狀態、同義、反義、翻譯與局部圖。' },
+  { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
 ]
-type TabId = 'roadmap' | 'review' | 'cards' | 'words' | 'content'
+type TabId = 'roadmap' | 'review' | 'words' | 'content'
 type StudyMode = 'sm2' | 'reading' | 'practice'
 
 const STUDY_MODES: readonly { id: StudyMode; label: string }[] = [
@@ -45,8 +44,6 @@ const THEME_META: Record<Theme, { label: string; icon: IconName }> = {
 export function App() {
   const [tab, setTab] = useState<TabId>('roadmap')
   const [studyMode, setStudyMode] = useState<StudyMode>('sm2')
-  /** 要在詞庫打開的詞義；nonce 讓同一個詞義也能再點一次 */
-  const [wordFocus, setWordFocus] = useState<{ senseId: string; nonce: number }>()
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [error, setError] = useState<ApiError>()
   const [settings, updateSettings] = useSettings()
@@ -99,9 +96,13 @@ export function App() {
       >
         <span className="nav-icon">
           <Icon name={t.icon} size={iconSize} />
-          {t.id === 'review' && dueTotal > 0 && <span className="nav-badge">{dueTotal}</span>}
         </span>
         <span className="nav-label">{t.label}</span>
+        {t.id === 'review' && dueTotal > 0 && (
+          <span className="nav-badge" aria-label={`${dueTotal} 個到期`}>
+            {dueTotal > 99 ? '99+' : dueTotal}
+          </span>
+        )}
       </button>
     ))
 
@@ -198,19 +199,13 @@ export function App() {
             )}
           </div>
         )}
-        {graph && tab === 'words' && (
-          <WordsView graph={graph} settings={settings} focus={wordFocus} onOpenPacks={() => openTab('content')} onChange={reload} />
-        )}
-        {snapshot && graph && tab === 'cards' && (
-          <CardsView
+        {snapshot && graph && tab === 'words' && (
+          <WordsView
             graph={graph}
             progress={snapshot.progress}
             settings={settings}
+            onOpenPacks={() => openTab('content')}
             onChange={reload}
-            onOpenWord={(senseId) => {
-              setWordFocus({ senseId, nonce: Date.now() })
-              openTab('words')
-            }}
           />
         )}
         {snapshot && graph && tab === 'content' && (
@@ -222,6 +217,13 @@ export function App() {
                 <p className="muted small">自己出題，或讓 AI 出題（LLM API 或複製 Prompt 再貼回）。</p>
               </div>
               <QuestionsView graph={graph} settings={settings} onChange={reload} />
+            </section>
+            <section className="pack-section">
+              <div className="section-head">
+                <h2>字母與題目卡</h2>
+                <p className="muted small">複習狀態；標成已熟練就不再出現在複習裡。單字卡在「詞庫」。</p>
+              </div>
+              <CardsView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />
             </section>
             <section className="pack-section">
               <div className="section-head">

@@ -7,12 +7,23 @@ import type { Target } from '../wordDraft.ts'
 import { NEW_SENSE, type useTranslationTarget } from '../useTranslationTarget.ts'
 
 /** 選詞義時顯示的文字：詞（同形有多個意思時加編號）＋分辨意思用的小字。 */
-export function SenseOption({ graph, word, settings }: { graph: ContentGraph; word: WordSense; settings: Settings }) {
+export function SenseOption({
+  graph,
+  word,
+  settings,
+  bare,
+}: {
+  graph: ContentGraph
+  word: WordSense
+  settings: Settings
+  /** 只顯示詞，不顯示釋義（例：翻譯本身就是系統語言，不用再解釋） */
+  bare?: boolean
+}) {
   const gloss = senseGloss(graph, word, settings)
   return (
     <span className="sense-option">
       <span lang={word.lexeme.lang}>{senseTitle(graph, word)}</span>
-      <span className="chip-note">{gloss || '（還沒有定義）'}</span>
+      {!bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">待補</span>)}
     </span>
   )
 }

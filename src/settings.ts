@@ -48,3 +48,11 @@ export function useSettings(): [Settings, (patch: Partial<Settings>) => void] {
 export function isMonolingual(s: Settings): boolean {
   return s.systemLang === s.learnLang
 }
+
+/**
+ * 這個語言的詞需不需要系統語言的定義才算完整：要學的詞需要；
+ * 系統語言（母語）的詞在雙語模式只是翻譯，不是要學的卡，不用。
+ */
+export function needsDefinition(lang: string, settings: Pick<Settings, 'learnLang' | 'systemLang'>): boolean {
+  return lang !== settings.systemLang || settings.learnLang === settings.systemLang
+}
