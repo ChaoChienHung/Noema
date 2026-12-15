@@ -2,6 +2,12 @@
 
 Noema（TypeScript 全端：Vite + React 19 前端、Hono 本機伺服器、zod schema；Node.js 22.12+；資料存成 Vault 資料夾裡的 JSON 檔）的根目錄 Agent 指示與**全 repo 不可退化條件**。共同術語、Repository Map、日常流程與唯一完整的文件分工表在 `README.md`；`docs/` 的分類與功能導覽在 `docs/README.md`。
 
+## Related
+
+- `README.md`：術語、Repository Map、日常工作流與文件分工表。
+- `docs/`：規格、契約、流程、指南與技術現況；從 `docs/README.md` 進入。
+- `skills/`：可攜任務流程（目前沒有）；依下方「文件與 Skills」的方式檢查。
+
 ## Commands
 
 先跑最小的相關檢查；交接或跨模組變更前跑完整守門：
@@ -20,7 +26,7 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 
 ### Always
 
-- 編輯前讀 `README.md`（術語、Repository Map、文件分工）與 `docs/README.md`（功能導覽）；接手工作時檢查 `HANDOFF.md` 與 `git status --short`。
+- **先從索引進入（無條件）**：任何非瑣碎任務開始前，先做「文件與 Skills」的兩步（`docs/README.md` 路由、`skills/` 觸發條件），並讀 `README.md`（術語、Repository Map、文件分工）。接手工作時讀 `HANDOFF.md` 並核對 `git status --short`。
 - 修改某區域前，先讀 `docs/README.md` 指向的子系統契約；重用既有元件與 `src/styles/tokens.css` 的 design tokens。
 - 文件要整體一致：編輯任何文件時讀前後章節，避免矛盾、重複或局部補丁。
 - 收尾前檢查 diff、相關測試與使用者可見行為（UI 變更要看桌面與手機寬度）；回報驗證了什麼、沒驗證什麼。
@@ -40,24 +46,14 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 - 讓前端直接讀寫檔案或直接呼叫 LLM endpoint；前端一律透過 `src/api.ts` 呼叫本機 API，伺服器一律透過 `server/vault.ts` 讀寫 Vault。
 - 寫死顏色、endpoint URL 或語言清單；分別放在 design tokens、Provider 設定與 `shared/languages.ts`。
 
-## Documentation & Skills
+## 文件與 Skills（Documentation & Skills）
 
-細部規則交給專門文件，保留每條規則但不讓根文件膨脹。
+本文件不放「任務 → 文件」的路由：路由集中在一處，才能持續增加而不讓本文件膨脹。沒有 Agent 會自動載入這兩個資料夾，所以任何非瑣碎任務開始前：
 
-`docs/` 包含：
+1. **`docs/`**：讀 `docs/README.md`，並打開它為這個任務指向的每份文件。新增路由時改 `docs/README.md`，不改本文件。
+2. **`skills/`**：本 repo 目前沒有。新增後用 `grep -H '^description:' skills/*/SKILL.md` 列出觸發條件；描述中的 `Use when ...` 符合任務時，完整讀該 `SKILL.md` 並照做。
 
-- 規格與架構（`specs/`）、必須遵守的契約與護欄（`rules/`）
-- 本 repo 的逐步流程（`workflows/`）、判斷指南（`guide/`）、填寫範本（`templates/`）
-- 設計理由（`design/`）、實作現況（`tech/`）、可攜的 Agent 套組（`agents/`）
-
-編輯前用 `docs/README.md` 找相關文件與子系統契約。
-
-`skills/` 包含：
-
-- 可攜、自足、能帶到任何 repo 使用的 skill（`SKILL.md`，可選 `references/`、`scripts/`、`assets/`）
-- 不放本 repo 專屬流程：那些放 `docs/workflows/`（放置規則見 `docs/README.md`）
-
-用 `skills/README.md` 找適用的 skill 與其 `SKILL.md` 入口。
+本 repo 專屬流程放 `docs/workflows/`；可攜、自足的流程放 `skills/`（放置規則見 `docs/README.md`）。
 
 ## Repo-wide non-regression invariants
 
