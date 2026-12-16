@@ -18,7 +18,7 @@ function senseLabels(state: ReviewState | undefined, missing: boolean, today: st
   const card = senseCardState(state, missing)
   if (card.status === 'mastered') return { card, label: '已熟練', next: '不再複習' }
   if (card.status === 'learning') return { card, label: '學習中', next: nextReviewLabel(state, today) }
-  if (card.status === 'ready') return { card, label: '就緒', next: '加入複習後今天開始' }
+  if (card.status === 'ready') return { card, label: '就緒', next: undefined }
   if (card.reason === 'missing') return { card, label: '已鎖定 · 缺資料', next: state ? '補齊後接著原本的排程' : '補齊後變成就緒' }
   return { card, label: '已鎖定', next: '解鎖後接著原本的排程' }
 }
@@ -72,6 +72,7 @@ export function CardStatusControl({ item, state, today, locked, onChange }: Prop
       <div className="card-status-row">
         <span className={`status-dot ${status}`}>{label}</span>
         {next && <span className="muted small">{next}</span>}
+        <div className="card-status-actions">
         {sense?.card.status === 'ready' && (
           <button type="button" className="primary small" disabled={busy} onClick={() => setLock(false)}>
             加入複習
@@ -79,7 +80,7 @@ export function CardStatusControl({ item, state, today, locked, onChange }: Prop
         )}
         {sense?.card.status === 'learning' && (
           <button type="button" className="link small" disabled={busy} onClick={() => setLock(true)}>
-            鎖回去
+            鎖定
           </button>
         )}
         <label className="mastered-toggle">
@@ -94,17 +95,22 @@ export function CardStatusControl({ item, state, today, locked, onChange }: Prop
           />
           已熟練
         </label>
+        </div>
       </div>
       {confirming && (
-        <div className="card-confirm" role="dialog" aria-label="回到複習">
-          <p className="small">回到複習：要從頭重新計算，還是接續原本的進度？</p>
-          <div className="row">
-            <button className="primary" onClick={() => void set(false, false)}>
-              接續原本進度
+        <div className="card-confirm" role="group" aria-label="選擇回到複習的方式">
+          <div className="card-confirm-head">
+            <p>重新加入複習</p>
+            <button type="button" className="link small" onClick={() => setConfirming(false)}>取消</button>
+          </div>
+          <div className="card-confirm-options">
+            <button type="button" className="card-confirm-option" onClick={() => void set(false, false)}>
+              <strong>接續原本進度</strong>
+              <span>保留原本的排程與間隔</span>
             </button>
-            <button onClick={() => void set(false, true)}>重新計算</button>
-            <button className="link" onClick={() => setConfirming(false)}>
-              取消
+            <button type="button" className="card-confirm-option" onClick={() => void set(false, true)}>
+              <strong>重新計算</strong>
+              <span>重設排程，從今天開始</span>
             </button>
           </div>
         </div>

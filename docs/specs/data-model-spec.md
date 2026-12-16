@@ -168,6 +168,8 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 進度檔另外一種格式：`{ "format": "noema-progress", "version": 1, "reviewStates": [], "practiceSessions": [] }`（舊版匯入檔省略 `practiceSessions` 時預設為空陣列）。
 
+逐次複習紀錄由 `reviewLogEntrySchema` 定義：本機日期、項目種類與 ID、0–5 評分和是否首次複習；保存在 Vault 的 `progress/review-log.jsonl`，不含於目前進度匯出格式。
+
 規則：
 
 - 內容檔不得含 ReviewState、設定或 API Key。

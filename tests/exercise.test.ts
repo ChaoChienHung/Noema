@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { blankSpellingHint, checkExercise, DEFAULT_INSTRUCTION, isAccepted, maskAnswers, questionHint, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, symbolExercise } from '../shared/exercise.ts'
+import { blankSpellingHint, checkExercise, DEFAULT_INSTRUCTION, isAccepted, isSentencePrompt, maskAnswers, questionHint, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, symbolExercise } from '../shared/exercise.ts'
 import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, questionSchema, type ContentData, type LangSymbol } from '../shared/model.ts'
@@ -17,7 +17,9 @@ describe('答案比對', () => {
     expect(blankSpellingHint(['well-loved'])).toBe('w__l-l__ved')
     expect(blankSpellingHint(['is'])).toBeUndefined()
     expect(blankSpellingHint(['is not'])).toBe('is n__t')
-    expect(blankSpellingHint(['teacher', 'tutor'])).toBeUndefined()
+    expect(blankSpellingHint(['holdout', 'held-out'])).toBe('h__t / h__d-o__t')
+    expect(blankSpellingHint(['teacher', 'tutor'])).toBe('t__r')
+    expect(blankSpellingHint(['is', 'is not'])).toBeUndefined()
   })
   it('忽略大小寫、空白、彎引號與句尾標點，接受 | 分隔的寫法', () => {
     expect(isAccepted("  she ISN’T   busy ", ["She is not busy.", "She isn't busy."])).toBe(true)
@@ -39,6 +41,13 @@ describe('答案比對', () => {
 })
 
 describe('題目練習', () => {
+  it('沒有空格的中文句子及挖空題幹使用句子字級，短詞仍放大', () => {
+    expect(isSentencePrompt('微風＿＿窗外')).toBe(true)
+    expect(isSentencePrompt('天空灰得像剛哭過')).toBe(true)
+    expect(isSentencePrompt('微風')).toBe(false)
+    expect(isSentencePrompt('A')).toBe(false)
+    expect(isSentencePrompt('hello world')).toBe(true)
+  })
   const q = (raw: object) => questionSchema.parse({ id: 'q', lang: 'en', source: 'manual', ...raw })
 
   it('選擇題、填空、改寫都能判斷對錯', () => {
@@ -114,6 +123,7 @@ describe('題目練習', () => {
     if (bilingualBlank.kind === 'blank') {
       expect(bilingualBlank.cue).toContain('非凡的')
       expect(bilingualBlank.cue).toContain('極為出色、令人驚嘆的')
+      expect(bilingualBlank.cue).toBe('非凡的：極為出色、令人驚嘆的')
     }
 
     const monolingualBlank = questionExercise(qAny, { graph, systemLang: 'en' })
@@ -222,6 +232,8 @@ describe('題目格式統一：作答說明與提示', () => {
   })
 
   it('填空題的提示把答案遮掉', () => {
+    const exercise = questionExercise({ ...base, type: 'fill_in_blank', prompt: 'a {{holdout|held-out}} critic', instruction: '填入名詞（接受 holdout 或 held-out）' })
+    expect(exercise.hint).toBe('填入名詞（接受 ＿＿ 或 ＿＿）')
     expect(maskAnswers('料理、菜系（如 local / regional Cuisine）', ['cuisine'])).toBe('料理、菜系（如 local / regional ＿＿）')
     expect(maskAnswers('regional cuisines', ['cuisine'])).toBe('regional ＿＿s')
     expect(maskAnswers('a haute-cuisine x', ['cuisine'])).toBe('a haute-＿＿ x')

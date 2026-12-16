@@ -44,6 +44,31 @@ afterEach(async () => {
 })
 
 describe('Vault 匯入/匯出', () => {
+  it('複習逐筆記錄日期、評分與首次學習，且不進內容匯出', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const item = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }
+    expect((await post('/api/review', { ...item, rating: 4 })).status).toBe(200)
+    expect((await post('/api/review', { ...item, rating: 1 })).status).toBe(200)
+    const log = await (await app.request('/api/review-log')).json() as Array<{ date: string; rating: number; firstReview: boolean }>
+    expect(log).toHaveLength(2)
+    expect(log.map((e) => [e.rating, e.firstReview])).toEqual([[4, true], [1, false]])
+    expect(log[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    expect((await readFile(path.join(dir, 'progress', 'review-log.jsonl'), 'utf8')).trim().split('\n')).toHaveLength(2)
+    const exported = await (await app.request('/api/export')).json()
+    expect(exported).not.toHaveProperty('reviewLog')
+  })
+
+  it('舊的複習狀態不被算作第一次，損壞的紀錄不會改變進度', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const item = { itemType: 'sense' as const, itemId: 'sense.id.nasi.cooked' }
+    await vault.saveProgress([{ ...item, easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-01-01', lastReviewedAt: '2025-12-31T00:00:00.000Z' }])
+    expect((await post('/api/review', { ...item, rating: 4 })).status).toBe(200)
+    expect((await vault.loadReviewLog())[0].firstReview).toBe(false)
+    const before = await vault.loadProgress()
+    await writeFile(path.join(dir, 'progress', 'review-log.jsonl'), '{壞掉}\n')
+    expect((await post('/api/review', { ...item, rating: 4 })).status).toBeGreaterThanOrEqual(400)
+    expect(await vault.loadProgress()).toEqual(before)
+  })
   it('round-trip：匯入 → 匯出 → 匯入到新的 Vault，內容相同', async () => {
     const res = await post('/api/import', { file: await sampleFile() })
     expect(res.status).toBe(200)

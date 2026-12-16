@@ -18,6 +18,7 @@ import { CardsView } from './modules/CardsView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
 import { QuestionsView } from './modules/QuestionsView.tsx'
 import { QuarantineView } from './modules/QuarantineView.tsx'
+import { StatsView } from './modules/StatsView.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
 import { Select } from './components/Select.tsx'
@@ -35,13 +36,14 @@ const ALL_TABS: { id: TabId; label: string; icon: IconName; title: string; subti
   { id: 'reading', label: '閱讀', icon: 'book', title: '閱讀測驗', subtitle: '以文章題組為單位作答與記分，不進 SM-2 排程。' },
   { id: 'practice', label: '實戰', icon: 'chat', title: '實戰練習', subtitle: '對話與翻譯練習，由 LLM（API 或複製 Prompt 再貼回）批改並留下紀錄。' },
   { id: 'words', label: '卡庫', icon: 'graph', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，從已鎖定、就緒到學習中、已熟練，有同義、反義、翻譯與局部圖。' },
+  { id: 'stats', label: '統計', icon: 'stats', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
   { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
 ]
 const TABS = ALL_TABS
 /** 選單上列出但鎖住、不能點的分頁 */
 const isLockedTab = (id: TabId) => id === 'roadmap' && !ROADMAP_ENABLED
 const HOME_TAB: TabId = ROADMAP_ENABLED ? 'roadmap' : 'review'
-type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'content'
+type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'stats' | 'content'
 /** 「待修正」不是選單上的分頁：有讀不進來的檔時，從提示列進去 */
 type PageId = TabId | 'quarantine'
 
@@ -276,6 +278,7 @@ export function App() {
                 onChange={reload}
               />
             )}
+            {snapshot && tab === 'stats' && <StatsView progress={snapshot.progress} today={today} />}
             {snapshot && graph && tab === 'content' && (
               <div className="content-page">
                 <PacksView snapshot={snapshot} settings={settings} onChange={reload} />
@@ -370,12 +373,12 @@ function SettingsMenu({
               onChange={(v) => updateSettings({ systemLang: v })}
             />
             <span className="field-hint">
-              定義、翻譯與說明用這個語言顯示；和它同語言的卡只顯示原文。要學哪些語言，用每一頁上方的語言篩選。
+              定義、翻譯與說明使用此語言；學習語言可在各頁篩選。
             </span>
           </div>
           <div className="field">
             <span className="field-label">下次複習的基準日</span>
-            <div className="pills" role="radiogroup" aria-label="下次複習的基準日">
+            <div className="pills anchor-pills" role="radiogroup" aria-label="下次複習的基準日">
               {REVIEW_ANCHORS.map((a) => (
                 <button
                   key={a}
@@ -389,7 +392,7 @@ function SettingsMenu({
               ))}
             </div>
             <span className="field-hint">
-              {settings.reviewAnchor === 'scheduled' ? '逾期才複習時，下次照原本的節奏排，不會被往後推' : '從複習的那天往後算'}
+              {settings.reviewAnchor === 'scheduled' ? '逾期複習時，維持原本的排程節奏。' : '從實際複習的日期開始計算。'}
             </span>
           </div>
           <div className="field">

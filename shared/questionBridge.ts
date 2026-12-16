@@ -41,7 +41,7 @@ function exampleFor(type: QuestionType, senseId: string) {
   if (type === 'transform') {
     return { type, instruction: '…（說明要怎麼改）', hint: '…（選填）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', senseIds: [senseId] }
   }
-  return { type, instruction: '…', hint: '…（選填）', prompt: '…{{答案|也接受的寫法}}…', explanation: '…', senseIds: [senseId] }
+  return { type, hint: '…（選填，不包含答案）', prompt: '…{{答案}}…', explanation: '…', senseIds: [senseId] }
 }
 
 /** 組出可以直接貼到任何 LLM 的出題 Prompt。 */
@@ -78,11 +78,12 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     opts.learnLang === opts.systemLang
       ? `1. 全部用${learn}寫，包括 instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）。`
       : `1. 題目句子、選項與答案用${learn}；instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）用${system}。`,
-    '2. 每題只考一個詞的一個意思（看定義），句子要自然、有語境，能看出詞的意思或語感；不要只是字典式解釋。',
-    '2-1. mcq、multi_select、fill_in_blank 不要寫 instruction（作答說明由程式依題型統一）。想說明這題在考什麼（詞性、搭配、語氣、語境）就寫在 hint（選填，作答時按了才顯示），不能直接說出答案，也不要重複題目句子。',
+    '2. 每題只考一個詞的一個意思（看定義），題幹要自然、有足夠語境；檢查答案的詞性、詞形、文法與搭配是否符合句子及該詞義，不要勉強套用不自然或不同意思的詞。不要只是字典式解釋。',
+    '2-1. mcq、multi_select、fill_in_blank 不要寫 instruction（作答說明由程式依題型統一）。hint 是選填的額外線索，可說明詞性、搭配、語氣或語境；不可直接寫答案、任何可接受寫法或答案的完整拼字，也不要重複題幹。explanation 是作答後才顯示的解析，可以說明答案與用法。',
     '3. mcq：options 給 3–6 個（看題目需要，不必固定 4 個），只有一個正確；answer 必須和其中一個選項一字不差。',
     "3-1. multi_select：options 給 3–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差。",
-    '4. fill_in_blank：prompt 裡用 {{答案}} 標出空格；有多種可接受寫法時用 | 分隔，第一個是標準答案，例 {{is not|isn\'t}}。不要給 options 與 answer。',
+    '4. fill_in_blank：prompt 裡用 {{完整答案}} 標出空格，空格外的題幹不能出現答案或直接洩漏答案。只有確實符合句意、文法、詞性與自然用法的替代寫法才用 | 列出，第一個是標準答案；不要把不同詞性或不自然的形式當成等價答案。不要給 options 與 answer。',
+    '4-1. 題幹和 hint 應提供足以推理的語境與意義線索，但不能包含答案的完整拼字；詞組和複合詞尤其要提供清楚語境。不要在題幹或 hint 手寫字首、字尾或底線：程式會根據 {{完整答案}} 自動產生字首字尾線索（例如 swimming → s__ming、down-to-earth → d__n-to-e__h），有多個可接受寫法時分別顯示。答案在 {{ }} 裡仍須完整拼寫。',
     '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
     '6. senseIds 只能填下面列出的 senseId。',
     '7. 題型盡量平均分配，題目不要重複。',

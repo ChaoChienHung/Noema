@@ -2,15 +2,13 @@
 
 ## Snapshot
 
-- 十步之後（未提交）：卡片多了「就緒」（已鎖定 → 就緒 → 學習中 → 已熟練；資料齊、沒進度＝就緒，「加入複習」才排程，就緒分頁可一次全部加入，`/api/progress/start`）；已鎖定的卡模糊＋鎖頭，點了才補必填欄位或解鎖；狀態列移到每個意思最上面。AI 新增搬進新增單字視窗右上角（`AiAddCards`），補充用法改成頁首按鈕＋彈出視窗，所有勾選框都用紙本樣式。作者 Vault 不用轉檔（192 張自動是就緒）。測試、lint 通過，卡庫在桌面與手機看過（複本）。
+- 作者 Vault 的 100 筆中文用法說明已移到 `noteTranslations["zh-Hant"]`，98 個詞檔、0 衝突；先在複本測試，再掃描確認無剩餘。中文短句及挖空選擇題改用一般句子字級。
 
-- 填空拼字線索支援拉丁字母片語與連字號（如 `d__n-to-e__h`）；題目的「提示」可再次點擊收合。相關測試、完整測試（183）、lint、build 通過；尚未實際檢查桌面與手機畫面。
-
-- 依作者要求，Vault 現有詞與題目的標籤 `my-words` → `manual`、`en-vocab` → `english`（566 檔）；手動新增用 `manual`，AI 新增詞用 `ai-made`。`english` 是原有分類，包含部分中文翻譯詞。
-
-- Updated: 2026-12-16. Branch: `main`。作者要求「全部一起做」的十步（2026-12-16）都做完，一次提交並推上 `origin/main`；用 `git log -1` 與 `git status --short` 確認。
-- 本機 `.env.local` 指向 `../Noema-Vault`（作者的 Vault）。作者自己開著 `npm run dev` 時，改伺服器會熱重載並對真的 Vault 動作；手動測試用暫時 Vault（`noema-ui` 預覽設定指向 scratchpad 的複本）。
-- 驗證（2026-12-16）：vitest 182、lint、build、`tools/check_docs.py` 通過；UI 在桌面、手機寬度與深淺色看過（AI 批次視窗用 Prompt Bridge 貼回的路徑在複本上寫入過；Mode B／C 只有伺服器測試，沒接真的模型）。
+- 2026-12-16：作者同意新增 `progress/review-log.jsonl`；複習追加日期、項目、評分、是否首次複習，統計頁顯示記錄開始後的次數、新學、連續天數、記得比例、12 週熱力圖和近 7 天。舊進度只存最後複習時間；目前進度匯出不含逐次紀錄，完整備份須保留 Vault 的 `progress/`。
+- 作者 Vault 的 9 題中文填空已改成選擇題（含「纏綿」「泛起」），格式驗證通過；設定浮層調整層級避免被卡庫遮住。
+- 卡庫狀態、固定欄位、關係新增、表單標籤及填空提示近期均有未提交改動；詳見 git diff 和 UI 規格。AI 出題 Prompt 已補強線索與不洩漏答案規則。
+- 驗證：完整測試 186、lint、build、文件檢查通過；暫存 Vault 在桌面查看統計頁、桌面及 375px 查看設定浮層。手機統計畫面尚未充分驗證。使用者 Vault 的舊紀錄有 93 筆最後複習時間，不能推回逐次歷史。
+- `.env.local` 指向 `../Noema-Vault`；手動測試用暫存 Vault，避免影響使用者資料。用 `git status --short` 確認既有未提交變更。
 
 ## 十步做了什麼（細節在各規格）
 
@@ -27,7 +25,6 @@
 
 ## 等作者決定（會寫真的 Vault，都只在複本上跑過）
 
-- `npx tsx tools/migrate-notes.ts ../Noema-Vault --write`：100 個中文 note 搬到 `noteTranslations["zh-Hant"]`。沒搬之前，這些卡的用法說明不顯示。
 - `npx tsx tools/activate-cards.ts ../Noema-Vault --write`：141 張以前「還沒學」的卡轉成學習中。沒轉之前它們是已鎖定，不進複習。
 - `npx tsx tools/migrate-question-text.ts ../Noema-Vault --write`：91 題的說明文字改成以語言為鍵。不跑也能用（舊字串照常讀）。
 

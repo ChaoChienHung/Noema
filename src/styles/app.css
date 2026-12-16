@@ -268,6 +268,11 @@ kbd {
 
 .settings-panel .pill {
   padding: 5px 8px;
+  white-space: nowrap;
+}
+
+.settings-panel .anchor-pills {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
 }
 
 /* ---------- 下拉選單（取代原生 select） ---------- */
@@ -546,6 +551,7 @@ input[type='checkbox']:focus-visible {
 
 .sidebar {
   position: sticky;
+  z-index: 30;
   top: 0;
   display: flex;
   flex-direction: column;
@@ -706,19 +712,27 @@ input[type='checkbox']:focus-visible {
 }
 
 .field-tag {
-  padding: 0 7px;
-  border-radius: var(--radius-pill);
-  background: var(--bg-active);
   color: var(--text-muted);
-  font-size: 0.68rem;
+  font-size: 0.72rem;
   font-weight: 500;
-  line-height: 1.6;
+}
+
+.field-tag::before {
+  content: '·';
+  margin-right: var(--space-2);
 }
 
 .field-optional {
+  margin-left: auto;
   color: var(--text-muted);
   font-size: 0.7rem;
   font-weight: 400;
+}
+
+.example-input-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  line-height: 1.4;
 }
 
 /* 一般文字的多行輸入（textarea 預設是給 JSON 用的等寬字） */
@@ -1347,6 +1361,24 @@ button.chip.recommend:hover:not(:disabled) {
   line-height: 1.6;
 }
 
+.sense-field-label {
+  color: var(--text-secondary);
+  font-size: 0.8rem;
+  font-weight: 650;
+}
+
+.sense-field {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin-bottom: var(--space-3);
+}
+
+.sense-empty {
+  color: var(--text-muted);
+  font-size: 0.85rem;
+}
+
 .definition-source {
   color: var(--text-muted);
   font-size: 0.85em;
@@ -1914,6 +1946,7 @@ button.chip.recommend:hover:not(:disabled) {
 
 .blank-input {
   margin: 0 4px;
+  max-width: calc(100% - 8px);
   padding: 0 4px;
   text-align: center;
 }
@@ -1962,6 +1995,14 @@ button.chip.recommend:hover:not(:disabled) {
   margin-top: 0;
 }
 
+.exercise-foot-live .check {
+  align-self: flex-end;
+}
+
+.exercise-hint.hint-reserve {
+  visibility: hidden;
+}
+
 .feedback.reserve {
   visibility: hidden;
   animation: none;
@@ -1996,6 +2037,7 @@ button.chip.recommend:hover:not(:disabled) {
 
 .feedback .next {
   margin-top: var(--space-2);
+  align-self: flex-end;
 }
 
 /* ---------- 複習 ---------- */
@@ -2374,7 +2416,11 @@ button.chip.recommend:hover:not(:disabled) {
   gap: var(--space-2) var(--space-3);
 }
 
-.card-status-row .mastered-toggle {
+.card-status-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2) var(--space-3);
   margin-left: auto;
 }
 
@@ -2694,7 +2740,7 @@ button.chip.recommend:hover:not(:disabled) {
 .neighbor-row dt {
   padding-top: 5px;
   color: var(--relation);
-  font-size: 0.8rem;
+  font-size: 0.9rem;
   font-weight: 650;
 }
 
@@ -2706,33 +2752,29 @@ button.chip.recommend:hover:not(:disabled) {
   margin: 0;
 }
 
-.neighbor-row.relation-synonym,
-.relation-add .relation-synonym {
+.neighbor-row.relation-synonym {
   --relation: var(--synonym);
 }
 
-.neighbor-row.relation-translation,
-.relation-add .relation-translation {
+.neighbor-row.relation-translation {
   --relation: var(--translation);
 }
 
-.neighbor-row.relation-antonym,
-.relation-add .relation-antonym {
+.neighbor-row.relation-antonym {
   --relation: var(--antonym);
 }
 
-.neighbor-row.relation-contrast,
-.relation-add .relation-contrast {
+.neighbor-row.relation-contrast {
   --relation: var(--contrast);
 }
 
-.relation-add {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-2);
+.neighbor-row .sense-empty,
+.neighbor-row .chip,
+button.ghost-button.relation-add-button {
+  font-size: 0.9rem;
 }
 
-.relation-add button.ghost-button:hover:not(:disabled) {
+.neighbor-row button.relation-add-button:hover:not(:disabled) {
   border-color: var(--relation);
   background: color-mix(in srgb, var(--relation) 8%, transparent);
   color: var(--relation);
@@ -2786,6 +2828,10 @@ button.chip.recommend:hover:not(:disabled) {
   flex-direction: column;
   gap: var(--space-1);
   min-width: 0;
+}
+
+.example-edit .example-remove {
+  margin-top: calc(0.72rem * 1.4 + 6px);
 }
 
 /* 定義組：一個詞義一組，各有關係與局部圖 */
@@ -3113,10 +3159,46 @@ button.card-front-text {
   display: flex;
   flex-direction: column;
   grid-column: 1 / -1;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.card-confirm-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  font-weight: 600;
+}
+
+.card-confirm-options {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+button.card-confirm-option {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-1);
+  min-width: 0;
   padding: var(--space-3);
-  border-radius: var(--radius-md);
-  background: var(--bg-subtle);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-sm);
+  background: var(--bg-surface);
+  text-align: left;
+}
+
+.card-confirm-option strong { font-size: 0.85rem; }
+.card-confirm-option span { color: var(--text-muted); font-size: 0.75rem; font-weight: 400; }
+button.card-confirm-option:hover:not(:disabled) { border-color: var(--accent-border); background: var(--accent-soft); }
+
+@media (max-width: 480px) {
+  .card-confirm-options { grid-template-columns: minmax(0, 1fr); }
 }
 
 .add-word-trigger {
@@ -4668,3 +4750,21 @@ button.danger {
 .locked-panel .fill-fields .primary {
   justify-self: start;
 }
+
+/* 複習統計 */
+.stats-page { display: flex; flex-direction: column; gap: var(--space-5); }
+.stats-summary { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: var(--space-3); }
+.stats-summary > div, .stats-section { padding: var(--space-4); border: 1px solid var(--border-subtle); border-radius: var(--radius-md); background: var(--bg-surface); }
+.stats-summary > div { display: flex; flex-direction: column; gap: var(--space-2); }
+.stats-summary span { color: var(--text-secondary); font-size: 0.85rem; }
+.stats-summary strong { font-size: 1.5rem; font-variant-numeric: tabular-nums; }
+.stats-section { display: flex; flex-direction: column; gap: var(--space-3); }
+.stats-section h2 { font-size: 1rem; }
+.stats-heatmap { display: grid; grid-template-rows: repeat(7, 1fr); grid-auto-flow: column; grid-auto-columns: minmax(0, 1fr); gap: 4px; max-width: 420px; }
+.stats-day { aspect-ratio: 1; border-radius: var(--radius-sm); background: var(--bg-active); }
+.stats-day.level-1 { background: color-mix(in srgb, var(--accent) 30%, var(--bg-active)); }
+.stats-day.level-2 { background: color-mix(in srgb, var(--accent) 50%, var(--bg-active)); }
+.stats-day.level-3 { background: color-mix(in srgb, var(--accent) 75%, var(--bg-active)); }
+.stats-day.level-4 { background: var(--accent); }
+.stats-daily > div { display: flex; justify-content: space-between; padding: var(--space-2) 0; border-bottom: 1px solid var(--border-subtle); font-variant-numeric: tabular-nums; }
+@media (max-width: 760px) { .stats-summary { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

@@ -4,7 +4,7 @@ import type { LexemeMerge } from '../shared/mergeLexemes.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
-import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
+import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Rating, ReviewAnchor } from '../shared/srs.ts'
 
 export class ApiError extends Error {
@@ -49,6 +49,7 @@ export interface VaultSnapshot {
 
 export const api = {
   loadVault: () => request<VaultSnapshot>('/api/vault'),
+  loadReviewLog: () => request<ReviewLogEntry[]>('/api/review-log'),
 
   importContent: (
     file: unknown,

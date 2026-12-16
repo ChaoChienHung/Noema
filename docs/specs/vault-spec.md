@@ -19,6 +19,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
   passages/<passageId>.json         { passage }
   questions/<questionId>.json       { question }
   progress/review-states.json       ReviewState[]
+  progress/review-log.jsonl         每次複習一行 JSON（日期、卡片、評分、是否首次複習）
   progress/practice-sessions.json   PracticeSession[]
   review/<lexemeId>.json            ReviewReport               agent 檢查卡片的回報（選用，處理完刪除）
 ```
@@ -29,6 +30,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 - 字母一個語言一個檔案：數量固定、很少改，一個檔案比較好讀。
 - 故事一個檔案：章與集是有順序的一整份劇本，多語言的台詞與課程都在裡面。題目還是一題一個檔案，用 `episodeId` 指回集。
 - 進度放在 `progress/`，要分享內容但不分享進度時，排除這個資料夾即可。
+- 複習紀錄只追加、不進內容匯出；現有進度匯出格式也不含此紀錄，備份完整歷史須保留 Vault 的 `progress/`。紀錄從功能啟用後開始，不能由最後複習時間還原歷史。
 - `review/` 是外部 agent 檢查卡片後寫的建議（`shared/model.ts` 的 `reviewReportSchema`），不是內容：不進內容匯出檔，在「待修正 → 檢查發現」逐筆套用或忽略，每處理一筆就從檔裡拿掉，沒有剩下的就刪檔。格式錯的回報進待修正區。流程見 [agent-card-review-workflow.md](../workflows/agent-card-review-workflow.md)。
 - API Key 與其他設定不放在 Vault。
 

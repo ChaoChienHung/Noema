@@ -18,7 +18,7 @@
  * 指向待修正內容（或已不存在）的參照先隱藏、寫入時補回，不刪；寫入絕不覆蓋或刪除待修正的檔。vault.json 壞掉仍拒絕啟動。
  */
 import { watch, type FSWatcher } from 'node:fs'
-import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
+import { appendFile, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
 import {
@@ -29,11 +29,13 @@ import {
   normalizeRelation,
   practiceSessionSchema,
   reviewStateSchema,
+  reviewLogEntrySchema,
   type ContentData,
   type PracticeSession,
   type QuarantinedFile,
   type ReviewReport,
   type ReviewState,
+  type ReviewLogEntry,
   type SenseRelation,
 } from '../shared/model.ts'
 import { formatIssues, validateVaultFile, vaultFileRef } from '../shared/vaultFiles.ts'
@@ -325,6 +327,27 @@ export class Vault {
       (e) => (this.progressCache = e),
       () => this.readProgress(),
     )
+  }
+
+  async loadReviewLog(): Promise<ReviewLogEntry[]> {
+    let text: string
+    try {
+      text = await readFile(path.join(this.root, 'progress', 'review-log.jsonl'), 'utf8')
+    } catch (err) {
+      if ((err as NodeJS.ErrnoException).code === 'ENOENT') return []
+      throw err
+    }
+    return text.split('\n').filter((line) => line.trim()).map((line, i) => {
+      try { return reviewLogEntrySchema.parse(JSON.parse(line)) }
+      catch { throw new VaultError(`複習紀錄第 ${i + 1} 行格式錯誤`) }
+    })
+  }
+
+  async appendReviewLog(entry: ReviewLogEntry): Promise<void> {
+    const valid = reviewLogEntrySchema.parse(entry)
+    const dir = path.join(this.root, 'progress')
+    await mkdir(dir, { recursive: true })
+    await appendFile(path.join(dir, 'review-log.jsonl'), JSON.stringify(valid) + '\n', 'utf8')
   }
 
   async loadPracticeSessions(): Promise<PracticeSession[]> {

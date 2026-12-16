@@ -15,7 +15,7 @@ import {
   toProgressFile,
   type Resolution,
 } from '../shared/exchange.ts'
-import { REVIEW_ANCHORS, review, setLocked, setMastered, type Rating } from '../shared/srs.ts'
+import { REVIEW_ANCHORS, review, setLocked, setMastered, toDateString, type Rating } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
@@ -232,6 +232,8 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     ])
     return c.json({ vaultPath: vault.root, content, quarantine, reviews, progress, practiceSessions })
   })
+
+  app.get('/api/review-log', async (c) => c.json(await vault.loadReviewLog()))
 
   /**
    * 修正「待修正」區的一個檔：驗證這個檔 → 合併進內容 → 參照檢查 → 寫入（只有這個檔解除保護）。
@@ -476,14 +478,23 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const progress = await vault.loadProgress()
       const item = { itemType, itemId }
       const key = reviewKey(item)
+      const previous = progress.find((s) => reviewKey(s) === key)
+      const now = new Date()
+      const history = await vault.loadReviewLog()
       const next = review(
-        progress.find((s) => reviewKey(s) === key),
+        previous,
         item,
         rating as Rating,
-        new Date(),
+        now,
         anchor,
       )
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
+      try {
+        await vault.appendReviewLog({ date: toDateString(now), itemType, itemId, rating, firstReview: !previous?.lastReviewedAt && !history.some((entry) => entry.itemType === itemType && entry.itemId === itemId) })
+      } catch (err) {
+        await vault.saveProgress(progress)
+        throw err
+      }
       return c.json(next)
     })
   })

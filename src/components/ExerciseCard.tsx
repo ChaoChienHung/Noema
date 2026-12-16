@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { blankSpellingHint, checkExercise, fillBlanks, type Exercise, type Response } from '../../shared/exercise.ts'
+import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { Icon } from './Icon.tsx'
 
@@ -42,8 +42,8 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
   }, [])
 
   useEffect(() => {
-    if (checked) nextButton.current?.focus()
-  }, [checked])
+    if (checked && !busy) nextButton.current?.focus()
+  }, [checked, busy])
 
   function submit(response: Response) {
     if (checked) return
@@ -193,7 +193,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
                 autoCapitalize="off"
                 spellCheck={false}
                 readOnly={checked}
-                size={Math.max(4, exercise.blanks[seg.blank][0].length + 1)}
+                size={Math.max(4, exercise.blanks[seg.blank][0].length + 1, (blankSpellingHint(exercise.blanks[seg.blank])?.length ?? 0) + 1)}
                 value={values[seg.blank] ?? ''}
                 onChange={(e) => {
                   const next = [...values]
@@ -284,14 +284,18 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           {feedbackBody(false, false)}
         </div>
         {!checked && (needsCheck || (exercise.hint && showHint)) && (
-          // 作答前：「檢查」，按了「提示」時提示出現在它下面（對完答案時回饋蓋在同一個位置）
+          // 作答前提示在「檢查」上方；對完答案時回饋蓋在同一個位置。
           <div className="exercise-foot-live">
+            {exercise.hint && (needsCheck || showHint) && (
+              <p className={`exercise-hint${showHint ? '' : ' hint-reserve'}`} aria-hidden={!showHint || undefined}>
+                {exercise.hint}
+              </p>
+            )}
             {needsCheck && (
               <button className="primary check" type="submit" form={formId} disabled={exercise.kind === 'multi' && !picked.length}>
                 檢查 <kbd>Enter</kbd>
               </button>
             )}
-            {exercise.hint && showHint && <p className="exercise-hint">{exercise.hint}</p>}
           </div>
         )}
         {checked && (
@@ -306,5 +310,5 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
 
 /** 單一字母或短詞用大字；句子（有空白或較長）用句子的字級，和上面的說明比例才不會差太多。 */
 function promptClass(prompt: string): string {
-  return /\s/.test(prompt.trim()) || prompt.length > 12 ? 'exercise-prompt sentence' : 'exercise-prompt'
+  return isSentencePrompt(prompt) ? 'exercise-prompt sentence' : 'exercise-prompt'
 }

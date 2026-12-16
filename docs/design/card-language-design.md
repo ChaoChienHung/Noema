@@ -1,6 +1,6 @@
 # 提案：單字卡的語言規則（系統語言定義必填，原文定義選填）
 
-> 狀態：**大部分已實作**（2026-12-16）：新增／編輯表單、`noteTranslations` 與 `noteIn`、每張卡各自的單語／雙語顯示、下次複習的基準日，規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與 SRS〉〈使用者設定〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈詞庫〉。還沒做：已鎖定的兩種原因與卡庫（[card-library-design.md](card-library-design.md)）、用法說明的 Markdown、作者 Vault 的 note 遷移（`tools/migrate-notes.ts`，在複本上預覽過 100 個，待作者決定）。本文件留由來。相關背景：[sense-centric-model-design.md](sense-centric-model-design.md)；卡片狀態與卡庫見 [card-library-design.md](card-library-design.md)。
+> 狀態：**大部分已實作**（2026-12-16）：新增／編輯表單、`noteTranslations` 與 `noteIn`、每張卡各自的單語／雙語顯示、下次複習的基準日，規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與 SRS〉〈使用者設定〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈詞庫〉。作者 Vault 的 100 筆中文用法說明已遷移；用法說明的 Markdown 尚未實作。本文件留由來。相關背景：[sense-centric-model-design.md](sense-centric-model-design.md)；卡片狀態與卡庫見 [card-library-design.md](card-library-design.md)。
 
 ## 為什麼要定這些規則
 
@@ -99,7 +99,7 @@
 - 作者的 Vault：英文 92 個、印尼文 57 個詞義全部已有中文定義（也都有原文定義），不用補。
 - 中文詞義裡 51 個有定義（國文詞語）；275 個只是翻譯詞，沒有定義，是已鎖定（缺資料）的卡。
 - schema 不變：`definition`、`definitionTranslations` 原本就都是選填，「必填」是單字卡的條件，在新增表單、`ContentGraph.missing` 與匯入時的提示裡檢查。
-- 用法說明分語言：新增選填欄位 `noteTranslations`（和 `definitionTranslations` 同形），不升 `version`。**現有的 `note` 幾乎都是用中文寫給印尼文、英文詞的**（英文 89 個、印尼文 11 個），依新規則它們是中文版本，要搬到 `noteTranslations["zh-Hant"]`。這會改作者的 Vault，實作時先在複本上跑、確認後再由作者決定要不要套用到真的 Vault。
+- 用法說明分語言：新增選填欄位 `noteTranslations`（和 `definitionTranslations` 同形），不升 `version`。作者 Vault 原有寫給外語詞的 100 筆中文 `note`（英文 89、印尼文 11）已經作者同意搬到 `noteTranslations["zh-Hant"]`；先在複本驗證，再套用到 Vault。
 
 ## 要改的地方（實作時）
 

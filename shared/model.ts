@@ -320,6 +320,16 @@ export const reviewStateSchema = z.object({
   locked: z.boolean().optional(),
 })
 
+/** 每次實際複習的個人紀錄；與內容和目前排程分開。 */
+export const reviewLogEntrySchema = z.object({
+  date: z.iso.date(),
+  itemType: z.enum(REVIEW_ITEM_TYPES),
+  itemId: id,
+  rating: z.number().int().min(0).max(5),
+  firstReview: z.boolean(),
+})
+export type ReviewLogEntry = z.infer<typeof reviewLogEntrySchema>
+
 /** 實戰與題組練習模式（不進 SM-2 排程）：閱讀測驗、對話練習、翻譯練習 */
 export const PRACTICE_MODES = ['reading', 'dialogue', 'translation'] as const
 export type PracticeMode = (typeof PRACTICE_MODES)[number]

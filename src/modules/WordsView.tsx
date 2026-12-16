@@ -36,7 +36,7 @@ interface Props {
 /** 卡庫的分頁：全部＋四個卡片狀態，依 已鎖定 → 就緒 → 學習中 → 已熟練 排（見 shared/cardState.ts） */
 const TABS = ['all', 'locked', 'ready', 'learning', 'mastered'] as const
 type Tab = (typeof TABS)[number]
-const TAB_LABELS: Record<Tab, string> = { all: '全部', locked: '已鎖定', ready: '就緒', learning: '學習中', mastered: '已熟練' }
+const TAB_LABELS: Record<Tab, string> = { all: '全部', locked: '鎖定', ready: '就緒', learning: '學習中', mastered: '已熟練' }
 
 /** 分頁內的細分 */
 const SUBS = {

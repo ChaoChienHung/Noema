@@ -130,19 +130,25 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
         {examples.map((ex) => (
           <div key={ex.key} className="example-edit">
             <div className="example-edit-fields">
-              <input lang={lexeme.lang} placeholder={`${own}的句子`.trim()} value={ex.text} onChange={(e) => updateExample(ex.key, { text: e.target.value })} />
+              <label className="field">
+                <span className="example-input-label">原文 · {own.trim()}</span>
+                <input lang={lexeme.lang} placeholder={`${own}的句子`.trim()} value={ex.text} onChange={(e) => updateExample(ex.key, { text: e.target.value })} />
+              </label>
               {!mono && (
+                <label className="field">
+                <span className="example-input-label">翻譯 · {system.trim()}</span>
                 <input
                   lang={systemLang}
                   placeholder={`${system}翻譯，選填`.trim()}
                   value={ex.translation}
                   onChange={(e) => updateExample(ex.key, { translation: e.target.value })}
                 />
+                </label>
               )}
             </div>
             <button
               type="button"
-              className="icon-button"
+              className="icon-button example-remove"
               aria-label="刪除這個例句"
               onClick={() => setExamples((list) => list.filter((x) => x.key !== ex.key))}
             >

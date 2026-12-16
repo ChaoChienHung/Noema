@@ -55,11 +55,6 @@
   - **Scope:** 新題型與欄位（重點詞、主題、使用次數、參考答案）會改 schema，開工前和作者確認；實戰練習可以從題目開始，紀錄指向題目；離線檢查重點詞的使用次數；AI 回饋 Mode A／B／C；沒有 AI 時參考答案自評。
   - **Acceptance:** 沒有 API Key 時能作答、檢查使用次數、自評；有 SM-2 進度；有使用次數檢查與解析的測試。
 
-- [ ] P2 複習紀錄與統計（參考 Mentorion 的 Stats）
-  - **Context:** `progress/review-states.json` 只記每張卡目前的狀態，沒有歷史。紀錄只能從加上去那天開始累積。
-  - **Scope:** 每次複習在 `progress/` 追加一筆（日期、卡片、評分）；統計頁：每天複習數與新學數、連續天數、熱力圖、答對率。新增 Vault 檔案，開工前和作者確認檔名與欄位。
-  - **Acceptance:** 紀錄只增不改、不進內容匯出檔；統計從紀錄算出；有測試。
-
 - [ ] P2 每日學習模式（參考 Mentorion 的 Daily Study Mode）
   - **Context:** 依賴「複習紀錄與統計」。只是提醒，不改排程。
   - **Scope:** 設定每天新學 N 張單字卡、開始與結束日；每天各算各的缺額，加總成欠債，多做不抵其他天；複習頁頂端顯示今天還差幾張與欠債。
@@ -131,10 +126,6 @@
 - [ ] P1 第一批種子內容
   - **Decision needed:** 先做哪個主題（例：食物、家庭、地點）與多少個詞。
   - **Acceptance:** `content/` 有一個可匯入的內容包，通過 `tests/content.test.ts`。
-
-- [ ] P1 把用法說明的遷移套用到作者的 Vault
-  - **Decision needed:** 用法說明已經分語言（`note` 是原文、`noteTranslations` 是其他語言，畫面只顯示系統語言那一份）。作者 Vault 裡寫給印尼文、英文詞的中文 `note`（100 個）要搬到 `noteTranslations["zh-Hant"]`，搬之前這些卡的用法說明不會顯示。在複本上預覽過：只改 98 個詞檔、0 個略過。
-  - **Acceptance:** 作者同意後執行 `npx tsx tools/migrate-notes.ts ../Noema-Vault --write`，並在 Vault 的 git 裡提交。
 
 - [ ] P2 要不要還跑卡庫的一次性轉換
   - **Decision needed:** 有了「就緒」狀態後，資料齊、沒有進度的卡自動是就緒（作者 Vault 有 192 張），在卡庫「就緒」分頁可以一次全部加入複習，所以 `tools/activate-cards.ts`（141 張直接轉成學習中）多半不需要了。作者決定是刪掉這個工具，還是照舊跑一次。

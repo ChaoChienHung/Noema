@@ -43,6 +43,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
   const states = useMemo(() => progressMap(progress ?? []), [progress])
   // 卡庫裡每個詞義都是一張卡（翻譯詞、AI 推薦的詞也是，沒有定義就是已鎖定）
   const isCard = !!progress && !!today
+  const showLanguage = settings.langs.length !== 1 || lexeme.lang !== settings.langs[0]
   // 一詞多義時，標題下多一行整個詞的卡片摘要；各意思的狀態列仍在各自的組裡
   const summary =
     isCard && senses.length > 1
@@ -64,7 +65,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
           {onChange && <DeleteWord key={lexeme.id} lexeme={lexeme} onChange={onChange} />}
         </div>
         <p className="word-header-meta">
-          {(settings.langs.length !== 1 || lexeme.lang !== settings.langs[0]) && <span className="badge">{languageName(lexeme.lang)}</span>}
+          {showLanguage && <span className="badge">{languageName(lexeme.lang)}</span>}
           {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
             key in LANG_DATA_LABELS && typeof value === 'string' ? (
               <span key={key} className="badge">
@@ -73,7 +74,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
             ) : null,
           )}
           <span className="muted small">{summary ?? (senses.length > 1 ? `${senses.length} 個意思` : '1 個意思')}</span>
-          {lexeme.tags.map((t) => (
+          {lexeme.tags.filter((t) => !showLanguage || t !== languageName(lexeme.lang)).map((t) => (
             <span key={t} className="tag">
               {t}
             </span>
@@ -186,6 +187,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const locked = lock?.status === 'locked'
   const [opened, setOpened] = useState(false)
   const [unlocking, setUnlocking] = useState(false)
+  const [unlockError, setUnlockError] = useState<string>()
   const [startAfterFill, setStartAfterFill] = useState(false)
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
@@ -217,9 +219,8 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           onChange={onChange}
         />
       )}
-      {locked && onChange && opened && (
+      {locked && onChange && opened && lock?.reason === 'missing' && (
         <div className="locked-panel">
-          {lock?.reason === 'missing' ? (
             <FillMissing
               key={sense.id}
               graph={graph}
@@ -229,32 +230,12 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               onDone={() => setOpened(false)}
               activate={!card?.state ? { checked: startAfterFill, set: setStartAfterFill } : undefined}
             />
-          ) : (
-            <div className="row">
-              <p className="small">解鎖後接著原本的排程複習。</p>
-              <button
-                type="button"
-                className="primary small"
-                disabled={unlocking}
-                onClick={async () => {
-                  setUnlocking(true)
-                  try {
-                    await api.setLocked({ itemType: 'sense', itemId: sense.id }, false)
-                    await onChange()
-                  } finally {
-                    setUnlocking(false)
-                  }
-                }}
-              >
-                解鎖
-              </button>
-            </div>
-          )}
           <button type="button" className="link small" onClick={() => setOpened(false)}>
             先不要
           </button>
         </div>
       )}
+      {unlockError && <p className="error-text" role="alert">{unlockError}</p>}
       <div className="sense-lockable">
       <div className={locked ? 'sense-body locked' : 'sense-body'} inert={locked || undefined}>
       {editable && !editing && !missing.length && (
@@ -266,7 +247,9 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
         <SenseEditor graph={graph} word={word} settings={settings} onChange={onChange} onDone={() => setEditing(false)} />
       ) : (
         <>
-          {(systemDefinition || ownDefinition) && (
+          <div className="sense-field">
+          {!compact && <span className="sense-field-label">定義</span>}
+          {(systemDefinition || ownDefinition) ? (
             <div className="sense-definition">
               {systemDefinition && <p lang={settings.systemLang}>{systemDefinition}</p>}
               {ownDefinition && (
@@ -275,13 +258,20 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
                 </p>
               )}
             </div>
-          )}
+          ) : !compact && <p className="sense-empty">尚未新增定義</p>}
+          </div>
+          {(note || !compact) && <div className="sense-field">
+          {!compact && <span className="sense-field-label">用法</span>}
           {note && (
             <div className="sense-note">
-              <span className="sense-note-label">用法</span>
+              {compact && <span className="sense-note-label">用法</span>}
               <p lang={settings.systemLang}>{note}</p>
             </div>
           )}
+          {!note && !compact && <p className="sense-empty">尚未新增用法</p>}
+          </div>}
+          {(sense.examples.length > 0 || !compact) && <div className="sense-field">
+          {!compact && <span className="sense-field-label">例句</span>}
           {sense.examples.length > 0 && (
             <ul className="examples">
               {sense.examples.map((ex, i) => {
@@ -295,15 +285,32 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               })}
             </ul>
           )}
+          {!sense.examples.length && !compact && <p className="sense-empty">尚未新增例句</p>}
+          </div>}
           {onChange && missing.length > 0 && !lock && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
         </>
       )}
-      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} />
+      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} fixed />
       {/* 局部圖只在卡庫看；複習卡（compact）不放，卡片才不會太長 */}
       {!compact && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
       </div>
       {locked && !opened && (
-        <button type="button" className="locked-cover" onClick={() => setOpened(true)}>
+        <button type="button" className="locked-cover" disabled={unlocking} onClick={async () => {
+          if (lock?.reason === 'missing') {
+            setOpened(true)
+            return
+          }
+          setUnlocking(true)
+          setUnlockError(undefined)
+          try {
+            await api.setLocked({ itemType: 'sense', itemId: sense.id }, false)
+            await onChange?.()
+          } catch (err) {
+            setUnlockError(err instanceof Error ? err.message : String(err))
+          } finally {
+            setUnlocking(false)
+          }
+        }}>
           <span className="locked-cover-icon" aria-hidden="true">
             <Icon name="lock" size={20} />
           </span>
@@ -311,7 +318,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           <span className="small">
             {lock?.reason === 'missing'
               ? `還缺${languageName(settings.systemLang)}的定義，點一下補上`
-              : '鎖回去了，點一下解鎖'}
+              : unlocking ? '解鎖中…' : '點一下解鎖'}
           </span>
         </button>
       )}
@@ -327,13 +334,14 @@ interface RelationProps {
   onNavigate?: (senseId: string) => void
   /** 提供時可以新增、刪除關係，並顯示推薦單字 */
   onChange?: () => Promise<void>
+  fixed?: boolean
 }
 
 /**
  * 一個詞義的關係清單，依同義、翻譯、反義、容易混淆分組。
  * 可編輯時每組下面有「推薦單字」（只走一層的圖譜推薦，點了才連上）與新增按鈕；刪除時兩邊一起消失。
  */
-function RelationList({ graph, word, settings, onNavigate, onChange }: RelationProps) {
+function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: RelationProps) {
   const [adding, setAdding] = useState<RelationKind>()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
@@ -379,7 +387,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
       items: neighbors.filter((n) => n.kind === kind),
       recommended: onChange ? graph.recommend(senseId, kind, kind === 'translation' ? settings.systemLang : undefined) : [],
     }))
-    .filter((g) => g.items.length || g.recommended.length || adding === g.kind)
+    .filter((g) => fixed || g.items.length || g.recommended.length || adding === g.kind)
   if (!groups.length && !onChange) return null
 
   // 翻譯本身就是系統語言的詞，不用再附釋義
@@ -403,6 +411,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
             <div key={kind} className={`neighbor-row relation-${kind}`}>
               <dt>{RELATION_LABELS[kind]}</dt>
               <dd>
+                {fixed && !onChange && !items.length && <span className="sense-empty">尚未新增</span>}
                 {items.map((n) => (
                   <span key={n.sense.id} className={`chip relation-${kind}`}>
                     {link(n, kind)}
@@ -431,6 +440,18 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
                     <Icon name="plus" size={12} /> {label(w, kind)}
                   </button>
                 ))}
+                {onChange && adding !== kind && (
+                  <button
+                    type="button"
+                    className="ghost-button small relation-add-button"
+                    disabled={busy}
+                    aria-label={`新增${RELATION_LABELS[kind]}`}
+                    title={kind === 'translation' ? `加${languageName(settings.systemLang)}的翻譯` : undefined}
+                    onClick={() => setAdding(kind)}
+                  >
+                    <Icon name="plus" size={12} /> {RELATION_LABELS[kind]}
+                  </button>
+                )}
                 {adding === kind && kind === 'translation' && (
                   <Select
                     ariaLabel="翻譯的語言"
@@ -455,22 +476,6 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
             </div>
           ))}
         </dl>
-      )}
-      {onChange && (
-        <div className="relation-add" aria-label="加關係">
-          {kinds.map((kind) => (
-            <button
-              key={kind}
-              type="button"
-              className={`ghost-button small relation-${kind}`}
-              disabled={busy || adding === kind}
-              title={kind === 'translation' ? `加${languageName(settings.systemLang)}的翻譯` : undefined}
-              onClick={() => setAdding(kind)}
-            >
-              <Icon name="plus" size={12} /> {RELATION_LABELS[kind]}
-            </button>
-          ))}
-        </div>
       )}
       {message && <p className="error-text">{message}</p>}
       <IssueList issues={issues} />

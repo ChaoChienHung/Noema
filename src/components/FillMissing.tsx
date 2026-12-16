@@ -7,6 +7,7 @@ import { emptyDraft, relate, resolveTarget, splitDefinitions, toExchangeFile } f
 import { IssueList } from './IssueList.tsx'
 import { TranslationChoices } from './SensePicker.tsx'
 import { useTranslationTarget } from '../useTranslationTarget.ts'
+import { FieldLabel } from './FieldLabel.tsx'
 
 /** 鎖住的單字卡的標記：寫出缺什麼。 */
 export function MissingBadge({ missing, settings }: { missing: Missing[]; settings: Settings }) {
@@ -98,13 +99,13 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
       <div className="fill-fields">
         {missing.length > 0 && (
           <label className="field wide">
-            <span className="field-label">定義（{languageName(systemLang)}）</span>
+            <FieldLabel text="定義" lang={systemLang} />
             <input lang={systemLang} required value={definition} onChange={(e) => setDefinition(e.target.value)} />
           </label>
         )}
         {askTranslation && (
           <label className="field">
-            <span className="field-label">翻譯（{languageName(systemLang)}，選填）</span>
+            <FieldLabel text="翻譯" lang={systemLang} optional />
             <input
               lang={systemLang}
               value={translation}

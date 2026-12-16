@@ -117,17 +117,28 @@ export function splitAlternatives(text: string): string[] {
     .filter(Boolean)
 }
 
+/** 短詞或單字母放大；含空格標記及較長的中日韓句子用一般句子字級。 */
+export function isSentencePrompt(prompt: string): boolean {
+  const text = prompt.trim()
+  return /\s|[_＿]{2,}/u.test(text) || text.length > 12 || (text.match(/[\p{Script=Han}\p{Script=Hangul}\p{Script=Hiragana}\p{Script=Katakana}]/gu)?.length ?? 0) >= 5
+}
+
 /** 拉丁字母詞與片語保留分隔符與各詞首尾，至少隱藏一個字母。 */
 export function blankSpellingHint(accepted: readonly string[]): string | undefined {
-  if (accepted.length !== 1 || !/^[a-z]+(?:[ -][a-z]+)*$/i.test(accepted[0])) return undefined
-  const parts = accepted[0].split(/([ -])/)
-  if (!parts.some((part) => /^[a-z]{3,}$/i.test(part))) return undefined
-  return parts.map((word) => {
-    if (!/^[a-z]{3,}$/i.test(word)) return word
-    const suffixLength = /ing$/i.test(word) ? 4 : /ed$/i.test(word) ? 3 : 1
-    const visibleSuffix = Math.min(suffixLength, word.length - 2)
-    return `${word[0]}__${word.slice(-visibleSuffix)}`
-  }).join('')
+  if (!accepted.length) return undefined
+  const hints = accepted.map((answer) => {
+    if (!/^[a-z]+(?:[ -][a-z]+)*$/i.test(answer)) return undefined
+    const parts = answer.split(/([ -])/)
+    if (!parts.some((part) => /^[a-z]{3,}$/i.test(part))) return undefined
+    return parts.map((word) => {
+      if (!/^[a-z]{3,}$/i.test(word)) return word
+      const suffixLength = /ing$/i.test(word) ? 4 : /ed$/i.test(word) ? 3 : 1
+      const visibleSuffix = Math.min(suffixLength, word.length - 2)
+      return `${word[0]}__${word.slice(-visibleSuffix)}`
+    }).join('')
+  })
+  if (hints.some((hint) => !hint)) return undefined
+  return [...new Set(hints)].join(' / ')
 }
 
 /** 把「She {{is}} a {{teacher|tutor}}.」拆成文字與空格。 */
@@ -168,7 +179,7 @@ function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang
               .map((w) => w.lexeme.form)
               .join('、')
           : ''
-      return [trans, def].filter(Boolean).join(' — ')
+      return [trans, def].filter(Boolean).join('：')
     })
     .filter(Boolean)
   return entries.length ? maskAnswers(entries.join('；'), cueAnswers(q, context.graph)) : undefined
@@ -254,7 +265,10 @@ export function questionExercise(q: Question, context?: { graph: ContentGraph; s
   }
   if (q.type === 'fill_in_blank') {
     const cue = fillInBlankCue(q, context)
-    return { ...base, kind: 'blank', ...(cue ? { cue } : {}), ...parseBlanks(q.prompt) }
+    const parsed = parseBlanks(q.prompt)
+    const answers = context?.graph ? cueAnswers(q, context.graph) : parsed.blanks.flat()
+    const hint = base.hint ? maskAnswers(base.hint, answers) : undefined
+    return { ...base, hint, kind: 'blank', ...(cue ? { cue } : {}), ...parsed }
   }
   return { ...base, kind: 'write', prompt: q.prompt, accepted: splitAlternatives(q.answer ?? '') }
 }
