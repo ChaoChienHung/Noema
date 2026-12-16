@@ -18,9 +18,9 @@
 
 ## Agent-friendly
 
-- [ ] P1 單字卡的語言規則：原文為本，系統語言為輔
+- [ ] P1 單字卡的語言規則：系統語言定義必填、原文定義選填
   - **Context:** 設計與作者的決定在 [docs/design/card-language-design.md](docs/design/card-language-design.md)。
-  - **Scope:** 新增卡片先選卡片語言、欄位依「卡片語言是否等於系統語言」決定（文件〈新增卡片〉）；原文定義必填、系統語言定義選填但缺了就鎖卡；翻譯、例句翻譯、用法說明只顯示系統語言那一份；單語模式只顯示原文；用法說明分語言（`noteTranslations`）；下次複習的基準日設定（原訂排程日／實際複習日）。現有 `note` 搬到 `noteTranslations["zh-Hant"]` 會改作者的 Vault，先在複本上跑、作者確認後才套用。
+  - **Scope:** 新增卡片先選卡片語言、欄位依「卡片語言是否等於系統語言」決定、placeholder 標明語言（文件〈新增卡片〉）；系統語言定義必填（缺了就鎖卡，同現在）、原文定義與例句選填；翻譯、例句翻譯、用法說明只顯示系統語言那一份；單語模式只顯示原文；用法說明分語言（`noteTranslations`）；下次複習的基準日設定（原訂排程日／實際複習日）。現有 `note` 搬到 `noteTranslations["zh-Hant"]` 會改作者的 Vault，先在複本上跑、作者確認後才套用。
   - **Acceptance:** 文件〈要改的地方〉逐項完成；規則搬進 `data-model-spec.md` 與 `ui-design-spec.md`；有鎖卡、單語、換系統語言、兩種基準日的測試。
 
 - [ ] P1 卡庫：卡片三個狀態、四個分頁、卡片連結與書籤
