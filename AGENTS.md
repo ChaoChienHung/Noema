@@ -63,7 +63,7 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 - **Vault 是 Git 友善的檔案**：一個詞一個 JSON 檔（詞義與關係跟著詞），內容沒變就不重寫，輸出順序穩定。ID 同時是檔名，只允許 `ID_PATTERN` 的字元。預設 `./vault/` 在 `.gitignore` 內，個人資料不得進 Noema 主 repo。契約見 `docs/specs/vault-spec.md`。
 - **內容與進度分離**：SRS 進度（Review State）存在 `progress/`，分開匯出；內容匯出檔不得含進度、設定或 API Key。使用者設定（系統語言、學習語言）只存在瀏覽器。
 - **靜態模組零 AI 依賴**：字卡、字母／音標、SRS、同義/反義詞、閱讀測驗、選擇題、填空題在沒有任何 API Key、離線時都要能完整使用。
-- **統一 AI 介面**：動態模組只送出 `LearningTaskRequest`；Mode B 與 Mode C 共用同一個 OpenAI 相容 client，切換只改 `baseUrl` 與 `model`。契約見 `docs/specs/ai-provider-spec.md`。
+- **統一 AI 介面與三軌 Strategy Pattern（Mode A Prompt Bridge ＋ Mode B Cloud LLM API ＋ Mode C Local LLM）**：任何導入 LLM 的功能（出題、用法補充、對話／翻譯審核及未來動態模組）必須共用同一套 `shared/` 的 Prompt／規則與 zod Schema SSOT，並實作三種執行策略：(1) 零 Key **Mode A（Prompt Bridge）**（可複製 Prompt 產生器 + 共用嚴格解析匯入）、(2) **Mode B（Cloud LLM API）**（OpenAI 相容端點）、(3) **Mode C（Local LLM）**（與 Mode B 共用 client，透過本機 OpenAI 相容 `baseUrl` 運作且可省略雲端 API Key；若無穩定原生 tool calling 則自動退回嚴格 JSON 解析）。動態模組只送出 `LearningTaskRequest`，各策略僅能微調輸出格式提示，不得複製業務邏輯或驗證規則。契約見 `docs/specs/ai-provider-spec.md`。
 - **最小工具鏈**：`npm install && npm run dev` 就能在本機跑起來，不需要雲端帳號或其他語言的執行環境。只提交 source；`dist/`、`node_modules/` 留在 `.gitignore`。
 - **`content/` 內容包必須能直接匯入**：由 `tests/content.test.ts` 檢查。
 
