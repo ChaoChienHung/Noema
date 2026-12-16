@@ -18,34 +18,42 @@
 
 ## Agent-friendly
 
-- [ ] P1 單字卡的語言規則：系統語言定義必填、原文定義選填
-  - **Context:** 設計與作者的決定在 [docs/design/card-language-design.md](docs/design/card-language-design.md)。
-  - **Scope:** 新增卡片先選卡片語言、欄位依「卡片語言是否等於系統語言」決定、placeholder 標明語言（文件〈新增卡片〉）；系統語言定義必填（缺了就鎖卡，同現在）、原文定義與例句選填；翻譯、例句翻譯、用法說明只顯示系統語言那一份；單語模式只顯示原文；用法說明分語言（`noteTranslations`）；下次複習的基準日設定（原訂排程日／實際複習日）。現有 `note` 搬到 `noteTranslations["zh-Hant"]` 會改作者的 Vault，先在複本上跑、作者確認後才套用。
-  - **Acceptance:** 文件〈要改的地方〉逐項完成；規則搬進 `data-model-spec.md` 與 `ui-design-spec.md`；有鎖卡、單語、換系統語言、兩種基準日的測試。
+- [ ] P1 題庫（對標 Mentorion 的題庫管理）
+  - **Context:** 作者提出（2026-12-16）。現在「內容」頁只能新增題目（手動、AI 出題的 Mode A Prompt Bridge／Mode B 雲端 API），加進去之後沒有地方集中看、找、改、刪。Mentorion 的 `QuestionBankManagerModal` 有題型 × 難度兩列複選篩選、文字搜尋、編輯、刪除與題目↔筆記連結。
+  - **Scope:** 題庫頁：列出所有題目（選擇、填空、閱讀測驗），依題型、語言、連到的詞篩選並搜尋；編輯、刪除；AI 出題入口移進來（Mode A／B／C 共用 `shared/questionBridge.ts`）；和「題目與詞義的連結畫面」一起做（未連結題目區）。難度欄位要加進 schema 時先和作者確認。
+  - **Acceptance:** 新增、修改、刪除都走 `/api/import` 或對應的單一寫入入口；篩選與搜尋有測試；桌面與手機寬度都看過。
 
-- [ ] P1 卡庫：卡片三個狀態、四個分頁、卡片連結與書籤
-  - **Context:** 設計與作者確認過的細節在 [docs/design/card-library-design.md](docs/design/card-library-design.md)。
-  - **Scope:** 詞庫改名卡庫；已鎖定、學習中、已熟練三個狀態取代「還沒學」（`locked: true` 進度旗標）；全部／學習中／已熟練／已鎖定四個分頁；關係標籤點過去打開那張卡，書籤棧可以跳回；複習時在疊加面板看連到的卡。現有卡一次性轉成學習中會寫作者的 Vault，先在複本上跑、作者確認後才套用。
-  - **Acceptance:** 文件各節完成；規則搬進 `data-model-spec.md` 與 `ui-design-spec.md`；有狀態轉換、預設狀態、書籤棧（往下、回訪祖先、跳回書籤）的測試。
+- [ ] P1 AI 從原始素材出題（對標 Mentorion 的素材整理）
+  - **Context:** 作者提出（2026-12-16）。現在 AI 出題（`shared/questionBridge.ts`）只能從選好的詞義出題，可以選題型與題數，難度只能寫在「其他要求」裡。Mentorion 讓 AI 先消化一段原始素材（筆記、對話紀錄）再整理與出題，並先查核素材裡的錯誤。
+  - **Scope:** 貼上一段原始素材（文章、對話、歌詞、新聞…，卡片語言自選）；可選題型（多選）、難度（1–5）、題數。AI 先消化素材：挑出值得學的詞與句型、對到卡庫已有的卡（用 `searchForms` 在本機對，不把整個卡庫放進 Prompt，同〈AI 批次新增卡片〉），再出題；素材可以存成閱讀測驗的 Passage，題目連到素材與詞義。素材裡沒有的詞可以順便建議成新卡（走 AI 批次新增的預覽）。Mode A／B／C 共用同一套 Prompt 與 schema；Prompt 要求題目只考素材裡有的內容，素材有錯（拼字、文法）時標出來而不是照抄。題目的難度要存進 schema 時先和作者確認。
+  - **Acceptance:** 素材長度有上限並在畫面上說明；預覽可以逐題、逐張卡取消；寫入走 `/api/import`；有解析測試（含題型、難度、題數照選擇）。
 
-- [ ] P1 同時學多個語言：拿掉「學習語言」設定
-  - **Context:** 見 [docs/design/card-library-design.md](docs/design/card-library-design.md) 的〈同時學多個語言〉。
-  - **Scope:** 設定只留系統語言；卡庫、複習、內容包、題目都有語言多選；單語或雙語改看每張卡；學習路線進去再選語言。會改 `AGENTS.md` 的使用者設定描述，開工前和作者確認。
-  - **Acceptance:** 沒有任何地方再讀全域 `learnLang`；選多個語言時複習佇列與到期數正確；有測試。
+- [ ] P3 新增卡片時依意思推薦
+  - **Context:** 寫法相近的推薦已經做好（`shared/similarForms.ts`）。意思相同（例：翻譯相同）的卡通常是同義詞，不是重複。
+  - **Acceptance:** 填了翻譯或定義後，列出意思相同的卡，可以一鍵加成同義關係。
 
-- [ ] P1 壞檔隔離與「待修正」區
-  - **Context:** 設計在 [docs/design/vault-quarantine-design.md](docs/design/vault-quarantine-design.md)。現在一個檔壞掉整個 Vault 就拒絕載入。
-  - **Scope:** 壞檔只隔離自己、其他照常；寫入時絕不覆蓋或刪除待修正的檔；待修正區可以直接改 JSON（即時驗證）、用表單補欄位或放棄；修好的檔走 `shared/exchange.ts` 寫入。
-  - **Acceptance:** 文件〈要改的地方〉的測試全部通過；規則搬進 `vault-spec.md` 與 `ui-design-spec.md`。
+- [ ] P2 合併後把兩個一樣的意思合成一個
+  - **Context:** 合併兩個詞已做（`shared/mergeLexemes.ts`）。建議規則在 [docs/design/card-library-design.md](docs/design/card-library-design.md)〈合併兩個詞〉，還沒和作者確認。
+  - **Scope:** 詞的頁面選兩個意思合成一個：保留一個的 ID 與進度，另一個的例句、關係、題目連結併進來並去重，定義衝突時讓使用者選。
+  - **Acceptance:** 先和作者確認規則；走單一寫入入口；有測試。
+
+- [ ] P2 學習路線打開時加語言選單
+  - **Context:** 全域學習語言已拿掉（同時學多個語言），學習路線先鎖住，暫時用「上次選的語言」（`src/langs.ts` 的 `lastLang`）。設計在 [docs/design/card-library-design.md](docs/design/card-library-design.md)〈同時學多個語言〉。
+  - **Acceptance:** 打開 `ROADMAP_ENABLED` 時，學習路線頁有自己的語言選單；換語言不影響其他頁的語言篩選。
 
 - [ ] P2 用法說明支援 Markdown 小子集
   - **Context:** 作者選自己寫、不加依賴；規則在 [docs/design/card-language-design.md](docs/design/card-language-design.md) 的〈用法說明支援 Markdown〉。
   - **Acceptance:** `**粗體**`、`*斜體*`、`` `code` ``、條列、換行、連結能顯示；原始 HTML 一律跳脫；有測試。
 
-- [ ] P2 題目與詞義的連結畫面（參考 Mentorion 的題目↔筆記）
-  - **Context:** 題目的 `senseIds` 已經是多對多連結，格式不用改；刪詞時只拿掉參照。
-  - **Scope:** 詞庫每個意思列出相關題目，可以連上、解除連結；內容頁加「未連結題目」區，沒有連到任何詞義的題目集中在那裡，可以重新指派或刪除。
-  - **Acceptance:** 連結與解除走 `/api/import`；刪詞後題目出現在未連結區。
+- [ ] P1 卡庫的「相關題目」與題目↔卡片互連（參考 Mentorion 的題目↔筆記）
+  - **Context:** 設計在 [docs/design/question-link-design.md](docs/design/question-link-design.md)。題目的 `senseIds` 已經是多對多連結，格式不用改；只連重點詞（作者決定）。
+  - **Scope:** 卡庫每個意思列出相關題目（依題型分組、點了到題庫）；題庫每題列出連到的卡；連上、解除連結；未連結題目區。複習卡背不顯示。
+  - **Acceptance:** 連結與解除走 `/api/import`；刪詞後題目出現在未連結區；跳轉用卡片連結的書籤。
+
+- [ ] P2 練習模式裡的題目：造句、對話、翻譯、情境
+  - **Context:** 設計在 [docs/design/question-link-design.md](docs/design/question-link-design.md)〈練習模式裡的題目〉。例：「以市場為主題跟 LLM 對話，angkutan 至少用 3 次」。
+  - **Scope:** 新題型與欄位（重點詞、主題、使用次數、參考答案）會改 schema，開工前和作者確認；實戰練習可以從題目開始，紀錄指向題目；離線檢查重點詞的使用次數；AI 回饋 Mode A／B／C；沒有 AI 時參考答案自評。
+  - **Acceptance:** 沒有 API Key 時能作答、檢查使用次數、自評；有 SM-2 進度；有使用次數檢查與解析的測試。
 
 - [ ] P2 複習紀錄與統計（參考 Mentorion 的 Stats）
   - **Context:** `progress/review-states.json` 只記每張卡目前的狀態，沒有歷史。紀錄只能從加上去那天開始累積。
@@ -113,11 +121,24 @@
   - **Scope:** `shared/srs.ts` 與讀取 `ReviewState` 的地方；`docs/specs/data-model-spec.md`「字卡與 SRS」同步。介面若要讓使用者選，沿用取消「已熟練」時的「接續原本進度／重新計算」。
   - **Acceptance:** 刪掉詞義再加回同一個 ID，排程延續；刪除不會移除進度檔裡的紀錄。
 
+- [ ] P3 多模態題目（圖片、影片、漫畫挖空）
+  - **Context:** 作者的未來展望（2026-12-16）：Noema 專門學語言，題目不一定只有文字。先把文字版的 MVP 做穩，再往這裡擴充。
+  - **Scope:** 題目可以帶圖片或影片（存在 Vault 的資源資料夾，不放外部連結）；例：把漫畫對話框挖空讓人填、看圖選詞、聽影片片段填空。會改 Vault 結構與交換格式，開工前要和作者確認。
+  - **Acceptance:** 沒有網路、沒有 API Key 時一樣能做；匯出入能帶著資源檔。
+
 ## Author-driven
 
 - [ ] P1 第一批種子內容
   - **Decision needed:** 先做哪個主題（例：食物、家庭、地點）與多少個詞。
   - **Acceptance:** `content/` 有一個可匯入的內容包，通過 `tests/content.test.ts`。
+
+- [ ] P1 把用法說明的遷移套用到作者的 Vault
+  - **Decision needed:** 用法說明已經分語言（`note` 是原文、`noteTranslations` 是其他語言，畫面只顯示系統語言那一份）。作者 Vault 裡寫給印尼文、英文詞的中文 `note`（100 個）要搬到 `noteTranslations["zh-Hant"]`，搬之前這些卡的用法說明不會顯示。在複本上預覽過：只改 98 個詞檔、0 個略過。
+  - **Acceptance:** 作者同意後執行 `npx tsx tools/migrate-notes.ts ../Noema-Vault --write`，並在 Vault 的 git 裡提交。
+
+- [ ] P1 把卡庫的一次性轉換套用到作者的 Vault
+  - **Decision needed:** 卡庫之後，沒有進度的單字卡是已鎖定，不會自動進複習。以前「還沒學、今天到期」的英文、印尼文卡要轉成學習中，複習量才不會突然變少（`shared/activateCards.ts`）。在複本上預覽過：141 張（en 92、id 49），全部今天到期；中文詞維持已鎖定。
+  - **Acceptance:** 作者同意後執行 `npx tsx tools/activate-cards.ts ../Noema-Vault --write`，並在 Vault 的 git 裡提交。
 
 - [ ] P2 句型清單
   - **Decision needed:** 三種語言各自的基本句型，以及如何對應到詞義。

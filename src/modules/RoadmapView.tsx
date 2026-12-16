@@ -8,7 +8,11 @@ import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { PracticeSession } from '../components/PracticeSession.tsx'
 import { Select } from '../components/Select.tsx'
-import { isMonolingual, type Settings } from '../settings.ts'
+import type { Settings } from '../settings.ts'
+
+/** 學習路線（先鎖住）用上次選的語言；和系統語言相同時是單語，不顯示翻譯。 */
+const routeLang = (s: Settings) => s.lastLang
+const isMonolingual = (s: Settings) => s.systemLang === routeLang(s)
 import { canSpeak, speak } from '../speech.ts'
 
 interface Props {
@@ -25,7 +29,8 @@ interface Props {
  * 練過的內容進 SRS，到「複習」用不同題型複習。
  */
 export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenReview }: Props) {
-  const { learnLang, systemLang } = settings
+  const { systemLang } = settings
+  const learnLang = routeLang(settings)
   const stories = useMemo(() => storiesFor(snapshot.content, learnLang), [snapshot, learnLang])
   const [storyId, setStoryId] = useState<string>()
   const story = stories.find((s) => s.id === storyId) ?? stories[0]
@@ -143,6 +148,7 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
             <PracticeSession
               key={selected.episode.id}
               exercises={episodeExercises(selected, snapshot.content.symbols, graph, systemLang)}
+              anchor={settings.reviewAnchor}
               onFinish={onChange}
               onQuit={() => {
                 // 中途離開也要重新載入：已作答的題目已經寫進進度
@@ -205,7 +211,8 @@ function SceneDetail({
   onOpen: (u: RoadmapEpisode) => void
   onPractice: () => void
 }) {
-  const { learnLang, systemLang } = settings
+  const { systemLang } = settings
+  const learnLang = routeLang(settings)
   const mono = isMonolingual(settings)
   const [showTranslation, setShowTranslation] = useState(true)
   const firstInChapter = u.chapter.episodes[0].id === u.episode.id

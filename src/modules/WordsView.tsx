@@ -1,70 +1,101 @@
-import { useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { toDateString } from '../../shared/srs.ts'
-import { dueOf, progressMap, senseKey, statusOf, type CardStatus } from '../cardStatus.ts'
+import { senseCardState, type CardState, type LockReason } from '../../shared/cardState.ts'
+import { dueOf, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
 import { AddWord } from '../components/AddWord.tsx'
+import { AiCardBatch } from '../components/AiCardBatch.tsx'
 import { MissingBadge } from '../components/FillMissing.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
+import { FilterPicker } from '../components/FilterPicker.tsx'
+import { BookmarkTrail } from '../components/BookmarkTrail.tsx'
+import { follow, jumpTo, startTrail, type Bookmark, type Trail } from '../bookmarks.ts'
+import { contentLangs } from '../langs.ts'
 import { WordDetail } from '../components/WordDetail.tsx'
 import { senseGloss } from '../senseLabel.ts'
-import { needsDefinition, type Settings } from '../settings.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
 
 interface Props {
   graph: ContentGraph
   progress: ReviewState[]
   settings: Settings
+  /** 記住新增卡片、補充用法時選的語言 */
+  updateSettings: UpdateSettings
   /** 從其他頁或局部圖跳過來時要打開的詞義 */
   focus?: { senseId: string; nonce: number }
   onOpenPacks: () => void
   onChange: () => Promise<void>
+  /** 頁首右上角的按鈕位置（新增單字） */
+  actionsSlot?: HTMLElement | null
 }
 
-const FILTERS = ['all', 'due', 'learning', 'mastered', 'new', 'locked', 'lockedAi'] as const
-type Filter = (typeof FILTERS)[number]
-const FILTER_LABELS: Record<Filter, string> = {
-  all: '全部',
-  due: '今天到期',
-  learning: '學習中',
-  mastered: '已熟練',
-  new: '還沒學',
-  locked: '待補',
-  lockedAi: 'AI 推薦待補',
-}
+/** 卡庫的四個分頁（和卡片狀態同名，見 shared/cardState.ts） */
+const TABS = ['all', 'learning', 'mastered', 'locked'] as const
+type Tab = (typeof TABS)[number]
+const TAB_LABELS: Record<Tab, string> = { all: '全部', learning: '學習中', mastered: '已熟練', locked: '已鎖定' }
+
+/** 分頁內的細分 */
+const SUBS = { all: ['all'], learning: ['all', 'due'], mastered: ['all'], locked: ['all', 'inactive', 'missing', 'ai', 'translation'] } as const
+type Sub = (typeof SUBS)[Tab][number]
+const SUB_LABELS: Record<Sub, string> = { all: '全部', due: '今天到期', inactive: '未啟用', missing: '缺資料', ai: 'AI 推薦', translation: '翻譯詞' }
 
 /** 一個詞義（一張單字卡）的狀態 */
 interface SenseInfo {
-  status: CardStatus
+  status: CardState
+  reason?: LockReason
   due: boolean
-  locked: boolean
   ai: boolean
+  /** 只是別的詞的翻譯：沒有定義、有翻譯關係 */
+  translation: boolean
 }
 
-const matches = (info: SenseInfo, filter: Filter) =>
-  filter === 'all' ||
-  (filter === 'due'
-    ? info.due
-    : filter === 'locked' || filter === 'lockedAi'
-      ? info.locked && info.ai === (filter === 'lockedAi')
-      : !info.locked && info.status === filter)
+const matches = (info: SenseInfo, tab: Tab, sub: Sub) => {
+  if (tab !== 'all' && info.status !== tab) return false
+  switch (sub) {
+    case 'all':
+      return true
+    case 'due':
+      return info.due
+    case 'inactive':
+    case 'missing':
+      return info.reason === sub
+    case 'ai':
+      return info.ai
+    case 'translation':
+      return info.translation
+  }
+}
 
 /**
- * 詞庫（也是單字卡的管理頁）：上面是新增單字；左邊是詞的列表，可依複習狀態篩選；
+ * 卡庫：所有詞義都是卡，各自是已鎖定／學習中／已熟練（docs/design/card-library-design.md）。
+ * 上面是新增單字；左邊是詞的列表，四個分頁（全部／學習中／已熟練／已鎖定）與分頁內的細分；
  * 右邊是選中的詞，依意思分組，每個意思是一張單字卡，有複習狀態、「已熟練」、關係與局部圖。手機上一次只顯示一邊。
- * 預設只列學習語言的詞；可以切到所有語言，找翻譯或其他語言的詞。
- * 「待補」依來源分成自己加的（含內容包）與 AI 推薦的：AI 一次可能塞進上百張待補的卡，分開才不會淹沒。
+ * 預設只列語言篩選選到的語言的詞；可以切到所有語言，找翻譯或其他語言的詞。
+ * 已鎖定可以再分成未啟用、缺資料、AI 推薦、翻譯詞：AI 或內容包一次可能塞進上百張卡，分開才不會淹沒。
  */
-export function WordsView({ graph, progress, settings, focus, onOpenPacks, onChange }: Props) {
-  const { learnLang, systemLang } = settings
+export function WordsView({ graph, progress, settings, updateSettings, focus, onOpenPacks, onChange, actionsSlot }: Props) {
+  const { langs, systemLang } = settings
+  const inFilter = (lang?: string) => !!lang && langs.includes(lang)
+  const available = useMemo(() => contentLangs(graph.content), [graph])
   const [today] = useState(() => toDateString(new Date()))
   const [query, setQuery] = useState('')
   const [allLangs, setAllLangs] = useState(false)
-  const [filter, setFilter] = useState<Filter>('all')
-  const [selected, setSelected] = useState<{ lexemeId: string; senseId?: string }>()
+  const [tab, setTab] = useState<Tab>('all')
+  const [sub, setSub] = useState<Sub>('all')
+  // 書籤棧：最後一個是正在看的卡（從清單選＝從頭開始，點卡片裡的連結＝往下一層）
+  const [trail, setTrail] = useState<Trail>([])
+  const selected = trail.length ? trail[trail.length - 1] : undefined
+  const setSelected = (at?: Bookmark) => setTrail(at ? startTrail(at) : [])
   const [focusSeen, setFocusSeen] = useState<number>()
+  // 從新增表單的推薦「查看」一個詞：詞的內容在表單下方，畫面更新後捲過去（表單內容保留，捲回來可以繼續填）
+  const [scrollToDetail, setScrollToDetail] = useState(0)
+  useEffect(() => {
+    if (scrollToDetail) document.querySelector('.word-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }, [scrollToDetail])
 
   // 外面要求打開某個詞義時（每次 nonce 不同），切過去
   if (focus && focus.nonce !== focusSeen) {
@@ -72,63 +103,90 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
     const sense = graph.sense(focus.senseId)
     if (sense) {
       setSelected({ lexemeId: sense.lexemeId, senseId: sense.id })
-      if (graph.lexeme(sense.lexemeId)?.lang !== learnLang) setAllLangs(true)
+      if (!inFilter(graph.lexeme(sense.lexemeId)?.lang)) setAllLangs(true)
     }
   }
 
   const { lexemes } = graph.content
-  // 有任何一個詞義缺系統語言定義的詞。系統語言（母語）的詞只是翻譯、不是要學的卡，不算待補（單語模式除外）
+  // 有任何一個詞義缺系統語言定義的詞
   const missingIds = useMemo(
-    () =>
-      new Set(
-        lexemes
-          .filter((l) => needsDefinition(l.lang, settings) && graph.sensesOf(l.id).some((s) => graph.missing(s.id, systemLang).length))
-          .map((l) => l.id),
-      ),
-    [lexemes, graph, systemLang, settings],
+    () => new Set(lexemes.filter((l) => graph.sensesOf(l.id).some((s) => graph.missing(s.id, systemLang).length)).map((l) => l.id)),
+    [lexemes, graph, systemLang],
   )
-  const inLang = useMemo(() => lexemes.filter((l) => allLangs || l.lang === learnLang), [lexemes, allLangs, learnLang])
+  const inLang = useMemo(() => lexemes.filter((l) => allLangs || langs.includes(l.lang)), [lexemes, allLangs, langs])
 
-  // 每個詞的各個意思（單字卡）的狀態；只有要學的詞（需要定義的語言）才是卡
+  // 每個詞的各個意思（單字卡）的狀態
   const infos = useMemo(() => {
     const states = progressMap(progress)
     const map = new Map<string, SenseInfo[]>()
     for (const l of lexemes) {
-      if (!needsDefinition(l.lang, settings)) continue
       map.set(
         l.id,
         graph.sensesOf(l.id).map((sense) => {
           const state = states.get(senseKey(sense.id))
-          const locked = graph.missing(sense.id, systemLang).length > 0
-          return { status: statusOf(state), due: dueOf(state, today, locked), locked, ai: sense.source === 'ai' }
+          const missing = graph.missing(sense.id, systemLang).length > 0
+          const card = senseCardState(state, missing)
+          return {
+            ...card,
+            due: card.status === 'learning' && dueOf(state, today),
+            ai: sense.source === 'ai',
+            translation: !sense.definition && !sense.definitionTranslations && graph.translations(sense.id).length > 0,
+          }
         }),
       )
     }
     return map
-  }, [lexemes, graph, progress, settings, systemLang, today])
-  const counts = useMemo(
-    () => Object.fromEntries(FILTERS.map((f) => [f, inLang.filter((l) => f === 'all' || infos.get(l.id)?.some((i) => matches(i, f))).length])) as Record<Filter, number>,
-    [inLang, infos],
+  }, [lexemes, graph, progress, systemLang, today])
+  const has = useCallback(
+    (l: { id: string }, t: Tab, s: Sub) => (t === 'all' && s === 'all') || !!infos.get(l.id)?.some((i) => matches(i, t, s)),
+    [infos],
   )
+  const tabCounts = useMemo(
+    () => Object.fromEntries(TABS.map((t) => [t, inLang.filter((l) => has(l, t, 'all')).length])) as Record<Tab, number>,
+    [inLang, has],
+  )
+  const subCounts = Object.fromEntries(SUBS[tab].map((s) => [s, inLang.filter((l) => has(l, tab, s)).length])) as Record<Sub, number>
 
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
     return inLang.filter(
       (l) =>
-        (filter === 'all' || !!infos.get(l.id)?.some((i) => matches(i, filter))) &&
+        has(l, tab, sub) &&
         (!q ||
           l.form.toLowerCase().includes(q) ||
           l.tags.some((t) => t.toLowerCase().includes(q)) ||
           graph.sensesOf(l.id).some((sense) => definitionIn({ lexeme: l, sense }, systemLang)?.toLowerCase().includes(q))),
     )
-  }, [inLang, graph, query, filter, infos, systemLang])
+  }, [inLang, graph, query, tab, sub, has, systemLang])
 
   const current = (selected && graph.lexeme(selected.lexemeId)) || list[0]
 
   const addWord = (
     <>
-      <AddWord graph={graph} settings={settings} onChange={onChange} />
-      <EnrichPanel graph={graph} settings={settings} onChange={onChange} />
+      <AddWord
+        graph={graph}
+        progress={progress}
+        settings={settings}
+        actionsSlot={actionsSlot}
+        onCardLang={(lastLang) => updateSettings({ lastLang })}
+        onChange={onChange}
+        onOpenWord={(lexemeId) => {
+          setSelected({ lexemeId })
+          if (!inFilter(graph.lexeme(lexemeId)?.lang)) setAllLangs(true)
+          setQuery('')
+          setTab('all')
+          setSub('all')
+          setScrollToDetail((n) => n + 1)
+        }}
+      />
+      <AiCardBatch
+        graph={graph}
+        settings={settings}
+        actionsSlot={actionsSlot}
+        onCardLang={(lastLang) => updateSettings({ lastLang })}
+        onChange={onChange}
+      />
+      <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} />
     </>
   )
 
@@ -176,27 +234,61 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
           <Icon name="search" size={16} />
           <input type="search" placeholder="搜尋詞、定義或標籤" value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        <div className="segmented small lang-switch" role="tablist" aria-label="語言">
-          <button role="tab" aria-selected={!allLangs} className={!allLangs ? 'active' : ''} onClick={() => setAllLangs(false)}>
-            {languageName(learnLang)}
-          </button>
-          <button role="tab" aria-selected={allLangs} className={allLangs ? 'active' : ''} onClick={() => setAllLangs(true)}>
-            所有語言
-          </button>
+        {available.length > 1 && (
+          <FilterPicker
+            label="語言"
+            options={available.map((l) => ({ value: l, label: languageName(l) }))}
+            selected={langs}
+            onChange={(next) => {
+              setAllLangs(false)
+              updateSettings({ langs: next })
+            }}
+            onSelectAll={() => {
+              setAllLangs(false)
+              updateSettings({ langs: undefined })
+            }}
+          />
+        )}
+        {allLangs && (
+          <p className="muted small lang-escape">
+            正在看所有語言的詞（從翻譯或局部圖跳過來）。
+            <button type="button" className="link small" onClick={() => setAllLangs(false)}>
+              回到語言篩選
+            </button>
+          </p>
+        )}
+        <div className="segmented small card-tabs" role="tablist" aria-label="卡片狀態">
+          {TABS.map((t) => (
+            <button
+              key={t}
+              role="tab"
+              aria-selected={tab === t}
+              className={tab === t ? 'active' : ''}
+              onClick={() => {
+                setTab(t)
+                setSub('all')
+              }}
+            >
+              {TAB_LABELS[t]}
+              <span className="count">{tabCounts[t]}</span>
+            </button>
+          ))}
         </div>
         <div className="list-meta">
           <span className="muted small">{list.length} 個詞</span>
-          <Select
-            className="status-filter"
-            ariaLabel="依複習狀態篩選"
-            value={filter}
-            options={FILTERS.filter((f) => f === 'all' || f === filter || counts[f] > 0).map((f) => ({
-              value: f,
-              label: FILTER_LABELS[f],
-              hint: String(counts[f]),
-            }))}
-            onChange={(v) => setFilter(v as Filter)}
-          />
+          {SUBS[tab].length > 1 && (
+            <Select
+              className="status-filter"
+              ariaLabel="細分"
+              value={sub}
+              options={SUBS[tab].filter((s) => s === 'all' || s === sub || subCounts[s] > 0).map((s) => ({
+                value: s,
+                label: SUB_LABELS[s],
+                hint: String(subCounts[s]),
+              }))}
+              onChange={(v) => setSub(v as Sub)}
+            />
+          )}
         </div>
         <ul>
           {list.map((l) => (
@@ -208,7 +300,7 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
                 <span className="word-title" lang={l.lang}>
                   <StatusDot infos={infos.get(l.id)} />
                   {l.form}
-                  {allLangs && l.lang !== learnLang && <span className="word-subtitle">{languageName(l.lang)}</span>}
+                  {(allLangs || langs.length > 1) && l.lang !== systemLang && <span className="word-subtitle">{languageName(l.lang)}</span>}
                 </span>
                 {missingIds.has(l.id) ? (
                   <MissingBadge missing={['definition']} settings={settings} />
@@ -226,8 +318,9 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
           <button className="back-button" onClick={() => setSelected(undefined)}>
             <Icon name="back" size={16} /> 所有詞
           </button>
+          <BookmarkTrail graph={graph} trail={trail} onJump={(i) => setTrail(jumpTo(trail, i))} />
           <WordDetail
-            key={current.id}
+            key={`${current.id}:${selected?.senseId ?? ''}`}
             graph={graph}
             lexeme={current}
             settings={settings}
@@ -235,9 +328,11 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
             onNavigate={(senseId) => {
               const sense = graph.sense(senseId)
               if (!sense) return
-              if (graph.lexeme(sense.lexemeId)?.lang !== learnLang) setAllLangs(true)
-              setSelected({ lexemeId: sense.lexemeId, senseId })
+              if (!inFilter(graph.lexeme(sense.lexemeId)?.lang)) setAllLangs(true)
+              // 還沒選詞時（預設顯示清單第一個），它就是第一個書籤
+              setTrail(follow(trail.length ? trail : startTrail({ lexemeId: current.id }), { lexemeId: sense.lexemeId, senseId }))
             }}
+            onMerged={(targetId) => setSelected({ lexemeId: targetId })}
             onChange={onChange}
             progress={progress}
             today={today}
@@ -249,12 +344,12 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
   )
 }
 
-/** 清單上的小圓點：有到期的卡（主色）、有在學的（橘）、全部已熟練（綠）；還沒學或不是卡就不畫。 */
+/** 清單上的小圓點：有到期的卡（主色）、有在學的（橘）、全部已熟練（綠）；已鎖定不畫。 */
 function StatusDot({ infos }: { infos?: SenseInfo[] }) {
   if (!infos?.length) return null
   const kind = infos.some((i) => i.due)
     ? 'due'
-    : infos.some((i) => !i.locked && i.status === 'learning')
+    : infos.some((i) => i.status === 'learning')
       ? 'learning'
       : infos.every((i) => i.status === 'mastered')
         ? 'mastered'

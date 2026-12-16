@@ -1,5 +1,5 @@
 import { RELATION_KINDS, type ContentGraph, type Neighbor } from '../../shared/graph.ts'
-import { isMonolingual, type Settings } from '../settings.ts'
+import type { Settings } from '../settings.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
 
 const W = 560
@@ -20,15 +20,15 @@ interface Props {
 
 /**
  * 以一個詞義為中心、往外一層的局部圖。不建全局圖：上萬個詞放在一起既不好看也不好用。
- * 單語模式不畫翻譯（翻譯只在雙語模式出現）。
+ * 翻譯只畫連到系統語言的詞；詞本身就是系統語言時不畫翻譯（單語看每張卡）。
  */
 export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
   const center = graph.word(senseId)
   if (!center) return null
-  const mono = isMonolingual(settings)
+  const mono = center.lexeme.lang === settings.systemLang
   const all = graph
     .neighbors(senseId)
-    .filter((n) => !mono || n.kind !== 'translation')
+    .filter((n) => n.kind !== 'translation' || (!mono && n.lexeme.lang === settings.systemLang))
     .sort((a, b) => RELATION_KINDS.indexOf(a.kind) - RELATION_KINDS.indexOf(b.kind))
   if (!all.length) return null
   const shown = all.slice(0, MAX_NODES)

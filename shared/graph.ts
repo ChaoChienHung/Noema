@@ -38,6 +38,25 @@ export function definitionIn({ sense, lexeme }: WordSense, lang: string): string
   return lexeme.lang === lang ? sense.definition : sense.definitionTranslations?.[lang]
 }
 
+/** 用某個語言寫的用法說明：和詞同語言時是 note，否則是 noteTranslations 裡那個語言的版本。 */
+export function noteIn({ sense, lexeme }: WordSense, lang: string): string | undefined {
+  return lexeme.lang === lang ? sense.note : sense.noteTranslations?.[lang]
+}
+
+/** 把用某個語言寫的用法說明放回詞義（和詞同語言時是 note）；空白就拿掉那一份。 */
+export function withNoteIn({ sense, lexeme }: WordSense, lang: string, text: string | undefined): Sense {
+  const value = text?.trim() || undefined
+  if (lexeme.lang === lang) {
+    const { note: _n, ...rest } = sense
+    return value ? { ...rest, note: value } : rest
+  }
+  const map = { ...sense.noteTranslations }
+  if (value) map[lang] = value
+  else delete map[lang]
+  const { noteTranslations: _t, ...rest } = sense
+  return Object.keys(map).length ? { ...rest, noteTranslations: map } : rest
+}
+
 /** 關係在畫面上屬於哪一組。 */
 export function relationKind(type: RelationType, sameLang: boolean): RelationKind {
   return type === 'synonym' && !sameLang ? 'translation' : type

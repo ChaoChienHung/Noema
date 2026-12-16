@@ -14,7 +14,7 @@ interface LearningTaskRequest {
     | 'conversation'           // 對話練習
     | 'story_generation'       // 故事/對話產生
     | 'content_generation'     // 產生題目、字卡（輸出交換格式）
-  learnLang: string            // 學習語言
+  learnLang: string            // 這次任務的語言（使用者在表單選的，沒有全域的學習語言）
   systemLang: string           // 解說用的系統語言；和 learnLang 相同時用單語解說
   senses: { senseId: string; form: string; definition?: string; translations: string[] }[] // 相關詞義：學習語言的詞、系統語言的定義與翻譯
   userInput?: string           // 使用者的造句或回覆
@@ -53,7 +53,10 @@ interface LearningTaskRequest {
 
 ## AI 出題（已實作）
 
-「內容」頁的「新增題目」有兩種方式：手動輸入，或「AI 新增題目」。AI 新增題目先選要考的詞（學習語言的詞義）、題型、題數、標籤與其他要求，再選：
+「內容」頁的「新增題目」有兩種方式：手動輸入，或「AI 新增題目」。AI 新增題目先選要考的詞、題型、題數、標籤與其他要求，再選：
+
+- **選詞**（`WordSensePicker`）：一次勾多個詞，勾詞就是選它所有的意思；一詞多義的詞勾了之後展開意思，可以只留其中幾個（詞的勾選框顯示部分選取）。搜尋用 `shared/similarForms.ts` 的 `searchForms`，寫法與意思都比對；「全選列出的 N 個詞」選搜尋結果的所有意思。送出的仍是詞義 ID 清單（`senseIds`）。
+
 
 - **用 LLM API 產生（Mode B / C）**：`GET /api/ai/status` 回報沒設定時按鈕鎖住並說明要設定哪些環境變數。伺服器用和 Mode A 相同的 Prompt 呼叫模型、解析回答，只回傳題目、不寫入。
 - **產生 Prompt（Mode A）**：顯示可複製的 Prompt；使用者把任何 LLM 的回答整段貼回，在瀏覽器解析。
@@ -73,6 +76,13 @@ interface LearningTaskRequest {
 - 一次最多 15 個詞義（`ENRICH_BATCH_LIMIT`）。Prompt 列出詞、定義、翻譯與已有的用法和例句，請 LLM 只補缺的：`note` 用系統語言寫 1–2 句（語感、搭配、近義差別、構詞），1–2 句例句附系統語言翻譯。
 - 兩種用法共用同一個 Prompt（`shared/enrichBridge.ts`）：`POST /api/ai/enrich`（Mode B／C，只回傳解析好的補充，不寫入），或 Prompt Bridge（複製 Prompt、貼回回答，前端用同一個解析器）。
 - 回答只接受這次送出的 senseId。合併規則：已有的用法說明不覆蓋，例句去掉重複後接在原本的後面。使用者在預覽裡逐個確認，寫入走 `/api/import`，以合併後的詞義覆蓋原本的。
+
+## AI 批次新增卡片（已實作）
+
+- 給卡片語言、主題或詞清單（最多 2000 字，`CARD_TOPIC_LIMIT`）、張數（最多 20，`CARD_BATCH_LIMIT`）與其他要求。**卡庫不放進 Prompt**，Prompt 長度只看素材。
+- 每張卡：`form`、讀音、系統語言的 `definition`（必填）、卡片語言的 `originalDefinition`、系統語言的 `note`、最多 3 個例句（附系統語言翻譯）、`translations`（`{ lang, form }`）、同語言的 `synonyms`／`antonyms`／`contrasts`（只寫詞）。不寫 ID。
+- 共用 `shared/cardBridge.ts`（`buildCardPrompt`、`aiCardSchema`、`parseCardReply`）：`POST /api/ai/cards`（Mode B／C，只回傳解析好的卡，不寫入），或 Prompt Bridge。壞掉的卡回報「第 N 張 · 欄位」，整批不寫；連到自己、重複的關係與和卡片同語言的翻譯直接拿掉。
+- 回來後在本機比對（`matchForm`，和手動新增同一套 `searchForms`），預覽與組成 Draft 在 `src/cardBatch.ts`：同一批有的詞連到這批的卡；卡庫完全同字且只有一個意思時連過去，好幾個意思要使用者選；寫法相近或沒有時新增沒有定義、已鎖定的卡（同一個寫法只建一張）。新卡 `source: ai`、標籤 `ai-batch`，寫入走 `/api/import`。
 
 ## 實戰練習審核（對話／翻譯，已實作）
 

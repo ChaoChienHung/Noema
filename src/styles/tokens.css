@@ -1,8 +1,9 @@
 /*
- * Noema — Clean
+ * Noema — 紙本（Paper）
  * Design tokens：顏色、字體、間距、圓角與陰影只在這裡定義，元件不寫死。
  * 平面為主：沒有漸層、陰影很淡，層級靠留白、細邊框與膠囊形控制項。
- * 配色是 Noema 自己的：淺色是帶一點綠的灰白紙張 + 深青 accent，深色是墨綠炭灰 + 青綠 accent。
+ * 配色：淺色是米白紙張 + 墨色字 + 赤陶色 accent；深色是暖炭灰 + 淡赤陶 accent。
+ * 字體：介面用系統無襯線字；正在學的詞與句子（卡片正面、題幹、詞標題）用系統襯線字（--font-word）。
  * 主題：預設跟隨系統；<html data-theme="light|dark"> 可強制指定。
  */
 :root {
@@ -12,42 +13,46 @@
   --font-sans: -apple-system, BlinkMacSystemFont, 'SF Pro Text', 'Segoe UI', 'PingFang TC', 'Noto Sans TC',
     'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
   --font-display: var(--font-sans);
+  /* 正在學的詞與句子 */
+  --font-word: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Songti TC', 'Noto Serif TC', 'AppleMyungjo',
+    'Noto Serif KR', serif;
   --font-mono: 'SF Mono', 'JetBrains Mono', ui-monospace, Menlo, monospace;
 
-  --bg-page: #f2f4f1;
-  --bg-surface: #fbfcfa;
-  --bg-subtle: #eef1ed;
-  --bg-hover: rgba(22, 43, 38, 0.05);
-  --bg-active: rgba(22, 43, 38, 0.09);
-  --bg-overlay: rgba(242, 244, 241, 0.88);
-  --bg-popover: #ffffff;
+  --bg-page: #f6f2ea;
+  --bg-surface: #fffdf8;
+  --bg-subtle: #efe8dc;
+  --bg-sidebar: #efe8dc;
+  --bg-hover: rgba(70, 48, 28, 0.05);
+  --bg-active: rgba(70, 48, 28, 0.09);
+  --bg-overlay: rgba(246, 242, 234, 0.9);
+  --bg-popover: #fffdf8;
 
-  --border-subtle: #dfe4de;
-  --border-strong: rgba(22, 43, 38, 0.2);
+  --border-subtle: #e6ddcf;
+  --border-strong: rgba(70, 48, 28, 0.22);
 
-  --text-primary: #17241f;
-  --text-secondary: #46554f;
-  --text-muted: #6b7a73;
+  --text-primary: #2a2420;
+  --text-secondary: #5a5048;
+  --text-muted: #776b60;
 
-  --accent: #0f6b5c;
-  --accent-hover: #0b5649;
+  --accent: #b0503a;
+  --accent-hover: #96432f;
   --accent-contrast: #ffffff;
-  --accent-soft: rgba(15, 107, 92, 0.09);
-  --accent-border: rgba(15, 107, 92, 0.3);
+  --accent-soft: rgba(176, 80, 58, 0.1);
+  --accent-border: rgba(176, 80, 58, 0.32);
 
-  --danger: #b91c1c;
-  --danger-soft: rgba(185, 28, 28, 0.08);
+  --danger: #a8233a;
+  --danger-soft: rgba(168, 35, 58, 0.08);
   /* 詞義關係（局部圖的連線與標籤）：同義用主色，其他各一色 */
   --synonym: var(--accent);
-  --antonym: #b45309;
-  --translation: #2563eb;
-  --contrast: #7c3aed;
+  --antonym: #8a6a12;
+  --translation: #2f6690;
+  --contrast: #6d4c9a;
 
   /* 評分按鈕：語意色只用在評分，不擴散到其他元件 */
-  --rate-again: #b91c1c;
-  --rate-hard: #b45309;
-  --rate-good: #15803d;
-  --rate-easy: #2563eb;
+  --rate-again: #a8233a;
+  --rate-hard: #8a6a12;
+  --rate-good: #3f7d3a;
+  --rate-easy: #2f6690;
 
   --space-1: 4px;
   --space-2: 8px;
@@ -63,9 +68,10 @@
   --radius-xl: 22px;
   --radius-pill: 999px;
 
-  --shadow-sm: 0 1px 2px rgba(22, 43, 38, 0.06);
-  --shadow-card: 0 10px 24px rgba(22, 43, 38, 0.06);
-  --shadow-float: 0 16px 36px rgba(22, 43, 38, 0.14);
+  --shadow-sm: 0 1px 2px rgba(70, 48, 28, 0.06);
+  --shadow-card: 0 10px 24px rgba(70, 48, 28, 0.06);
+  --shadow-float: 0 16px 36px rgba(70, 48, 28, 0.16);
+  --backdrop: rgba(42, 36, 32, 0.38);
 
   --ease: ease;
   --sidebar-width: 232px;
@@ -76,67 +82,71 @@
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme='light']) {
     color-scheme: dark;
-    --bg-page: #141917;
-    --bg-surface: #1c2220;
-    --bg-subtle: #202725;
-    --bg-hover: rgba(255, 255, 255, 0.06);
-    --bg-active: rgba(255, 255, 255, 0.1);
-    --bg-overlay: rgba(20, 25, 23, 0.88);
-    --bg-popover: #232a28;
-    --border-subtle: rgba(255, 255, 255, 0.08);
-    --border-strong: rgba(255, 255, 255, 0.18);
-    --text-primary: #e8eeeb;
-    --text-secondary: #b3c0ba;
-    --text-muted: #84928c;
-    --accent: #3cc7ad;
-    --accent-hover: #62d6c0;
-    --accent-contrast: #0d1311;
-    --accent-soft: rgba(60, 199, 173, 0.13);
-    --accent-border: rgba(60, 199, 173, 0.38);
-    --danger: #f87171;
-    --danger-soft: rgba(248, 113, 113, 0.12);
-    --antonym: #f59e0b;
-    --translation: #60a5fa;
-    --contrast: #a78bfa;
-    --rate-again: #f87171;
-    --rate-hard: #f59e0b;
-    --rate-good: #4ade80;
-    --rate-easy: #60a5fa;
+    --bg-page: #1a1714;
+    --bg-surface: #221e1a;
+    --bg-subtle: #2a2521;
+    --bg-sidebar: #161310;
+    --bg-hover: rgba(255, 240, 220, 0.06);
+    --bg-active: rgba(255, 240, 220, 0.1);
+    --bg-overlay: rgba(26, 23, 20, 0.9);
+    --bg-popover: #2a2521;
+    --border-subtle: rgba(255, 240, 220, 0.09);
+    --border-strong: rgba(255, 240, 220, 0.2);
+    --text-primary: #efe7dc;
+    --text-secondary: #c2b6a8;
+    --text-muted: #9a8e80;
+    --accent: #e0876a;
+    --accent-hover: #eba088;
+    --accent-contrast: #1a1714;
+    --accent-soft: rgba(224, 135, 106, 0.14);
+    --accent-border: rgba(224, 135, 106, 0.4);
+    --danger: #f08a8a;
+    --danger-soft: rgba(240, 138, 138, 0.12);
+    --antonym: #d9b45a;
+    --translation: #7fb0d8;
+    --contrast: #b79be0;
+    --rate-again: #f08a8a;
+    --rate-hard: #d9b45a;
+    --rate-good: #8cc47f;
+    --rate-easy: #7fb0d8;
     --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-    --shadow-card: 0 12px 24px rgba(0, 0, 0, 0.18);
-    --shadow-float: 0 18px 40px rgba(0, 0, 0, 0.4);
+    --shadow-card: 0 12px 24px rgba(0, 0, 0, 0.2);
+    --shadow-float: 0 18px 40px rgba(0, 0, 0, 0.45);
+    --backdrop: rgba(10, 8, 6, 0.62);
   }
 }
 
 :root[data-theme='dark'] {
   color-scheme: dark;
-  --bg-page: #141917;
-  --bg-surface: #1c2220;
-  --bg-subtle: #202725;
-  --bg-hover: rgba(255, 255, 255, 0.06);
-  --bg-active: rgba(255, 255, 255, 0.1);
-  --bg-overlay: rgba(20, 25, 23, 0.88);
-  --bg-popover: #232a28;
-  --border-subtle: rgba(255, 255, 255, 0.08);
-  --border-strong: rgba(255, 255, 255, 0.18);
-  --text-primary: #e8eeeb;
-  --text-secondary: #b3c0ba;
-  --text-muted: #84928c;
-  --accent: #3cc7ad;
-  --accent-hover: #62d6c0;
-  --accent-contrast: #0d1311;
-  --accent-soft: rgba(60, 199, 173, 0.13);
-  --accent-border: rgba(60, 199, 173, 0.38);
-  --danger: #f87171;
-  --danger-soft: rgba(248, 113, 113, 0.12);
-  --antonym: #f59e0b;
-  --translation: #60a5fa;
-  --contrast: #a78bfa;
-  --rate-again: #f87171;
-  --rate-hard: #f59e0b;
-  --rate-good: #4ade80;
-  --rate-easy: #60a5fa;
+  --bg-page: #1a1714;
+  --bg-surface: #221e1a;
+  --bg-subtle: #2a2521;
+  --bg-sidebar: #161310;
+  --bg-hover: rgba(255, 240, 220, 0.06);
+  --bg-active: rgba(255, 240, 220, 0.1);
+  --bg-overlay: rgba(26, 23, 20, 0.9);
+  --bg-popover: #2a2521;
+  --border-subtle: rgba(255, 240, 220, 0.09);
+  --border-strong: rgba(255, 240, 220, 0.2);
+  --text-primary: #efe7dc;
+  --text-secondary: #c2b6a8;
+  --text-muted: #9a8e80;
+  --accent: #e0876a;
+  --accent-hover: #eba088;
+  --accent-contrast: #1a1714;
+  --accent-soft: rgba(224, 135, 106, 0.14);
+  --accent-border: rgba(224, 135, 106, 0.4);
+  --danger: #f08a8a;
+  --danger-soft: rgba(240, 138, 138, 0.12);
+  --antonym: #d9b45a;
+  --translation: #7fb0d8;
+  --contrast: #b79be0;
+  --rate-again: #f08a8a;
+  --rate-hard: #d9b45a;
+  --rate-good: #8cc47f;
+  --rate-easy: #7fb0d8;
   --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.3);
-  --shadow-card: 0 12px 24px rgba(0, 0, 0, 0.18);
-  --shadow-float: 0 18px 40px rgba(0, 0, 0, 0.4);
+  --shadow-card: 0 12px 24px rgba(0, 0, 0, 0.2);
+  --shadow-float: 0 18px 40px rgba(0, 0, 0, 0.45);
+  --backdrop: rgba(10, 8, 6, 0.62);
 }

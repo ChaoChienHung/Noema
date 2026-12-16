@@ -1,13 +1,15 @@
 import { useMemo, useState } from 'react'
-import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
-import { languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
+import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
+import { LANGUAGES, languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
+import { Select } from './Select.tsx'
+import { MergeWord } from './MergeWord.tsx'
 import type { LexemeDeletion } from '../../shared/deleteLexeme.ts'
 import type { Lexeme, ReviewState } from '../../shared/model.ts'
 import { progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { CardStatusControl } from './MasteredToggle.tsx'
 import { api, ApiError } from '../api.ts'
 import { RELATION_LABELS, senseMark } from '../senseLabel.ts'
-import { isMonolingual, needsDefinition, type Settings } from '../settings.ts'
+import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FillMissing } from './FillMissing.tsx'
 import { Icon } from './Icon.tsx'
@@ -25,6 +27,8 @@ interface DetailProps {
   /** 從別的詞跳過來時，捲到並標示這個詞義 */
   focusSenseId?: string
   onNavigate?: (senseId: string) => void
+  /** 這個詞合併到另一個詞之後（打開目標詞） */
+  onMerged?: (targetId: string) => void
   /** 提供時可以補資料、新增與刪除關係 */
   onChange?: () => Promise<void>
   /** 提供時，要學的詞的每個意思顯示單字卡的複習狀態與「已熟練」 */
@@ -33,10 +37,11 @@ interface DetailProps {
 }
 
 /** 詞的詳情：依詞義分組，每一組是一個定義、它的同義詞、反義詞、翻譯，以及以它為中心的局部圖。 */
-export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, onChange, progress, today }: DetailProps) {
+export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, onMerged, onChange, progress, today }: DetailProps) {
   const senses = graph.sensesOf(lexeme.id)
   const states = useMemo(() => progressMap(progress ?? []), [progress])
-  const isCard = !!progress && !!today && needsDefinition(lexeme.lang, settings)
+  // 卡庫裡每個詞義都是一張卡（翻譯詞、AI 推薦的詞也是，沒有定義就是已鎖定）
+  const isCard = !!progress && !!today
   // 一詞多義時，標題下多一行整個詞的卡片摘要；各意思的狀態列仍在各自的組裡
   const summary =
     isCard && senses.length > 1
@@ -54,10 +59,11 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
         <div className="word-header-main">
           <h2 lang={lexeme.lang}>{lexeme.form}</h2>
           {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
+          {onChange && <MergeWord key={`m:${lexeme.id}`} graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} onMerged={onMerged} />}
           {onChange && <DeleteWord key={lexeme.id} lexeme={lexeme} onChange={onChange} />}
         </div>
         <p className="word-header-meta">
-          {lexeme.lang !== settings.learnLang && <span className="badge">{languageName(lexeme.lang)}</span>}
+          {(settings.langs.length !== 1 || lexeme.lang !== settings.langs[0]) && <span className="badge">{languageName(lexeme.lang)}</span>}
           {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
             key in LANG_DATA_LABELS && typeof value === 'string' ? (
               <span key={key} className="badge">
@@ -167,11 +173,15 @@ interface GroupProps {
 export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, card }: GroupProps) {
   const { lexeme, sense } = word
   const [editing, setEditing] = useState(false)
-  const mono = isMonolingual(settings)
+  // 單語看每張卡：詞和系統語言同語言時不顯示翻譯
+  const mono = lexeme.lang === settings.systemLang
+  const note = noteIn(word, settings.systemLang)
   // 定義用系統語言（母語）顯示；詞本身語言的定義有的話放在下面當參考
   const systemDefinition = definitionIn(word, settings.systemLang)
   const ownDefinition = lexeme.lang !== settings.systemLang ? sense.definition : undefined
-  const missing = needsDefinition(lexeme.lang, settings) ? graph.missing(sense.id, settings.systemLang) : []
+  const missing = graph.missing(sense.id, settings.systemLang)
+  // 缺資料的卡按「解鎖」：補資料表單勾上「補上後開始複習」
+  const [unlockAfterFill, setUnlockAfterFill] = useState(false)
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
 
@@ -212,10 +222,10 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               )}
             </div>
           )}
-          {sense.note && (
+          {note && (
             <div className="sense-note">
               <span className="sense-note-label">用法</span>
-              <p>{sense.note}</p>
+              <p lang={settings.systemLang}>{note}</p>
             </div>
           )}
           {sense.examples.length > 0 && (
@@ -232,7 +242,14 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
             </ul>
           )}
           {onChange && missing.length > 0 && (
-            <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />
+            <FillMissing
+              key={sense.id}
+              graph={graph}
+              word={word}
+              settings={settings}
+              onChange={onChange}
+              activate={card && (!card.state || card.state.locked) ? { checked: unlockAfterFill, set: setUnlockAfterFill } : undefined}
+            />
           )}
         </>
       )}
@@ -242,11 +259,16 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           state={card.state}
           today={card.today}
           locked={missing.length > 0}
+          onUnlockMissing={() => {
+            setUnlockAfterFill(true)
+            document.getElementById(`sense-${sense.id}`)?.querySelector<HTMLInputElement>('.fill-missing input')?.focus()
+          }}
           onChange={onChange}
         />
       )}
       <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} />
-      <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />
+      {/* 局部圖只在卡庫看；複習卡（compact）不放，卡片才不會太長 */}
+      {!compact && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
     </li>
   )
 }
@@ -270,11 +292,13 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
   const senseId = word.sense.id
-  const mono = isMonolingual(settings)
-  const neighbors = graph.neighbors(senseId)
-  // 翻譯只在雙語模式出現；新增翻譯時連到系統語言
+  // 單語看每張卡：詞和系統語言同語言時不顯示翻譯；其他卡只顯示連到系統語言詞的翻譯
+  const mono = word.lexeme.lang === settings.systemLang
+  const neighbors = graph.neighbors(senseId).filter((n) => n.kind !== 'translation' || n.lexeme.lang === settings.systemLang)
+  // 新增翻譯時預設連到系統語言，可以選別的語言（卡片上只顯示系統語言的翻譯）
+  const [transLang, setTransLang] = useState(settings.systemLang)
   const kinds = RELATION_KINDS.filter((k) => !(mono && k === 'translation'))
-  const targetLang = (kind: RelationKind) => (kind === 'translation' ? settings.systemLang : word.lexeme.lang)
+  const targetLang = (kind: RelationKind) => (kind === 'translation' ? transLang : word.lexeme.lang)
 
   async function run(action: () => Promise<unknown>) {
     if (!onChange) return
@@ -360,8 +384,18 @@ function RelationList({ graph, word, settings, onNavigate, onChange }: RelationP
                     <Icon name="plus" size={12} /> {label(w, kind)}
                   </button>
                 ))}
+                {adding === kind && kind === 'translation' && (
+                  <Select
+                    ariaLabel="翻譯的語言"
+                    className="translation-lang"
+                    value={transLang}
+                    options={LANGUAGES.filter((l) => l.code !== word.lexeme.lang).map((l) => ({ value: l.code, label: l.name }))}
+                    onChange={setTransLang}
+                  />
+                )}
                 {adding === kind && (
                   <SensePicker
+                    key={kind === 'translation' ? transLang : kind}
                     graph={graph}
                     settings={settings}
                     lang={targetLang(kind)}

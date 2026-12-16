@@ -5,11 +5,13 @@ import type { PracticeSession } from '../../shared/model.ts'
 import { buildPracticeReviewPrompt } from '../../shared/practiceBridge.ts'
 import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
-import type { Settings } from '../settings.ts'
+import type { UpdateSettings, Settings } from '../settings.ts'
+import { LangPicker } from '../components/LangPicker.tsx'
 
 interface Props {
   practiceSessions: PracticeSession[]
   settings: Settings
+  updateSettings: UpdateSettings
   onChange: () => Promise<void>
 }
 
@@ -32,8 +34,10 @@ const SOURCE_LABELS: Record<PracticeSession['reviewSource'], string> = {
  * 實戰練習模式（LLM 輔助審核）：對話與翻譯練習。
  * 不進 SM-2 排程，記錄在 progress/practice-sessions.json 作為輸出與批改歷程。
  */
-export function PracticeView({ practiceSessions, settings, onChange }: Props) {
-  const { learnLang, systemLang } = settings
+export function PracticeView({ practiceSessions, settings, updateSettings, onChange }: Props) {
+  const { systemLang } = settings
+  // 練習的語言（只能一個，預設上次選的）；紀錄依語言篩選列出
+  const learnLang = settings.lastLang
   const [mode, setMode] = useState<StudioMode>('dialogue')
   const [historyFilter, setHistoryFilter] = useState<HistoryFilter>('all')
   const [title, setTitle] = useState('')
@@ -62,9 +66,9 @@ export function PracticeView({ practiceSessions, settings, onChange }: Props) {
   const sessions = useMemo(
     () =>
       practiceSessions.filter(
-        (s) => s.lang === learnLang && (s.mode === 'dialogue' || s.mode === 'translation') && (historyFilter === 'all' || s.mode === historyFilter),
+        (s) => settings.langs.includes(s.lang) && (s.mode === 'dialogue' || s.mode === 'translation') && (historyFilter === 'all' || s.mode === historyFilter),
       ),
-    [practiceSessions, learnLang, historyFilter],
+    [practiceSessions, settings.langs, historyFilter],
   )
 
   async function copyPrompt(): Promise<boolean> {
@@ -174,6 +178,7 @@ export function PracticeView({ practiceSessions, settings, onChange }: Props) {
           <div>
             <h2>{languageName(learnLang)} 實戰練習</h2>
             <p className="muted small">對話與翻譯練習由 LLM 輔助審核並留存紀錄，不進 SM-2 倒數。</p>
+            <LangPicker label="練習的語言" value={learnLang} onChange={(lastLang) => updateSettings({ lastLang })} />
           </div>
           <div className="segmented" role="tablist" aria-label="實戰類型">
             {(['dialogue', 'translation'] as const).map((m) => (
@@ -272,7 +277,7 @@ export function PracticeView({ practiceSessions, settings, onChange }: Props) {
         </div>
 
         {sessions.length === 0 ? (
-          <p className="muted small">還沒有 {languageName(learnLang)} 的實戰紀錄。</p>
+          <p className="muted small">還沒有實戰紀錄。</p>
         ) : (
           <div className="session-cards">
             {sessions.map((s) => (

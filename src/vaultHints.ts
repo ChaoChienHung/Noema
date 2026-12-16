@@ -1,7 +1,8 @@
 /**
- * Vault 讀取失敗時，依錯誤內容推測可能原因並給修正方式。純函式，方便測試。
+ * Vault 讀取失敗（或「待修正」區的一個檔）時，依錯誤內容推測可能原因並給修正方式。純函式，方便測試。
  */
 import type { ValidationIssue } from '../shared/exchange.ts'
+import { EXCHANGE_VERSION } from '../shared/model.ts'
 
 export interface VaultHint {
   cause: string
@@ -26,7 +27,7 @@ export function vaultErrorHints(message: string, issues: readonly ValidationIssu
   if (/不是支援的 Noema Vault 版本|vault\.json/.test(text)) {
     hints.push({
       cause: 'vault.json 的格式或版本不符，可能是用較新版本的 Noema 寫過，或檔案被改壞。',
-      fix: '確認 Noema 是最新版本；若 vault.json 被改壞，內容應為 {"format":"noema-vault","version":1}。',
+      fix: `確認 Noema 是最新版本；若 vault.json 被改壞，內容應為 {"format":"noema-vault","version":${EXCHANGE_VERSION}}。`,
     })
   }
   if (!hints.length && issues.length) {

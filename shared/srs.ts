@@ -31,11 +31,19 @@ export function addDays(date: string, days: number): string {
   return toDateString(new Date(y, m - 1, d + days))
 }
 
+/**
+ * 下次複習的基準日：scheduled 用原訂的到期日（逾期很久才複習，下次不會因為拖延被往後推），
+ * actual 用實際複習的那天。第一次複習沒有原訂日，一律用今天。使用者設定，見 src/settings.ts。
+ */
+export const REVIEW_ANCHORS = ['scheduled', 'actual'] as const
+export type ReviewAnchor = (typeof REVIEW_ANCHORS)[number]
+
 export function review(
   previous: ReviewState | undefined,
   item: Pick<ReviewState, 'itemType' | 'itemId'>,
   rating: Rating,
   now: Date = new Date(),
+  anchor: ReviewAnchor = 'scheduled',
 ): ReviewState {
   const ease = previous?.easeFactor ?? INITIAL_EASE
   const reps = previous?.repetitions ?? 0
@@ -59,10 +67,17 @@ export function review(
     easeFactor: Math.round(nextEase * 1000) / 1000,
     intervalDays: nextInterval,
     repetitions: nextReps,
-    dueDate: addDays(toDateString(now), nextInterval),
+    dueDate: nextDueDate(previous, nextInterval, toDateString(now), anchor),
     lastReviewedAt: now.toISOString(),
     ...(previous?.mastered ? { mastered: true } : {}),
   }
+}
+
+/** 基準日 + 間隔；用原訂日算出來不晚於今天時改成明天。 */
+function nextDueDate(previous: ReviewState | undefined, interval: number, today: string, anchor: ReviewAnchor): string {
+  const base = anchor === 'scheduled' && previous?.lastReviewedAt && previous.dueDate < today ? previous.dueDate : today
+  const due = addDays(base, interval)
+  return due > today ? due : addDays(today, 1)
 }
 
 /** 這次複習後間隔超過一年、還沒標成已熟練：該問使用者了。 */
@@ -89,13 +104,29 @@ export function setMastered(
     repetitions: 0,
     dueDate: toDateString(now),
   }
-  const base = previous ?? fresh
+  const { locked: _l, ...base } = previous ?? fresh
   if (mastered) return { ...base, mastered: true }
   const { mastered: _m, ...rest } = base
   return restart ? { ...fresh, ...(rest.lastReviewedAt ? { lastReviewedAt: rest.lastReviewedAt } : {}) } : rest
 }
 
-/** 沒有狀態的項目（從未複習）視為今天到期；已熟練的不再到期。 */
+/** 沒有狀態的項目（從未複習）視為今天到期；已熟練、鎖回去的不再到期。單字卡另外要有進度才會到期（見 cardState.ts）。 */
 export function isDue(state: ReviewState | undefined, today: string): boolean {
-  return !state || (!state.mastered && state.dueDate <= today)
+  return !state || (!state.mastered && !state.locked && state.dueDate <= today)
+}
+
+/**
+ * 鎖回去或解鎖一張卡。鎖回去：排程保留，加上 locked（沒有進度就不用存）。
+ * 解鎖：拿掉 locked 接著原本的排程（逾期照算）；從沒有進度的卡從頭開始、今天到期。
+ */
+export function setLocked(
+  previous: ReviewState | undefined,
+  item: Pick<ReviewState, 'itemType' | 'itemId'>,
+  locked: boolean,
+  now: Date = new Date(),
+): ReviewState | undefined {
+  if (locked) return previous ? { ...previous, locked: true } : undefined
+  if (!previous) return { ...item, easeFactor: INITIAL_EASE, intervalDays: 0, repetitions: 0, dueDate: toDateString(now) }
+  const { locked: _l, ...rest } = previous
+  return rest
 }

@@ -9,47 +9,38 @@
  *     passages/<passageId>.json     閱讀文章
  *     questions/<questionId>.json   題目
  *     progress/review-states.json   個人 SRS 進度（和內容分開）
+ *     review/<lexemeId>.json        agent 檢查卡片的回報（不是內容，處理完刪除）
  *
  * 規格見 docs/specs/vault-spec.md。只支援目前的格式版本（舊版 Vault 不再自動升級）；
  * 把多個詞寫在一起的詞在 init 時拆開，見 splitMultiWordForms。
+ *
+ * 壞檔隔離（docs/design/vault-quarantine-design.md）：逐檔驗證，讀不進來的檔只隔離自己、放進「待修正」區，其他照常載入；
+ * 指向待修正內容（或已不存在）的參照先隱藏、寫入時補回，不刪；寫入絕不覆蓋或刪除待修正的檔。vault.json 壞掉仍拒絕啟動。
  */
 import { watch, type FSWatcher } from 'node:fs'
 import { mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises'
 import path from 'node:path'
 import { z } from 'zod'
-import { formatIssues } from './issues.ts'
 import {
   EXCHANGE_VERSION,
   ID_PATTERN,
   emptyContent,
   entityKey,
-  lexemeSchema,
   normalizeRelation,
-  passageSchema,
   practiceSessionSchema,
-  questionSchema,
   reviewStateSchema,
-  senseRelationSchema,
-  senseSchema,
-  symbolSchema,
-  storySchema,
   type ContentData,
   type PracticeSession,
+  type QuarantinedFile,
+  type ReviewReport,
   type ReviewState,
+  type SenseRelation,
 } from '../shared/model.ts'
-import { reviewKey } from '../shared/exchange.ts'
+import { formatIssues, validateVaultFile, vaultFileRef } from '../shared/vaultFiles.ts'
+import { reviewKey, storyEpisodes } from '../shared/exchange.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { remapPracticeSessions, remapReviewStates, splitMultiWordLexemes } from '../shared/splitForms.ts'
 
-const lexemeFileSchema = z.object({
-  lexeme: lexemeSchema,
-  senses: z.array(senseSchema).default([]),
-  relations: z.array(senseRelationSchema).default([]),
-})
-const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
-const storyFileSchema = z.object({ story: storySchema })
-const passageFileSchema = z.object({ passage: passageSchema })
-const questionFileSchema = z.object({ question: questionSchema })
 const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(EXCHANGE_VERSION) })
 
 export class VaultError extends Error {
@@ -128,6 +119,105 @@ export interface VaultOptions {
 
 type CacheEntry<T> = { generation: number; value: T }
 
+/**
+ * 載入時先隱藏的參照：指向待修正的檔（或已經不存在）的詞義、文章、集。
+ * 內容裡看不到它們（參照檢查才會過），寫入時補回檔案，修好之後自然恢復。
+ */
+interface HiddenRefs {
+  relations: SenseRelation[]
+  questions: Map<string, { senseIds: string[]; passageId?: string; episodeId?: string }>
+  passages: Map<string, string[]>
+  symbols: Map<string, string>
+}
+
+interface Snapshot {
+  content: ContentData
+  quarantine: QuarantinedFile[]
+  hidden: HiddenRefs
+  /** agent 檢查卡片的回報（review/） */
+  reviews: ReviewReport[]
+}
+
+function emptyHidden(): HiddenRefs {
+  return { relations: [], questions: new Map(), passages: new Map(), symbols: new Map() }
+}
+
+/** 參照不到的東西先拿掉，記在 hidden；內容裡剩下的參照都找得到。 */
+function hideDanglingRefs(content: ContentData): HiddenRefs {
+  const hidden = emptyHidden()
+  const senses = new Set(content.senses.map((s) => s.id))
+  const passages = new Set(content.passages.map((p) => p.id))
+  const episodes = new Set(content.stories.flatMap((st) => storyEpisodes(st).map((e) => e.id)))
+  content.relations = content.relations.filter((r) => {
+    const ok = senses.has(r.from) && senses.has(r.to)
+    if (!ok) hidden.relations.push(r)
+    return ok
+  })
+  for (const q of content.questions) {
+    const missing = q.senseIds.filter((id) => !senses.has(id))
+    const passageId = q.passageId && !passages.has(q.passageId) ? q.passageId : undefined
+    const episodeId = q.episodeId && !episodes.has(q.episodeId) ? q.episodeId : undefined
+    if (!missing.length && !passageId && !episodeId) continue
+    hidden.questions.set(q.id, { senseIds: missing, passageId, episodeId })
+    q.senseIds = q.senseIds.filter((id) => senses.has(id))
+    if (passageId) delete q.passageId
+    if (episodeId) delete q.episodeId
+  }
+  for (const p of content.passages) {
+    const missing = p.senseIds.filter((id) => !senses.has(id))
+    if (!missing.length) continue
+    hidden.passages.set(p.id, missing)
+    p.senseIds = p.senseIds.filter((id) => senses.has(id))
+  }
+  for (const sym of content.symbols) {
+    if (sym.episodeId && !episodes.has(sym.episodeId)) {
+      hidden.symbols.set(sym.id, sym.episodeId)
+      delete sym.episodeId
+    }
+  }
+  return hidden
+}
+
+/**
+ * 寫入前把隱藏的參照補回去：還有待修正的檔（可能修好後就接得上），或另一端已經回來時補；
+ * 待修正區清空後還接不上的，就是真的不存在了，不再補（等於清掉）。
+ */
+function restoreHiddenRefs(content: ContentData, hidden: HiddenRefs, quarantineLeft: boolean): ContentData {
+  const senses = new Set(content.senses.map((s) => s.id))
+  const passages = new Set(content.passages.map((p) => p.id))
+  const episodes = new Set(content.stories.flatMap((st) => storyEpisodes(st).map((e) => e.id)))
+  const keep = (present: boolean) => quarantineLeft || present
+  const ownSenses = new Set(content.senses.map((s) => s.id))
+  const relationKeys = new Set(content.relations.map((r) => entityKey('relations', r)))
+  const relations = [
+    ...content.relations,
+    ...hidden.relations.filter(
+      (r) =>
+        // 關係存在 from 的詞檔裡：那個詞還在才補，另一端還在待修正或已經回來
+        ownSenses.has(r.from) &&
+        !relationKeys.has(entityKey('relations', r)) &&
+        keep(senses.has(r.to) && senses.has(r.from)),
+    ),
+  ]
+  const questions = content.questions.map((q) => {
+    const h = hidden.questions.get(q.id)
+    if (!h) return q
+    const next = { ...q, senseIds: [...q.senseIds, ...h.senseIds.filter((id) => !q.senseIds.includes(id) && keep(senses.has(id)))] }
+    if (h.passageId && q.passageId === undefined && keep(passages.has(h.passageId))) next.passageId = h.passageId
+    if (h.episodeId && q.episodeId === undefined && keep(episodes.has(h.episodeId))) next.episodeId = h.episodeId
+    return next
+  })
+  const passageList = content.passages.map((p) => {
+    const ids = hidden.passages.get(p.id)
+    return ids ? { ...p, senseIds: [...p.senseIds, ...ids.filter((id) => !p.senseIds.includes(id) && keep(senses.has(id)))] } : p
+  })
+  const symbols = content.symbols.map((sym) => {
+    const ep = hidden.symbols.get(sym.id)
+    return ep && sym.episodeId === undefined && keep(episodes.has(ep)) ? { ...sym, episodeId: ep } : sym
+  })
+  return { ...content, relations, questions, passages: passageList, symbols }
+}
+
 export class Vault {
   readonly root: string
   private queue: Promise<unknown> = Promise.resolve()
@@ -135,7 +225,9 @@ export class Vault {
   private watcher?: FSWatcher
   /** 每次偵測到變動就加一；讀檔期間若有變動，讀到的結果不放進快取 */
   private generation = 0
-  private contentCache?: CacheEntry<ContentData>
+  private contentCache?: CacheEntry<Snapshot>
+  /** 最近一次讀到的待修正清單與隱藏參照；寫入時用來保護與補回 */
+  private lastSnapshot?: Snapshot
   private progressCache?: CacheEntry<ReviewState[]>
   private sessionsCache?: CacheEntry<PracticeSession[]>
 
@@ -194,12 +286,37 @@ export class Vault {
     return value
   }
 
-  async loadContent(): Promise<ContentData> {
-    return this.cached(
+  private async loadSnapshot(): Promise<Snapshot> {
+    const snapshot = await this.cached(
       () => this.contentCache,
       (e) => (this.contentCache = e),
-      () => this.readContent(),
+      () => this.readSnapshot(),
     )
+    this.lastSnapshot = snapshot
+    return snapshot
+  }
+
+  async loadContent(): Promise<ContentData> {
+    return (await this.loadSnapshot()).content
+  }
+
+  /** agent 檢查卡片的回報，依詞排序。 */
+  async loadReviews(): Promise<ReviewReport[]> {
+    return (await this.loadSnapshot()).reviews
+  }
+
+  /** 寫回一個詞的檢查回報；沒有剩下的建議就刪掉檔案。 */
+  async saveReviewReport(lexemeId: string, report: ReviewReport | undefined): Promise<void> {
+    this.invalidate()
+    const file = entityFile(this.reviewDir, lexemeId)
+    if (report && report.findings.length) await writeIfChanged(file, toJson(report))
+    else await rm(file, { force: true })
+    this.invalidate()
+  }
+
+  /** 「待修正」區：讀不進來的檔，依路徑排序。 */
+  async loadQuarantine(): Promise<QuarantinedFile[]> {
+    return (await this.loadSnapshot()).quarantine
   }
 
   async loadProgress(): Promise<ReviewState[]> {
@@ -232,6 +349,9 @@ export class Vault {
   }
   private get storiesDir() {
     return path.join(this.root, 'stories')
+  }
+  private get reviewDir() {
+    return path.join(this.root, 'review')
   }
   private get progressFile() {
     return path.join(this.root, 'progress', 'review-states.json')
@@ -272,7 +392,9 @@ export class Vault {
    * 有要拆的詞時，先把整份內容與進度存成 split-backup.json，再寫回；沒有就什麼都不動。
    */
   private async splitMultiWordForms(): Promise<void> {
-    const content = await this.readContent()
+    const snapshot = await this.readSnapshot()
+    this.lastSnapshot = snapshot
+    const content = snapshot.content
     const { content: next, senseMap, split } = splitMultiWordLexemes(content)
     if (!split) return
     const states = await this.readProgress()
@@ -289,80 +411,82 @@ export class Vault {
   }
 
 
-  private async readContent(): Promise<ContentData> {
-    const content = emptyContent()
-    const issues: { path: string; message: string }[] = []
-
-    for (const langDir of await listDirs(this.lexemesDir)) {
-      if (!isKnownLanguage(langDir)) {
-        issues.push({ path: `lexemes/${langDir}/`, message: '不在語言註冊表中的語言資料夾' })
-        continue
-      }
-      const dir = path.join(this.lexemesDir, langDir)
-      for (const id of await listJsonIds(dir)) {
-        const rel = `lexemes/${langDir}/${id}.json`
-        const parsed = lexemeFileSchema.safeParse(await readJson(path.join(dir, `${id}.json`)))
-        if (!parsed.success) {
-          issues.push(...formatIssues(parsed.error, rel))
-          continue
-        }
-        const f = parsed.data
-        if (f.lexeme.id !== id) issues.push({ path: rel, message: `檔名與 lexeme.id（${f.lexeme.id}）不一致` })
-        if (f.lexeme.lang !== langDir) issues.push({ path: rel, message: `lexeme.lang（${f.lexeme.lang}）與資料夾不一致` })
-        if (f.senses.some((s) => s.lexemeId !== id)) issues.push({ path: rel, message: '詞義的 lexemeId 必須是這個詞' })
-        const own = new Set(f.senses.map((s) => s.id))
-        if (f.relations.some((r) => !own.has(r.from))) issues.push({ path: rel, message: '關係的 from 必須是這個詞的詞義' })
-        content.lexemes.push(f.lexeme)
-        content.senses.push(...f.senses)
-        content.relations.push(...f.relations)
-      }
+  /** 讀一個檔交給 validateVaultFile；失敗就放進待修正（附原文）。 */
+  private async readFileInto(rel: string, content: ContentData, quarantine: QuarantinedFile[], reviews?: ReviewReport[]): Promise<void> {
+    const text = await readFile(path.join(this.root, rel), 'utf8').catch((err: NodeJS.ErrnoException) => {
+      if (err.code === 'ENOENT') return undefined
+      throw err
+    })
+    if (text === undefined) return
+    const result = validateVaultFile(rel, text)
+    if (!result.ok) {
+      quarantine.push({ path: rel, kind: vaultFileRef(rel)!.kind, text, issues: result.issues })
+      return
     }
-    for (const langDir of await listDirs(this.languagesDir)) {
-      if (!isKnownLanguage(langDir)) {
-        issues.push({ path: `languages/${langDir}/`, message: '不在語言註冊表中的語言資料夾' })
-        continue
-      }
-      const rel = `languages/${langDir}/symbols.json`
-      const raw = await readJson(path.join(this.languagesDir, langDir, 'symbols.json'))
-      if (raw === undefined) continue
-      const parsed = symbolsFileSchema.safeParse(raw)
-      if (!parsed.success) {
-        issues.push(...formatIssues(parsed.error, rel))
-        continue
-      }
-      parsed.data.symbols.forEach((s, i) => {
-        if (s.lang !== langDir) issues.push({ path: `${rel}:symbols[${i}].lang`, message: `lang（${s.lang}）與資料夾不一致` })
-      })
-      content.symbols.push(...parsed.data.symbols)
+    if (result.report) reviews?.push(result.report)
+    for (const kind of Object.keys(content) as (keyof ContentData)[]) {
+      ;(content[kind] as unknown[]).push(...result.content[kind])
     }
-    for (const id of await listJsonIds(this.storiesDir)) {
-      const rel = `stories/${id}.json`
-      const parsed = storyFileSchema.safeParse(await readJson(path.join(this.storiesDir, `${id}.json`)))
-      if (!parsed.success) issues.push(...formatIssues(parsed.error, rel))
-      else if (parsed.data.story.id !== id) issues.push({ path: rel, message: '檔名與 story.id 不一致' })
-      else content.stories.push(parsed.data.story)
-    }
-    for (const id of await listJsonIds(this.passagesDir)) {
-      const rel = `passages/${id}.json`
-      const parsed = passageFileSchema.safeParse(await readJson(path.join(this.passagesDir, `${id}.json`)))
-      if (!parsed.success) issues.push(...formatIssues(parsed.error, rel))
-      else if (parsed.data.passage.id !== id) issues.push({ path: rel, message: '檔名與 passage.id 不一致' })
-      else content.passages.push(parsed.data.passage)
-    }
-    for (const id of await listJsonIds(this.questionsDir)) {
-      const rel = `questions/${id}.json`
-      const parsed = questionFileSchema.safeParse(await readJson(path.join(this.questionsDir, `${id}.json`)))
-      if (!parsed.success) issues.push(...formatIssues(parsed.error, rel))
-      else if (parsed.data.question.id !== id) issues.push({ path: rel, message: '檔名與 question.id 不一致' })
-      else content.questions.push(parsed.data.question)
-    }
-
-    if (issues.length) throw new VaultError('Vault 內有格式錯誤的檔案', issues)
-    return content
   }
 
-  /** 把整份內容寫回 Vault：只寫有變的檔案，刪掉已不存在的項目。 */
-  async saveContent(content: ContentData): Promise<void> {
+  private async readSnapshot(): Promise<Snapshot> {
+    const content = emptyContent()
+    const quarantine: QuarantinedFile[] = []
+    const folder = (rel: string, message: string) => quarantine.push({ path: rel, kind: 'folder', issues: [{ path: rel, message }] })
+
+    for (const lang of await listDirs(this.lexemesDir)) {
+      if (!isKnownLanguage(lang)) {
+        folder(`lexemes/${lang}/`, '不在語言註冊表中的語言資料夾：裡面的詞都沒有載入')
+        continue
+      }
+      for (const id of await listJsonIds(path.join(this.lexemesDir, lang))) await this.readFileInto(`lexemes/${lang}/${id}.json`, content, quarantine)
+    }
+    for (const lang of await listDirs(this.languagesDir)) {
+      if (!isKnownLanguage(lang)) {
+        folder(`languages/${lang}/`, '不在語言註冊表中的語言資料夾：裡面的字母與音標都沒有載入')
+        continue
+      }
+      await this.readFileInto(`languages/${lang}/symbols.json`, content, quarantine)
+    }
+    for (const [dir, name] of [
+      [this.storiesDir, 'stories'],
+      [this.passagesDir, 'passages'],
+      [this.questionsDir, 'questions'],
+    ] as const) {
+      for (const id of await listJsonIds(dir)) await this.readFileInto(`${name}/${id}.json`, content, quarantine)
+    }
+
+    const reviews: ReviewReport[] = []
+    for (const id of await listJsonIds(this.reviewDir)) await this.readFileInto(`review/${id}.json`, content, quarantine, reviews)
+
+    quarantine.sort((a, b) => a.path.localeCompare(b.path))
+    const hidden = hideDanglingRefs(content)
+    return { content, quarantine, hidden, reviews }
+  }
+
+  /** 修好的檔可以寫入：從保護清單拿掉（之後的讀取會重新驗證）。 */
+  private protectedPaths(release: readonly string[] = []): Set<string> {
+    return new Set((this.lastSnapshot?.quarantine ?? []).map((q) => q.path).filter((p) => !release.includes(p)))
+  }
+
+  /**
+   * 把整份內容寫回 Vault：只寫有變的檔案，刪掉已不存在的項目。
+   * 待修正的檔絕不覆蓋、不刪除（`release` 列出這次修好、可以寫入的路徑）；隱藏的參照補回去。
+   */
+  async saveContent(input: ContentData, options: { release?: string[] } = {}): Promise<void> {
+    if (!this.lastSnapshot) this.lastSnapshot = await this.readSnapshot()
+    const protect = this.protectedPaths(options.release)
+    const content = restoreHiddenRefs(input, this.lastSnapshot.hidden, protect.size > 0)
+    const blocked = [
+      ...content.lexemes.map((l) => `lexemes/${l.lang}/${l.id}.json`),
+      ...[...new Set(content.symbols.map((s) => s.lang))].map((lang) => `languages/${lang}/symbols.json`),
+      ...content.stories.map((x) => `stories/${x.id}.json`),
+      ...content.passages.map((x) => `passages/${x.id}.json`),
+      ...content.questions.map((x) => `questions/${x.id}.json`),
+    ].filter((p) => protect.has(p))
+    if (blocked.length) {
+      throw new VaultError('要寫入的檔案在「待修正」區，修好之前不能覆蓋', blocked.map((p) => ({ path: p, message: '這個檔在待修正區' })))
+    }
     this.invalidate()
     const lexemeFiles = new Map(
       content.lexemes.map((lexeme) => [
@@ -390,7 +514,7 @@ export class Vault {
     for (const lang of langs) {
       if (!isKnownLanguage(lang)) continue
       const files = [...lexemeFiles.values()].filter((f) => f.lexeme.lang === lang)
-      await this.syncDir(path.join(this.lexemesDir, lang), new Map(files.map((f) => [f.lexeme.id, fileOf(f)])))
+      await this.syncDir(path.join(this.lexemesDir, lang), new Map(files.map((f) => [f.lexeme.id, fileOf(f)])), protect, `lexemes/${lang}/`)
     }
     const symbolLangs = new Set([...(await listDirs(this.languagesDir)), ...content.symbols.map((s) => s.lang)])
     for (const lang of symbolLangs) {
@@ -398,11 +522,12 @@ export class Vault {
       const symbols = content.symbols
         .filter((s) => s.lang === lang)
         .sort((a, b) => a.order - b.order || a.id.localeCompare(b.id))
+      if (protect.has(`languages/${lang}/symbols.json`)) continue
       await this.syncFile(path.join(this.languagesDir, lang, 'symbols.json'), symbols.length ? { symbols } : undefined)
     }
-    await this.syncDir(this.storiesDir, new Map(content.stories.map((st) => [st.id, toJson({ story: st })])))
-    await this.syncDir(this.passagesDir, new Map(content.passages.map((p) => [p.id, toJson({ passage: p })])))
-    await this.syncDir(this.questionsDir, new Map(content.questions.map((q) => [q.id, toJson({ question: q })])))
+    await this.syncDir(this.storiesDir, new Map(content.stories.map((st) => [st.id, toJson({ story: st })])), protect, 'stories/')
+    await this.syncDir(this.passagesDir, new Map(content.passages.map((p) => [p.id, toJson({ passage: p })])), protect, 'passages/')
+    await this.syncDir(this.questionsDir, new Map(content.questions.map((q) => [q.id, toJson({ question: q })])), protect, 'questions/')
     // 寫入期間若有請求讀到一半的狀態，這裡再失效一次，不依賴監看事件的時機
     this.invalidate()
   }
@@ -413,11 +538,26 @@ export class Vault {
     else await writeIfChanged(file, toJson(value))
   }
 
-  private async syncDir(dir: string, files: Map<string, string>): Promise<void> {
+  /** 寫入一個資料夾的檔、刪掉內容裡沒有的；待修正的檔（`protect` 裡的相對路徑）不刪。 */
+  private async syncDir(dir: string, files: Map<string, string>, protect: ReadonlySet<string>, relDir: string): Promise<void> {
     for (const [id, text] of files) await writeIfChanged(entityFile(dir, id), text)
     for (const id of await listJsonIds(dir)) {
-      if (!files.has(id)) await rm(path.join(dir, `${id}.json`))
+      if (!files.has(id) && !protect.has(`${relDir}${id}.json`)) await rm(path.join(dir, `${id}.json`))
     }
+  }
+
+  /** 是否在待修正區。修正時：驗證 → 合併 → 參照檢查 → saveContent(…, { release: [path] })，見 /api/quarantine/fix。 */
+  isQuarantined(relPath: string): boolean {
+    return this.protectedPaths().has(relPath)
+  }
+
+  /** 放棄一個待修正的檔：刪除它（Vault 在 git 裡時可以還原）。 */
+  async discardQuarantined(relPath: string): Promise<void> {
+    const entry = (await this.loadQuarantine()).find((q) => q.path === relPath)
+    if (!entry || entry.kind === 'folder') throw new VaultError(`待修正區沒有這個檔：${relPath}`)
+    this.invalidate()
+    await rm(path.join(this.root, relPath), { force: true })
+    this.invalidate()
   }
 
   private async readProgress(): Promise<ReviewState[]> {

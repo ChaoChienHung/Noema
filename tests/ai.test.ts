@@ -92,4 +92,22 @@ describe('/api/ai', () => {
     expect(res.json.error).toContain('429')
     expect((await post(app, '/api/ai/questions', { ...body, senseIds: ['sense.nope'] })).status).toBe(400)
   })
+
+  it('批次產生卡片：不送卡庫、解析成卡、不寫入；格式錯回 422', async () => {
+    const reply = '{"cards":[{"form":"pasar","definition":"市場","translations":[{"lang":"zh-Hant","form":"市場"}],"synonyms":["pasar"]}]}'
+    const llm = fakeLlm(reply)
+    const app = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: llm.fetch })
+    const req = { cardLang: 'id', systemLang: 'zh-Hant', topic: '市場買菜', count: 3 }
+    const before = (await vault.loadContent()).lexemes.length
+    const res = await post(app, '/api/ai/cards', req)
+    expect(res.status).toBe(200)
+    expect(res.json.cards).toEqual([expect.objectContaining({ form: 'pasar', synonyms: [] })])
+    expect(JSON.parse(llm.calls[0].init.body as string).messages[0].content).not.toContain('sense.')
+    expect((await vault.loadContent()).lexemes).toHaveLength(before)
+    expect((await post(app, '/api/ai/cards', { ...req, count: 99 })).status).toBe(400)
+    const bad = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('{"cards":[{"form":"x"}]}').fetch })
+    const fail = await post(bad, '/api/ai/cards', req)
+    expect(fail.status).toBe(422)
+    expect(fail.json.issues[0].path).toBe('第 1 張 · definition')
+  })
 })

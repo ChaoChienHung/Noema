@@ -28,8 +28,10 @@
 | 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |
 | 為什麼移除 Concept、改以詞義為核心（v1 → v2 轉換規則只留作紀錄，程式已移除） | `shared/model.ts`、`shared/graph.ts`、`server/vault.ts` | [design/sense-centric-model-design.md](design/sense-centric-model-design.md)（背景與決定）；現行規則以 [specs/data-model-spec.md](specs/data-model-spec.md) 為準 |
 | 單字卡的語言規則（系統語言定義必填、原文定義與例句選填、新增卡片表單；提案，未實作） | `shared/graph.ts`、`src/settings.ts`、`src/components/AddWord.tsx` | [design/card-language-design.md](design/card-language-design.md) |
-| 卡庫（卡片三個狀態、四個分頁、卡片連結與書籤、同時學多個語言；提案，未實作） | `src/modules/WordsView.tsx`、`src/components/WordDetail.tsx`、`src/reviewQueue.ts`、`src/settings.ts` | [design/card-library-design.md](design/card-library-design.md) |
-| 壞檔隔離與「待修正」區（提案，未實作；資料繼續用 JSON 的理由） | `server/vault.ts` | [design/vault-quarantine-design.md](design/vault-quarantine-design.md) |
+| 卡庫（卡片三個狀態、四個分頁、卡片連結與書籤、同時學多個語言、相近詞推薦、AI 批次新增、翻譯選語言、合併詞已實作；其餘提案未實作） | `src/modules/WordsView.tsx`、`src/components/WordDetail.tsx`、`src/components/AiCardBatch.tsx`、`shared/cardBridge.ts`、`src/cardBatch.ts`、`src/reviewQueue.ts`、`src/settings.ts` | [design/card-library-design.md](design/card-library-design.md) |
+| 題目與卡片互連、卡庫的相關題目、練習模式裡的題目（造句、對話、情境；提案，未實作） | `src/modules/QuestionsView.tsx`、`src/modules/PracticeView.tsx`、`shared/model.ts` | [design/question-link-design.md](design/question-link-design.md) |
+| 壞檔隔離與「待修正」區、agent 檢查卡片的由來（資料繼續用 JSON 的理由） | `server/vault.ts`、`shared/vaultFiles.ts`、`src/modules/QuarantineView.tsx` | [design/vault-quarantine-design.md](design/vault-quarantine-design.md)；規則在 [specs/vault-spec.md](specs/vault-spec.md) |
+| 讓 agent 檢查卡片內容、寫建議到 `review/` | `shared/model.ts`（`reviewReportSchema`）、`shared/applyFinding.ts` | [workflows/agent-card-review-workflow.md](workflows/agent-card-review-workflow.md) |
 | Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
 
 ## 文件分類與放置規則（Classification & placement rules）

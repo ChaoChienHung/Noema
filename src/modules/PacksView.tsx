@@ -61,7 +61,7 @@ export function PacksView({
   const [busy, setBusy] = useState<string>()
 
   const languagePacks = CONTENT_PACKS.filter((p) => p.lang).sort(
-    (a, b) => Number(b.lang === settings.learnLang) - Number(a.lang === settings.learnLang),
+    (a, b) => Number(settings.langs.includes(b.lang ?? '')) - Number(settings.langs.includes(a.lang ?? '')),
   )
   const topicPacks = CONTENT_PACKS.filter((p) => !p.lang)
 
@@ -73,7 +73,7 @@ export function PacksView({
 
   const row = (pack: ContentPack) => {
     const status = packStatus(pack, snapshot)
-    const current = pack.lang === settings.learnLang
+    const current = !!pack.lang && settings.langs.includes(pack.lang) && pack.lang !== settings.systemLang
     return (
       <li key={pack.path} className={current ? 'pack-row current' : 'pack-row'}>
         <span className="pack-kind">{pack.lang ? pack.lang.toUpperCase() : '主題'}</span>

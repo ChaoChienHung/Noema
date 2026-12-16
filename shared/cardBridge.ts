@@ -1,0 +1,164 @@
+/**
+ * AI 批次新增卡片：一次請 LLM 產生多張單字卡，連同同義、反義、容易混淆與翻譯。
+ * 三種執行方式共用這裡的 Prompt、zod schema 與解析：Mode A Prompt Bridge（複製 Prompt、貼回回答）、
+ * Mode B 雲端 API 與 Mode C 本機 LLM（都走 /api/ai/cards，伺服器用同一個 OpenAI 相容 client）。
+ *
+ * - 關係的另一端用寫法（同義等是卡片語言的詞，翻譯帶 lang），不寫卡庫的 ID：AI 不知道 ID，也不該猜。
+ * - 卡庫不放進 Prompt（作者確認）：回來後在本機用 searchForms 比對（matchForm），在預覽裡讓使用者決定連到哪張卡。
+ * - 這裡只組 Prompt、解析回答；組成交換格式與寫入由前端預覽後送 /api/import（shared/exchange.ts）。
+ * 設計見 docs/design/card-library-design.md〈AI 批次新增卡片〉。
+ */
+import { z } from 'zod'
+import type { ValidationIssue } from './exchange.ts'
+import type { ContentGraph, WordSense } from './graph.ts'
+import { isKnownLanguage, languageName } from './languages.ts'
+import type { Lexeme } from './model.ts'
+import { normalizeForm, searchForms } from './similarForms.ts'
+import { extractJson } from './questionBridge.ts'
+
+/** 一次最多幾張：太多時 LLM 容易漏寫或格式出錯 */
+export const CARD_BATCH_LIMIT = 20
+/** 素材（主題或詞清單）的長度上限 */
+export const CARD_TOPIC_LIMIT = 2000
+
+const text = z.string().trim().min(1)
+const langCode = z.string().refine(isKnownLanguage, { message: '不在語言註冊表中的語言代碼' })
+
+/** AI 回傳的一張卡（只用寫法指出關係的另一端） */
+export const aiCardSchema = z.object({
+  form: text,
+  pronunciation: text.optional(),
+  /** 系統語言的定義（必填：有它卡片才是學習中） */
+  definition: text,
+  /** 卡片語言的原文定義（選填；卡片語言和系統語言一樣時不用） */
+  originalDefinition: text.optional(),
+  /** 系統語言的用法說明（選填） */
+  note: text.optional(),
+  examples: z
+    .array(z.object({ text, translation: text.optional() }))
+    .max(3)
+    .default([]),
+  /** 翻譯：別的語言的詞（預設系統語言） */
+  translations: z.array(z.object({ lang: langCode, form: text })).default([]),
+  /** 同語言的同義、反義、容易混淆 */
+  synonyms: z.array(text).default([]),
+  antonyms: z.array(text).default([]),
+  contrasts: z.array(text).default([]),
+})
+export type AiCard = z.infer<typeof aiCardSchema>
+export const aiCardReplySchema = z.object({ cards: z.array(z.unknown()).min(1) })
+
+export interface CardBatchRequest {
+  /** 卡片語言 */
+  cardLang: string
+  systemLang: string
+  /** 主題、素材或詞清單（一行一個詞） */
+  topic: string
+  /** 要幾張（1–CARD_BATCH_LIMIT） */
+  count: number
+  /** 其他要求，例：「偏商務」「附上反義詞」 */
+  notes?: string
+}
+
+export function buildCardPrompt(req: CardBatchRequest): string {
+  const card = languageName(req.cardLang)
+  const system = languageName(req.systemLang)
+  const mono = req.cardLang === req.systemLang
+  const example: AiCard = {
+    form: '…',
+    definition: `…（${system}）`,
+    ...(mono ? {} : { originalDefinition: `…（${card}，選填）` }),
+    note: `…（${system}，選填）`,
+    examples: [mono ? { text: '…' } : { text: `…（${card}）`, translation: `…（${system}）` }],
+    translations: mono ? [] : [{ lang: req.systemLang, form: '…' }],
+    synonyms: ['…'],
+    antonyms: [],
+    contrasts: ['…'],
+  }
+  return [
+    `你是${card}老師。請替母語是${system}的學習者做 ${req.count} 張${card}單字卡（一個意思一張）。`,
+    '',
+    '## 素材',
+    req.topic.trim().slice(0, CARD_TOPIC_LIMIT),
+    '',
+    '## 規則',
+    '1. 素材是詞清單時，照清單做（一個詞有幾個常用意思就做幾張，總數不超過要求）；是主題或文章時，挑最值得學的詞。',
+    `2. form 是${card}的詞（辭典形，不要加冠詞或詞綴說明）；pronunciation 只在${card}需要標音時寫。`,
+    `3. definition 用${system}寫，一句話講清楚這個意思。${mono ? '' : `originalDefinition 是同一個定義用${card}寫（選填）。`}`,
+    `4. note 用${system}寫 1–2 句：語感、正式程度、常見搭配或和近義詞的差別（選填，不要重複定義）。`,
+    `5. examples 0–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；例句要自然、能看出這個意思。`,
+    `6. synonyms、antonyms、contrasts 只寫${card}裡真的常用的詞（只寫詞，不加說明），沒有就空陣列。contrasts 是容易和它搞混的詞（拼法或意思相近）。`,
+    `7. translations 是其他語言的對應詞，每個帶語言代碼 lang${mono ? '（這次不需要）' : `，預設 ${req.systemLang}`}；只寫詞，多個對應詞各寫一筆。`,
+    '8. 不要寫任何 ID，也不要猜學習者已經有哪些卡；只回傳 JSON，不要其他文字。',
+    ...(req.notes?.trim() ? ['', '## 其他要求', req.notes.trim()] : []),
+    '',
+    '## 回傳格式',
+    '```json',
+    JSON.stringify({ cards: [example] }, null, 2),
+    '```',
+  ].join('\n')
+}
+
+export type CardReplyResult = { ok: true; cards: AiCard[] } | { ok: false; issues: ValidationIssue[] }
+
+const cardLabel = (i: number, field?: string) => `第 ${i + 1} 張${field ? ` · ${field}` : ''}`
+
+/**
+ * 解析 LLM 的回答。壞掉的卡回報在哪一張、哪個欄位；整批都要對才算成功（和出題一樣，不半套寫入）。
+ * 順便整理：同一批重複的卡（寫法與定義都一樣）只留一張；連到自己、重複的關係拿掉；和卡片同語言的翻譯拿掉。
+ */
+export function parseCardReply(input: string | unknown, opts: { cardLang: string }): CardReplyResult {
+  let raw: unknown = input
+  if (typeof input === 'string') {
+    if (!input.trim()) return { ok: false, issues: [{ path: '(回答)', message: '是空的' }] }
+    try {
+      raw = JSON.parse(extractJson(input))
+    } catch (err) {
+      return { ok: false, issues: [{ path: '(回答)', message: `不是合法的 JSON：${(err as Error).message}` }] }
+    }
+  }
+  const wrapped = aiCardReplySchema.safeParse(Array.isArray(raw) ? { cards: raw } : raw)
+  if (!wrapped.success) return { ok: false, issues: [{ path: 'cards', message: '找不到卡片陣列（cards）' }] }
+  const issues: ValidationIssue[] = []
+  const cards: AiCard[] = []
+  wrapped.data.cards.forEach((item, i) => {
+    const result = aiCardSchema.safeParse(item)
+    if (!result.success) {
+      for (const issue of result.error.issues) issues.push({ path: cardLabel(i, issue.path.map(String).join('.') || undefined), message: issue.message })
+      return
+    }
+    const c = result.data
+    const self = normalizeForm(c.form)
+    const forms = (list: string[]) => [...new Set(list.filter((f) => normalizeForm(f) !== self))]
+    const card: AiCard = {
+      ...c,
+      synonyms: forms(c.synonyms),
+      antonyms: forms(c.antonyms),
+      contrasts: forms(c.contrasts),
+      translations: c.translations.filter(
+        (t, ti) => t.lang !== opts.cardLang && c.translations.findIndex((u) => u.lang === t.lang && normalizeForm(u.form) === normalizeForm(t.form)) === ti,
+      ),
+    }
+    if (!cards.some((d) => normalizeForm(d.form) === self && d.definition === card.definition)) cards.push(card)
+  })
+  if (issues.length) return { ok: false, issues }
+  return { ok: true, cards }
+}
+
+/** 卡庫裡和某個寫法對得上的：完全同字的意思（可以直接連）與寫法相近的詞（只是推薦） */
+export interface FormMatch {
+  exact: WordSense[]
+  similar: Lexeme[]
+}
+
+/** 和手動新增用同一套比對（shared/similarForms.ts） */
+export function matchForm(graph: ContentGraph, lang: string, form: string, similarLimit = 3): FormMatch {
+  const same = graph.lexemesByForm(lang, form)
+  const exact = same.flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
+  const sameIds = new Set(same.map((l) => l.id))
+  const candidates = graph.content.lexemes.filter((l) => l.lang === lang && !sameIds.has(l.id))
+  const similar = searchForms(form, candidates, (l) => l.form, undefined, similarLimit)
+    .filter((h) => h.rank > 0)
+    .map((h) => h.item)
+  return { exact, similar }
+}

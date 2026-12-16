@@ -1,5 +1,6 @@
 import { useMemo, useState } from 'react'
-import type { ContentGraph, WordSense } from '../../shared/graph.ts'
+import { definitionIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
+import { searchForms } from '../../shared/similarForms.ts'
 import { languageName } from '../../shared/languages.ts'
 import { senseGloss, senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
@@ -23,7 +24,7 @@ export function SenseOption({
   return (
     <span className="sense-option">
       <span lang={word.lexeme.lang}>{senseTitle(graph, word)}</span>
-      {!bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">待補</span>)}
+      {!bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">已鎖定</span>)}
     </span>
   )
 }
@@ -40,20 +41,23 @@ interface PickerProps {
 }
 
 /**
- * 關係的另一端：搜尋某語言的詞義；沒找到就當場新增（新的詞義還沒有定義，是一張待補的卡）。
+ * 關係的另一端：搜尋某語言的詞義；沒找到就當場新增（新的詞義還沒有定義，是一張已鎖定的卡）。
+ * 搜尋和新增卡片的推薦用同一套（shared/similarForms.ts 的 searchForms）：比對寫法，也比對意思（系統語言定義、翻譯），
+ * 所以打中文意思也找得到印尼文的詞。
  * 已經有這個詞時，新增的是它的新意思。
  */
 export function SensePicker({ graph, settings, lang, exclude, onPick, onCancel }: PickerProps) {
   const [query, setQuery] = useState('')
-  const q = query.trim().toLowerCase()
+  const q = query.trim()
   const results = useMemo(() => {
     if (!q) return []
-    return graph
-      .words(lang)
-      .filter((w) => !exclude?.has(w.sense.id) && w.lexeme.form.toLowerCase().includes(q))
-      .sort((a, b) => Number(b.lexeme.form.toLowerCase() === q) - Number(a.lexeme.form.toLowerCase() === q))
-      .slice(0, 8)
-  }, [graph, lang, exclude, q])
+    const words = graph.words(lang).filter((w) => !exclude?.has(w.sense.id))
+    const meanings = (w: WordSense) => [
+      definitionIn(w, settings.systemLang) ?? '',
+      ...graph.translations(w.sense.id, settings.systemLang).map((t) => t.lexeme.form),
+    ]
+    return searchForms(q, words, (w) => w.lexeme.form, meanings).map((h) => h.item)
+  }, [graph, lang, exclude, q, settings.systemLang])
   const exists = graph.lexemesByForm(lang, query).length > 0
 
   return (
@@ -80,7 +84,7 @@ export function SensePicker({ graph, settings, lang, exclude, onPick, onCancel }
           ))}
           <li>
             <button type="button" className="picker-new" onClick={() => onPick({ kind: 'new', lang, form: query.trim() })}>
-              ＋ {exists ? `「${query.trim()}」的新意思（待補）` : `新增${languageName(lang)} 的「${query.trim()}」（待補）`}
+              ＋ {exists ? `「${query.trim()}」的新意思（已鎖定）` : `新增${languageName(lang)} 的「${query.trim()}」（已鎖定）`}
             </button>
           </li>
         </ul>
@@ -119,7 +123,7 @@ export function TranslationChoices({
       ))}
       <label className="attach-option small">
         <input type="radio" checked={value === NEW_SENSE} onChange={() => state.setChosen(NEW_SENSE)} />
-        新的意思（待補）
+        新的意思（已鎖定）
       </label>
     </div>
   )

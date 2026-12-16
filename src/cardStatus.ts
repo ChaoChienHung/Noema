@@ -4,11 +4,15 @@
  */
 import { reviewKey } from '../shared/exchange.ts'
 import type { ReviewState } from '../shared/model.ts'
+import { senseCardState, type CardState } from '../shared/cardState.ts'
 import { isDue } from '../shared/srs.ts'
 
 export type CardStatus = 'new' | 'learning' | 'mastered'
 
 export const STATUS_LABELS: Record<CardStatus, string> = { new: '還沒學', learning: '學習中', mastered: '已熟練' }
+
+/** 單字卡（卡庫）的三個狀態，見 shared/cardState.ts */
+export const CARD_STATE_LABELS: Record<CardState, string> = { locked: '已鎖定', learning: '學習中', mastered: '已熟練' }
 
 export function statusOf(state: ReviewState | undefined): CardStatus {
   return !state ? 'new' : state.mastered ? 'mastered' : 'learning'
@@ -47,20 +51,19 @@ function dueShort(dueDate: string, today: string): string {
 
 /**
  * 一個詞所有單字卡的摘要，例：「2 張卡：1 張學習中（明天到期）、1 張已熟練」。
- * 每張卡給它的進度與是否鎖住（缺系統語言的定義）。
+ * 每張卡給它的進度與是否缺資料（缺系統語言的定義）；狀態依 shared/cardState.ts。
  */
 export function wordCardSummary(cards: { state?: ReviewState; locked: boolean }[], today: string): string {
-  const learning = cards.filter((c) => !c.locked && statusOf(c.state) === 'learning')
+  const status = (c: { state?: ReviewState; locked: boolean }) => senseCardState(c.state, c.locked).status
+  const learning = cards.filter((c) => status(c) === 'learning')
   const parts: string[] = []
   if (learning.length) {
     const next = learning.map((c) => c.state!.dueDate).sort()[0]
     parts.push(`${learning.length} 張學習中（${dueShort(next, today)}）`)
   }
-  const mastered = cards.filter((c) => !c.locked && statusOf(c.state) === 'mastered').length
+  const mastered = cards.filter((c) => status(c) === 'mastered').length
   if (mastered) parts.push(`${mastered} 張已熟練`)
-  const fresh = cards.filter((c) => !c.locked && statusOf(c.state) === 'new').length
-  if (fresh) parts.push(`${fresh} 張還沒學`)
-  const locked = cards.filter((c) => c.locked).length
-  if (locked) parts.push(`${locked} 張待補`)
+  const locked = cards.filter((c) => status(c) === 'locked').length
+  if (locked) parts.push(`${locked} 張已鎖定`)
   return `${cards.length} 張卡：${parts.join('、')}`
 }

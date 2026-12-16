@@ -64,13 +64,15 @@ describe('parseQuestionReply', () => {
     '```',
   ].join('\n')
 
-  it('一次解析多題，補上 lang、systemLang、source、id 與標籤', () => {
+  it('一次解析多題，補上 lang、source、id 與標籤，說明文字存成系統語言的版本', () => {
     const result = parseQuestionReply(reply, { ...opts, systemLang: 'zh-Hant', tags: ['ai-batch'] })
     if (!result.ok) throw new Error(JSON.stringify(result.issues))
     expect(result.questions).toHaveLength(3)
     for (const q of result.questions) {
       expect(q.lang).toBe('id')
-      expect(q.systemLang).toBe('zh-Hant')
+      // 說明文字存成以語言為鍵，不再用 systemLang
+      expect(q.systemLang).toBeUndefined()
+      for (const f of ['instruction', 'hint', 'explanation'] as const) if (q[f] !== undefined) expect(typeof q[f]).toBe('object')
       expect(q.source).toBe('ai')
       expect(q.id).toMatch(/^q\.id\.ai\./)
       expect(q.tags).toContain('ai-batch')

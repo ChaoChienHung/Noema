@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { CORRECT_RATING, WRONG_RATING, type Exercise } from '../../shared/exercise.ts'
+import type { ReviewAnchor } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
 import { ExerciseCard } from './ExerciseCard.tsx'
 import { Icon } from './Icon.tsx'
 
 interface Props {
   exercises: Exercise[]
+  /** 下次複習的基準日（使用者設定） */
+  anchor: ReviewAnchor
   /** 練完（每題都答對過一次）時呼叫；用來重新載入進度 */
   onFinish: () => Promise<void>
   /** 結束畫面的按鈕 */
@@ -17,7 +20,7 @@ interface Props {
  * 每集的練習：每題第一次作答的結果寫進 SRS（對 = 記得、錯 = 忘了），
  * 答錯的題目排到最後再出一次，直到全部答對。
  */
-export function PracticeSession({ exercises, onFinish, finishActions, onQuit }: Props) {
+export function PracticeSession({ exercises, anchor, onFinish, finishActions, onQuit }: Props) {
   const [queue, setQueue] = useState(exercises)
   const [attempt, setAttempt] = useState(0)
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({})
@@ -30,7 +33,7 @@ export function PracticeSession({ exercises, onFinish, finishActions, onQuit }: 
     if (ex.itemId in firstTry) return
     setFirstTry((prev) => ({ ...prev, [ex.itemId]: correct }))
     try {
-      await api.review(ex.itemType, ex.itemId, correct ? CORRECT_RATING : WRONG_RATING)
+      await api.review(ex.itemType, ex.itemId, correct ? CORRECT_RATING : WRONG_RATING, anchor)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err))
     }

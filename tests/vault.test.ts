@@ -136,10 +136,13 @@ describe('Vault 匯入/匯出', () => {
     const json = JSON.parse(await readFile(target, 'utf8'))
     json.senses[0].register = 'casual'
     await writeFile(target, JSON.stringify(json))
+    // 壞檔只隔離自己：其他照常載入，壞的放進待修正區
     const res = await app.request('/api/vault')
-    expect(res.status).toBe(500)
+    expect(res.status).toBe(200)
     const body = (await res.json()) as any
-    expect(body.issues[0].path).toBe('lexemes/id/lex.id.air.json:senses[0].register')
+    expect(body.quarantine[0].path).toBe('lexemes/id/lex.id.air.json')
+    expect(body.quarantine[0].issues[0].path).toBe('lexemes/id/lex.id.air.json:senses[0].register')
+    expect(body.content.lexemes.some((l: { id: string }) => l.id === 'lex.id.air')).toBe(false)
   })
 })
 
@@ -176,9 +179,8 @@ describe("學習路線", () => {
     const saved = JSON.parse(await readFile(target, 'utf8'))
     saved.symbols[0].lang = 'id'
     await writeFile(target, JSON.stringify(saved))
-    await expect(vault.loadContent()).rejects.toMatchObject({
-      issues: [{ path: 'languages/ko/symbols.json:symbols[0].lang' }],
-    })
+    expect((await vault.loadQuarantine()).map((q) => q.issues[0].path)).toEqual(['languages/ko/symbols.json:symbols[0].lang'])
+    expect((await vault.loadContent()).symbols).toEqual([])
   })
 })
 

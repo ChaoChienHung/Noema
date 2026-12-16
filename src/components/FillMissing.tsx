@@ -2,7 +2,7 @@ import { useState } from 'react'
 import type { ContentGraph, Missing, WordSense } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import { api, ApiError } from '../api.ts'
-import { isMonolingual, type Settings } from '../settings.ts'
+import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, splitDefinitions, toExchangeFile } from '../wordDraft.ts'
 import { IssueList } from './IssueList.tsx'
 import { TranslationChoices } from './SensePicker.tsx'
@@ -24,14 +24,16 @@ interface Props {
   settings: Settings
   onChange: () => Promise<void>
   onDone?: () => void
+  /** 還沒啟用的卡：「補上後開始複習」勾選框（按了卡片的「解鎖」就是勾上的） */
+  activate?: { checked: boolean; set: (v: boolean) => void }
 }
 
 /**
  * 補資料：缺系統語言的定義（鎖住的原因），以及雙語模式下選填的翻譯。
- * 定義寫在這個詞義上；翻譯是連到系統語言的一個詞義（跨語言的同義詞），沒有那個詞就新增一個待補的。
+ * 定義寫在這個詞義上；翻譯是連到系統語言的一個詞義（跨語言的同義詞），沒有那個詞就新增一個已鎖定的。
  * 不缺定義時，就是單純的「補翻譯」。
  */
-export function FillMissing({ graph, word, settings, onChange, onDone }: Props) {
+export function FillMissing({ graph, word, settings, onChange, onDone, activate }: Props) {
   const { systemLang } = settings
   const { sense, lexeme } = word
   const [translation, setTranslation] = useState('')
@@ -42,7 +44,7 @@ export function FillMissing({ graph, word, settings, onChange, onDone }: Props) 
   const target = useTranslationTarget(graph, systemLang, translation)
 
   const missing = graph.missing(sense.id, systemLang)
-  const askTranslation = !isMonolingual(settings) && graph.needsTranslation(sense.id, systemLang)
+  const askTranslation = lexeme.lang !== systemLang && graph.needsTranslation(sense.id, systemLang)
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
@@ -72,6 +74,7 @@ export function FillMissing({ graph, word, settings, onChange, onDone }: Props) 
     setBusy(true)
     try {
       await api.importContent(toExchangeFile(draft), { resolutions })
+      if (activate?.checked && missing.length && definition.trim()) await api.setLocked({ itemType: 'sense', itemId: sense.id }, false)
       setMessage(undefined)
       setIssues([])
       onDone?.()
@@ -110,6 +113,12 @@ export function FillMissing({ graph, word, settings, onChange, onDone }: Props) 
                 target.setChosen(undefined)
               }}
             />
+          </label>
+        )}
+        {activate && missing.length > 0 && (
+          <label className="mastered-toggle">
+            <input type="checkbox" checked={activate.checked} onChange={(e) => activate.set(e.target.checked)} />
+            補上後開始複習
           </label>
         )}
         <button className="primary" type="submit" disabled={busy}>

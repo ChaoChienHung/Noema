@@ -2,7 +2,7 @@ import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { Vault, VaultError } from '../server/vault.ts'
+import { Vault } from '../server/vault.ts'
 import { vaultErrorHints } from '../src/vaultHints.ts'
 
 describe('Vault 損壞提示', () => {
@@ -13,11 +13,10 @@ describe('Vault 損壞提示', () => {
       await vault.init()
       await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
       await writeFile(path.join(dir, 'lexemes', 'en', 'l.a.json'), '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> main\n')
-      const err = await vault.loadContent().catch((e: unknown) => e)
-      expect(err).toBeInstanceOf(VaultError)
-      const { message, issues } = err as VaultError
-      expect(message).toContain('Git 衝突標記')
-      const hints = vaultErrorHints(message, issues)
+      // 衝突的檔進「待修正」區，提示照樣給 git 的修正方式
+      const [entry] = await vault.loadQuarantine()
+      expect(entry.issues[0].message).toContain('Git 衝突標記')
+      const hints = vaultErrorHints('', entry.issues)
       expect(hints[0].fix).toContain('git status')
     } finally {
       await rm(dir, { recursive: true, force: true })

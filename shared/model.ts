@@ -78,7 +78,10 @@ export const senseSchema = z
      * 系統語言和詞同語言時看 definition，否則看這裡（見 graph.ts 的 definitionIn）。
      */
     definitionTranslations: z.record(lang, z.string().min(1)).optional(),
+    /** 用法說明，用詞本身的語言寫（原文）。系統語言和詞同語言時，畫面顯示這一份。 */
     note: z.string().min(1).optional(),
+    /** 同一段用法說明用其他語言寫的版本，以語言代碼為鍵；畫面只顯示系統語言那一份（見 graph.ts 的 noteIn）。 */
+    noteTranslations: z.record(lang, z.string().min(1)).optional(),
     register: z.enum(REGISTERS).optional(),
     examples: z.array(example).default([]),
     source: z.enum(SOURCES).default('import'),
@@ -234,21 +237,34 @@ export const BLANK_PATTERN = /\{\{([^{}]+)\}\}/g
  */
 export const QUESTION_TYPES = ['mcq', 'multi_select', 'fill_in_blank', 'transform'] as const
 
+/**
+ * 題目裡給學習者看的說明文字（作答說明、提示、解析）：用系統語言寫，以語言代碼為鍵，和卡片的 definitionTranslations 一樣，
+ * 換系統語言時顯示那個語言的版本；沒有目前系統語言的版本時，這題和缺定義的卡一樣是已鎖定（見 shared/questionText.ts）。
+ * 舊格式是一段字串，語言看題目的 systemLang（沒填就是不限）；tools/migrate-question-text.ts 把它們搬成以語言為鍵。
+ */
+export const questionTextSchema = z.union([z.string().min(1), z.record(lang, z.string().min(1))])
+export type QuestionText = z.infer<typeof questionTextSchema>
+/** 解析可以是空字串（舊資料），當成沒有 */
+const optionalQuestionText = z.preprocess((v) => (v === '' ? undefined : v), questionTextSchema.optional())
+
 export const questionSchema = z
   .object({
     id,
     type: z.enum(QUESTION_TYPES),
     lang,
-    /** 題目支援的系統語言（未填則不限）；與目前系統語言不一致時不出題。 */
+    /** 舊格式：說明文字是字串時，它們用的系統語言（未填則不限）。說明文字以語言為鍵之後就不需要。 */
     systemLang: lang.optional(),
-    /** 作答說明，例：「選出正確的形式」「改成過去式」 */
-    instruction: z.string().min(1).optional(),
+    /** 作答說明（只有改寫題用，例：「改成過去式」；其他題型用固定的說明），系統語言 */
+    instruction: optionalQuestionText,
+    /** 提示：這題在考什麼的補充（例：搭配、語境），作答時按「提示」才顯示；不能直接透露答案。系統語言 */
+    hint: optionalQuestionText,
     prompt: z.string().min(1),
     options: z.array(z.string().min(1)).optional(),
     answer: z.string().optional(),
     /** 多選題的所有正確選項（一個或多個），每個都必須是選項之一 */
     answers: z.array(z.string().min(1)).optional(),
-    explanation: z.string().optional(),
+    /** 解析，系統語言 */
+    explanation: optionalQuestionText,
     passageId: id.optional(),
     /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
     episodeId: id.optional(),
@@ -300,6 +316,8 @@ export const reviewStateSchema = z.object({
   lastReviewedAt: timestamp.optional(),
   /** 已熟練：不再進複習；取消時可選重新計算或接續原本的排程 */
   mastered: z.boolean().optional(),
+  /** 手動鎖回去：不進複習，排程保留（凍結），解鎖時接著用。沒有進度的單字卡本來就是已鎖定，不用這個旗標 */
+  locked: z.boolean().optional(),
 })
 
 /** 實戰與題組練習模式（不進 SM-2 排程）：閱讀測驗、對話練習、翻譯練習 */
@@ -378,6 +396,98 @@ export type EntityKind = (typeof ENTITY_KINDS)[number]
 export function emptyContent(): ContentData {
   return { lexemes: [], senses: [], relations: [], symbols: [], stories: [], passages: [], questions: [] }
 }
+
+/**
+ * Vault 裡每種檔案的內容（一個實體一個檔；字母與音標一個語言一個檔）。伺服器讀寫與「待修正」區的即時驗證共用。
+ * 檔案配置見 docs/specs/vault-spec.md。
+ */
+export const lexemeFileSchema = z.object({
+  lexeme: lexemeSchema,
+  senses: z.array(senseSchema).default([]),
+  relations: z.array(senseRelationSchema).default([]),
+})
+export const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
+export const storyFileSchema = z.object({ story: storySchema })
+export const passageFileSchema = z.object({ passage: passageSchema })
+export const questionFileSchema = z.object({ question: questionSchema })
+
+export const VAULT_FILE_KINDS = ['lexeme', 'symbols', 'story', 'passage', 'question', 'review'] as const
+export type VaultFileKind = (typeof VAULT_FILE_KINDS)[number]
+
+/**
+ * 「待修正」區的一筆：讀不進來的檔案（JSON 語法、schema、檔名與 ID 不一致、Git 衝突標記…）。
+ * 這個檔不進內容，寫入時也絕不覆蓋或刪除它；`text` 是檔案原文（資料夾層級的問題沒有）。
+ * 設計見 docs/design/vault-quarantine-design.md。
+ */
+export const quarantinedFileSchema = z.object({
+  /** 相對 Vault 根目錄的路徑，例：lexemes/id/lex.id.rusa.json；資料夾以 / 結尾 */
+  path: z.string(),
+  kind: z.enum([...VAULT_FILE_KINDS, 'folder']),
+  text: z.string().optional(),
+  issues: z.array(z.object({ path: z.string(), message: z.string() })),
+})
+export type QuarantinedFile = z.infer<typeof quarantinedFileSchema>
+
+/**
+ * agent 檢查卡片的回報：Vault 的 review/<lexemeId>.json，一個詞一個檔（和詞檔同名）。
+ * agent 不改內容檔，只寫回報；使用者在「待修正」區逐筆套用或忽略，處理完的回報刪除。不進內容匯出檔。
+ * 流程見 docs/workflows/agent-card-review-workflow.md，設計見 docs/design/vault-quarantine-design.md〈agent 檢查卡片〉。
+ */
+export const REVIEW_FINDING_FIELDS = [
+  'definition',
+  'definitionTranslation',
+  'note',
+  'example',
+  'exampleTranslation',
+  'relation',
+  'other',
+] as const
+export const REVIEW_CONFIDENCE = ['low', 'medium', 'high'] as const
+
+export const reviewFindingSchema = z
+  .object({
+    /** 哪個意思；整個詞的問題（例：拼字）可以省略 */
+    senseId: id.optional(),
+    field: z.enum(REVIEW_FINDING_FIELDS),
+    /** definitionTranslation、exampleTranslation 的語言（必填）；note 的語言（選填，省略是原文的 note） */
+    lang: lang.optional(),
+    /** example、exampleTranslation 是第幾個例句（從 0 開始） */
+    index: z.number().int().min(0).optional(),
+    /** 原本的內容（給人看，套用時不比對） */
+    current: z.string().optional(),
+    /** 建議改成的內容；空字串代表刪掉這個欄位。relation 用 relation 欄位 */
+    suggestion: z.string().optional(),
+    relation: z
+      .object({
+        action: z.enum(['remove', 'retype', 'add']),
+        to: id,
+        type: z.enum(RELATION_TYPES),
+        /** retype 時的新類型 */
+        newType: z.enum(RELATION_TYPES).optional(),
+      })
+      .optional(),
+    reason: z.string().min(1),
+    confidence: z.enum(REVIEW_CONFIDENCE).default('medium'),
+  })
+  .superRefine((f, ctx) => {
+    const need = (ok: boolean, message: string) => ok || ctx.addIssue({ code: 'custom', message })
+    if (f.field !== 'other') need(f.senseId !== undefined, `${f.field} 要指定 senseId`)
+    if (f.field === 'relation') need(f.relation !== undefined, 'relation 要有 relation 欄位')
+    if (f.field === 'relation' && f.relation?.action === 'retype') need(f.relation.newType !== undefined, 'retype 要有 newType')
+    if (f.field === 'definitionTranslation' || f.field === 'exampleTranslation') need(f.lang !== undefined, `${f.field} 要指定 lang`)
+    if (f.field === 'example' || f.field === 'exampleTranslation') need(f.index !== undefined, `${f.field} 要指定 index`)
+  })
+
+export const reviewReportSchema = z.object({
+  lexemeId: id,
+  /** 檢查時間 */
+  checkedAt: timestamp,
+  /** 誰檢查的（例：claude-code） */
+  by: z.string().min(1).optional(),
+  findings: z.array(reviewFindingSchema).min(1),
+})
+export type ReviewFinding = z.infer<typeof reviewFindingSchema>
+export type ReviewReport = z.infer<typeof reviewReportSchema>
 
 /** 關係都是對稱的：把兩端排序，讓 a↔b 與 b↔a 是同一筆。存檔時也用這個方向。 */
 export function normalizeRelation<T extends SenseRelation>(r: T): T {

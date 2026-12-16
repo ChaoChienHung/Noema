@@ -1,11 +1,11 @@
 /**
- * 補充用法與例句：替已經有定義、但缺用法說明（note）或例句的詞義，請 LLM 補上。
+ * 補充用法與例句：替已經有定義、但缺用法說明（系統語言那一份，見 graph.ts 的 noteIn）或例句的詞義，請 LLM 補上。
  * 和出題一樣有兩種用法：LLM API（/api/ai/enrich）或 Prompt Bridge（複製 Prompt、貼回回答）。
  * 這裡只組 Prompt、解析回答、把回答併進詞義；寫入一律由前端送 /api/import（shared/exchange.ts）。
  * 只補缺的：已有的用法說明不覆蓋，已有的例句保留，新例句接在後面。
  */
 import type { ValidationIssue } from './exchange.ts'
-import { definitionIn, type ContentGraph, type WordSense } from './graph.ts'
+import { definitionIn, noteIn, withNoteIn, type ContentGraph, type WordSense } from './graph.ts'
 import { languageName } from './languages.ts'
 import { EXCHANGE_VERSION, type ExchangeFile, type Sense } from './model.ts'
 import { extractJson } from './questionBridge.ts'
@@ -15,7 +15,7 @@ export const ENRICH_BATCH_LIMIT = 15
 
 /** 要補的：有系統語言的定義（沒鎖住），但缺用法說明或例句。 */
 export function needsEnrichment(word: WordSense, systemLang: string): boolean {
-  return !!definitionIn(word, systemLang) && (!word.sense.note || word.sense.examples.length === 0)
+  return !!definitionIn(word, systemLang) && (!noteIn(word, systemLang) || word.sense.examples.length === 0)
 }
 
 export interface EnrichPromptOptions {
@@ -39,7 +39,8 @@ export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions
     if (!mono && word.sense.definition && word.lexeme.lang !== opts.systemLang) parts.push(`  ${learn}定義：${word.sense.definition}`)
     const translations = mono ? '' : graph.translations(sid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
     if (translations) parts.push(`  ${system}翻譯：${translations}`)
-    if (word.sense.note) parts.push(`  已有用法說明（不用再寫）：${word.sense.note}`)
+    const note = noteIn(word, opts.systemLang)
+    if (note) parts.push(`  已有用法說明（不用再寫）：${note}`)
     if (word.sense.examples.length) parts.push(`  已有例句（不要重複）：${word.sense.examples.map((e) => e.text).join(' / ')}`)
     return [parts.join('\n')]
   })
@@ -126,15 +127,21 @@ export function parseEnrichReply(input: string, allowed: ReadonlySet<string>): E
   return { ok: true, items }
 }
 
-/** 把補充併進詞義：已有的用法說明不覆蓋，例句去重後接在後面。沒有新東西的詞義不列。 */
-export function enrichedSense(sense: Sense, item: SenseEnrichment, systemLang: string, mono: boolean): Sense | undefined {
+/**
+ * 把補充併進詞義：用法說明寫進系統語言那一份（詞和系統語言同語言時是 note），已有的不覆蓋；
+ * 例句去重後接在後面，詞和系統語言不同時附上翻譯。沒有新東西的詞義回傳 undefined。
+ */
+export function enrichedSense(word: WordSense, item: SenseEnrichment, systemLang: string): Sense | undefined {
+  const { sense } = word
+  const mono = word.lexeme.lang === systemLang
   const texts = new Set(sense.examples.map((e) => e.text))
   const added = item.examples
     .filter((e) => !texts.has(e.text))
     .map((e) => (e.translation && !mono ? { text: e.text, translations: { [systemLang]: e.translation } } : { text: e.text }))
-  const note = sense.note ? undefined : item.note
+  const note = noteIn(word, systemLang) ? undefined : item.note
   if (!note && !added.length) return undefined
-  return { ...sense, ...(note ? { note } : {}), examples: [...sense.examples, ...added] }
+  const base = note ? withNoteIn(word, systemLang, note) : sense
+  return { ...base, examples: [...sense.examples, ...added] }
 }
 
 /** 要寫入的交換格式檔案與覆蓋設定（以這份為準覆蓋原本的詞義）。 */

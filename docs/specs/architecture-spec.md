@@ -30,7 +30,10 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | 方法 | 路徑 | 說明 |
 | --- | --- | --- |
 | GET | `/api/health` | 健康檢查 |
-| GET | `/api/vault` | 取得全部內容、進度與 Vault 路徑 |
+| GET | `/api/vault` | 取得全部內容、待修正清單（`quarantine`）、檢查回報（`reviews`）、進度與 Vault 路徑 |
+| POST | `/api/quarantine/fix` | 修正「待修正」區的一個檔：`{ path, text, dryRun? }`。驗證 → 合併（不能和其他檔重複）→ 參照檢查 → 寫入，只解除這個檔的保護；不在待修正區回 404 |
+| POST | `/api/reviews/resolve` | 處理檢查回報的一筆建議：`{ lexemeId, index, apply }`。`apply` 時用 `shared/applyFinding.ts` 套用、參照檢查後寫入；套用不了（卡已經改過、`other`）回 409 並保留這筆。之後把這筆從回報拿掉，沒有剩下的就刪檔 |
+| POST | `/api/quarantine/discard` | 放棄「待修正」區的一個檔：`{ path }`，刪除；不在待修正區回 404 |
 | GET | `/api/export?tag=&lang=` | 匯出內容（交換格式），可依標籤與語言篩選 |
 | GET | `/api/export/progress` | 匯出進度檔 |
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
@@ -40,6 +43,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating }`（`itemType` 為 `sense`、`symbol` 或 `question`），回傳新的 Review State |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
 | POST | `/api/ai/questions` | 用 LLM API 出題：`{ senseIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |
+| POST | `/api/progress/locked` | 解鎖或鎖回去：`{ itemType, itemId, locked }`（`shared/srs.ts` 的 `setLocked`）。解鎖沒有進度的卡建立今天到期的進度；有 `locked` 旗標的拿掉旗標接著原本的排程；鎖回去加上旗標、排程保留（沒有進度就什麼都不存，回 null） |
 | POST | `/api/progress/mastered` | 標成已熟練或取消：`{ itemType, itemId, mastered, restart? }`；取消時 `restart` 為 true 重新計算，否則接續原本的排程 |
 
 錯誤回應格式：`{ error: string, issues?: { path, message }[] }`。驗證錯誤回 400；Vault 內檔案損壞回 500，`issues[].path` 以 `檔案:欄位路徑` 標示。
@@ -52,8 +56,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | SRS 複習：練習題（依內容換題型）與單字卡兩副牌、快捷鍵、下次間隔預覽、瀏覽器語音朗讀、365 天後詢問已熟練 | 靜態 | 已實作 |
 | 字卡管理：篩選、已熟練勾選（取消時接續或重新計算）、新增單字 | 靜態 | 已實作（還不能編輯或刪除既有的卡） |
 | 字母與音標：韓文字母、注音符號、英文 KK 音標、印尼文發音 | 靜態 | 已實作（`content/languages/`） |
-| 詞庫：每個詞依意思分成定義組，各有同義、翻譯、反義、容易混淆、推薦單字與局部圖（可點擊跳轉、可新增與移除關係） | 靜態 | 已實作 |
-| 系統語言／學習語言設定 | 靜態 | 已實作（介面文字尚未多語化） |
+| 卡庫：每個詞依意思分成定義組，各有同義、翻譯、反義、容易混淆、推薦單字與局部圖（可點擊跳轉、可新增與移除關係） | 靜態 | 已實作 |
+| 系統語言設定、語言篩選（同時學多個語言） | 靜態 | 已實作（介面文字尚未多語化） |
 | 匯入/匯出（含衝突處理） | 靜態 | 已實作 |
 | 選擇題、填空題、句子改寫 | 靜態 | 已實作（學習路線與複習） |
 | 閱讀測驗練習 | 靜態 | 資料模型已有，畫面待實作 |

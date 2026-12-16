@@ -1,9 +1,11 @@
 /** 前端唯一的資料入口：所有讀寫都透過本機 API，不直接碰檔案。 */
 import type { LexemeDeletion } from '../shared/deleteLexeme.ts'
+import type { LexemeMerge } from '../shared/mergeLexemes.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
+import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
-import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, ReviewState, SenseRelation } from '../shared/model.ts'
-import type { Rating } from '../shared/srs.ts'
+import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
+import type { Rating, ReviewAnchor } from '../shared/srs.ts'
 
 export class ApiError extends Error {
   readonly issues: ValidationIssue[]
@@ -37,6 +39,10 @@ function postJson<T>(url: string, data: unknown): Promise<T> {
 export interface VaultSnapshot {
   vaultPath: string
   content: ContentData
+  /** 「待修正」區：讀不進來的檔（其他內容照常載入） */
+  quarantine: QuarantinedFile[]
+  /** agent 檢查卡片的回報（review/），一個詞一份 */
+  reviews: ReviewReport[]
   progress: ReviewState[]
   practiceSessions: PracticeSession[]
 }
@@ -56,6 +62,21 @@ export const api = {
   deleteLexeme: (lexemeId: string, dryRun = false) =>
     postJson<{ ok: true; dryRun: boolean; impact: LexemeDeletion }>('/api/lexemes/delete', { lexemeId, dryRun }),
 
+  /** 合併兩個詞：來源詞的意思搬到目標詞底下，來源詞刪除；dryRun 只回傳影響。 */
+  mergeLexemes: (sourceId: string, targetId: string, dryRun = false) =>
+    postJson<{ ok: true; dryRun: boolean; impact: LexemeMerge }>('/api/lexemes/merge', { sourceId, targetId, dryRun }),
+
+  /** 修正「待修正」區的一個檔：驗證、合併、參照檢查後寫入；dryRun 只驗證。 */
+  fixQuarantined: (path: string, text: string, dryRun = false) =>
+    postJson<{ ok: true; dryRun: boolean }>('/api/quarantine/fix', { path, text, dryRun }),
+
+  /** 處理檢查回報的一筆建議：apply 時套用到內容，否則忽略；兩者都把它從回報拿掉。 */
+  resolveReview: (lexemeId: string, index: number, apply: boolean) =>
+    postJson<{ ok: true }>('/api/reviews/resolve', { lexemeId, index, apply }),
+
+  /** 放棄「待修正」區的一個檔（刪除）。 */
+  discardQuarantined: (path: string) => postJson<{ ok: true }>('/api/quarantine/discard', { path }),
+
   /** 刪除一條詞義之間的關係（對稱，兩邊一起消失）。新增關係走 importContent。 */
   deleteRelation: (relation: SenseRelation) => postJson<{ ok: true }>('/api/relations/delete', relation),
 
@@ -74,11 +95,18 @@ export const api = {
     restart = false,
   ) => postJson<ReviewState>('/api/progress/mastered', { ...item, mastered, restart }),
 
+  /** 解鎖（開始或接著複習）或鎖回去（排程保留）。 */
+  setLocked: (item: { itemType: ReviewState['itemType']; itemId: string }, locked: boolean) =>
+    postJson<ReviewState | null>('/api/progress/locked', { ...item, locked }),
+
   aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
 
   /** 用 LLM API 補充用法與例句：只回傳解析好的補充，不寫入（寫入仍走 importContent） */
   aiEnrich: (body: { senseIds: string[]; learnLang: string; systemLang: string; notes?: string }) =>
     postJson<{ ok: true; items: SenseEnrichment[]; reply: string }>('/api/ai/enrich', body),
+
+  /** 用 LLM API 批次產生單字卡：只回傳解析好的卡，不寫入（預覽後走 importContent） */
+  aiCards: (body: CardBatchRequest) => postJson<{ ok: true; cards: AiCard[]; reply: string }>('/api/ai/cards', body),
 
   /** 用 LLM API 出題：只回傳解析好的題目，不寫入（寫入仍走 importContent） */
   aiQuestions: (body: {
@@ -91,8 +119,8 @@ export const api = {
     tags?: string[]
   }) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/questions', body),
 
-  review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating) =>
-    postJson<ReviewState>('/api/review', { itemType, itemId, rating }),
+  review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating, anchor: ReviewAnchor) =>
+    postJson<ReviewState>('/api/review', { itemType, itemId, rating, anchor }),
 
   savePracticeSession: (session: {
     mode: PracticeMode

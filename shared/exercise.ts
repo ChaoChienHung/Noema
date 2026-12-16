@@ -5,6 +5,7 @@
  *   題目  → 選擇題、填空題、句子改寫
  *   概念  → 不在這裡，仍用字卡
  */
+import { questionTextIn } from './questionText.ts'
 import { definitionIn, type ContentGraph } from './graph.ts'
 import type { LangSymbol, Question } from './model.ts'
 import { BLANK_PATTERN, HIGHLIGHT_PATTERN } from './model.ts'
@@ -18,6 +19,8 @@ export type Exercise =
       itemId: string
       lang: string
       instruction: string
+      /** 題目的提示，按「提示」才顯示 */
+      hint?: string
       /** 題幹；字母題可能是例詞 */
       prompt: string
       /** 題幹下方的提示，例：挖空的讀音 */
@@ -36,6 +39,8 @@ export type Exercise =
       itemId: string
       lang: string
       instruction: string
+      /** 題目的提示，按「提示」才顯示 */
+      hint?: string
       prompt: string
       options: string[]
       /** 所有正確選項；全部選中且沒有多選才算對 */
@@ -49,6 +54,8 @@ export type Exercise =
       itemId: string
       lang: string
       instruction: string
+      /** 題目的提示，按「提示」才顯示 */
+      hint?: string
       cue?: string
       segments: Segment[]
       /** 每個空格可接受的寫法，第一個是標準答案 */
@@ -61,6 +68,8 @@ export type Exercise =
       itemId: string
       lang: string
       instruction: string
+      /** 題目的提示，按「提示」才顯示 */
+      hint?: string
       prompt: string
       accepted: string[]
       explanation?: string
@@ -108,6 +117,15 @@ export function splitAlternatives(text: string): string[] {
     .filter(Boolean)
 }
 
+/** 單一拉丁字母詞提供首尾提示；至少保留一個隱藏字母。 */
+export function blankSpellingHint(accepted: readonly string[]): string | undefined {
+  if (accepted.length !== 1 || !/^[a-z]{4,}$/i.test(accepted[0])) return undefined
+  const word = accepted[0]
+  const suffixLength = /ing$/i.test(word) ? 4 : /ed$/i.test(word) ? 3 : 1
+  const visibleSuffix = Math.min(suffixLength, word.length - 2)
+  return `${word[0]}__${word.slice(-visibleSuffix)}`
+}
+
 /** 把「She {{is}} a {{teacher|tutor}}.」拆成文字與空格。 */
 export function parseBlanks(prompt: string): { segments: Segment[]; blanks: string[][] } {
   const segments: Segment[] = []
@@ -128,10 +146,8 @@ export function fillBlanks(segments: Segment[], blanks: string[][]): string {
   return segments.map((s) => (typeof s === 'string' ? s : blanks[s.blank][0])).join('')
 }
 
-/** 題目有指定支援的系統語言時，必須與目前系統語言一致才考。 */
-export function questionSupportsSystemLang(q: Question, systemLang: string): boolean {
-  return !q.systemLang || q.systemLang === systemLang
-}
+/** 題目的說明文字（作答說明、提示、解析）都有目前系統語言的版本才考（規則在 shared/questionText.ts） */
+export { questionSupportsSystemLang } from './questionText.ts'
 
 /** 填空題的提示：題目連到的詞義用系統語言寫的定義，雙語模式另補系統語言的翻譯。 */
 function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang: string }): string | undefined {
@@ -151,19 +167,67 @@ function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang
       return [trans, def].filter(Boolean).join(' — ')
     })
     .filter(Boolean)
-  return entries.length ? entries.join('；') : undefined
+  return entries.length ? maskAnswers(entries.join('；'), cueAnswers(q, context.graph)) : undefined
 }
 
-const DEFAULT_INSTRUCTION = {
-  mcq: '選出正確的答案',
+/** 填空題不能在提示裡看到的字：每個空格可接受的寫法，加上連到的詞本身 */
+function cueAnswers(q: Question, graph: ContentGraph): string[] {
+  const blanks = [...q.prompt.matchAll(BLANK_PATTERN)].flatMap((m) => m[1].split('|'))
+  const forms = q.senseIds.map((sid) => graph.word(sid)?.lexeme.form ?? '')
+  return [...blanks, ...forms].map((a) => a.trim()).filter((a) => a.length >= 2)
+}
+
+/**
+ * 把答案從提示裡遮掉（例：定義寫了「如 local cuisine」，答案是 cuisine）。不分大小寫；
+ * 拼音文字前面接著字母時不遮（避免遮到別的詞的中間），後面可以接字尾（cuisines → ＿＿s）。
+ */
+export function maskAnswers(text: string, answers: readonly string[]): string {
+  const patterns = [...new Set(answers)]
+    .sort((a, b) => b.length - a.length)
+    .map((a) => {
+      const escaped = a.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      // 拼音文字才看前一個字：中文、韓文的字本身就是 letter，不能這樣判斷
+      return /^\p{Script=Latin}/u.test(a) ? `(?<!\\p{L})${escaped}` : escaped
+    })
+  if (!patterns.length) return text
+  return text.replace(new RegExp(patterns.join('|'), 'giu'), '＿＿')
+}
+
+/**
+ * 題型的作答說明。選擇、多選、填空一律用這裡的（格式統一）；只有改寫用題目自己的 instruction（說要怎麼改）。
+ */
+export const DEFAULT_INSTRUCTION = {
+  mcq: '選出最適合的答案',
   multi_select: '選出所有正確的答案（可複選）',
   fill_in_blank: '填入空格',
   transform: '改寫句子',
 } as const
 
+/**
+ * 題目的提示：有 hint 用 hint。選擇、多選、填空的舊題目把細節寫在 instruction 裡
+ * （例：「填入名詞（不可知論者）」「選出最常搭配「skills」的動詞」），有「」或（）的當提示用；
+ * 「填入適當的詞」這種一般說明直接省略。改寫的 instruction 是作答說明，不當提示。
+ */
+export function questionHint(q: Pick<Question, 'type' | 'instruction' | 'hint' | 'systemLang'>, systemLang?: string): string | undefined {
+  const hint = questionTextIn(q, 'hint', systemLang)
+  if (hint) return hint
+  const instruction = questionTextIn(q, 'instruction', systemLang)
+  if (q.type === 'transform' || !instruction) return undefined
+  return /[「」（）()]/.test(instruction) ? instruction : undefined
+}
+
 export function questionExercise(q: Question, context?: { graph: ContentGraph; systemLang: string }): Exercise {
-  const instruction = q.instruction ?? DEFAULT_INSTRUCTION[q.type]
-  const base = { itemType: 'question' as const, itemId: q.id, lang: q.lang, instruction, explanation: q.explanation }
+  const systemLang = context?.systemLang
+  const instruction =
+    q.type === 'transform' ? (questionTextIn(q, 'instruction', systemLang) ?? DEFAULT_INSTRUCTION.transform) : DEFAULT_INSTRUCTION[q.type]
+  const base = {
+    itemType: 'question' as const,
+    itemId: q.id,
+    lang: q.lang,
+    instruction,
+    hint: questionHint(q, systemLang),
+    explanation: questionTextIn(q, 'explanation', systemLang),
+  }
   if (q.type === 'mcq') {
     return {
       ...base,

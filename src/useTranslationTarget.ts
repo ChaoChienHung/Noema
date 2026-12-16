@@ -6,7 +6,7 @@ import type { Target } from './wordDraft.ts'
 export const NEW_SENSE = '__new__'
 
 /**
- * 輸入翻譯時對到的詞義：沒有就新增一個待補的詞（回傳 new），只有一個意思就直接接上，
+ * 輸入翻譯時對到的詞義：沒有就新增一個已鎖定的詞（回傳 new），只有一個意思就直接接上，
  * 有好幾個意思時要使用者選（還沒選時 target 是 undefined）。
  */
 export function useTranslationTarget(graph: ContentGraph, lang: string, text: string) {

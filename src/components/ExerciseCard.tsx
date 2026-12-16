@@ -1,5 +1,5 @@
-import { useEffect, useRef, useState } from 'react'
-import { checkExercise, fillBlanks, type Exercise, type Response } from '../../shared/exercise.ts'
+import { useEffect, useId, useRef, useState } from 'react'
+import { blankSpellingHint, checkExercise, fillBlanks, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { Icon } from './Icon.tsx'
 
@@ -27,6 +27,11 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
   /** 多選題目前勾選的選項 */
   const [picked, setPicked] = useState<string[]>([])
   const [text, setText] = useState('')
+  /** 提示：作答前按了才顯示；對完答案不再補上 */
+  const [showHint, setShowHint] = useState(false)
+  const formId = useId()
+  /** 要按「檢查」的題型（填空、改寫、多選）；選擇題點選項就對答案 */
+  let needsCheck = false
   const [result, setResult] = useState<boolean>()
   const firstInput = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
@@ -79,7 +84,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
     correctAnswer = exercise.answer
     body = (
       <>
-        <div className="exercise-prompt" lang={exercise.lang}>
+        <div className={promptClass(exercise.prompt)} lang={exercise.lang}>
           {exercise.prompt}
         </div>
         {exercise.cue && <p className="exercise-cue">{exercise.cue}</p>}
@@ -113,15 +118,17 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
     )
   } else if (exercise.kind === 'multi') {
     correctAnswer = exercise.answers.join('、')
+    needsCheck = true
     body = (
       <form
+        id={formId}
         className="exercise-form"
         onSubmit={(e) => {
           e.preventDefault()
           if (picked.length) submit({ kind: 'multi', values: picked })
         }}
       >
-        <div className="exercise-prompt" lang={exercise.lang}>
+        <div className={promptClass(exercise.prompt)} lang={exercise.lang}>
           {exercise.prompt}
         </div>
         <div className="options" role="group" aria-label="可複選">
@@ -156,17 +163,14 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
             )
           })}
         </div>
-        {!checked && (
-          <button className="primary check" type="submit" disabled={!picked.length}>
-            檢查 <kbd>Enter</kbd>
-          </button>
-        )}
       </form>
     )
   } else if (exercise.kind === 'blank') {
     correctAnswer = fillBlanks(exercise.segments, exercise.blanks)
+    needsCheck = true
     body = (
       <form
+        id={formId}
         className="exercise-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -184,6 +188,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
                 ref={seg.blank === 0 ? firstInput : undefined}
                 className="blank-input"
                 aria-label={`第 ${seg.blank + 1} 格`}
+                placeholder={blankSpellingHint(exercise.blanks[seg.blank])}
                 autoComplete="off"
                 autoCapitalize="off"
                 spellCheck={false}
@@ -199,17 +204,14 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
             ),
           )}
         </p>
-        {!checked && (
-          <button className="primary check" type="submit">
-            檢查 <kbd>Enter</kbd>
-          </button>
-        )}
       </form>
     )
   } else {
     correctAnswer = exercise.accepted[0]
+    needsCheck = true
     body = (
       <form
+        id={formId}
         className="exercise-form"
         onSubmit={(e) => {
           e.preventDefault()
@@ -231,12 +233,29 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           value={text}
           onChange={(e) => setText(e.target.value)}
         />
-        {!checked && (
-          <button className="primary check" type="submit">
-            檢查 <kbd>Enter</kbd>
-          </button>
-        )}
       </form>
+    )
+  }
+
+  /** 回饋的內容（對完答案就不再顯示提示） */
+  function feedbackBody(correct: boolean, live: boolean) {
+    return (
+      <>
+        <p className="feedback-title">
+          <Icon name={correct ? 'check' : 'close'} size={16} />
+          {correct ? '答對了' : '再想想'}
+        </p>
+        {!correct && (
+          <p>
+            正確答案：
+            <strong lang={exercise.lang}>{correctAnswer}</strong>
+          </p>
+        )}
+        {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
+        <button ref={live ? nextButton : undefined} className="primary next" disabled={busy || !live} onClick={onNext} tabIndex={live ? 0 : -1}>
+          繼續 <kbd>Enter</kbd>
+        </button>
+      </>
     )
   }
 
@@ -244,6 +263,11 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
     <article className={checked ? `exercise checked ${result ? 'is-correct' : 'is-wrong'}` : 'exercise'}>
       <div className="exercise-head">
         <p className="exercise-instruction">{exercise.instruction}</p>
+        {exercise.hint && !showHint && !checked && (
+          <button type="button" className="link small exercise-hint-toggle" onClick={() => setShowHint(true)}>
+            提示
+          </button>
+        )}
         {canSpeak() && audio && (
           <button className="icon-button" aria-label={`播放 ${audio}`} title="播放" onClick={() => speak(audio, exercise.lang)}>
             <Icon name="volume" size={16} />
@@ -251,24 +275,36 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
         )}
       </div>
       {body}
-      {checked && (
-        <div className="feedback" role="status">
-          <p className="feedback-title">
-            <Icon name={result ? 'check' : 'close'} size={16} />
-            {result ? '答對了' : '再想想'}
-          </p>
-          {!result && (
-            <p>
-              正確答案：
-              <strong lang={exercise.lang}>{correctAnswer}</strong>
-            </p>
-          )}
-          {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
-          <button ref={nextButton} className="primary next" disabled={busy} onClick={onNext}>
-            繼續 <kbd>Enter</kbd>
-          </button>
+      {/*
+        卡片一開始就是對完答案的大小：看不見的「答錯」版回饋（最長的那種）佔住位置，
+        「檢查」和對完的回饋疊在同一格，所以按下檢查時卡片不會變大。
+      */}
+      <div className="exercise-foot">
+        <div className="feedback reserve" aria-hidden inert>
+          {feedbackBody(false, false)}
         </div>
-      )}
+        {!checked && (needsCheck || (exercise.hint && showHint)) && (
+          // 作答前：「檢查」，按了「提示」時提示出現在它下面（對完答案時回饋蓋在同一個位置）
+          <div className="exercise-foot-live">
+            {needsCheck && (
+              <button className="primary check" type="submit" form={formId} disabled={exercise.kind === 'multi' && !picked.length}>
+                檢查 <kbd>Enter</kbd>
+              </button>
+            )}
+            {exercise.hint && showHint && <p className="exercise-hint">{exercise.hint}</p>}
+          </div>
+        )}
+        {checked && (
+          <div className="feedback" role="status">
+            {feedbackBody(!!result, true)}
+          </div>
+        )}
+      </div>
     </article>
   )
+}
+
+/** 單一字母或短詞用大字；句子（有空白或較長）用句子的字級，和上面的說明比例才不會差太多。 */
+function promptClass(prompt: string): string {
+  return /\s/.test(prompt.trim()) || prompt.length > 12 ? 'exercise-prompt sentence' : 'exercise-prompt'
 }

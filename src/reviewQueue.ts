@@ -3,12 +3,16 @@ import { questionSupportsSystemLang } from '../shared/exercise.ts'
 import type { ContentGraph, WordSense } from '../shared/graph.ts'
 import type { LangSymbol, Question, ReviewState } from '../shared/model.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
+import { senseCardState, symbolCardState } from '../shared/cardState.ts'
 import { isDue } from '../shared/srs.ts'
 
 /** exercise：字母與題目，用練習題複習；sense：單字（一個詞義一張），用字卡複習 */
 export type Deck = 'exercise' | 'sense'
 
 export type ReviewFilter = 'all' | 'sense' | 'mcq' | 'multi_select' | 'fill_in_blank' | 'transform' | 'symbol'
+/** 複習的題型（不含「全部」），右邊篩選欄的多選 */
+export const REVIEW_TYPES = ['sense', 'symbol', 'mcq', 'multi_select', 'fill_in_blank', 'transform'] as const
+export type ReviewType = (typeof REVIEW_TYPES)[number]
 
 export type ExerciseItem = { itemType: 'symbol'; symbol: LangSymbol } | { itemType: 'question'; question: Question }
 
@@ -49,7 +53,7 @@ function toReviewItem(e: ExerciseItem): ReviewItem {
   return e.itemType === 'symbol' ? { kind: 'symbol', symbol: e.symbol } : { kind: 'question', question: e.question }
 }
 
-function matchesFilter(item: ReviewItem, filter: ReviewFilter): boolean {
+export function matchesFilter(item: ReviewItem, filter: ReviewFilter): boolean {
   if (filter === 'all') return true
   if (filter === 'sense' || filter === 'symbol') return item.kind === filter
   return item.kind === 'question' && item.question.type === filter
@@ -68,29 +72,30 @@ function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
 const FILTERS: readonly ReviewFilter[] = ['all', 'sense', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol']
 
 /**
- * 學習語言的 SM-2 單題複習佇列與今天到期的項目。
+ * 語言篩選選到的語言（可以好幾個）的 SM-2 單題複習佇列與今天到期的項目。
  * - 屬於某一集的字母與題目，要先在學習路線上練習過才會進複習；字母依學習順序排在題目前面。
  * - 掛在 Passage（閱讀測驗）底下的題目不進單題複習，留在「閱讀測驗」以題組為單位練習。
- * - 缺系統語言定義的單字卡是鎖住的，不進複習（見 ContentGraph.missing）。
+ * - 只有學習中的單字卡進複習（shared/cardState.ts）：沒有進度、鎖回去、缺系統語言定義的都是已鎖定，已熟練的不再到期。
  * - 同詞錯開：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一張，其他意思延到明天；
  *   好幾張同時到期時，先出最早到期的那張。不改排程，只是今天不列。
  */
 export function buildQueue(
   graph: ContentGraph,
   progress: ReviewState[],
-  learnLang: string,
+  langs: readonly string[],
   systemLang: string,
   today: string,
 ): ReviewQueue {
   const states = new Map(progress.map((s) => [reviewKey(s), s]))
   const seen = new Set(states.keys())
   const symbols = graph.content.symbols
-    .filter((s) => s.lang === learnLang && isIntroduced(s, 'symbol', s.id, seen))
+    // 字母卡和單字卡一樣：只有學習中的卡進複習（已鎖定的要先解鎖）
+    .filter((s) => langs.includes(s.lang) && symbolCardState(states.get(reviewKey({ itemType: 'symbol', itemId: s.id }))).status === 'learning')
     .sort((a, b) => a.order - b.order)
   const questions = graph.content.questions.filter(
     (q) =>
       !q.passageId &&
-      q.lang === learnLang &&
+      langs.includes(q.lang) &&
       questionSupportsSystemLang(q, systemLang) &&
       isIntroduced(q, 'question', q.id, seen),
   )
@@ -98,7 +103,10 @@ export function buildQueue(
     ...symbols.map((symbol) => ({ itemType: 'symbol' as const, symbol })),
     ...questions.map((question) => ({ itemType: 'question' as const, question })),
   ]
-  const words = graph.words(learnLang).filter((w) => !graph.missing(w.sense.id, systemLang).length)
+  const words = langs.flatMap((lang) => graph.words(lang)).filter((w) => {
+    const state = states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id }))
+    return senseCardState(state, graph.missing(w.sense.id, systemLang).length > 0).status !== 'locked'
+  })
 
   const stateFor = (item: ReviewItem): ReviewState | undefined =>
     states.get(reviewKey({ itemType: item.kind, itemId: reviewItemId(item) }))
@@ -111,7 +119,7 @@ export function buildQueue(
     words.filter((w) => stateOfWord(w)?.lastReviewedAt && localDate(stateOfWord(w)!.lastReviewedAt!) === today).map((w) => w.lexeme.id),
   )
   const dueCandidates = words.filter((w) => isDue(stateOfWord(w), today))
-  // 同一個詞先出最早到期的意思（還沒學的排在已排程的後面）
+  // 同一個詞先出最早到期的意思
   const firstDue = new Map<string, WordSense>()
   for (const w of [...dueCandidates].sort((a, b) => (stateOfWord(a)?.dueDate ?? '9999').localeCompare(stateOfWord(b)?.dueDate ?? '9999'))) {
     if (!firstDue.has(w.lexeme.id)) firstDue.set(w.lexeme.id, w)

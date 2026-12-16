@@ -1,12 +1,21 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { checkExercise, isAccepted, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, symbolExercise } from '../shared/exercise.ts'
+import { blankSpellingHint, checkExercise, DEFAULT_INSTRUCTION, isAccepted, maskAnswers, questionHint, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, symbolExercise } from '../shared/exercise.ts'
 import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, questionSchema, type ContentData, type LangSymbol } from '../shared/model.ts'
 import { buildQueue } from '../src/reviewQueue.ts'
 
 describe('答案比對', () => {
+  it('填空提示保留首尾與詞尾變化，避免洩漏短詞或誤導其他答案', () => {
+    expect(blankSpellingHint(['swimming'])).toBe('s__ming')
+    expect(blankSpellingHint(['walked'])).toBe('w__ked')
+    expect(blankSpellingHint(['desolate'])).toBe('d__e')
+    expect(blankSpellingHint(['sing'])).toBe('s__ng')
+    expect(blankSpellingHint(['are'])).toBeUndefined()
+    expect(blankSpellingHint(['is not'])).toBeUndefined()
+    expect(blankSpellingHint(['teacher', 'tutor'])).toBeUndefined()
+  })
   it('忽略大小寫、空白、彎引號與句尾標點，接受 | 分隔的寫法', () => {
     expect(isAccepted("  she ISN’T   busy ", ["She is not busy.", "She isn't busy."])).toBe(true)
     expect(isAccepted('She is busy', ['She is not busy.'])).toBe(false)
@@ -43,7 +52,7 @@ describe('題目練習', () => {
     expect(checkExercise(write, { kind: 'write', value: 'are you from taiwan' })).toBe(true)
   })
 
-  it('依題目支援的系統語言篩選是否出題，並對填空題補上定義與翻譯提示', () => {
+  it('說明文字沒有目前系統語言的題目不出題，並對填空題補上定義與翻譯提示', () => {
     const parsed = parseExchangeFile({
       format: 'noema',
       version: 2,
@@ -67,6 +76,7 @@ describe('題目練習', () => {
           type: 'fill_in_blank',
           lang: 'en',
           systemLang: 'zh-Hant',
+          hint: '形容很出色的東西',
           prompt: 'The local cuisine was {{phenomenal}}.',
           senseIds: ['s.en.phenomenal'],
           source: 'manual',
@@ -91,9 +101,9 @@ describe('題目練習', () => {
     expect(questionSupportsSystemLang(qZh, 'en')).toBe(false)
     expect(questionSupportsSystemLang(qAny, 'en')).toBe(true)
 
-    const zhQueue = buildQueue(graph, [], 'en', 'zh-Hant', '2026-12-13')
+    const zhQueue = buildQueue(graph, [], ['en'], 'zh-Hant', '2026-12-13')
     expect(zhQueue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.zh', 'q.any'])
-    const enQueue = buildQueue(graph, [], 'en', 'en', '2026-12-13')
+    const enQueue = buildQueue(graph, [], ['en'], 'en', '2026-12-13')
     expect(enQueue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.any'])
 
     const bilingualBlank = questionExercise(qZh, { graph, systemLang: 'zh-Hant' })
@@ -189,5 +199,30 @@ describe('多選題', () => {
     expect(checkExercise(ex, { kind: 'multi', values: ['large'] })).toBe(false)
     expect(checkExercise(ex, { kind: 'multi', values: ['large', 'huge', 'tiny'] })).toBe(false)
     expect(checkExercise(ex, { kind: 'multi', values: [] })).toBe(false)
+  })
+})
+
+describe('題目格式統一：作答說明與提示', () => {
+  const base = { id: 'q.x', lang: 'en', prompt: 'p', senseIds: [], source: 'manual' as const, tags: [] }
+  it('選擇、多選、填空用題型的作答說明，題目自己的細節變成提示', () => {
+    expect(questionHint({ type: 'mcq', instruction: '選出最自然搭配「idea sounds ___」的形容詞' })).toBe('選出最自然搭配「idea sounds ___」的形容詞')
+    expect(questionHint({ type: 'fill_in_blank', instruction: '填入名詞（不可知論者）' })).toBe('填入名詞（不可知論者）')
+    expect(questionHint({ type: 'fill_in_blank', instruction: '填入適當的詞' })).toBeUndefined()
+    expect(questionHint({ type: 'mcq', instruction: '選出「x」', hint: '提示' })).toBe('提示')
+    const ex = questionExercise({ ...base, type: 'mcq', instruction: '選出「x」', options: ['a', 'b', 'c'], answer: 'a' })
+    expect(ex.instruction).toBe(DEFAULT_INSTRUCTION.mcq)
+    expect(ex.hint).toBe('選出「x」')
+  })
+  it('改寫題的 instruction 是作答說明，不當提示', () => {
+    expect(questionHint({ type: 'transform', instruction: '改成否定句（用 not）' })).toBeUndefined()
+    expect(questionExercise({ ...base, type: 'transform', instruction: '改成否定句', answer: 'x' }).instruction).toBe('改成否定句')
+  })
+
+  it('填空題的提示把答案遮掉', () => {
+    expect(maskAnswers('料理、菜系（如 local / regional Cuisine）', ['cuisine'])).toBe('料理、菜系（如 local / regional ＿＿）')
+    expect(maskAnswers('regional cuisines', ['cuisine'])).toBe('regional ＿＿s')
+    expect(maskAnswers('a haute-cuisine x', ['cuisine'])).toBe('a haute-＿＿ x')
+    expect(maskAnswers('recuisine', ['cuisine'])).toBe('recuisine')
+    expect(maskAnswers('用來形容托兒所', ['托兒所'])).toBe('用來形容＿＿')
   })
 })

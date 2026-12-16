@@ -55,15 +55,20 @@ describe('補充用法與例句', () => {
   })
 
   it('併進詞義：已有的用法說明不覆蓋，重複的例句略過', () => {
-    const sense = { ...graph().sense('s.rusa')!, note: '原本的' }
+    const g = graph()
+    const word = g.word('s.rusa')!
+    const fresh = enrichedSense(word, { senseId: 's.rusa', note: '新的', examples: [] }, 'zh-Hant')
+    // 印尼文的詞、系統語言中文：用法說明寫進中文那一份，不是 note（原文）
+    expect(fresh?.noteTranslations).toEqual({ 'zh-Hant': '新的' })
+    expect(fresh?.note).toBeUndefined()
+    const sense = { ...word.sense, noteTranslations: { 'zh-Hant': '原本的' } }
     const next = enrichedSense(
-      sense,
+      { ...word, sense },
       { senseId: 's.rusa', note: '新的', examples: [{ text: 'Ada rusa.' }, { text: 'Rusa itu cepat.', translation: '那隻鹿很快。' }] },
       'zh-Hant',
-      false,
     )
-    expect(next?.note).toBe('原本的')
+    expect(next?.noteTranslations).toEqual({ 'zh-Hant': '原本的' })
     expect(next?.examples).toEqual([{ text: 'Ada rusa.' }, { text: 'Rusa itu cepat.', translations: { 'zh-Hant': '那隻鹿很快。' } }])
-    expect(enrichedSense(sense, { senseId: 's.rusa', note: '新的', examples: [{ text: 'Ada rusa.' }] }, 'zh-Hant', false)).toBeUndefined()
+    expect(enrichedSense({ ...word, sense }, { senseId: 's.rusa', note: '新的', examples: [{ text: 'Ada rusa.' }] }, 'zh-Hant')).toBeUndefined()
   })
 })

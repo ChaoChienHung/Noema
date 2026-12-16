@@ -1,11 +1,12 @@
 import { useState } from 'react'
-import type { ContentGraph, WordSense } from '../../shared/graph.ts'
-import { languageName } from '../../shared/languages.ts'
+import { noteIn, withNoteIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
+
 import type { Sense } from '../../shared/model.ts'
 import { api, ApiError } from '../api.ts'
-import { isMonolingual, type Settings } from '../settings.ts'
+import type { Settings } from '../settings.ts'
 import { exampleOf, toExchangeFile } from '../wordDraft.ts'
 import { FieldLabel } from './FieldLabel.tsx'
+import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 
@@ -18,19 +19,22 @@ interface Props {
 }
 
 /**
- * 編輯一個詞義：系統語言的定義、用法說明、例句（可附系統語言的翻譯）。
- * 詞本身語言的定義是選填，按了「加…定義」才出現（需要時才填，不一次要求好幾種語言）。
+ * 編輯一個詞義，欄位規則和新增單字相同（docs/design/card-language-design.md〈新增卡片〉）：
+ * - 系統語言的定義（必填）；詞和系統語言不同語言時，多一個選填的原文定義。
+ * - 用法說明編輯的是系統語言那一份（noteIn），其他語言的版本保留不動。
+ * - 例句是原文，詞和系統語言不同語言時可附系統語言的翻譯。
  * 寫入走一般的匯入流程，以這份為準覆蓋原本的詞義。
  */
 export function SenseEditor({ word, settings, onChange, onDone }: Props) {
   const { lexeme, sense } = word
   const { systemLang } = settings
-  const mono = isMonolingual(settings)
   const sameLang = lexeme.lang === systemLang
+  const mono = sameLang
+  const system = langInText(systemLang)
+  const own = langInText(lexeme.lang)
   const [definition, setDefinition] = useState((sameLang ? sense.definition : sense.definitionTranslations?.[systemLang]) ?? '')
   const [ownDefinition, setOwnDefinition] = useState(sameLang ? '' : (sense.definition ?? ''))
-  const [showOwn, setShowOwn] = useState(!sameLang && !!sense.definition)
-  const [note, setNote] = useState(sense.note ?? '')
+  const [note, setNote] = useState(noteIn(word, systemLang) ?? '')
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
   )
@@ -39,7 +43,7 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
 
   function build(): Sense {
-    const { definition: _d, definitionTranslations: _t, note: _n, ...rest } = sense
+    const { definition: _d, definitionTranslations: _t, note: _n, noteTranslations: _nt, ...rest } = withNoteIn(word, systemLang, note)
     const translations = { ...sense.definitionTranslations }
     let own: string | undefined
     if (sameLang) own = definition.trim() || undefined
@@ -52,7 +56,8 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
       ...rest,
       ...(own ? { definition: own } : {}),
       ...(Object.keys(translations).length ? { definitionTranslations: translations } : {}),
-      ...(note.trim() ? { note: note.trim() } : {}),
+      ...(_n ? { note: _n } : {}),
+      ...(_nt ? { noteTranslations: _nt } : {}),
       examples: examples
         .filter((ex) => ex.text.trim())
         .map((ex) => {
@@ -86,25 +91,36 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
     <form className="sense-editor" onSubmit={(e) => void submit(e)}>
       <label className="field">
         <FieldLabel text="定義" lang={systemLang} />
-        <textarea className="prose-input" rows={2} lang={systemLang} value={definition} onChange={(e) => setDefinition(e.target.value)} />
-      </label>
-      {!sameLang &&
-        (showOwn ? (
-          <label className="field">
-            <FieldLabel text="定義" lang={lexeme.lang} optional />
-            <textarea className="prose-input" rows={2} lang={lexeme.lang} value={ownDefinition} onChange={(e) => setOwnDefinition(e.target.value)} />
-          </label>
-        ) : (
-          <button type="button" className="ghost-button small" onClick={() => setShowOwn(true)}>
-            <Icon name="plus" size={14} /> 加{languageName(lexeme.lang)}的定義
-          </button>
-        ))}
-      <label className="field">
-        <FieldLabel text="用法說明" optional />
         <textarea
           className="prose-input"
           rows={2}
-          placeholder="語感、搭配詞、正式程度、地區差異…"
+          lang={systemLang}
+          required
+          placeholder={`用${system}寫，必填`}
+          value={definition}
+          onChange={(e) => setDefinition(e.target.value)}
+        />
+      </label>
+      {!sameLang && (
+        <label className="field">
+          <FieldLabel text="定義" lang={lexeme.lang} optional />
+          <textarea
+            className="prose-input"
+            rows={2}
+            lang={lexeme.lang}
+            placeholder={`用${own}寫，選填`}
+            value={ownDefinition}
+            onChange={(e) => setOwnDefinition(e.target.value)}
+          />
+        </label>
+      )}
+      <label className="field">
+        <FieldLabel text="用法說明" lang={systemLang} optional />
+        <textarea
+          className="prose-input"
+          rows={2}
+          lang={systemLang}
+          placeholder={`用${system}寫，選填：語感、搭配詞、正式程度、地區差異…`}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
@@ -114,11 +130,11 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
         {examples.map((ex) => (
           <div key={ex.key} className="example-edit">
             <div className="example-edit-fields">
-              <input lang={lexeme.lang} placeholder="例句" value={ex.text} onChange={(e) => updateExample(ex.key, { text: e.target.value })} />
+              <input lang={lexeme.lang} placeholder={`${own}的句子`.trim()} value={ex.text} onChange={(e) => updateExample(ex.key, { text: e.target.value })} />
               {!mono && (
                 <input
                   lang={systemLang}
-                  placeholder={`翻譯（${languageName(systemLang)}，選填）`}
+                  placeholder={`${system}翻譯，選填`.trim()}
                   value={ex.translation}
                   onChange={(e) => updateExample(ex.key, { translation: e.target.value })}
                 />
@@ -147,7 +163,7 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
         <button type="button" className="link" onClick={onDone}>
           取消
         </button>
-        <button className="primary" type="submit" disabled={busy}>
+        <button className="primary" type="submit" disabled={busy || !definition.trim()}>
           儲存
         </button>
       </div>

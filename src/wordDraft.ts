@@ -15,6 +15,7 @@ export interface Draft {
     definition?: string
     definitionTranslations?: Record<string, string>
     note?: string
+    noteTranslations?: Record<string, string>
     examples: { text: string; translations?: Record<string, string> }[]
     source: Source
   }[]
@@ -23,12 +24,13 @@ export interface Draft {
 
 export const emptyDraft = (): Draft => ({ lexemes: [], senses: [], relations: [] })
 
-/** 關係的另一端：現有的詞義，或當場新增的詞（新的詞義，還沒有定義，是一張待補的卡）。 */
+/** 關係的另一端：現有的詞義，或當場新增的詞（新的詞義，還沒有定義，是一張已鎖定的卡）。 */
 export type Target = { kind: 'existing'; senseId: string } | { kind: 'new'; lang: string; form: string }
 
 /**
  * 加一個新的詞義。同一語言已經有寫法相同的詞時接在它底下（一詞多義），否則建立新詞。
  * definitions 以語言代碼為鍵：和詞同語言的放進 definition，其他語言的放進 definitionTranslations。
+ * notes（用法說明）同樣：和詞同語言的放進 note，其他語言的放進 noteTranslations。
  * 回傳新詞義的 ID；form 是空白時回傳 undefined。
  */
 export function addSense(
@@ -39,7 +41,7 @@ export function addSense(
   extra: {
     pronunciation?: string
     definitions?: Record<string, string>
-    note?: string
+    notes?: Record<string, string>
     example?: string
     /** 例句的翻譯：語言代碼 → 文字 */
     exampleTranslations?: Record<string, string>
@@ -63,13 +65,15 @@ export function addSense(
     })
   }
   const { definition, definitionTranslations } = splitDefinitions(lang, extra.definitions)
+  const notes = splitDefinitions(lang, extra.notes)
   const id = `sense.${crypto.randomUUID()}`
   draft.senses.push({
     id,
     lexemeId,
     ...(definition ? { definition } : {}),
     ...(definitionTranslations ? { definitionTranslations } : {}),
-    ...(extra.note?.trim() ? { note: extra.note.trim() } : {}),
+    ...(notes.definition ? { note: notes.definition } : {}),
+    ...(notes.definitionTranslations ? { noteTranslations: notes.definitionTranslations } : {}),
     examples: extra.example?.trim() ? [exampleOf(extra.example, extra.exampleTranslations)] : [],
     source: extra.source ?? 'manual',
   })
@@ -90,7 +94,7 @@ export function relate(graph: ContentGraph, draft: Draft, a: string, kind: Relat
   draft.relations.push(relation)
 }
 
-/** 把「語言 → 定義」分成詞本身語言的 definition 與其他語言的 definitionTranslations；空白的略過。 */
+/** 把「語言 → 文字」分成詞本身語言的那一份與其他語言的版本（定義、用法說明共用）；空白的略過。 */
 export function splitDefinitions(
   lang: string,
   definitions: Record<string, string> = {},

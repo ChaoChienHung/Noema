@@ -13,12 +13,14 @@ import { languageName } from '../../shared/languages.ts'
 import { emptyContent, type Passage, type PracticeSession, type Question } from '../../shared/model.ts'
 import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
-import type { Settings } from '../settings.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
+import { LangPicker } from '../components/LangPicker.tsx'
 
 interface Props {
   graph: ContentGraph
   practiceSessions: PracticeSession[]
   settings: Settings
+  updateSettings: UpdateSettings
   onChange: () => Promise<void>
   onOpenPacks: () => void
 }
@@ -34,29 +36,29 @@ interface GradedQuestion {
  * 閱讀測驗（題組模式，零 AI 依賴）：
  * 以「文章（Passage）+ 題組」為單位一次作答與計分，紀錄存於 practiceSessions（不進 SM-2）。
  */
-export function ReadingView({ graph, practiceSessions, settings, onChange, onOpenPacks }: Props) {
-  const { learnLang, systemLang } = settings
+export function ReadingView({ graph, practiceSessions, settings, updateSettings, onChange, onOpenPacks }: Props) {
+  const { langs, systemLang } = settings
   const [activeId, setActiveId] = useState<string>()
   const [creating, setCreating] = useState(false)
 
   const passages = useMemo(
-    () => graph.content.passages.filter((p) => p.lang === learnLang),
-    [graph, learnLang],
+    () => graph.content.passages.filter((p) => langs.includes(p.lang)),
+    [graph, langs],
   )
   const questionsByPassage = useMemo(() => {
     const map = new Map<string, Question[]>()
     for (const q of graph.content.questions) {
-      if (!q.passageId || q.lang !== learnLang || !questionSupportsSystemLang(q, systemLang)) continue
+      if (!q.passageId || !langs.includes(q.lang) || !questionSupportsSystemLang(q, systemLang)) continue
       const list = map.get(q.passageId) ?? []
       list.push(q)
       map.set(q.passageId, list)
     }
     return map
-  }, [graph, learnLang, systemLang])
+  }, [graph, langs, systemLang])
 
   const readingHistory = useMemo(
-    () => practiceSessions.filter((s) => s.mode === 'reading' && s.lang === learnLang),
-    [practiceSessions, learnLang],
+    () => practiceSessions.filter((s) => s.mode === 'reading' && langs.includes(s.lang)),
+    [practiceSessions, langs],
   )
 
   const activePassage = passages.find((p) => p.id === activeId)
@@ -78,7 +80,7 @@ export function ReadingView({ graph, practiceSessions, settings, onChange, onOpe
       <div className="row spread">
         <div>
           <p className="muted small">
-            {languageName(learnLang)} 閱讀測驗：以文章題組為單位作答與記分，不拆進 SM-2 單題流。
+            閱讀測驗：以文章題組為單位作答與記分，不拆進 SM-2 單題流。
           </p>
         </div>
         <button className={creating ? '' : 'primary'} onClick={() => setCreating((v) => !v)}>
@@ -88,7 +90,8 @@ export function ReadingView({ graph, practiceSessions, settings, onChange, onOpe
 
       {creating && (
         <QuickPassageForm
-          learnLang={learnLang}
+          initialLang={settings.lastLang}
+          onLang={(lastLang) => updateSettings({ lastLang })}
           systemLang={systemLang}
           onCreated={async (passageId) => {
             setCreating(false)
@@ -103,7 +106,7 @@ export function ReadingView({ graph, practiceSessions, settings, onChange, onOpe
           <span className="empty-icon">
             <Icon name="package" size={28} />
           </span>
-          <h2>還沒有 {languageName(learnLang)} 的閱讀文章</h2>
+          <h2>還沒有{langs.length === 1 ? ` ${languageName(langs[0])} ` : ''}的閱讀文章</h2>
           <p className="muted">點上方「新增文章題組」自己建立，或到「內容」匯入帶 Passage 的內容包。</p>
           <div className="row">
             {!creating && (
@@ -455,14 +458,17 @@ function PassageRunner({
 }
 
 function QuickPassageForm({
-  learnLang,
+  initialLang,
+  onLang,
   systemLang,
   onCreated,
 }: {
-  learnLang: string
+  initialLang: string
+  onLang: (lang: string) => void
   systemLang: string
   onCreated: (passageId: string) => Promise<void>
 }) {
+  const [learnLang, setLearnLang] = useState(initialLang)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
   const [prompt, setPrompt] = useState('')
@@ -520,13 +526,21 @@ function QuickPassageForm({
   return (
     <form className="panel" onSubmit={(e) => void submit(e)}>
       <h3>建立閱讀文章與第一題（MCQ）</h3>
+      <LangPicker
+        label="文章的語言"
+        value={learnLang}
+        onChange={(lang) => {
+          setLearnLang(lang)
+          onLang(lang)
+        }}
+      />
       <label className="field">
         <span>文章標題</span>
         <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例：At the Café" />
       </label>
       <label className="field">
         <span>文章內容</span>
-        <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder="貼上學習語言短文…" />
+        <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder={`貼上${languageName(learnLang)}短文…`} />
       </label>
       <label className="field">
         <span>第 1 題題目</span>

@@ -9,12 +9,13 @@ import {
   type SenseEnrichment,
 } from '../../shared/enrichBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
-import type { ContentGraph } from '../../shared/graph.ts'
+import { noteIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Sense } from '../../shared/model.ts'
 import { api, ApiError } from '../api.ts'
 import { senseTitle } from '../senseLabel.ts'
-import type { Settings } from '../settings.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
+import { LangPicker } from './LangPicker.tsx'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 import { OpenLlmButtons } from './OpenLlmButtons.tsx'
@@ -22,6 +23,7 @@ import { OpenLlmButtons } from './OpenLlmButtons.tsx'
 interface Props {
   graph: ContentGraph
   settings: Settings
+  updateSettings: UpdateSettings
   onChange: () => Promise<void>
 }
 
@@ -36,8 +38,10 @@ interface Preview {
  * 補充用法與例句：替已有定義、但缺用法說明或例句的詞義，請 LLM（API 或 Prompt Bridge）補上。
  * 結果先預覽、可逐個取消，確認後一次送 /api/import 覆蓋那些詞義（已有的內容保留）。
  */
-export function EnrichPanel({ graph, settings, onChange }: Props) {
-  const { learnLang, systemLang } = settings
+export function EnrichPanel({ graph, settings, updateSettings, onChange }: Props) {
+  const { systemLang } = settings
+  // 一次補一個語言（預設上次選的）
+  const learnLang = settings.lastLang
   const mono = learnLang === systemLang
   const candidates = useMemo(
     () =>
@@ -77,10 +81,11 @@ export function EnrichPanel({ graph, settings, onChange }: Props) {
 
   const preview = (items: SenseEnrichment[]) => {
     const list = items.flatMap((item) => {
-      const sense = graph.sense(item.senseId)
-      const next = sense && enrichedSense(sense, item, systemLang, mono)
-      if (!sense || !next) return []
-      return [{ next, note: sense.note ? undefined : next.note, examples: next.examples.slice(sense.examples.length) }]
+      const word = graph.word(item.senseId)
+      const next = word && enrichedSense(word, item, systemLang)
+      if (!word || !next) return []
+      const before = noteIn(word, systemLang)
+      return [{ next, note: before ? undefined : noteIn({ ...word, sense: next }, systemLang), examples: next.examples.slice(word.sense.examples.length) }]
     })
     setPreviews(list)
     setAccepted(new Set(list.map((p) => p.next.id)))
@@ -148,11 +153,19 @@ export function EnrichPanel({ graph, settings, onChange }: Props) {
           <Icon name="sparkle" size={16} />
         </span>
         <span className="add-word-title">補充用法與例句</span>
-        <span className="muted small">{candidates.length} 個意思還缺用法說明或例句</span>
+        <span className="muted small">{languageName(learnLang)}有 {candidates.length} 個意思還缺用法說明或例句</span>
       </button>
 
       {open && (
         <div className="enrich-body">
+          <LangPicker
+            label="補哪個語言的卡"
+            value={learnLang}
+            onChange={(lastLang) => {
+              setSelected([])
+              updateSettings({ lastLang })
+            }}
+          />
           <div className="field">
             <span className="field-label">
               要補的意思（已選 {selected.length}，一次最多 {ENRICH_BATCH_LIMIT} 個）
@@ -171,7 +184,7 @@ export function EnrichPanel({ graph, settings, onChange }: Props) {
                 <label key={w.sense.id} className={selected.includes(w.sense.id) ? 'pick chosen' : 'pick'}>
                   <input type="checkbox" checked={selected.includes(w.sense.id)} onChange={() => toggle(w.sense.id)} />
                   <span lang={learnLang}>{senseTitle(graph, w)}</span>
-                  <span className="muted small">{[!w.sense.note && '缺用法', !w.sense.examples.length && '缺例句'].filter(Boolean).join('、')}</span>
+                  <span className="muted small">{[!noteIn(w, systemLang) && '缺用法', !w.sense.examples.length && '缺例句'].filter(Boolean).join('、')}</span>
                 </label>
               ))}
             </div>

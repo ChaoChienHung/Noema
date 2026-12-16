@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { parseExchangeFile } from '../shared/exchange.ts'
-import { ContentGraph, relationAllowed, type WordSense } from '../shared/graph.ts'
+import { ContentGraph, noteIn, relationAllowed, withNoteIn, type WordSense } from '../shared/graph.ts'
 
 const parsed = parseExchangeFile(JSON.parse(await readFile('content/sample-food.json', 'utf8')))
 if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
@@ -121,5 +121,25 @@ describe('ContentGraph（以詞義為中心的局部視圖）', () => {
     expect(graph.lexemesByForm('zh-Hant', ' 飯 ').map((l) => l.id)).toEqual(['lex.zh.fan'])
     expect(graph.lexemesByForm('en', 'RICE').map((l) => l.id)).toEqual(['lex.en.rice'])
     expect(graph.lexemesByForm('id', '飯')).toEqual([])
+  })
+})
+
+describe('用法說明分語言', () => {
+  const now = '2026-12-16T00:00:00.000Z'
+  const lexeme = { id: 'l.id', lang: 'id', form: 'rusa', tags: [], createdAt: now, updatedAt: now }
+  const sense = { id: 's.id', lexemeId: 'l.id', note: 'Kata umum.', noteTranslations: { 'zh-Hant': '常用詞' }, examples: [], source: 'manual' as const }
+
+  it('只取系統語言那一份；和詞同語言時是 note', () => {
+    expect(noteIn({ lexeme, sense }, 'zh-Hant')).toBe('常用詞')
+    expect(noteIn({ lexeme, sense }, 'id')).toBe('Kata umum.')
+    expect(noteIn({ lexeme, sense }, 'en')).toBeUndefined()
+  })
+
+  it('寫回只改那個語言的版本，空白就拿掉', () => {
+    expect(withNoteIn({ lexeme, sense }, 'en', 'common').noteTranslations).toEqual({ 'zh-Hant': '常用詞', en: 'common' })
+    const cleared = withNoteIn({ lexeme, sense }, 'zh-Hant', ' ')
+    expect(cleared.noteTranslations).toBeUndefined()
+    expect(cleared.note).toBe('Kata umum.')
+    expect(withNoteIn({ lexeme, sense }, 'id', '').note).toBeUndefined()
   })
 })

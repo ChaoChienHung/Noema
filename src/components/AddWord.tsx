@@ -1,16 +1,26 @@
-import { useState } from 'react'
-import type { ContentGraph, RelationKind } from '../../shared/graph.ts'
+import { useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { definitionIn, type ContentGraph, type RelationKind } from '../../shared/graph.ts'
+import type { ReviewState } from '../../shared/model.ts'
+import { searchForms } from '../../shared/similarForms.ts'
+import { toDateString } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
+import { senseCardState } from '../../shared/cardState.ts'
+import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { splitForm } from '../../shared/splitForms.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
+import { LANGUAGES } from '../../shared/languages.ts'
 import type { Settings } from '../settings.ts'
 import { addSense, emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FieldLabel } from './FieldLabel.tsx'
+import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
+import { Modal } from './Modal.tsx'
 import { IssueList } from './IssueList.tsx'
 import { Select } from './Select.tsx'
 import { SensePicker, TranslationChoices } from './SensePicker.tsx'
 import { useTranslationTarget } from '../useTranslationTarget.ts'
+import { WordSuggestions } from './WordSuggestions.tsx'
 
 /** 新增單字時能加的關係（翻譯另有欄位） */
 const ROW_KINDS: RelationKind[] = ['synonym', 'antonym', 'contrast']
@@ -22,39 +32,108 @@ interface RelationRow {
 }
 
 /**
- * 新增單字：學習語言的詞＋用系統語言寫的定義（必填），也就是一個新的詞義、一張新的字卡。
- * 只問系統語言的定義；詞本身語言的定義等需要時再到詞庫補（不一次要求填好幾種語言）。
+ * 新增單字：一個新的詞義，也就是一張新的字卡。欄位規則見 docs/design/card-language-design.md〈新增卡片〉。
+ * - 最上面先選卡片語言（預設上次用的）。欄位只看「卡片語言是否等於系統語言」決定，placeholder 寫明語言與必填／選填。
+ * - 系統語言的定義必填；卡片語言不同時多一個選填的原文定義。用法說明存成系統語言那一份（noteIn）。
  * - 同一個詞已經存在時，加的是它的新意思（一詞多義）。
- * - 翻譯（雙語模式、選填）是連到系統語言的詞義；多個詞用「、」分開，每個各自成為一個詞（見 shared/splitForms.ts）。
- * - 用法說明（note）與例句（可附系統語言的翻譯）都是選填。
- * - 可以加多條同義、反義、容易混淆；受詞是現有的詞義，或當場新增的詞（還沒有定義，會是一張待補的鎖住卡）。
+ * - 卡庫裡寫法相近的詞列在單字下方當推薦：點了就改用那個詞（加它的新意思），也可以查看；不點就照常新增。
+ *   翻譯欄同樣推薦系統語言裡已經有的詞。比對都是 shared/similarForms.ts 的 searchForms。
+ * - 翻譯（卡片語言不同時、選填）是連到系統語言的詞義；多個詞用「、」分開，每個各自成為一個詞（見 shared/splitForms.ts）。
+ * - 例句是原文、選填；卡片語言不同時可附系統語言的翻譯。
+ * - 可以加多條同義、反義、容易混淆，只能連同語言的卡；受詞是現有的詞義，或當場新增的詞（還沒有定義，是一張已鎖定的卡）。
  * 全部走一般的匯入流程（驗證、合併、參照檢查）。
  */
-export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; settings: Settings; onChange: () => Promise<void> }) {
-  const { learnLang, systemLang } = settings
-  const mono = learnLang === systemLang
+interface Props {
+  graph: ContentGraph
+  progress: ReviewState[]
+  settings: Settings
+  /** 記住這次選的卡片語言，下次預設用它 */
+  onCardLang: (lang: string) => void
+  onChange: () => Promise<void>
+  /** 在卡庫打開某個詞（新增表單的內容保留） */
+  onOpenWord: (lexemeId: string) => void
+  /** 頁首右上角放「新增單字」按鈕的位置（App 的 page-actions）；沒有時按鈕放在原地 */
+  actionsSlot?: HTMLElement | null
+}
+
+export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpenWord, actionsSlot }: Props) {
+  const { systemLang } = settings
+  const cardLang = settings.lastLang
+  const mono = cardLang === systemLang
+  const system = langInText(systemLang)
+  const own = langInText(cardLang)
   const [open, setOpen] = useState(false)
   const [form, setForm] = useState('')
   const [pronunciation, setPronunciation] = useState('')
   const [translation, setTranslation] = useState('')
+  // 翻譯的語言（預設系統語言）：卡片上只顯示系統語言的翻譯，其他語言的存著，換系統語言時就會出現
+  const [translationLang, setTranslationLang] = useState(systemLang)
+  const transLang = translationLang === cardLang ? systemLang : translationLang
+  const trans = langInText(transLang)
   const [definition, setDefinition] = useState('')
+  const [ownDefinition, setOwnDefinition] = useState('')
   const [note, setNote] = useState('')
   const [example, setExample] = useState('')
   const [exampleTranslation, setExampleTranslation] = useState('')
   const [relations, setRelations] = useState<RelationRow[]>([])
+  // 主要那個詞預設學習中；翻譯、關係另一端新建的詞是已鎖定
+  const [startNow, setStartNow] = useState(true)
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
-  const translationTarget = useTranslationTarget(graph, systemLang, mono ? '' : translation)
+  const translationTarget = useTranslationTarget(graph, transLang, mono ? '' : translation)
 
   // 同一個詞已經有的意思：新增的會是另一個意思
-  const existing = graph.lexemesByForm(learnLang, form)[0]
+  const existing = graph.lexemesByForm(cardLang, form)[0]
   const existingSenses = existing ? graph.sensesOf(existing.id).map((sense) => ({ lexeme: existing, sense })) : []
+
+  // 推薦卡庫裡寫法相近的詞（同一個詞另有「已經有 N 個意思」的說明）
+  const similar = useMemo(() => {
+    const same = new Set(graph.lexemesByForm(cardLang, form).map((l) => l.id))
+    const candidates = graph.content.lexemes.filter((l) => l.lang === cardLang && !same.has(l.id))
+    return searchForms(form, candidates, (l) => l.form, undefined, 5).map((s) => s.item)
+  }, [graph, cardLang, form])
+
+  // 翻譯欄：推薦系統語言裡已經有的詞（多個翻譯用「、」分開時，看正在打的最後一個）
+  const translationParts = translation.split('、')
+  const translationTyping = translationParts[translationParts.length - 1]
+  const translationSuggestions = useMemo(() => {
+    if (mono) return []
+    const same = new Set(graph.lexemesByForm(transLang, translationTyping).map((l) => l.id))
+    const candidates = graph.content.lexemes.filter((l) => l.lang === transLang && !same.has(l.id))
+    return searchForms(translationTyping, candidates, (l) => l.form, undefined, 5).map((s) => s.item)
+  }, [graph, transLang, translationTyping, mono])
+  const states = useMemo(() => progressMap(progress), [progress])
+
+  /** 推薦詞的狀態與第一個意思，例：「學習中 · 運輸工具」；只當翻譯用、沒有定義的詞，例：「已鎖定 · angkutan 的翻譯」 */
+  function describe(lexemeId: string): string {
+    const lexeme = graph.lexeme(lexemeId)!
+    const senses = graph.sensesOf(lexemeId)
+    const cards = senses.map((sense) => ({ state: states.get(senseKey(sense.id)), locked: graph.missing(sense.id, systemLang).length > 0 }))
+    const status =
+      cards.length === 1
+        ? CARD_STATE_LABELS[senseCardState(cards[0].state, cards[0].locked).status]
+        : wordCardSummary(cards, toDateString(new Date()))
+    const of = senses.flatMap((sense) => graph.translations(sense.id).map((t) => t.lexeme.form))
+    if (!senses.some((sense) => definitionIn({ lexeme, sense }, systemLang) || sense.definition) && of.length) {
+      return `${status} · ${[...new Set(of)].join('、')} 的翻譯`
+    }
+    const first = senses[0]
+    const gloss = first
+      ? senseGloss(graph, { lexeme, sense: first }, settings) ||
+        graph
+          .translations(first.id)
+          .map((t) => t.lexeme.form)
+          .join('、')
+      : ''
+    return gloss ? `${status} · ${gloss}` : status
+  }
 
   function reset() {
     setForm('')
     setPronunciation('')
     setTranslation('')
     setDefinition('')
+    setOwnDefinition('')
     setNote('')
     setExample('')
     setExampleTranslation('')
@@ -70,10 +149,10 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
       return
     }
     const draft = emptyDraft()
-    const senseId = addSense(graph, draft, learnLang, form, {
+    const senseId = addSense(graph, draft, cardLang, form, {
       pronunciation,
-      definitions: { [systemLang]: definition },
-      note,
+      definitions: mono ? { [systemLang]: definition } : { [systemLang]: definition, [cardLang]: ownDefinition },
+      notes: { [systemLang]: note },
       example,
       exampleTranslations: mono ? {} : { [systemLang]: exampleTranslation },
       source: 'manual',
@@ -85,21 +164,23 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
       if (target.kind === 'new') placeholders++
       if (other) relate(graph, draft, senseId, kind, other)
     }
-    // 好幾個翻譯（「鹿、梅花鹿」）各自連一個詞：已經有、而且只有一個意思的詞直接連，其他新增待補的
+    // 好幾個翻譯（「鹿、梅花鹿」）各自連一個詞：已經有、而且只有一個意思的詞直接連，其他新增已鎖定的
     const parts = mono ? [] : splitForm(translation)
     if (parts.length > 1) {
       for (const part of parts) {
-        const senses = graph.lexemesByForm(systemLang, part).flatMap((l) => graph.sensesOf(l.id))
-        link('translation', senses.length === 1 ? { kind: 'existing', senseId: senses[0].id } : { kind: 'new', lang: systemLang, form: part })
+        const senses = graph.lexemesByForm(transLang, part).flatMap((l) => graph.sensesOf(l.id))
+        link('translation', senses.length === 1 ? { kind: 'existing', senseId: senses[0].id } : { kind: 'new', lang: transLang, form: part })
       }
     } else if (translationTarget.target) link('translation', translationTarget.target)
     for (const row of relations) if (row.target) link(row.kind, row.target)
     try {
       await api.importContent(toExchangeFile(draft))
+      if (startNow) await api.setLocked({ itemType: 'sense', itemId: senseId }, false)
       setMessage(
         `已新增「${form.trim()}」` +
           (existing ? `（第 ${existingSenses.length + 1} 個意思）` : '') +
-          (placeholders ? `；另外建了待補的詞，補上定義後才會進複習` : ''),
+          (startNow ? '，今天開始複習' : '，先放在已鎖定') +
+          (placeholders ? `；另外建了 ${placeholders} 張已鎖定的卡，補上定義、解鎖後才會複習` : ''),
       )
       setIssues([])
       reset()
@@ -113,70 +194,145 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
   const updateRow = (key: string, patch: Partial<RelationRow>) =>
     setRelations((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
+  const trigger = (
+    <button type="button" className="primary add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}>
+      <Icon name="plus" size={16} />
+      新增單字
+    </button>
+  )
+
   return (
-    <section className={open ? 'panel add-word open' : 'panel add-word'}>
-      <button type="button" className="add-word-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="add-word-icon" aria-hidden="true">
-          <Icon name={open ? 'close' : 'plus'} size={16} />
-        </span>
-        <span className="add-word-title">新增單字</span>
-        {!open && <span className="muted small">一個意思就是一張字卡</span>}
-      </button>
-      {open && (
+    <>
+      {actionsSlot ? createPortal(trigger, actionsSlot) : trigger}
+      <Modal open={open} onClose={() => setOpen(false)} title="新增單字" subtitle="一個意思就是一張字卡">
         <form className="add-word-form" onSubmit={(e) => void submit(e)}>
+          <div className="field wide-all">
+            <span className="field-label" id="card-lang-label">
+              卡片語言
+            </span>
+            <Select
+              value={cardLang}
+              labelId="card-lang-label"
+              options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+              onChange={(v) => {
+                onCardLang(v)
+                translationTarget.setChosen(undefined)
+                setRelations([])
+              }}
+            />
+            <span className="field-hint">
+              {mono ? `和系統語言相同：只要一個定義，沒有翻譯` : `一定要有${system}的定義；${own.trimStart()}的定義、翻譯、例句都是選填`}
+            </span>
+          </div>
           <label className="field">
-            <FieldLabel text="單字" lang={learnLang} />
-            <input lang={learnLang} required autoFocus value={form} onChange={(e) => setForm(e.target.value)} />
+            <FieldLabel text="單字" lang={cardLang} />
+            <input lang={cardLang} required autoFocus placeholder={`${own}的單字`.trim()} value={form} onChange={(e) => setForm(e.target.value)} />
           </label>
           <label className="field">
             <FieldLabel text="讀音" optional />
             <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} />
           </label>
 
+          <WordSuggestions
+            title="卡庫裡相近的詞"
+            items={similar.map((l) => ({ id: l.id, form: l.form, lang: l.lang, info: describe(l.id) }))}
+            pickLabel={(f) => `改用「${f}」，加它的新意思`}
+            onPick={(item) => setForm(item.form)}
+            onView={(item) => {
+              setOpen(false)
+              onOpenWord(item.id)
+            }}
+          />
+
           {existingSenses.length > 0 && (
             <p className="form-note wide-all">
               「{existing!.form}」已經有 {existingSenses.length} 個意思：
-              {existingSenses.map((w) => `${senseTitle(graph, w)} ${senseGloss(graph, w, settings) || '待補'}`).join('；')}。這次會加上新的意思。
+              {existingSenses.map((w) => `${senseTitle(graph, w)} ${senseGloss(graph, w, settings) || '已鎖定'}`).join('；')}。這次會加上新的意思。
             </p>
           )}
 
           <label className="field wide-all">
             <FieldLabel text="定義" lang={systemLang} />
-            <input lang={systemLang} required value={definition} onChange={(e) => setDefinition(e.target.value)} />
+            <input
+              lang={systemLang}
+              required
+              placeholder={`用${system}寫，必填`}
+              value={definition}
+              onChange={(e) => setDefinition(e.target.value)}
+            />
           </label>
-
           {!mono && (
             <label className="field wide-all">
-              <FieldLabel text="翻譯" lang={systemLang} optional />
+              <FieldLabel text="定義" lang={cardLang} optional />
               <input
-                lang={systemLang}
-                placeholder="多個詞用「、」分開，例：揭穿、駁斥"
-                value={translation}
-                onChange={(e) => {
-                  setTranslation(e.target.value)
-                  translationTarget.setChosen(undefined)
-                }}
+                lang={cardLang}
+                placeholder={`用${own}寫，選填`}
+                value={ownDefinition}
+                onChange={(e) => setOwnDefinition(e.target.value)}
               />
             </label>
+          )}
+
+          {!mono && (
+            <div className="field wide-all">
+              <FieldLabel text="翻譯" lang={transLang} optional />
+              <div className="translation-row">
+                <input
+                  lang={transLang}
+                  aria-label="翻譯"
+                  placeholder={`${trans.trimStart()}的詞，選填；多個詞用「、」分開`}
+                  value={translation}
+                  onChange={(e) => {
+                    setTranslation(e.target.value)
+                    translationTarget.setChosen(undefined)
+                  }}
+                />
+                <Select
+                  ariaLabel="翻譯的語言"
+                  className="translation-lang"
+                  value={transLang}
+                  options={LANGUAGES.filter((l) => l.code !== cardLang).map((l) => ({ value: l.code, label: l.name }))}
+                  onChange={(lang) => {
+                    setTranslationLang(lang)
+                    translationTarget.setChosen(undefined)
+                  }}
+                />
+              </div>
+              {transLang !== systemLang && (
+                <span className="field-hint">卡片上只顯示{system.trim()}的翻譯；{trans.trimStart()}的翻譯會存著，換系統語言時出現。</span>
+              )}
+            </div>
+          )}
+          {!mono && (
+            <WordSuggestions
+              title="卡庫裡已經有的詞"
+              items={translationSuggestions.map((l) => ({ id: l.id, form: l.form, lang: l.lang, info: describe(l.id) }))}
+              pickLabel={(f) => `翻譯用「${f}」`}
+              onPick={(item) => {
+                setTranslation([...translationParts.slice(0, -1), item.form].join('、'))
+                translationTarget.setChosen(undefined)
+              }}
+            />
           )}
           {!mono && splitForm(translation).length <= 1 && (
             <TranslationChoices graph={graph} settings={settings} text={translation} state={translationTarget} />
           )}
 
           <label className="field wide-all">
-            <FieldLabel text="用法說明" optional />
+            <FieldLabel text="用法說明" lang={systemLang} optional />
             <textarea
               className="prose-input"
               rows={2}
-              placeholder="語感、搭配詞、正式程度、地區差異…例：美式常用 acclimate (to)；英式常用 acclimatize (to)。"
+              lang={systemLang}
+              placeholder={`用${system}寫，選填：語感、搭配詞、正式程度、地區差異…`}
               value={note}
               onChange={(e) => setNote(e.target.value)}
             />
           </label>
 
           <label className="field wide-all">
-            <FieldLabel text="例句" lang={learnLang} optional />
-            <input lang={learnLang} value={example} onChange={(e) => setExample(e.target.value)} />
+            <FieldLabel text="例句" lang={cardLang} optional />
+            <input lang={cardLang} placeholder={`${own}的句子，選填`.trim()} value={example} onChange={(e) => setExample(e.target.value)} />
           </label>
           {!mono && (
             <label className="field wide-all">
@@ -185,7 +341,7 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
                 lang={systemLang}
                 value={exampleTranslation}
                 disabled={!example.trim()}
-                placeholder={example.trim() ? '' : '先填例句'}
+                placeholder={example.trim() ? `用${system}寫，選填` : '先填例句'}
                 onChange={(e) => setExampleTranslation(e.target.value)}
               />
             </label>
@@ -212,14 +368,14 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
                             const gloss = senseGloss(graph, w, settings)
                             return `${senseTitle(graph, w)}${gloss ? `（${gloss}）` : ''}`
                           })()
-                        : `${row.target.form}（新的詞，待補）`}
+                        : `${row.target.form}（新的詞，已鎖定）`}
                     </span>
                     <button type="button" className="link small" onClick={() => updateRow(row.key, { target: undefined })}>
                       換
                     </button>
                   </span>
                 ) : (
-                  <SensePicker graph={graph} settings={settings} lang={learnLang} onPick={(target) => updateRow(row.key, { target })} />
+                  <SensePicker graph={graph} settings={settings} lang={cardLang} onPick={(target) => updateRow(row.key, { target })} />
                 )}
                 <button
                   type="button"
@@ -242,8 +398,12 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
 
           <div className="form-actions wide-all">
             {message && <p className="message">{message}</p>}
+            <label className="mastered-toggle">
+              <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} />
+              加入後開始複習
+            </label>
             <button type="button" className="link" onClick={() => setOpen(false)}>
-              收起
+              關閉
             </button>
             <button className="primary" type="submit" disabled={!form.trim() || !definition.trim()}>
               加入字卡
@@ -251,8 +411,7 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
           </div>
           <IssueList issues={issues} />
         </form>
-      )}
-      {!open && message && <p className="message">{message}</p>}
-    </section>
+      </Modal>
+    </>
   )
 }

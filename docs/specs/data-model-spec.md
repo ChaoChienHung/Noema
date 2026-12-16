@@ -17,7 +17,7 @@ Sense ──SenseRelation（synonym、antonym、contrast）── Sense
   - 反義（`antonym`，只能同語言）
   - 容易混淆（`contrast`，只能同語言）
 - **一個詞檔只放一個詞**：「揭穿、駁斥（迷思／假說）」這種把好幾個意思寫在一起的，要拆成「揭穿」「駁斥」兩個詞，各自連成翻譯。`shared/splitForms.ts` 在交換格式每次寫入前自動拆：在最外層的 `、`、`；`、`;`、`／` 切開；要拆的詞或沒有定義的詞（純翻譯）去掉括號說明（「適應（新環境、氣候）」→「適應」），不另外留註記：限定語寫在學習語言那個詞義的定義或 `note`。第一個部分沿用原本的詞與詞義 ID（進度跟著走），其他部分併進同寫法的詞或建新詞，連到原詞義的關係改連到每一個部分。
-- **系統語言的詞不算待補**：雙語模式下，系統語言（母語）的詞只是翻譯，不是要學的卡，沒有定義也不鎖、不列在待補（`needsDefinition`，`src/settings.ts`）。單語模式照常要定義。
+- **系統語言的詞也是卡**：翻譯詞（例：rusa 的翻譯「鹿」）沒有定義，是卡庫裡已鎖定（缺資料）的系統語言卡；補上定義、解鎖就能學（見〈字卡與 SRS〉）。
 - **翻譯只看直接連著的詞義，不跨詞推導**：例如英文 you 有「你」與「你們」兩個意思，從 kamu 經過 you 去找中文會找錯，所以不這樣做。沒有直接連著的翻譯就不顯示，讓使用者自己補（見下方「字卡與 SRS」）。
 - **推薦單字**：從已有的關係往外走一步（`ContentGraph.recommend`），只當建議、點了才連上：
   - 同義：同義的同義。
@@ -58,13 +58,13 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | 實體 | 主要欄位 | 識別鍵 | 說明 |
 | --- | --- | --- | --- |
 | Lexeme | `id`、`lang`、`form`、`pronunciation?`、`langData?`、`tags`、時間戳 | `id` | 某語言的一個詞或詞組。語言特有欄位放 `langData`（例：中文量詞 `{ "measureWord": "碗" }`、韓文漢字詞 `{ "hanja": "食事" }`）。`shared/languages.ts` 的 `LANG_DATA_LABELS` 列出的欄位會顯示在詞旁邊。至少要有一個詞義。 |
-| Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`register?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在 `note`；`register` 為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），詞庫的「待補」依它分成自己加的與 AI 推薦的。 |
+| Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`noteTranslations?`、`register?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在用法說明：`note` 是原文（詞本身的語言），`noteTranslations` 是其他語言的版本（和 `definitionTranslations` 同形），畫面只顯示系統語言那一份（`noteIn`）；`register` 為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），卡庫的「已鎖定」可以依它篩出 AI 推薦的。 |
 | SenseRelation | `from`、`type`、`to` | `from:type:to`（兩端排序） | 詞義之間的關係，見下表。不能指向自己。 |
 | Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
 | Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`senseIds[]`、`tags` | `id` | 閱讀測驗文章。 |
-| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`senseIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`systemLang` 為選填的支援系統語言（未填表示不限）；與目前系統語言不一致時不出題。`instruction` 是作答說明（例：「改成過去式」）；`episodeId` 指向學習路線的集。 |
-| ReviewState | `itemType`（`sense` / `symbol` / `question`）、`itemId`、`easeFactor`、`intervalDays`、`repetitions`、`dueDate`、`lastReviewedAt?`、`mastered?` | `itemType:itemId` | 個人 SRS 進度，和內容分開存放。`mastered` 為已熟練：不再進複習。 |
+| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`hint?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`senseIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction`（作答說明，例：「改成過去式」）、`hint`、`explanation` 是**系統語言的說明文字**，以語言代碼為鍵（`{ "zh-Hant": "…" }`），和詞義的 `definitionTranslations` 一樣；`episodeId` 指向學習路線的集。 | |
+| ReviewState | `itemType`（`sense` / `symbol` / `question`）、`itemId`、`easeFactor`、`intervalDays`、`repetitions`、`dueDate`、`lastReviewedAt?`、`mastered?`、`locked?` | `itemType:itemId` | 個人 SRS 進度，和內容分開存放。`mastered` 為已熟練：不再進複習。`locked` 為手動鎖回去的單字卡：不進複習，排程保留。 |
 
 詞義關係（全部對稱，存一次、兩邊都看得到）：
 
@@ -78,7 +78,11 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 題型規則：
 
-- `mcq`：至少兩個 `options`，`answer` 必須是其中之一。
+- **說明文字跟著系統語言**（作者決定，2026-12-16；`shared/questionText.ts`）：畫面只顯示目前系統語言的版本。題目有寫說明文字、但沒有目前系統語言的版本時，和缺定義的卡一樣是**已鎖定**：不出題，題庫標「缺資料」，字母與題目卡標已鎖定。沒有任何說明文字的題目不受系統語言影響。AI 出題與手動表單寫的是字串，解析時存成目前系統語言的版本（`localizeQuestion`）。舊格式是字串，語言看 `systemLang`（沒填就是不限）；`tools/migrate-question-text.ts` 把它們搬成以語言為鍵並拿掉 `systemLang`（先在複本上跑）。
+- **填空題的提示不洩漏答案**：填空題上方的提示由連到的卡的系統語言翻譯與定義組成；裡面出現空格可接受的寫法或詞本身時遮成「＿＿」（`maskAnswers`）。
+
+- **作答說明統一**：選擇、多選、填空的作答說明由題型決定（`shared/exercise.ts` 的 `DEFAULT_INSTRUCTION`），不看題目的 `instruction`；只有改寫題用自己的 `instruction`。這題在考什麼的補充（詞性、搭配、語境）寫在 `hint`，作答時按「提示」才顯示（對完答案不再顯示），不能直接說出答案。舊題目把這些寫在 `instruction` 的，有「」或（）的當提示顯示（`questionHint`），其他（例：「填入適當的詞」）省略。
+- `mcq`：至少兩個 `options`（不必是四個），`answer` 必須是其中之一。
 - `multi_select`：至少兩個不重複的 `options`，`answers`（陣列）至少一個且每個都必須是選項之一；可有多個正確答案（例：選出所有同義詞）。作答時全部選中且沒有多選才算對。
 - `fill_in_blank`：`prompt` 至少有一個 `{{答案}}` 空格；可接受多種寫法時用 `|` 分隔，第一個是標準答案（例：`{{is not|isn't}}`）。
 - `transform`（句子改寫）：`prompt` 是原句，`instruction` 說要怎麼改，`answer` 必填，用 `|` 分隔可接受的寫法。
@@ -107,23 +111,32 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 ## 字卡與 SRS
 
-- 複習與練習分成三個模式（頂層分頁維持「複習」不增不減，內部切換）：
+- 複習與練習分成三個模式，各是側欄的一個分頁（複習、閱讀、實戰）：
   - **SM-2 單題複習（`ReviewView`，零 AI）**：混合單字卡、選擇題、填空題、句子改寫與字母，支援題型篩選器（全部／單字卡／選擇題／填空題／句子改寫／字母），**一題一題**依 SM-2 記憶排程複習；只記錄「複習中（`dueDate`）」與「已熟練（`mastered: true`）」，不另建排程任務。掛在 `passageId` 底下的閱讀題不進入此單題流。
   - **閱讀測驗（`ReadingView`，零 AI）**：以 `Passage` ＋ 所屬題組為單位一次作答與離線判分，結果存成 `PracticeSession`（`mode: 'reading'`、`score`），不進 SM-2 排程。
   - **實戰練習（`PracticeView`，LLM 輔助審核）**：涵蓋對話（`dialogue`）與翻譯（`translation`）練習，支援 Mode A（Prompt Bridge）與 Mode B/C（`/api/ai/practice-review`），將主題、作答與 LLM 評語存為 `PracticeSession`，不進 SM-2 排程。
-  - **練習題規則**：屬於某一集的字母與題目要先在集練過才會進 SM-2 複習；填空題若有連回 `senseIds`，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 4」、答錯記「忘了 1」。
-  - **單字卡**：學習語言的每個詞義就是一張卡，不另外存。進度依詞義記錄（`sense:<senseId>`）。正面是學習語言的詞（一詞多義時帶 ①②），附上這個詞義的第一個例句當語境；背面是這個詞義的定義組（定義、例句、關係與局部圖）。
-  - **鎖住（待補）**：單字卡一定要有**用系統語言寫的定義**（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡鎖住，不進複習，詞庫標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。AI 產生的同義、反義詞若還不在 Vault，就新增一個沒有定義的詞義（`source: ai`），所以一開始就是鎖住的卡；詞庫的「待補」分成自己加的與 AI 推薦的。
+  - **練習題規則**：字母是另一種單字卡，用同一套三個狀態（`symbolCardState`，沒有缺資料）：只有學習中的字母進 SM-2 複習，沒有進度的字母是已鎖定，在「內容」的字母與題目卡解鎖（在學習路線的集裡練過也會有進度）。屬於某一集的題目要先在集練過才會進 SM-2 複習；填空題若有連回 `senseIds`，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 4」、答錯記「忘了 1」。
+  - **卡庫的三個狀態**（`shared/cardState.ts` 的 `senseCardState`，從進度與內容推導、不另外存）：每個詞義都是卡庫裡的一張卡，翻譯詞、AI 推薦的詞、內容包的詞也是。
+    - **已熟練**：進度有 `mastered`，不再複習（已鎖定的卡也可以直接標）。
+    - **已鎖定（缺資料）**：缺系統語言定義。學習中的卡缺資料時進度凍結，補齊後接著用（逾期照算）；沒有進度的卡補齊後還是未啟用，除非補資料時勾了「補上後開始複習」（按卡片的「解鎖」就是勾上的）。
+    - **已鎖定（未啟用）**：沒有進度，或進度有 `locked`（手動鎖回去）。「解鎖」：沒有進度的從頭開始、今天到期；鎖回去的拿掉旗標接著原本的排程。
+    - **學習中**：其他，照 SM-2 排程；只有學習中的卡進複習佇列（`buildQueue`）。
+    - **預設**：「新增單字」主要的詞預設學習中（表單勾選框「加入後開始複習」）；翻譯詞、關係另一端新建的詞、AI 推薦、內容包匯入的詞沒有進度，是已鎖定。
+  - **單字卡**：每個詞義就是一張卡，不另外存。進度依詞義記錄（`sense:<senseId>`）。正面是學習語言的詞（一詞多義時帶 ①②），附上這個詞義的第一個例句當語境；背面是這個詞義的定義組（定義、例句、關係與局部圖）。
+  - **缺資料**：單字卡一定要有**用系統語言寫的定義**（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡是已鎖定（缺資料），不進複習，卡庫標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。AI 產生的同義、反義詞若還不在 Vault，就新增一個沒有定義的詞義（`source: ai`），所以一開始就是已鎖定的卡；卡庫的「已鎖定」可以再分成未啟用、缺資料、AI 推薦、翻譯詞。
   - **翻譯是選填**：只在雙語模式出現，是用 `synonym` 直接連著的系統語言詞義。缺了不鎖，只標成待填（`ContentGraph.needsTranslation`），可以「補翻譯」。單語模式沒有翻譯。
-  - 同義、反義、容易混淆都是選填，有才顯示，跟語言設定無關。
+  - 同義、反義、容易混淆都是選填，有才顯示；只連同語言的卡（跨語言一律是翻譯）。
+  - **單語或雙語看每張卡**：卡片語言（詞的 `lang`）和系統語言相同時，這張卡不顯示翻譯與例句翻譯，用法說明是 `note`；不同時翻譯只顯示連到系統語言詞的，例句翻譯、用法說明只顯示系統語言那一份。其他語言的版本放著不顯示。
+  - **新增與編輯單字卡**：先選卡片語言；系統語言定義必填，卡片語言不同時多一個選填的原文定義；例句一定是原文、選填。完整欄位表與由來見 [card-language-design.md](../design/card-language-design.md)〈新增卡片〉。
   - 字母卡與題目卡不鎖：它們的背面是讀音、例詞與作答說明，本來就跟著內容包。
 - SM-2（`shared/srs.ts`），只用這一種排程：評分 0–5，3 以上算記得；單字卡的四個按鈕為「忘了 1、困難 3、記得 4、簡單 5」。
   - 記得：間隔依 1 天 → 6 天 → `round(間隔 × ease)` 成長，`repetitions + 1`。
   - 忘記：`repetitions` 歸零，間隔 1 天。
   - ease 每次依評分調整，初始 2.5，最低 1.3。
   - 沒有 ReviewState 的項目視為今天到期。
-- **同詞錯開**：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一個意思，其他意思延到明天；好幾個意思同時到期時，先出最早到期的那個（還沒學的排在後面）。不改排程，只是當天不列進複習（`buildQueue`），複習頁顯示延後的張數。
-- **已熟練**：複習後下次間隔超過 365 天（`GRADUATION_DAYS`）時，不自動拿掉，而是問使用者要不要標成已熟練。標了就不再進複習；選「繼續複習」就照 SM-2 繼續，只是隔很久。詞庫（單字卡）與內容頁的「字母與題目卡」也能手動勾選；取消已熟練時選**接續原本進度**（保留排程）或**重新計算**（從頭開始、今天到期）。
+  - **下次複習的基準日**（使用者設定 `reviewAnchor`，隨 `/api/review` 送出）：下次到期日 = 基準日 + 新間隔。`scheduled`（預設，原訂排程日）用原本的到期日——逾期很久才複習，下次不會被往後推，算出來不晚於今天時改成明天；`actual`（實際複習日）用今天。第一次複習與提前複習一律用今天。鎖住期間不平移排程，解鎖後照常逾期。
+- **同詞錯開**：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一個意思，其他意思延到明天；好幾個意思同時到期時，先出最早到期的那個。不改排程，只是當天不列進複習（`buildQueue`），複習頁顯示延後的張數。
+- **已熟練**：複習後下次間隔超過 365 天（`GRADUATION_DAYS`）時，不自動拿掉，而是問使用者要不要標成已熟練。標了就不再進複習；選「繼續複習」就照 SM-2 繼續，只是隔很久。卡庫（單字卡）與內容頁的「字母與題目卡」也能手動勾選；取消已熟練時選**接續原本進度**（保留排程）或**重新計算**（從頭開始、今天到期）。
 - SM-2 之外的閱讀題組與對話／翻譯紀錄另外存成 `PracticeSession`（`progress/practice-sessions.json`），不進 SM-2 排程。
 
 ## 使用者設定
@@ -131,8 +144,12 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 存在瀏覽器 localStorage（`src/settings.ts`），不進 Vault、不進匯出檔：
 
 - `systemLang`（系統語言）：使用者的母語，翻譯、定義與介面用的語言。目前介面文字只有中文，系統語言決定翻譯與定義用哪個語言顯示。
-- `learnLang`（學習語言）：正在學的語言，決定學習路線、字卡與詞庫以哪個語言為主。
-- 兩者相同時是**單語模式**：不顯示任何翻譯，改用同語言的同義詞、反義詞、其他意思與語感說明來理解。
+- 沒有全域的「學習語言」：可以同時學好幾個語言（見 [card-library-design.md](../design/card-library-design.md)〈同時學多個語言〉）。單語或雙語看每張卡的語言（見〈字卡與 SRS〉）。
+- `langs`：語言篩選（多選），複習、閱讀、實戰、卡庫、內容共用。沒存是「全部有內容的語言」（之後新加的語言也算在內），空陣列是一個都沒選；只有一個語言有內容時不顯示篩選。
+- `reviewTypes`：複習的題型篩選（多選），沒存是全部題型。
+- `lastLang`：只能選一個語言的工作（新增單字、補充用法與例句、出題、新增閱讀文章、實戰練習、學習路線）預設的語言：語言篩選只選一個語言時用它，否則用上次選的。舊設定的 `learnLang`、`cardLang` 讀進來時當成上次選的語言。
+- `reviewAnchor`：下次複習的基準日，`scheduled`（原訂排程日，預設）或 `actual`（實際複習日）。
+- 規則在 `src/settings.ts` 與 `src/langs.ts`，測試在 `tests/langs.test.ts`。
 
 ## Exchange Format
 

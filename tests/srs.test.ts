@@ -71,3 +71,25 @@ describe('已熟練', async () => {
     expect(setMastered(undefined, item, true)).toMatchObject({ repetitions: 0, mastered: true })
   })
 })
+
+describe('下次複習的基準日', () => {
+  const item = { itemType: 'sense' as const, itemId: 's1' }
+  const now = new Date(2026, 11, 16, 12)
+  const prev = { ...item, easeFactor: 2.5, intervalDays: 6, repetitions: 2, dueDate: '2026-12-01', lastReviewedAt: '2026-11-25T00:00:00.000Z' }
+
+  it('原訂排程日：逾期時從原訂日往後算', () => {
+    // 間隔 round(6 × 2.5) = 15：12/01 + 15 = 12/16 不晚於今天 → 明天
+    expect(review(prev, item, 4, now, 'scheduled').dueDate).toBe('2026-12-17')
+    const longer = { ...prev, intervalDays: 10 } // 25 天 → 12/26
+    expect(review(longer, item, 4, now, 'scheduled').dueDate).toBe('2026-12-26')
+  })
+
+  it('實際複習日：從今天往後算', () => {
+    expect(review(prev, item, 4, now, 'actual').dueDate).toBe('2026-12-31')
+  })
+
+  it('第一次複習、提前複習都用今天', () => {
+    expect(review(undefined, item, 4, now, 'scheduled').dueDate).toBe('2026-12-17')
+    expect(review({ ...prev, dueDate: '2026-12-20' }, item, 4, now, 'scheduled').dueDate).toBe('2026-12-31')
+  })
+})

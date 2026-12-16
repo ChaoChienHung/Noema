@@ -3,6 +3,7 @@
  * 解析結果是交換格式檔案，之後一律送進 /api/import（shared/exchange.ts 的單一寫入入口）；
  * 這裡只多做兩件事：剝掉 ``` 圍欄、把錯誤翻成「第幾題的哪個欄位」。
  */
+import { localizeQuestion } from './questionText.ts'
 import { parseExchangeFile, type ValidationIssue } from './exchange.ts'
 import { definitionIn, type ContentGraph } from './graph.ts'
 import { languageName } from './languages.ts'
@@ -32,15 +33,15 @@ export interface QuestionPromptOptions {
 /** 單一題目在 Prompt 範例裡的樣子；欄位與 questionSchema 一致（省略 id、source，由匯入補上）。 */
 function exampleFor(type: QuestionType, senseId: string) {
   if (type === 'mcq') {
-    return { type, instruction: '…', prompt: '…', options: ['…', '…', '…', '…'], answer: '（和其中一個選項完全相同）', explanation: '…', senseIds: [senseId] }
+    return { type, hint: '…（選填）', prompt: '…', options: ['…', '…', '…', '…'], answer: '（和其中一個選項完全相同）', explanation: '…', senseIds: [senseId] }
   }
   if (type === 'multi_select') {
-    return { type, instruction: '…（說明可複選）', prompt: '…', options: ['…', '…', '…', '…'], answers: ['（所有正確選項，各自和選項完全相同）'], explanation: '…', senseIds: [senseId] }
+    return { type, hint: '…（選填）', prompt: '…', options: ['…', '…', '…', '…'], answers: ['（所有正確選項，各自和選項完全相同）'], explanation: '…', senseIds: [senseId] }
   }
   if (type === 'transform') {
-    return { type, instruction: '…（說明要怎麼改）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', senseIds: [senseId] }
+    return { type, instruction: '…（說明要怎麼改）', hint: '…（選填）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', senseIds: [senseId] }
   }
-  return { type, instruction: '…', prompt: '…{{答案|也接受的寫法}}…', explanation: '…', senseIds: [senseId] }
+  return { type, instruction: '…', hint: '…（選填）', prompt: '…{{答案|也接受的寫法}}…', explanation: '…', senseIds: [senseId] }
 }
 
 /** 組出可以直接貼到任何 LLM 的出題 Prompt。 */
@@ -75,11 +76,12 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     '',
     '## 規則',
     opts.learnLang === opts.systemLang
-      ? `1. 全部用${learn}寫，包括 instruction（作答說明）與 explanation（簡短解析）。`
-      : `1. 題目句子、選項與答案用${learn}；instruction（作答說明）與 explanation（簡短解析）用${system}。`,
+      ? `1. 全部用${learn}寫，包括 instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）。`
+      : `1. 題目句子、選項與答案用${learn}；instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）用${system}。`,
     '2. 每題只考一個詞的一個意思（看定義），句子要自然、有語境，能看出詞的意思或語感；不要只是字典式解釋。',
-    '3. mcq：options 給 4 個，只有一個正確；answer 必須和其中一個選項一字不差。',
-    "3-1. multi_select：options 給 4–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差；instruction 要說明可複選。",
+    '2-1. mcq、multi_select、fill_in_blank 不要寫 instruction（作答說明由程式依題型統一）。想說明這題在考什麼（詞性、搭配、語氣、語境）就寫在 hint（選填，作答時按了才顯示），不能直接說出答案，也不要重複題目句子。',
+    '3. mcq：options 給 3–6 個（看題目需要，不必固定 4 個），只有一個正確；answer 必須和其中一個選項一字不差。',
+    "3-1. multi_select：options 給 3–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差。",
     '4. fill_in_blank：prompt 裡用 {{答案}} 標出空格；有多種可接受寫法時用 | 分隔，第一個是標準答案，例 {{is not|isn\'t}}。不要給 options 與 answer。',
     '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
     '6. senseIds 只能填下面列出的 senseId。',
@@ -111,7 +113,7 @@ export function extractJson(text: string): string {
 export interface ReplyOptions {
   /** 沒寫 lang 的題目用這個語言 */
   learnLang: string
-  /** 沒寫 systemLang 的題目用這個系統語言 */
+  /** 題目的說明文字（作答說明、提示、解析）寫成字串時，存成這個系統語言的版本 */
   systemLang?: string
   /** 已知的詞義 ID；給了就先檢查 senseIds，讓錯誤指到題目上 */
   knownSenseIds?: ReadonlySet<string>
@@ -157,9 +159,10 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
       issues.push({ path: questionLabel(i), message: '不是物件' })
       return item
     }
-    const q: Record<string, unknown> = { ...item }
+    let q: Record<string, unknown> = { ...item }
     q.lang ??= opts.learnLang
-    if (opts.systemLang) q.systemLang ??= opts.systemLang
+    // AI 和手動表單把說明文字寫成字串（系統語言）；存成以語言為鍵，和卡片的定義一樣
+    if (opts.systemLang) q = localizeQuestion(q as Partial<Question>, opts.systemLang) as Record<string, unknown>
     q.source ??= opts.source ?? 'ai'
     q.id ??= `q.${String(q.lang)}.${q.source}.${shortId()}`
     if (opts.tags?.length) q.tags = [...new Set([...(Array.isArray(q.tags) ? (q.tags as string[]) : []), ...opts.tags])]
