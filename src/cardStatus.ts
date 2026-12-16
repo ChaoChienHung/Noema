@@ -33,3 +33,34 @@ export function progressMap(progress: ReviewState[]): Map<string, ReviewState> {
 }
 
 export const senseKey = (senseId: string) => reviewKey({ itemType: 'sense', itemId: senseId })
+
+/** 到期日的短說明：今天、明天，或 M/D */
+function dueShort(dueDate: string, today: string): string {
+  if (dueDate <= today) return '今天到期'
+  const tomorrow = new Date(`${today}T00:00:00`)
+  tomorrow.setDate(tomorrow.getDate() + 1)
+  const t = `${tomorrow.getFullYear()}-${String(tomorrow.getMonth() + 1).padStart(2, '0')}-${String(tomorrow.getDate()).padStart(2, '0')}`
+  if (dueDate === t) return '明天到期'
+  const [, m, d] = dueDate.split('-')
+  return `${Number(m)}/${Number(d)} 到期`
+}
+
+/**
+ * 一個詞所有單字卡的摘要，例：「2 張卡：1 張學習中（明天到期）、1 張已熟練」。
+ * 每張卡給它的進度與是否鎖住（缺系統語言的定義）。
+ */
+export function wordCardSummary(cards: { state?: ReviewState; locked: boolean }[], today: string): string {
+  const learning = cards.filter((c) => !c.locked && statusOf(c.state) === 'learning')
+  const parts: string[] = []
+  if (learning.length) {
+    const next = learning.map((c) => c.state!.dueDate).sort()[0]
+    parts.push(`${learning.length} 張學習中（${dueShort(next, today)}）`)
+  }
+  const mastered = cards.filter((c) => !c.locked && statusOf(c.state) === 'mastered').length
+  if (mastered) parts.push(`${mastered} 張已熟練`)
+  const fresh = cards.filter((c) => !c.locked && statusOf(c.state) === 'new').length
+  if (fresh) parts.push(`${fresh} 張還沒學`)
+  const locked = cards.filter((c) => c.locked).length
+  if (locked) parts.push(`${locked} 張待補`)
+  return `${cards.length} 張卡：${parts.join('、')}`
+}

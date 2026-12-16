@@ -34,8 +34,9 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | GET | `/api/export?tag=&lang=` | 匯出內容（交換格式），可依標籤與語言篩選 |
 | GET | `/api/export/progress` | 匯出進度檔 |
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
-| POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準。version 1 的單字卡進度對不到詞義，捨棄並在回應的 `migration` 計數 |
+| POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準。只接受目前的 version |
 | POST | `/api/relations/delete` | 移除一條詞義關係：`{ from, type, to }`（兩個方向都算同一條）；找不到回 404。新增關係走 `/api/import` |
+| POST | `/api/lexemes/delete` | 刪除一個詞：`{ lexemeId, dryRun? }`。連同它的詞義、兩端連到這些詞義的關係、這些詞義的複習進度一起刪；題目、文章、練習紀錄只拿掉 `senseIds` 參照、本身保留（`shared/deleteLexeme.ts`）。`dryRun` 只回傳影響（`impact`）給確認畫面；找不到回 404 |
 | POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating }`（`itemType` 為 `sense`、`symbol` 或 `question`），回傳新的 Review State |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
 | POST | `/api/ai/questions` | 用 LLM API 出題：`{ senseIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |

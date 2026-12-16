@@ -2,7 +2,7 @@
 
 > 狀態：只有「AI 出題」已實作（見下方〈AI 出題〉），Mode A 與 Mode B 都可用；`LearningTaskRequest` 的通用版本與其他 task 尚未實作。Mode C 列在 `TODO.md` 的 Discussion（設定方式與 Mode B 相同，已可接本地端點，但沒有測過真的本地 LLM）。
 
-動態模組只送出 `LearningTaskRequest`，由 AI Provider 層依使用者設定決定用哪個模式執行。Mode B 與 Mode C 經由本機伺服器呼叫，API Key 只存在伺服器讀取的 `.env.local`，前端拿不到。
+動態模組只送出 `LearningTaskRequest`，並以 **Strategy Pattern（三軌並存：Mode A Prompt Bridge ／ Mode B Cloud API ／ Mode C Local LLM）** 統一執行介面：三條策略共用同一套 `shared/` 的 Prompt 範本、規則與 zod 驗證器 SSOT，僅依執行通道微調輸出格式指令（例如原生 JSON／tool calling vs. 貼回網頁版回覆），不得分叉業務邏輯。Mode B 與 Mode C 共用本機伺服器 client（切換只改 `baseUrl` 與 `model`，本地 LLM 可省略 API Key），金鑰僅存在伺服器讀取的 `.env.local`，前端拿不到。
 
 ## LearningTaskRequest
 
@@ -66,6 +66,13 @@ interface LearningTaskRequest {
 - 錯誤用「第 N 題 · 欄位」標示（例：`第 2 題 · answer 選擇題的答案必須是選項之一`），包括找不到的詞義與重複的 ID；有任何錯誤就整批不收，使用者可直接改貼上的文字再解析。
 
 手動輸入、LLM API 與貼回的題目都先進「待匯入」清單預覽（可逐題移除），按「匯入 N 題」後才送 `/api/import`，走同一套驗證、合併、衝突選擇與參照檢查。
+
+## 補充用法與例句（已實作）
+
+- 對象：要學的語言裡，已有系統語言定義（沒鎖住）、但缺用法說明（`note`）或例句的詞義（`needsEnrichment`）。沒有定義的卡要先補定義，不在這裡。
+- 一次最多 15 個詞義（`ENRICH_BATCH_LIMIT`）。Prompt 列出詞、定義、翻譯與已有的用法和例句，請 LLM 只補缺的：`note` 用系統語言寫 1–2 句（語感、搭配、近義差別、構詞），1–2 句例句附系統語言翻譯。
+- 兩種用法共用同一個 Prompt（`shared/enrichBridge.ts`）：`POST /api/ai/enrich`（Mode B／C，只回傳解析好的補充，不寫入），或 Prompt Bridge（複製 Prompt、貼回回答，前端用同一個解析器）。
+- 回答只接受這次送出的 senseId。合併規則：已有的用法說明不覆蓋，例句去掉重複後接在原本的後面。使用者在預覽裡逐個確認，寫入走 `/api/import`，以合併後的詞義覆蓋原本的。
 
 ## 實戰練習審核（對話／翻譯，已實作）
 

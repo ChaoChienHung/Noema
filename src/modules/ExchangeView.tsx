@@ -44,11 +44,8 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
     if (data === undefined) return
     if (data?.format === 'noema-progress') {
       try {
-        const { updated, migration } = await api.importProgress(data)
-        const dropped = migration?.droppedReviewStates
-          ? `；舊版（version 1）的單字卡進度記在概念上，對不到詞義，略過 ${migration.droppedReviewStates} 筆`
-          : ''
-        setMessage(`已匯入進度，更新 ${updated} 筆${dropped}`)
+        const { updated } = await api.importProgress(data)
+        setMessage(`已匯入進度，更新 ${updated} 筆`)
         await onChange()
       } catch (err) {
         fail(err)

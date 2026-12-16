@@ -29,6 +29,8 @@ export interface ReviewQueue {
   /** 今天已複習的張數，用來畫進度條 */
   doneToday: Record<Deck, number>
   doneTodayTotal: number
+  /** 同一個詞今天已經複習過（或排在前面）另一個意思，延到明天的單字卡數 */
+  buriedWords: number
   /** SM-2 追蹤統計（只算目前語言的單題／字卡；不含閱讀測驗題組與對話／翻譯） */
   sm2Counts: { learning: number; due: number; mastered: number }
 }
@@ -70,6 +72,8 @@ const FILTERS: readonly ReviewFilter[] = ['all', 'sense', 'mcq', 'multi_select',
  * - 屬於某一集的字母與題目，要先在學習路線上練習過才會進複習；字母依學習順序排在題目前面。
  * - 掛在 Passage（閱讀測驗）底下的題目不進單題複習，留在「閱讀測驗」以題組為單位練習。
  * - 缺系統語言定義的單字卡是鎖住的，不進複習（見 ContentGraph.missing）。
+ * - 同詞錯開：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一張，其他意思延到明天；
+ *   好幾張同時到期時，先出最早到期的那張。不改排程，只是今天不列。
  */
 export function buildQueue(
   graph: ContentGraph,
@@ -102,7 +106,17 @@ export function buildQueue(
   const dueExercises = exercises.filter((e) =>
     isDue(states.get(reviewKey({ itemType: e.itemType, itemId: exerciseItemId(e) })), today),
   )
-  const dueWords = words.filter((w) => isDue(states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id })), today))
+  const stateOfWord = (w: WordSense) => states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id }))
+  const reviewedLexemes = new Set(
+    words.filter((w) => stateOfWord(w)?.lastReviewedAt && localDate(stateOfWord(w)!.lastReviewedAt!) === today).map((w) => w.lexeme.id),
+  )
+  const dueCandidates = words.filter((w) => isDue(stateOfWord(w), today))
+  // 同一個詞先出最早到期的意思（還沒學的排在已排程的後面）
+  const firstDue = new Map<string, WordSense>()
+  for (const w of [...dueCandidates].sort((a, b) => (stateOfWord(a)?.dueDate ?? '9999').localeCompare(stateOfWord(b)?.dueDate ?? '9999'))) {
+    if (!firstDue.has(w.lexeme.id)) firstDue.set(w.lexeme.id, w)
+  }
+  const dueWords = dueCandidates.filter((w) => !reviewedLexemes.has(w.lexeme.id) && firstDue.get(w.lexeme.id) === w)
 
   const exerciseItems = exercises.map(toReviewItem)
   const wordItems: ReviewItem[] = words.map((word) => ({ kind: 'sense', word }))
@@ -148,6 +162,7 @@ export function buildQueue(
       sense: doneWord,
     },
     doneTodayTotal: doneExercise + doneWord,
+    buriedWords: dueCandidates.length - dueWords.length,
     sm2Counts: { learning, due: dueItems.length, mastered },
   }
 }

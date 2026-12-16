@@ -178,10 +178,16 @@ export function AddWord({ graph, settings, onChange }: { graph: ContentGraph; se
             <FieldLabel text="例句" lang={learnLang} optional />
             <input lang={learnLang} value={example} onChange={(e) => setExample(e.target.value)} />
           </label>
-          {!mono && example.trim() && (
+          {!mono && (
             <label className="field wide-all">
               <FieldLabel text="例句翻譯" lang={systemLang} optional />
-              <input lang={systemLang} value={exampleTranslation} onChange={(e) => setExampleTranslation(e.target.value)} />
+              <input
+                lang={systemLang}
+                value={exampleTranslation}
+                disabled={!example.trim()}
+                placeholder={example.trim() ? '' : '先填例句'}
+                onChange={(e) => setExampleTranslation(e.target.value)}
+              />
             </label>
           )}
 

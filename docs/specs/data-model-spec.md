@@ -122,6 +122,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   - 忘記：`repetitions` 歸零，間隔 1 天。
   - ease 每次依評分調整，初始 2.5，最低 1.3。
   - 沒有 ReviewState 的項目視為今天到期。
+- **同詞錯開**：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一個意思，其他意思延到明天；好幾個意思同時到期時，先出最早到期的那個（還沒學的排在後面）。不改排程，只是當天不列進複習（`buildQueue`），複習頁顯示延後的張數。
 - **已熟練**：複習後下次間隔超過 365 天（`GRADUATION_DAYS`）時，不自動拿掉，而是問使用者要不要標成已熟練。標了就不再進複習；選「繼續複習」就照 SM-2 繼續，只是隔很久。詞庫（單字卡）與內容頁的「字母與題目卡」也能手動勾選；取消已熟練時選**接續原本進度**（保留排程）或**重新計算**（從頭開始、今天到期）。
 - SM-2 之外的閱讀題組與對話／翻譯紀錄另外存成 `PracticeSession`（`progress/practice-sessions.json`），不進 SM-2 排程。
 
@@ -162,13 +163,8 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 - 附帶的內容包：`content/*.json` 是主題內容包；`content/stories/<storyId>.json` 是故事；`content/languages/<lang>/course.json` 是該語言的字母與題目（指向故事的集）。「內容」分頁列出主題內容包與各語言的學習路線，加入學習路線時連同所有故事一起匯入；使用者按下才匯入，不自動寫進 Vault。
 - 匯出可依標籤與語言篩選（詞依自己的 `tags` 與 `lang`，Symbol 依自己的 `lang` 與 `tags`）：選中的詞帶上它所有的詞義；被選中的題目與文章參照到的詞義連同它的詞一併帶上；關係只帶兩端都在匯出檔裡的（所以依語言匯出時不含翻譯）；被選中的字母與題目所屬的故事也帶上，讓匯出檔自足。
-- `version` 改變時，匯入器要能讀舊版本，或明確拒絕並說明原因。
+- `version` 改變時，匯入器要能讀舊版本，或明確拒絕並說明原因（目前明確拒絕，見下方〈舊版本〉）。
 
-### 從 version 1 遷移
+### 舊版本
 
-version 1 以 Concept 為核心。內容檔、進度檔與 Vault 遇到 version 1 時自動轉成 version 2（`shared/migrate.ts`），並回報捨棄了什麼：
-
-- 連到同一個概念的詞義兩兩連成 `synonym`（跨語言的就是翻譯）。
-- `opposite_of` → `antonym`、`contrasts_with` → `contrast`，只在兩端同語言的詞義之間連；`is_a`、`part_of`、`relates_to` 捨棄並計數。
-- 概念的 `tags` 併進連到它的詞；Passage、Question 的 `conceptIds` 換成同語言的詞義。
-- 進度 `concept:<id>:<lang>` 複製給那個概念在該語言的每個詞義。單獨匯入 version 1 進度檔時對不到詞義，這些進度捨棄並計數。
+只支援目前的 `version`（2）。version 1（以 Concept 為核心）的內容檔、進度檔與 Vault 已不再自動轉換：匯入時回「version 1 的舊格式已不支援」，Vault 拒絕啟動、不動任何檔案。轉換規則留在 [design/sense-centric-model-design.md](../design/sense-centric-model-design.md) 當作歷史紀錄。

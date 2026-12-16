@@ -1,8 +1,9 @@
 import { useMemo, useState } from 'react'
 import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
+import type { LexemeDeletion } from '../../shared/deleteLexeme.ts'
 import type { Lexeme, ReviewState } from '../../shared/model.ts'
-import { progressMap, senseKey } from '../cardStatus.ts'
+import { progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { CardStatusControl } from './MasteredToggle.tsx'
 import { api, ApiError } from '../api.ts'
 import { RELATION_LABELS, senseMark } from '../senseLabel.ts'
@@ -35,12 +36,25 @@ interface DetailProps {
 export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, onChange, progress, today }: DetailProps) {
   const senses = graph.sensesOf(lexeme.id)
   const states = useMemo(() => progressMap(progress ?? []), [progress])
+  const isCard = !!progress && !!today && needsDefinition(lexeme.lang, settings)
+  // 一詞多義時，標題下多一行整個詞的卡片摘要；各意思的狀態列仍在各自的組裡
+  const summary =
+    isCard && senses.length > 1
+      ? wordCardSummary(
+          senses.map((sense) => ({
+            state: states.get(senseKey(sense.id)),
+            locked: graph.missing(sense.id, settings.systemLang).length > 0,
+          })),
+          today!,
+        )
+      : undefined
   return (
     <div className="word-detail">
       <header className="word-header">
         <div className="word-header-main">
           <h2 lang={lexeme.lang}>{lexeme.form}</h2>
           {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
+          {onChange && <DeleteWord key={lexeme.id} lexeme={lexeme} onChange={onChange} />}
         </div>
         <p className="word-header-meta">
           {lexeme.lang !== settings.learnLang && <span className="badge">{languageName(lexeme.lang)}</span>}
@@ -51,7 +65,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
               </span>
             ) : null,
           )}
-          <span className="muted small">{senses.length > 1 ? `${senses.length} 個意思` : '1 個意思'}</span>
+          <span className="muted small">{summary ?? (senses.length > 1 ? `${senses.length} 個意思` : '1 個意思')}</span>
           {lexeme.tags.map((t) => (
             <span key={t} className="tag">
               {t}
@@ -69,14 +83,69 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
             focused={sense.id === focusSenseId}
             onNavigate={onNavigate}
             onChange={onChange}
-            card={
-              progress && today && needsDefinition(lexeme.lang, settings)
-                ? { state: states.get(senseKey(sense.id)), today }
-                : undefined
-            }
+            card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
           />
         ))}
       </ol>
+    </div>
+  )
+}
+
+/** 刪除整個詞：先問伺服器會影響什麼，列出來確認後才刪。 */
+function DeleteWord({ lexeme, onChange }: { lexeme: Lexeme; onChange: () => Promise<void> }) {
+  const [impact, setImpact] = useState<LexemeDeletion>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+
+  async function run(dryRun: boolean) {
+    setBusy(true)
+    setError(undefined)
+    try {
+      const res = await api.deleteLexeme(lexeme.id, dryRun)
+      if (dryRun) setImpact(res.impact)
+      else await onChange()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  if (!impact) {
+    return (
+      <>
+        <button type="button" className="icon-button word-delete" aria-label={`刪除「${lexeme.form}」`} title="刪除這個詞" disabled={busy} onClick={() => void run(true)}>
+          <Icon name="trash" size={16} />
+        </button>
+        {error && <p className="error-text small">{error}</p>}
+      </>
+    )
+  }
+  const effects = [
+    impact.relations && `${impact.relations} 條關係`,
+    impact.reviewStates && `${impact.reviewStates} 筆複習進度`,
+  ].filter(Boolean)
+  const refs = [
+    impact.questions && `${impact.questions} 題題目`,
+    impact.passages && `${impact.passages} 篇文章`,
+    impact.practiceSessions && `${impact.practiceSessions} 筆練習紀錄`,
+  ].filter(Boolean)
+  return (
+    <div className="word-delete-confirm" role="alertdialog" aria-label="確認刪除">
+      <p>
+        刪除「<strong lang={lexeme.lang}>{lexeme.form}</strong>」和它的 {impact.senseIds.length} 個意思
+        {effects.length > 0 && `，連同 ${effects.join('、')}`}。
+      </p>
+      {refs.length > 0 && <p className="muted small">{refs.join('、')}會拿掉對它的參照，內容本身保留。</p>}
+      {error && <p className="error-text small">{error}</p>}
+      <div className="form-actions">
+        <button type="button" className="ghost-button" disabled={busy} onClick={() => setImpact(undefined)}>
+          取消
+        </button>
+        <button type="button" className="danger" disabled={busy} onClick={() => void run(false)}>
+          {busy ? '刪除中…' : '刪除'}
+        </button>
+      </div>
     </div>
   )
 }

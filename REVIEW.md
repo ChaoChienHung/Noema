@@ -2,6 +2,22 @@
 
 ## Awaiting review
 
+- [ ] 2026-12-16 同詞錯開、整詞摘要、例句翻譯欄、收起學習路線
+    - 複習佇列同詞錯開（`src/reviewQueue.ts`，`tests/reviewQueue.test.ts`）：同一個詞一天只出一張單字卡，複習頁顯示「同詞延到明天 N」。
+    - 詞庫標題：一詞多義時顯示整詞卡片摘要（`wordCardSummary`）。新增單字的「例句翻譯」雙語時一直顯示（先填例句才能輸入）。
+    - 學習路線分頁先收起（作者決定，專心做單字卡）：`ROADMAP_ENABLED = false`，預設分頁改成複習；RoadmapView 與內容頁的語言包仍在。
+    - 驗證：複本加 arak 第二個意思，複習頁顯示延後 1 張、詞庫摘要「2 張卡：1 張學習中（今天到期）、1 張還沒學」；桌面與手機 375px 的分頁列。
+- [ ] 2026-12-16 刪除詞
+    - 詞庫標題列的垃圾桶 → `POST /api/lexemes/delete`（`dryRun` 先列影響）→ 確認後刪：詞、詞義、兩端的關係、複習進度；題目、文章、練習紀錄只拿掉 `senseIds` 參照（那只是「跟哪些詞有關」，拿掉不影響題目），不擋刪除。和刪除關係一樣不走匯入（匯入只會合併），寫入前做參照檢查。
+    - 驗證：`tests/deleteLexeme.test.ts`（dryRun 不寫、另一個詞檔裡的關係也刪、題目保留、404）；瀏覽器用複本刪 angkutan，確認詞檔、關係、進度都沒了；手機寬度確認框不溢出。
+    - 已知：刪學習語言的詞後，它的翻譯詞（例：交通運輸）會變成沒有連結的孤兒詞，要另外刪。另外已經手動刪掉作者 Vault 的「氣度大」（孤兒翻譯詞，沒有任何參照）。
+- [ ] 2026-12-15 移除 version 1 支援（作者決定）
+    - 刪掉 `shared/migrate.ts`、`tests/migrate.test.ts`、Vault 的 `upgradeFromV1`、匯入回應的 `migration` 欄位與前端訊息。version 1 的內容檔、進度檔回「version 1 的舊格式已不支援」，v1 Vault 拒絕啟動、不動檔案（有測試）。
+    - 原本用 `version: 1` 當 fixture 的測試（roadmap、questionBridge、exercise、practice）改成 v2；exercise 的 fixture 原本靠遷移把 concept 轉成關係，改寫成 v2 的 `relations` 與 `senseIds`。
+    - 使用者 Vault 裡的 `migration-backup-v1.json`、`split-backup.json` 沒有動。
+- [ ] 2026-12-15 補充用法與例句（AI）
+    - 印尼文 57 個意思只有 11 個有用法與例句（英文幾乎全有），所以加了批次補充：詞庫的 `EnrichPanel`，`shared/enrichBridge.ts`、`POST /api/ai/enrich`，LLM API 與 Prompt Bridge 共用 Prompt。只補缺的，不覆蓋已有的用法說明，預覽確認後才寫入。
+    - 驗證：`tests/enrichBridge.test.ts`；瀏覽器用複本貼回假回答寫入 arak、asup，確認 JSON 裡定義保留、例句帶翻譯。沒有用真的 LLM API 測。
 - [ ] 2026-12-15 翻譯一個詞一個；新增單字與詞庫的 UI 優化；字卡併進詞庫
   - **Delivered:**
     - **拆詞**（`shared/splitForms.ts`）：最外層 `、；;／` 切開，要拆或沒定義的詞去掉括號說明（不留註記）；第一部分沿用原 ID，其他併進同寫法的詞或建新詞，關係、題目、文章、進度、練習紀錄跟著改。`parseExchangeFile` 每次套用；`Vault.init` 每次檢查，有拆時先寫 `split-backup.json`。不升 `version`。

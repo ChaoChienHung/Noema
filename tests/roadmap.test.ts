@@ -8,7 +8,7 @@ const lesson = (topic: string) => ({ topic })
 function course(): ContentData {
   const parsed = parseExchangeFile({
     format: 'noema',
-    version: 1,
+    version: 2,
     stories: [
       {
         id: 'st',
@@ -66,7 +66,7 @@ describe('故事的驗證與參照檢查', () => {
   it('台詞的角色必須存在，章與集的 ID 不能重複', () => {
     const raw = {
       format: 'noema',
-      version: 1,
+      version: 2,
       stories: [
         {
           id: 'st',
@@ -97,7 +97,7 @@ describe('故事的驗證與參照檢查', () => {
   it('改寫題必須有答案', () => {
     const parsed = parseExchangeFile({
       format: 'noema',
-      version: 1,
+      version: 2,
       questions: [{ type: 'transform', lang: 'en', prompt: 'x', answer: ' | ' }],
     })
     expect(parsed.ok ? [] : parsed.issues.map((i) => i.path)).toEqual(['questions[0].answer'])

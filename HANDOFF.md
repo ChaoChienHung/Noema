@@ -15,6 +15,11 @@
   - `shared/splitForms.ts`：「A、B（說明）」拆成多個詞；交換格式寫入前套用，Vault 每次啟動檢查（有拆時先寫 `split-backup.json`）。
   - **作者的 `../Noema-Vault` 已經被拆過**：作者自己開著的 `npm run dev`（tsx watch）在 agent 改伺服器時熱重載，22:44 對它跑了拆詞（141 個翻譯詞 → 單一詞，備份 `split-backup.json`）。那一版留下的舊註記「匯入時寫作「…」」與後來的「原本寫作「…」」都已依作者指示清掉；拆詞現在不留註記。Vault 的變更還沒在 Vault repo commit。
   - 新增單字只問系統語言的定義；加用法說明、例句翻譯；詞庫可編輯詞義（`SenseEditor`）。
+  - 規劃完成、未實作（作者暫緩）：`docs/design/card-language-design.md`（原文為本的語言規則）、`docs/design/vault-quarantine-design.md`（壞檔隔離）；對應任務與 Markdown、題目連結、複習紀錄、每日學習模式都已寫進 `TODO.md`。
+  - 複習同詞錯開；詞庫一詞多義時有整詞摘要；學習路線分頁先收起（`ROADMAP_ENABLED`）。
+  - 詞庫可以刪除詞（垃圾桶 → 確認影響 → 刪）。
+  - 移除 version 1 支援（`migrate.ts` 刪除，舊版明確拒絕）。
+  - 詞庫加「補充用法與例句」（AI 批次補 note 與例句，預覽後寫入）。
   - 「字卡」分頁併進「詞庫」（狀態篩選、已熟練在每個意思上）；字母與題目卡在「內容」。
 
 其他：作者提過、還沒做：題目的編輯與刪除；光譜型詞的排列；AI 建議關係；對話裡的單字一鍵加成字卡；字卡頁編輯與刪除；中韓印的台詞與文法課程；第二個故事。

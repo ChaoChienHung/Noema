@@ -18,8 +18,37 @@
 
 ## Agent-friendly
 
+- [ ] P1 單字卡的語言規則：原文為本，系統語言為輔
+  - **Context:** 設計與作者的決定在 [docs/design/card-language-design.md](docs/design/card-language-design.md)。
+  - **Scope:** 卡庫與三個狀態（鎖住、複習中、已熟練；取代「還沒學」，詞庫改名卡庫，先確認文件裡〈建議〉5 點）；原文定義必填、系統語言定義選填但缺了就鎖卡；翻譯、例句翻譯、用法說明只顯示系統語言那一份；單語模式只顯示原文；用法說明分語言（`noteTranslations`）；下次複習的基準日設定（原訂排程日／實際複習日）。現有 `note` 搬到 `noteTranslations["zh-Hant"]` 會改作者的 Vault，先在複本上跑、作者確認後才套用。
+  - **Acceptance:** 文件〈要改的地方〉逐項完成；規則搬進 `data-model-spec.md` 與 `ui-design-spec.md`；有鎖卡、單語、換系統語言、兩種基準日的測試。
+
+- [ ] P1 壞檔隔離與「待修正」區
+  - **Context:** 設計在 [docs/design/vault-quarantine-design.md](docs/design/vault-quarantine-design.md)。現在一個檔壞掉整個 Vault 就拒絕載入。
+  - **Scope:** 壞檔只隔離自己、其他照常；寫入時絕不覆蓋或刪除待修正的檔；待修正區可以直接改 JSON（即時驗證）、用表單補欄位或放棄；修好的檔走 `shared/exchange.ts` 寫入。
+  - **Acceptance:** 文件〈要改的地方〉的測試全部通過；規則搬進 `vault-spec.md` 與 `ui-design-spec.md`。
+
+- [ ] P2 用法說明支援 Markdown 小子集
+  - **Context:** 作者選自己寫、不加依賴；規則在 [docs/design/card-language-design.md](docs/design/card-language-design.md) 的〈用法說明支援 Markdown〉。
+  - **Acceptance:** `**粗體**`、`*斜體*`、`` `code` ``、條列、換行、連結能顯示；原始 HTML 一律跳脫；有測試。
+
+- [ ] P2 題目與詞義的連結畫面（參考 Mentorion 的題目↔筆記）
+  - **Context:** 題目的 `senseIds` 已經是多對多連結，格式不用改；刪詞時只拿掉參照。
+  - **Scope:** 詞庫每個意思列出相關題目，可以連上、解除連結；內容頁加「未連結題目」區，沒有連到任何詞義的題目集中在那裡，可以重新指派或刪除。
+  - **Acceptance:** 連結與解除走 `/api/import`；刪詞後題目出現在未連結區。
+
+- [ ] P2 複習紀錄與統計（參考 Mentorion 的 Stats）
+  - **Context:** `progress/review-states.json` 只記每張卡目前的狀態，沒有歷史。紀錄只能從加上去那天開始累積。
+  - **Scope:** 每次複習在 `progress/` 追加一筆（日期、卡片、評分）；統計頁：每天複習數與新學數、連續天數、熱力圖、答對率。新增 Vault 檔案，開工前和作者確認檔名與欄位。
+  - **Acceptance:** 紀錄只增不改、不進內容匯出檔；統計從紀錄算出；有測試。
+
+- [ ] P2 每日學習模式（參考 Mentorion 的 Daily Study Mode）
+  - **Context:** 依賴「複習紀錄與統計」。只是提醒，不改排程。
+  - **Scope:** 設定每天新學 N 張單字卡、開始與結束日；每天各算各的缺額，加總成欠債，多做不抵其他天；複習頁頂端顯示今天還差幾張與欠債。
+  - **Acceptance:** 從複習紀錄重算，和何時開啟無關；有測試。
+
 - [ ] P1 手動建立內容
-  - **Context:** 新增單字（新的詞或新的意思）與在詞庫新增、移除詞義關係已經可以用。
+  - **Context:** 新增單字（新的詞或新的意思）、在詞庫新增與移除詞義關係、編輯詞義（`SenseEditor`）、刪除整個詞已經可以用。
   - **Scope:** 編輯與刪除既有的詞、詞義（定義、例句、讀音、標籤）；選擇題、填空題（`{{blank}}` 語法，參考 Mentorion 的 `ManualQuestionComposer`）、閱讀測驗（Passage + 多題）。
   - **Acceptance:** 建立的內容走 `/api/import` 的同一套驗證寫入；錯誤顯示在對應欄位旁。
 

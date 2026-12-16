@@ -43,25 +43,24 @@ describe('題目練習', () => {
     expect(checkExercise(write, { kind: 'write', value: 'are you from taiwan' })).toBe(true)
   })
 
-  it('依題目支援的系統語言篩選是否出題，並對填空題補上概念定義與翻譯提示', () => {
+  it('依題目支援的系統語言篩選是否出題，並對填空題補上定義與翻譯提示', () => {
     const parsed = parseExchangeFile({
       format: 'noema',
-      version: 1,
-      concepts: [{ id: 'c.phenomenal' }],
+      version: 2,
       lexemes: [
         { id: 'l.en.phenomenal', lang: 'en', form: 'phenomenal' },
-        { id: 'l.zh.phenomenal', lang: 'zh-Hant', form: '驚艷的、非凡的' },
+        { id: 'l.zh.phenomenal', lang: 'zh-Hant', form: '非凡的' },
       ],
       senses: [
         {
           id: 's.en.phenomenal',
           lexemeId: 'l.en.phenomenal',
-          conceptId: 'c.phenomenal',
           definition: 'very remarkable; extraordinary',
           definitionTranslations: { 'zh-Hant': '極為出色、令人驚嘆的' },
         },
-        { id: 's.zh.phenomenal', lexemeId: 'l.zh.phenomenal', conceptId: 'c.phenomenal' },
+        { id: 's.zh.phenomenal', lexemeId: 'l.zh.phenomenal' },
       ],
+      relations: [{ from: 's.en.phenomenal', type: 'synonym', to: 's.zh.phenomenal' }],
       questions: [
         {
           id: 'q.zh',
@@ -69,7 +68,7 @@ describe('題目練習', () => {
           lang: 'en',
           systemLang: 'zh-Hant',
           prompt: 'The local cuisine was {{phenomenal}}.',
-          conceptIds: ['c.phenomenal'],
+          senseIds: ['s.en.phenomenal'],
           source: 'manual',
         },
         {
@@ -77,7 +76,7 @@ describe('題目練習', () => {
           type: 'fill_in_blank',
           lang: 'en',
           prompt: 'The view was {{phenomenal}}.',
-          conceptIds: ['c.phenomenal'],
+          senseIds: ['s.en.phenomenal'],
           source: 'manual',
         },
       ],
@@ -100,7 +99,7 @@ describe('題目練習', () => {
     const bilingualBlank = questionExercise(qZh, { graph, systemLang: 'zh-Hant' })
     expect(bilingualBlank.kind).toBe('blank')
     if (bilingualBlank.kind === 'blank') {
-      expect(bilingualBlank.cue).toContain('驚艷的、非凡的')
+      expect(bilingualBlank.cue).toContain('非凡的')
       expect(bilingualBlank.cue).toContain('極為出色、令人驚嘆的')
     }
 
@@ -108,7 +107,7 @@ describe('題目練習', () => {
     expect(monolingualBlank.kind).toBe('blank')
     if (monolingualBlank.kind === 'blank') {
       expect(monolingualBlank.cue).toContain('very remarkable; extraordinary')
-      expect(monolingualBlank.cue).not.toContain('驚艷的、非凡的')
+      expect(monolingualBlank.cue).not.toContain('非凡的')
     }
   })
 })

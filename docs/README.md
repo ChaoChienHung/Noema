@@ -21,12 +21,14 @@
 | Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |
 | 學習路線（故事、章、集）與練習題 | `shared/roadmap.ts`、`shared/exercise.ts`、`src/modules/RoadmapView.tsx`、`content/stories/`、`content/languages/` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「學習路線（故事）」；畫面見 [specs/ui-design-spec.md](specs/ui-design-spec.md) |
 | 字卡、SRS、已熟練與語言設定 | `shared/srs.ts`、`src/modules/ReviewView.tsx`、`src/modules/WordsView.tsx`、`src/modules/CardsView.tsx`（字母與題目卡）、`src/cardStatus.ts`、`src/reviewQueue.ts`、`src/settings.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「字卡與 SRS」「使用者設定」 |
-| AI 模式（Prompt Bridge、Cloud API、Local LLM）、新增題目（手動與 AI 出題） | `server/ai.ts`、`shared/questionBridge.ts`、`src/modules/QuestionsView.tsx` | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) 的〈AI 出題〉 |
+| AI 模式（Prompt Bridge、Cloud API、Local LLM）、新增題目（手動與 AI 出題）、補充用法與例句 | `server/ai.ts`、`shared/questionBridge.ts`、`shared/enrichBridge.ts`、`src/modules/QuestionsView.tsx`、`src/components/EnrichPanel.tsx` | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) 的〈AI 出題〉〈補充用法與例句〉 |
 | 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |
 | 畫面與樣式 | `src/modules/`、`src/components/`、`src/styles/` | [specs/ui-design-spec.md](specs/ui-design-spec.md)（tokens、版面、複習互動）；驗收見 [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |
 | 建置、測試與交付 | `tests/`、`package.json` | [tech/tech-stack.md](tech/tech-stack.md)、[rules/verification-rules.md](rules/verification-rules.md) |
 | 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |
-| 為什麼移除 Concept、改以詞義為核心；v1 → v2 遷移 | `shared/model.ts`、`shared/graph.ts`、`shared/migrate.ts`、`server/vault.ts` | [design/sense-centric-model-design.md](design/sense-centric-model-design.md)（背景與決定）；現行規則以 [specs/data-model-spec.md](specs/data-model-spec.md) 為準 |
+| 為什麼移除 Concept、改以詞義為核心（v1 → v2 轉換規則只留作紀錄，程式已移除） | `shared/model.ts`、`shared/graph.ts`、`server/vault.ts` | [design/sense-centric-model-design.md](design/sense-centric-model-design.md)（背景與決定）；現行規則以 [specs/data-model-spec.md](specs/data-model-spec.md) 為準 |
+| 單字卡的語言規則（原文定義必填、系統語言選填但缺了就鎖卡；提案，未實作） | `shared/graph.ts`、`src/settings.ts`、`src/components/AddWord.tsx` | [design/card-language-design.md](design/card-language-design.md) |
+| 壞檔隔離與「待修正」區（提案，未實作；資料繼續用 JSON 的理由） | `server/vault.ts` | [design/vault-quarantine-design.md](design/vault-quarantine-design.md) |
 | Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
 
 ## 文件分類與放置規則（Classification & placement rules）

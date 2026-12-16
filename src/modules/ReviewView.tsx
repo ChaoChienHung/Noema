@@ -21,7 +21,7 @@ interface Props {
   settings: Settings
   onChange: () => Promise<void>
   onOpenPacks: () => void
-  onOpenRoadmap: () => void
+  onOpenWords: () => void
 }
 
 const FILTER_LABELS: Record<ReviewFilter, string> = {
@@ -50,7 +50,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 複習模式（SM-2 單題流）：一題一題依記憶排程複習單字卡、選擇題、填空題、句子改寫與字母。
  * 只用 SM-2 追蹤「複習中」與「已熟練（已完成）」，不另建排程任務。
  */
-export function ReviewView({ graph, queue, progress, settings, onChange, onOpenPacks, onOpenRoadmap }: Props) {
+export function ReviewView({ graph, queue, progress, settings, onChange, onOpenPacks, onOpenWords }: Props) {
   const { learnLang } = settings
   const [filter, setFilter] = useState<ReviewFilter>('all')
   const [revealed, setRevealed] = useState(false)
@@ -59,7 +59,7 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
   /** 剛複習完、下次間隔超過一年的項目：問使用者要不要標成已熟練 */
   const [ask, setAsk] = useState<{ state: ReviewState; label: string }>()
 
-  const { dueByFilter, totalByFilter, doneTodayTotal, sm2Counts } = queue
+  const { dueByFilter, totalByFilter, doneTodayTotal, sm2Counts, buriedWords } = queue
   const visibleFilters = useMemo(
     () =>
       (['all', 'sense', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol'] as const).filter(
@@ -186,6 +186,9 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
         <div className="review-meta-row">
           <span className="muted small tabular">
             複習中 {sm2Counts.learning} · 今日到期 {sm2Counts.due} · 已熟練 {sm2Counts.mastered}
+            {buriedWords > 0 && (
+              <span title="同一個詞今天只出一張單字卡，其他意思明天再複習"> · 同詞延到明天 {buriedWords}</span>
+            )}
           </span>
           {totalByFilter.all > 0 && (
             <div className="session-progress" title={`今天已複習 ${doneTodayTotal} 題，還有 ${dueByFilter.all.length} 題`}>
@@ -229,8 +232,8 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
               </h2>
               <p className="muted">
                 {activeFilter === 'sense'
-                  ? '載入範例內容包，或匯入你自己建立的概念與詞。'
-                  : '在學習路線練過的題目、或「內容」頁新增的單字卡與客觀題，會依 SM-2 排程回到這裡。'}
+                  ? '到「詞庫」新增單字，或載入內容包。'
+                  : '「詞庫」新增的單字卡、「內容」頁的字母與題目，會依 SM-2 排程回到這裡。'}
               </p>
               <div className="row">
                 {activeFilter !== 'all' ? (
@@ -239,8 +242,8 @@ export function ReviewView({ graph, queue, progress, settings, onChange, onOpenP
                   </button>
                 ) : (
                   <>
-                    <button className="primary" onClick={onOpenRoadmap}>
-                      前往學習路線
+                    <button className="primary" onClick={onOpenWords}>
+                      前往詞庫新增單字
                     </button>
                     <button onClick={onOpenPacks}>前往內容頁</button>
                   </>

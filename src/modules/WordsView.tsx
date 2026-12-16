@@ -4,6 +4,7 @@ import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { toDateString } from '../../shared/srs.ts'
 import { dueOf, progressMap, senseKey, statusOf, type CardStatus } from '../cardStatus.ts'
+import { EnrichPanel } from '../components/EnrichPanel.tsx'
 import { AddWord } from '../components/AddWord.tsx'
 import { MissingBadge } from '../components/FillMissing.tsx'
 import { Icon } from '../components/Icon.tsx'
@@ -124,7 +125,12 @@ export function WordsView({ graph, progress, settings, focus, onOpenPacks, onCha
 
   const current = (selected && graph.lexeme(selected.lexemeId)) || list[0]
 
-  const addWord = <AddWord graph={graph} settings={settings} onChange={onChange} />
+  const addWord = (
+    <>
+      <AddWord graph={graph} settings={settings} onChange={onChange} />
+      <EnrichPanel graph={graph} settings={settings} onChange={onChange} />
+    </>
+  )
 
   if (!lexemes.length) {
     return (

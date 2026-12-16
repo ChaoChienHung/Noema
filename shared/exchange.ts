@@ -3,7 +3,6 @@
  * 所有批次寫入（檔案匯入、AI 產生、Prompt Bridge 貼回）都走這裡，不另開旁路。
  */
 import { isDeepStrictEqual } from './equal.ts'
-import { emptyReport, isVersion1, migrateContentV1, migrateProgressV1, type MigrationReport } from './migrate.ts'
 import { splitMultiWordLexemes } from './splitForms.ts'
 import {
   SAME_LANG_RELATIONS,
@@ -36,7 +35,7 @@ export interface ValidationIssue {
 }
 
 export type ParseResult<T> =
-  | { ok: true; value: T; /** 舊版（v1）檔案遷移時捨棄的東西 */ migration?: MigrationReport }
+  | { ok: true; value: T }
   | { ok: false; issues: ValidationIssue[] }
 
 function formatPath(path: readonly PropertyKey[]): string {
@@ -74,13 +73,19 @@ function normalizeRaw(raw: unknown, now: string): unknown {
   return file
 }
 
-/** 解析並驗證一份交換格式檔案（已 JSON.parse 的物件）。v1 的檔案先遷移成 v2。 */
-export function parseExchangeFile(raw: unknown, now = new Date().toISOString()): ParseResult<ExchangeFile> {
-  let migration: MigrationReport | undefined
-  if (isVersion1(raw)) {
-    migration = emptyReport()
-    raw = migrateContentV1(raw, migration).file
+/** 舊版格式不再支援：給一句看得懂的錯誤，而不是 schema 的 literal 錯誤。 */
+function unsupportedVersion(raw: unknown): ValidationIssue[] | undefined {
+  const version = typeof raw === 'object' && raw !== null ? (raw as { version?: unknown }).version : undefined
+  if (typeof version === 'number' && version < EXCHANGE_VERSION) {
+    return [{ path: 'version', message: `version ${version} 的舊格式已不支援，只接受 version ${EXCHANGE_VERSION}` }]
   }
+  return undefined
+}
+
+/** 解析並驗證一份交換格式檔案（已 JSON.parse 的物件）。 */
+export function parseExchangeFile(raw: unknown, now = new Date().toISOString()): ParseResult<ExchangeFile> {
+  const old = unsupportedVersion(raw)
+  if (old) return { ok: false, issues: old }
   const result = exchangeFileSchema.safeParse(normalizeRaw(raw, now))
   if (!result.success) {
     return {
@@ -95,19 +100,13 @@ export function parseExchangeFile(raw: unknown, now = new Date().toISOString()):
   // 一個詞檔只放一個詞：「A、B」拆成兩個詞（見 shared/splitForms.ts）
   const { content } = splitMultiWordLexemes(normalized, now)
   const value = { ...normalized, ...content }
-  return { ok: true, value, ...(migration ? { migration } : {}) }
+  return { ok: true, value }
 }
 
-/**
- * 解析進度檔。v1 的單字卡進度記在概念上，單獨匯入時對不到詞義，會被捨棄並記在 migration 裡；
- * 要保留就和內容一起升級 Vault（見 server/vault.ts）。
- */
+/** 解析進度檔。 */
 export function parseProgressFile(raw: unknown): ParseResult<ProgressFile> {
-  let migration: MigrationReport | undefined
-  if (isVersion1(raw)) {
-    migration = emptyReport()
-    raw = migrateProgressV1(raw, new Map(), migration)
-  }
+  const old = unsupportedVersion(raw)
+  if (old) return { ok: false, issues: old }
   const result = progressFileSchema.safeParse(raw)
   if (!result.success) {
     return {
@@ -115,7 +114,7 @@ export function parseProgressFile(raw: unknown): ParseResult<ProgressFile> {
       issues: result.error.issues.map((i) => ({ path: formatPath(i.path) || '(檔案)', message: i.message })),
     }
   }
-  return { ok: true, value: result.data, ...(migration ? { migration } : {}) }
+  return { ok: true, value: result.data }
 }
 
 function findDuplicateKeys(content: ContentData): ValidationIssue[] {

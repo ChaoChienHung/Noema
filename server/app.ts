@@ -21,6 +21,8 @@ import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, p
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
+import { deleteLexeme } from '../shared/deleteLexeme.ts'
+import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 
 const importBodySchema = z.object({
@@ -55,6 +57,15 @@ const aiQuestionsBodySchema = z.object({
   notes: z.string().optional(),
   tags: z.array(z.string().min(1)).default([]),
 })
+
+const aiEnrichBodySchema = z.object({
+  senseIds: z.array(z.string()).min(1).max(ENRICH_BATCH_LIMIT),
+  learnLang: knownLang,
+  systemLang: knownLang,
+  notes: z.string().optional(),
+})
+
+const lexemeDeleteBodySchema = z.object({ lexemeId: z.string().min(1), dryRun: z.boolean().default(false) })
 
 const practiceSessionCreateSchema = z.object({
   id: z.string().optional(),
@@ -144,6 +155,29 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     return c.json({ ok: true, file: parsed.file, reply })
   })
 
+  /**
+   * 用 LLM API 補充用法與例句：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
+   * 只回傳解析好的補充，不寫入；前端預覽後再送 /api/import。
+   */
+  app.post('/api/ai/enrich', async (c) => {
+    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    const body = aiEnrichBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    const graph = new ContentGraph(await vault.loadContent())
+    const missing = body.data.senseIds.filter((id) => !graph.sense(id))
+    if (missing.length) return c.json({ error: `找不到詞義 ${missing.join('、')}` }, 400)
+    let reply: string
+    try {
+      reply = await chatComplete(options.ai, buildEnrichPrompt(graph, body.data), options.fetch)
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
+    const parsed = parseEnrichReply(reply, new Set(body.data.senseIds))
+    if (!parsed.ok) return c.json({ error: 'AI 回答的格式驗證失敗', issues: parsed.issues, reply }, 422)
+    return c.json({ ok: true, items: parsed.items, reply })
+  })
+
   app.get('/api/vault', async (c) => {
     const [content, progress, practiceSessions] = await Promise.all([
       vault.loadContent(),
@@ -184,7 +218,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const refIssues = checkReferences(result)
       if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues, report }, 400)
       if (!body.data.dryRun) await vault.saveContent(result)
-      return c.json({ ok: true, dryRun: body.data.dryRun, report, migration: parsed.migration })
+      return c.json({ ok: true, dryRun: body.data.dryRun, report })
     })
   })
 
@@ -214,7 +248,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
         }
         await vault.savePracticeSessions([...mergedSessions.values()])
       }
-      return c.json({ ok: true, updated, migration: parsed.migration })
+      return c.json({ ok: true, updated })
     })
   })
 
@@ -238,6 +272,27 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
       await vault.saveContent(next)
       return c.json({ ok: true })
+    })
+  })
+
+  /**
+   * 刪除一個詞（連同詞義、關係、複習進度與其他內容對它的 senseIds 參照）。
+   * dryRun 只回傳影響，給確認畫面用；刪除沒有對應的匯入語意，才另開這個入口，寫入前一樣做參照檢查。
+   */
+  app.post('/api/lexemes/delete', async (c) => {
+    const body = lexemeDeleteBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    return vault.exclusive(async () => {
+      const [content, progress, sessions] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadPracticeSessions()])
+      const result = deleteLexeme(content, progress, sessions, body.data.lexemeId)
+      if (!result) return c.json({ error: `找不到詞 ${body.data.lexemeId}` }, 404)
+      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
+      const refIssues = checkReferences(result.content)
+      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+      await vault.saveContent(result.content)
+      await vault.saveProgress(result.progress)
+      await vault.savePracticeSessions(result.practiceSessions)
+      return c.json({ ok: true, dryRun: false, impact: result.impact })
     })
   })
 

@@ -10,7 +10,7 @@
  *     questions/<questionId>.json   題目
  *     progress/review-states.json   個人 SRS 進度（和內容分開）
  *
- * 規格見 docs/specs/vault-spec.md。version 1（有 concepts/）的 Vault 在 init 時自動升級，見 upgradeFromV1；
+ * 規格見 docs/specs/vault-spec.md。只支援目前的格式版本（舊版 Vault 不再自動升級）；
  * 把多個詞寫在一起的詞在 init 時拆開，見 splitMultiWordForms。
  */
 import { watch, type FSWatcher } from 'node:fs'
@@ -37,9 +37,8 @@ import {
   type PracticeSession,
   type ReviewState,
 } from '../shared/model.ts'
-import { parseExchangeFile, reviewKey } from '../shared/exchange.ts'
+import { reviewKey } from '../shared/exchange.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
-import { emptyReport, migrateContentV1, migrateProgressV1, type MigrationReport } from '../shared/migrate.ts'
 import { remapPracticeSessions, remapReviewStates, splitMultiWordLexemes } from '../shared/splitForms.ts'
 
 const lexemeFileSchema = z.object({
@@ -52,7 +51,6 @@ const storyFileSchema = z.object({ story: storySchema })
 const passageFileSchema = z.object({ passage: passageSchema })
 const questionFileSchema = z.object({ question: questionSchema })
 const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(EXCHANGE_VERSION) })
-const v1HeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(1) })
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -249,18 +247,13 @@ export class Vault {
     return run
   }
 
-  /** 最近一次 init 時從 version 1 升級的報告；沒有升級時是 undefined。 */
-  upgraded?: MigrationReport & { backup: string }
-
-  /** Vault 不存在就建立；已存在就檢查格式版本，version 1 自動升級。 */
+  /** Vault 不存在就建立；已存在就檢查格式版本（只支援目前的版本）。 */
   async init(): Promise<void> {
     const headerFile = path.join(this.root, 'vault.json')
     const header = await readJson(headerFile)
     if (header === undefined) {
       await mkdir(this.root, { recursive: true })
       await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: EXCHANGE_VERSION }))
-    } else if (v1HeaderSchema.safeParse(header).success) {
-      await this.upgradeFromV1()
     } else {
       const parsed = vaultHeaderSchema.safeParse(header)
       if (!parsed.success) {
@@ -295,77 +288,6 @@ export class Vault {
     this.splitForms = { lexemes: split, backup }
   }
 
-  /**
-   * version 1 → 2：讀出舊的概念與詞檔，照 shared/migrate.ts 遷移內容與進度，驗證通過才寫入。
-   * 寫入前先把舊資料整份存成 migration-backup-v1.json（內容與進度），可以確認無誤後自行刪除。
-   * 任何驗證失敗都不動 Vault，直接拒絕啟動。
-   */
-  private async upgradeFromV1(): Promise<void> {
-    const conceptsDir = path.join(this.root, 'concepts')
-    const v1: Record<string, unknown[]> = { concepts: [], relations: [], lexemes: [], senses: [] }
-    for (const id of await listJsonIds(conceptsDir)) {
-      const f = (await readJson(path.join(conceptsDir, `${id}.json`))) as { concept?: unknown; relations?: unknown[] }
-      if (f?.concept) v1.concepts.push(f.concept)
-      v1.relations.push(...(f?.relations ?? []))
-    }
-    for (const lang of await listDirs(this.lexemesDir)) {
-      const dir = path.join(this.lexemesDir, lang)
-      for (const id of await listJsonIds(dir)) {
-        const f = (await readJson(path.join(dir, `${id}.json`))) as { lexeme?: unknown; senses?: unknown[] }
-        if (f?.lexeme) v1.lexemes.push(f.lexeme)
-        v1.senses.push(...(f?.senses ?? []))
-      }
-    }
-    const readAll = async (dir: string, key: string) => {
-      const items: unknown[] = []
-      for (const id of await listJsonIds(dir)) {
-        const f = (await readJson(path.join(dir, `${id}.json`))) as Record<string, unknown> | undefined
-        if (f?.[key]) items.push(f[key])
-      }
-      return items
-    }
-    const symbols: unknown[] = []
-    for (const lang of await listDirs(this.languagesDir)) {
-      const f = (await readJson(path.join(this.languagesDir, lang, 'symbols.json'))) as { symbols?: unknown[] } | undefined
-      symbols.push(...(f?.symbols ?? []))
-    }
-    const v1File = {
-      format: 'noema',
-      version: 1,
-      ...v1,
-      symbols,
-      stories: await readAll(this.storiesDir, 'story'),
-      passages: await readAll(this.passagesDir, 'passage'),
-      questions: await readAll(this.questionsDir, 'question'),
-    }
-    const v1Progress = {
-      format: 'noema-progress',
-      version: 1,
-      reviewStates: (await readJson(this.progressFile)) ?? [],
-      practiceSessions: (await readJson(this.practiceSessionsFile)) ?? [],
-    }
-
-    const report = emptyReport()
-    const { file, map } = migrateContentV1(v1File, report)
-    const content = parseExchangeFile(file)
-    if (!content.ok) throw new VaultError('Vault 從 version 1 升級失敗：內容驗證錯誤，Vault 沒有被修改', content.issues)
-    const progressRaw = migrateProgressV1(v1Progress, map, report)
-    const states = z.array(reviewStateSchema).safeParse(progressRaw.reviewStates)
-    const sessions = z.array(practiceSessionSchema).safeParse(progressRaw.practiceSessions)
-    if (!states.success || !sessions.success) {
-      const error = states.success ? sessions.error! : states.error
-      throw new VaultError('Vault 從 version 1 升級失敗：進度驗證錯誤，Vault 沒有被修改', formatIssues(error, 'progress'))
-    }
-
-    const backup = 'migration-backup-v1.json'
-    await writeIfChanged(path.join(this.root, backup), toJson({ content: v1File, progress: v1Progress }))
-    await this.saveContent(content.value)
-    await this.saveProgress(states.data)
-    await this.savePracticeSessions(sessions.data)
-    await rm(conceptsDir, { recursive: true, force: true })
-    await writeIfChanged(path.join(this.root, 'vault.json'), toJson({ format: 'noema-vault', version: EXCHANGE_VERSION }))
-    this.upgraded = { ...report, backup }
-  }
 
   private async readContent(): Promise<ContentData> {
     const content = emptyContent()

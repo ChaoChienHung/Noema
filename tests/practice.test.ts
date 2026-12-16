@@ -169,7 +169,7 @@ describe('Vault 與 API：practiceSessions 儲存、匯出匯入與 AI 審核', 
     const legacyRes = await app.request('/api/import/progress', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify({ format: 'noema-progress', version: 1, reviewStates: [] }),
+      body: JSON.stringify({ format: 'noema-progress', version: 2, reviewStates: [] }),
     })
     expect(legacyRes.status).toBe(200)
 

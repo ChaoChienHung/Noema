@@ -91,11 +91,10 @@ describe('parseExchangeFile', () => {
     expect(parsed.ok).toBe(false)
   })
 
-  it('拒絕不支援的版本；version 1 會先遷移', () => {
+  it('拒絕不支援的版本；version 1 給看得懂的錯誤', () => {
     expect(parseExchangeFile({ format: 'noema', version: 3 }).ok).toBe(false)
     const v1 = parseExchangeFile({ format: 'noema', version: 1, concepts: [{ id: 'c1' }] })
-    expect(v1.ok).toBe(true)
-    if (v1.ok) expect(v1.migration).toBeDefined()
+    expect(!v1.ok && v1.issues[0]).toEqual({ path: 'version', message: 'version 1 的舊格式已不支援，只接受 version 2' })
   })
 
   it('不接受舊的概念關係類型與指向自己的關係', () => {
@@ -143,19 +142,9 @@ describe('parseExchangeFile', () => {
 })
 
 describe('parseProgressFile', () => {
-  it('v1 的單字卡進度單獨匯入時對不到詞義：捨棄並計數，其他照留', () => {
-    const parsed = parseProgressFile({
-      format: 'noema-progress',
-      version: 1,
-      reviewStates: [
-        { itemType: 'concept', itemId: 'c1', lang: 'en', easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-12-12' },
-        { itemType: 'symbol', itemId: 'sym1', easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-12-12' },
-      ],
-    })
-    expect(parsed.ok).toBe(true)
-    if (!parsed.ok) return
-    expect(parsed.value.reviewStates.map((s) => s.itemType)).toEqual(['symbol'])
-    expect(parsed.migration?.droppedReviewStates).toBe(1)
+  it('version 1 的進度檔不再支援', () => {
+    const parsed = parseProgressFile({ format: 'noema-progress', version: 1, reviewStates: [] })
+    expect(parsed.ok).toBe(false)
   })
 })
 

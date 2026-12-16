@@ -1,6 +1,7 @@
 /** 前端唯一的資料入口：所有讀寫都透過本機 API，不直接碰檔案。 */
+import type { LexemeDeletion } from '../shared/deleteLexeme.ts'
+import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
-import type { MigrationReport } from '../shared/migrate.ts'
 import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Rating } from '../shared/srs.ts'
 
@@ -46,10 +47,14 @@ export const api = {
   importContent: (
     file: unknown,
     options: { dryRun?: boolean; resolutions?: Record<string, Resolution>; defaultResolution?: Resolution } = {},
-  ) => postJson<{ ok: true; dryRun: boolean; report: MergeReport; migration?: MigrationReport }>('/api/import', { file, ...options }),
+  ) => postJson<{ ok: true; dryRun: boolean; report: MergeReport }>('/api/import', { file, ...options }),
 
   importProgress: (file: unknown) =>
-    postJson<{ ok: true; updated: number; migration?: MigrationReport }>('/api/import/progress', file),
+    postJson<{ ok: true; updated: number }>('/api/import/progress', file),
+
+  /** 刪除一個詞（連同詞義、關係與進度）；dryRun 只回傳影響 */
+  deleteLexeme: (lexemeId: string, dryRun = false) =>
+    postJson<{ ok: true; dryRun: boolean; impact: LexemeDeletion }>('/api/lexemes/delete', { lexemeId, dryRun }),
 
   /** 刪除一條詞義之間的關係（對稱，兩邊一起消失）。新增關係走 importContent。 */
   deleteRelation: (relation: SenseRelation) => postJson<{ ok: true }>('/api/relations/delete', relation),
@@ -70,6 +75,10 @@ export const api = {
   ) => postJson<ReviewState>('/api/progress/mastered', { ...item, mastered, restart }),
 
   aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
+
+  /** 用 LLM API 補充用法與例句：只回傳解析好的補充，不寫入（寫入仍走 importContent） */
+  aiEnrich: (body: { senseIds: string[]; learnLang: string; systemLang: string; notes?: string }) =>
+    postJson<{ ok: true; items: SenseEnrichment[]; reply: string }>('/api/ai/enrich', body),
 
   /** 用 LLM API 出題：只回傳解析好的題目，不寫入（寫入仍走 importContent） */
   aiQuestions: (body: {

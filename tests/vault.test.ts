@@ -252,67 +252,13 @@ describe('詞義關係', () => {
   })
 })
 
-describe('從 version 1 升級', () => {
-  const TS = '2026-12-10T00:00:00.000Z'
-  async function writeV1(root: string) {
-    const write = async (rel: string, value: unknown) => {
-      await mkdir(path.dirname(path.join(root, rel)), { recursive: true })
-      await writeFile(path.join(root, rel), JSON.stringify(value, null, 2))
-    }
-    await write('vault.json', { format: 'noema-vault', version: 1 })
-    await write('concepts/c.big.json', {
-      concept: { id: 'c.big', tags: ['adj'], createdAt: TS, updatedAt: TS },
-      relations: [{ from: 'c.big', type: 'opposite_of', to: 'c.small' }],
-    })
-    await write('concepts/c.small.json', { concept: { id: 'c.small', tags: [], createdAt: TS, updatedAt: TS }, relations: [] })
-    const lex = (id: string, lang: string, form: string, senseId: string, conceptId: string) =>
-      write(`lexemes/${lang}/${id}.json`, {
-        lexeme: { id, lang, form, createdAt: TS, updatedAt: TS },
-        senses: [{ id: senseId, lexemeId: id, conceptId, definitionTranslations: { 'zh-Hant': form } }],
-      })
-    await lex('l.en.big', 'en', 'big', 's.big', 'c.big')
-    await lex('l.zh.da', 'zh-Hant', '大', 's.da', 'c.big')
-    await lex('l.en.small', 'en', 'small', 's.small', 'c.small')
-    await write('progress/review-states.json', [
-      { itemType: 'concept', itemId: 'c.big', lang: 'en', easeFactor: 2.5, intervalDays: 6, repetitions: 2, dueDate: '2026-12-20' },
-    ])
-  }
-
-  it('init 時自動遷移內容與進度，留下備份，移除 concepts/', async () => {
+describe('舊版 Vault', () => {
+  it('version 1 的 Vault 不再自動升級：拒絕啟動，不動檔案', async () => {
     const root = await mkdtemp(path.join(tmpdir(), 'noema-v1-'))
     try {
-      await writeV1(root)
-      const v = new Vault(root)
-      await v.init()
-      expect(v.upgraded?.backup).toBe('migration-backup-v1.json')
-      expect(JSON.parse(await readFile(path.join(root, 'vault.json'), 'utf8')).version).toBe(2)
-      const files = await readdir(root)
-      expect(files).not.toContain('concepts')
-      expect(files).toContain('migration-backup-v1.json')
-      const content = await v.loadContent()
-      expect(content.relations.map((r) => `${r.from} ${r.type} ${r.to}`).sort()).toEqual(['s.big antonym s.small', 's.big synonym s.da'])
-      expect(content.lexemes.find((l) => l.id === 'l.en.big')?.tags).toEqual(['adj'])
-      expect((await v.loadProgress()).map((s) => `${s.itemType}:${s.itemId}`)).toEqual(['sense:s.big'])
-      // 再 init 一次不會重複升級
-      const again = new Vault(root)
-      await again.init()
-      expect(again.upgraded).toBeUndefined()
-    } finally {
-      await rm(root, { recursive: true, force: true })
-    }
-  })
-
-  it('舊資料驗證失敗時拒絕啟動，不動 Vault', async () => {
-    const root = await mkdtemp(path.join(tmpdir(), 'noema-v1-'))
-    try {
-      await writeV1(root)
-      await writeFile(
-        path.join(root, 'lexemes', 'en', 'l.en.big.json'),
-        JSON.stringify({ lexeme: { id: 'l.en.big', lang: 'xx', form: 'big', createdAt: TS, updatedAt: TS }, senses: [] }),
-      )
-      await expect(new Vault(root).init()).rejects.toThrow('升級失敗')
-      expect(JSON.parse(await readFile(path.join(root, 'vault.json'), 'utf8')).version).toBe(1)
-      expect(await readdir(root)).toContain('concepts')
+      await writeFile(path.join(root, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 1 }))
+      await expect(new Vault(root).init()).rejects.toThrow('不是支援的 Noema Vault 版本')
+      expect(await readdir(root)).toEqual(['vault.json'])
     } finally {
       await rm(root, { recursive: true, force: true })
     }

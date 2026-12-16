@@ -102,7 +102,7 @@ Lexeme（某語言的詞）
   - 關係存在 `from` 那一端所屬的詞檔（`{ lexeme, senses[], relations[] }`）。
   - `vault.json` 升為 `version: 2`。
 
-- **v1 → v2 自動遷移**（匯入舊匯出檔時，以及升級既有 Vault 時都要能讀 v1）：
+- **v1 → v2 自動遷移**（匯入舊匯出檔時，以及升級既有 Vault 時都要能讀 v1；所有 Vault 升級完後，2026-12-15 遷移程式 `shared/migrate.ts` 已移除，舊版改為明確拒絕）：
   - 同一個概念上的所有詞義（不分語言）→ 兩兩互為 `synonym`，跨語言的就成了翻譯。
   - `opposite_of` 兩端概念上、同一語言的詞義 → 互為 `antonym`。
   - `contrasts_with` 兩端概念上、同一語言的詞義 → 互為 `contrast`。

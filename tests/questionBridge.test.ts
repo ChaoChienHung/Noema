@@ -54,7 +54,7 @@ describe('parseQuestionReply', () => {
     '```json',
     JSON.stringify({
       format: 'noema',
-      version: 1,
+      version: 2,
       questions: [
         { type: 'mcq', prompt: 'Saya ___ nasi.', options: ['makan', 'minum', 'tidur', 'pergi'], answer: 'makan', senseIds: ['s1'] },
         { type: 'fill_in_blank', prompt: 'Dia {{makan|memakan}} roti.', senseIds: ['s1'] },

@@ -20,12 +20,19 @@ import { IssueList } from './components/IssueList.tsx'
 import { Select } from './components/Select.tsx'
 import { useDismiss } from './components/useDismiss.ts'
 
-const TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle: string }[] = [
+/**
+ * 學習路線（故事）先收起來：目前專心做單字卡，路線之後再打開。程式與資料都保留，只是不在選單上。
+ * 打開時把這裡改成 true，並把預設分頁改回 'roadmap'。
+ */
+const ROADMAP_ENABLED = false
+
+const ALL_TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle: string }[] = [
   { id: 'roadmap', label: '學習路線', icon: 'route', title: '學習路線', subtitle: '跟著故事一集一集往下讀：先讀劇本，再學這一集的文法，最後換你上場。' },
   { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '練過的內容依記憶排程回來，用不同題型再練一次。' },
   { id: 'words', label: '詞庫', icon: 'graph', title: '詞庫', subtitle: '你的單字：一個意思就是一張字卡，有複習狀態、同義、反義、翻譯與局部圖。' },
   { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
 ]
+const TABS = ALL_TABS.filter((t) => ROADMAP_ENABLED || t.id !== 'roadmap')
 type TabId = 'roadmap' | 'review' | 'words' | 'content'
 type StudyMode = 'sm2' | 'reading' | 'practice'
 
@@ -42,7 +49,7 @@ const THEME_META: Record<Theme, { label: string; icon: IconName }> = {
 }
 
 export function App() {
-  const [tab, setTab] = useState<TabId>('roadmap')
+  const [tab, setTab] = useState<TabId>(ROADMAP_ENABLED ? 'roadmap' : 'review')
   const [studyMode, setStudyMode] = useState<StudyMode>('sm2')
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [error, setError] = useState<ApiError>()
@@ -109,7 +116,7 @@ export function App() {
   return (
     <div className="app">
       <aside className="sidebar">
-        <button className="brand" onClick={() => openTab('roadmap')} aria-label="Noema，回到學習路線">
+        <button className="brand" onClick={() => openTab(TABS[0].id)} aria-label={`Noema，回到${TABS[0].label}`}>
           <span className="brand-dot" aria-hidden="true" />
           Noema
         </button>
@@ -178,7 +185,7 @@ export function App() {
                 settings={settings}
                 onChange={reload}
                 onOpenPacks={() => openTab('content')}
-                onOpenRoadmap={() => openTab('roadmap')}
+                onOpenWords={() => openTab('words')}
               />
             )}
             {studyMode === 'reading' && (

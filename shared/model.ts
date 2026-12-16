@@ -327,7 +327,7 @@ export const practiceSessionSchema = z.object({
   createdAt: timestamp,
 })
 
-/** 2：移除 Concept，改以詞義為核心（v1 的檔案在匯入時遷移，見 shared/migrate.ts） */
+/** 2：移除 Concept，改以詞義為核心。舊版（1）不再支援。 */
 export const EXCHANGE_VERSION = 2
 
 export const exchangeFileSchema = z.object({
