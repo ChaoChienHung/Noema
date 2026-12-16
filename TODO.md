@@ -20,8 +20,18 @@
 
 - [ ] P1 單字卡的語言規則：原文為本，系統語言為輔
   - **Context:** 設計與作者的決定在 [docs/design/card-language-design.md](docs/design/card-language-design.md)。
-  - **Scope:** 卡庫與三個狀態（鎖住、複習中、已熟練；取代「還沒學」，詞庫改名卡庫，先確認文件裡〈建議〉5 點）；原文定義必填、系統語言定義選填但缺了就鎖卡；翻譯、例句翻譯、用法說明只顯示系統語言那一份；單語模式只顯示原文；用法說明分語言（`noteTranslations`）；下次複習的基準日設定（原訂排程日／實際複習日）。現有 `note` 搬到 `noteTranslations["zh-Hant"]` 會改作者的 Vault，先在複本上跑、作者確認後才套用。
+  - **Scope:** 原文定義必填、系統語言定義選填但缺了就鎖卡；翻譯、例句翻譯、用法說明只顯示系統語言那一份；單語模式只顯示原文；用法說明分語言（`noteTranslations`）；下次複習的基準日設定（原訂排程日／實際複習日）。現有 `note` 搬到 `noteTranslations["zh-Hant"]` 會改作者的 Vault，先在複本上跑、作者確認後才套用。
   - **Acceptance:** 文件〈要改的地方〉逐項完成；規則搬進 `data-model-spec.md` 與 `ui-design-spec.md`；有鎖卡、單語、換系統語言、兩種基準日的測試。
+
+- [ ] P1 卡庫：卡片三個狀態、四個分頁、卡片連結與書籤
+  - **Context:** 設計與作者確認過的細節在 [docs/design/card-library-design.md](docs/design/card-library-design.md)。
+  - **Scope:** 詞庫改名卡庫；已鎖定、學習中、已熟練三個狀態取代「還沒學」（`locked: true` 進度旗標）；全部／學習中／已熟練／已鎖定四個分頁；關係標籤點過去打開那張卡，書籤棧可以跳回；複習時在疊加面板看連到的卡。現有卡一次性轉成學習中會寫作者的 Vault，先在複本上跑、作者確認後才套用。
+  - **Acceptance:** 文件各節完成；規則搬進 `data-model-spec.md` 與 `ui-design-spec.md`；有狀態轉換、預設狀態、書籤棧（往下、回訪祖先、跳回書籤）的測試。
+
+- [ ] P1 同時學多個語言：拿掉「學習語言」設定
+  - **Context:** 見 [docs/design/card-library-design.md](docs/design/card-library-design.md) 的〈同時學多個語言〉。
+  - **Scope:** 設定只留系統語言；卡庫、複習、內容包、題目都有語言多選；單語或雙語改看每張卡；學習路線進去再選語言。會改 `AGENTS.md` 的使用者設定描述，開工前和作者確認。
+  - **Acceptance:** 沒有任何地方再讀全域 `learnLang`；選多個語言時複習佇列與到期數正確；有測試。
 
 - [ ] P1 壞檔隔離與「待修正」區
   - **Context:** 設計在 [docs/design/vault-quarantine-design.md](docs/design/vault-quarantine-design.md)。現在一個檔壞掉整個 Vault 就拒絕載入。
