@@ -117,13 +117,17 @@ export function splitAlternatives(text: string): string[] {
     .filter(Boolean)
 }
 
-/** 單一拉丁字母詞提供首尾提示；至少保留一個隱藏字母。 */
+/** 拉丁字母詞與片語保留分隔符與各詞首尾，至少隱藏一個字母。 */
 export function blankSpellingHint(accepted: readonly string[]): string | undefined {
-  if (accepted.length !== 1 || !/^[a-z]{4,}$/i.test(accepted[0])) return undefined
-  const word = accepted[0]
-  const suffixLength = /ing$/i.test(word) ? 4 : /ed$/i.test(word) ? 3 : 1
-  const visibleSuffix = Math.min(suffixLength, word.length - 2)
-  return `${word[0]}__${word.slice(-visibleSuffix)}`
+  if (accepted.length !== 1 || !/^[a-z]+(?:[ -][a-z]+)*$/i.test(accepted[0])) return undefined
+  const parts = accepted[0].split(/([ -])/)
+  if (!parts.some((part) => /^[a-z]{3,}$/i.test(part))) return undefined
+  return parts.map((word) => {
+    if (!/^[a-z]{3,}$/i.test(word)) return word
+    const suffixLength = /ing$/i.test(word) ? 4 : /ed$/i.test(word) ? 3 : 1
+    const visibleSuffix = Math.min(suffixLength, word.length - 2)
+    return `${word[0]}__${word.slice(-visibleSuffix)}`
+  }).join('')
 }
 
 /** 把「She {{is}} a {{teacher|tutor}}.」拆成文字與空格。 */

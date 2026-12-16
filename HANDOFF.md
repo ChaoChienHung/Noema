@@ -2,6 +2,12 @@
 
 ## Snapshot
 
+- 十步之後（未提交）：卡片多了「就緒」（已鎖定 → 就緒 → 學習中 → 已熟練；資料齊、沒進度＝就緒，「加入複習」才排程，就緒分頁可一次全部加入，`/api/progress/start`）；已鎖定的卡模糊＋鎖頭，點了才補必填欄位或解鎖；狀態列移到每個意思最上面。AI 新增搬進新增單字視窗右上角（`AiAddCards`），補充用法改成頁首按鈕＋彈出視窗，所有勾選框都用紙本樣式。作者 Vault 不用轉檔（192 張自動是就緒）。測試、lint 通過，卡庫在桌面與手機看過（複本）。
+
+- 填空拼字線索支援拉丁字母片語與連字號（如 `d__n-to-e__h`）；題目的「提示」可再次點擊收合。相關測試、完整測試（183）、lint、build 通過；尚未實際檢查桌面與手機畫面。
+
+- 依作者要求，Vault 現有詞與題目的標籤 `my-words` → `manual`、`en-vocab` → `english`（566 檔）；手動新增用 `manual`，AI 新增詞用 `ai-made`。`english` 是原有分類，包含部分中文翻譯詞。
+
 - Updated: 2026-12-16. Branch: `main`。作者要求「全部一起做」的十步（2026-12-16）都做完，一次提交並推上 `origin/main`；用 `git log -1` 與 `git status --short` 確認。
 - 本機 `.env.local` 指向 `../Noema-Vault`（作者的 Vault）。作者自己開著 `npm run dev` 時，改伺服器會熱重載並對真的 Vault 動作；手動測試用暫時 Vault（`noema-ui` 預覽設定指向 scratchpad 的複本）。
 - 驗證（2026-12-16）：vitest 182、lint、build、`tools/check_docs.py` 通過；UI 在桌面、手機寬度與深淺色看過（AI 批次視窗用 Prompt Bridge 貼回的路徑在複本上寫入過；Mode B／C 只有伺服器測試，沒接真的模型）。

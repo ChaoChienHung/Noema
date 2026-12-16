@@ -99,6 +99,10 @@ export const api = {
   setLocked: (item: { itemType: ReviewState['itemType']; itemId: string }, locked: boolean) =>
     postJson<ReviewState | null>('/api/progress/locked', { ...item, locked }),
 
+  /** 把就緒的卡加入複習（一次很多張；已有進度或已熟練的不動） */
+  startReview: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
+    postJson<{ started: number }>('/api/progress/start', { items }),
+
   aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
 
   /** 用 LLM API 補充用法與例句：只回傳解析好的補充，不寫入（寫入仍走 importContent） */

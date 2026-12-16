@@ -92,7 +92,7 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
       {missing.length > 0 && (
         <p className="small">
           <MissingBadge missing={missing} settings={settings} />
-          <span className="muted"> · 補齊後才會進複習</span>
+          <span className="muted"> · 補上後就能用；加入複習才會排程</span>
         </p>
       )}
       <div className="fill-fields">

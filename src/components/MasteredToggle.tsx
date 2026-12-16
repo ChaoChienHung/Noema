@@ -10,8 +10,6 @@ interface Props {
   today: string
   /** 缺系統語言定義（單字卡才有） */
   locked?: boolean
-  /** 單字卡缺資料時按「解鎖」：打開補資料的表單，補完就解鎖 */
-  onUnlockMissing?: () => void
   onChange: () => Promise<void>
 }
 
@@ -20,17 +18,18 @@ function senseLabels(state: ReviewState | undefined, missing: boolean, today: st
   const card = senseCardState(state, missing)
   if (card.status === 'mastered') return { card, label: '已熟練', next: '不再複習' }
   if (card.status === 'learning') return { card, label: '學習中', next: nextReviewLabel(state, today) }
-  if (card.reason === 'missing')
-    return { card, label: '已鎖定 · 缺資料', next: state && !state.locked ? '補齊定義後接著複習' : '補齊定義才能解鎖' }
-  return { card, label: '已鎖定', next: state ? '解鎖後接著原本的排程' : '解鎖後今天開始複習' }
+  if (card.status === 'ready') return { card, label: '就緒', next: '加入複習後今天開始' }
+  if (card.reason === 'missing') return { card, label: '已鎖定 · 缺資料', next: state ? '補齊後接著原本的排程' : '補齊後變成就緒' }
+  return { card, label: '已鎖定', next: '解鎖後接著原本的排程' }
 }
 
 /**
  * 一張卡的複習狀態：語意色圓點＋下次複習＋動作＋「已熟練」勾選框。
- * 單字卡是卡庫的三個狀態（shared/cardState.ts）：已鎖定可以「解鎖」，學習中可以「鎖回去」（排程保留）。
+ * 單字卡是卡庫的四個狀態（shared/cardState.ts）：就緒可以「加入複習」，學習中可以「鎖回去」（排程保留）；
+ * 已鎖定的卡在卡片上蓋一層模糊（SenseGroup），點了才補資料或解鎖，這裡只顯示狀態。
  * 勾「已熟練」就不再進複習（已鎖定的卡也可以直接勾）；取消時問要接續原本的進度還是重新計算。
  */
-export function CardStatusControl({ item, state, today, locked, onUnlockMissing, onChange }: Props) {
+export function CardStatusControl({ item, state, today, locked, onChange }: Props) {
   const [confirming, setConfirming] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -73,14 +72,9 @@ export function CardStatusControl({ item, state, today, locked, onUnlockMissing,
       <div className="card-status-row">
         <span className={`status-dot ${status}`}>{label}</span>
         {next && <span className="muted small">{next}</span>}
-        {sense?.card.status === 'locked' && (
-          <button
-            type="button"
-            className="primary small"
-            disabled={busy}
-            onClick={() => (sense.card.reason === 'missing' ? onUnlockMissing?.() : setLock(false))}
-          >
-            解鎖
+        {sense?.card.status === 'ready' && (
+          <button type="button" className="primary small" disabled={busy} onClick={() => setLock(false)}>
+            加入複習
           </button>
         )}
         {sense?.card.status === 'learning' && (

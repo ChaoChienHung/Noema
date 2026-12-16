@@ -263,8 +263,8 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
     <article className={checked ? `exercise checked ${result ? 'is-correct' : 'is-wrong'}` : 'exercise'}>
       <div className="exercise-head">
         <p className="exercise-instruction">{exercise.instruction}</p>
-        {exercise.hint && !showHint && !checked && (
-          <button type="button" className="link small exercise-hint-toggle" onClick={() => setShowHint(true)}>
+        {exercise.hint && !checked && (
+          <button type="button" className="link small exercise-hint-toggle" aria-expanded={showHint} onClick={() => setShowHint((shown) => !shown)}>
             提示
           </button>
         )}

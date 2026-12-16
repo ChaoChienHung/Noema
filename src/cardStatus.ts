@@ -11,8 +11,8 @@ export type CardStatus = 'new' | 'learning' | 'mastered'
 
 export const STATUS_LABELS: Record<CardStatus, string> = { new: '還沒學', learning: '學習中', mastered: '已熟練' }
 
-/** 單字卡（卡庫）的三個狀態，見 shared/cardState.ts */
-export const CARD_STATE_LABELS: Record<CardState, string> = { locked: '已鎖定', learning: '學習中', mastered: '已熟練' }
+/** 單字卡（卡庫）的四個狀態，見 shared/cardState.ts */
+export const CARD_STATE_LABELS: Record<CardState, string> = { locked: '已鎖定', ready: '就緒', learning: '學習中', mastered: '已熟練' }
 
 export function statusOf(state: ReviewState | undefined): CardStatus {
   return !state ? 'new' : state.mastered ? 'mastered' : 'learning'
@@ -63,6 +63,8 @@ export function wordCardSummary(cards: { state?: ReviewState; locked: boolean }[
   }
   const mastered = cards.filter((c) => status(c) === 'mastered').length
   if (mastered) parts.push(`${mastered} 張已熟練`)
+  const ready = cards.filter((c) => status(c) === 'ready').length
+  if (ready) parts.push(`${ready} 張就緒`)
   const locked = cards.filter((c) => status(c) === 'locked').length
   if (locked) parts.push(`${locked} 張已鎖定`)
   return `${cards.length} 張卡：${parts.join('、')}`

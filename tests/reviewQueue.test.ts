@@ -70,12 +70,13 @@ describe('卡庫的狀態', () => {
     expect(setLocked(undefined, fresh, true)).toBeUndefined()
   })
 
-  it('狀態推導：已熟練 > 缺資料 > 未啟用 > 學習中', () => {
+  it('狀態推導：已熟練 > 缺資料 > 鎖回去 > 就緒 > 學習中', () => {
     const s = state('s.calm', TODAY)
     expect(senseCardState({ ...s, mastered: true }, true)).toEqual({ status: 'mastered' })
     expect(senseCardState(s, true)).toEqual({ status: 'locked', reason: 'missing' })
-    expect(senseCardState(undefined, false)).toEqual({ status: 'locked', reason: 'inactive' })
-    expect(senseCardState({ ...s, locked: true }, false)).toEqual({ status: 'locked', reason: 'inactive' })
+    expect(senseCardState(undefined, true)).toEqual({ status: 'locked', reason: 'missing' })
+    expect(senseCardState(undefined, false)).toEqual({ status: 'ready' })
+    expect(senseCardState({ ...s, locked: true }, false)).toEqual({ status: 'locked', reason: 'paused' })
     expect(senseCardState(s, false)).toEqual({ status: 'learning' })
   })
 })

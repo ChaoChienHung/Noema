@@ -86,7 +86,7 @@ export function FilterPicker<T extends string>({ label, options, selected, onCha
               <label key={o.value} className="filter-picker-option">
                 <input
                   type="checkbox"
-                  className="checkbox"
+                 
                   checked={selected.includes(o.value)}
                   onChange={(e) => onChange(e.target.checked ? [...selected, o.value] : selected.filter((v) => v !== o.value))}
                 />

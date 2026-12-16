@@ -55,7 +55,9 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
       const key = reviewKey(item)
       const state = states.get(key)
       // 題目缺目前系統語言的說明文字時和缺定義的卡一樣是已鎖定
-      const status = kind === 'symbol' ? symbolCardState(state).status : missing ? 'locked' : statusOf(state)
+      const symbol = kind === 'symbol' ? symbolCardState(state).status : undefined
+      // 字母卡的「就緒」（還沒加入複習）和題目卡的「還沒學」放在同一個篩選
+      const status = symbol ? (symbol === 'ready' ? 'new' : symbol) : missing ? 'locked' : statusOf(state)
       return { key, kind, item, front, back, state, status, due: status !== 'locked' && dueOf(state, today) }
     }
     return [

@@ -105,7 +105,9 @@ export function buildQueue(
   ]
   const words = langs.flatMap((lang) => graph.words(lang)).filter((w) => {
     const state = states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id }))
-    return senseCardState(state, graph.missing(w.sense.id, systemLang).length > 0).status !== 'locked'
+    const { status } = senseCardState(state, graph.missing(w.sense.id, systemLang).length > 0)
+    // 已鎖定與就緒（還沒加入複習）的卡不進複習
+    return status === 'learning' || status === 'mastered'
   })
 
   const stateFor = (item: ReviewItem): ReviewState | undefined =>

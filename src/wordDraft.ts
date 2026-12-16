@@ -83,7 +83,7 @@ export function addSense(
 /** 關係的另一端要接到哪個詞義：現有的直接用；新的就建一個沒有定義的詞義。 */
 export function resolveTarget(graph: ContentGraph, draft: Draft, target: Target, source: Source = 'manual'): string | undefined {
   if (target.kind === 'existing') return target.senseId
-  return addSense(graph, draft, target.lang, target.form, { source, tags: ['my-words'] })
+  return addSense(graph, draft, target.lang, target.form, { source, tags: [source === 'ai' ? 'ai-made' : 'manual'] })
 }
 
 /** 加一條關係（對稱，存排序後的方向）；同一條或連到自己時略過。 */

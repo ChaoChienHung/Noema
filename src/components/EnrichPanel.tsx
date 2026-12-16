@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import {
   ENRICH_BATCH_LIMIT,
   buildEnrichPrompt,
@@ -18,6 +19,7 @@ import type { Settings, UpdateSettings } from '../settings.ts'
 import { LangPicker } from './LangPicker.tsx'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
+import { Modal } from './Modal.tsx'
 import { OpenLlmButtons } from './OpenLlmButtons.tsx'
 
 interface Props {
@@ -25,6 +27,7 @@ interface Props {
   settings: Settings
   updateSettings: UpdateSettings
   onChange: () => Promise<void>
+  actionsSlot?: HTMLElement | null
 }
 
 /** 一筆預覽：補充後的詞義與這次新增的東西 */
@@ -35,10 +38,10 @@ interface Preview {
 }
 
 /**
- * 補充用法與例句：替已有定義、但缺用法說明或例句的詞義，請 LLM（API 或 Prompt Bridge）補上。
+ * 補充用法與例句（卡庫頁首右上角的按鈕＋彈出視窗）：替已有定義、但缺用法說明或例句的詞義，請 LLM（API 或 Prompt Bridge）補上。
  * 結果先預覽、可逐個取消，確認後一次送 /api/import 覆蓋那些詞義（已有的內容保留）。
  */
-export function EnrichPanel({ graph, settings, updateSettings, onChange }: Props) {
+export function EnrichPanel({ graph, settings, updateSettings, onChange, actionsSlot }: Props) {
   const { systemLang } = settings
   // 一次補一個語言（預設上次選的）
   const learnLang = settings.lastLang
@@ -67,7 +70,6 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange }: Props
     if (open && !ai) api.aiStatus().then(setAi, () => setAi({ available: false }))
   }, [open, ai])
 
-  if (!candidates.length) return null
   // 補完或換語言後，不再缺的就不算選了
   const selected = picked.filter((id) => candidates.some((w) => w.sense.id === id))
   const setSelected = setPicked
@@ -144,19 +146,25 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange }: Props
 
   const toggle = (id: string) => setPicked(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
   const tooMany = selected.length > ENRICH_BATCH_LIMIT
+  const trigger = (
+    <button type="button" className="add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)} title={`${languageName(learnLang)}有 ${candidates.length} 個意思還缺用法說明或例句`}>
+      <Icon name="sparkle" size={16} />
+      補充用法
+      <span className="trigger-count">{candidates.length}</span>
+    </button>
+  )
   const ready = selected.length > 0 && !tooMany
 
   return (
-    <section className={open ? 'panel add-word enrich open' : 'panel add-word enrich'}>
-      <button type="button" className="add-word-toggle" aria-expanded={open} onClick={() => setOpen((v) => !v)}>
-        <span className="add-word-icon" aria-hidden="true">
-          <Icon name="sparkle" size={16} />
-        </span>
-        <span className="add-word-title">補充用法與例句</span>
-        <span className="muted small">{languageName(learnLang)}有 {candidates.length} 個意思還缺用法說明或例句</span>
-      </button>
-
-      {open && (
+    <>
+      {(candidates.length > 0 || open) && (actionsSlot ? createPortal(trigger, actionsSlot) : trigger)}
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="補充用法與例句"
+        subtitle={`${languageName(learnLang)}有 ${candidates.length} 個意思還缺用法說明或例句`}
+        className="enrich"
+      >
         <div className="enrich-body">
           <LangPicker
             label="補哪個語言的卡"
@@ -166,7 +174,8 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange }: Props
               updateSettings({ lastLang })
             }}
           />
-          <div className="field">
+          {!candidates.length && <p className="muted">{languageName(learnLang)}的卡都有用法說明與例句了。</p>}
+          <div className="field" hidden={!candidates.length}>
             <span className="field-label">
               要補的意思（已選 {selected.length}，一次最多 {ENRICH_BATCH_LIMIT} 個）
               {selected.length > 0 ? (
@@ -285,7 +294,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange }: Props
           )}
           {!mono && <p className="muted small">只補缺的：已有的用法說明不會被覆蓋，新例句接在原本的後面；例句附{languageName(systemLang)}翻譯。</p>}
         </div>
-      )}
-    </section>
+      </Modal>
+    </>
   )
 }

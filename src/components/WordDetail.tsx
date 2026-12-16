@@ -7,6 +7,7 @@ import type { LexemeDeletion } from '../../shared/deleteLexeme.ts'
 import type { Lexeme, ReviewState } from '../../shared/model.ts'
 import { progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { CardStatusControl } from './MasteredToggle.tsx'
+import { senseCardState } from '../../shared/cardState.ts'
 import { api, ApiError } from '../api.ts'
 import { RELATION_LABELS, senseMark } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
@@ -180,14 +181,18 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const systemDefinition = definitionIn(word, settings.systemLang)
   const ownDefinition = lexeme.lang !== settings.systemLang ? sense.definition : undefined
   const missing = graph.missing(sense.id, settings.systemLang)
-  // 缺資料的卡按「解鎖」：補資料表單勾上「補上後開始複習」
-  const [unlockAfterFill, setUnlockAfterFill] = useState(false)
+  // 已鎖定的卡蓋一層模糊；點了才展開補資料（缺資料）或解鎖（鎖回去的）
+  const lock = card && !compact ? senseCardState(card.state, missing.length > 0) : undefined
+  const locked = lock?.status === 'locked'
+  const [opened, setOpened] = useState(false)
+  const [unlocking, setUnlocking] = useState(false)
+  const [startAfterFill, setStartAfterFill] = useState(false)
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
 
   return (
     <li
-      className={focused ? 'sense-group focused' : 'sense-group'}
+      className={['sense-group', focused ? 'focused' : '', locked ? 'is-locked' : ''].filter(Boolean).join(' ')}
       id={`sense-${sense.id}`}
       ref={focused ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
     >
@@ -203,6 +208,55 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {sense.source === 'ai' && <span className="badge">AI</span>}
         </div>
       )}
+      {card && onChange && !compact && (
+        <CardStatusControl
+          item={{ itemType: 'sense', itemId: sense.id }}
+          state={card.state}
+          today={card.today}
+          locked={missing.length > 0}
+          onChange={onChange}
+        />
+      )}
+      {locked && onChange && opened && (
+        <div className="locked-panel">
+          {lock?.reason === 'missing' ? (
+            <FillMissing
+              key={sense.id}
+              graph={graph}
+              word={word}
+              settings={settings}
+              onChange={onChange}
+              onDone={() => setOpened(false)}
+              activate={!card?.state ? { checked: startAfterFill, set: setStartAfterFill } : undefined}
+            />
+          ) : (
+            <div className="row">
+              <p className="small">解鎖後接著原本的排程複習。</p>
+              <button
+                type="button"
+                className="primary small"
+                disabled={unlocking}
+                onClick={async () => {
+                  setUnlocking(true)
+                  try {
+                    await api.setLocked({ itemType: 'sense', itemId: sense.id }, false)
+                    await onChange()
+                  } finally {
+                    setUnlocking(false)
+                  }
+                }}
+              >
+                解鎖
+              </button>
+            </div>
+          )}
+          <button type="button" className="link small" onClick={() => setOpened(false)}>
+            先不要
+          </button>
+        </div>
+      )}
+      <div className="sense-lockable">
+      <div className={locked ? 'sense-body locked' : 'sense-body'} inert={locked || undefined}>
       {editable && !editing && !missing.length && (
         <button type="button" className="icon-button sense-edit" aria-label="編輯這個意思" title="編輯" onClick={() => setEditing(true)}>
           <Icon name="edit" size={15} />
@@ -241,34 +295,27 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               })}
             </ul>
           )}
-          {onChange && missing.length > 0 && (
-            <FillMissing
-              key={sense.id}
-              graph={graph}
-              word={word}
-              settings={settings}
-              onChange={onChange}
-              activate={card && (!card.state || card.state.locked) ? { checked: unlockAfterFill, set: setUnlockAfterFill } : undefined}
-            />
-          )}
+          {onChange && missing.length > 0 && !lock && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
         </>
-      )}
-      {card && onChange && !compact && (
-        <CardStatusControl
-          item={{ itemType: 'sense', itemId: sense.id }}
-          state={card.state}
-          today={card.today}
-          locked={missing.length > 0}
-          onUnlockMissing={() => {
-            setUnlockAfterFill(true)
-            document.getElementById(`sense-${sense.id}`)?.querySelector<HTMLInputElement>('.fill-missing input')?.focus()
-          }}
-          onChange={onChange}
-        />
       )}
       <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} />
       {/* 局部圖只在卡庫看；複習卡（compact）不放，卡片才不會太長 */}
       {!compact && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
+      </div>
+      {locked && !opened && (
+        <button type="button" className="locked-cover" onClick={() => setOpened(true)}>
+          <span className="locked-cover-icon" aria-hidden="true">
+            <Icon name="lock" size={20} />
+          </span>
+          <strong>已鎖定</strong>
+          <span className="small">
+            {lock?.reason === 'missing'
+              ? `還缺${languageName(settings.systemLang)}的定義，點一下補上`
+              : '鎖回去了，點一下解鎖'}
+          </span>
+        </button>
+      )}
+      </div>
     </li>
   )
 }

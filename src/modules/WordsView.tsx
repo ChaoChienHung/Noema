@@ -6,8 +6,8 @@ import { toDateString } from '../../shared/srs.ts'
 import { senseCardState, type CardState, type LockReason } from '../../shared/cardState.ts'
 import { dueOf, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
+import { api } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
-import { AiCardBatch } from '../components/AiCardBatch.tsx'
 import { MissingBadge } from '../components/FillMissing.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
@@ -33,18 +33,25 @@ interface Props {
   actionsSlot?: HTMLElement | null
 }
 
-/** 卡庫的四個分頁（和卡片狀態同名，見 shared/cardState.ts） */
-const TABS = ['all', 'learning', 'mastered', 'locked'] as const
+/** 卡庫的分頁：全部＋四個卡片狀態，依 已鎖定 → 就緒 → 學習中 → 已熟練 排（見 shared/cardState.ts） */
+const TABS = ['all', 'locked', 'ready', 'learning', 'mastered'] as const
 type Tab = (typeof TABS)[number]
-const TAB_LABELS: Record<Tab, string> = { all: '全部', learning: '學習中', mastered: '已熟練', locked: '已鎖定' }
+const TAB_LABELS: Record<Tab, string> = { all: '全部', locked: '已鎖定', ready: '就緒', learning: '學習中', mastered: '已熟練' }
 
 /** 分頁內的細分 */
-const SUBS = { all: ['all'], learning: ['all', 'due'], mastered: ['all'], locked: ['all', 'inactive', 'missing', 'ai', 'translation'] } as const
+const SUBS = {
+  all: ['all'],
+  locked: ['all', 'missing', 'paused', 'ai', 'translation'],
+  ready: ['all', 'ai'],
+  learning: ['all', 'due'],
+  mastered: ['all'],
+} as const
 type Sub = (typeof SUBS)[Tab][number]
-const SUB_LABELS: Record<Sub, string> = { all: '全部', due: '今天到期', inactive: '未啟用', missing: '缺資料', ai: 'AI 推薦', translation: '翻譯詞' }
+const SUB_LABELS: Record<Sub, string> = { all: '全部', due: '今天到期', missing: '缺資料', paused: '鎖回去的', ai: 'AI 產生', translation: '翻譯詞' }
 
 /** 一個詞義（一張單字卡）的狀態 */
 interface SenseInfo {
+  senseId: string
   status: CardState
   reason?: LockReason
   due: boolean
@@ -60,7 +67,7 @@ const matches = (info: SenseInfo, tab: Tab, sub: Sub) => {
       return true
     case 'due':
       return info.due
-    case 'inactive':
+    case 'paused':
     case 'missing':
       return info.reason === sub
     case 'ai':
@@ -71,11 +78,11 @@ const matches = (info: SenseInfo, tab: Tab, sub: Sub) => {
 }
 
 /**
- * 卡庫：所有詞義都是卡，各自是已鎖定／學習中／已熟練（docs/design/card-library-design.md）。
- * 上面是新增單字；左邊是詞的列表，四個分頁（全部／學習中／已熟練／已鎖定）與分頁內的細分；
+ * 卡庫：所有詞義都是卡，各自是已鎖定／就緒／學習中／已熟練（docs/design/card-library-design.md）。
+ * 頁首右上角是新增單字與補充用法；左邊是詞的列表，分頁（全部＋四個狀態）與分頁內的細分，就緒分頁可以一次全部加入複習；
  * 右邊是選中的詞，依意思分組，每個意思是一張單字卡，有複習狀態、「已熟練」、關係與局部圖。手機上一次只顯示一邊。
  * 預設只列語言篩選選到的語言的詞；可以切到所有語言，找翻譯或其他語言的詞。
- * 已鎖定可以再分成未啟用、缺資料、AI 推薦、翻譯詞：AI 或內容包一次可能塞進上百張卡，分開才不會淹沒。
+ * 已鎖定可以再分成缺資料、鎖回去的、AI 產生、翻譯詞：AI 或內容包一次可能塞進上百張卡，分開才不會淹沒。
  */
 export function WordsView({ graph, progress, settings, updateSettings, focus, onOpenPacks, onChange, actionsSlot }: Props) {
   const { langs, systemLang } = settings
@@ -128,6 +135,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
           const card = senseCardState(state, missing)
           return {
             ...card,
+            senseId: sense.id,
             due: card.status === 'learning' && dueOf(state, today),
             ai: sense.source === 'ai',
             translation: !sense.definition && !sense.definitionTranslations && graph.translations(sense.id).length > 0,
@@ -147,6 +155,8 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   )
   const subCounts = Object.fromEntries(SUBS[tab].map((s) => [s, inLang.filter((l) => has(l, tab, s)).length])) as Record<Sub, number>
 
+  const [starting, setStarting] = useState(false)
+
   const list = useMemo(() => {
     const q = query.trim().toLowerCase()
     return inLang.filter(
@@ -160,6 +170,17 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   }, [inLang, graph, query, tab, sub, has, systemLang])
 
   const current = (selected && graph.lexeme(selected.lexemeId)) || list[0]
+  // 「就緒」分頁：這份清單裡所有就緒的卡，一次加入複習
+  const readyIds = tab === 'ready' ? list.flatMap((l) => (infos.get(l.id) ?? []).filter((i) => matches(i, 'ready', sub)).map((i) => i.senseId)) : []
+  async function startAll() {
+    setStarting(true)
+    try {
+      await api.startReview(readyIds.map((itemId) => ({ itemType: 'sense' as const, itemId })))
+      await onChange()
+    } finally {
+      setStarting(false)
+    }
+  }
 
   const addWord = (
     <>
@@ -179,14 +200,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
           setScrollToDetail((n) => n + 1)
         }}
       />
-      <AiCardBatch
-        graph={graph}
-        settings={settings}
-        actionsSlot={actionsSlot}
-        onCardLang={(lastLang) => updateSettings({ lastLang })}
-        onChange={onChange}
-      />
-      <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} />
+      <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} actionsSlot={actionsSlot} />
     </>
   )
 
@@ -290,6 +304,14 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
             />
           )}
         </div>
+        {tab === 'ready' && readyIds.length > 0 && (
+          <div className="list-bulk">
+            <span className="muted small">{readyIds.length} 張卡資料齊了，還沒加入複習</span>
+            <button type="button" className="primary small" disabled={starting} onClick={() => void startAll()}>
+              {starting ? '加入中…' : '全部加入複習'}
+            </button>
+          </div>
+        )}
         <ul>
           {list.map((l) => (
             <li key={l.id}>
@@ -344,7 +366,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   )
 }
 
-/** 清單上的小圓點：有到期的卡（主色）、有在學的（橘）、全部已熟練（綠）；已鎖定不畫。 */
+/** 清單上的小圓點：有到期的卡（主色）、有在學的（橘）、全部已熟練（綠）、有就緒的（空心圈）；已鎖定不畫。 */
 function StatusDot({ infos }: { infos?: SenseInfo[] }) {
   if (!infos?.length) return null
   const kind = infos.some((i) => i.due)
@@ -353,8 +375,10 @@ function StatusDot({ infos }: { infos?: SenseInfo[] }) {
       ? 'learning'
       : infos.every((i) => i.status === 'mastered')
         ? 'mastered'
-        : undefined
+        : infos.some((i) => i.status === 'ready')
+          ? 'ready'
+          : undefined
   if (!kind) return null
-  const label = { due: '有到期的卡', learning: '學習中', mastered: '已熟練' }[kind]
+  const label = { due: '有到期的卡', learning: '學習中', mastered: '已熟練', ready: '就緒' }[kind]
   return <span className={`list-dot ${kind}`} title={label} aria-label={label} />
 }

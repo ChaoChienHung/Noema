@@ -55,6 +55,8 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     const pair = [senseIds[0], senseIds[1]].sort()
     expect(draft.relations.filter((r) => [r.from, r.to].sort().join() === pair.join())).toHaveLength(1)
     expect(draft.lexemes.filter((l) => l.form === 'gigantic')).toHaveLength(1)
+    expect(draft.lexemes.find((l) => l.form === 'huge')?.tags).toEqual(['ai-made'])
+    expect(draft.lexemes.find((l) => l.form === 'gigantic')?.tags).toEqual(['ai-made'])
     expect(placeholders).toBe(2) // tiny、gigantic
     expect(skipped).toBe(1) // 飯 還沒選
   })

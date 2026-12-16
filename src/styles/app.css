@@ -429,8 +429,8 @@ kbd {
   cursor: default;
 }
 
-/* 勾選框：紙本風格（細框、圓角，勾了是 accent 底＋白勾），不用瀏覽器預設的藍色 */
-.checkbox {
+/* 勾選框：紙本風格（細框、圓角，勾了是 accent 底＋白勾），不用瀏覽器預設的藍色；所有勾選框都用這個 */
+input[type='checkbox'] {
   flex: none;
   display: grid;
   place-content: center;
@@ -448,7 +448,7 @@ kbd {
     border-color 0.15s var(--ease);
 }
 
-.checkbox::after {
+input[type='checkbox']::after {
   content: '';
   width: 9px;
   height: 5px;
@@ -459,20 +459,20 @@ kbd {
   transition: transform 0.15s var(--ease);
 }
 
-.checkbox:checked {
+input[type='checkbox']:checked {
   border-color: var(--accent);
   background: var(--accent);
 }
 
-.checkbox:checked::after {
+input[type='checkbox']:checked::after {
   transform: rotate(-45deg) scale(1);
 }
 
-.checkbox:hover:not(:checked) {
+input[type='checkbox']:hover:not(:checked) {
   border-color: var(--accent-border);
 }
 
-.checkbox:focus-visible {
+input[type='checkbox']:focus-visible {
   outline: 2px solid var(--accent);
   outline-offset: 2px;
 }
@@ -1117,6 +1117,8 @@ button.ghost-button.small {
 .page-actions {
   display: flex;
   flex-shrink: 0;
+  /* 和標題下面那行說明對齊 */
+  align-self: flex-end;
   gap: var(--space-2);
 }
 
@@ -2397,7 +2399,7 @@ button.chip.recommend:hover:not(:disabled) {
 
 .card-tabs {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   margin-top: var(--space-2);
 }
 
@@ -2406,7 +2408,8 @@ button.chip.recommend:hover:not(:disabled) {
   gap: 2px;
   justify-content: center;
   min-width: 0;
-  padding-inline: 2px;
+  padding-inline: 0;
+  font-size: 0.8rem;
   line-height: 1.2;
   white-space: nowrap;
 }
@@ -2414,6 +2417,18 @@ button.chip.recommend:hover:not(:disabled) {
 .card-tabs button .count {
   margin: 0;
   font-size: 0.72rem;
+}
+
+.list-bulk {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
+  margin: 0 var(--space-2) var(--space-2);
+  padding: var(--space-2) var(--space-3);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
 }
 
 .list-meta {
@@ -2750,7 +2765,7 @@ button.chip.recommend:hover:not(:disabled) {
   align-self: flex-start;
 }
 
-.sense-editor input,
+.sense-editor input:not([type='checkbox']),
 .sense-editor textarea {
   width: 100%;
   padding: var(--space-2) var(--space-3);
@@ -3090,9 +3105,8 @@ button.card-front-text {
 }
 
 .mastered-toggle input {
-  width: 16px;
-  height: 16px;
-  accent-color: var(--accent);
+  width: 18px;
+  height: 18px;
 }
 
 .card-confirm {
@@ -3108,6 +3122,16 @@ button.card-front-text {
 .add-word-trigger {
   gap: var(--space-2);
   white-space: nowrap;
+}
+
+.trigger-count {
+  min-width: 1.5em;
+  padding: 0 6px;
+  border-radius: var(--radius-pill);
+  background: var(--bg-active);
+  color: var(--text-secondary);
+  font-size: 0.75rem;
+  text-align: center;
 }
 
 /* ---------- 彈出視窗（原生 <dialog>） ---------- */
@@ -3276,7 +3300,9 @@ button.bookmark:hover {
   border-radius: var(--radius-sm);
 }
 
-.add-word-form input {
+.add-word-form input:not([type='checkbox']),
+.ai-batch-body input:not([type='checkbox']),
+.enrich-body input:not([type='checkbox']) {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -3318,8 +3344,8 @@ button.bookmark:hover {
   grid-column: 1 / 3;
 }
 
-.fill-fields input,
-.relations input {
+.fill-fields input:not([type='checkbox']),
+.relations input:not([type='checkbox']) {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -3670,7 +3696,7 @@ button.bookmark:hover {
 .sense-pick-list .pick {
   display: inline-flex;
   gap: var(--space-2);
-  align-items: baseline;
+  align-items: center;
   padding: 4px 12px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
@@ -3737,7 +3763,7 @@ button.bookmark:hover {
 .word-pick-senses .pick {
   display: inline-flex;
   gap: var(--space-2);
-  align-items: baseline;
+  align-items: center;
   padding: 2px 10px;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-pill);
@@ -4269,7 +4295,6 @@ button.bookmark:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
-  padding: var(--space-2) var(--space-4) var(--space-4);
 }
 
 .enrich-body .sense-pick-list {
@@ -4413,8 +4438,21 @@ button.danger {
   color: var(--bg-surface);
 }
 
-/* ---------- AI 批次新增卡片（卡庫右上角的彈出視窗） ---------- */
-.modal.ai-batch {
+/* ---------- AI 新增單字（新增單字視窗右上角切過來） ---------- */
+.add-word-head {
+  display: flex;
+  flex: 1;
+  gap: var(--space-3);
+  align-items: flex-start;
+  justify-content: space-between;
+}
+
+.add-word-mode {
+  gap: 6px;
+  white-space: nowrap;
+}
+
+.modal.add-word-modal.ai {
   width: min(860px, calc(100vw - 2 * var(--space-4)));
 }
 
@@ -4530,4 +4568,103 @@ button.danger {
   .batch-link-choice {
     grid-column: 1 / -1;
   }
+}
+
+/* ---------- 已鎖定的卡：模糊＋中間的鎖（點了展開補資料或解鎖） ---------- */
+.sense-lockable {
+  position: relative;
+}
+
+.sense-body {
+  display: contents;
+}
+
+.sense-body.locked {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  min-height: 132px;
+  filter: blur(5px);
+  opacity: 0.55;
+  pointer-events: none;
+  user-select: none;
+}
+
+.locked-cover {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  align-items: center;
+  justify-content: center;
+  width: 100%;
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--bg-surface) 35%, transparent);
+  color: var(--text-secondary);
+  text-align: center;
+  cursor: pointer;
+}
+
+.locked-cover:hover {
+  border-color: var(--accent-border);
+  color: var(--text-primary);
+}
+
+.locked-cover strong {
+  color: var(--text-primary);
+}
+
+.locked-cover-icon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  border-radius: 50%;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.locked-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  align-items: flex-start;
+  padding: var(--space-3);
+  border: 1px solid var(--accent-border);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
+.locked-panel > .fill-missing,
+.locked-panel > .row {
+  width: 100%;
+}
+
+.list-dot.ready {
+  border: 1.5px solid var(--text-muted);
+  background: transparent;
+}
+
+.status-dot.ready::before {
+  border: 1.5px solid var(--text-muted);
+  background: transparent;
+}
+
+/* 鎖住的卡展開的補資料：一欄一列，不會擠出面板 */
+.locked-panel .fill-missing {
+  margin-bottom: 0;
+}
+
+.locked-panel .fill-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+
+.locked-panel .fill-fields .wide {
+  grid-column: auto;
+}
+
+.locked-panel .fill-fields .primary {
+  justify-self: start;
 }

@@ -224,6 +224,18 @@ describe('複習', () => {
     expect((await post('/api/progress/mastered', { ...item, itemId: 'nope', mastered: true })).status).toBe(404)
   })
 
+  it('就緒的卡一次加入複習：今天開始；已有進度的不動', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const reviewed = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }
+    await post('/api/review', { ...reviewed, rating: 4 })
+    const res = await post('/api/progress/start', { items: [reviewed, { itemType: 'sense', itemId: 'sense.id.nasi.meal' }] })
+    expect(res.json.started).toBe(1)
+    const states = await vault.loadProgress()
+    expect(states.find((s) => s.itemId === 'sense.id.nasi.cooked')!.repetitions).toBe(1)
+    expect(states.find((s) => s.itemId === 'sense.id.nasi.meal')).toMatchObject({ repetitions: 0 })
+    expect((await post('/api/progress/start', { items: [{ itemType: 'sense', itemId: 'nope' }] })).status).toBe(404)
+  })
+
   it('不存在的項目回 404；舊的 concept 類型回 400', async () => {
     await post('/api/import', { file: await sampleFile() })
     expect((await post('/api/review', { itemType: 'sense', itemId: 'nope', rating: 4 })).status).toBe(404)

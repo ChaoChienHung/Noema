@@ -12,8 +12,11 @@ describe('答案比對', () => {
     expect(blankSpellingHint(['walked'])).toBe('w__ked')
     expect(blankSpellingHint(['desolate'])).toBe('d__e')
     expect(blankSpellingHint(['sing'])).toBe('s__ng')
-    expect(blankSpellingHint(['are'])).toBeUndefined()
-    expect(blankSpellingHint(['is not'])).toBeUndefined()
+    expect(blankSpellingHint(['down-to-earth'])).toBe('d__n-to-e__h')
+    expect(blankSpellingHint(['fall short of'])).toBe('f__l s__t of')
+    expect(blankSpellingHint(['well-loved'])).toBe('w__l-l__ved')
+    expect(blankSpellingHint(['is'])).toBeUndefined()
+    expect(blankSpellingHint(['is not'])).toBe('is n__t')
     expect(blankSpellingHint(['teacher', 'tutor'])).toBeUndefined()
   })
   it('忽略大小寫、空白、彎引號與句尾標點，接受 | 分隔的寫法', () => {

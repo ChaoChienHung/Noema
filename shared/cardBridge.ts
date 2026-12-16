@@ -1,12 +1,12 @@
 /**
- * AI 批次新增卡片：一次請 LLM 產生多張單字卡，連同同義、反義、容易混淆與翻譯。
+ * AI 新增單字：一次請 LLM 產生多張單字卡，連同同義、反義、容易混淆與翻譯。
  * 三種執行方式共用這裡的 Prompt、zod schema 與解析：Mode A Prompt Bridge（複製 Prompt、貼回回答）、
  * Mode B 雲端 API 與 Mode C 本機 LLM（都走 /api/ai/cards，伺服器用同一個 OpenAI 相容 client）。
  *
  * - 關係的另一端用寫法（同義等是卡片語言的詞，翻譯帶 lang），不寫卡庫的 ID：AI 不知道 ID，也不該猜。
  * - 卡庫不放進 Prompt（作者確認）：回來後在本機用 searchForms 比對（matchForm），在預覽裡讓使用者決定連到哪張卡。
  * - 這裡只組 Prompt、解析回答；組成交換格式與寫入由前端預覽後送 /api/import（shared/exchange.ts）。
- * 設計見 docs/design/card-library-design.md〈AI 批次新增卡片〉。
+ * 設計見 docs/design/card-library-design.md〈AI 新增單字〉。
  */
 import { z } from 'zod'
 import type { ValidationIssue } from './exchange.ts'

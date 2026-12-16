@@ -34,7 +34,7 @@ const ALL_TABS: { id: TabId; label: string; icon: IconName; title: string; subti
   { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '學習中的卡依記憶排程（SM-2）回來，一題一題再練一次。' },
   { id: 'reading', label: '閱讀', icon: 'book', title: '閱讀測驗', subtitle: '以文章題組為單位作答與記分，不進 SM-2 排程。' },
   { id: 'practice', label: '實戰', icon: 'chat', title: '實戰練習', subtitle: '對話與翻譯練習，由 LLM（API 或複製 Prompt 再貼回）批改並留下紀錄。' },
-  { id: 'words', label: '卡庫', icon: 'graph', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，已鎖定、學習中或已熟練，有同義、反義、翻譯與局部圖。' },
+  { id: 'words', label: '卡庫', icon: 'graph', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，從已鎖定、就緒到學習中、已熟練，有同義、反義、翻譯與局部圖。' },
   { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
 ]
 const TABS = ALL_TABS

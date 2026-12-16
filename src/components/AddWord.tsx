@@ -16,6 +16,7 @@ import { FieldLabel } from './FieldLabel.tsx'
 import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
 import { Modal } from './Modal.tsx'
+import { AiAddCards } from './AiAddCards.tsx'
 import { IssueList } from './IssueList.tsx'
 import { Select } from './Select.tsx'
 import { SensePicker, TranslationChoices } from './SensePicker.tsx'
@@ -63,6 +64,8 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   const system = langInText(systemLang)
   const own = langInText(cardLang)
   const [open, setOpen] = useState(false)
+  // 右上角切到「AI 新增」：給主題或詞清單，請 LLM 一次產生幾張卡
+  const [mode, setMode] = useState<'manual' | 'ai'>('manual')
   const [form, setForm] = useState('')
   const [pronunciation, setPronunciation] = useState('')
   const [translation, setTranslation] = useState('')
@@ -156,7 +159,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
       example,
       exampleTranslations: mono ? {} : { [systemLang]: exampleTranslation },
       source: 'manual',
-      tags: ['my-words'],
+      tags: ['manual'],
     })!
     let placeholders = 0
     const link = (kind: RelationKind, target: Target) => {
@@ -204,7 +207,27 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   return (
     <>
       {actionsSlot ? createPortal(trigger, actionsSlot) : trigger}
-      <Modal open={open} onClose={() => setOpen(false)} title="新增單字" subtitle="一個意思就是一張字卡">
+      <Modal
+        open={open}
+        onClose={() => setOpen(false)}
+        title="新增單字"
+        className={mode === 'ai' ? 'add-word-modal ai' : 'add-word-modal'}
+        head={
+          <div className="add-word-head">
+            <div>
+              <h2>{mode === 'ai' ? 'AI 新增單字' : '新增單字'}</h2>
+              <p className="muted small">{mode === 'ai' ? '給主題或詞清單，先預覽，確認後才寫入' : '一個意思就是一張字卡'}</p>
+            </div>
+            <button type="button" className="add-word-mode" onClick={() => setMode(mode === 'ai' ? 'manual' : 'ai')}>
+              <Icon name={mode === 'ai' ? 'edit' : 'sparkle'} size={15} />
+              {mode === 'ai' ? '手動新增' : 'AI 新增'}
+            </button>
+          </div>
+        }
+      >
+        {mode === 'ai' ? (
+          <AiAddCards graph={graph} settings={settings} onCardLang={onCardLang} onChange={onChange} />
+        ) : (
         <form className="add-word-form" onSubmit={(e) => void submit(e)}>
           <div className="field wide-all">
             <span className="field-label" id="card-lang-label">
@@ -411,6 +434,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
           </div>
           <IssueList issues={issues} />
         </form>
+        )}
       </Modal>
     </>
   )

@@ -25,7 +25,7 @@
 
 - [ ] P1 AI 從原始素材出題（對標 Mentorion 的素材整理）
   - **Context:** 作者提出（2026-12-16）。現在 AI 出題（`shared/questionBridge.ts`）只能從選好的詞義出題，可以選題型與題數，難度只能寫在「其他要求」裡。Mentorion 讓 AI 先消化一段原始素材（筆記、對話紀錄）再整理與出題，並先查核素材裡的錯誤。
-  - **Scope:** 貼上一段原始素材（文章、對話、歌詞、新聞…，卡片語言自選）；可選題型（多選）、難度（1–5）、題數。AI 先消化素材：挑出值得學的詞與句型、對到卡庫已有的卡（用 `searchForms` 在本機對，不把整個卡庫放進 Prompt，同〈AI 批次新增卡片〉），再出題；素材可以存成閱讀測驗的 Passage，題目連到素材與詞義。素材裡沒有的詞可以順便建議成新卡（走 AI 批次新增的預覽）。Mode A／B／C 共用同一套 Prompt 與 schema；Prompt 要求題目只考素材裡有的內容，素材有錯（拼字、文法）時標出來而不是照抄。題目的難度要存進 schema 時先和作者確認。
+  - **Scope:** 貼上一段原始素材（文章、對話、歌詞、新聞…，卡片語言自選）；可選題型（多選）、難度（1–5）、題數。AI 先消化素材：挑出值得學的詞與句型、對到卡庫已有的卡（用 `searchForms` 在本機對，不把整個卡庫放進 Prompt，同〈AI 新增單字〉），再出題；素材可以存成閱讀測驗的 Passage，題目連到素材與詞義。素材裡沒有的詞可以順便建議成新卡（走 AI 新增單字的預覽）。Mode A／B／C 共用同一套 Prompt 與 schema；Prompt 要求題目只考素材裡有的內容，素材有錯（拼字、文法）時標出來而不是照抄。題目的難度要存進 schema 時先和作者確認。
   - **Acceptance:** 素材長度有上限並在畫面上說明；預覽可以逐題、逐張卡取消；寫入走 `/api/import`；有解析測試（含題型、難度、題數照選擇）。
 
 - [ ] P3 新增卡片時依意思推薦
@@ -136,12 +136,17 @@
   - **Decision needed:** 用法說明已經分語言（`note` 是原文、`noteTranslations` 是其他語言，畫面只顯示系統語言那一份）。作者 Vault 裡寫給印尼文、英文詞的中文 `note`（100 個）要搬到 `noteTranslations["zh-Hant"]`，搬之前這些卡的用法說明不會顯示。在複本上預覽過：只改 98 個詞檔、0 個略過。
   - **Acceptance:** 作者同意後執行 `npx tsx tools/migrate-notes.ts ../Noema-Vault --write`，並在 Vault 的 git 裡提交。
 
-- [ ] P1 把卡庫的一次性轉換套用到作者的 Vault
-  - **Decision needed:** 卡庫之後，沒有進度的單字卡是已鎖定，不會自動進複習。以前「還沒學、今天到期」的英文、印尼文卡要轉成學習中，複習量才不會突然變少（`shared/activateCards.ts`）。在複本上預覽過：141 張（en 92、id 49），全部今天到期；中文詞維持已鎖定。
-  - **Acceptance:** 作者同意後執行 `npx tsx tools/activate-cards.ts ../Noema-Vault --write`，並在 Vault 的 git 裡提交。
+- [ ] P2 要不要還跑卡庫的一次性轉換
+  - **Decision needed:** 有了「就緒」狀態後，資料齊、沒有進度的卡自動是就緒（作者 Vault 有 192 張），在卡庫「就緒」分頁可以一次全部加入複習，所以 `tools/activate-cards.ts`（141 張直接轉成學習中）多半不需要了。作者決定是刪掉這個工具，還是照舊跑一次。
+  - **Acceptance:** 工具刪掉（連同 `shared/activateCards.ts` 與測試），或作者同意後執行 `npx tsx tools/activate-cards.ts ../Noema-Vault --write`。
 
 - [ ] P2 句型清單
   - **Decision needed:** 三種語言各自的基本句型，以及如何對應到詞義。
+
+- [ ] P3 書籤與標籤分組（作者提出，2026-12-16；之後再做）
+  - **Context:** 卡片可以加書籤；同一個標籤的詞自成一組（group），可以只看、只複習那一組。詞已經有 `tags`（例：`manual`、`ai-made`），卡庫的書籤列（`src/bookmarks.ts`）是瀏覽用的暫時路徑，不是存起來的書籤。
+  - **Decision needed:** 書籤存在哪（Vault 內容、進度，或只在瀏覽器）；分組是否就是標籤，還是另外命名的清單；分組要出現在卡庫篩選、複習篩選，還是兩邊都有。
+  - **Acceptance:** 規則和作者確認後寫進 card-library-design，再實作。
 
 - [ ] P2 進度檔的 Git 衝突策略
   - **Decision needed:** 兩台電腦都複習過時 `progress/review-states.json` 容易衝突。選項：維持單檔並以較新為準、改成每個項目一行（JSON Lines）、或每天一個檔案。

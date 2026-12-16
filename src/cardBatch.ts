@@ -1,7 +1,7 @@
 /**
- * AI 批次新增卡片的預覽與寫入：把解析好的 AiCard 對到卡庫（shared/cardBridge.ts 的 matchForm），
+ * AI 新增單字的預覽與寫入：把解析好的 AiCard 對到卡庫（shared/cardBridge.ts 的 matchForm），
  * 讓使用者逐張、逐條關係決定，最後組成一份 Draft 送 /api/import（不另開寫入入口）。
- * 規則見 docs/design/card-library-design.md〈AI 批次新增卡片〉：
+ * 規則見 docs/design/card-library-design.md〈AI 新增單字〉：
  * - 同一批裡有的詞 → 預設連到這批的卡；
  * - 卡庫完全同字、只有一個意思 → 預設連過去；多個意思 → 要使用者選（沒選就不連）；
  * - 寫法相近或沒有 → 預設新增（新增的另一端是沒有定義、已鎖定的卡）。
@@ -91,7 +91,7 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
       example: first?.text,
       exampleTranslations: translationOf(first),
       source: 'ai',
-      tags: ['ai-batch'],
+      tags: ['ai-made'],
     })
     const sense = draft.senses.find((s) => s.id === id)
     if (sense) for (const e of rest) sense.examples.push(exampleOf(e.text, translationOf(e)))

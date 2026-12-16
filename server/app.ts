@@ -81,6 +81,8 @@ const aiCardsBodySchema = z.object({
   notes: z.string().optional(),
 })
 
+const startBodySchema = z.object({ items: z.array(lockedBodySchema.pick({ itemType: true, itemId: true })).min(1).max(5000) })
+
 const quarantineFixBodySchema = z.object({ path: z.string().min(1), text: z.string(), dryRun: z.boolean().default(false) })
 const reviewResolveBodySchema = z.object({ lexemeId: z.string().min(1), index: z.number().int().min(0), apply: z.boolean() })
 const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
@@ -500,6 +502,22 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const rest = progress.filter((s) => reviewKey(s) !== key)
       await vault.saveProgress(next ? [...rest, next] : rest)
       return c.json(next ?? null)
+    })
+  })
+
+  /** 把就緒的卡（還沒有進度）一次加入複習：今天開始。已有進度的不動（鎖回去的要個別解鎖）。 */
+  app.post('/api/progress/start', async (c) => {
+    const body = startBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    return vault.exclusive(async () => {
+      for (const item of body.data.items)
+        if (!(await itemExists(vault, item.itemType, item.itemId))) return c.json({ error: `找不到 ${item.itemType} ${item.itemId}` }, 404)
+      const progress = await vault.loadProgress()
+      const keys = new Set(progress.map(reviewKey))
+      const added = body.data.items.filter((item) => !keys.has(reviewKey(item))).flatMap((item) => setLocked(undefined, item, false) ?? [])
+      const unique = [...new Map(added.map((s) => [reviewKey(s), s])).values()]
+      if (unique.length) await vault.saveProgress([...progress, ...unique])
+      return c.json({ started: unique.length })
     })
   })
 
