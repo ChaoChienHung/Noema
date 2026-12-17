@@ -23,13 +23,13 @@ const M = defineMessages({
     preview: (n: number) => `${n} 張卡，確認後寫入；不要的卡或關係可以取消`,
     added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
       `已新增 ${n} 張卡` +
-      (startNow ? '，今天開始複習' : '，先放在已鎖定') +
-      (placeholders ? `；另外建了 ${placeholders} 張關係另一端的卡（已鎖定，補上定義後才會複習）` : '') +
+      (startNow ? '，今天開始複習' : '，先放在鎖定') +
+      (placeholders ? `；另外建了 ${placeholders} 張關係另一端的卡（鎖定，補上定義後才會複習）` : '') +
       (skipped ? `；${skipped} 條關係沒有連（另一端沒收下或還沒選）` : ''),
     pick: (n: number) => `卡庫有 ${n} 個意思，選一個…`,
     thisBatch: (form: string, accepted: boolean) => `這次的「${form}」${accepted ? '' : '（沒收下）'}`,
     existing: (title: string, gloss: string) => `已有：${title}${gloss ? ` — ${gloss}` : ''}`,
-    newLocked: '新增一張（已鎖定）',
+    newLocked: '新增一張（鎖定）',
     skip: '不連',
     cardLang: '卡片語言',
     count: (max: number) => `幾張（最多 ${max}）`,

@@ -2,9 +2,9 @@ import { useMemo, useRef, useState } from 'react'
 import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
-import { toDateString } from '../../shared/srs.ts'
+import { masteryOf, MAX_MASTERY_LEVEL, toDateString } from '../../shared/srs.ts'
 import { senseCardState, type CardState } from '../../shared/cardState.ts'
-import { CARD_STATE_LABELS, dueOf, isMastered, progressMap, senseKey } from '../cardStatus.ts'
+import { CARD_STATE_LABELS, dueOf, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
 import { api, ApiError } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
@@ -23,7 +23,17 @@ import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    states: { all: '全部狀態', locked: '已鎖定', archived: '封存', reviewing: '複習中', due: '今天到期', mastered: '已熟練' } as Record<StateFilter, string>,
+    states: { all: '全部', locked: '鎖定', archived: '封存', reviewing: '複習中', due: '今天到期' } as Record<StateFilter, string>,
+    masteries: {
+      all: '全部',
+      '0': 'Lv.0（未複習）',
+      '1': 'Lv.1',
+      '2': 'Lv.2',
+      '3': 'Lv.3',
+      '4': 'Lv.4',
+      '5': 'Lv.5',
+      '6': 'Lv.6（已熟練）',
+    } as Record<MasteryFilter, string>,
     sorts: { recent: '最近新增', az: 'A–Z', due: '到期日' } as Record<Sort, string>,
     bulkDone: (label: string, n: number) => `${label} ${n} 張`,
     peekNote: '點卡片裡的同義、翻譯等連結，可以一路看下去。',
@@ -32,7 +42,8 @@ const M = defineMessages({
     pickPack: '挑選內容包',
     search: '搜尋詞、定義或標籤',
     lang: '語言',
-    stateLabel: '卡片狀態',
+    stateLabel: '狀態',
+    masteryLabel: '熟練度',
     sortLabel: '排序',
     selectAll: (cards: number, words: number) => `全選目前結果（${cards} 張卡、${words} 個詞）`,
     clearFilters: '清除篩選',
@@ -61,7 +72,17 @@ const M = defineMessages({
     due: '今天到期',
   },
   en: {
-    states: { all: 'All states', locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today', mastered: 'Mastered' } as Record<StateFilter, string>,
+    states: { all: 'All', locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today' } as Record<StateFilter, string>,
+    masteries: {
+      all: 'All',
+      '0': 'Lv.0 (Unreviewed)',
+      '1': 'Lv.1',
+      '2': 'Lv.2',
+      '3': 'Lv.3',
+      '4': 'Lv.4',
+      '5': 'Lv.5',
+      '6': 'Lv.6 (Mastered)',
+    } as Record<MasteryFilter, string>,
     sorts: { recent: 'Recently added', az: 'A–Z', due: 'Due date' } as Record<Sort, string>,
     bulkDone: (label: string, n: number) => `${label}: ${n} card${n === 1 ? '' : 's'}`,
     peekNote: 'Follow synonym, translation and other links in the card to keep exploring.',
@@ -70,7 +91,8 @@ const M = defineMessages({
     pickPack: 'Choose a content pack',
     search: 'Search words, definitions or tags',
     lang: 'Language',
-    stateLabel: 'Card state',
+    stateLabel: 'Status',
+    masteryLabel: 'Mastery',
     sortLabel: 'Sort',
     selectAll: (cards: number, words: number) => `Select all results (${cards} card${cards === 1 ? '' : 's'}, ${words} word${words === 1 ? '' : 's'})`,
     clearFilters: 'Clear filters',
@@ -114,9 +136,13 @@ interface Props {
   actionsSlot?: HTMLElement | null
 }
 
-/** 狀態篩選：三個卡片狀態（已鎖定 → 封存 → 複習中）＋今天到期＋已熟練（熟練度 6 的複習中卡片） */
-const STATE_FILTERS = ['all', 'locked', 'archived', 'reviewing', 'due', 'mastered'] as const
+/** 狀態篩選：三個卡片狀態（鎖定 → 封存 → 複習中）＋今天到期 */
+const STATE_FILTERS = ['all', 'locked', 'archived', 'reviewing', 'due'] as const
 type StateFilter = (typeof STATE_FILTERS)[number]
+
+/** 熟練度篩選：全部或 0–6 階（6 = 已熟練） */
+const MASTERY_FILTERS = ['all', '0', '1', '2', '3', '4', '5', '6'] as const
+type MasteryFilter = (typeof MASTERY_FILTERS)[number]
 
 const SORTS = ['recent', 'az', 'due'] as const
 type Sort = (typeof SORTS)[number]
@@ -125,8 +151,8 @@ type Sort = (typeof SORTS)[number]
 interface CardRow {
   sense: Sense
   status: CardState
-  /** 熟練度到 6（已熟練）；只是標記 */
-  mastered: boolean
+  /** 熟練度 0–6（6 = 已熟練）；只是標記 */
+  level: number
   due: boolean
   dueDate?: string
 }
@@ -139,8 +165,11 @@ interface WordRow {
   total: number
 }
 
-const matches = (card: CardRow, filter: StateFilter) =>
-  filter === 'all' || (filter === 'due' ? card.due : filter === 'mastered' ? card.mastered : card.status === filter)
+const matchesState = (card: CardRow, filter: StateFilter) =>
+  filter === 'all' || (filter === 'due' ? card.due : card.status === filter)
+
+const matchesMastery = (card: CardRow, filter: MasteryFilter) =>
+  filter === 'all' || card.level === Number(filter)
 
 /**
  * 卡庫（參考 Mentorion 的題庫）：上面是搜尋與篩選（語言、狀態、排序），下面是一整欄的清單。
@@ -155,6 +184,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const [today] = useState(() => toDateString(new Date()))
   const [query, setQuery] = useState('')
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
+  const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
   const [sort, setSort] = useState<Sort>('recent')
   const view: LibraryView = settings.libraryView ?? 'grid'
   // 頁碼跟著篩選：篩選一變就回到第一頁
@@ -188,7 +218,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         return {
           sense,
           status,
-          mastered: reviewing && isMastered(state),
+          level: masteryOf(state),
           due: reviewing && dueOf(state, today),
           dueDate: reviewing ? state?.dueDate : undefined,
         }
@@ -198,20 +228,27 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
 
   const inLang = useMemo(() => words.filter((w) => langs.includes(w.lexeme.lang)), [words, langs])
 
-  const counts = useMemo(
+  const stateCounts = useMemo(
     () =>
-      Object.fromEntries(STATE_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matches(c, f)).length, 0)])) as Record<
-        StateFilter,
-        number
-      >,
-    [inLang],
+      Object.fromEntries(
+        STATE_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, f) && matchesMastery(c, masteryFilter)).length, 0)]),
+      ) as Record<StateFilter, number>,
+    [inLang, masteryFilter],
+  )
+
+  const masteryCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        MASTERY_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, f)).length, 0)]),
+      ) as Record<MasteryFilter, number>,
+    [inLang, stateFilter],
   )
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list: WordRow[] = []
     for (const w of inLang) {
-      const cards = w.cards.filter((c) => matches(c, stateFilter))
+      const cards = w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, masteryFilter))
       if (!cards.length) continue
       if (
         q &&
@@ -227,10 +264,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
     else if (sort === 'due') list.sort((a, b) => firstDue(a).localeCompare(firstDue(b)) || a.lexeme.form.localeCompare(b.lexeme.form))
     else list.sort((a, b) => b.lexeme.createdAt.localeCompare(a.lexeme.createdAt))
     return list
-  }, [inLang, query, stateFilter, sort, systemLang])
+  }, [inLang, query, stateFilter, masteryFilter, sort, systemLang])
 
   const pages = useMemo(() => paginate(rows), [rows])
-  const filterKey = JSON.stringify([query, stateFilter, sort, langs])
+  const filterKey = JSON.stringify([query, stateFilter, masteryFilter, sort, langs])
   const setPage = (n: number) => setPageState({ key: filterKey, n })
   const pageIndex = Math.min(page.key === filterKey ? page.n : 0, Math.max(0, pages.length - 1))
   const pageRows = pages[pageIndex] ?? []
@@ -349,20 +386,36 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
               onSelectAll={() => updateSettings({ langs: undefined })}
             />
           )}
-          <Select
-            className="library-select"
-            ariaLabel={m.stateLabel}
-            value={stateFilter}
-            options={STATE_FILTERS.map((f) => ({ value: f, label: m.states[f], hint: String(counts[f]) }))}
-            onChange={(v) => setStateFilter(v as StateFilter)}
-          />
-          <Select
-            className="library-select"
-            ariaLabel={m.sortLabel}
-            value={sort}
-            options={SORTS.map((s) => ({ value: s, label: m.sorts[s] }))}
-            onChange={(v) => setSort(v as Sort)}
-          />
+          <div className="filter-picker">
+            <span className="filter-picker-label">{m.stateLabel}</span>
+            <Select
+              className="library-select"
+              ariaLabel={m.stateLabel}
+              value={stateFilter}
+              options={STATE_FILTERS.map((f) => ({ value: f, label: m.states[f], hint: String(stateCounts[f]) }))}
+              onChange={(v) => setStateFilter(v as StateFilter)}
+            />
+          </div>
+          <div className="filter-picker">
+            <span className="filter-picker-label">{m.masteryLabel}</span>
+            <Select
+              className="library-select"
+              ariaLabel={m.masteryLabel}
+              value={masteryFilter}
+              options={MASTERY_FILTERS.map((f) => ({ value: f, label: m.masteries[f], hint: String(masteryCounts[f]) }))}
+              onChange={(v) => setMasteryFilter(v as MasteryFilter)}
+            />
+          </div>
+          <div className="filter-picker">
+            <span className="filter-picker-label">{m.sortLabel}</span>
+            <Select
+              className="library-select"
+              ariaLabel={m.sortLabel}
+              value={sort}
+              options={SORTS.map((s) => ({ value: s, label: m.sorts[s] }))}
+              onChange={(v) => setSort(v as Sort)}
+            />
+          </div>
           <div className="segmented small library-view" role="radiogroup" aria-label={m.viewLabel}>
             {LIBRARY_VIEWS.map((v) => (
               <button
@@ -385,13 +438,14 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
             <input type="checkbox" checked={allSelected} disabled={!resultIds.length} onChange={() => toggle(resultIds, !allSelected)} />
             {m.selectAll(resultIds.length, rows.length)}
           </label>
-          {(query || stateFilter !== 'all') && (
+          {(query || stateFilter !== 'all' || masteryFilter !== 'all') && (
             <button
               type="button"
               className="link small"
               onClick={() => {
                 setQuery('')
                 setStateFilter('all')
+                setMasteryFilter('all')
               }}
             >
               {m.clearFilters}
@@ -442,7 +496,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                     </span>
                   )}
                 </button>
-                {only && <StateChip card={only} />}
+                {only && <CardBadges card={only} />}
               </div>
               {!single && (
                 <ul className="library-senses">
@@ -466,7 +520,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                           {gloss(row.lexeme, card.sense) || m.noDefinition}
                         </span>
                       </button>
-                      <StateChip card={card} />
+                      <CardBadges card={card} />
                     </li>
                   ))}
                 </ul>
@@ -526,8 +580,8 @@ function PosTag({ sense }: { sense: Sense }) {
   return sense.partOfSpeech ? <span className="pos-tag">{pos[sense.partOfSpeech]}</span> : null
 }
 
-/** 一張卡的狀態小標籤：缺資料、今天到期、已熟練，或狀態名稱 */
-function StateChip({ card }: { card: CardRow }) {
+/** 一張卡的熟練度與狀態小標籤 */
+function CardBadges({ card }: { card: CardRow }) {
   const m = useMessages(M)
   const states = useMessages(CARD_STATE_LABELS)
   const [label, kind] =
@@ -535,8 +589,13 @@ function StateChip({ card }: { card: CardRow }) {
       ? [m.missing, 'locked']
       : card.due
         ? [m.due, 'due']
-        : card.mastered
-          ? [m.masteredChip, 'mastered']
-          : [states[card.status], card.status]
-  return <span className={`state-chip ${kind}`}>{label}</span>
+        : [states[card.status], card.status]
+  return (
+    <span className="card-badges">
+      {card.status !== 'locked' && (
+        <span className={card.level >= MAX_MASTERY_LEVEL ? 'level-badge mastered' : 'level-badge'}>Lv.{card.level}</span>
+      )}
+      <span className={`state-chip ${kind}`}>{label}</span>
+    </span>
+  )
 }

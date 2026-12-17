@@ -17,7 +17,7 @@ import {
   toProgressFile,
   type Resolution,
 } from '../shared/exchange.ts'
-import { REVIEW_ANCHORS, review, setArchived, toDateString } from '../shared/srs.ts'
+import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, review, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
@@ -49,6 +49,7 @@ const reviewBodySchema = z.object({
 
 const itemRefSchema = z.object({ itemType: z.enum(REVIEW_ITEM_TYPES), itemId: z.string() })
 const archivedBodySchema = itemRefSchema.extend({ archived: z.boolean() })
+const masteryBodySchema = itemRefSchema.extend({ level: z.number().int().min(0).max(MAX_MASTERY_LEVEL) })
 
 const knownLang = z.string().refine(isKnownLanguage)
 
@@ -582,6 +583,22 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const item = { itemType, itemId }
       const key = reviewKey(item)
       const next = setArchived(progress.find((s) => reviewKey(s) === key), item, archived)
+      await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
+      return c.json(next)
+    })
+  })
+
+  /** 手動設定熟練度（0–6）：設定該階預設的穩定度與下次到期日，並解除封存。回傳新的進度。 */
+  app.post('/api/progress/mastery', async (c) => {
+    const body = masteryBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const { itemType, itemId, level } = body.data
+    return vault.exclusive(async () => {
+      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: t(c).noItem(itemType, itemId) }, 404)
+      const progress = await vault.loadProgress()
+      const item = { itemType, itemId }
+      const key = reviewKey(item)
+      const next = setMasteryLevel(progress.find((s) => reviewKey(s) === key), item, level)
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
       return c.json(next)
     })

@@ -11,14 +11,14 @@ import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    locked: '已鎖定',
+    locked: '鎖定',
     search: (lang: string) => `搜尋或新增${lang}的詞…`,
-    newSense: (form: string) => `「${form}」的新意思（已鎖定）`,
-    newWord: (lang: string, form: string) => `新增${lang} 的「${form}」（已鎖定）`,
+    newSense: (form: string) => `「${form}」的新意思（鎖定）`,
+    newWord: (lang: string, form: string) => `新增${lang} 的「${form}」（鎖定）`,
     cancel: '取消',
     attach: '翻譯接到哪個意思',
     which: (form: string) => `「${form}」有好幾個意思，翻譯要接到哪一個？`,
-    newMeaning: '新的意思（已鎖定）',
+    newMeaning: '新的意思（鎖定）',
   },
   en: {
     locked: 'Locked',

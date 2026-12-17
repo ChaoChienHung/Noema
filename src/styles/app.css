@@ -2716,9 +2716,8 @@ button.chip.recommend:hover:not(:disabled) {
 
 /* 定義組沒有定義、例句時，關係就在最上面，不需要分隔線 */
 .sense-group > .relations-block:first-child,
-.sense-edit + .relations-block {
+.sense-body > .relations-block:first-child {
   padding-top: 0;
-  padding-right: var(--space-6);
   border-top: none;
 }
 
@@ -2782,14 +2781,39 @@ button.ghost-button.relation-add-button {
 
 /* 編輯詞義 */
 .sense-edit {
-  position: absolute;
-  top: var(--space-3);
-  right: var(--space-3);
   color: var(--text-muted);
 }
 
-.sense-group .sense-definition {
-  padding-right: var(--space-6);
+.sense-edit:hover:not(:disabled) {
+  color: var(--accent);
+}
+
+.word-form-edit {
+  color: var(--text-muted);
+}
+
+.word-form-edit:hover {
+  color: var(--accent);
+}
+
+.word-form-editor {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.word-form-editor-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+}
+
+.word-form-editor-row input {
+  width: auto;
+  min-width: 10rem;
+  font-size: 1.15rem;
+  font-weight: 600;
 }
 
 .sense-editor {
@@ -3149,6 +3173,31 @@ button.card-front-text {
 .mastery-tag.mastered {
   color: var(--rate-good);
   font-weight: 600;
+}
+
+/* 卡片狀態列裡的熟練度下拉（手動調整 Lv.0–Lv.6） */
+.mastery-select {
+  width: auto;
+  min-width: 0;
+}
+
+.mastery-select .select-trigger {
+  gap: 4px;
+  min-height: 0;
+  padding: 2px 8px;
+  border-radius: 999px;
+  font-size: 0.78rem;
+  font-weight: 500;
+}
+
+.mastery-select.mastered .select-trigger {
+  border-color: color-mix(in srgb, var(--rate-good) 45%, transparent);
+  background: var(--rate-good-soft);
+  color: var(--rate-good);
+}
+
+.mastery-select .select-menu {
+  min-width: 11rem;
 }
 
 .mastered-toggle {
@@ -5011,7 +5060,32 @@ button.danger {
   -webkit-line-clamp: 3;
 }
 
-.library-list.grid .library-word > .library-row > .state-chip {
+.card-badges {
+  display: inline-flex;
+  flex: none;
+  gap: 6px;
+  align-items: center;
+}
+
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 7px;
+  border-radius: 999px;
+  background: var(--surface-alt);
+  color: var(--text-secondary);
+  font-size: 0.74rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  white-space: nowrap;
+}
+
+.level-badge.mastered {
+  background: var(--rate-good-soft);
+  color: var(--rate-good);
+}
+
+.library-list.grid .library-word > .library-row > .card-badges {
   align-self: center;
   margin-top: var(--space-2);
 }
@@ -5053,6 +5127,11 @@ button.danger {
   font-size: 0.82rem;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+.library-list.grid .library-row.sense .level-badge {
+  padding: 1px 5px;
+  font-size: 0.7rem;
 }
 
 .library-list.grid .library-row.sense .state-chip {

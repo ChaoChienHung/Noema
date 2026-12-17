@@ -88,6 +88,8 @@ export function intervalDays(
 
 /** 熟練度的門檻（穩定度天數）：達到第 i 個就是 i+1 階；6 = 已熟練（穩定度到最長間隔） */
 export const MASTERY_THRESHOLDS: readonly number[] = [0, 3, 10, 30, 90, MAX_INTERVAL_DAYS]
+/** 手動設定熟練度 1–6 時各自的預設穩定度（天），與門檻及預設下次間隔對齊 */
+export const MASTERY_DEFAULT_STABILITY: readonly number[] = [1, 3, 10, 30, 90, MAX_INTERVAL_DAYS]
 export const MAX_MASTERY_LEVEL = 6
 
 /** 熟練度 0–6：0 是還沒評分過，6 是已熟練。只是顯示用的標記，不影響排程。 */

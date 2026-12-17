@@ -49,13 +49,16 @@ const M = defineMessages({
     notNow: '先不要',
     edit: '編輯這個意思',
     editTitle: '編輯',
+    editForm: '修改拼寫',
+    save: '儲存',
+    sameFormHint: (form: string) => `卡庫已有「${form}」，若要合併請用旁邊的合併`,
     definition: '定義',
     usage: '用法',
     examples: '例句',
     noDef: '尚未新增定義',
     noUsage: '尚未新增用法',
     noExamples: '尚未新增例句',
-    locked: '已鎖定',
+    locked: '鎖定',
     missingTap: (lang: string) => `還缺${lang}的定義，點一下補上`,
     none: '尚未新增',
     remove: (kind: string, form: string) => `移除${kind}：${form}`,
@@ -90,6 +93,9 @@ const M = defineMessages({
     notNow: 'Not now',
     edit: 'Edit this meaning',
     editTitle: 'Edit',
+    editForm: 'Edit spelling',
+    save: 'Save',
+    sameFormHint: (form: string) => `“${form}” already exists in your library; use Merge to combine them`,
     definition: 'Definition',
     usage: 'Usage',
     examples: 'Examples',
@@ -159,7 +165,11 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
     <div className="word-detail">
       <header className="word-header">
         <div className="word-header-main">
-          <h2 lang={lexeme.lang}>{lexeme.form}</h2>
+          {onChange ? (
+            <EditableForm key={`f:${lexeme.id}:${lexeme.form}`} graph={graph} lexeme={lexeme} onChange={onChange} />
+          ) : (
+            <h2 lang={lexeme.lang}>{lexeme.form}</h2>
+          )}
           {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
           {onChange && <MergeWord key={`m:${lexeme.id}`} graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} onMerged={onMerged} />}
         </div>
@@ -226,6 +236,90 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
         </ol>
       </div>
     </div>
+  )
+}
+
+/** 修改詞的拼寫（lexeme.form）；ID 不變，底下的意思、關係與進度全部保留，寫入仍走 /api/import。 */
+function EditableForm({ graph, lexeme, onChange }: { graph: ContentGraph; lexeme: Lexeme; onChange: () => Promise<void> }) {
+  const m = useMessages(M)
+  const [editing, setEditing] = useState(false)
+  const [form, setForm] = useState(lexeme.form)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+
+  if (!editing) {
+    return (
+      <>
+        <h2 lang={lexeme.lang}>{lexeme.form}</h2>
+        <button
+          type="button"
+          className="icon-button word-form-edit"
+          aria-label={m.editForm}
+          title={m.editForm}
+          onClick={() => {
+            setForm(lexeme.form)
+            setError(undefined)
+            setEditing(true)
+          }}
+        >
+          <Icon name="edit" size={14} />
+        </button>
+      </>
+    )
+  }
+
+  const trimmed = form.trim()
+  const duplicate =
+    trimmed && trimmed.toLowerCase() !== lexeme.form.toLowerCase()
+      ? graph.lexemesByForm(lexeme.lang, trimmed).some((l) => l.id !== lexeme.id)
+      : false
+
+  async function submit(e: React.FormEvent) {
+    e.preventDefault()
+    if (!trimmed) return
+    if (trimmed === lexeme.form) {
+      setEditing(false)
+      return
+    }
+    setBusy(true)
+    setError(undefined)
+    try {
+      await api.importContent(toExchangeFile({ lexemes: [{ ...lexeme, form: trimmed }], senses: [], relations: [] }), {
+        resolutions: { [`lexemes:${lexeme.id}`]: 'incoming' },
+      })
+      setEditing(false)
+      await onChange()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <form className="word-form-editor" onSubmit={(e) => void submit(e)}>
+      <div className="word-form-editor-row">
+        <input
+          lang={lexeme.lang}
+          aria-label={m.editForm}
+          value={form}
+          autoFocus
+          required
+          onChange={(e) => setForm(e.target.value)}
+          onKeyDown={(e) => {
+            if (e.key === 'Escape') setEditing(false)
+          }}
+        />
+        <button type="submit" className="primary small" disabled={busy || !trimmed}>
+          {m.save}
+        </button>
+        <button type="button" className="link small" disabled={busy} onClick={() => setEditing(false)}>
+          {m.cancel}
+        </button>
+      </div>
+      {duplicate && <p className="muted small">{m.sameFormHint(trimmed)}</p>}
+      {error && <p className="error-text small">{error}</p>}
+    </form>
   )
 }
 
@@ -329,6 +423,19 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
   const del = useSenseDelete(word, mark, editable ? onChange : undefined)
+  // 編輯和刪除一樣以意思為單位，放在狀態列最右邊（缺資料時用鎖住的補資料表單，不顯示編輯）
+  const editButton =
+    editable && !missing.length ? (
+      <button type="button" className="icon-button sense-edit" aria-label={m.edit} title={m.editTitle} disabled={editing} onClick={() => setEditing(true)}>
+        <Icon name="edit" size={15} />
+      </button>
+    ) : undefined
+  const actions = (
+    <>
+      {editButton}
+      {del.button}
+    </>
+  )
 
   return (
     <li
@@ -357,14 +464,14 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           today={card.today}
           locked={missing.length > 0}
           onChange={onChange}
-          extra={del.button}
+          extra={actions}
           below={del.panel}
         />
       )}
       {!card && editable && (
         <div className="card-status">
           <div className="card-status-row">
-            <div className="card-status-actions">{del.button}</div>
+            <div className="card-status-actions">{actions}</div>
           </div>
           {del.panel}
         </div>
@@ -387,11 +494,6 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       )}
       <div className="sense-lockable">
       <div className={locked ? 'sense-body locked' : 'sense-body'} inert={locked || undefined}>
-      {editable && !editing && !missing.length && (
-        <button type="button" className="icon-button sense-edit" aria-label={m.edit} title={m.editTitle} onClick={() => setEditing(true)}>
-          <Icon name="edit" size={15} />
-        </button>
-      )}
       {editing && onChange ? (
         <SenseEditor graph={graph} word={word} settings={settings} onChange={onChange} onDone={() => setEditing(false)} />
       ) : (

@@ -52,7 +52,7 @@ const M = defineMessages({
       review: { label: '複習', title: '複習', subtitle: '複習中的卡依記憶排程（FSRS）回來，一題一題再練一次。' },
       reading: { label: '閱讀', title: '閱讀測驗', subtitle: '以文章題組為單位作答與記分，不進複習排程。' },
       practice: { label: '實戰', title: '實戰練習', subtitle: '對話與翻譯練習，由 LLM（API 或複製 Prompt 再貼回）批改並留下紀錄。' },
-      words: { label: '卡庫', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，分成已鎖定、封存、複習中，熟練度到 6 就是已熟練，有同義、反義、翻譯與局部圖。' },
+      words: { label: '卡庫', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，分成鎖定、封存、複習中，熟練度到 6 就是已熟練，有同義、反義、翻譯與局部圖。' },
       stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
       content: { label: '內容', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
     } satisfies Record<TabId, TabMeta>,

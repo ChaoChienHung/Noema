@@ -3,9 +3,10 @@ import { messagesFor, type UiLang } from '../../shared/i18n.ts'
 import { useUiLang } from '../i18n.ts'
 import { senseCardState, type CardState } from '../../shared/cardState.ts'
 import type { ReviewState } from '../../shared/model.ts'
-import { masteryOf, MAX_MASTERY_LEVEL } from '../../shared/srs.ts'
+import { MASTERY_DEFAULT_STABILITY, masteryOf, MAX_MASTERY_LEVEL } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
-import { MASTERY_LABELS, nextReviewLabel, STATUS_LABELS, statusOf, type CardStatus } from '../cardStatus.ts'
+import { nextReviewLabel, STATUS_LABELS, statusOf, type CardStatus } from '../cardStatus.ts'
+import { Select } from './Select.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 
 const M = defineMessages({
@@ -13,11 +14,15 @@ const M = defineMessages({
     reviewing: '複習中',
     archived: '封存',
     resumeHint: '加入複習後接著原本的進度',
-    lockedMissing: '已鎖定 · 缺資料',
+    lockedMissing: '鎖定 · 缺資料',
     afterFillResume: '補齊後接著原本的排程',
     afterFillArchived: '補齊後可以加入複習',
     start: '加入複習',
     archive: '封存',
+    masteryLabel: '熟練度',
+    level0Hint: '未複習 · 今天',
+    levelDaysHint: (days: number) => `${days} 天後`,
+    levelMaxHint: (days: number) => `已熟練 · ${days} 天後`,
   },
   en: {
     reviewing: 'Reviewing',
@@ -28,6 +33,10 @@ const M = defineMessages({
     afterFillArchived: 'Can be added to review once filled in',
     start: 'Add to review',
     archive: 'Archive',
+    masteryLabel: 'Mastery level',
+    level0Hint: 'Unreviewed · today',
+    levelDaysHint: (days: number) => `in ${days}d`,
+    levelMaxHint: (days: number) => `Mastered · in ${days}d`,
   },
 })
 
@@ -62,7 +71,6 @@ function senseLabels(state: ReviewState | undefined, missing: boolean, today: st
 export function CardStatusControl({ item, state, today, locked, onChange, extra, below }: Props) {
   const lang = useUiLang()
   const m = messagesFor(M, lang)
-  const mastery = messagesFor(MASTERY_LABELS, lang)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const sense = item.itemType !== 'question' ? senseLabels(state, !!locked, today, lang) : undefined
@@ -71,10 +79,22 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
   const next = sense ? sense.next : nextReviewLabel(state, today, locked, lang)
   const level = masteryOf(state)
 
-  async function setArchived(archived: boolean) {
+  const masteryOptions = [
+    { value: '0', label: 'Lv.0', hint: m.level0Hint },
+    ...MASTERY_DEFAULT_STABILITY.map((days, i) => {
+      const lv = i + 1
+      return {
+        value: String(lv),
+        label: `Lv.${lv}`,
+        hint: lv >= MAX_MASTERY_LEVEL ? m.levelMaxHint(days) : m.levelDaysHint(days),
+      }
+    }),
+  ]
+
+  async function run(action: () => Promise<unknown>) {
     setBusy(true)
     try {
-      await api.setArchived(item, archived)
+      await action()
       setError(undefined)
       await onChange()
     } catch (err) {
@@ -88,18 +108,26 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
     <div className="card-status">
       <div className="card-status-row">
         <span className={`status-dot ${status}`}>{label}</span>
-        {state && level > 0 && (
-          <span className={`mastery-tag${level >= MAX_MASTERY_LEVEL ? ' mastered' : ''}`}>{mastery.level(level)}</span>
+        {status !== 'locked' && (
+          <Select
+            className={level >= MAX_MASTERY_LEVEL ? 'mastery-select mastered' : 'mastery-select'}
+            ariaLabel={m.masteryLabel}
+            value={String(level)}
+            options={masteryOptions}
+            onChange={(v) => {
+              if (!busy) void run(() => api.setMastery(item, Number(v)))
+            }}
+          />
         )}
         {next && <span className="muted small">{next}</span>}
         <div className="card-status-actions">
           {status === 'archived' && (
-            <button type="button" className="primary small" disabled={busy} onClick={() => void setArchived(false)}>
+            <button type="button" className="primary small" disabled={busy} onClick={() => void run(() => api.setArchived(item, false))}>
               {m.start}
             </button>
           )}
           {(status === 'reviewing' || status === 'new') && (
-            <button type="button" className="link small" disabled={busy} onClick={() => void setArchived(true)}>
+            <button type="button" className="link small" disabled={busy} onClick={() => void run(() => api.setArchived(item, true))}>
               {m.archive}
             </button>
           )}

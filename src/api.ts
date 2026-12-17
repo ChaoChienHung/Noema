@@ -109,6 +109,10 @@ export const api = {
   setArchived: (item: { itemType: ReviewState['itemType']; itemId: string }, archived: boolean) =>
     postJson<ReviewState>('/api/progress/archived', { ...item, archived }),
 
+  /** 手動設定熟練度（0–6）：設定該階預設穩定度與下次到期日，並進入複習中。 */
+  setMastery: (item: { itemType: ReviewState['itemType']; itemId: string }, level: number) =>
+    postJson<ReviewState>('/api/progress/mastery', { ...item, level }),
+
   /** 把封存的卡加入複習（一次很多張；沒有進度的從今天開始，手動封存的接著原本的進度） */
   startReview: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
     postJson<{ started: number }>('/api/progress/start', { items }),

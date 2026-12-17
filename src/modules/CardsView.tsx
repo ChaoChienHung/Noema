@@ -16,7 +16,7 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': {
     kinds: { symbol: '字母', question: '題目' } as Record<Kind, string>,
-    filters: { all: '全部', due: '今天到期', reviewing: '複習中', mastered: '已熟練', new: '還沒學', archived: '封存', locked: '已鎖定' } as Record<Filter, string>,
+    filters: { all: '全部', due: '今天到期', reviewing: '複習中', mastered: '已熟練', new: '還沒學', archived: '封存', locked: '鎖定' } as Record<Filter, string>,
     missing: (lang: string) => `缺${lang}的說明`,
     empty: '還沒有字母或題目。',
     kind: '種類',

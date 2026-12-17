@@ -19,7 +19,7 @@ const M = defineMessages({
     partial: (k: number, n: number) => `${k}／${n} 個意思`,
     senses: (n: number) => `${n} 個意思`,
     sensesOf: (form: string) => `${form} 的意思`,
-    locked: '已鎖定',
+    locked: '鎖定',
   },
   en: {
     title: (words: number, senses: number) => `Words to test (${words} word${words === 1 ? '' : 's'}, ${senses} meaning${senses === 1 ? '' : 's'} selected)`,

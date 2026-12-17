@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { reviewLogEntrySchema, reviewStateSchema, type ReviewState } from '../shared/model.ts'
-import { addDays, isDue, masteryOf, review, setArchived, startState } from '../shared/srs.ts'
+import { addDays, isDue, MASTERY_DEFAULT_STABILITY, masteryOf, review, setArchived, setMasteryLevel, startState } from '../shared/srs.ts'
 
 const item = { itemType: 'sense' as const, itemId: 'c1' }
 const day = (d: string) => new Date(`${d}T09:00:00`)
@@ -60,6 +60,24 @@ describe('封存', () => {
     const now = new Date(2026, 11, 12)
     expect(setArchived(undefined, { itemType: 'question', itemId: 'q' }, true, now)).toMatchObject({ archived: true, reps: 0 })
     expect(setArchived(undefined, item, false, now)).toEqual({ ...item, intervalDays: 0, reps: 0, dueDate: '2026-12-12' })
+  })
+
+  it('手動設定熟練度 0–6：各階設定對應穩定度與到期日，並解除封存', () => {
+    const now = day('2026-12-17')
+    const archived: ReviewState = { ...item, stability: 5, difficulty: 6.5, intervalDays: 5, reps: 2, dueDate: '2026-12-20', archived: true }
+    MASTERY_DEFAULT_STABILITY.forEach((days, i) => {
+      const lv = i + 1
+      const next = setMasteryLevel(archived, item, lv, now)
+      expect(masteryOf(next)).toBe(lv)
+      expect(next.stability).toBe(days)
+      expect(next.intervalDays).toBe(days)
+      expect(next.dueDate).toBe(addDays('2026-12-17', days))
+      expect(next.difficulty).toBe(6.5)
+      expect(next.archived).toBeUndefined()
+    })
+    const reset = setMasteryLevel(archived, item, 0, now)
+    expect(masteryOf(reset)).toBe(0)
+    expect(reset).toEqual(startState(item, now))
   })
 })
 

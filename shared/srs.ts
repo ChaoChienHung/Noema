@@ -3,9 +3,17 @@
  */
 import type { ReviewState } from './model.ts'
 import { defineMessages } from './i18n.ts'
-import { initMemory, intervalDays, masteryLevel, nextMemory, type Grade } from './fsrs.ts'
+import {
+  initMemory,
+  intervalDays,
+  MASTERY_DEFAULT_STABILITY,
+  masteryLevel,
+  MAX_MASTERY_LEVEL,
+  nextMemory,
+  type Grade,
+} from './fsrs.ts'
 
-export { MAX_MASTERY_LEVEL, type Grade } from './fsrs.ts'
+export { MASTERY_DEFAULT_STABILITY, MAX_MASTERY_LEVEL, type Grade } from './fsrs.ts'
 
 /** 四個評分按鈕（名稱在 GRADE_LABELS，跟著介面語言） */
 export const GRADE_BUTTONS: readonly Grade[] = [1, 2, 3, 4]
@@ -111,4 +119,32 @@ export function setArchived(
   if (!previous) return startState(item, now)
   const { archived: _a, ...rest } = previous
   return rest
+}
+
+/**
+ * 手動調整熟練度（0–6）：設定該階的預設穩定度與下次到期日（Lv.1–6 分別是 1/3/10/30/90/180 天後）；
+ * 0 回到未複習（今天到期）。調整後會進入複習中（若原本封存則解除封存）。
+ */
+export function setMasteryLevel(
+  previous: ReviewState | undefined,
+  item: Pick<ReviewState, 'itemType' | 'itemId'>,
+  level: number,
+  now: Date = new Date(),
+): ReviewState {
+  const clamped = Math.max(0, Math.min(MAX_MASTERY_LEVEL, Math.round(level)))
+  if (clamped === 0) return startState(item, now)
+  const stability = MASTERY_DEFAULT_STABILITY[clamped - 1]
+  const difficulty = previous?.difficulty ?? 5
+  const interval = intervalDays(stability)
+  const today = toDateString(now)
+  return {
+    itemType: item.itemType,
+    itemId: item.itemId,
+    stability,
+    difficulty,
+    intervalDays: interval,
+    reps: Math.max(previous?.reps ?? 0, 1),
+    dueDate: addDays(today, interval),
+    lastReviewedAt: now.toISOString(),
+  }
 }

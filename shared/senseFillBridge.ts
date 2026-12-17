@@ -1,6 +1,6 @@
 /**
- * 編輯單字卡時的「AI 填寫」：替一個詞義填詞性、語體、讀音、定義、用法說明與例句（SenseEditor 的欄位）；
- * 詞和系統語言不同時，另外建議系統語言的翻譯（存檔時連成翻譯關係）。
+ * 編輯單字卡時的「AI 填寫」：替一個詞義填詞性、語體、讀音、定義、用法說明、例句與同義／反義／容易混淆（SenseEditor 的欄位）；
+ * 詞和系統語言不同時，另外建議系統語言的翻譯（存檔時連成關係）。
  * 三種用法共用這裡的 Prompt 與解析：Prompt Bridge（複製 Prompt、貼回回答）、LLM API 與本機 LLM（/api/ai/fill）。
  * 這裡只組 Prompt、解析回答；填進表單後由使用者檢查、按儲存，寫入一律走 /api/import（shared/exchange.ts）。
  */
@@ -35,6 +35,10 @@ export const senseFillSchema = z.object({
     .default([]),
   /** 詞和系統語言不同時：系統語言的對應詞（只有詞），存檔時連成翻譯 */
   translations: z.array(text).max(5).catch([]).default([]),
+  /** 同語言的同義詞、反義詞、容易混淆的詞（只有詞；沒有就空陣列），存檔時連成關係 */
+  synonyms: z.array(text).max(5).catch([]).default([]),
+  antonyms: z.array(text).max(5).catch([]).default([]),
+  contrasts: z.array(text).max(5).catch([]).default([]),
 })
 export type SenseFill = z.infer<typeof senseFillSchema>
 
@@ -60,6 +64,9 @@ const P = defineMessages({
   'zh-Hant': {
     word: '詞',
     translations: (system: string) => `${system}翻譯`,
+    synonyms: '同義詞',
+    antonyms: '反義詞',
+    contrasts: '容易混淆',
     current: (what: string) => `目前的${what}`,
     def: (lang: string) => `${lang}定義`,
     note: '用法說明',
@@ -75,7 +82,8 @@ const P = defineMessages({
       `2. definition 用${system}寫，一句話講清楚這個意思，不要寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫。`}已經有定義時，沿著它的意思寫（可以改得更清楚），不要換成別的意思。`,
       `3. note 用${system}寫 1–2 句：語感、正式程度、常見搭配或和近義詞的差別，不要重複定義。`,
       `4. examples 1–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；自然、有語境，看得出是這個意思。不要和目前的例句重複。`,
-      '5. 只回傳一個 JSON（可以放在 ```json 區塊裡），不要其他文字。',
+      `5. synonyms（同義詞）、antonyms（反義詞）、contrasts（容易混淆，拼法、讀音或意思相近）只寫${card}裡這個意思真的對應得到的常用詞（各 0–3 個，只寫詞、不加說明）；有的話寫，沒有就留空陣列，不要硬湊。上面已經有的不要重複。`,
+      '6. 只回傳一個 JSON（可以放在 ```json 區塊裡），不要其他文字。',
     ],
     pron: (style: string) => `pronunciation 是這個意思的讀音，用${style}；一詞多讀時寫這個意思的讀法。`,
     trans: (system: string) => `translations 是這個意思在${system}裡的對應詞，1–3 個，只寫詞、不加說明；上面已經有的翻譯不要重複。`,
@@ -86,6 +94,9 @@ const P = defineMessages({
   en: {
     word: 'Word',
     translations: (system: string) => `${system} translations`,
+    synonyms: 'Synonyms',
+    antonyms: 'Antonyms',
+    contrasts: 'Easily confused',
     current: (what: string) => `Current ${what}`,
     def: (lang: string) => `${lang} definition`,
     note: 'usage note',
@@ -101,7 +112,8 @@ const P = defineMessages({
       `2. definition is one sentence in ${system} that makes this meaning clear, without the part of speech. ${mono ? '' : `originalDefinition is the same definition in ${card}. `}If there is already a definition, keep its meaning (you may make it clearer); don't switch to another meaning.`,
       `3. note is 1–2 sentences in ${system}: nuance, formality, common collocations or how it differs from near-synonyms. Don't repeat the definition.`,
       `4. examples: 1–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`}, with enough context to show this meaning. Don't repeat current examples.`,
-      '5. Reply with a single JSON object only (a ```json block is fine), nothing else.',
+      `5. synonyms, antonyms, and contrasts (words easily confused in spelling, pronunciation, or meaning): 0–3 commonly used ${card} words for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. Don't repeat ones already listed above.`,
+      '6. Reply with a single JSON object only (a ```json block is fine), nothing else.',
     ],
     pron: (style: string) => `pronunciation is this meaning's reading in ${style}; if the word has several readings, give the one for this meaning.`,
     trans: (system: string) => `translations: 1–3 ${system} words for this meaning, words only, no notes; don't repeat translations listed above.`,
@@ -121,6 +133,9 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
   const mono = lexeme.lang === req.systemLang
   const others = graph.sensesOf(lexeme.id).filter((s) => s.id !== req.senseId)
   const translations = mono ? [] : graph.translations(req.senseId, req.systemLang).map((w) => w.lexeme.form)
+  const synonyms = graph.related(req.senseId, 'synonym').map((w) => w.lexeme.form)
+  const antonyms = graph.related(req.senseId, 'antonym').map((w) => w.lexeme.form)
+  const contrasts = graph.related(req.senseId, 'contrast').map((w) => w.lexeme.form)
   const cur = req.current ?? {}
   const has = (v?: string) => !!v?.trim()
   const pron = pronunciationOf(word)
@@ -129,6 +144,9 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
   const context = [
     line(t.word, `${lexeme.form}${pron ? ` (${pron})` : ''}`),
     ...(translations.length ? [line(t.translations(system), translations.join(' / '))] : []),
+    ...(synonyms.length ? [line(t.synonyms, synonyms.join(' / '))] : []),
+    ...(antonyms.length ? [line(t.antonyms, antonyms.join(' / '))] : []),
+    ...(contrasts.length ? [line(t.contrasts, contrasts.join(' / '))] : []),
     ...(has(cur.definition) ? [line(t.current(t.def(system)), cur.definition!.trim())] : []),
     ...(!mono && has(cur.originalDefinition) ? [line(t.current(t.def(card)), cur.originalDefinition!.trim())] : []),
     ...(has(cur.note) ? [line(t.current(t.note), cur.note!.trim())] : []),
@@ -154,9 +172,13 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     note: t.sample(system),
     examples: [mono ? { text: '…' } : { text: t.sample(card), translation: t.sample(system) }],
     translations: mono ? [] : [t.sample(system)],
+    synonyms: [t.sample(card)],
+    antonyms: [],
+    contrasts: [],
   }
   // 單語卡沒有翻譯，回傳格式裡也不列
   if (mono) delete (example as Partial<SenseFill>).translations
+  const baseRules = t.rules(card, system, mono, PARTS_OF_SPEECH.join(', '), REGISTERS.join(', '))
   const extra = [...(style ? [t.pron(style)] : []), ...(mono ? [] : [t.trans(system)])]
   return [
     t.intro(card, system),
@@ -165,8 +187,8 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     ...context,
     '',
     t.rulesHead,
-    ...t.rules(card, system, mono, PARTS_OF_SPEECH.join(', '), REGISTERS.join(', ')),
-    ...extra.map((rule, i) => `${i + 6}. ${rule}`),
+    ...baseRules,
+    ...extra.map((rule, i) => `${baseRules.length + i + 1}. ${rule}`),
     ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),
     '',
     t.formatHead,

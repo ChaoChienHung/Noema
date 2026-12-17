@@ -43,4 +43,44 @@ describe('AI 填寫', () => {
     const empty = parseSenseFillReply(JSON.stringify({ definition: '悼念', pronunciation: '' }))
     expect(empty.ok && empty.fill.pronunciation).toBeUndefined()
   })
+
+  it('Prompt 包含同義、反義、容易混淆，並強調沒有不要硬湊，也會帶入已有的關係', () => {
+    const withRels = new ContentGraph({
+      ...emptyContent(),
+      lexemes: [
+        { id: 'lex.zh.aidao', lang: 'zh-Hant', form: '哀悼', createdAt: '2026-12-17T00:00:00.000Z' },
+        { id: 'lex.zh.daonian', lang: 'zh-Hant', form: '悼念', createdAt: '2026-12-17T00:00:00.000Z' },
+      ],
+      senses: [
+        { id: 's.aidao', lexemeId: 'lex.zh.aidao', definition: '悲痛地悼念死者', examples: [] },
+        { id: 's.daonian', lexemeId: 'lex.zh.daonian', definition: '懷念死者', examples: [] },
+      ],
+      relations: [{ from: 's.aidao', to: 's.daonian', type: 'synonym' }],
+    } as never)
+    const zh = buildSenseFillPrompt(withRels, { senseId: 's.aidao', systemLang: 'zh-Hant' }, 'zh-Hant')!
+    expect(zh).toContain('synonyms（同義詞）、antonyms（反義詞）、contrasts（容易混淆')
+    expect(zh).toContain('不要硬湊')
+    expect(zh).toContain('- 同義詞：悼念')
+    expect(zh).toContain('"synonyms"')
+    expect(zh).toContain('"antonyms"')
+    expect(zh).toContain('"contrasts"')
+
+    const en = buildSenseFillPrompt(withRels, { senseId: 's.aidao', systemLang: 'zh-Hant' }, 'en')!
+    expect(en).toContain("don't force it")
+    expect(en).toContain('- Synonyms: 悼念')
+  })
+
+  it('解析同義、反義、容易混淆；沒寫時預設空陣列', () => {
+    const ok = parseSenseFillReply(
+      JSON.stringify({ definition: '悲痛地悼念死者', synonyms: ['悼念', '追悼'], antonyms: ['慶賀'], contrasts: ['哀痛'] }),
+    )
+    expect(ok.ok && ok.fill.synonyms).toEqual(['悼念', '追悼'])
+    expect(ok.ok && ok.fill.antonyms).toEqual(['慶賀'])
+    expect(ok.ok && ok.fill.contrasts).toEqual(['哀痛'])
+
+    const bare = parseSenseFillReply(JSON.stringify({ definition: '悲痛地悼念死者' }))
+    expect(bare.ok && bare.fill.synonyms).toEqual([])
+    expect(bare.ok && bare.fill.antonyms).toEqual([])
+    expect(bare.ok && bare.fill.contrasts).toEqual([])
+  })
 })

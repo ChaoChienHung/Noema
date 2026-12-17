@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { noteIn, withNoteIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
+import { noteIn, withNoteIn, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
+import { normalizeForm } from '../../shared/similarForms.ts'
 
 import { PARTS_OF_SPEECH, REGISTERS, type PartOfSpeech, type Sense } from '../../shared/model.ts'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
@@ -14,6 +15,7 @@ import { FieldLabel } from './FieldLabel.tsx'
 import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
+import { RELATION_LABELS } from '../senseLabel.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
@@ -34,10 +36,9 @@ const M = defineMessages({
     sentence: (lang: string) => `${lang}的句子`.trim(),
     translationLabel: (lang: string) => `翻譯 · ${lang}`,
     translationHint: (lang: string) => `${lang}翻譯，選填`.trim(),
-    translations: '翻譯',
-    translationsHint: 'AI 建議的翻譯，勾選的在儲存時連上',
+    relationsHint: 'AI 建議的關係，勾選的在儲存時連上',
     newWord: '新的詞',
-    ambiguous: (n: number) => `卡庫有 ${n} 個意思，存檔後在翻譯列選`,
+    ambiguous: (n: number) => `卡庫有 ${n} 個意思，存檔後在關係列選`,
     removeExample: '刪除這個例句',
     addExample: '加例句',
     cancel: '取消',
@@ -59,10 +60,9 @@ const M = defineMessages({
     sentence: (lang: string) => `A sentence in ${lang.trim()}`,
     translationLabel: (lang: string) => `Translation · ${lang}`,
     translationHint: (lang: string) => `${lang.trim()} translation, optional`,
-    translations: 'Translations',
-    translationsHint: 'Suggested by AI; checked ones are linked when you save',
+    relationsHint: 'Suggested by AI; checked ones are linked when you save',
     newWord: 'new word',
-    ambiguous: (n: number) => `${n} meanings in your library; pick one in the translation row after saving`,
+    ambiguous: (n: number) => `${n} meanings in your library; pick one in the relations row after saving`,
     removeExample: 'Remove this example',
     addExample: 'Add example',
     cancel: 'Cancel',
@@ -89,6 +89,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
   const m = useMessages(M)
   const posLabels = useMessages(PART_OF_SPEECH_LABELS)
   const regLabels = useMessages(REGISTER_LABELS)
+  const relLabels = useMessages(RELATION_LABELS)
   const { lexeme, sense } = word
   const { systemLang } = settings
   const sameLang = lexeme.lang === systemLang
@@ -105,8 +106,8 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
   )
-  /** AI 建議的翻譯（詞和系統語言不同時）：target 是要連的詞義或新詞；卡庫有好幾個同字的意思時沒有 target，請使用者之後自己選 */
-  const [suggested, setSuggested] = useState<{ form: string; target?: Target; senses: number; on: boolean }[]>([])
+  /** AI 建議的關係（翻譯、同義、反義、容易混淆）：target 是要連的詞義或新詞；卡庫有好幾個同字的意思時沒有 target，請使用者之後自己選 */
+  const [suggested, setSuggested] = useState<{ kind: RelationKind; lang: string; form: string; target?: Target; senses: number; on: boolean }[]>([])
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
@@ -144,12 +145,20 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
     e.preventDefault()
     setBusy(true)
     try {
-      // 勾選的翻譯和這個詞義一起寫入（同一次匯入，失敗就都不寫）
+      // 勾選的關係和這個詞義一起寫入（同一次匯入，失敗就都不寫）
       const draft = emptyDraft()
-      for (const t of suggested) {
-        if (!t.on || !t.target) continue
-        const other = resolveTarget(graph, draft, t.target, 'ai')
-        if (other) relate(graph, draft, sense.id, 'translation', other)
+      const created = new Map<string, string>()
+      for (const item of suggested) {
+        if (!item.on || !item.target) continue
+        let other: string | undefined
+        if (item.target.kind === 'new') {
+          const key = `${item.target.lang}\0${normalizeForm(item.target.form)}`
+          other = created.get(key) ?? resolveTarget(graph, draft, item.target, 'ai')
+          if (other) created.set(key, other)
+        } else {
+          other = resolveTarget(graph, draft, item.target, 'ai')
+        }
+        if (other) relate(graph, draft, sense.id, item.kind, other)
       }
       await api.importContent(toExchangeFile({ ...draft, senses: [build(), ...draft.senses] }), {
         resolutions: { [`senses:${sense.id}`]: 'incoming' },
@@ -175,18 +184,29 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
     put(definition, f.definition, setDefinition)
     if (!sameLang) put(ownDefinition, f.originalDefinition, setOwnDefinition)
     put(note, f.note, setNote)
-    if (!mono && f.translations.length) {
-      const linked = new Set(graph.translations(sense.id, systemLang).map((w) => w.lexeme.form))
-      const forms = [...new Set(f.translations)].filter((form) => !linked.has(form))
-      setSuggested(
-        forms.map((form) => {
-          const exact = matchForm(graph, systemLang, form).exact
-          const target: Target | undefined =
-            exact.length === 0 ? { kind: 'new', lang: systemLang, form } : exact.length === 1 ? { kind: 'existing', senseId: exact[0].sense.id } : undefined
-          return { form, target, senses: exact.length, on: !!target }
-        }),
+    const selfNorm = normalizeForm(lexeme.form)
+    const collect = (kind: RelationKind, lang: string, forms: string[], excludeSelf: boolean) => {
+      const linked = new Set(
+        (kind === 'translation' ? graph.translations(sense.id, lang) : graph.related(sense.id, kind)).map((w) => normalizeForm(w.lexeme.form)),
       )
+      const seen = new Set<string>()
+      return forms.flatMap((form) => {
+        const key = normalizeForm(form)
+        if (!key || (excludeSelf && key === selfNorm) || linked.has(key) || seen.has(key)) return []
+        seen.add(key)
+        const exact = matchForm(graph, lang, form).exact
+        const target: Target | undefined =
+          exact.length === 0 ? { kind: 'new', lang, form } : exact.length === 1 ? { kind: 'existing', senseId: exact[0].sense.id } : undefined
+        return [{ kind, lang, form, target, senses: exact.length, on: !!target }]
+      })
     }
+    const nextSuggested = [
+      ...(mono ? [] : collect('translation', systemLang, f.translations, false)),
+      ...collect('synonym', lexeme.lang, f.synonyms, true),
+      ...collect('antonym', lexeme.lang, f.antonyms, true),
+      ...collect('contrast', lexeme.lang, f.contrasts, true),
+    ]
+    if (nextSuggested.length) setSuggested(nextSuggested)
     const hasExamples = examples.some((ex) => ex.text.trim())
     if (f.examples.length && (replace || !hasExamples))
       setExamples(f.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: mono ? '' : (ex.translation ?? ''), rest: undefined })))
@@ -252,26 +272,35 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
       </label>
       {suggested.length > 0 && (
         <div className="field">
-          <FieldLabel text={m.translations} lang={systemLang} optional />
-          <p className="muted small">{m.translationsHint}</p>
-          <div className="fill-translations">
-            {suggested.map((t, i) => (
-              <label key={t.form} className={t.target ? 'mastered-toggle' : 'mastered-toggle disabled'}>
-                <input
-                  type="checkbox"
-                  disabled={!t.target}
-                  checked={t.on}
-                  onChange={(e) => setSuggested((list) => list.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))}
-                />
-                <span lang={systemLang}>{t.form}</span>
-                {!t.target ? (
-                  <span className="muted small">{m.ambiguous(t.senses)}</span>
-                ) : (
-                  t.target.kind === 'new' && <span className="muted small">{m.newWord}</span>
-                )}
-              </label>
-            ))}
-          </div>
+          <p className="muted small">{m.relationsHint}</p>
+          {(['translation', 'synonym', 'antonym', 'contrast'] as const).map((kind) => {
+            const items = suggested.map((item, idx) => ({ item, idx })).filter(({ item }) => item.kind === kind)
+            if (!items.length) return null
+            const lang = items[0].item.lang
+            return (
+              <div key={kind} className="field">
+                <FieldLabel text={relLabels[kind]} lang={lang} optional />
+                <div className="fill-translations">
+                  {items.map(({ item, idx }) => (
+                    <label key={`${item.kind}:${item.form}`} className={item.target ? 'mastered-toggle' : 'mastered-toggle disabled'}>
+                      <input
+                        type="checkbox"
+                        disabled={!item.target}
+                        checked={item.on}
+                        onChange={(e) => setSuggested((list) => list.map((x, j) => (j === idx ? { ...x, on: e.target.checked } : x)))}
+                      />
+                      <span lang={item.lang}>{item.form}</span>
+                      {!item.target ? (
+                        <span className="muted small">{m.ambiguous(item.senses)}</span>
+                      ) : (
+                        item.target.kind === 'new' && <span className="muted small">{m.newWord}</span>
+                      )}
+                    </label>
+                  ))}
+                </div>
+              </div>
+            )
+          })}
         </div>
       )}
       {!sameLang && (

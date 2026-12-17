@@ -32,7 +32,7 @@
 | 題目與卡片互連、卡庫的相關題目、練習模式裡的題目（造句、對話、情境；提案，未實作） | `src/modules/QuestionsView.tsx`、`src/modules/PracticeView.tsx`、`shared/model.ts` | [design/question-link-design.md](design/question-link-design.md) |
 | 壞檔隔離與「待修正」區、agent 檢查卡片的由來（資料繼續用 JSON 的理由） | `server/vault.ts`、`shared/vaultFiles.ts`、`src/modules/QuarantineView.tsx` | [design/vault-quarantine-design.md](design/vault-quarantine-design.md)；規則在 [specs/vault-spec.md](specs/vault-spec.md) |
 | 讓 agent 檢查卡片內容、寫建議到 `review/` | `shared/model.ts`（`reviewReportSchema`）、`shared/applyFinding.ts` | [workflows/agent-card-review-workflow.md](workflows/agent-card-review-workflow.md) |
-| Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
+| Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[persona.md](agents/persona.md)、[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
 
 ## 文件分類與放置規則（Classification & placement rules）
 

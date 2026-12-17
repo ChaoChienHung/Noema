@@ -33,8 +33,8 @@ const M = defineMessages({
     added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) =>
       `已新增「${form}」` +
       (nth ? `（第 ${nth} 個意思）` : '') +
-      (startNow ? '，今天開始複習' : '，先放在已鎖定') +
-      (placeholders ? `；另外建了 ${placeholders} 張已鎖定的卡，補上定義、解鎖後才會複習` : ''),
+      (startNow ? '，今天開始複習' : '，先放在鎖定') +
+      (placeholders ? `；另外建了 ${placeholders} 張鎖定的卡，補上定義、解鎖後才會複習` : ''),
     add: '新增單字',
     aiAdd: 'AI 新增單字',
     aiSub: '給主題或詞清單，先預覽，確認後才寫入',
@@ -50,7 +50,7 @@ const M = defineMessages({
     similar: '卡庫裡相近的詞',
     useSimilar: (f: string) => `改用「${f}」，加它的新意思`,
     existing: (form: string, n: number, list: string) => `「${form}」已經有 ${n} 個意思：${list}。這次會加上新的意思。`,
-    locked: '已鎖定',
+    locked: '鎖定',
     listSep: '；',
     definition: '定義',
     required: (lang: string) => `用${lang}寫，必填`,
@@ -69,7 +69,7 @@ const M = defineMessages({
     exampleFirst: '先填例句',
     relations: '同義、反義、容易混淆',
     relation: '關係',
-    newLocked: (form: string) => `${form}（新的詞，已鎖定）`,
+    newLocked: (form: string) => `${form}（新的詞，鎖定）`,
     change: '換',
     removeRelation: '移除這條關係',
     addRelation: '加一條關係',

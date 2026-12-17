@@ -4,6 +4,7 @@ Noema（TypeScript 全端：Vite + React 19 前端、Hono 本機伺服器、zod 
 
 ## Related
 
+- @[persona](docs/agents/persona.md)：Agent 定位、雙向尊重與決策邊界（自動載入）。
 - `README.md`：術語、Repository Map、日常工作流與文件分工表。
 - `docs/`：規格、契約、流程、指南與技術現況；從 `docs/README.md` 進入。
 - `skills/`：可攜任務流程（目前沒有）；依下方「文件與 Skills」的方式檢查。

@@ -26,7 +26,7 @@ export const isMastered = (state: ReviewState | undefined) => masteryOf(state) >
 
 /** 單字卡（卡庫）的三個狀態，見 shared/cardState.ts */
 export const CARD_STATE_LABELS = defineMessages<Record<CardState, string>>({
-  'zh-Hant': { locked: '已鎖定', archived: '封存', reviewing: '複習中' },
+  'zh-Hant': { locked: '鎖定', archived: '封存', reviewing: '複習中' },
   en: { locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing' },
 })
 
@@ -42,7 +42,7 @@ const M = defineMessages({
     reviewing: (n: number, due: string) => `${n} 張複習中（${due}）`,
     mastered: (n: number) => `其中 ${n} 張已熟練`,
     archived: (n: number) => `${n} 張封存`,
-    locked: (n: number) => `${n} 張已鎖定`,
+    locked: (n: number) => `${n} 張鎖定`,
     summary: (n: number, parts: string[]) => `${n} 張卡：${parts.join('、')}`,
   },
   en: {
