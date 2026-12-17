@@ -14,6 +14,7 @@ import {
   storyFileSchema,
   symbolsFileSchema,
   type ContentData,
+  type PlaceholderLink,
   type ReviewReport,
   type VaultFileKind,
 } from './model.ts'
@@ -67,7 +68,9 @@ function jsonError(text: string, err: Error): string {
 }
 
 /** 內容檔帶來的內容；review/ 的回報不是內容，放在 report。 */
-export type VaultFileResult = { ok: true; content: ContentData; report?: ReviewReport } | { ok: false; issues: FileIssue[] }
+export type VaultFileResult =
+  | { ok: true; content: ContentData; report?: ReviewReport; links?: PlaceholderLink[] }
+  | { ok: false; issues: FileIssue[] }
 
 /**
  * 驗證一個檔案的原文：Git 衝突標記、JSON 語法、schema、檔名與 ID、語言資料夾一致。
@@ -105,9 +108,13 @@ export function validateVaultFile(relPath: string, text: string): VaultFileResul
       if (f.senses.some((s) => s.lexemeId !== ref.id)) issues.push({ path: relPath, message: '詞義的 lexemeId 必須是這個詞' })
       const own = new Set(f.senses.map((s) => s.id))
       if (f.relations.some((r) => !own.has(r.from))) issues.push({ path: relPath, message: '關係的 from 必須是這個詞的詞義' })
+      f.links.forEach((l, i) => {
+        if (!own.has(l.sense)) issues.push({ path: `${relPath}:links[${i}].sense`, message: '連結的 sense 必須是這個詞的詞義' })
+      })
       content.lexemes.push(f.lexeme)
       content.senses.push(...f.senses)
       content.relations.push(...f.relations)
+      if (!issues.length && f.links.length) return { ok: true, content, links: f.links }
       break
     }
     case 'symbols': {

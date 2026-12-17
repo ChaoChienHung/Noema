@@ -12,8 +12,8 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 
 ```text
 <vault>/
-  vault.json                        { "format": "noema-vault", "version": 2 }
-  lexemes/<lang>/<lexemeId>.json    { lexeme, senses[], relations[]? }   詞、它的所有詞義、from 是這些詞義的關係
+  vault.json                        { "format": "noema-vault", "version": 3 }
+  lexemes/<lang>/<lexemeId>.json    { lexeme, senses[], relations[]?, links[]? }   詞、它的所有詞義、from 是這些詞義的關係、連到佔位卡的連結
   languages/<lang>/symbols.json     { symbols[] }              字母與音標，依 order 排序
   stories/<storyId>.json            { story }                  學習路線的故事（章、集、劇本、各語言的課）
   passages/<passageId>.json         { passage }
@@ -37,7 +37,12 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 ## 寫入規則
 
 - 首次啟動時若資料夾不存在，建立資料夾與 `vault.json`；已存在但 `vault.json` 格式或版本不符時拒絕啟動。
-- **只支援目前的版本**：`vault.json` 不是 version 2（例如 version 1 的舊 Vault）就拒絕啟動、不動任何檔案。v1 的自動升級已在所有 Vault 升級完後移除。
+- **版本**：Vault 版本（`VAULT_VERSION`，目前 3）和交換格式版本（`EXCHANGE_VERSION`，2）分開。version 2 的 Vault 啟動時自動升到 3（見下方〈未註冊的詞〉；升級時不看 id，所有沒內容的詞都當未註冊，先存 `placeholder-backup.json`）；其他版本（version 1、或比 3 新）拒絕啟動、不動任何檔案。
+- **未註冊的詞**（2026-12-17，`shared/placeholders.ts`）：新增別的詞時順帶出現的詞（翻譯、AI 帶出來的同義／反義）是**未註冊**的，使用者自己新增的詞（新增單字、AI 新增的那個詞、匯入）是**已註冊**的。
+  - 未註冊的詞用語言＋拼法推出的 id（`lex.<lang>.p-<hash>`、`sense.<lang>.p-<hash>`；拼法去前後空白、NFC、不分大小寫），從 id 就認得出來。已註冊的詞是隨機 id，沒有內容也是卡庫裡的鎖定卡，照樣有詞檔。
+  - 未註冊的詞不建詞檔，存在連到它的詞檔的 `links`（`{ sense, type, lang, form }`，依這四個欄位排序）；讀 Vault 時依語言＋拼法聚合，還原成一個詞與一個意思，時間用連到它的詞裡最早的。條件（存檔時 `packPlaceholders`）：id 是推出來的、只有一個意思且除 id 與來源外沒有任何欄位、詞沒有詞源與語言特有欄位、標籤只有 `ai-made`／`manual`；沒有進度、題目、文章、練習、檢查回報或隱藏參照指到它；至少一條關係，而且另一端都不是未註冊的空詞（兩個空詞互連時都寫詞檔）。最後一條關係刪掉時，它跟著消失。
+  - **註冊**：匯入或新增同語言、同拼法的詞時，匯入不把新詞併進未註冊的詞（`shared/exchange.ts`）。存檔時（`adoptPlaceholders`）新詞只有一個意思就把連到未註冊詞的關係全部接過去、未註冊的詞拿掉；有好幾個意思時不動，由使用者在詞的詳情選意思（`POST /api/placeholders/adopt { placeholderSenseId, senseId }`）。
+  - 交換格式與匯出不變：匯出時未註冊的詞仍是完整的詞與意思。設計由來見 [placeholder-card-storage-design.md](../design/placeholder-card-storage-design.md)。
 - **拆開多個詞寫在一起的詞**：每次啟動都檢查，有「A、B」這類詞時依 [data-model-spec.md](data-model-spec.md)「一個詞檔只放一個詞」拆開。拆之前把整份內容與進度寫成 `split-backup.json`，再寫回內容並把進度、練習紀錄指到拆出來的詞義；沒有要拆的就什麼都不動。伺服器啟動訊息列出拆了幾個詞。
 - 寫入整份內容時：
   - 內容與磁碟上相同的檔案不重寫，避免無意義的 Git 變更。
@@ -49,6 +54,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 - JSON 以 2 空格縮排、結尾換行；進度依 `itemType:itemId` 排序，`practice-sessions.json` 依 `createdAt` 新到舊排序，讓 diff 穩定。手動封存的項目在進度裡多一個 `"archived": true`；FSRS 的穩定度與難度四捨五入到小數 4 位。舊的 SM-2 進度讀進來時自動換算，下次寫入時才變成新格式（[data-model-spec.md](data-model-spec.md)〈字卡與複習排程〉）。
 - 寫入路徑以 ID 組成，寫入前再檢查一次 `ID_PATTERN`，不會寫到 Vault 外。
 - 寫入操作排隊執行（`Vault.exclusive`），不會同時寫同一個檔案。
+- **逐檔快取**（伺服器預設開啟，`NOEMA_CACHE=0` 關閉；2026-12-17）：記住每個檔上次讀到或寫入的原文與驗證結果。監看回報哪個檔變了就只丟那個檔，所以重讀 Vault 只讀有變的檔；存檔時原文一樣的檔不再去讀硬碟比對；自己寫入或刪除的檔立刻更新快取，不等監看事件。實測 5 萬個詞（66,667 個意思）：改一個意思後存檔 23 秒 → 0.5 秒，存檔後重讀 7 秒 → 0.9 秒；啟動時仍要整份讀一次（約 6 秒），`GET /api/vault` 一次回傳約 23 MB。
 
 ## 讀取與手動編輯
 

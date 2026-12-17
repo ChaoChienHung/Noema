@@ -1,3 +1,4 @@
+import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { Lexeme } from '../../shared/model.ts'
@@ -90,7 +91,7 @@ export function MergeWord({
   const [error, setError] = useState<string>()
 
   const candidates = useMemo(
-    () => graph.content.lexemes.filter((l) => l.lang === lexeme.lang && l.id !== lexeme.id),
+    () => graph.content.lexemes.filter((l) => l.lang === lexeme.lang && l.id !== lexeme.id && !isPlaceholderId(l.id)),
     [graph, lexeme],
   )
   const gloss = useCallback(

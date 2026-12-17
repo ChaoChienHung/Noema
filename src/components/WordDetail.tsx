@@ -1,3 +1,4 @@
+import { isPlaceholderId, pendingPlaceholdersFor } from '../../shared/placeholders.ts'
 import { useMemo, useState, type ReactNode } from 'react'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
@@ -24,6 +25,8 @@ import { useMessages, useUiLang } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
+    pendingLinks: (form: string, list: string) => `還沒接上：${list} 連到「${form}」，要接到哪個意思？`,
+    attachTo: (mark: string) => `接到 ${mark}`,
     nth: (n: number, total: number) => `第 ${n} 個意思，共 ${total} 個`,
     senses: (n: number) => `${n} 個意思`,
     meanings: '意思',
@@ -73,6 +76,8 @@ const M = defineMessages({
     translationLang: '翻譯的語言',
   },
   en: {
+    pendingLinks: (form: string, list: string) => `Not connected yet: ${list} link to “${form}”. Which meaning should they attach to?`,
+    attachTo: (mark: string) => `Attach to ${mark}`,
     nth: (n: number, total: number) => `Meaning ${n} of ${total}`,
     senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
     meanings: 'Meanings',
@@ -229,6 +234,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
           </>
         )}
       </header>
+      {onChange && <PendingLinks graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} />}
       <div className={tabbed ? 'word-senses tabbed' : 'word-senses'}>
         {tabbed && (
           <nav className="sense-nav" aria-label={m.meanings}>
@@ -270,6 +276,47 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
           ))}
         </ol>
       </div>
+    </div>
+  )
+}
+
+/**
+ * 註冊時選意思：這個詞有好幾個意思時，同拼法的未註冊詞的連結不會自動接上；這裡列出來，選一個意思接過去。
+ * 只有一個意思時存檔就自動接上（shared/placeholders.ts 的 adoptPlaceholders），不會出現這一列。
+ */
+function PendingLinks({ graph, lexeme, settings, onChange }: { graph: ContentGraph; lexeme: Lexeme; settings: Settings; onChange: () => Promise<void> }) {
+  const m = useMessages(M)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const senses = graph.sensesOf(lexeme.id)
+  const pending = pendingPlaceholdersFor(graph.content, lexeme)
+    .flatMap((l) => graph.sensesOf(l.id))
+    .map((s) => ({ sense: s, links: graph.neighbors(s.id) }))
+    .filter((p) => p.links.length)
+  if (!pending.length || senses.length < 2) return null
+  const attach = async (senseId: string) => {
+    setBusy(true)
+    setError(undefined)
+    try {
+      for (const p of pending) await api.adoptPlaceholder(p.sense.id, senseId)
+      await onChange()
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  return (
+    <div className="pending-links">
+      <p>{m.pendingLinks(lexeme.form, pending.flatMap((p) => p.links.map((n) => n.lexeme.form)).join('、'))}</p>
+      <div className="pending-links-actions">
+        {senses.map((sense) => (
+          <button key={sense.id} type="button" className="ghost-button small" disabled={busy} onClick={() => void attach(sense.id)}>
+            {m.attachTo(`${senseMark(graph, sense.id) ?? ''} ${senseGloss(graph, { lexeme, sense }, settings) || m.noDefinition}`.trim())}
+          </button>
+        ))}
+      </div>
+      {error && <p className="form-error">{error}</p>}
     </div>
   )
 }
@@ -687,7 +734,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
               <dd>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n) => (
-                  <span key={n.sense.id} className={`chip relation-${kind}`}>
+                  <span key={n.sense.id} className={`chip relation-${kind}${isPlaceholderId(n.lexeme.id) ? ' unregistered' : ''}`}>
                     {link(n, kind)}
                     {onChange && (
                       <button

@@ -1,6 +1,7 @@
 /**
  * 本機 API。前端只透過這些路由讀寫 Vault，不直接碰檔案。
  */
+import { adoptPlaceholder, isPlaceholderId } from '../shared/placeholders.ts'
 import { readFile } from 'node:fs/promises'
 import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
 import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../shared/helpBridge.ts'
@@ -97,6 +98,7 @@ const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
 
 const senseDeleteBodySchema = z.object({ senseId: z.string().min(1), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
+const placeholderAdoptBodySchema = z.object({ placeholderSenseId: z.string().min(1), senseId: z.string().min(1) })
 const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
 
 const USER_GUIDE_URL = new URL('../docs/guide/user-guide.md', import.meta.url)
@@ -516,6 +518,28 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       await vault.saveReviewReport(body.data.targetId, result.targetReport)
       await vault.saveReviewReport(body.data.sourceId, undefined)
       return c.json({ ok: true, dryRun: false, impact: result.impact })
+    })
+  })
+
+  /**
+   * 註冊時選意思：新增的詞有好幾個意思時，使用者選要把連到同拼法未註冊詞的關係接到哪個意思（shared/placeholders.ts）。
+   * 只有一個意思時存檔就自動接上，不用呼叫這個。
+   */
+  app.post('/api/placeholders/adopt', async (c) => {
+    const body = placeholderAdoptBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      const content = await vault.loadContent()
+      const placeholder = content.senses.find((s) => s.id === body.data.placeholderSenseId)
+      const target = content.senses.find((s) => s.id === body.data.senseId)
+      if (!placeholder || !target || !isPlaceholderId(placeholder.lexemeId) || isPlaceholderId(target.lexemeId)) {
+        return c.json({ error: t(c).noSenses([body.data.placeholderSenseId, body.data.senseId].join(', ')) }, 404)
+      }
+      const next = adoptPlaceholder(content, placeholder.id, target.id)
+      const refIssues = checkReferences(next)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
+      await vault.saveContent(next)
+      return c.json({ ok: true })
     })
   })
 

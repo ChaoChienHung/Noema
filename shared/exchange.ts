@@ -2,6 +2,7 @@
  * 交換格式的解析、參照檢查、合併與篩選。
  * 所有批次寫入（檔案匯入、AI 產生、Prompt Bridge 貼回）都走這裡，不另開旁路。
  */
+import { isPlaceholderId } from './placeholders.ts'
 import { isDeepStrictEqual } from './equal.ts'
 import { splitMultiWordLexemes } from './splitForms.ts'
 import {
@@ -270,6 +271,8 @@ function alignIncomingByForm(
   const existingLexemeIds = new Set(existing.lexemes.map((l) => l.id))
   const existingByForm = new Map<string, ContentData['lexemes'][number]>()
   for (const l of existing.lexemes) {
+    // 未註冊的詞（新增別的詞時順帶出現的）不吸收新詞：新增同拼法的詞就是註冊它，存檔時連結再接過去（shared/placeholders.ts）
+    if (isPlaceholderId(l.id)) continue
     const k = formKey(l.lang, l.form)
     if (!existingByForm.has(k)) existingByForm.set(k, l)
   }

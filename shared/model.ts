@@ -545,14 +545,34 @@ export function emptyContent(): ContentData {
  * Vault 裡每種檔案的內容（一個實體一個檔；字母與音標一個語言一個檔）。伺服器讀寫與「待修正」區的即時驗證共用。
  * 檔案配置見 docs/specs/vault-spec.md。
  */
+/**
+ * 連到佔位卡（只有拼法、還沒有內容的鎖定卡）的關係，存在連到它的詞檔裡；讀 Vault 時還原成卡。
+ * 只出現在 Vault 詞檔，不出現在交換格式。規則見 shared/placeholders.ts、docs/specs/vault-spec.md。
+ */
+export const placeholderLinkSchema = z.object({
+  /** 這個詞自己的意思 */
+  sense: id,
+  type: z.enum(RELATION_TYPES),
+  lang,
+  form: z.string().trim().min(1),
+})
+export type PlaceholderLink = z.infer<typeof placeholderLinkSchema>
+
 export const lexemeFileSchema = z.preprocess(
   migrateLexemeFilePronunciation,
   z.object({
     lexeme: lexemeSchema,
     senses: z.array(senseSchema).default([]),
     relations: z.array(senseRelationSchema).default([]),
+    links: z.array(placeholderLinkSchema).default([]),
   }),
 )
+
+/**
+ * Vault 檔案結構的版本（vault.json）：和交換格式的版本分開。
+ * 3：佔位卡存成詞檔裡的 `links`（2026-12-17）。舊版程式不認得 `links`，存檔時會弄丟，所以要拒絕開啟新版 Vault。
+ */
+export const VAULT_VERSION = 3
 export const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
 export const storyFileSchema = z.object({ story: storySchema })
 export const passageFileSchema = z.object({ passage: passageSchema })

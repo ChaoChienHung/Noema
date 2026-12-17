@@ -1,3 +1,4 @@
+import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind } from '../../shared/graph.ts'
@@ -31,7 +32,7 @@ const M = defineMessages({
       `已新增「${form}」` +
       (nth ? `（第 ${nth} 個意思）` : '') +
       (startNow ? '，今天開始複習' : '，先放在鎖定') +
-      (placeholders ? `；另外建了 ${placeholders} 張鎖定的卡，補上定義、解鎖後才會複習` : ''),
+      (placeholders ? `；另外連到 ${placeholders} 個還沒新增的詞（不放卡庫，點連結就能新增）` : ''),
     add: '新增單字',
     aiAdd: 'AI 新增單字',
     aiSub: '給主題或詞清單，先預覽，確認後才寫入',
@@ -49,6 +50,7 @@ const M = defineMessages({
     similar: '卡庫裡相近的詞',
     useSimilar: (f: string) => `改用「${f}」，加它的新意思`,
     existing: (form: string, n: number, list: string) => `「${form}」已經有 ${n} 個意思：${list}。這次會加上新的意思。`,
+    waiting: (form: string, list: string) => `已經有詞連到「${form}」（${list}）：新增後會自動接上。`,
     locked: '鎖定',
     listSep: '；',
     definition: '定義',
@@ -82,7 +84,7 @@ const M = defineMessages({
       `Added “${form}”` +
       (nth ? ` (meaning ${nth})` : '') +
       (startNow ? ', in review from today' : ', locked for now') +
-      (placeholders ? `. Also made ${placeholders} locked card${placeholders === 1 ? '' : 's'}; they join review once defined and unlocked.` : ''),
+      (placeholders ? `. Also linked ${placeholders} word${placeholders === 1 ? '' : 's'} not added yet (kept out of the library; tap the link to add one).` : ''),
     add: 'Add word',
     aiAdd: 'Add words with AI',
     aiSub: 'Give a topic or word list. Preview first; nothing is saved until you confirm.',
@@ -100,6 +102,7 @@ const M = defineMessages({
     similar: 'Similar words in your library',
     useSimilar: (f: string) => `Use “${f}” and add a new meaning to it`,
     existing: (form: string, n: number, list: string) => `“${form}” already has ${n} meaning${n === 1 ? '' : 's'}: ${list}. This adds a new one.`,
+    waiting: (form: string, list: string) => `Some words already link to “${form}” (${list}); they connect once you add it.`,
     locked: 'Locked',
     listSep: '; ',
     definition: 'Definition',
@@ -166,7 +169,7 @@ interface Props {
   /** 不渲染觸發按鈕（供反白浮動工具列以彈窗呼叫） */
   hideTrigger?: boolean
   /** 外部開啟（例：反白文字後點「建立新卡」） */
-  external?: { form: string; nonce: number }
+  external?: { form: string; nonce: number; lang?: string }
 }
 
 export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpenWord, actionsSlot, hideTrigger, external }: Props) {
@@ -187,6 +190,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   if (external && external.nonce !== seenNonce) {
     setSeenNonce(external.nonce)
     setForm(external.form)
+    if (external.lang && external.lang !== cardLang) onCardLang(external.lang)
     setMode('manual')
     setOpen(true)
   }
@@ -211,13 +215,16 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   const targetLang = (kind: RelationKind) => (kind === 'translation' ? transLang : cardLang)
 
   // 同一個詞已經有的意思：新增的會是另一個意思
-  const existing = graph.lexemesByForm(cardLang, form)[0]
+  // 同拼法的未註冊詞（新增別的詞時順帶出現的）不算已經有的詞：這次新增就是註冊它，連到它的關係存檔時自動接上
+  const existing = graph.lexemesByForm(cardLang, form).find((l) => !isPlaceholderId(l.id))
+  const waiting = graph.lexemesByForm(cardLang, form).find((l) => isPlaceholderId(l.id))
+  const waitingLinks = waiting ? graph.sensesOf(waiting.id).flatMap((s) => graph.neighbors(s.id)) : []
   const existingSenses = existing ? graph.sensesOf(existing.id).map((sense) => ({ lexeme: existing, sense })) : []
 
   // 推薦卡庫裡寫法相近的詞（同一個詞另有「已經有 N 個意思」的說明）
   const similar = useMemo(() => {
     const same = new Set(graph.lexemesByForm(cardLang, form).map((l) => l.id))
-    const candidates = graph.content.lexemes.filter((l) => l.lang === cardLang && !same.has(l.id))
+    const candidates = graph.content.lexemes.filter((l) => l.lang === cardLang && !same.has(l.id) && !isPlaceholderId(l.id))
     return searchForms(form, candidates, (l) => l.form, undefined, 5).map((s) => s.item)
   }, [graph, cardLang, form])
 
@@ -403,6 +410,15 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                         return mark ? `${mark} ${text}` : text
                       })
                       .join(m.listSep),
+                  )}
+                </p>
+              )}
+
+              {!existing && waitingLinks.length > 0 && (
+                <p className="form-note wide-all">
+                  {m.waiting(
+                    waiting!.form,
+                    waitingLinks.map((n) => n.lexeme.form).join(m.listSep),
                   )}
                 </p>
               )}

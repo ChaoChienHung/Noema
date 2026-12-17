@@ -1,3 +1,4 @@
+import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useMemo, useRef, useState } from 'react'
 import { definitionIn, sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
@@ -208,7 +209,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
     if (sense) setTrail(startTrail({ lexemeId: sense.lexemeId, senseId: sense.id }))
   }
 
-  const { lexemes } = graph.content
+  // 卡庫只列已註冊的詞：新增別的詞時順帶出現的詞（未註冊）從連結點了再新增（shared/placeholders.ts）
+  // 從連結點到還沒新增的詞：打開「新增單字」並帶入拼法與語言
+  const [addRequest, setAddRequest] = useState<{ lang: string; form: string; nonce: number }>()
+  const lexemes = useMemo(() => graph.content.lexemes.filter((l) => !isPlaceholderId(l.id)), [graph])
 
   // 每個詞的所有意思（單字卡）與狀態
   const words = useMemo(() => {
@@ -328,6 +332,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         onCardLang={(lastLang) => updateSettings({ lastLang })}
         onChange={onChange}
         onOpenWord={(lexemeId) => setTrail(startTrail({ lexemeId }))}
+        external={addRequest}
       />
       <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} actionsSlot={actionsSlot} />
     </>
@@ -342,6 +347,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
       trail={trail}
       onTrail={setTrail}
       onChange={onChange}
+      onAddWord={(lang, form) => setAddRequest({ lang, form, nonce: Date.now() })}
       note={m.peekNote}
     />
   )

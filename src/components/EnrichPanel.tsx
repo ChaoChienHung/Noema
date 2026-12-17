@@ -1,3 +1,4 @@
+import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
@@ -109,7 +110,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   const candidates = useMemo(
     () =>
       graph.content.lexemes
-        .filter((l) => l.lang === learnLang)
+        .filter((l) => l.lang === learnLang && !isPlaceholderId(l.id))
         .flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
         .filter((w) => needsEnrichment(w, systemLang)),
     [graph, learnLang, systemLang],

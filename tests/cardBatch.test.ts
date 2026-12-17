@@ -1,3 +1,4 @@
+import { placeholderIds } from '../shared/placeholders.ts'
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import type { AiCard } from '../shared/cardBridge.ts'
@@ -57,7 +58,8 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     expect(draft.relations.filter((r) => [r.from, r.to].sort().join() === pair.join())).toHaveLength(1)
     expect(draft.lexemes.filter((l) => l.form === 'gigantic')).toHaveLength(1)
     expect(draft.lexemes.find((l) => l.form === 'huge')?.tags).toEqual(['ai-made'])
-    expect(draft.lexemes.find((l) => l.form === 'gigantic')?.tags).toEqual(['ai-made'])
+    // 關係另一端新建的詞是未註冊的詞：id 由語言＋拼法推出，不放卡庫
+    expect(draft.lexemes.find((l) => l.form === 'gigantic')?.id).toBe(placeholderIds('en', 'gigantic').lexemeId)
     expect(placeholders).toBe(2) // tiny、gigantic
     expect(skipped).toBe(1) // 飯 還沒選
   })

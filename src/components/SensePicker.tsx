@@ -1,3 +1,4 @@
+import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useMemo, useState } from 'react'
 import { definitionIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import { searchForms } from '../../shared/similarForms.ts'
@@ -12,9 +13,10 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': {
     locked: '鎖定',
+    unregistered: '未新增',
     search: (lang: string) => `搜尋或新增${lang}的詞…`,
     newSense: (form: string) => `「${form}」的新意思（鎖定）`,
-    newWord: (lang: string, form: string) => `新增${lang} 的「${form}」（鎖定）`,
+    newWord: (lang: string, form: string) => `連到${lang}的「${form}」（還沒新增的詞，不放卡庫）`,
     cancel: '取消',
     attach: '翻譯接到哪個意思',
     which: (form: string) => `「${form}」有好幾個意思，翻譯要接到哪一個？`,
@@ -22,9 +24,10 @@ const M = defineMessages({
   },
   en: {
     locked: 'Locked',
+    unregistered: 'Not added',
     search: (lang: string) => `Search or add a word (${lang})…`,
     newSense: (form: string) => `New meaning of “${form}” (locked)`,
-    newWord: (lang: string, form: string) => `Add ${lang} “${form}” (locked)`,
+    newWord: (lang: string, form: string) => `Link ${lang} “${form}” (not added yet; kept out of the library)`,
     cancel: 'Cancel',
     attach: 'Which meaning the translation attaches to',
     which: (form: string) => `“${form}” has several meanings. Which one does the translation belong to?`,
@@ -50,7 +53,11 @@ export function SenseOption({
   return (
     <span className="sense-option">
       <span lang={word.lexeme.lang}>{senseTitle(graph, word)}</span>
-      {!bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">{m.locked}</span>)}
+      {isPlaceholderId(word.lexeme.id) ? (
+        <span className="chip-pending">{m.unregistered}</span>
+      ) : (
+        !bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">{m.locked}</span>)
+      )}
     </span>
   )
 }

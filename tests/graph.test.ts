@@ -77,6 +77,35 @@ describe('ContentGraph（以詞義為中心的局部視圖）', () => {
     expect(ids(g.antonyms('s.dark'))).toEqual(['s.light.bright'])
   })
 
+  it('推薦按證據排序：中間詞兩個以上時只列兩條路以上的，最多 5 個，不推薦容易混淆', () => {
+    const content = structuredClone(parsed.value)
+    const words = ['prevent', 'avert', 'forestall', 'preempt', 'stop', 'attempt', 'a1', 'a2', 'a3', 'a4', 'a5', 'a6', 'solo']
+    content.lexemes.push(
+      ...words.map((form) => ({ id: `lex.en.${form}`, lang: 'en', form, tags: [], createdAt: '2026-12-15T00:00:00.000Z', updatedAt: '2026-12-15T00:00:00.000Z' })),
+    )
+    content.senses.push(...words.map((form) => ({ id: `s.${form}`, lexemeId: `lex.en.${form}`, examples: [], source: 'manual' as const })))
+    const syn = (a: string, b: string) => ({ from: `s.${a}`, type: 'synonym' as const, to: `s.${b}` })
+    content.relations.push(
+      syn('prevent', 'avert'),
+      syn('prevent', 'forestall'),
+      syn('prevent', 'preempt'),
+      // stop：avert、forestall 兩條路都走得到；其他只有一條路
+      syn('avert', 'stop'),
+      syn('forestall', 'stop'),
+      syn('preempt', 'a1'),
+      { from: 's.preempt', type: 'contrast', to: 's.attempt' },
+    )
+    const g = new ContentGraph(content)
+    expect(ids(g.recommend('s.prevent', 'synonym'))).toEqual(['s.stop'])
+    // 同義詞的容易混淆（拼法像）不會傳下去
+    expect(g.recommend('s.prevent', 'contrast')).toEqual([])
+    // 只有一個中間詞時，一條路也列；最多 5 個，同分照寫法
+    // （solo 只連 a1；a1 另有 preempt 與 a2–a6 共 6 個候選）
+    content.relations.push(syn('solo', 'a1'), ...['a2', 'a3', 'a4', 'a5', 'a6'].map((x) => syn('a1', x)))
+    const g2 = new ContentGraph(content)
+    expect(g2.recommend('s.solo', 'synonym').map((w) => w.lexeme.form)).toEqual(['a2', 'a3', 'a4', 'a5', 'a6'])
+  })
+
   it('翻譯推薦：同義詞的翻譯、翻譯的同義詞', () => {
     // 拿掉 large 的翻譯後，從它的同義詞 big 推薦回來
     const content = structuredClone(parsed.value)

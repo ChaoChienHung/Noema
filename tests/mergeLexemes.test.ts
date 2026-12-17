@@ -34,7 +34,7 @@ describe('合併兩個詞', () => {
           { id: 's.bisa.can', lexemeId: 'l.id.bisa', definitionTranslations: { 'zh-Hant': '能夠' } },
           { id: 's.bisa.venom', lexemeId: 'l.id.bisa2', pronunciation: 'bi-sa', definitionTranslations: { 'zh-Hant': '毒液' } },
           { id: 's.dapat', lexemeId: 'l.id.dapat', definitionTranslations: { 'zh-Hant': '得到' } },
-          { id: 's.neng', lexemeId: 'l.zh.neng' },
+          { id: 's.neng', lexemeId: 'l.zh.neng', definition: '有能力' },
         ],
         relations: [
           { from: 's.bisa.venom', type: 'contrast', to: 's.dapat' },

@@ -24,6 +24,7 @@ import { z } from 'zod'
 import {
   EXCHANGE_VERSION,
   ID_PATTERN,
+  VAULT_VERSION,
   emptyContent,
   entityKey,
   normalizeRelation,
@@ -38,12 +39,14 @@ import {
   type ReviewLogEntry,
   type SenseRelation,
 } from '../shared/model.ts'
-import { formatIssues, validateVaultFile, vaultFileRef } from '../shared/vaultFiles.ts'
+import { formatIssues, validateVaultFile, vaultFileRef, type VaultFileResult } from '../shared/vaultFiles.ts'
 import { reviewKey, storyEpisodes } from '../shared/exchange.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { remapPracticeSessions, remapReviewStates, splitMultiWordLexemes } from '../shared/splitForms.ts'
+import { adoptPlaceholders, packPlaceholders, unpackPlaceholders, type OwnedLinks } from '../shared/placeholders.ts'
 
-const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.literal(EXCHANGE_VERSION) })
+/** 2：佔位卡還是一個詞一個檔（啟動時自動升到 3）；3：佔位卡存成 `links`（見 shared/placeholders.ts） */
+const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.union([z.literal(2), z.literal(VAULT_VERSION)]) })
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -120,6 +123,9 @@ export interface VaultOptions {
 }
 
 type CacheEntry<T> = { generation: number; value: T }
+
+/** 讀過的單一檔：原文與驗證結果（結果只讀，用的時候複製） */
+type FileEntry = { text: string; result: VaultFileResult }
 
 /**
  * 載入時先隱藏的參照：指向待修正的檔（或已經不存在）的詞義、文章、集。
@@ -231,6 +237,12 @@ export class Vault {
   /** 最近一次讀到的待修正清單與隱藏參照；寫入時用來保護與補回 */
   private lastSnapshot?: Snapshot
   private progressCache?: CacheEntry<ReviewState[]>
+  /**
+   * 逐檔快取（只在監看啟動時用）：路徑 → 上次讀到的原文與驗證結果。
+   * 監看回報哪個檔變了就只丟那個檔，所以重讀 Vault 只讀有變的檔；寫入時原文一樣的檔不用再去讀硬碟比對。
+   * 5 萬個詞時，整份重讀與存檔從數十秒降到不到一秒（見 docs/specs/vault-spec.md）。
+   */
+  private readonly files = new Map<string, FileEntry>()
   private sessionsCache?: CacheEntry<PracticeSession[]>
 
   constructor(root: string, options: VaultOptions = {}) {
@@ -263,10 +275,14 @@ export class Vault {
       this.watcher = watch(this.root, { recursive: true }, (_event, file) => {
         // 自己寫入時的暫存檔（*.tmp）會接著 rename 成正式檔，那次事件就足以失效
         if (typeof file === 'string' && file.endsWith('.tmp')) return
+        // 不知道是哪個檔（或是資料夾整個搬動）時，逐檔快取全丟
+        if (typeof file === 'string' && file.endsWith('.json')) this.files.delete(file.split(path.sep).join('/'))
+        else this.files.clear()
         this.invalidate()
       })
       this.watcher.on('error', () => {
         this.close()
+        this.files.clear()
         this.invalidate()
       })
     } catch {
@@ -311,8 +327,9 @@ export class Vault {
   async saveReviewReport(lexemeId: string, report: ReviewReport | undefined): Promise<void> {
     this.invalidate()
     const file = entityFile(this.reviewDir, lexemeId)
-    if (report && report.findings.length) await writeIfChanged(file, toJson(report))
-    else await rm(file, { force: true })
+    const rel = path.relative(this.root, file).split(path.sep).join('/')
+    if (report && report.findings.length) await this.writeKnown(rel, toJson(report))
+    else await this.removeKnown(rel)
     this.invalidate()
   }
 
@@ -394,17 +411,60 @@ export class Vault {
   async init(): Promise<void> {
     const headerFile = path.join(this.root, 'vault.json')
     const header = await readJson(headerFile)
+    let version: number = VAULT_VERSION
     if (header === undefined) {
       await mkdir(this.root, { recursive: true })
-      await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: EXCHANGE_VERSION }))
+      await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: VAULT_VERSION }))
     } else {
       const parsed = vaultHeaderSchema.safeParse(header)
       if (!parsed.success) {
         throw new VaultError(`${headerFile} 不是支援的 Noema Vault 版本`, formatIssues(parsed.error, 'vault.json'))
       }
+      version = parsed.data.version
     }
-    await this.splitMultiWordForms()
+    // 先開始監看：拆詞時讀的檔就進逐檔快取，啟動不用整份讀兩次
     this.startWatching()
+    await this.splitMultiWordForms()
+    if (version < VAULT_VERSION) await this.upgradeToPlaceholderLinks(headerFile)
+  }
+
+  /** 最近一次 init 時把佔位卡收成連結的報告；沒有升級時是 undefined。 */
+  placeholderUpgrade?: { lexemes: number; backup: string }
+
+  /**
+   * Vault 2 → 3：把只有拼法的鎖定卡（佔位卡）從各自的詞檔收進連到它的詞檔的 `links`。
+   * 先把整份內容與進度存成 placeholder-backup.json，再整份寫回、更新 vault.json。
+   */
+  private async upgradeToPlaceholderLinks(headerFile: string): Promise<void> {
+    const snapshot = await this.readSnapshot()
+    this.lastSnapshot = snapshot
+    const states = await this.readProgress()
+    const sessions = await this.readPracticeSessions()
+    const { packed } = packPlaceholders(snapshot.content, { ...this.placeholderGuards(snapshot.content, snapshot, states, sessions), legacyEmpty: true })
+    const backup = 'placeholder-backup.json'
+    if (packed.size) {
+      await writeIfChanged(
+        path.join(this.root, backup),
+        toJson({ format: 'noema', version: EXCHANGE_VERSION, ...snapshot.content, progress: { reviewStates: states, practiceSessions: sessions } }),
+      )
+      await this.saveContent(snapshot.content, { legacyEmpty: true })
+      this.placeholderUpgrade = { lexemes: packed.size, backup }
+    }
+    await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: VAULT_VERSION }))
+  }
+
+  /** 哪些意思被引用、哪些詞要保留詞檔：佔位卡不能有進度、題目、文章、練習、檢查回報或隱藏參照 */
+  private placeholderGuards(content: ContentData, snapshot: Snapshot, states: readonly ReviewState[], sessions: readonly PracticeSession[]) {
+    const referencedSenses = new Set<string>()
+    for (const st of states) if (st.itemType === 'sense') referencedSenses.add(st.itemId)
+    for (const q of content.questions) for (const id of q.senseIds) referencedSenses.add(id)
+    for (const p of content.passages) for (const id of p.senseIds) referencedSenses.add(id)
+    for (const x of sessions) for (const id of x.senseIds) referencedSenses.add(id)
+    for (const r of snapshot.hidden.relations) referencedSenses.add(r.from).add(r.to)
+    for (const h of snapshot.hidden.questions.values()) for (const id of h.senseIds) referencedSenses.add(id)
+    for (const ids of snapshot.hidden.passages.values()) for (const id of ids) referencedSenses.add(id)
+    for (const r of snapshot.reviews) for (const f of r.findings) if (f.senseId) referencedSenses.add(f.senseId)
+    return { referencedSenses, keepLexemes: new Set(snapshot.reviews.map((r) => r.lexemeId)) }
   }
 
   /** 最近一次 init 時把多個詞寫在一起的詞拆開的報告；沒有拆時是 undefined。 */
@@ -435,35 +495,68 @@ export class Vault {
 
 
   /** 讀一個檔交給 validateVaultFile；失敗就放進待修正（附原文）。 */
-  private async readFileInto(rel: string, content: ContentData, quarantine: QuarantinedFile[], reviews?: ReviewReport[]): Promise<void> {
-    const text = await readFile(path.join(this.root, rel), 'utf8').catch((err: NodeJS.ErrnoException) => {
-      if (err.code === 'ENOENT') return undefined
-      throw err
-    })
-    if (text === undefined) return
-    const result = validateVaultFile(rel, text)
+  private async readFileInto(
+    rel: string,
+    content: ContentData,
+    quarantine: QuarantinedFile[],
+    reviews?: ReviewReport[],
+    owned?: OwnedLinks[],
+  ): Promise<void> {
+    let entry = this.caching ? this.files.get(rel) : undefined
+    if (!entry) {
+      const text = await readFile(path.join(this.root, rel), 'utf8').catch((err: NodeJS.ErrnoException) => {
+        if (err.code === 'ENOENT') return undefined
+        throw err
+      })
+      if (text === undefined) return
+      entry = { text, result: validateVaultFile(rel, text) }
+      if (this.caching) this.files.set(rel, entry)
+    }
+    const { text } = entry
+    // 快取裡的結果不能被這次的內容改到（hideDanglingRefs 與 API 會改物件），所以複製一份
+    const result = this.caching ? structuredClone(entry.result) : entry.result
     if (!result.ok) {
       quarantine.push({ path: rel, kind: vaultFileRef(rel)!.kind, text, issues: result.issues })
       return
     }
     if (result.report) reviews?.push(result.report)
+    if (result.links?.length) owned?.push({ owner: result.content.lexemes[0], links: result.links })
     for (const kind of Object.keys(content) as (keyof ContentData)[]) {
       ;(content[kind] as unknown[]).push(...result.content[kind])
     }
+  }
+
+  /**
+   * 寫一個 Vault 內的檔：逐檔快取裡的原文一樣就不用讀硬碟比對。
+   * 寫了就立刻更新快取，不等監看事件（事件晚到，中間的讀取不能讀到舊的）。
+   */
+  private async writeKnown(rel: string, text: string): Promise<void> {
+    if (this.caching && this.files.get(rel)?.text === text) return
+    await writeIfChanged(path.join(this.root, rel), text)
+    if (this.caching) this.files.set(rel, { text, result: validateVaultFile(rel, text) })
+  }
+
+  /** 刪一個 Vault 內的檔，同時丟掉它的逐檔快取。 */
+  private async removeKnown(rel: string): Promise<void> {
+    await rm(path.join(this.root, rel), { force: true })
+    this.files.delete(rel)
   }
 
   private async readSnapshot(): Promise<Snapshot> {
     const content = emptyContent()
     const quarantine: QuarantinedFile[] = []
     const folder = (rel: string, message: string) => quarantine.push({ path: rel, kind: 'folder', issues: [{ path: rel, message }] })
+    const owned: OwnedLinks[] = []
 
     for (const lang of await listDirs(this.lexemesDir)) {
       if (!isKnownLanguage(lang)) {
         folder(`lexemes/${lang}/`, '不在語言註冊表中的語言資料夾：裡面的詞都沒有載入')
         continue
       }
-      for (const id of await listJsonIds(path.join(this.lexemesDir, lang))) await this.readFileInto(`lexemes/${lang}/${id}.json`, content, quarantine)
+      for (const id of await listJsonIds(path.join(this.lexemesDir, lang)))
+        await this.readFileInto(`lexemes/${lang}/${id}.json`, content, quarantine, undefined, owned)
     }
+    unpackPlaceholders(content, owned)
     for (const lang of await listDirs(this.languagesDir)) {
       if (!isKnownLanguage(lang)) {
         folder(`languages/${lang}/`, '不在語言註冊表中的語言資料夾：裡面的字母與音標都沒有載入')
@@ -496,10 +589,10 @@ export class Vault {
    * 把整份內容寫回 Vault：只寫有變的檔案，刪掉已不存在的項目。
    * 待修正的檔絕不覆蓋、不刪除（`release` 列出這次修好、可以寫入的路徑）；隱藏的參照補回去。
    */
-  async saveContent(input: ContentData, options: { release?: string[] } = {}): Promise<void> {
+  async saveContent(input: ContentData, options: { release?: string[]; legacyEmpty?: boolean } = {}): Promise<void> {
     if (!this.lastSnapshot) this.lastSnapshot = await this.readSnapshot()
     const protect = this.protectedPaths(options.release)
-    const content = restoreHiddenRefs(input, this.lastSnapshot.hidden, protect.size > 0)
+    let content = restoreHiddenRefs(input, this.lastSnapshot.hidden, protect.size > 0)
     const blocked = [
       ...content.lexemes.map((l) => `lexemes/${l.lang}/${l.id}.json`),
       ...[...new Set(content.symbols.map((s) => s.lang))].map((lang) => `languages/${lang}/symbols.json`),
@@ -510,11 +603,20 @@ export class Vault {
     if (blocked.length) {
       throw new VaultError('要寫入的檔案在「待修正」區，修好之前不能覆蓋', blocked.map((p) => ({ path: p, message: '這個檔在待修正區' })))
     }
+    const [states, sessions] = await Promise.all([this.loadProgress(), this.loadPracticeSessions()])
+    // 新增了同拼法的詞（註冊）就把未註冊詞的關係接過去；未註冊的詞不寫詞檔，連到它的關係改寫成 links（shared/placeholders.ts）
+    content = adoptPlaceholders(content).content
+    const packedResult = packPlaceholders(content, {
+      ...this.placeholderGuards(content, this.lastSnapshot, states, sessions),
+      legacyEmpty: options.legacyEmpty,
+    })
+    const links = packedResult.links
+    content = packedResult.content
     this.invalidate()
     const lexemeFiles = new Map(
       content.lexemes.map((lexeme) => [
         lexeme.id,
-        { lexeme, senses: [] as ContentData['senses'], relations: [] as ContentData['relations'] },
+        { lexeme, senses: [] as ContentData['senses'], relations: [] as ContentData['relations'], links: links.get(lexeme.id) ?? [] },
       ]),
     )
     const lexemeOfSense = new Map<string, string>()
@@ -531,8 +633,8 @@ export class Vault {
       if (!f) throw new VaultError(`找不到詞義 ${relation.from}，無法寫入關係`)
       f.relations.push(relation)
     }
-    const fileOf = (f: { lexeme: unknown; senses: unknown[]; relations: unknown[] }) =>
-      toJson(f.relations.length ? f : { lexeme: f.lexeme, senses: f.senses })
+    const fileOf = (f: { lexeme: unknown; senses: unknown[]; relations: unknown[]; links: unknown[] }) =>
+      toJson({ lexeme: f.lexeme, senses: f.senses, ...(f.relations.length ? { relations: f.relations } : {}), ...(f.links.length ? { links: f.links } : {}) })
     const langs = new Set([...(await listDirs(this.lexemesDir)), ...content.lexemes.map((l) => l.lang)])
     for (const lang of langs) {
       if (!isKnownLanguage(lang)) continue
@@ -557,15 +659,19 @@ export class Vault {
 
   /** 有內容就寫（沒變不寫），沒有就刪掉。 */
   private async syncFile(file: string, value: unknown): Promise<void> {
-    if (value === undefined) await rm(file, { force: true })
-    else await writeIfChanged(file, toJson(value))
+    const rel = path.relative(this.root, file).split(path.sep).join('/')
+    if (value === undefined) await this.removeKnown(rel)
+    else await this.writeKnown(rel, toJson(value))
   }
 
   /** 寫入一個資料夾的檔、刪掉內容裡沒有的；待修正的檔（`protect` 裡的相對路徑）不刪。 */
   private async syncDir(dir: string, files: Map<string, string>, protect: ReadonlySet<string>, relDir: string): Promise<void> {
-    for (const [id, text] of files) await writeIfChanged(entityFile(dir, id), text)
+    for (const [id, text] of files) {
+      entityFile(dir, id)
+      await this.writeKnown(`${relDir}${id}.json`, text)
+    }
     for (const id of await listJsonIds(dir)) {
-      if (!files.has(id) && !protect.has(`${relDir}${id}.json`)) await rm(path.join(dir, `${id}.json`))
+      if (!files.has(id) && !protect.has(`${relDir}${id}.json`)) await this.removeKnown(`${relDir}${id}.json`)
     }
   }
 
@@ -579,7 +685,7 @@ export class Vault {
     const entry = (await this.loadQuarantine()).find((q) => q.path === relPath)
     if (!entry || entry.kind === 'folder') throw new VaultError(`待修正區沒有這個檔：${relPath}`)
     this.invalidate()
-    await rm(path.join(this.root, relPath), { force: true })
+    await this.removeKnown(relPath)
     this.invalidate()
   }
 

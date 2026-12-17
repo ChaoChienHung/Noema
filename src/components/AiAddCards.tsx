@@ -24,7 +24,7 @@ const M = defineMessages({
     added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
       `已新增 ${n} 張卡` +
       (startNow ? '，今天開始複習' : '，先放在鎖定') +
-      (placeholders ? `；另外建了 ${placeholders} 張關係另一端的卡（鎖定，補上定義後才會複習）` : '') +
+      (placeholders ? `；另外連到 ${placeholders} 個還沒新增的詞（不放卡庫，點連結就能新增）` : '') +
       (skipped ? `；${skipped} 條關係沒有連（另一端沒收下或還沒選）` : ''),
     pick: (n: number) => `卡庫有 ${n} 個意思，選一個…`,
     thisBatch: (form: string, accepted: boolean) => `這次的「${form}」${accepted ? '' : '（沒收下）'}`,
@@ -54,7 +54,7 @@ const M = defineMessages({
     added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
       `Added ${n} card${n === 1 ? '' : 's'}` +
       (startNow ? ', in review from today' : ', locked for now') +
-      (placeholders ? `. Also made ${placeholders} card${placeholders === 1 ? '' : 's'} for the other end of relations (locked until defined)` : '') +
+      (placeholders ? `. Also linked ${placeholders} word${placeholders === 1 ? '' : 's'} not added yet (kept out of the library)` : '') +
       (skipped ? `. ${skipped} relation${skipped === 1 ? ' was' : 's were'} not linked (other end not accepted or not chosen)` : ''),
     pick: (n: number) => `${n} meanings in your library, pick one…`,
     thisBatch: (form: string, accepted: boolean) => `“${form}” in this batch${accepted ? '' : ' (not accepted)'}`,

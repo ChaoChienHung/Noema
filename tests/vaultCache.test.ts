@@ -63,6 +63,31 @@ describe('Vault 記憶體快取', () => {
     expect(seen).toBe(true)
   })
 
+  it('逐檔快取：外部改了已經讀過的檔，只要監看回報就讀到新內容', async () => {
+    await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
+    const file = path.join(dir, 'lexemes', 'en', 'l.pear.json')
+    await writeFile(file, lexemeFile('l.pear'))
+    expect(await waitFor(async () => (await vault.loadContent()).lexemes.some((l) => l.id === 'l.pear'))).toBe(true)
+    await writeFile(file, lexemeFile('l.pear').replace('"form": "l.pear"', '"form": "pear"'))
+    expect(await waitFor(async () => (await vault.loadContent()).lexemes.find((l) => l.id === 'l.pear')?.form === 'pear')).toBe(true)
+  })
+
+  it('逐檔快取：存檔改的、刪的檔，下一次讀取立刻反映（不等監看事件）', async () => {
+    const content = await vault.loadContent()
+    for (const id of ['l.a', 'l.b']) {
+      content.lexemes.push({ id, lang: 'en', form: id, tags: [], createdAt: TS, updatedAt: TS })
+      content.senses.push({ id: `${id}.s`, lexemeId: id, examples: [], source: 'manual' })
+    }
+    await vault.saveContent(content)
+    const loaded = await vault.loadContent()
+    loaded.lexemes = loaded.lexemes.filter((l) => l.id !== 'l.b')
+    loaded.senses = loaded.senses.filter((s) => s.lexemeId !== 'l.b')
+    loaded.lexemes[0].form = 'apple'
+    await vault.saveContent(loaded)
+    const again = await vault.loadContent()
+    expect(again.lexemes.map((l) => [l.id, l.form])).toEqual([['l.a', 'apple']])
+  })
+
   it('invalidate() 讓下一次讀取重讀磁碟', async () => {
     await vault.loadProgress()
     vault.close() // 停止監看：之後的外部改動只能靠 invalidate

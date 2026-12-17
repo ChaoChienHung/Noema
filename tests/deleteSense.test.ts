@@ -29,7 +29,7 @@ describe('刪除一個意思', () => {
           { id: 's.besar', lexemeId: 'l.id.besar', definitionTranslations: { 'zh-Hant': '大的' } },
           { id: 's.besar.2', lexemeId: 'l.id.besar', definitionTranslations: { 'zh-Hant': '重要的' } },
           { id: 's.kecil', lexemeId: 'l.id.kecil', definitionTranslations: { 'zh-Hant': '小的' } },
-          { id: 's.da', lexemeId: 'l.zh.da' },
+          { id: 's.da', lexemeId: 'l.zh.da', definition: '大的' },
         ],
         // 一條存在 besar 的詞檔，一條存在 da 的詞檔（from 是排序後較小的那端）
         relations: [

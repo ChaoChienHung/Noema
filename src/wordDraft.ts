@@ -2,6 +2,7 @@
  * 新增單字、補資料、建立關係時共用的小工具：組出要送進一般匯入流程的資料。
  * 一律走 /api/import（驗證 → 合併 → 參照檢查），不另開寫入入口。
  */
+import { isPlaceholderId, placeholderIds } from '../shared/placeholders.ts'
 import { relationTypeOf, type ContentGraph, type RelationKind } from '../shared/graph.ts'
 import { EXCHANGE_VERSION, normalizeRelation, type PartOfSpeech, type RelationType, type SOURCES } from '../shared/model.ts'
 
@@ -57,9 +58,10 @@ export function addSense(
 ): string | undefined {
   const text = form.trim()
   if (!text) return undefined
+  // 同拼法的未註冊詞不算：新增它就是註冊一個新詞，存檔時連到未註冊詞的關係會接過來（shared/placeholders.ts）
   const existing =
-    graph.lexemesByForm(lang, text)[0] ??
-    draft.lexemes.find((l) => l.lang === lang && l.form.toLowerCase() === text.toLowerCase())
+    graph.lexemesByForm(lang, text).find((l) => !isPlaceholderId(l.id)) ??
+    draft.lexemes.find((l) => l.lang === lang && l.form.toLowerCase() === text.toLowerCase() && !isPlaceholderId(l.id))
   const lexemeId = existing?.id ?? `lex.${lang}.${crypto.randomUUID()}`
   if (!existing) {
     draft.lexemes.push({
@@ -89,10 +91,23 @@ export function addSense(
   return id
 }
 
-/** 關係的另一端要接到哪個詞義：現有的直接用；新的就建一個沒有定義的詞義。 */
+/**
+ * 關係的另一端要接到哪個詞義：現有的直接用。
+ * 新的：卡庫裡還沒有這個拼法時，建成未註冊的詞（id 由語言＋拼法推出，不進卡庫，之後新增它就自動接上）；
+ * 已經有未註冊的同拼法詞就直接接它；已經有註冊的同拼法詞時，照舊在它底下加一個新的（鎖定的）意思。
+ */
 export function resolveTarget(graph: ContentGraph, draft: Draft, target: Target, source: Source = 'manual'): string | undefined {
   if (target.kind === 'existing') return target.senseId
-  return addSense(graph, draft, target.lang, target.form, { source, tags: [source === 'ai' ? 'ai-made' : 'manual'] })
+  const text = target.form.trim()
+  if (!text) return undefined
+  const same = graph.lexemesByForm(target.lang, text)
+  const { lexemeId, senseId } = placeholderIds(target.lang, text)
+  if (same.some((l) => l.id === lexemeId) || draft.senses.some((s) => s.id === senseId)) return senseId
+  const registeredInDraft = draft.lexemes.some((l) => l.lang === target.lang && l.form.toLowerCase() === text.toLowerCase())
+  if (same.length || registeredInDraft) return addSense(graph, draft, target.lang, text, { source, tags: [source === 'ai' ? 'ai-made' : 'manual'] })
+  draft.lexemes.push({ id: lexemeId, lang: target.lang, form: text })
+  draft.senses.push({ id: senseId, lexemeId, examples: [], source })
+  return senseId
 }
 
 /** 加一條關係（對稱，存排序後的方向）；同一條或連到自己時略過。 */

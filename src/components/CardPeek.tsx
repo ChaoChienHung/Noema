@@ -1,3 +1,4 @@
+import { isPlaceholderId } from '../../shared/placeholders.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
@@ -26,6 +27,7 @@ export function CardPeek({
   onTrail,
   onChange,
   note,
+  onAddWord,
 }: {
   graph: ContentGraph
   settings: Settings
@@ -36,6 +38,8 @@ export function CardPeek({
   onChange: () => Promise<void>
   /** 沒有書籤時標題列的一行說明 */
   note?: string
+  /** 點到還沒新增（未註冊）的詞：打開「新增單字」並帶入拼法；沒有時照常打開那張卡 */
+  onAddWord?: (lang: string, form: string) => void
 }) {
   const m = useMessages(M)
   const current = trail[trail.length - 1]
@@ -64,7 +68,14 @@ export function CardPeek({
           onlySense={current.only}
           onNavigate={(senseId) => {
             const sense = graph.sense(senseId)
-            if (sense) onTrail(follow(trail, { lexemeId: sense.lexemeId, senseId }))
+            if (!sense) return
+            const target = graph.lexeme(sense.lexemeId)
+            if (onAddWord && target && isPlaceholderId(target.id)) {
+              onTrail([])
+              onAddWord(target.lang, target.form)
+              return
+            }
+            onTrail(follow(trail, { lexemeId: sense.lexemeId, senseId }))
           }}
           onMerged={(targetId) => onTrail(startTrail({ lexemeId: targetId }))}
           onChange={onChange}

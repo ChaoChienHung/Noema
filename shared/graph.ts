@@ -16,7 +16,8 @@ export interface WordSense {
 /** 畫面上的關係分組：synonym 依兩端語言是否相同分成同義詞與翻譯。 */
 export type RelationKind = 'synonym' | 'translation' | 'antonym' | 'contrast'
 
-export const RELATION_KINDS: readonly RelationKind[] = ['synonym', 'translation', 'antonym', 'contrast']
+/** 畫面上的順序：翻譯、同義、反義、容易混淆（作者決定，2026-12-17：先看母語意思，再看同語言的近義與對立） */
+export const RELATION_KINDS: readonly RelationKind[] = ['translation', 'synonym', 'antonym', 'contrast']
 
 export interface Neighbor extends WordSense {
   kind: RelationKind
@@ -109,6 +110,9 @@ export function pickBalancedNeighbors(neighbors: readonly Neighbor[], limit: num
   }
   return picked.sort((a, b) => RELATION_KINDS.indexOf(a.kind) - RELATION_KINDS.indexOf(b.kind))
 }
+
+/** 推薦單字每組最多幾個 */
+export const RECOMMEND_LIMIT = 5
 
 export class ContentGraph {
   readonly content: ContentData
@@ -245,11 +249,14 @@ export class ContentGraph {
    * 推薦單字：只走一層，不自動寫入，使用者點了才連上。
    * - synonym：同義詞的同義詞
    * - antonym：反義詞的同義詞、同義詞的反義詞
-   * - contrast：同義詞的「容易混淆」
    * - translation：同義詞的翻譯、翻譯的同義詞（可限定語言）
-   * 已經連上的與自己不推薦。
+   * - contrast：不推薦。容易混淆是兩個詞之間的事（多半是拼法像），不會跟著同義詞傳下去。
+   * 按證據排序（作者決定，2026-12-17）：一個候選有幾條路走得到（經過幾個不同的中間詞）就是幾分。
+   * 中間詞有兩個以上時，只列至少兩條路走得到的；只有一個中間詞時，一條路也列。
+   * 同分照寫法排，每組最多 RECOMMEND_LIMIT 個。已經連上的與自己不推薦。
    */
   recommend(senseId: string, kind: RelationKind, lang?: string): WordSense[] {
+    if (kind === 'contrast') return []
     const via: [RelationKind, RelationKind][] =
       kind === 'synonym'
         ? [['synonym', 'synonym']]
@@ -258,26 +265,29 @@ export class ContentGraph {
               ['antonym', 'synonym'],
               ['synonym', 'antonym'],
             ]
-          : kind === 'contrast'
-            ? [['synonym', 'contrast']]
-            : [
-                ['synonym', 'translation'],
-                ['translation', 'synonym'],
-              ]
-    const existing = new Set([
-      senseId,
-      ...this.related(senseId, kind).map((w) => w.sense.id),
-      ...(kind === 'contrast' ? [...this.related(senseId, 'synonym'), ...this.related(senseId, 'antonym')].map((w) => w.sense.id) : []),
-    ])
-    const result = new Map<string, WordSense>()
+          : [
+              ['synonym', 'translation'],
+              ['translation', 'synonym'],
+            ]
+    const existing = new Set([senseId, ...this.related(senseId, kind).map((w) => w.sense.id)])
+    const hops = new Set<string>()
+    const found = new Map<string, { word: WordSense; via: Set<string> }>()
     for (const [first, second] of via) {
       for (const hop of this.related(senseId, first)) {
+        hops.add(hop.sense.id)
         for (const w of this.related(hop.sense.id, second)) {
           if (existing.has(w.sense.id) || (lang && w.lexeme.lang !== lang)) continue
-          result.set(w.sense.id, w)
+          const entry = found.get(w.sense.id) ?? { word: w, via: new Set<string>() }
+          entry.via.add(hop.sense.id)
+          found.set(w.sense.id, entry)
         }
       }
     }
-    return [...result.values()]
+    const minPaths = hops.size >= 2 ? 2 : 1
+    return [...found.values()]
+      .filter((e) => e.via.size >= minPaths)
+      .sort((a, b) => b.via.size - a.via.size || a.word.lexeme.form.localeCompare(b.word.lexeme.form))
+      .slice(0, RECOMMEND_LIMIT)
+      .map((e) => e.word)
   }
 }
