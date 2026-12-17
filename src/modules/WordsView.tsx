@@ -7,13 +7,15 @@ import { masteryOf, MAX_MASTERY_LEVEL, toDateString } from '../../shared/srs.ts'
 import { senseCardState, type CardState } from '../../shared/cardState.ts'
 import { CARD_STATE_LABELS, dueOf, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
+import type { SensesDeletion } from '../../shared/deleteSense.ts'
 import { api, ApiError } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
+import { usePeek } from '../peek.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
-import { startTrail, type Trail } from '../bookmarks.ts'
+import { startTrail } from '../bookmarks.ts'
 import { contentLangs } from '../langs.ts'
 import { paginate } from '../library.ts'
 import { PART_OF_SPEECH_LABELS } from '../partOfSpeech.ts'
@@ -38,6 +40,16 @@ const M = defineMessages({
     sorts: { recent: '最近新增', az: 'A–Z', due: '到期日', linksAsc: '連結最少', linksDesc: '連結最多' } as Record<Sort, string>,
     links: (n: number) => `${n} 連結`,
     bulkDone: (label: string, n: number) => `${label} ${n} 張`,
+    del: '刪除',
+    deleteTitle: '刪除選取的意思：連到它們的關係與複習進度一起刪，題目與文章保留',
+    deleteAsk: (n: number, words: number, effects: string[]) =>
+      `刪除 ${n} 個意思${words ? `（${words} 個詞沒有其他意思，整個詞一起刪）` : ''}${effects.length ? `，連同 ${effects.join('、')}` : ''}？刪了不能復原。`,
+    relationsN: (n: number) => `${n} 條關係`,
+    statesN: (n: number) => `${n} 筆複習進度`,
+    refsN: (n: number) => `${n} 個題目、文章或練習紀錄拿掉對它們的參照`,
+    confirmDelete: '確認刪除',
+    cancel: '取消',
+    deletedDone: '已刪除',
     peekNote: '點卡片裡的同義、翻譯等連結，可以一路看下去。',
     empty: '還沒有任何詞',
     emptyHint: '用右上角的「新增單字」加第一個詞，或載入範例內容包。',
@@ -88,6 +100,16 @@ const M = defineMessages({
     sorts: { recent: 'Recently added', az: 'A–Z', due: 'Due date', linksAsc: 'Fewest links', linksDesc: 'Most links' } as Record<Sort, string>,
     links: (n: number) => `${n} link${n === 1 ? '' : 's'}`,
     bulkDone: (label: string, n: number) => `${label}: ${n} card${n === 1 ? '' : 's'}`,
+    del: 'Delete',
+    deleteTitle: 'Delete the selected meanings, with their relations and review progress; questions and passages stay',
+    deleteAsk: (n: number, words: number, effects: string[]) =>
+      `Delete ${n} meaning${n === 1 ? '' : 's'}${words ? ` (${words} word${words === 1 ? ' has' : 's have'} no other meaning and will be deleted too)` : ''}${effects.length ? `, along with ${effects.join(', ')}` : ''}? This can't be undone.`,
+    relationsN: (n: number) => `${n} relation${n === 1 ? '' : 's'}`,
+    statesN: (n: number) => `${n} review record${n === 1 ? '' : 's'}`,
+    refsN: (n: number) => `references in ${n} question${n === 1 ? '' : 's'}, passage${n === 1 ? '' : 's'} or practice record${n === 1 ? '' : 's'}`,
+    confirmDelete: 'Confirm delete',
+    cancel: 'Cancel',
+    deletedDone: 'Deleted',
     peekNote: 'Follow synonym, translation and other links in the card to keep exploring.',
     empty: 'No words yet',
     emptyHint: 'Add your first word with “Add word” at the top right, or load a sample content pack.',
@@ -198,7 +220,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
   // 彈出視窗的書籤棧：空的時候關著
-  const [trail, setTrail] = useState<Trail>([])
+  const { trail, setTrail, addRequest } = usePeek(graph)
   const [focusSeen, setFocusSeen] = useState<number>()
   const listTop = useRef<HTMLDivElement>(null)
 
@@ -210,8 +232,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   }
 
   // 卡庫只列已註冊的詞：新增別的詞時順帶出現的詞（未註冊）從連結點了再新增（shared/placeholders.ts）
-  // 從連結點到還沒新增的詞：打開「新增單字」並帶入拼法與語言
-  const [addRequest, setAddRequest] = useState<{ lang: string; form: string; nonce: number }>()
   const lexemes = useMemo(() => graph.content.lexemes.filter((l) => !isPlaceholderId(l.id)), [graph])
 
   // 每個詞的所有意思（單字卡）與狀態
@@ -307,6 +327,28 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const archivedPicked = pick('archived')
   const reviewingPicked = pick('reviewing')
 
+  // 批次刪除：先問伺服器影響（dryRun），批次列變成確認列，確認後才刪
+  const [deleting, setDeleting] = useState<SensesDeletion>()
+  async function askDelete() {
+    setBusy(true)
+    try {
+      setDeleting((await api.deleteSenses(selectedIds, true)).impact)
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  // 選取改了就不算數（確認的永遠是現在選的這些）
+  const confirming =
+    deleting && deleting.senseIds.length === selectedIds.length && deleting.senseIds.every((id) => selected.has(id)) ? deleting : undefined
+  const confirmDelete = (ids: string[]) =>
+    bulk(m.deletedDone, async () => {
+      const { impact } = await api.deleteSenses(ids)
+      setDeleting(undefined)
+      return impact.senseIds.length
+    })
+
   async function bulk(label: string, run: () => Promise<number>) {
     setBusy(true)
     try {
@@ -332,7 +374,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         onCardLang={(lastLang) => updateSettings({ lastLang })}
         onChange={onChange}
         onOpenWord={(lexemeId) => setTrail(startTrail({ lexemeId }))}
-        external={addRequest}
       />
       <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} actionsSlot={actionsSlot} />
     </>
@@ -347,7 +388,8 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
       trail={trail}
       onTrail={setTrail}
       onChange={onChange}
-      onAddWord={(lang, form) => setAddRequest({ lang, form, nonce: Date.now() })}
+      addRequest={addRequest}
+      updateSettings={updateSettings}
       note={m.peekNote}
     />
   )
@@ -557,7 +599,29 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         </nav>
       )}
 
-      {selectedIds.length > 0 && (
+      {selectedIds.length > 0 && confirming && (
+        <div className="library-bulk confirm" role="alertdialog" aria-label={m.confirmDelete}>
+          <span className="library-bulk-count">
+            {m.deleteAsk(
+              confirming.senseIds.length,
+              confirming.lexemesDeleted,
+              [
+                confirming.relations && m.relationsN(confirming.relations),
+                confirming.reviewStates && m.statesN(confirming.reviewStates),
+                confirming.questions + confirming.passages + confirming.practiceSessions &&
+                  m.refsN(confirming.questions + confirming.passages + confirming.practiceSessions),
+              ].filter((x): x is string => !!x),
+            )}
+          </span>
+          <button type="button" disabled={busy} onClick={() => setDeleting(undefined)}>
+            {m.cancel}
+          </button>
+          <button type="button" className="danger" disabled={busy} onClick={() => void confirmDelete(confirming.senseIds)}>
+            {m.confirmDelete}
+          </button>
+        </div>
+      )}
+      {selectedIds.length > 0 && !confirming && (
         <div className="library-bulk" role="toolbar" aria-label={m.selection}>
           <span className="library-bulk-count">{m.selected(selectedIds.length)}</span>
           <button
@@ -575,6 +639,9 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
             onClick={() => void bulk(m.archivedDone, async () => (await api.archiveMany(items(reviewingPicked))).changed)}
           >
             {m.archive}{m.count(reviewingPicked.length)}
+          </button>
+          <button type="button" className="library-bulk-delete" disabled={busy} title={m.deleteTitle} onClick={() => void askDelete()}>
+            <Icon name="trash" size={14} /> {m.del}{m.count(selectedIds.length)}
           </button>
           <button type="button" className="icon-button library-bulk-close" aria-label={m.deselect} onClick={() => setSelected(new Set())}>
             <Icon name="close" size={15} />

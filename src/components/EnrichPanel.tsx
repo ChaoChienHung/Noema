@@ -6,6 +6,7 @@ import {
   buildEnrichPrompt,
   enrichedSense,
   enrichmentFile,
+  missingRelations,
   needsEnrichment,
   parseEnrichReply,
   type SenseEnrichment,
@@ -15,7 +16,8 @@ import { noteIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Sense } from '../../shared/model.ts'
 import { api, ApiError } from '../api.ts'
-import { senseTitle } from '../senseLabel.ts'
+import { enrichLinks, enrichRelationsDraft, type EnrichLink } from '../enrichDraft.ts'
+import { RELATION_LABELS, senseTitle } from '../senseLabel.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { LangPicker } from './LangPicker.tsx'
 import { Icon } from './Icon.tsx'
@@ -29,21 +31,25 @@ import { useMessages, useUiLang } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    preview: (n: number) => `${n} 個意思有新的用法或例句，確認後寫入`,
+    preview: (n: number) => `${n} 個意思有新的用法、例句或相關的詞，確認後寫入`,
     nothing: '回答裡沒有新的內容',
     done: (n: number) => `已補上 ${n} 個意思`,
-    missing: (lang: string, n: number) => `${lang}有 ${n} 個意思還缺補充說明或例句`,
+    missing: (lang: string, n: number) => `${lang}有 ${n} 個意思還缺補充說明、例句或相關的詞`,
     trigger: '補充用法',
-    title: '補充用法與例句',
+    title: '補充用法、例句與相關的詞',
     whichLang: '補哪個語言的卡',
-    allDone: (lang: string) => `${lang}的卡都有補充說明與例句了。`,
+    allDone: (lang: string) => `${lang}的卡都有補充說明、例句與相關的詞了。`,
     pickTitle: (n: number, max: number) => `要補的意思（已選 ${n}，一次最多 ${max} 個）`,
     clear: '清除',
     first: (n: number) => `選前 ${n} 個`,
     pickLabel: '要補的意思',
     noUsage: '缺用法',
     noExamples: '缺例句',
+    noRelations: '缺關係',
     sep: '、',
+    newWord: '未新增',
+    ambiguous: '有好幾個意思，沒有接，請自己連',
+    related: '相關的詞',
     notesHint: '例：例句偏口語、補充說明提一下印尼與馬來西亞的差別',
     useApi: '用 LLM API 補充',
     tooMany: (max: number) => `一次最多 ${max} 個，太多時 LLM 容易漏寫。`,
@@ -51,24 +57,28 @@ const M = defineMessages({
     usage: '用法',
     discard: '放棄',
     save: (n: number) => `寫入 ${n} 個意思`,
-    footer: (system: string) => `只補缺的：已有的補充說明不會被覆蓋，新例句接在原本的後面；例句附${system}翻譯。`,
+    footer: (system: string) => `只補缺的：已有的補充說明不會被覆蓋，新例句接在原本的後面；例句附${system}翻譯。卡庫裡沒有的相關詞是未註冊的詞，不放卡庫。`,
   },
   en: {
-    preview: (n: number) => `${n} meaning${n === 1 ? ' has' : 's have'} new usage notes or examples. Nothing is saved until you confirm.`,
+    preview: (n: number) => `${n} meaning${n === 1 ? ' has' : 's have'} new usage notes, examples or related words. Nothing is saved until you confirm.`,
     nothing: 'Nothing new in the reply',
     done: (n: number) => `Filled in ${n} meaning${n === 1 ? '' : 's'}`,
-    missing: (lang: string, n: number) => `${n} ${lang} meaning${n === 1 ? ' is' : 's are'} missing a usage note or examples`,
+    missing: (lang: string, n: number) => `${n} ${lang} meaning${n === 1 ? ' is' : 's are'} missing a usage note, examples or related words`,
     trigger: 'Add usage',
-    title: 'Add usage notes and examples',
+    title: 'Add usage notes, examples and related words',
     whichLang: 'Which language',
-    allDone: (lang: string) => `Every ${lang} card has a usage note and examples.`,
+    allDone: (lang: string) => `Every ${lang} card has a usage note, examples and related words.`,
     pickTitle: (n: number, max: number) => `Meanings to fill in (${n} selected, up to ${max} at a time)`,
     clear: 'Clear',
     first: (n: number) => `Select first ${n}`,
     pickLabel: 'Meanings to fill in',
     noUsage: 'no usage',
     noExamples: 'no examples',
+    noRelations: 'no related words',
     sep: ', ',
+    newWord: 'not added',
+    ambiguous: 'has several meanings; not linked, link it yourself',
+    related: 'Related words',
     notesHint: 'e.g. casual examples; note differences between Indonesia and Malaysia',
     useApi: 'Fill in with LLM API',
     tooMany: (max: number) => `Up to ${max} at a time; with more, the LLM tends to skip some.`,
@@ -76,7 +86,7 @@ const M = defineMessages({
     usage: 'Usage',
     discard: 'Discard',
     save: (n: number) => `Save ${n} meaning${n === 1 ? '' : 's'}`,
-    footer: (system: string) => `Only fills gaps: existing usage notes are kept and new examples go after the old ones, with ${system} translations.`,
+    footer: (system: string) => `Only fills gaps: existing usage notes are kept and new examples go after the old ones, with ${system} translations. Related words not in the library are added as unregistered words.`,
   },
 })
 
@@ -88,11 +98,13 @@ interface Props {
   actionsSlot?: HTMLElement | null
 }
 
-/** 一筆預覽：補充後的詞義與這次新增的東西 */
+/** 一筆預覽：補充後的詞義（沒有新的用法、例句時沒有）、這次新增的東西與要加的關係 */
 interface Preview {
-  next: Sense
+  senseId: string
+  next?: Sense
   note?: string
   examples: Sense['examples']
+  links: EnrichLink[]
 }
 
 /**
@@ -102,6 +114,7 @@ interface Preview {
 export function EnrichPanel({ graph, settings, updateSettings, onChange, actionsSlot }: Props) {
   const m = useMessages(M)
   const b = useMessages(BRIDGE)
+  const rel = useMessages(RELATION_LABELS)
   const uiLang = useUiLang()
   const { systemLang } = settings
   // 一次補一個語言（預設上次選的）
@@ -112,7 +125,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
       graph.content.lexemes
         .filter((l) => l.lang === learnLang && !isPlaceholderId(l.id))
         .flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
-        .filter((w) => needsEnrichment(w, systemLang)),
+        .filter((w) => needsEnrichment(w, systemLang, graph)),
     [graph, learnLang, systemLang],
   )
   const [open, setOpen] = useState(false)
@@ -142,19 +155,29 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   }
   const request = { senseIds: selected, learnLang, systemLang, notes }
 
-  const toPreviews = (items: SenseEnrichment[]) =>
+  const toPreviews = (items: SenseEnrichment[]): Preview[] =>
     items.flatMap((item) => {
       const word = graph.word(item.senseId)
-      const next = word && enrichedSense(word, item, systemLang)
-      if (!word || !next) return []
+      if (!word) return []
+      const next = enrichedSense(word, item, systemLang)
+      const links = enrichLinks(graph, item, systemLang)
+      if (!next && !links.length) return []
       const before = noteIn(word, systemLang)
-      return [{ next, note: before ? undefined : noteIn({ ...word, sense: next }, systemLang), examples: next.examples.slice(word.sense.examples.length) }]
+      return [
+        {
+          senseId: item.senseId,
+          next,
+          note: next && !before ? noteIn({ ...word, sense: next }, systemLang) : undefined,
+          examples: next ? next.examples.slice(word.sense.examples.length) : [],
+          links,
+        },
+      ]
     })
 
   const preview = (items: SenseEnrichment[]) => {
     const list = toPreviews(items)
     setPreviews(list)
-    setAccepted(new Set(list.map((p) => p.next.id)))
+    setAccepted(new Set(list.map((p) => p.senseId)))
     report(list.length ? m.preview(list.length) : m.nothing)
   }
 
@@ -184,7 +207,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
     const list = toPreviews(result.items)
     if (!list.length) return report(m.nothing)
     setReply('')
-    await saveSenses(list.map((p) => p.next))
+    await savePreviews(list)
   }
 
   /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
@@ -196,15 +219,18 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
     return ok
   }
 
-  async function saveSenses(senses: Sense[]) {
-    if (!senses.length) return
+  async function savePreviews(list: Preview[]) {
+    if (!list.length) return
     setBusy(true)
     try {
+      const senses = list.flatMap((p) => (p.next ? [p.next] : []))
+      const draft = enrichRelationsDraft(graph, list.flatMap((p) => p.links))
       const { file, resolutions } = enrichmentFile(senses)
-      await api.importContent(file, { resolutions })
+      // 關係用的新詞（未註冊）、它們的意思與新關係一起寫入；新的詞義不用覆蓋設定
+      await api.importContent({ ...file, lexemes: draft.lexemes, senses: [...file.senses, ...draft.senses], relations: draft.relations }, { resolutions })
       setPreviews([])
       setPrompt(undefined)
-      report(m.done(senses.length))
+      report(m.done(list.length))
       await onChange()
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
@@ -213,7 +239,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
     }
   }
 
-  const save = () => saveSenses(previews.filter((p) => accepted.has(p.next.id)).map((p) => p.next))
+  const save = () => savePreviews(previews.filter((p) => accepted.has(p.senseId)))
 
   const toggle = (id: string) => setPicked(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
   const tooMany = selected.length > ENRICH_BATCH_LIMIT
@@ -264,7 +290,11 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
                 <label key={w.sense.id} className={selected.includes(w.sense.id) ? 'pick chosen' : 'pick'}>
                   <input type="checkbox" checked={selected.includes(w.sense.id)} onChange={() => toggle(w.sense.id)} />
                   <span lang={learnLang}>{senseTitle(graph, w)}</span>
-                  <span className="muted small">{[!noteIn(w, systemLang) && m.noUsage, !w.sense.examples.length && m.noExamples].filter(Boolean).join(m.sep)}</span>
+                  <span className="muted small">
+                    {[!noteIn(w, systemLang) && m.noUsage, !w.sense.examples.length && m.noExamples, missingRelations(graph, w) && m.noRelations]
+                      .filter(Boolean)
+                      .join(m.sep)}
+                  </span>
                 </label>
               ))}
             </div>
@@ -320,18 +350,18 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
             <div className="enrich-preview">
               <ul>
                 {previews.map((p) => {
-                  const word = graph.word(p.next.id)!
+                  const word = graph.word(p.senseId)!
                   return (
-                    <li key={p.next.id} className={accepted.has(p.next.id) ? 'enrich-item' : 'enrich-item skipped'}>
+                    <li key={p.senseId} className={accepted.has(p.senseId) ? 'enrich-item' : 'enrich-item skipped'}>
                       <label className="enrich-item-head">
                         <input
                           type="checkbox"
-                          checked={accepted.has(p.next.id)}
+                          checked={accepted.has(p.senseId)}
                           onChange={() =>
                             setAccepted((s) => {
                               const n = new Set(s)
-                              if (n.has(p.next.id)) n.delete(p.next.id)
-                              else n.add(p.next.id)
+                              if (n.has(p.senseId)) n.delete(p.senseId)
+                              else n.add(p.senseId)
                               return n
                             })
                           }
@@ -353,6 +383,22 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
                             </li>
                           ))}
                         </ul>
+                      )}
+                      {p.links.length > 0 && (
+                        <p className="enrich-links">
+                          <span className="sense-note-label">{m.related}</span>
+                          {p.links.map((l) => (
+                            <span
+                              key={`${l.kind}:${l.lang}:${l.form}`}
+                              className={`chip relation-${l.kind}${l.existing ? '' : ' unregistered'}`}
+                              title={l.ambiguous ? m.ambiguous : undefined}
+                            >
+                              <span className="muted small">{rel[l.kind]}</span> <span lang={l.lang}>{l.form}</span>
+                              {!l.existing && !l.ambiguous && <span className="chip-pending">{m.newWord}</span>}
+                              {l.ambiguous && <span className="chip-pending">?</span>}
+                            </span>
+                          ))}
+                        </p>
                       )}
                     </li>
                   )

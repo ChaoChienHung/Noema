@@ -76,4 +76,23 @@ describe('刪除一個意思', () => {
   it('找不到的意思回 404', async () => {
     expect((await post('/api/senses/delete', { senseId: 's.none' })).status).toBe(404)
   })
+
+  it('批次刪除：關係、題目只算一次，意思刪光的詞一起刪，找不到的 ID 整批不刪', async () => {
+    const dry = (await (await post('/api/senses/delete-many', { senseIds: ['s.besar', 's.besar.2', 's.kecil'], dryRun: true })).json()) as {
+      impact: Record<string, unknown>
+    }
+    expect(dry.impact).toMatchObject({ lexemesDeleted: 2, relations: 2, reviewStates: 2, questions: 1 })
+    expect((await vault.loadContent()).senses).toHaveLength(4)
+
+    expect((await post('/api/senses/delete-many', { senseIds: ['s.besar', 's.nope'] })).status).toBe(404)
+    expect((await vault.loadContent()).senses).toHaveLength(4)
+
+    expect((await post('/api/senses/delete-many', { senseIds: ['s.besar', 's.besar.2', 's.kecil'] })).status).toBe(200)
+    const content = await vault.loadContent()
+    expect(content.lexemes.map((l) => l.id)).toEqual(['l.zh.da'])
+    expect(content.relations).toHaveLength(0)
+    expect(content.questions[0].senseIds).toEqual([])
+    expect(await vault.loadProgress()).toHaveLength(0)
+  })
 })
+

@@ -2,6 +2,8 @@ import { describe, expect, it } from 'vitest'
 import { parseExchangeFile } from '../shared/exchange.ts'
 import { buildEnrichPrompt, enrichedSense, needsEnrichment, parseEnrichReply } from '../shared/enrichBridge.ts'
 import { ContentGraph } from '../shared/graph.ts'
+import { placeholderIds } from '../shared/placeholders.ts'
+import { enrichLinks, enrichRelationsDraft } from '../src/enrichDraft.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 
@@ -71,4 +73,49 @@ describe('補充用法與例句', () => {
     expect(next?.examples).toEqual([{ text: 'Ada rusa.' }, { text: 'Rusa itu cepat.', translations: { 'zh-Hant': '那隻鹿很快。' } }])
     expect(enrichedSense({ ...word, sense }, { senseId: 's.rusa', note: '新的', examples: [{ text: 'Ada rusa.' }] }, 'zh-Hant')).toBeUndefined()
   })
+
+  it('沒有任何關係的詞義也算要補；Prompt 要相關的詞、列出已有的關係', () => {
+    const g = graph()
+    const parsed = parseExchangeFile(
+      {
+        format: 'noema',
+        version: 2,
+        lexemes: [{ id: 'l.id.kijang', lang: 'id', form: 'kijang', createdAt: TS, updatedAt: TS }],
+        senses: [{ id: 's.kijang', lexemeId: 'l.id.kijang', definitionTranslations: { 'zh-Hant': '麂' }, note: 'x', noteTranslations: { 'zh-Hant': '小型鹿' }, examples: [{ text: 'Ada kijang.' }] }],
+      },
+      TS,
+    )
+    if (!parsed.ok) throw new Error('bad')
+    const g2 = new ContentGraph(parsed.value)
+    expect(needsEnrichment(g2.word('s.kijang')!, 'zh-Hant')).toBe(false)
+    expect(needsEnrichment(g2.word('s.kijang')!, 'zh-Hant', g2)).toBe(true)
+    const prompt = buildEnrichPrompt(g, { senseIds: ['s.rusa'], learnLang: 'id', systemLang: 'zh-Hant' })
+    expect(prompt).toContain('synonyms')
+    expect(prompt).toContain('translations')
+  })
+
+  it('解析相關的詞，接到卡庫已有的詞，沒有的建成未註冊的詞；已連上的不重複', () => {
+    const g = graph()
+    const reply = JSON.stringify({ senses: [{ senseId: 's.rusa', synonyms: ['kijang', 'rusa'], antonyms: [], contrasts: ['kijang', 'rasa'], translations: ['鹿', '雄鹿'] }] })
+    const result = parseEnrichReply(reply, new Set(['s.rusa']))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    // contrasts 拿掉已在 synonyms 的 kijang
+    expect(result.items[0].contrasts).toEqual(['rasa'])
+    const links = enrichLinks(g, result.items[0], 'zh-Hant')
+    // 鹿 已經連上、rusa 是自己：都不列
+    expect(links.map((l) => [l.kind, l.form, l.existing ?? 'new'])).toEqual([
+      ['translation', '雄鹿', 'new'],
+      ['synonym', 'kijang', 'new'],
+      ['contrast', 'rasa', 'new'],
+    ])
+    const draft = enrichRelationsDraft(g, links)
+    expect(draft.lexemes.map((l) => l.id)).toEqual([
+      placeholderIds('zh-Hant', '雄鹿').lexemeId,
+      placeholderIds('id', 'kijang').lexemeId,
+      placeholderIds('id', 'rasa').lexemeId,
+    ])
+    expect(draft.relations).toHaveLength(3)
+  })
 })
+

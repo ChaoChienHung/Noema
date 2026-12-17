@@ -711,17 +711,16 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
     .filter((g) => fixed || g.items.length || g.recommended.length || adding === g.kind)
   if (!groups.length && !onChange) return null
 
-  // 翻譯本身就是系統語言的詞，不用再附釋義
-  const label = (w: WordSense, kind: RelationKind) => (
-    <SenseOption graph={graph} word={w} settings={settings} bare={kind === 'translation'} />
-  )
-  const link = (w: WordSense, kind: RelationKind) =>
+  // 膠囊只寫詞（同字多義時帶 ①②），釋義放在滑過的提示裡：關係多了也不會撐爆版面；點開看整張卡
+  const label = (w: WordSense) => <SenseOption graph={graph} word={w} settings={settings} bare />
+  const hint = (w: WordSense, kind: RelationKind) => (kind === 'translation' ? undefined : senseGloss(graph, w, settings) || undefined)
+  const link = (w: WordSense) =>
     onNavigate ? (
       <button type="button" className="link" onClick={() => onNavigate(w.sense.id)}>
-        {label(w, kind)}
+        {label(w)}
       </button>
     ) : (
-      label(w, kind)
+      label(w)
     )
 
   return (
@@ -734,8 +733,8 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
               <dd>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n) => (
-                  <span key={n.sense.id} className={`chip relation-${kind}${isPlaceholderId(n.lexeme.id) ? ' unregistered' : ''}`}>
-                    {link(n, kind)}
+                  <span key={n.sense.id} className={`chip relation-${kind}${isPlaceholderId(n.lexeme.id) ? ' unregistered' : ''}`} title={hint(n, kind)}>
+                    {link(n)}
                     {onChange && (
                       <button
                         type="button"
@@ -754,11 +753,11 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
                     key={w.sense.id}
                     type="button"
                     className={`chip recommend relation-${kind}`}
-                    title={m.recommended}
+                    title={[m.recommended, hint(w, kind)].filter(Boolean).join(' — ')}
                     disabled={busy}
                     onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
                   >
-                    <Icon name="plus" size={12} /> {label(w, kind)}
+                    <Icon name="plus" size={12} /> {label(w)}
                   </button>
                 ))}
                 {onChange && adding !== kind && (

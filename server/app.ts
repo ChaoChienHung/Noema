@@ -26,10 +26,10 @@ import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, p
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
-import { deleteSense } from '../shared/deleteSense.ts'
+import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
-import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
+import { CARD_BATCH_LIMIT, CARD_REQUEST_SIZE, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
@@ -79,7 +79,8 @@ const aiCardsBodySchema = z.object({
   cardLang: knownLang,
   systemLang: knownLang,
   topic: z.string().trim().min(1).max(CARD_TOPIC_LIMIT),
-  count: z.number().int().min(1).max(CARD_BATCH_LIMIT),
+  count: z.number().int().min(1).max(CARD_REQUEST_SIZE),
+  avoid: z.array(z.string().trim().min(1)).max(CARD_BATCH_LIMIT * 2).optional(),
   notes: z.string().optional(),
 })
 
@@ -97,6 +98,7 @@ const reviewResolveBodySchema = z.object({ lexemeId: z.string().min(1), index: z
 const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
 
 const senseDeleteBodySchema = z.object({ senseId: z.string().min(1), dryRun: z.boolean().default(false) })
+const sensesDeleteBodySchema = z.object({ senseIds: z.array(z.string().min(1)).min(1), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
 const placeholderAdoptBodySchema = z.object({ placeholderSenseId: z.string().min(1), senseId: z.string().min(1) })
 const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
@@ -490,6 +492,24 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const [content, progress, sessions] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadPracticeSessions()])
       const result = deleteSense(content, progress, sessions, body.data.senseId)
       if (!result) return c.json({ error: t(c).noSenses(body.data.senseId) }, 404)
+      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
+      const refIssues = checkReferences(result.content)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
+      await vault.saveContent(result.content)
+      await vault.saveProgress(result.progress)
+      await vault.savePracticeSessions(result.practiceSessions)
+      return c.json({ ok: true, dryRun: false, impact: result.impact })
+    })
+  })
+
+  /** 一次刪好幾個意思（卡庫批次刪除）：規則和單張一樣，整批一次寫入；有一個找不到就整批不刪。 */
+  app.post('/api/senses/delete-many', async (c) => {
+    const body = sensesDeleteBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      const [content, progress, sessions] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadPracticeSessions()])
+      const result = deleteSenses(content, progress, sessions, body.data.senseIds)
+      if (!result) return c.json({ error: t(c).noSenses(body.data.senseIds.join(', ')) }, 404)
       if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
       const refIssues = checkReferences(result.content)
       if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)

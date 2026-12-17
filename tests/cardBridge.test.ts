@@ -9,6 +9,13 @@ describe('AI 批次新增卡片', () => {
     expect(p).not.toContain('senseId')
   })
 
+  it('分批：Prompt 列出前幾批做過的詞，這批不要再做', () => {
+    const prompt = buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'animals', count: 20, avoid: ['deer', 'fox'] })
+    expect(prompt).toContain('已經做過的詞')
+    expect(prompt).toContain('deer, fox')
+    expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'animals', count: 20 })).not.toContain('已經做過的詞')
+  })
+
   it('讀音依卡片語言的標音方式：中文拼音、英文 IPA，印尼文不用寫', () => {
     expect(buildCardPrompt({ cardLang: 'zh-Hant', systemLang: 'en', topic: '哀悼', count: 1 })).toContain('漢語拼音')
     expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'cherish', count: 1 }, 'en')).toContain('IPA between slashes')

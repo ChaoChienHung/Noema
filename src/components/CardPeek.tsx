@@ -1,8 +1,9 @@
-import { isPlaceholderId } from '../../shared/placeholders.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
-import type { Settings } from '../settings.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
+import { AddWord } from './AddWord.tsx'
+import type { AddRequest } from '../peek.ts'
 import { BookmarkTrail } from './BookmarkTrail.tsx'
 import { Modal } from './Modal.tsx'
 import { WordDetail } from './WordDetail.tsx'
@@ -17,6 +18,7 @@ const M = defineMessages({
 /**
  * 單字卡的彈出視窗，帶書籤：卡庫點清單的一個詞（所有意思）或一個意思（只看那一個），
  * 以及複習卡背的「詳細」與連結（看別的卡不算複習、不改排程；關掉就回到原本那張複習卡）。
+ * 要打開的是未註冊的詞（不管從哪裡點進來）：不開卡片，改開「新增單字」並帶入語言與拼法，所有入口同一套。
  */
 export function CardPeek({
   graph,
@@ -27,7 +29,8 @@ export function CardPeek({
   onTrail,
   onChange,
   note,
-  onAddWord,
+  addRequest,
+  updateSettings,
 }: {
   graph: ContentGraph
   settings: Settings
@@ -38,13 +41,26 @@ export function CardPeek({
   onChange: () => Promise<void>
   /** 沒有書籤時標題列的一行說明 */
   note?: string
-  /** 點到還沒新增（未註冊）的詞：打開「新增單字」並帶入拼法；沒有時照常打開那張卡 */
-  onAddWord?: (lang: string, form: string) => void
+  /** usePeek 的 addRequest：點到未註冊的詞時打開「新增單字」 */
+  addRequest?: AddRequest
+  updateSettings: UpdateSettings
 }) {
   const m = useMessages(M)
   const current = trail[trail.length - 1]
   const lexeme = current && graph.lexeme(current.lexemeId)
+
   return (
+    <>
+    <AddWord
+      graph={graph}
+      progress={progress}
+      settings={settings}
+      hideTrigger
+      external={addRequest}
+      onCardLang={(lastLang) => updateSettings({ lastLang })}
+      onChange={onChange}
+      onOpenWord={(lexemeId) => onTrail(startTrail({ lexemeId }))}
+    />
     <Modal
       open={!!lexeme}
       onClose={() => onTrail([])}
@@ -68,14 +84,7 @@ export function CardPeek({
           onlySense={current.only}
           onNavigate={(senseId) => {
             const sense = graph.sense(senseId)
-            if (!sense) return
-            const target = graph.lexeme(sense.lexemeId)
-            if (onAddWord && target && isPlaceholderId(target.id)) {
-              onTrail([])
-              onAddWord(target.lang, target.form)
-              return
-            }
-            onTrail(follow(trail, { lexemeId: sense.lexemeId, senseId }))
+            if (sense) onTrail(follow(trail, { lexemeId: sense.lexemeId, senseId }))
           }}
           onMerged={(targetId) => onTrail(startTrail({ lexemeId: targetId }))}
           onChange={onChange}
@@ -84,5 +93,6 @@ export function CardPeek({
         />
       )}
     </Modal>
+    </>
   )
 }

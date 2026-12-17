@@ -18,8 +18,10 @@ import { normalizeForm, searchForms } from './similarForms.ts'
 import { extractJson } from './questionBridge.ts'
 import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 
-/** 一次最多幾張：太多時 LLM 容易漏寫或格式出錯 */
-export const CARD_BATCH_LIMIT = 20
+/** 一次最多要幾張（分批送出，見 CARD_REQUEST_SIZE） */
+export const CARD_BATCH_LIMIT = 50
+/** 一個 Prompt／一次 API 請求最多幾張：太多時 LLM 容易漏寫、格式出錯或被輸出長度截斷 */
+export const CARD_REQUEST_SIZE = 20
 /** 素材（主題或詞清單）的長度上限 */
 export const CARD_TOPIC_LIMIT = 2000
 
@@ -62,8 +64,10 @@ export interface CardBatchRequest {
   systemLang: string
   /** 主題、素材或詞清單（一行一個詞） */
   topic: string
-  /** 要幾張（1–CARD_BATCH_LIMIT） */
+  /** 這一批要幾張（1–CARD_REQUEST_SIZE；超過時前端分批） */
   count: number
+  /** 前幾批已經做過的詞：這批不要再做（分批時用） */
+  avoid?: string[]
   /** 其他要求，例：「偏商務」「附上反義詞」 */
   notes?: string
 }
@@ -74,6 +78,7 @@ const P = defineMessages({
     sample: (lang: string, optional = false) => `…（${lang}${optional ? '，選填' : ''}）`,
     intro: (card: string, system: string, n: number) => `你是${card}老師。請替母語是${system}的學習者做 ${n} 張${card}單字卡（一個意思一張）。`,
     material: '## 素材',
+    avoidHead: '## 已經做過的詞（這次不要再做）',
     rulesHead: '## 規則',
     rules: (card: string, system: string, mono: boolean, pos: string, sys: string, style?: string) => [
       '1. 素材是詞清單時，照清單做（一個詞有幾個常用意思就做幾張，總數不超過要求）；是主題或文章時，挑最值得學的詞。',
@@ -93,6 +98,7 @@ const P = defineMessages({
     sample: (lang: string, optional = false) => `… (${lang}${optional ? ', optional' : ''})`,
     intro: (card: string, system: string, n: number) => `You teach ${card}. Make ${n} ${card} flashcards (one per meaning) for a learner whose native language is ${system}.`,
     material: '## Material',
+    avoidHead: '## Words already done (skip these this time)',
     rulesHead: '## Rules',
     rules: (card: string, system: string, mono: boolean, pos: string, sys: string, style?: string) => [
       '1. If the material is a word list, follow it (one card per common meaning, within the requested total); if it is a topic or passage, pick the words most worth learning.',
@@ -136,6 +142,7 @@ export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant
     t.material,
     req.topic.trim().slice(0, CARD_TOPIC_LIMIT),
     '',
+    ...(req.avoid?.length ? [t.avoidHead, req.avoid.join(', '), ''] : []),
     t.rulesHead,
     ...t.rules(card, system, mono, PARTS_OF_SPEECH.join(t.posSep), req.systemLang, style),
     ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),

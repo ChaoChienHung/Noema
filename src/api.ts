@@ -1,6 +1,6 @@
 /** 前端唯一的資料入口：所有讀寫都透過本機 API，不直接碰檔案。 */
 import type { SenseFill, SenseFillRequest } from '../shared/senseFillBridge.ts'
-import type { SenseDeletion } from '../shared/deleteSense.ts'
+import type { SenseDeletion, SensesDeletion } from '../shared/deleteSense.ts'
 import type { LexemeMerge } from '../shared/mergeLexemes.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
@@ -77,6 +77,9 @@ export const api = {
   /** 刪除一個意思（連同關係與進度；最後一個意思時詞也刪）；dryRun 只回傳影響 */
   deleteSense: (senseId: string, dryRun = false) =>
     postJson<{ ok: true; dryRun: boolean; impact: SenseDeletion }>('/api/senses/delete', { senseId, dryRun }),
+  /** 一次刪好幾個意思（卡庫批次刪除）；dryRun 只回傳影響 */
+  deleteSenses: (senseIds: string[], dryRun = false) =>
+    postJson<{ ok: true; dryRun: boolean; impact: SensesDeletion }>('/api/senses/delete-many', { senseIds, dryRun }),
 
   /** 合併兩個詞：來源詞的意思搬到目標詞底下，來源詞刪除；dryRun 只回傳影響。 */
   /** 把連到同拼法未註冊詞的關係接到這個意思（新增的詞有好幾個意思時由使用者選） */

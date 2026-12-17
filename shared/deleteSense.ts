@@ -72,3 +72,58 @@ export function deleteSense(
     practiceSessions: practiceSessions.map((s) => (touches(s.senseIds) ? { ...s, senseIds: strip(s.senseIds) } : s)),
   }
 }
+
+/** 一次刪好幾個意思的影響（卡庫批次刪除的確認畫面）；同一條關係、同一題只算一次 */
+export interface SensesDeletion {
+  senseIds: string[]
+  /** 意思全被刪光、所以整個詞一起刪的詞數 */
+  lexemesDeleted: number
+  relations: number
+  reviewStates: number
+  questions: number
+  passages: number
+  practiceSessions: number
+}
+
+export interface SensesDeletionResult extends Omit<DeletionResult, 'impact'> {
+  impact: SensesDeletion
+}
+
+/** 一次刪好幾個意思：規則和 deleteSense 一樣，只寫入一次。找不到的 ID 回傳 undefined（整批不刪）。 */
+export function deleteSenses(
+  content: ContentData,
+  progress: ReviewState[],
+  practiceSessions: PracticeSession[],
+  senseIds: readonly string[],
+): SensesDeletionResult | undefined {
+  const ids = new Set(senseIds)
+  if (!ids.size || [...ids].some((id) => !content.senses.some((s) => s.id === id))) return undefined
+  const senses = content.senses.filter((s) => !ids.has(s.id))
+  const alive = new Set(senses.map((s) => s.lexemeId))
+  const lexemes = content.lexemes.filter((l) => alive.has(l.id))
+  const touches = (list: string[]) => list.some((id) => ids.has(id))
+  const strip = (list: string[]) => list.filter((id) => !ids.has(id))
+  const relations = content.relations.filter((r) => !ids.has(r.from) && !ids.has(r.to))
+  const states = progress.filter((s) => !(s.itemType === 'sense' && ids.has(s.itemId)))
+  return {
+    impact: {
+      senseIds: [...ids],
+      lexemesDeleted: content.lexemes.length - lexemes.length,
+      relations: content.relations.length - relations.length,
+      reviewStates: progress.length - states.length,
+      questions: content.questions.filter((q) => touches(q.senseIds)).length,
+      passages: content.passages.filter((p) => touches(p.senseIds)).length,
+      practiceSessions: practiceSessions.filter((s) => touches(s.senseIds)).length,
+    },
+    content: {
+      ...content,
+      lexemes,
+      senses,
+      relations,
+      questions: content.questions.map((q) => (touches(q.senseIds) ? { ...q, senseIds: strip(q.senseIds) } : q)),
+      passages: content.passages.map((p) => (touches(p.senseIds) ? { ...p, senseIds: strip(p.senseIds) } : p)),
+    },
+    progress: states,
+    practiceSessions: practiceSessions.map((s) => (touches(s.senseIds) ? { ...s, senseIds: strip(s.senseIds) } : s)),
+  }
+}

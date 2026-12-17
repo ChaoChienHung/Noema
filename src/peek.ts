@@ -1,0 +1,29 @@
+import { useCallback, useState } from 'react'
+import type { ContentGraph } from '../shared/graph.ts'
+import { isPlaceholderId } from '../shared/placeholders.ts'
+import type { Trail } from './bookmarks.ts'
+
+export interface AddRequest {
+  lang: string
+  form: string
+  nonce: number
+}
+
+/**
+ * CardPeek 的書籤狀態：所有打開卡片的地方（卡庫、複習卡背、卡片裡的連結）都經過 setTrail。
+ * 要打開的是未註冊的詞時不開卡片（書籤不動），改成 addRequest 讓 CardPeek 打開「新增單字」。
+ */
+export function usePeek(graph: ContentGraph) {
+  const [trail, setRaw] = useState<Trail>([])
+  const [addRequest, setAddRequest] = useState<AddRequest>()
+  const setTrail = useCallback(
+    (next: Trail) => {
+      const last = next[next.length - 1]
+      const target = last && graph.lexeme(last.lexemeId)
+      if (target && isPlaceholderId(target.id)) setAddRequest({ lang: target.lang, form: target.form, nonce: Date.now() })
+      else setRaw(next)
+    },
+    [graph],
+  )
+  return { trail, setTrail, addRequest }
+}

@@ -8,7 +8,8 @@ import { CORRECT_GRADE, WRONG_GRADE, questionExercise, symbolExercise } from '..
 import { api, ApiError } from '../api.ts'
 import { SenseGroup } from '../components/WordDetail.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
-import { startTrail, type Trail } from '../bookmarks.ts'
+import { usePeek } from '../peek.ts'
+import { startTrail } from '../bookmarks.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
 import { matchesFilter, REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
@@ -131,7 +132,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const gradeLabels = useMessages(GRADE_LABELS)
   const [revealed, setRevealed] = useState(false)
   /** 從卡背點開的別張卡（書籤棧）；空的＝沒開 */
-  const [peek, setPeek] = useState<Trail>([])
+  const { trail: peek, setTrail: setPeek, addRequest } = usePeek(graph)
   const [today] = useState(() => toDateString(new Date()))
   /** 評分後這張卡正在滑出去（動畫播完才換下一張） */
   const [leaving, setLeaving] = useState(false)
@@ -481,6 +482,8 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         trail={peek}
         onTrail={setPeek}
         onChange={onChange}
+        addRequest={addRequest}
+        updateSettings={updateSettings}
       />
 
       {revealed ? (

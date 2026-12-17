@@ -5384,6 +5384,20 @@ button.danger {
   opacity: 0.4;
 }
 
+/* 批次刪除：確認列裡的確認按鈕是實心 danger；說明文字可以換行 */
+.library-bulk button.danger,
+.library-bulk button.danger:hover:not(:disabled) {
+  border-color: var(--danger);
+  background: var(--danger);
+  color: var(--bg-surface);
+}
+
+.library-bulk.confirm .library-bulk-count {
+  flex: 1 1 16rem;
+  font-weight: 500;
+  line-height: 1.5;
+}
+
 @media (max-width: 760px) {
   .library-row {
     padding: var(--space-3);
@@ -6148,4 +6162,13 @@ button.danger {
   display: flex;
   flex-wrap: wrap;
   gap: var(--space-2);
+}
+
+/* 補充用法預覽：這次要加的相關詞 */
+.enrich-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+  margin: var(--space-2) 0 0;
 }

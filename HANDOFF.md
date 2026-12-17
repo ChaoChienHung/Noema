@@ -3,7 +3,8 @@
 ## Snapshot
 
 - 2026-12-17：
-  - **已註冊／未註冊**：新增別的詞時順帶出現的詞（未註冊，id 由語言＋拼法推出）不放卡庫、不建詞檔，存成連到它的詞檔的 `links`；新增同拼法的詞時自動接上（多義時在詞詳情選意思）。`shared/placeholders.ts`，Vault 版本 3，vault-spec〈未註冊的詞〉。真實 Vault 已由開發伺服器自動升級（備份 `placeholder-backup.json`，Noema-Vault 尚未 commit）。
+  - **補充用法補關係、AI 新增 50 張**：補充用法也要同義／反義／容易混淆／翻譯（`src/enrichDraft.ts`，沒有的詞建成未註冊的詞）；AI 新增上限 50，每批 20（`CARD_REQUEST_SIZE`），API 自動分批、Prompt Bridge 分段。關係膠囊只寫詞（釋義在提示）；點未註冊的詞從任何入口都開同一個「新增單字」（`src/peek.ts`）。卡庫多選動作列加「刪除」（先確認影響，`/api/senses/delete-many`）。
+  - **已註冊／未註冊**：新增別的詞時順帶出現的詞（未註冊，id 由語言＋拼法推出）不放卡庫、不建詞檔，存成連到它的詞檔的 `links`；新增同拼法的詞時自動接上（多義時在詞詳情選意思）。`shared/placeholders.ts`，Vault 版本 3，vault-spec〈未註冊的詞〉。真實 Vault 已由開發伺服器自動升級（備份 `placeholder-backup.json`，Noema-Vault 已 commit 並 push）。
   - **規模**：Vault 逐檔快取（`server/vault.ts`），5 萬詞存檔 23 秒 → 0.5 秒（vault-spec〈寫入規則〉）；推薦單字按證據排序、每組最多 5 個、不推薦容易混淆（`ContentGraph.recommend`）。
   - **搭配詞（`collocations`）與 Prompt Bridge 雙按鈕**：`senseSchema` 新增選填 `collocations: string[]`（純短片語不帶翻譯、不另建字卡，串接 `WordDetail`、`SenseEditor`、`AddWord`、`AiAddCards`、`senseFillBridge`、`cardBridge`、`questionBridge`，表單預設收合成「＋ 搭配詞」）；`AiAddCards` 與 `EnrichPanel` 的 Prompt Bridge 改為「解析並預覽」＋「解析並新增／寫入」兩顆按鈕並排。
   - **搭配詞（`collocations`）與 Prompt Bridge 雙按鈕**：`senseSchema` 新增選填 `collocations: string[]`（純短片語不帶翻譯、不另建字卡，串接 `WordDetail`、`SenseEditor`、`AddWord`、`AiAddCards`、`senseFillBridge`、`cardBridge`、`questionBridge`，表單預設收合成「＋ 搭配詞」）；`AiAddCards` 與 `EnrichPanel` 的 Prompt Bridge 改為「解析並預覽」＋「解析並新增／寫入」兩顆按鈕並排。
@@ -23,4 +24,4 @@
 ## 注意
 
 - 「合併後兩個一樣的意思合成一個」規則還沒和作者確認，在 `TODO.md`。
-- 作者提過、還沒排的：題目的編輯與刪除、光譜型詞的排列、AI 建議關係、對話裡的單字一鍵加成字卡、中韓印的台詞與文法課程、第二個故事。
+- 作者提過、還沒排的：題目的編輯與刪除、光譜型詞的排列、對話裡的單字一鍵加成字卡、中韓印的台詞與文法課程、第二個故事。
