@@ -48,6 +48,10 @@
   --translation: #2f6690;
   --contrast: #6d4c9a;
 
+  /* 統計圖表：複習沿用 --accent，新學用溫和藍灰 */
+  --chart-new: #2f6690;
+  --chart-new-soft: rgba(47, 102, 144, 0.14);
+
   /* 評分按鈕：語意色只用在評分，不擴散到其他元件 */
   --rate-again: #a8233a;
   --rate-hard: #8a6a12;
@@ -105,6 +109,8 @@
     --antonym: #d9b45a;
     --translation: #7fb0d8;
     --contrast: #b79be0;
+    --chart-new: #7fb0d8;
+    --chart-new-soft: rgba(127, 176, 216, 0.18);
     --rate-again: #f08a8a;
     --rate-hard: #d9b45a;
     --rate-good: #8cc47f;
@@ -141,6 +147,8 @@
   --antonym: #d9b45a;
   --translation: #7fb0d8;
   --contrast: #b79be0;
+  --chart-new: #7fb0d8;
+  --chart-new-soft: rgba(127, 176, 216, 0.18);
   --rate-again: #f08a8a;
   --rate-hard: #d9b45a;
   --rate-good: #8cc47f;

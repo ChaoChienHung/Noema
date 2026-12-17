@@ -38,6 +38,8 @@ const M = defineMessages({
     manualSub: '一個意思就是一張字卡',
     toManual: '手動新增',
     toAi: 'AI 新增',
+    lexemeSection: '詞條',
+    senseSection: '意思（字卡）',
     cardLang: '卡片語言',
     monoHint: '和系統語言相同：只要一個定義，沒有翻譯',
     biHint: (system: string, own: string) => `一定要有${system}的定義；${own}的定義、翻譯、例句都是選填`,
@@ -83,6 +85,8 @@ const M = defineMessages({
     manualSub: 'Each meaning is one card',
     toManual: 'Add by hand',
     toAi: 'Add with AI',
+    lexemeSection: 'Word',
+    senseSection: 'Meaning (Card)',
     cardLang: 'Card language',
     monoHint: 'Same as the system language: one definition, no translation',
     biHint: (system: string, own: string) => `Required: a definition in ${system.trim()}. Optional: a definition in ${own.trim()}, translations and examples.`,
@@ -338,198 +342,209 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
           <AiAddCards key={external?.nonce ?? 'ai'} graph={graph} settings={settings} onCardLang={onCardLang} onChange={onChange} initialTopic={form} />
         ) : (
         <form className="add-word-form" onSubmit={(e) => void submit(e)}>
-          <div className="field wide-all">
-            <span className="field-label" id="card-lang-label">
-              {m.cardLang}
-            </span>
-            <Select
-              value={cardLang}
-              labelId="card-lang-label"
-              options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
-              onChange={(v) => {
-                onCardLang(v)
-                setRelations([])
-                setAdding(undefined)
-              }}
-            />
-            <span className="field-hint">
-              {mono ? m.monoHint : m.biHint(system, own.trimStart())}
-            </span>
-          </div>
-          <label className="field">
-            <FieldLabel text={m.word} lang={cardLang} />
-            <input lang={cardLang} required autoFocus placeholder={m.wordHint(own)} value={form} onChange={(e) => setForm(e.target.value)} />
-          </label>
-          <label className="field">
-            <FieldLabel text={m.pron} optional />
-            <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} />
-          </label>
+          <section className="add-word-section wide-all">
+            <h3 className="add-word-section-title">{m.lexemeSection}</h3>
+            <div className="add-word-section-grid">
+              <div className="field wide-all">
+                <span className="field-label" id="card-lang-label">
+                  {m.cardLang}
+                </span>
+                <Select
+                  value={cardLang}
+                  labelId="card-lang-label"
+                  options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
+                  onChange={(v) => {
+                    onCardLang(v)
+                    setRelations([])
+                    setAdding(undefined)
+                  }}
+                />
+                <span className="field-hint">
+                  {mono ? m.monoHint : m.biHint(system, own.trimStart())}
+                </span>
+              </div>
+              <label className="field">
+                <FieldLabel text={m.word} lang={cardLang} />
+                <input lang={cardLang} required autoFocus placeholder={m.wordHint(own)} value={form} onChange={(e) => setForm(e.target.value)} />
+              </label>
+              <label className="field">
+                <FieldLabel text={m.pron} optional />
+                <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} />
+              </label>
 
-          <WordSuggestions
-            title={m.similar}
-            items={similar.map((l) => ({ id: l.id, form: l.form, lang: l.lang, info: describe(l.id) }))}
-            pickLabel={m.useSimilar}
-            onPick={(item) => setForm(item.form)}
-            onView={(item) => {
-              setOpen(false)
-              onOpenWord(item.id)
-            }}
-          />
+              <WordSuggestions
+                title={m.similar}
+                items={similar.map((l) => ({ id: l.id, form: l.form, lang: l.lang, info: describe(l.id) }))}
+                pickLabel={m.useSimilar}
+                onPick={(item) => setForm(item.form)}
+                onView={(item) => {
+                  setOpen(false)
+                  onOpenWord(item.id)
+                }}
+              />
 
-          {existingSenses.length > 0 && (
-            <p className="form-note wide-all">
-              {m.existing(
-                existing!.form,
-                existingSenses.length,
-                existingSenses
-                  .map((w) => {
-                    const mark = senseMark(graph, w.sense.id)
-                    const text = senseGloss(graph, w, settings) || m.locked
-                    return mark ? `${mark} ${text}` : text
-                  })
-                  .join(m.listSep),
+              {existingSenses.length > 0 && (
+                <p className="form-note wide-all">
+                  {m.existing(
+                    existing!.form,
+                    existingSenses.length,
+                    existingSenses
+                      .map((w) => {
+                        const mark = senseMark(graph, w.sense.id)
+                        const text = senseGloss(graph, w, settings) || m.locked
+                        return mark ? `${mark} ${text}` : text
+                      })
+                      .join(m.listSep),
+                  )}
+                </p>
               )}
-            </p>
-          )}
 
-          <label className="field wide-all">
-            <FieldLabel text={m.definition} lang={systemLang} />
-            <input
-              lang={systemLang}
-              required
-              placeholder={m.required(system)}
-              value={definition}
-              onChange={(e) => setDefinition(e.target.value)}
-            />
-          </label>
-          {!mono && (
-            <label className="field wide-all">
-              <FieldLabel text={m.definition} lang={cardLang} optional />
-              <input
-                lang={cardLang}
-                placeholder={m.optional(own)}
-                value={ownDefinition}
-                onChange={(e) => setOwnDefinition(e.target.value)}
-              />
-            </label>
-          )}
+              {(!existing || !existing.etymology) && (
+                <label className="field wide-all">
+                  <FieldLabel text={m.etymology} optional />
+                  <input placeholder={m.etymologyHint} value={etymology} onChange={(e) => setEtymology(e.target.value)} />
+                </label>
+              )}
+            </div>
+          </section>
 
-          <label className="field wide-all">
-            <FieldLabel text={m.usage} lang={systemLang} optional />
-            <textarea
-              className="prose-input"
-              rows={2}
-              lang={systemLang}
-              placeholder={m.usageHint(system)}
-              value={note}
-              onChange={(e) => setNote(e.target.value)}
-            />
-          </label>
-          {(!existing || !existing.etymology) && (
-            <label className="field wide-all">
-              <FieldLabel text={m.etymology} optional />
-              <input placeholder={m.etymologyHint} value={etymology} onChange={(e) => setEtymology(e.target.value)} />
-            </label>
-          )}
+          <section className="add-word-section wide-all">
+            <h3 className="add-word-section-title">{m.senseSection}</h3>
+            <div className="add-word-section-grid">
+              <label className="field wide-all">
+                <FieldLabel text={m.definition} lang={systemLang} />
+                <input
+                  lang={systemLang}
+                  required
+                  placeholder={m.required(system)}
+                  value={definition}
+                  onChange={(e) => setDefinition(e.target.value)}
+                />
+              </label>
+              {!mono && (
+                <label className="field wide-all">
+                  <FieldLabel text={m.definition} lang={cardLang} optional />
+                  <input
+                    lang={cardLang}
+                    placeholder={m.optional(own)}
+                    value={ownDefinition}
+                    onChange={(e) => setOwnDefinition(e.target.value)}
+                  />
+                </label>
+              )}
 
-          <label className="field wide-all">
-            <FieldLabel text={m.example} lang={cardLang} optional />
-            <input lang={cardLang} placeholder={m.exampleHint(own)} value={example} onChange={(e) => setExample(e.target.value)} />
-          </label>
-          {!mono && (
-            <label className="field wide-all">
-              <FieldLabel text={m.exampleTranslation} lang={systemLang} optional />
-              <input
-                lang={systemLang}
-                value={exampleTranslation}
-                disabled={!example.trim()}
-                placeholder={example.trim() ? m.optional(system) : m.exampleFirst}
-                onChange={(e) => setExampleTranslation(e.target.value)}
-              />
-            </label>
-          )}
+              <label className="field wide-all">
+                <FieldLabel text={m.usage} lang={systemLang} optional />
+                <textarea
+                  className="prose-input"
+                  rows={2}
+                  lang={systemLang}
+                  placeholder={m.usageHint(system)}
+                  value={note}
+                  onChange={(e) => setNote(e.target.value)}
+                />
+              </label>
 
-          <fieldset className="relations wide-all">
-            <legend>
-              <FieldLabel text={m.relations} optional />
-            </legend>
-            <dl className="neighbors">
-              {kinds.map((kind) => {
-                const items = relations.filter((r) => r.kind === kind)
-                return (
-                  <div key={kind} className={`neighbor-row relation-${kind}`}>
-                    <dt>{rel[kind]}</dt>
-                    <dd>
-                      {items.map((item) => {
-                        const existingWord = item.target.kind === 'existing' ? graph.word(item.target.senseId) : undefined
-                        const itemForm = existingWord ? existingWord.lexeme.form : item.target.kind === 'new' ? item.target.form : ''
-                        const itemLang = existingWord ? existingWord.lexeme.lang : item.target.kind === 'new' ? item.target.lang : cardLang
-                        return (
-                          <span key={item.key} className={`chip relation-${kind}`}>
-                            {existingWord ? (
-                              <>
-                                <SenseOption graph={graph} word={existingWord} settings={settings} bare={kind === 'translation'} />
-                                {kind === 'translation' && existingWord.lexeme.lang !== systemLang && (
-                                  <span className="chip-note">{languageName(existingWord.lexeme.lang)}</span>
+              <label className="field wide-all">
+                <FieldLabel text={m.example} lang={cardLang} optional />
+                <input lang={cardLang} placeholder={m.exampleHint(own)} value={example} onChange={(e) => setExample(e.target.value)} />
+              </label>
+              {!mono && (
+                <label className="field wide-all">
+                  <FieldLabel text={m.exampleTranslation} lang={systemLang} optional />
+                  <input
+                    lang={systemLang}
+                    value={exampleTranslation}
+                    disabled={!example.trim()}
+                    placeholder={example.trim() ? m.optional(system) : m.exampleFirst}
+                    onChange={(e) => setExampleTranslation(e.target.value)}
+                  />
+                </label>
+              )}
+
+              <fieldset className="relations wide-all">
+                <legend>
+                  <FieldLabel text={m.relations} optional />
+                </legend>
+                <dl className="neighbors">
+                  {kinds.map((kind) => {
+                    const items = relations.filter((r) => r.kind === kind)
+                    return (
+                      <div key={kind} className={`neighbor-row relation-${kind}`}>
+                        <dt>{rel[kind]}</dt>
+                        <dd>
+                          {items.map((item) => {
+                            const existingWord = item.target.kind === 'existing' ? graph.word(item.target.senseId) : undefined
+                            const itemForm = existingWord ? existingWord.lexeme.form : item.target.kind === 'new' ? item.target.form : ''
+                            const itemLang = existingWord ? existingWord.lexeme.lang : item.target.kind === 'new' ? item.target.lang : cardLang
+                            return (
+                              <span key={item.key} className={`chip relation-${kind}`}>
+                                {existingWord ? (
+                                  <>
+                                    <SenseOption graph={graph} word={existingWord} settings={settings} bare={kind === 'translation'} />
+                                    {kind === 'translation' && existingWord.lexeme.lang !== systemLang && (
+                                      <span className="chip-note">{languageName(existingWord.lexeme.lang)}</span>
+                                    )}
+                                  </>
+                                ) : (
+                                  <span className="sense-option">
+                                    <span lang={itemLang}>{itemForm}</span>
+                                    {kind === 'translation' && itemLang !== systemLang && (
+                                      <span className="chip-note">{languageName(itemLang)}</span>
+                                    )}
+                                    <span className="chip-pending">{m.locked}</span>
+                                  </span>
                                 )}
-                              </>
-                            ) : (
-                              <span className="sense-option">
-                                <span lang={itemLang}>{itemForm}</span>
-                                {kind === 'translation' && itemLang !== systemLang && (
-                                  <span className="chip-note">{languageName(itemLang)}</span>
-                                )}
-                                <span className="chip-pending">{m.locked}</span>
+                                <button
+                                  type="button"
+                                  className="chip-remove"
+                                  aria-label={m.remove(rel[kind], itemForm)}
+                                  onClick={() => setRelations((rows) => rows.filter((r) => r.key !== item.key))}
+                                >
+                                  <Icon name="close" size={12} />
+                                </button>
                               </span>
-                            )}
+                            )
+                          })}
+                          {adding !== kind && (
                             <button
                               type="button"
-                              className="chip-remove"
-                              aria-label={m.remove(rel[kind], itemForm)}
-                              onClick={() => setRelations((rows) => rows.filter((r) => r.key !== item.key))}
+                              className="ghost-button small relation-add-button"
+                              aria-label={m.addKind(rel[kind])}
+                              title={kind === 'translation' ? m.addTranslation(languageName(systemLang)) : undefined}
+                              onClick={() => setAdding(kind)}
                             >
-                              <Icon name="close" size={12} />
+                              <Icon name="plus" size={12} /> {rel[kind]}
                             </button>
-                          </span>
-                        )
-                      })}
-                      {adding !== kind && (
-                        <button
-                          type="button"
-                          className="ghost-button small relation-add-button"
-                          aria-label={m.addKind(rel[kind])}
-                          title={kind === 'translation' ? m.addTranslation(languageName(systemLang)) : undefined}
-                          onClick={() => setAdding(kind)}
-                        >
-                          <Icon name="plus" size={12} /> {rel[kind]}
-                        </button>
-                      )}
-                      {adding === kind && kind === 'translation' && (
-                        <Select
-                          ariaLabel={m.translationLang}
-                          className="translation-lang"
-                          value={transLang}
-                          options={LANGUAGES.filter((l) => l.code !== cardLang).map((l) => ({ value: l.code, label: l.name }))}
-                          onChange={setTranslationLang}
-                        />
-                      )}
-                      {adding === kind && (
-                        <SensePicker
-                          key={kind === 'translation' ? transLang : kind}
-                          graph={graph}
-                          settings={settings}
-                          lang={targetLang(kind)}
-                          exclude={excludeFor(kind)}
-                          onPick={(target) => addRelation(kind, target)}
-                          onCancel={() => setAdding(undefined)}
-                        />
-                      )}
-                    </dd>
-                  </div>
-                )
-              })}
-            </dl>
-          </fieldset>
+                          )}
+                          {adding === kind && kind === 'translation' && (
+                            <Select
+                              ariaLabel={m.translationLang}
+                              className="translation-lang"
+                              value={transLang}
+                              options={LANGUAGES.filter((l) => l.code !== cardLang).map((l) => ({ value: l.code, label: l.name }))}
+                              onChange={setTranslationLang}
+                            />
+                          )}
+                          {adding === kind && (
+                            <SensePicker
+                              key={kind === 'translation' ? transLang : kind}
+                              graph={graph}
+                              settings={settings}
+                              lang={targetLang(kind)}
+                              exclude={excludeFor(kind)}
+                              onPick={(target) => addRelation(kind, target)}
+                              onCancel={() => setAdding(undefined)}
+                            />
+                          )}
+                        </dd>
+                      </div>
+                    )
+                  })}
+                </dl>
+              </fieldset>
+            </div>
+          </section>
 
           <div className="form-actions wide-all">
             {message && <p className="message">{message}</p>}

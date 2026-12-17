@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ReviewLogEntry, ReviewState } from '../../shared/model.ts'
 import { addDays } from '../../shared/srs.ts'
 import { api } from '../api.ts'
-import { reviewStats } from '../reviewStats.ts'
+import { buildDailyChart, niceChartMax, reviewStats, type DailyBarPoint } from '../reviewStats.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
@@ -19,8 +19,21 @@ const M = defineMessages({
     weeksHint: '每天的複習次數；滑鼠移到方格上可查看日期。',
     heatmap: '最近 84 天的複習紀錄',
     day: (date: string, n: number) => `${date}：${n} 次`,
-    week: '最近 7 天',
-    daily: (r: number, n: number) => `複習 ${r} 次 · 新學 ${n} 張`,
+    chartTitle: '近 7 天與未來 7 天',
+    chartAria: '近 7 天與未來 7 天每日複習與新學堆疊長條圖',
+    legendReview: '複習',
+    legendExpectedReview: '預期複習',
+    legendNew: '新學',
+    legendExpectedNew: '預期新學',
+    todayTag: '今天',
+    dayHeader: (date: string, isToday: boolean) => (isToday ? `${date}（今天）` : date),
+    daySummary: (header: string, detail: string) => `${header}：${detail}`,
+    noActivity: '無紀錄',
+    noExpected: '無預期複習',
+    segReview: (n: number) => `複習 ${n} 次`,
+    segNew: (n: number) => `新學 ${n} 張`,
+    segExpectedReview: (n: number) => `預期複習 ${n} 張`,
+    segExpectedNew: (n: number) => `預期新學 ${n} 張`,
     footer: (n: number) => `目前有 ${n} 張卡記有最後複習時間；啟用紀錄前的完整歷史無法還原，未計入上方次數與連續天數。評分「困難」「記得」「簡單」算作記得。`,
   },
   en: {
@@ -35,16 +48,52 @@ const M = defineMessages({
     weeksHint: 'Reviews per day; hover a square to see its date.',
     heatmap: 'Reviews over the last 84 days',
     day: (date: string, n: number) => `${date}: ${n} review${n === 1 ? '' : 's'}`,
-    week: 'Last 7 days',
-    daily: (r: number, n: number) => `${r} review${r === 1 ? '' : 's'} · ${n} new`,
+    chartTitle: 'Last 7 days & next 7 days',
+    chartAria: 'Stacked bar chart of daily reviews, new cards and expected reviews over 14 days',
+    legendReview: 'Reviews',
+    legendExpectedReview: 'Expected reviews',
+    legendNew: 'New',
+    legendExpectedNew: 'Expected new',
+    todayTag: 'Today',
+    dayHeader: (date: string, isToday: boolean) => (isToday ? `${date} (Today)` : date),
+    daySummary: (header: string, detail: string) => `${header}: ${detail}`,
+    noActivity: 'No activity',
+    noExpected: 'Nothing due',
+    segReview: (n: number) => `${n} review${n === 1 ? '' : 's'}`,
+    segNew: (n: number) => `${n} new`,
+    segExpectedReview: (n: number) => `${n} expected review${n === 1 ? '' : 's'}`,
+    segExpectedNew: (n: number) => `${n} expected new`,
     footer: (n: number) => `${n} card${n === 1 ? ' has' : 's have'} a last-review time. History from before logging started can't be recovered and isn't counted above. Hard, Good and Easy count as recalled.`,
   },
 })
+
+function formatShortDate(date: string): string {
+  const [, month, day] = date.split('-')
+  return `${Number(month)}/${Number(day)}`
+}
+
+function formatCompactDate(date: string): string {
+  const [, month, day] = date.split('-')
+  const d = Number(day)
+  return d === 1 ? `${Number(month)}/1` : String(d)
+}
+
+function describeDay(point: DailyBarPoint, m: (typeof M)['zh-Hant']): string {
+  const parts: string[] = []
+  if (point.reviews > 0) parts.push(m.segReview(point.reviews))
+  if (point.newCards > 0) parts.push(m.segNew(point.newCards))
+  if (point.expectedReviews > 0) parts.push(m.segExpectedReview(point.expectedReviews))
+  if (point.expectedNew > 0) parts.push(m.segExpectedNew(point.expectedNew))
+  if (parts.length === 0) return point.isFuture ? m.noExpected : m.noActivity
+  return parts.join(' · ')
+}
 
 export function StatsView({ progress, today }: { progress: ReviewState[]; today: string }) {
   const m = useMessages(M)
   const [entries, setEntries] = useState<ReviewLogEntry[]>()
   const [error, setError] = useState<string>()
+  const [selectedDate, setSelectedDate] = useState<string>(today)
+  const [hoveredDate, setHoveredDate] = useState<string | null>(null)
   useEffect(() => {
     let active = true
     api.loadReviewLog().then((result) => { if (active) setEntries(result) }, (err: unknown) => { if (active) setError(String(err)) })
@@ -55,6 +104,15 @@ export function StatsView({ progress, today }: { progress: ReviewState[]; today:
   const { daily, streak, total, correct, newCards } = reviewStats(entries, today)
   const lastDays = Array.from({ length: 84 }, (_, i) => addDays(today, i - 83))
   const known = progress.filter((s) => s.lastReviewedAt).length
+  const bars = buildDailyChart(daily, progress, today)
+  const hasExpectedNew = bars.some((b) => b.expectedNew > 0)
+  const rawMax = Math.max(0, ...bars.map((b) => b.reviews + b.expectedReviews + b.newCards + b.expectedNew))
+  const yMax = niceChartMax(rawMax)
+  const yTicks = [yMax, (yMax * 3) / 4, yMax / 2, yMax / 4, 0]
+  const activeDate = hoveredDate ?? selectedDate
+  const activePoint = bars.find((b) => b.date === activeDate) ?? bars.find((b) => b.isToday) ?? bars[0]
+  const firstFutureDate = bars.find((b) => b.isFuture)?.date
+
   return (
     <div className="stats-page">
       <p className="muted">{m.intro}</p>
@@ -72,8 +130,78 @@ export function StatsView({ progress, today }: { progress: ReviewState[]; today:
         </div>
       </section>
       <section className="stats-section">
-        <h2>{m.week}</h2>
-        <div className="stats-daily">{lastDays.slice(-7).reverse().map((date) => <div key={date}><span>{date}</span><strong>{m.daily(daily.get(date)?.reviews ?? 0, daily.get(date)?.newCards ?? 0)}</strong></div>)}</div>
+        <div className="stats-chart-head">
+          <h2>{m.chartTitle}</h2>
+          <div className="stats-legend">
+            <span className="stats-legend-item"><span className="stats-swatch stats-swatch-review" />{m.legendReview}</span>
+            <span className="stats-legend-item"><span className="stats-swatch stats-swatch-expected-review" />{m.legendExpectedReview}</span>
+            <span className="stats-legend-item"><span className="stats-swatch stats-swatch-new" />{m.legendNew}</span>
+            {hasExpectedNew && (
+              <span className="stats-legend-item"><span className="stats-swatch stats-swatch-expected-new" />{m.legendExpectedNew}</span>
+            )}
+          </div>
+        </div>
+        <div className="stats-chart-detail">
+          <strong>{m.dayHeader(activePoint.date, activePoint.isToday)}</strong>{m.daySummary('', describeDay(activePoint, m))}
+        </div>
+        <div className="stats-chart" role="img" aria-label={m.chartAria}>
+          <div className="stats-chart-y" aria-hidden="true">
+            {yTicks.map((tick) => <span key={tick}>{tick}</span>)}
+          </div>
+          <div className="stats-chart-main">
+            <div className="stats-chart-plot">
+              <div className="stats-chart-grid" aria-hidden="true">
+                {yTicks.map((tick) => <span key={tick} />)}
+              </div>
+              <div className="stats-chart-bars" onMouseLeave={() => setHoveredDate(null)}>
+                {bars.map((point) => {
+                  const segments = [
+                    { key: 'review', value: point.reviews, cls: 'seg-review' },
+                    { key: 'expected-review', value: point.expectedReviews, cls: 'seg-expected-review' },
+                    { key: 'new', value: point.newCards, cls: 'seg-new' },
+                    { key: 'expected-new', value: point.expectedNew, cls: 'seg-expected-new' },
+                  ].filter((s) => s.value > 0)
+                  const isActive = point.date === activePoint.date
+                  const summary = m.daySummary(m.dayHeader(point.date, point.isToday), describeDay(point, m))
+                  return (
+                    <button
+                      key={point.date}
+                      type="button"
+                      className={`stats-bar-col${point.isToday ? ' is-today' : ''}${point.date === firstFutureDate ? ' is-future-start' : ''}${isActive ? ' is-active' : ''}`}
+                      title={summary}
+                      aria-label={summary}
+                      onMouseEnter={() => setHoveredDate(point.date)}
+                      onFocus={() => setHoveredDate(point.date)}
+                      onBlur={() => setHoveredDate(null)}
+                      onClick={() => setSelectedDate(point.date)}
+                    >
+                      <span className="stats-bar-stack">
+                        {segments.map((seg, idx) => (
+                          <span
+                            key={seg.key}
+                            className={`stats-bar-seg ${seg.cls}${idx === segments.length - 1 ? ' is-top' : ''}`}
+                            style={{ height: `${(seg.value / yMax) * 100}%` }}
+                          />
+                        ))}
+                      </span>
+                    </button>
+                  )
+                })}
+              </div>
+            </div>
+            <div className="stats-chart-x" aria-hidden="true">
+              {bars.map((point) => (
+                <span
+                  key={point.date}
+                  className={`stats-bar-date${point.isToday ? ' is-today' : ''}${point.date === activePoint.date ? ' is-active' : ''}`}
+                >
+                  <span className="stats-bar-date-full">{formatShortDate(point.date)}</span>
+                  <span className="stats-bar-date-short">{formatCompactDate(point.date)}</span>
+                </span>
+              ))}
+            </div>
+          </div>
+        </div>
       </section>
       <p className="muted small">{m.footer(known)}</p>
     </div>

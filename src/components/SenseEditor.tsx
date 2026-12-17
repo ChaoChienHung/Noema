@@ -31,8 +31,6 @@ const M = defineMessages({
     optional: (lang: string) => `用${lang}寫，選填`,
     usage: '補充說明',
     usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
-    etymology: '詞根／詞源',
-    etymologyHint: '選填：詞根、詞綴拆解或漢字詞源，例：a-（無）+ gnōstos（知）',
     examples: '例句',
     exampleLabel: (lang: string) => `例句（${lang}）`,
     sentence: (lang: string) => `${lang}的句子`.trim(),
@@ -58,8 +56,6 @@ const M = defineMessages({
     optional: (lang: string) => `In ${lang.trim()}, optional`,
     usage: 'Usage note',
     usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, collocations, formality, regional use…`,
-    etymology: 'Root / Etymology',
-    etymologyHint: 'Optional: root/affix breakdown or character origin, e.g. a- (without) + gnōstos (known)',
     examples: 'Examples',
     exampleLabel: (lang: string) => `Example (${lang})`,
     sentence: (lang: string) => `A sentence in ${lang.trim()}`,
@@ -111,7 +107,6 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
   const [definition, setDefinition] = useState((sameLang ? sense.definition : sense.definitionTranslations?.[systemLang]) ?? '')
   const [ownDefinition, setOwnDefinition] = useState(sameLang ? '' : (sense.definition ?? ''))
   const [note, setNote] = useState(noteIn(word, systemLang) ?? '')
-  const [etymology, setEtymology] = useState(lexeme.etymology ?? '')
   const [partOfSpeech, setPartOfSpeech] = useState<PartOfSpeech | ''>(sense.partOfSpeech ?? '')
   // 顯示這張卡實際的讀音（這個意思自己的，沒有就是詞的）；存檔時和詞一樣就不另外存在意思上
   const [pronunciation, setPronunciation] = useState(sense.pronunciation ?? lexeme.pronunciation ?? '')
@@ -173,24 +168,14 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
         }
         if (other) relate(graph, draft, sense.id, item.kind, other)
       }
-      const nextEtymology = etymology.trim() || undefined
-      const lexemeChanged = nextEtymology !== lexeme.etymology
-      const updatedLexeme = lexemeChanged
-        ? (() => {
-            const { etymology: _e, ...rest } = lexeme
-            return nextEtymology ? { ...rest, etymology: nextEtymology } : rest
-          })()
-        : undefined
       await api.importContent(
         toExchangeFile({
           ...draft,
-          lexemes: updatedLexeme ? [updatedLexeme, ...draft.lexemes] : draft.lexemes,
           senses: [build(), ...draft.senses],
         }),
         {
           resolutions: {
             [`senses:${sense.id}`]: 'incoming',
-            ...(updatedLexeme ? { [`lexemes:${lexeme.id}`]: 'incoming' as const } : {}),
           },
         },
       )
@@ -216,7 +201,6 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
     put(definition, f.definition, setDefinition)
     if (!sameLang) put(ownDefinition, f.originalDefinition, setOwnDefinition)
     put(note, f.note, setNote)
-    put(etymology, f.etymology, setEtymology)
     const selfNorm = normalizeForm(lexeme.form)
     const collect = (kind: RelationKind, lang: string, forms: string[], excludeSelf: boolean) => {
       const linked = new Set(
@@ -265,7 +249,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
             definition,
             originalDefinition: sameLang ? undefined : ownDefinition,
             note,
-            etymology: etymology || undefined,
+            etymology: lexeme.etymology,
             examples: examples.map((ex) => ex.text),
           }}
           onFill={fill}
@@ -374,10 +358,6 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
-      </label>
-      <label className="field">
-        <FieldLabel text={m.etymology} optional />
-        <input placeholder={m.etymologyHint} value={etymology} onChange={(e) => setEtymology(e.target.value)} />
       </label>
       <div className="field">
         <FieldLabel text={m.examples} lang={lexeme.lang} optional />
