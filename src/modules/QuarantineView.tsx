@@ -15,7 +15,7 @@ import { useMessages, useUiLang } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': {
     kinds: { lexeme: '詞', symbols: '字母與音標', story: '故事', passage: '文章', question: '題目', review: '檢查回報', folder: '資料夾' } as Record<QuarantinedFile['kind'], string>,
-    fields: { definition: '定義', definitionTranslation: '定義的翻譯', note: '用法說明', example: '例句', exampleTranslation: '例句的翻譯', relation: '關係', other: '其他' } as Record<ReviewFinding['field'], string>,
+    fields: { definition: '定義', definitionTranslation: '定義的翻譯', note: '補充說明', example: '例句', exampleTranslation: '例句的翻譯', relation: '關係', other: '其他' } as Record<ReviewFinding['field'], string>,
     confidence: { low: '不太確定', medium: '', high: '很確定' } as Record<ReviewFinding['confidence'], string>,
     actions: { add: '加上', remove: '拿掉', retype: '改成' },
     colon: '：',

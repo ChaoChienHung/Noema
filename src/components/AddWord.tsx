@@ -61,7 +61,7 @@ const M = defineMessages({
     otherLangHint: (system: string, trans: string) => `卡片上只顯示${system}的翻譯；${trans}的翻譯會存著，換系統語言時出現。`,
     inLibrary: '卡庫裡已經有的詞',
     useTranslation: (f: string) => `翻譯用「${f}」`,
-    usage: '用法說明',
+    usage: '補充說明',
     usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
     etymology: '詞根／詞源',
     etymologyHint: '選填：詞根、詞綴拆解或漢字詞源',

@@ -29,7 +29,7 @@ const M = defineMessages({
     definition: '定義',
     required: (lang: string) => `用${lang}寫，必填`,
     optional: (lang: string) => `用${lang}寫，選填`,
-    usage: '用法說明',
+    usage: '補充說明',
     usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
     etymology: '詞根／詞源',
     etymologyHint: '選填：詞根、詞綴拆解或漢字詞源，例：a-（無）+ gnōstos（知）',
@@ -255,16 +255,25 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
           graph={graph}
           senseId={sense.id}
           systemLang={systemLang}
-          current={{ definition, originalDefinition: sameLang ? undefined : ownDefinition, note, examples: examples.map((ex) => ex.text) }}
+          current={{
+            partOfSpeech: partOfSpeech || undefined,
+            register: register || undefined,
+            pronunciation: pronunciation || undefined,
+            definition,
+            originalDefinition: sameLang ? undefined : ownDefinition,
+            note,
+            etymology: etymology || undefined,
+            examples: examples.map((ex) => ex.text),
+          }}
           onFill={fill}
           onClose={() => setAiOpen(false)}
         />
       ) : (
         <div className="sense-editor-head">
-          {badge}
           <button type="button" className="ghost-button small ai-fill-open" onClick={() => setAiOpen(true)}>
             <Icon name="sparkle" size={14} /> {m.aiFill}
           </button>
+          {badge}
         </div>
       )}
       <div className="sense-editor-row">

@@ -46,9 +46,13 @@ export type SenseFill = z.infer<typeof senseFillSchema>
 
 /** 表單目前的內容：有寫的當成參考，讓 LLM 補齊或改寫 */
 export const senseFillCurrentSchema = z.object({
+  partOfSpeech: z.string().max(50).optional(),
+  register: z.string().max(50).optional(),
+  pronunciation: z.string().max(200).optional(),
   definition: z.string().max(2000).optional(),
   originalDefinition: z.string().max(2000).optional(),
   note: z.string().max(2000).optional(),
+  etymology: z.string().max(1000).optional(),
   examples: z.array(z.string().max(1000)).max(10).optional(),
 })
 export type SenseFillCurrent = z.infer<typeof senseFillCurrentSchema>
@@ -70,8 +74,10 @@ const P = defineMessages({
     antonyms: '反義詞',
     contrasts: '容易混淆',
     current: (what: string) => `目前的${what}`,
+    pos: '詞性',
+    register: '語體',
     def: (lang: string) => `${lang}定義`,
-    note: '用法說明',
+    note: '補充說明',
     etymology: '詞根／詞源',
     examples: '例句',
     others: '這個詞的其他意思（不要寫成這些意思）',
@@ -102,6 +108,8 @@ const P = defineMessages({
     antonyms: 'Antonyms',
     contrasts: 'Easily confused',
     current: (what: string) => `Current ${what}`,
+    pos: 'part of speech',
+    register: 'register',
     def: (lang: string) => `${lang} definition`,
     note: 'usage note',
     etymology: 'root / etymology',
@@ -144,11 +152,16 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
   const contrasts = graph.related(req.senseId, 'contrast').map((w) => w.lexeme.form)
   const cur = req.current ?? {}
   const has = (v?: string) => !!v?.trim()
-  const pron = pronunciationOf(word)
+  const pron = cur.pronunciation?.trim() || pronunciationOf(word)
+  const etym = cur.etymology?.trim() || lexeme.etymology
+  const pos = cur.partOfSpeech?.trim() || word.sense.partOfSpeech
+  const reg = cur.register?.trim() || word.sense.register
   const style = PRONUNCIATION_STYLES[uiLang][lexeme.lang]
   const line = (label: string, value: string) => `- ${label}${t.sep}${value}`
   const context = [
     line(t.word, `${lexeme.form}${pron ? ` (${pron})` : ''}`),
+    ...(pos ? [line(t.current(t.pos), pos)] : []),
+    ...(reg ? [line(t.current(t.register), reg)] : []),
     ...(translations.length ? [line(t.translations(system), translations.join(' / '))] : []),
     ...(synonyms.length ? [line(t.synonyms, synonyms.join(' / '))] : []),
     ...(antonyms.length ? [line(t.antonyms, antonyms.join(' / '))] : []),
@@ -156,7 +169,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     ...(has(cur.definition) ? [line(t.current(t.def(system)), cur.definition!.trim())] : []),
     ...(!mono && has(cur.originalDefinition) ? [line(t.current(t.def(card)), cur.originalDefinition!.trim())] : []),
     ...(has(cur.note) ? [line(t.current(t.note), cur.note!.trim())] : []),
-    ...(has(lexeme.etymology) ? [line(t.current(t.etymology), lexeme.etymology!.trim())] : []),
+    ...(has(etym) ? [line(t.current(t.etymology), etym!.trim())] : []),
     ...(cur.examples?.some(has) ? [line(t.current(t.examples), cur.examples.filter(has).join(' / '))] : []),
     ...(others.length
       ? [

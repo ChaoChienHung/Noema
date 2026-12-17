@@ -31,11 +31,11 @@ export interface EnrichPromptOptions {
 const P = defineMessages({
   'zh-Hant': {
     word: '詞', definition: '定義', ownDef: (l: string) => `${l}定義`, translations: (l: string) => `${l}翻譯`,
-    hasNote: '已有用法說明（不用再寫）', hasExamples: '已有例句（不要重複）', sep: '：',
-    intro: (learn: string, system: string) => `你是${learn}老師。下面每個詞義都已經有定義，請替它補上「用法說明」與例句，給母語是${system}的學習者。`,
+    hasNote: '已有補充說明（不用再寫）', hasExamples: '已有例句（不要重複）', sep: '：',
+    intro: (learn: string, system: string) => `你是${learn}老師。下面每個詞義都已經有定義，請替它補上「補充說明」與例句，給母語是${system}的學習者。`,
     rulesHead: '## 規則',
     rules: (learn: string, system: string, mono: boolean) => [
-      `1. note（用法說明）用${system}寫，1–2 句：語感、正式程度、常見搭配、和近義詞的差別、地區差異或詞根構詞，挑對學習者最有用的。不要重複定義。已有用法說明的詞義不用寫 note。`,
+      `1. note（補充說明）用${system}寫，1–2 句：語感、正式程度、常見搭配、和近義詞的差別、地區差異或詞根構詞，挑對學習者最有用的。不要重複定義。已有補充說明的詞義不用寫 note。`,
       `2. examples 給 1–2 句${learn}例句，自然、有語境，看得出這個意思（不是這個詞的其他意思）。${mono ? '' : `每句附 translation（${system}翻譯）。`}不要和已有的例句重複。`,
       '3. 只針對下面列出的 senseId，每個都要回；senseId 照抄。',
     ],

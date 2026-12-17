@@ -2853,7 +2853,7 @@ button.ghost-button.relation-add-button {
 }
 
 .example-edit .example-remove {
-  margin-top: calc(0.72rem * 1.4 + 6px);
+  margin-top: 4px;
 }
 
 /* 定義組：一個詞義一組，各有關係與局部圖 */
@@ -3469,11 +3469,7 @@ button.bookmark:hover {
   flex-wrap: wrap;
   gap: var(--space-2);
   align-items: center;
-  justify-content: space-between;
-}
-
-.sense-editor-head > .ai-fill-open:only-child {
-  margin-left: auto;
+  justify-content: flex-start;
 }
 
 .sense-editor-activate {
