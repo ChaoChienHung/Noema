@@ -119,15 +119,15 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
             }}
           />
         )}
-        {next && <span className="muted small">{next}</span>}
+        {next && <span className="muted small card-status-next">{next}</span>}
         <div className="card-status-actions">
           {status === 'archived' && (
-            <button type="button" className="primary small" disabled={busy} onClick={() => void run(() => api.setArchived(item, false))}>
+            <button type="button" className="primary small card-status-toggle" disabled={busy} onClick={() => void run(() => api.setArchived(item, false))}>
               {m.start}
             </button>
           )}
           {(status === 'reviewing' || status === 'new') && (
-            <button type="button" className="link small" disabled={busy} onClick={() => void run(() => api.setArchived(item, true))}>
+            <button type="button" className="small card-status-toggle card-status-archive" disabled={busy} onClick={() => void run(() => api.setArchived(item, true))}>
               {m.archive}
             </button>
           )}

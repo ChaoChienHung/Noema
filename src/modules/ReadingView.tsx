@@ -22,9 +22,9 @@ const M = defineMessages({
   'zh-Hant': {
     intro: '閱讀測驗：以文章題組為單位作答與記分，不拆進單題複習。',
     hideForm: '收起表單',
-    add: '新增文章題組',
+    add: '新增練習題',
     empty: (lang?: string) => `還沒有${lang ? ` ${lang} ` : ''}的閱讀文章`,
-    emptyHint: '點上方「新增文章題組」自己建立，或到「內容」匯入帶 Passage 的內容包。',
+    emptyHint: '點上方「新增練習題」開始快閃閱讀（做完再決定要不要儲存），或到「內容」匯入帶 Passage 的內容包。',
     goPacks: '前往內容頁',
     stats: (q: number, runs: number) => `${q} 題 · 已練習 ${runs} 次`,
     latest: (c: number, t: number) => ` · 最近成績 ${c}/${t}`,
@@ -33,6 +33,7 @@ const M = defineMessages({
     back: '返回文章列表',
     score: (c: number, t: number) => `本次成績：${c} / ${t}`,
     passage: '閱讀文章',
+    ephemeralTag: '快閃練習（尚未儲存）',
     noQuestions: '這篇文章目前還沒有符合目前系統語言的題目。',
     nth: (n: number, instruction: string) => `第 ${n} 題 · ${instruction}`,
     multi: '可複選',
@@ -44,8 +45,12 @@ const M = defineMessages({
     grading: '批改並記錄中…',
     submit: (n: number) => `提交題組（共 ${n} 題）`,
     again: '重新練習這篇文章',
+    savePractice: '儲存素材與題目',
+    discardBack: '不儲存，返回',
+    savedNotice: '已儲存這篇閱讀素材與題目。',
     invalid: '請填寫標題、文章、第一題題幹與至少兩個選項，且正解必須完全符合其中一個選項。',
-    formTitle: '建立閱讀文章與第一題（MCQ）',
+    formTitle: '新增閱讀練習題（MCQ）',
+    formHint: '先直接作答，交卷後再決定要不要連同閱讀素材與題目一起儲存。',
     lang: '文章的語言',
     title: '文章標題',
     titleHint: '例：At the Café',
@@ -56,14 +61,14 @@ const M = defineMessages({
     options: '選項（每行一個，至少 2 個）',
     correct: '正確答案（須與上方某一行完全相同）',
     saving: '儲存中…',
-    create: '建立並開始閱讀測驗',
+    create: '開始快閃練習',
   },
   en: {
     intro: 'Reading tests are answered and scored per passage, not split into the review queue.',
     hideForm: 'Hide form',
-    add: 'Add passage',
+    add: 'New practice',
     empty: (lang?: string) => `No ${lang ? `${lang} ` : ''}reading passages yet`,
-    emptyHint: 'Create one with “Add passage” above, or import a content pack with passages in Content.',
+    emptyHint: 'Click “New practice” above for a quick reading test (save it afterwards if you want to keep it), or import a content pack in Content.',
     goPacks: 'Go to Content',
     stats: (q: number, runs: number) => `${q} question${q === 1 ? '' : 's'} · practiced ${runs} time${runs === 1 ? '' : 's'}`,
     latest: (c: number, t: number) => ` · last score ${c}/${t}`,
@@ -72,6 +77,7 @@ const M = defineMessages({
     back: 'Back to passages',
     score: (c: number, t: number) => `Score: ${c} / ${t}`,
     passage: 'Passage',
+    ephemeralTag: 'Quick practice (unsaved)',
     noQuestions: 'This passage has no questions for the current system language yet.',
     nth: (n: number, instruction: string) => `Question ${n} · ${instruction}`,
     multi: 'Choose all that apply',
@@ -83,8 +89,12 @@ const M = defineMessages({
     grading: 'Grading and saving…',
     submit: (n: number) => `Submit (${n} question${n === 1 ? '' : 's'})`,
     again: 'Practice this passage again',
+    savePractice: 'Save passage & questions',
+    discardBack: 'Discard & go back',
+    savedNotice: 'Saved passage and questions to Vault.',
     invalid: 'Fill in the title, passage, first question and at least two options; the answer must match one option exactly.',
-    formTitle: 'Create a passage and its first question (multiple choice)',
+    formTitle: 'New reading practice (multiple choice)',
+    formHint: 'Take the quiz first, then decide whether to save the passage and questions.',
     lang: 'Passage language',
     title: 'Title',
     titleHint: 'e.g. At the Café',
@@ -95,7 +105,7 @@ const M = defineMessages({
     options: 'Options (one per line, at least 2)',
     correct: 'Answer (must match one line above exactly)',
     saving: 'Saving…',
-    create: 'Create and start',
+    create: 'Start quick practice',
   },
 })
 
@@ -123,6 +133,7 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
   const m = useMessages(M)
   const { langs, systemLang } = settings
   const [activeId, setActiveId] = useState<string>()
+  const [ephemeral, setEphemeral] = useState<{ passage: Passage; questions: Question[] }>()
   const [creating, setCreating] = useState(false)
 
   const passages = useMemo(
@@ -146,6 +157,21 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
   )
 
   const activePassage = passages.find((p) => p.id === activeId)
+  if (ephemeral) {
+    return (
+      <PassageRunner
+        passage={ephemeral.passage}
+        questions={ephemeral.questions}
+        graph={graph}
+        settings={settings}
+        ephemeral
+        onBack={() => setEphemeral(undefined)}
+        onSaved={async () => {
+          await onChange()
+        }}
+      />
+    )
+  }
   if (activePassage) {
     return (
       <PassageRunner
@@ -177,10 +203,9 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
           initialLang={settings.lastLang}
           onLang={(lastLang) => updateSettings({ lastLang })}
           systemLang={systemLang}
-          onCreated={async (passageId) => {
+          onStart={(draft) => {
             setCreating(false)
-            await onChange()
-            setActiveId(passageId)
+            setEphemeral(draft)
           }}
         />
       )}
@@ -259,6 +284,7 @@ function PassageRunner({
   questions,
   graph,
   settings,
+  ephemeral = false,
   onBack,
   onSaved,
 }: {
@@ -266,6 +292,8 @@ function PassageRunner({
   questions: Question[]
   graph: ContentGraph
   settings: Settings
+  /** 快閃練習：尚未存進 Vault，交卷後才由使用者決定是否連同素材與題目一起儲存 */
+  ephemeral?: boolean
   onBack: () => void
   onSaved: () => Promise<void>
 }) {
@@ -279,6 +307,7 @@ function PassageRunner({
   const [multis, setMultis] = useState<Record<string, string[]>>({})
   const [writes, setWrites] = useState<Record<string, string>>({})
   const [graded, setGraded] = useState<GradedQuestion[]>()
+  const [saved, setSaved] = useState(!ephemeral)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
@@ -309,6 +338,7 @@ function PassageRunner({
     })
     const correctCount = results.filter((r) => r.correct).length
     setGraded(results)
+    if (!saved) return
     setBusy(true)
     setError(undefined)
     try {
@@ -322,6 +352,39 @@ function PassageRunner({
         score: { correct: correctCount, total: results.length },
         reviewSource: 'static',
       })
+      await onSaved()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  async function saveEphemeral() {
+    if (busy || saved) return
+    setBusy(true)
+    setError(undefined)
+    try {
+      await api.importContent(
+        toExchangeFile({
+          ...emptyContent(),
+          passages: [passage],
+          questions,
+        }),
+      )
+      if (graded) {
+        await api.savePracticeSession({
+          mode: 'reading',
+          lang: passage.lang,
+          systemLang: settings.systemLang,
+          title: passage.title,
+          passageId: passage.id,
+          senseIds: passage.senseIds,
+          score: { correct: graded.filter((r) => r.correct).length, total: graded.length },
+          reviewSource: 'static',
+        })
+      }
+      setSaved(true)
       await onSaved()
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err))
@@ -356,7 +419,10 @@ function PassageRunner({
       </div>
 
       <article className="panel passage-article">
-        <p className="card-kicker">{languageName(passage.lang)} · {m.passage}</p>
+        <p className="card-kicker">
+          {languageName(passage.lang)} · {m.passage}
+          {!saved ? ` · ${m.ephemeralTag}` : ''}
+        </p>
         <h2 lang={passage.lang}>{passage.title}</h2>
         <div className="passage-body" lang={passage.lang}>
           {passage.body.split(/\n+/).map((para, i) => (
@@ -529,10 +595,25 @@ function PassageRunner({
               <button className="primary" disabled={busy} onClick={() => void submitSet()}>
                 {busy ? m.grading : m.submit(exercises.length)}
               </button>
+            ) : !saved ? (
+              <>
+                <button className="primary" disabled={busy} onClick={() => void saveEphemeral()}>
+                  {busy ? m.saving : m.savePractice}
+                </button>
+                <button disabled={busy} onClick={onBack}>
+                  {m.discardBack}
+                </button>
+                <button disabled={busy} onClick={reset}>
+                  {m.again}
+                </button>
+              </>
             ) : (
-              <button className="primary" onClick={reset}>
-                {m.again}
-              </button>
+              <>
+                <button className="primary" onClick={reset}>
+                  {m.again}
+                </button>
+                {ephemeral && <span className="muted small">{m.savedNotice}</span>}
+              </>
             )}
           </div>
         </div>
@@ -546,12 +627,12 @@ function QuickPassageForm({
   initialLang,
   onLang,
   systemLang,
-  onCreated,
+  onStart,
 }: {
   initialLang: string
   onLang: (lang: string) => void
   systemLang: string
-  onCreated: (passageId: string) => Promise<void>
+  onStart: (draft: { passage: Passage; questions: Question[] }) => void
 }) {
   const m = useMessages(M)
   const [learnLang, setLearnLang] = useState(initialLang)
@@ -560,12 +641,10 @@ function QuickPassageForm({
   const [prompt, setPrompt] = useState('')
   const [optionsText, setOptionsText] = useState('')
   const [answer, setAnswer] = useState('')
-  const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault()
-    if (busy) return
     const options = optionsText
       .split('\n')
       .map((s) => s.trim())
@@ -577,41 +656,31 @@ function QuickPassageForm({
     const slug = `${Date.now().toString(36)}`
     const passageId = `pas.${learnLang}.${slug}`
     const questionId = `q.${learnLang}.manual.${slug}`
-    setBusy(true)
     setError(undefined)
-    try {
-      await api.importContent(
-        toExchangeFile({
-          ...emptyContent(),
-          passages: [{ id: passageId, lang: learnLang, title: title.trim(), body: body.trim(), senseIds: [], tags: [] }],
-          questions: [
-            {
-              id: questionId,
-              type: 'mcq',
-              lang: learnLang,
-              systemLang,
-              prompt: prompt.trim(),
-              options,
-              answer: answer.trim(),
-              passageId,
-              senseIds: [],
-              source: 'manual',
-              tags: [],
-            },
-          ],
-        }),
-      )
-      await onCreated(passageId)
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
-    } finally {
-      setBusy(false)
-    }
+    onStart({
+      passage: { id: passageId, lang: learnLang, title: title.trim(), body: body.trim(), senseIds: [], tags: [] },
+      questions: [
+        {
+          id: questionId,
+          type: 'mcq',
+          lang: learnLang,
+          systemLang,
+          prompt: prompt.trim(),
+          options,
+          answer: answer.trim(),
+          passageId,
+          senseIds: [],
+          source: 'manual',
+          tags: [],
+        },
+      ],
+    })
   }
 
   return (
-    <form className="panel" onSubmit={(e) => void submit(e)}>
+    <form className="panel" onSubmit={submit}>
       <h3>{m.formTitle}</h3>
+      <p className="muted small">{m.formHint}</p>
       <LangPicker
         label={m.lang}
         value={learnLang}
@@ -642,8 +711,8 @@ function QuickPassageForm({
       </label>
       {error && <p className="error-text">{error}</p>}
       <div className="row">
-        <button className="primary" type="submit" disabled={busy}>
-          {busy ? m.saving : m.create}
+        <button className="primary" type="submit">
+          {m.create}
         </button>
       </div>
     </form>

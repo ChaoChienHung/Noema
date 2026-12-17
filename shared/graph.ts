@@ -77,12 +77,38 @@ export function relationAllowed(kind: RelationKind, fromLang: string, toLang: st
   return kind === 'translation' ? fromLang !== toLang : fromLang === toLang
 }
 
+/**
+ * 局部圖超過上限時，依關係類型輪流抽樣（round-robin），避免排在後面的關係整類被截掉；
+ * 抽完後依 RELATION_KINDS 重新排列，讓同類連線在圖上仍然相鄰。
+ */
+export function pickBalancedNeighbors(neighbors: readonly Neighbor[], limit: number): Neighbor[] {
+  if (neighbors.length <= limit) {
+    return [...neighbors].sort((a, b) => RELATION_KINDS.indexOf(a.kind) - RELATION_KINDS.indexOf(b.kind))
+  }
+  const buckets = RELATION_KINDS.map((k) => neighbors.filter((n) => n.kind === k)).filter((b) => b.length > 0)
+  const picked: Neighbor[] = []
+  let round = 0
+  while (picked.length < limit) {
+    let added = false
+    for (const bucket of buckets) {
+      if (round < bucket.length && picked.length < limit) {
+        picked.push(bucket[round])
+        added = true
+      }
+    }
+    if (!added) break
+    round++
+  }
+  return picked.sort((a, b) => RELATION_KINDS.indexOf(a.kind) - RELATION_KINDS.indexOf(b.kind))
+}
+
 export class ContentGraph {
   readonly content: ContentData
   private readonly lexemes: Map<string, Lexeme>
   private readonly senses: Map<string, Sense>
   private readonly sensesByLexeme = new Map<string, Sense[]>()
   private readonly relationsBySense = new Map<string, SenseRelation[]>()
+  private readonly refCountBySense = new Map<string, number>()
 
   constructor(content: ContentData) {
     this.content = content
@@ -94,6 +120,12 @@ export class ContentGraph {
     for (const r of content.relations) {
       this.relationsBySense.set(r.from, [...(this.relationsBySense.get(r.from) ?? []), r])
       this.relationsBySense.set(r.to, [...(this.relationsBySense.get(r.to) ?? []), r])
+    }
+    for (const q of content.questions) {
+      for (const sid of q.senseIds) this.refCountBySense.set(sid, (this.refCountBySense.get(sid) ?? 0) + 1)
+    }
+    for (const p of content.passages) {
+      for (const sid of p.senseIds) this.refCountBySense.set(sid, (this.refCountBySense.get(sid) ?? 0) + 1)
     }
   }
 
@@ -151,17 +183,30 @@ export class ContentGraph {
     return this.content.lexemes.filter((l) => l.lang === lang && l.form.toLowerCase() === key)
   }
 
-  /** 中心詞義往外一層的所有鄰居。 */
+  /** 中心詞義往外一層的所有鄰居。已在同義／反義出現的詞義，不再重複列在容易混淆（contrast）。 */
   neighbors(senseId: string): Neighbor[] {
     const center = this.word(senseId)
     if (!center) return []
-    const result: Neighbor[] = []
+    const raw: Neighbor[] = []
+    const stronger = new Set<string>()
     for (const relation of this.relationsBySense.get(senseId) ?? []) {
       const other = this.word(relation.from === senseId ? relation.to : relation.from)
       if (!other) continue
-      result.push({ ...other, relation, kind: relationKind(relation.type, other.lexeme.lang === center.lexeme.lang) })
+      const kind = relationKind(relation.type, other.lexeme.lang === center.lexeme.lang)
+      if (kind === 'synonym' || kind === 'antonym') stronger.add(other.sense.id)
+      raw.push({ ...other, relation, kind })
     }
-    return result
+    return raw.filter((n) => n.kind !== 'contrast' || !stronger.has(n.sense.id))
+  }
+
+  /** 單一詞義的被連結總數：詞義關係數 + 關聯題目與文章數。 */
+  senseLinkCount(senseId: string): number {
+    return this.neighbors(senseId).length + (this.refCountBySense.get(senseId) ?? 0)
+  }
+
+  /** 整個詞所有詞義的被連結總數（0 表示完全沒有關係、題目或文章連到它）。 */
+  lexemeLinkCount(lexemeId: string): number {
+    return this.sensesOf(lexemeId).reduce((sum, s) => sum + this.senseLinkCount(s.id), 0)
   }
 
   /** 某一組的鄰居；translation 可以限定語言。 */
@@ -211,7 +256,11 @@ export class ContentGraph {
                 ['synonym', 'translation'],
                 ['translation', 'synonym'],
               ]
-    const existing = new Set([senseId, ...this.related(senseId, kind).map((w) => w.sense.id)])
+    const existing = new Set([
+      senseId,
+      ...this.related(senseId, kind).map((w) => w.sense.id),
+      ...(kind === 'contrast' ? [...this.related(senseId, 'synonym'), ...this.related(senseId, 'antonym')].map((w) => w.sense.id) : []),
+    ])
     const result = new Map<string, WordSense>()
     for (const [first, second] of via) {
       for (const hop of this.related(senseId, first)) {

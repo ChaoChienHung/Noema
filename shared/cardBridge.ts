@@ -79,7 +79,7 @@ const P = defineMessages({
       `3. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。definition 用${system}寫，一句話講清楚這個意思，不要在定義裡寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫（選填）。`}`,
       `4. note 用${system}寫 1–2 句：語感、正式程度、常見搭配或和近義詞的差別（選填，不要重複定義）。etymology 是詞根、詞綴拆解或漢字詞源（選填，沒有明確詞源就不寫，不要硬湊）。`,
       `5. examples 0–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；例句要自然、能看出這個意思。`,
-      `6. synonyms、antonyms、contrasts 只寫${card}裡真的常用的詞（只寫詞，不加說明）；有的話寫，沒有就留空陣列，不要硬湊。contrasts 是容易和它搞混的詞（拼法、讀音或意思相近）。`,
+      `6. synonyms、antonyms、contrasts 只寫${card}裡真的常用的詞（只寫詞，不加說明）；有的話寫，沒有就留空陣列，不要硬湊。contrasts 是容易和它搞混的詞（拼法、讀音或意思相近），已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。`,
       `7. translations 是其他語言的對應詞，每個帶語言代碼 lang${mono ? '（這次不需要）' : `，預設 ${sys}`}；只寫辭典形的詞（中文形容詞不加尾綴「的」，例：寫「謹慎」「學術」而不是「謹慎的」「學術的」），多個對應詞各寫一筆。`,
       '8. 不要寫任何 ID，也不要猜學習者已經有哪些卡；只回傳 JSON，不要其他文字。',
     ],
@@ -98,7 +98,7 @@ const P = defineMessages({
       `3. partOfSpeech is this meaning's part of speech, one of ${pos} (idiom for idioms and set phrases, classifier for measure words). definition is one sentence in ${system} that makes the meaning clear, without the part of speech.${mono ? '' : ` originalDefinition is the same definition in ${card} (optional).`}`,
       `4. note is 1–2 sentences in ${system}: nuance, formality, common collocations or how it differs from near-synonyms (optional; don't repeat the definition). etymology is a short root/affix breakdown or character origin (optional; omit if none — don't force it).`,
       `5. examples: 0–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`} that show this meaning.`,
-      `6. synonyms, antonyms and contrasts list only words really used in ${card} (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. contrasts are words easily confused with it (similar spelling, pronunciation, or meaning).`,
+      `6. synonyms, antonyms and contrasts list only words really used in ${card} (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. contrasts are words easily confused with it (similar spelling, pronunciation, or meaning); do not put words already in synonyms or antonyms into contrasts.`,
       `7. translations are equivalents in other languages, each with a language code lang${mono ? ' (not needed this time)' : `, default ${sys}`}; dictionary-form words only (for Chinese, omit the adjective suffix 「的」, e.g. 「謹慎」 instead of 「謹慎的」), one entry per equivalent.`,
       "8. Don't write any IDs or guess which cards the learner already has. Reply with JSON only, nothing else.",
     ],
@@ -174,12 +174,23 @@ export function parseCardReply(input: string | unknown, opts: { cardLang: string
     }
     const c = result.data
     const self = normalizeForm(c.form)
-    const forms = (list: string[]) => [...new Set(list.filter((f) => normalizeForm(f) !== self))]
+    const forms = (list: string[]) => {
+      const seen = new Set<string>()
+      return list.filter((f) => {
+        const k = normalizeForm(f)
+        if (!k || k === self || seen.has(k)) return false
+        seen.add(k)
+        return true
+      })
+    }
+    const synonyms = forms(c.synonyms)
+    const antonyms = forms(c.antonyms)
+    const stronger = new Set([...synonyms, ...antonyms].map(normalizeForm))
     const card: AiCard = {
       ...c,
-      synonyms: forms(c.synonyms),
-      antonyms: forms(c.antonyms),
-      contrasts: forms(c.contrasts),
+      synonyms,
+      antonyms,
+      contrasts: forms(c.contrasts).filter((f) => !stronger.has(normalizeForm(f))),
       translations: c.translations.filter(
         (t, ti) => t.lang !== opts.cardLang && c.translations.findIndex((u) => u.lang === t.lang && normalizeForm(u.form) === normalizeForm(t.form)) === ti,
       ),

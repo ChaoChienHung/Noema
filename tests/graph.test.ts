@@ -1,7 +1,7 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
 import { parseExchangeFile } from '../shared/exchange.ts'
-import { ContentGraph, noteIn, relationAllowed, withNoteIn, type WordSense } from '../shared/graph.ts'
+import { ContentGraph, noteIn, pickBalancedNeighbors, relationAllowed, withNoteIn, type Neighbor, type WordSense } from '../shared/graph.ts'
 
 const parsed = parseExchangeFile(JSON.parse(await readFile('content/sample-food.json', 'utf8')))
 if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
@@ -141,5 +141,51 @@ describe('用法說明分語言', () => {
     expect(cleared.noteTranslations).toBeUndefined()
     expect(cleared.note).toBe('Kata umum.')
     expect(withNoteIn({ lexeme, sense }, 'id', '').note).toBeUndefined()
+  })
+
+  it('已在同義或反義出現的詞義，不再重複列在容易混淆（contrast）', () => {
+    const content = structuredClone(parsed.value)
+    // sense.en.big 與 sense.en.large 已經是 synonym，再加一條 contrast 也不該重複出現
+    content.relations.push({ from: 'sense.en.big', to: 'sense.en.large', type: 'contrast' })
+    const g = new ContentGraph(content)
+    expect(forms(g.synonyms('sense.en.big'))).toContain('large')
+    expect(forms(g.related('sense.en.big', 'contrast'))).not.toContain('large')
+  })
+
+  it('pickBalancedNeighbors 超過上限時依關係類別輪流抽樣，不會整類被截斷', () => {
+    const fake = (kind: Neighbor['kind'], id: string): Neighbor => ({
+      kind,
+      lexeme: { id: `l.${id}`, lang: 'en', form: id, tags: [], createdAt: '', updatedAt: '' },
+      sense: { id: `s.${id}`, lexemeId: `l.${id}`, examples: [], source: 'manual' },
+      relation: { from: 'center', to: `s.${id}`, type: kind === 'translation' ? 'synonym' : kind },
+    })
+    const all: Neighbor[] = [
+      ...Array.from({ length: 10 }, (_, i) => fake('synonym', `syn${i}`)),
+      ...Array.from({ length: 10 }, (_, i) => fake('translation', `tr${i}`)),
+      fake('antonym', 'ant0'),
+      fake('contrast', 'con0'),
+    ]
+    const picked = pickBalancedNeighbors(all, 6)
+    expect(picked).toHaveLength(6)
+    expect(picked.some((n) => n.kind === 'antonym')).toBe(true)
+    expect(picked.some((n) => n.kind === 'contrast')).toBe(true)
+    expect(picked.filter((n) => n.kind === 'synonym')).toHaveLength(2)
+    expect(picked.filter((n) => n.kind === 'translation')).toHaveLength(2)
+  })
+
+  it('lexemeLinkCount 計算關係與關聯題目文章數，無連結的孤立詞為 0', () => {
+    const content = structuredClone(parsed.value)
+    content.lexemes.push({
+      id: 'lex.en.orphan',
+      lang: 'en',
+      form: 'orphan',
+      tags: [],
+      createdAt: '2026-12-17T00:00:00.000Z',
+      updatedAt: '2026-12-17T00:00:00.000Z',
+    })
+    content.senses.push({ id: 'sense.en.orphan', lexemeId: 'lex.en.orphan', examples: [], source: 'manual' })
+    const g = new ContentGraph(content)
+    expect(g.lexemeLinkCount('lex.en.orphan')).toBe(0)
+    expect(g.lexemeLinkCount('lex.en.big')).toBeGreaterThan(0)
   })
 })

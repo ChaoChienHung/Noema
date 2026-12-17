@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
+import { parseSenseFillReply } from '../shared/senseFillBridge.ts'
 
 describe('AI 批次新增卡片', () => {
   it('Prompt 不含卡庫，長度只看素材', () => {
@@ -34,5 +35,35 @@ describe('AI 批次新增卡片', () => {
     const result = parseCardReply({ cards: [{ form: 'a', definition: 'x' }, { form: 'b' }] }, { cardLang: 'id' })
     expect(result.ok).toBe(false)
     if (!result.ok) expect(result.issues[0].path).toContain('第 2 張')
+  })
+
+  it('contrasts 自動排除已出現在 synonyms 或 antonyms 的詞（批次新增與單卡填寫）', () => {
+    const batch = parseCardReply(
+      {
+        cards: [
+          {
+            form: 'fabulize',
+            definition: '虛構',
+            synonyms: ['fictionalize', 'fabricate'],
+            antonyms: ['verify'],
+            contrasts: ['Fictionalize', 'verify', 'fable'],
+          },
+        ],
+      },
+      { cardLang: 'en' },
+    )
+    if (!batch.ok) throw new Error(JSON.stringify(batch.issues))
+    expect(batch.cards[0].contrasts).toEqual(['fable'])
+
+    const fill = parseSenseFillReply(
+      JSON.stringify({
+        definition: '虛構',
+        synonyms: ['fictionalize'],
+        antonyms: ['verify'],
+        contrasts: ['fictionalize', 'Verify', 'fable'],
+      }),
+    )
+    if (!fill.ok) throw new Error(JSON.stringify(fill.issues))
+    expect(fill.fill.contrasts).toEqual(['fable'])
   })
 })

@@ -3,6 +3,9 @@
 ## Snapshot
 
 - 2026-12-17：
+  - **複習答題防重刷與閱讀快閃練習**：`ReviewView.tsx` 練習題按「檢查」當下立即同步進度（`onChange()`）並以 `pinned` 鎖住該題供看解析，按「繼續／Enter」才解除，修掉切分頁回來重問同一題的漏洞；`ReadingView.tsx` 改為「新增練習題」直接進入快閃作答（不寫 Vault），交卷後再選擇「儲存素材與題目」或「不儲存，返回」。
+  - **局部圖超量處理、容易混淆去重、連結數排序**：`LocalGraph` 超過 12 節點改交錯雙圈（上限 18）、改用 `pickBalancedNeighbors` 均衡輪流抽樣、下方圖例加上數量並可點擊切換顯示；`ContentGraph.neighbors` / `recommend`、`SenseEditor`、`senseFillBridge` 與 `cardBridge`（含 Prompt 與解析）皆排除已在同義／反義出現的容易混淆詞；卡庫（`WordsView`）與題庫（`QuestionBankView`）新增「連結最少／連結最多」排序並於該排序下顯示連結數（`ContentGraph.lexemeLinkCount` 計算關係＋題目＋文章）。
+  - **狀態列固定尺寸與同尺寸細框膠囊**：`CardStatusControl`（單字詳情、題庫、字母／題目卡共用）的狀態標籤、熟練度下拉（`4.5rem × 28px`，`tabular-nums`）與「加入複習／封存」按鈕（`min-width: 5.5rem`／英文 `7.5rem`，高 `34px` 對齊右側圓形圖示按鈕）改為固定寬高，「封存」改為同尺寸細框膠囊（`.card-status-archive`），切換狀態時不跳動。
   - **AI 填寫單字卡補上同義／反義／容易混淆**：`shared/senseFillBridge.ts`（帶入已連上的關係、明寫沒有就留空不要硬湊）、`SenseEditor.tsx` 改成分組勾選並在存檔時一併連上；`shared/cardBridge.ts` 同步補強不硬湊提示。
   - **熟練度獨立篩選、標註與手動調整**：卡庫篩選列統一加上方標籤（語言／狀態／熟練度／排序），`狀態` 移出已熟練、新增 `熟練度`（Lv.0–Lv.6）下拉與每張卡的 `Lv.X` 標籤；`CardStatusControl` 可手動切換 Lv.0–Lv.6（`shared/srs.ts` `setMasteryLevel`、`POST /api/progress/mastery`，預設穩定度與到期日為 0→今天、1–6→1/3/10/30/90/180 天後）。
   - **介面文案與編輯**：所有「已鎖定」改為「鎖定」；單字詳情標題旁可原地修改拼寫（`lexeme.form`，走 `/api/import`）；意思編輯按鈕移至狀態列與刪除並列。

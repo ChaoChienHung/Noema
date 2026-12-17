@@ -34,7 +34,8 @@ const M = defineMessages({
       '5': 'Lv.5',
       '6': 'Lv.6（已熟練）',
     } as Record<MasteryFilter, string>,
-    sorts: { recent: '最近新增', az: 'A–Z', due: '到期日' } as Record<Sort, string>,
+    sorts: { recent: '最近新增', az: 'A–Z', due: '到期日', linksAsc: '連結最少', linksDesc: '連結最多' } as Record<Sort, string>,
+    links: (n: number) => `${n} 連結`,
     bulkDone: (label: string, n: number) => `${label} ${n} 張`,
     peekNote: '點卡片裡的同義、翻譯等連結，可以一路看下去。',
     empty: '還沒有任何詞',
@@ -83,7 +84,8 @@ const M = defineMessages({
       '5': 'Lv.5',
       '6': 'Lv.6 (Mastered)',
     } as Record<MasteryFilter, string>,
-    sorts: { recent: 'Recently added', az: 'A–Z', due: 'Due date' } as Record<Sort, string>,
+    sorts: { recent: 'Recently added', az: 'A–Z', due: 'Due date', linksAsc: 'Fewest links', linksDesc: 'Most links' } as Record<Sort, string>,
+    links: (n: number) => `${n} link${n === 1 ? '' : 's'}`,
     bulkDone: (label: string, n: number) => `${label}: ${n} card${n === 1 ? '' : 's'}`,
     peekNote: 'Follow synonym, translation and other links in the card to keep exploring.',
     empty: 'No words yet',
@@ -144,7 +146,7 @@ type StateFilter = (typeof STATE_FILTERS)[number]
 const MASTERY_FILTERS = ['all', '0', '1', '2', '3', '4', '5', '6'] as const
 type MasteryFilter = (typeof MASTERY_FILTERS)[number]
 
-const SORTS = ['recent', 'az', 'due'] as const
+const SORTS = ['recent', 'az', 'due', 'linksAsc', 'linksDesc'] as const
 type Sort = (typeof SORTS)[number]
 
 /** 一個詞義（一張單字卡） */
@@ -163,6 +165,8 @@ interface WordRow {
   cards: CardRow[]
   /** 這個詞一共幾個意思（篩選後可能只列出其中幾個） */
   total: number
+  /** 這個詞所有意思的被連結總數（關係＋題目＋文章） */
+  links: number
 }
 
 const matchesState = (card: CardRow, filter: StateFilter) =>
@@ -257,14 +261,16 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         !w.cards.some((c) => definitionIn({ lexeme: w.lexeme, sense: c.sense }, systemLang)?.toLowerCase().includes(q))
       )
         continue
-      list.push({ lexeme: w.lexeme, cards, total: w.cards.length })
+      list.push({ lexeme: w.lexeme, cards, total: w.cards.length, links: graph.lexemeLinkCount(w.lexeme.id) })
     }
     const firstDue = (r: WordRow) => r.cards.map((c) => c.dueDate ?? '9999').sort()[0]
     if (sort === 'az') list.sort((a, b) => a.lexeme.form.localeCompare(b.lexeme.form))
     else if (sort === 'due') list.sort((a, b) => firstDue(a).localeCompare(firstDue(b)) || a.lexeme.form.localeCompare(b.lexeme.form))
+    else if (sort === 'linksAsc') list.sort((a, b) => a.links - b.links || a.lexeme.form.localeCompare(b.lexeme.form))
+    else if (sort === 'linksDesc') list.sort((a, b) => b.links - a.links || a.lexeme.form.localeCompare(b.lexeme.form))
     else list.sort((a, b) => b.lexeme.createdAt.localeCompare(a.lexeme.createdAt))
     return list
-  }, [inLang, query, stateFilter, masteryFilter, sort, systemLang])
+  }, [inLang, query, stateFilter, masteryFilter, sort, systemLang, graph])
 
   const pages = useMemo(() => paginate(rows), [rows])
   const filterKey = JSON.stringify([query, stateFilter, masteryFilter, sort, langs])
@@ -488,6 +494,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                     )}
                     {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
                     {!single && <span className="muted small">{m.senses(row.total)}</span>}
+                    {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}
                   </span>
                   {only && (
                     <span className="library-gloss">

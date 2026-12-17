@@ -1,19 +1,26 @@
-import { RELATION_KINDS, type ContentGraph, type Neighbor } from '../../shared/graph.ts'
+import { useState } from 'react'
+import { pickBalancedNeighbors, RELATION_KINDS, type ContentGraph, type Neighbor, type RelationKind } from '../../shared/graph.ts'
 import type { Settings } from '../settings.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
-  'zh-Hant': { graph: (form: string) => `${form} 的局部圖`, more: (n: number) => `還有 ${n} 個` },
-  en: { graph: (form: string) => `Local graph of ${form}`, more: (n: number) => `${n} more` },
+  'zh-Hant': {
+    graph: (form: string) => `${form} 的局部圖`,
+    more: (n: number) => `還有 ${n} 個`,
+    toggleKind: (label: string) => `切換顯示${label}`,
+  },
+  en: {
+    graph: (form: string) => `Local graph of ${form}`,
+    more: (n: number) => `${n} more`,
+    toggleKind: (label: string) => `Toggle ${label}`,
+  },
 })
 
-const W = 560
-const RX = 205
-const RY = 100
-/** 一張圖最多畫幾個鄰居；更多的列在圖下方的關係清單裡，圖上只標「還有 N 個」 */
-const MAX_NODES = 12
+const SINGLE_RING_MAX = 12
+/** 超過 12 個時改用交錯雙圈，最多畫 18 個；更多的依類別均衡抽樣並在右下角標「還有 N 個」，也可點圖例篩選 */
+const MAX_NODES = 18
 
 const short = (text: string, max: number) => (text.length > max ? `${text.slice(0, max - 1)}…` : text)
 
@@ -32,6 +39,7 @@ interface Props {
 export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
+  const [filter, setFilter] = useState<{ senseId: string; off: RelationKind[] }>({ senseId, off: [] })
   const center = graph.word(senseId)
   if (!center) return null
   const mono = center.lexeme.lang === settings.systemLang
@@ -40,19 +48,38 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
     .filter((n) => n.kind !== 'translation' || (!mono && n.lexeme.lang === settings.systemLang))
     .sort((a, b) => RELATION_KINDS.indexOf(a.kind) - RELATION_KINDS.indexOf(b.kind))
   if (!all.length) return null
-  const shown = all.slice(0, MAX_NODES)
-  const hidden = all.length - shown.length
-  const kinds = RELATION_KINDS.filter((k) => all.some((n) => n.kind === k))
 
-  // 一兩個鄰居時左右排開、圖矮一點；更多時繞一圈
+  const off = filter.senseId === senseId ? filter.off : []
+  const offSet = new Set(off)
+  const kinds = RELATION_KINDS.filter((k) => all.some((n) => n.kind === k))
+  const countByKind = new Map(kinds.map((k) => [k, all.filter((n) => n.kind === k).length]))
+  const visible = all.filter((n) => !offSet.has(n.kind))
+  const shown = pickBalancedNeighbors(visible, MAX_NODES)
+  const hidden = visible.length - shown.length
+
+  const toggleKind = (kind: RelationKind) => {
+    setFilter((prev) => {
+      const cur = prev.senseId === senseId ? prev.off : []
+      const next = cur.includes(kind) ? cur.filter((k) => k !== kind) : [...cur, kind]
+      return { senseId, off: next }
+    })
+  }
+
+  // 一兩個鄰居時左右排開、圖矮一點；3–12 個單圈；超過 12 個改為交錯雙圈（內外圈錯開避免疊字）
   const flat = shown.length <= 2
-  const H = flat ? 110 : 280
+  const doubleRing = shown.length > SINGLE_RING_MAX
+  const W = doubleRing ? 600 : 560
+  const H = flat ? 110 : doubleRing ? 340 : 280
   const CY = H / 2
+  const RX = 205
+  const RY = 100
   // 只有一個鄰居時，中心與鄰居一起置中
   const CX = shown.length === 1 ? W / 2 - RX / 2 : W / 2
   const position = (i: number) => {
-    const angle = (flat ? 0 : -Math.PI / 2) + (2 * Math.PI * i) / shown.length
-    return { x: CX + RX * Math.cos(angle), y: CY + RY * Math.sin(angle) }
+    const angle = (flat ? 0 : -Math.PI / 2) + (2 * Math.PI * i) / Math.max(1, shown.length)
+    const rx = doubleRing ? (i % 2 === 0 ? 232 : 150) : RX
+    const ry = doubleRing ? (i % 2 === 0 ? 132 : 84) : RY
+    return { x: CX + rx * Math.cos(angle), y: CY + ry * Math.sin(angle) }
   }
 
   const node = (n: Neighbor, i: number) => {
@@ -62,7 +89,7 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
     const go = onNavigate ? () => onNavigate(n.sense.id) : undefined
     return (
       <g
-        key={n.sense.id}
+        key={`${n.kind}:${n.sense.id}`}
         className={`lg-node ${n.kind}${go ? ' clickable' : ''}`}
         transform={`translate(${x} ${y})`}
         role={go ? 'button' : undefined}
@@ -96,10 +123,10 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
 
   return (
     <figure className="local-graph">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={m.graph(senseTitle(graph, center))}>
+      <svg className={doubleRing ? 'double-ring' : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={m.graph(senseTitle(graph, center))}>
         {shown.map((n, i) => {
           const { x, y } = position(i)
-          return <line key={n.sense.id} className={`lg-edge ${n.kind}`} x1={CX} y1={CY} x2={x} y2={y} />
+          return <line key={`${n.kind}:${n.sense.id}`} className={`lg-edge ${n.kind}`} x1={CX} y1={CY} x2={x} y2={y} />
         })}
         <g className="lg-center" transform={`translate(${CX} ${CY})`}>
           <circle r={9} />
@@ -115,11 +142,22 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
         )}
       </svg>
       <figcaption className="lg-legend">
-        {kinds.map((k) => (
-          <span key={k} className={`lg-key ${k}`}>
-            {rel[k]}
-          </span>
-        ))}
+        {kinds.map((k) => {
+          const active = !offSet.has(k)
+          return (
+            <button
+              key={k}
+              type="button"
+              className={`lg-key ${k}${active ? '' : ' is-off'}`}
+              aria-pressed={active}
+              aria-label={m.toggleKind(rel[k])}
+              onClick={() => toggleKind(k)}
+            >
+              <span>{rel[k]}</span>
+              <span className="lg-key-count">{countByKind.get(k)}</span>
+            </button>
+          )
+        })}
       </figcaption>
     </figure>
   )

@@ -220,7 +220,10 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
     const selfNorm = normalizeForm(lexeme.form)
     const collect = (kind: RelationKind, lang: string, forms: string[], excludeSelf: boolean) => {
       const linked = new Set(
-        (kind === 'translation' ? graph.translations(sense.id, lang) : graph.related(sense.id, kind)).map((w) => normalizeForm(w.lexeme.form)),
+        [
+          ...(kind === 'translation' ? graph.translations(sense.id, lang) : graph.related(sense.id, kind)),
+          ...(kind === 'contrast' ? [...graph.related(sense.id, 'synonym'), ...graph.related(sense.id, 'antonym')] : []),
+        ].map((w) => normalizeForm(w.lexeme.form)),
       )
       const seen = new Set<string>()
       return forms.flatMap((form) => {

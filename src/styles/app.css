@@ -2414,14 +2414,57 @@ button.chip.recommend:hover:not(:disabled) {
   flex-wrap: wrap;
   align-items: center;
   gap: var(--space-2) var(--space-3);
+  min-height: 34px;
+}
+
+.card-status-row .status-dot {
+  display: inline-flex;
+  align-items: center;
+  flex: none;
+  min-width: 4.5rem;
+  white-space: nowrap;
+}
+
+:root:lang(en) .card-status-row .status-dot {
+  min-width: 6.2rem;
+}
+
+.card-status-next {
+  flex: 1 1 auto;
+  min-width: 0;
 }
 
 .card-status-actions {
   display: flex;
-  flex-wrap: wrap;
+  flex-wrap: nowrap;
   align-items: center;
-  gap: var(--space-2) var(--space-3);
+  gap: var(--space-2);
   margin-left: auto;
+}
+
+.card-status-toggle {
+  flex: none;
+  min-width: 5.5rem;
+  height: 34px;
+  padding: 0 var(--space-3);
+  white-space: nowrap;
+}
+
+:root:lang(en) .card-status-toggle {
+  min-width: 7.5rem;
+}
+
+.card-status-archive {
+  border-color: var(--border-strong);
+  background: transparent;
+  color: var(--text-secondary);
+  font-weight: 500;
+}
+
+.card-status-archive:hover:not(:disabled) {
+  border-color: var(--accent-border);
+  background: var(--bg-hover);
+  color: var(--text-primary);
 }
 
 .sense-group > .card-status {
@@ -2928,6 +2971,10 @@ button.ghost-button.relation-add-button {
   overflow: visible;
 }
 
+.local-graph svg.double-ring {
+  max-height: 330px;
+}
+
 .lg-edge {
   stroke: var(--relation);
   stroke-width: 1.5;
@@ -3027,7 +3074,7 @@ button.ghost-button.relation-add-button {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  gap: var(--space-3);
+  gap: var(--space-2);
   color: var(--text-muted);
   font-size: 0.78rem;
 }
@@ -3036,6 +3083,29 @@ button.ghost-button.relation-add-button {
   display: inline-flex;
   align-items: center;
   gap: 6px;
+  padding: 3px 9px;
+  border: 1px solid transparent;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-secondary);
+  font-size: 0.78rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.lg-key:hover:not(:disabled) {
+  border-color: var(--border-subtle);
+  background: var(--bg-hover);
+  color: var(--text-primary);
+}
+
+.lg-key.is-off {
+  opacity: 0.42;
+}
+
+.lg-key-count {
+  color: var(--text-muted);
+  font-variant-numeric: tabular-nums;
 }
 
 .lg-key::before {
@@ -3175,17 +3245,20 @@ button.card-front-text {
 
 /* 卡片狀態列裡的熟練度下拉（手動調整 Lv.0–Lv.6） */
 .mastery-select {
-  width: auto;
-  min-width: 0;
+  flex: none;
+  width: 4.5rem;
+  min-width: 4.5rem;
 }
 
 .mastery-select .select-trigger {
   gap: 4px;
-  min-height: 0;
-  padding: 2px 8px;
-  border-radius: 999px;
+  height: 28px;
+  min-height: 28px;
+  padding: 0 9px 0 11px;
+  border-radius: var(--radius-pill);
   font-size: 0.78rem;
   font-weight: 500;
+  font-variant-numeric: tabular-nums;
 }
 
 .mastery-select.mastered .select-trigger {

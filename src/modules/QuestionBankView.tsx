@@ -28,6 +28,9 @@ const M = defineMessages({
     typeLabel: '題型',
     stateLabel: '狀態',
     masteryLabel: '熟練度',
+    sortLabel: '排序',
+    sorts: { default: '預設順序', due: '到期日', linksAsc: '連結最少', linksDesc: '連結最多' } as Record<Sort, string>,
+    links: (n: number) => `${n} 連結`,
     all: '全部',
     states: { all: '全部', locked: '鎖定', new: '還沒學', archived: '封存', reviewing: '複習中', due: '今天到期' } as Record<StateFilter, string>,
     masteries: {
@@ -63,6 +66,9 @@ const M = defineMessages({
     typeLabel: 'Type',
     stateLabel: 'Status',
     masteryLabel: 'Mastery',
+    sortLabel: 'Sort',
+    sorts: { default: 'Default', due: 'Due date', linksAsc: 'Fewest links', linksDesc: 'Most links' } as Record<Sort, string>,
+    links: (n: number) => `${n} link${n === 1 ? '' : 's'}`,
     all: 'All',
     states: { all: 'All', locked: 'Locked', new: 'Not started', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today' } as Record<StateFilter, string>,
     masteries: {
@@ -99,18 +105,24 @@ type MasteryFilter = (typeof MASTERY_FILTERS)[number]
 
 type TypeFilter = 'all' | QuestionType
 
+const SORTS = ['default', 'due', 'linksAsc', 'linksDesc'] as const
+type Sort = (typeof SORTS)[number]
+
 interface QuestionRow {
   question: Question
   state?: ReviewState
   status: CardStatus | 'locked'
   level: number
   due: boolean
+  dueDate?: string
   missing: boolean
   promptText: string
   hintText: string
   answerText: string
   explanationText: string
   linkedForms: string[]
+  /** 連結到有效詞義與文章的數量 */
+  links: number
 }
 
 const PAGE_SIZE = 25
@@ -147,6 +159,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
+  const [sort, setSort] = useState<Sort>('default')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [addOpen, setAddOpen] = useState(false)
   const [page, setPageState] = useState({ key: '', n: 0 })
@@ -168,12 +181,14 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         status,
         level: masteryOf(state),
         due: status !== 'locked' && dueOf(state, today),
+        dueDate: status === 'reviewing' ? state?.dueDate : undefined,
         missing,
         promptText: q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'),
         hintText: missing ? m.missing(languageName(systemLang)) : (questionHint(q, systemLang) ?? ''),
         answerText: answerSummary(q),
         explanationText: questionTextIn(q, 'explanation', systemLang) ?? '',
         linkedForms: [...new Set(linkedForms)],
+        links: linkedForms.length + (q.passageId ? 1 : 0),
       }
     })
   }, [graph, progress, systemLang, today, m])
@@ -219,7 +234,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return inLang.filter((r) => {
+    const list = inLang.filter((r) => {
       if (!matchesType(r, typeFilter) || !matchesState(r, stateFilter) || !matchesMastery(r, masteryFilter)) return false
       if (!q) return true
       return (
@@ -231,10 +246,14 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         r.linkedForms.some((f) => f.toLowerCase().includes(q))
       )
     })
-  }, [inLang, query, typeFilter, stateFilter, masteryFilter])
+    if (sort === 'due') return [...list].sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'))
+    if (sort === 'linksAsc') return [...list].sort((a, b) => a.links - b.links)
+    if (sort === 'linksDesc') return [...list].sort((a, b) => b.links - a.links)
+    return list
+  }, [inLang, query, typeFilter, stateFilter, masteryFilter, sort])
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const filterKey = JSON.stringify([query, typeFilter, stateFilter, masteryFilter, langs])
+  const filterKey = JSON.stringify([query, typeFilter, stateFilter, masteryFilter, sort, langs])
   const pageIndex = Math.min(page.key === filterKey ? page.n : 0, totalPages - 1)
   const pageRows = rows.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE)
   const goTo = (n: number) => {
@@ -343,6 +362,16 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                   onChange={(v) => setMasteryFilter(v as MasteryFilter)}
                 />
               </div>
+              <div className="filter-picker">
+                <span className="filter-picker-label">{m.sortLabel}</span>
+                <Select
+                  className="library-select"
+                  ariaLabel={m.sortLabel}
+                  value={sort}
+                  options={SORTS.map((s) => ({ value: s, label: m.sorts[s] }))}
+                  onChange={(v) => setSort(v as Sort)}
+                />
+              </div>
             </div>
             <div className="library-meta">
               <span>{m.total(rows.length)}</span>
@@ -384,6 +413,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                             {tag}
                           </span>
                         ))}
+                        {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}
                       </div>
                       <p className="qbank-prompt" lang={q.lang}>
                         {row.promptText}

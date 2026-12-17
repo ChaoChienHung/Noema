@@ -11,7 +11,7 @@ import { CardPeek } from '../components/CardPeek.tsx'
 import { startTrail, type Trail } from '../bookmarks.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
-import { matchesFilter, REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
+import { matchesFilter, REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
 import { createPortal } from 'react-dom'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { senseTitle } from '../senseLabel.ts'
@@ -139,6 +139,8 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const [error, setError] = useState<string>()
   /** 剛升到已熟練的項目：提示一下 */
   const [ask, setAsk] = useState<{ label: string }>()
+  /** 練習題按「檢查」後鎖定在畫面上看解析，同時立刻同步進度；按繼續才解除 */
+  const [pinned, setPinned] = useState<ReviewItem>()
 
   const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords } = queue
   // 題型篩選（多選）：只列有題目的題型；沒存是全部題型
@@ -158,8 +160,9 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const showAll = () => {
     updateSettings({ reviewTypes: undefined })
     setRevealed(false)
+    setPinned(undefined)
   }
-  const current = due[0]
+  const current = pinned ?? due[0]
   const currentId = current === undefined ? undefined : reviewItemId(current)
   const currentType = current?.kind
   const item = useMemo(
@@ -262,6 +265,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           onChange={(reviewTypes) => {
             updateSettings({ reviewTypes })
             setRevealed(false)
+            setPinned(undefined)
           }}
           onSelectAll={showAll}
         />
@@ -372,17 +376,21 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
             exercise={exercise}
             busy={busy}
             onAnswered={(correct) => {
+              // 鎖定目前這題讓回饋留在畫面上，同時立即寫入並刷新 App 進度，
+              // 避免沒按繼續就切去其他分頁、回來後又重新問同一題。
+              setPinned(current)
               setBusy(true)
               api
                 .review(item.itemType, item.itemId, correct ? CORRECT_GRADE : WRONG_GRADE, settings.reviewAnchor)
-                .then((next) => {
+                .then(async (next) => {
                   setError(undefined)
                   noteMastered(next)
+                  await onChange()
                 })
                 .catch((err) => setError(err instanceof ApiError ? err.message : String(err)))
                 .finally(() => setBusy(false))
             }}
-            onNext={() => void onChange()}
+            onNext={() => setPinned(undefined)}
           />
         ) : (
           <p className="muted">{m.noExercise}</p>
