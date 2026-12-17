@@ -156,6 +156,14 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     preview(result.cards)
   }
 
+  async function parseAndAdd() {
+    const result = parseCardReply(reply, { cardLang })
+    if (!result.ok) return report(b.parseFailed, result.issues)
+    const built = planBatch(graph, result.cards, cardLang)
+    setReply('')
+    await saveItems(built)
+  }
+
   /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
   async function copyPrompt(text = prompt): Promise<boolean> {
     if (!text) return false
@@ -182,17 +190,18 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
 
   const accepted = items.filter((item) => item.accepted).length
 
-  async function save() {
-    if (!accepted) return
+  async function saveItems(list: BatchItem[]) {
+    const count = list.filter((item) => item.accepted).length
+    if (!count) return
     setBusy(true)
     try {
-      const { draft, senseIds, placeholders, skipped } = buildBatchDraft(graph, items, cardLang, systemLang)
+      const { draft, senseIds, placeholders, skipped } = buildBatchDraft(graph, list, cardLang, systemLang)
       await api.importContent(toExchangeFile(draft))
       if (startNow) for (const id of senseIds) if (id) await api.setArchived({ itemType: 'sense', itemId: id }, false)
       setItems([])
       setPrompt(undefined)
       report(
-        m.added(accepted, startNow, placeholders, skipped),
+        m.added(count, startNow, placeholders, skipped),
       )
       await onChange()
     } catch (err) {
@@ -201,6 +210,8 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
       setBusy(false)
     }
   }
+
+  const save = () => saveItems(items)
 
   const langOptions = LANGUAGES.filter((l) => l.code !== cardLang).map((l) => ({ value: l.code, label: languageName(l.code) }))
 
@@ -286,9 +297,14 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
             <span className="field-label">{b.step2}</span>
             <textarea rows={6} value={reply} aria-label={b.reply} placeholder={'```json\n{"cards": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
           </div>
-          <button className="primary" disabled={!reply.trim()} onClick={parseReply}>
-            {b.parse}
-          </button>
+          <div className="bridge-actions">
+            <button type="button" className="ghost-button" disabled={busy || !reply.trim()} onClick={parseReply}>
+              {b.parse}
+            </button>
+            <button type="button" className="primary" disabled={busy || !reply.trim()} onClick={() => void parseAndAdd()}>
+              {b.parseAndAdd}
+            </button>
+          </div>
         </div>
       )}
 
@@ -326,6 +342,16 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
                       <span className="sense-note-label">{m.usage}</span>
                       {c.note}
                     </p>
+                  )}
+                  {c.collocations.length > 0 && (
+                    <ul className="collocations">
+                      {c.collocations.map((col) => (
+                        <li key={col.text} className="collocation-chip">
+                          <span lang={cardLang}>{col.text}</span>
+                          {col.translation && <span className="collocation-translation">{col.translation}</span>}
+                        </li>
+                      ))}
+                    </ul>
                   )}
                   {c.examples.length > 0 && (
                     <ul className="examples">

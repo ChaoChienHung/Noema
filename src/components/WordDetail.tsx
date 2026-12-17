@@ -58,6 +58,7 @@ const M = defineMessages({
     definition: '定義',
     etymology: '詞根／詞源',
     usage: '補充說明',
+    collocations: '搭配詞',
     examples: '例句',
     noDef: '尚未新增定義',
     noUsage: '尚未新增補充說明',
@@ -106,6 +107,7 @@ const M = defineMessages({
     definition: 'Definition',
     etymology: 'Root / Etymology',
     usage: 'Usage',
+    collocations: 'Collocations',
     examples: 'Examples',
     noDef: 'No definition yet',
     noUsage: 'No usage note yet',
@@ -547,6 +549,22 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           )}
           {!note && !compact && <p className="sense-empty">{m.noUsage}</p>}
           </div>}
+          {(sense.collocations?.length ?? 0) > 0 && (
+            <div className="sense-field">
+              <span className="sense-field-label">{m.collocations}</span>
+              <ul className="collocations">
+                {sense.collocations!.map((col, i) => {
+                  const translation = mono ? undefined : col.translations?.[settings.systemLang]
+                  return (
+                    <li key={i} className="collocation-chip">
+                      <span lang={lexeme.lang}>{col.text}</span>
+                      {translation && <span className="collocation-translation">{translation}</span>}
+                    </li>
+                  )
+                })}
+              </ul>
+            </div>
+          )}
           {(sense.examples.length > 0 || !compact) && <div className="sense-field">
           {!compact && <span className="sense-field-label">{m.examples}</span>}
           {sense.examples.length > 0 && (

@@ -40,7 +40,7 @@ const P = defineMessages({
     accepted: '可接受寫法1|可接受寫法2',
     hintNoAnswer: '…（選填，不包含答案）',
     blank: '…{{答案}}…',
-    word: '詞', definition: '定義', synonyms: '同義詞', sep: '：',
+    word: '詞', definition: '定義', collocations: '搭配詞', synonyms: '同義詞', sep: '：',
     intro: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的詞語，出 ${n} 題練習題給學${learn}的人。`,
     introFree: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的規則與素材，出 ${n} 題練習題給學${learn}的人。`,
     typesHead: '## 題型',
@@ -76,7 +76,7 @@ const P = defineMessages({
     accepted: 'accepted form 1|accepted form 2',
     hintNoAnswer: '… (optional, must not contain the answer)',
     blank: '…{{answer}}…',
-    word: 'Word', definition: 'Definition', synonyms: 'Synonyms', sep: ': ',
+    word: 'Word', definition: 'Definition', collocations: 'Collocations', synonyms: 'Synonyms', sep: ': ',
     intro: (learn: string, n: number) => `You write ${learn} language tests. Using the words below, write ${n} practice questions for ${learn} learners.`,
     introFree: (learn: string, n: number) => `You write ${learn} language tests. Using the rules and material below, write ${n} practice questions for ${learn} learners.`,
     typesHead: '## Question types',
@@ -133,10 +133,12 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
       opts.systemLang === opts.learnLang ? '' : graph.translations(sid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
     const synonyms = graph.synonyms(sid).map((w) => w.lexeme.form).join(' / ')
     const definition = definitionIn(word, opts.systemLang)
+    const collocations = (word.sense.collocations ?? []).map((c) => c.text).join(' / ')
     const line = (label: string, value: string) => `  ${label}${t.sep}${value}`
     const parts = [`- senseId: ${sid}`, line(t.word, word.lexeme.form)]
     if (translations) parts.push(line(system, translations))
     if (definition) parts.push(line(t.definition, definition))
+    if (collocations) parts.push(line(t.collocations, collocations))
     if (synonyms) parts.push(line(t.synonyms, synonyms))
     return [parts.join('\n')]
   })

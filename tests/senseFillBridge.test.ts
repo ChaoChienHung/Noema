@@ -83,5 +83,16 @@ describe('AI 填寫', () => {
     expect(bare.ok && bare.fill.synonyms).toEqual([])
     expect(bare.ok && bare.fill.antonyms).toEqual([])
     expect(bare.ok && bare.fill.contrasts).toEqual([])
+    expect(bare.ok && bare.fill.collocations).toEqual([])
+  })
+
+  it('Prompt 與解析支援 collocations（含選填翻譯）', () => {
+    const p = buildSenseFillPrompt(graph, { senseId: 's.makan', systemLang: 'zh-Hant', current: { collocations: ['makan siang'] } })!
+    expect(p).toContain('"collocations"')
+    expect(p).toContain('- 目前的搭配詞：makan siang')
+    const ok = parseSenseFillReply(
+      JSON.stringify({ definition: '吃', collocations: [{ text: 'makan malam', translation: '吃晚餐' }] }),
+    )
+    expect(ok.ok && ok.fill.collocations).toEqual([{ text: 'makan malam', translation: '吃晚餐' }])
   })
 })

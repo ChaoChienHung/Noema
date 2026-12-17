@@ -18,6 +18,7 @@ export interface Draft {
     noteTranslations?: Record<string, string>
     partOfSpeech?: PartOfSpeech
     pronunciation?: string
+    collocations?: { text: string; translations?: Record<string, string> }[]
     examples: { text: string; translations?: Record<string, string> }[]
     source: Source
   }[]
@@ -44,6 +45,7 @@ export function addSense(
     pronunciation?: string
     etymology?: string
     partOfSpeech?: PartOfSpeech
+    collocations?: { text: string; translations?: Record<string, string> }[]
     definitions?: Record<string, string>
     notes?: Record<string, string>
     example?: string
@@ -80,6 +82,7 @@ export function addSense(
     ...(notes.definitionTranslations ? { noteTranslations: notes.definitionTranslations } : {}),
     ...(extra.partOfSpeech ? { partOfSpeech: extra.partOfSpeech } : {}),
     ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
+    ...(extra.collocations?.length ? { collocations: extra.collocations } : {}),
     examples: extra.example?.trim() ? [exampleOf(extra.example, extra.exampleTranslations)] : [],
     source: extra.source ?? 'manual',
   })

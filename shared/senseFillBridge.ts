@@ -31,6 +31,12 @@ export const senseFillSchema = z.object({
   note: text.optional().catch(undefined),
   /** 詞根／詞源（選填）：詞根、詞綴拆解或漢字詞源；沒有就留空 */
   etymology: text.optional().catch(undefined),
+  /** 常見搭配詞（選填，0–5 個） */
+  collocations: z
+    .array(z.object({ text, translation: text.optional().catch(undefined) }))
+    .max(5)
+    .catch([])
+    .default([]),
   examples: z
     .array(z.object({ text, translation: text.optional().catch(undefined) }))
     .max(3)
@@ -54,6 +60,7 @@ export const senseFillCurrentSchema = z.object({
   originalDefinition: z.string().max(2000).optional(),
   note: z.string().max(2000).optional(),
   etymology: z.string().max(1000).optional(),
+  collocations: z.array(z.string().max(300)).max(10).optional(),
   examples: z.array(z.string().max(1000)).max(10).optional(),
 })
 export type SenseFillCurrent = z.infer<typeof senseFillCurrentSchema>
@@ -80,6 +87,7 @@ const P = defineMessages({
     def: (lang: string) => `${lang}定義`,
     note: '補充說明',
     etymology: '詞根／詞源',
+    collocations: '搭配詞',
     examples: '例句',
     others: '這個詞的其他意思（不要寫成這些意思）',
     sep: '：',
@@ -90,8 +98,8 @@ const P = defineMessages({
     rules: (card: string, system: string, mono: boolean, pos: string, regs: string) => [
       `1. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。register 是語體：${regs}（正式、中性、口語），看不出來就不寫。`,
       `2. definition 用${system}寫，一句話講清楚這個意思，不要寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫。`}已經有定義時，沿著它的意思寫（可以改得更清楚），不要換成別的意思。`,
-      `3. note 用${system}寫 1–2 句：語感、正式程度、常見搭配或和近義詞的差別，不要重複定義。etymology 是詞根、詞綴拆解或漢字詞源（用${system}寫 1 句，選填；沒有明確詞源就不寫，不要硬湊）。`,
-      `4. examples 1–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；自然、有語境，看得出是這個意思。不要和目前的例句重複。`,
+      `3. note 用${system}寫 1–2 句：語感、正式程度或和近義詞的差別，不要重複定義。etymology 是詞根、詞綴拆解或漢字詞源（用${system}寫 1 句，選填；沒有明確詞源就不寫，不要硬湊）。`,
+      `4. collocations 0–4 個這個意思常見的固定搭配詞，用${card}寫${mono ? '' : `，translation 是簡短的${system}翻譯`}；沒有就留空陣列，不要硬湊。examples 1–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；自然、有語境，看得出是這個意思。不要和目前的例句重複。`,
       `5. synonyms（同義詞）、antonyms（反義詞）、contrasts（容易混淆，拼法、讀音或意思相近）只寫${card}裡這個意思真的對應得到的常用詞（各 0–3 個，只寫詞、不加說明）；有的話寫，沒有就留空陣列，不要硬湊。上面已經有的不要重複；已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。`,
       '6. 只回傳一個 JSON（可以放在 ```json 區塊裡），不要其他文字。',
     ],
@@ -114,6 +122,7 @@ const P = defineMessages({
     def: (lang: string) => `${lang} definition`,
     note: 'usage note',
     etymology: 'root / etymology',
+    collocations: 'collocations',
     examples: 'examples',
     others: "This word's other meanings (don't write these)",
     sep: ': ',
@@ -124,8 +133,8 @@ const P = defineMessages({
     rules: (card: string, system: string, mono: boolean, pos: string, regs: string) => [
       `1. partOfSpeech is this meaning's part of speech, one of ${pos} (use idiom for idioms and set phrases, classifier for measure words). register is one of ${regs}; leave it out if unclear.`,
       `2. definition is one sentence in ${system} that makes this meaning clear, without the part of speech. ${mono ? '' : `originalDefinition is the same definition in ${card}. `}If there is already a definition, keep its meaning (you may make it clearer); don't switch to another meaning.`,
-      `3. note is 1–2 sentences in ${system}: nuance, formality, common collocations or how it differs from near-synonyms. Don't repeat the definition. etymology is a short root/affix breakdown or character origin in ${system} (optional; omit if none — don't force it).`,
-      `4. examples: 1–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`}, with enough context to show this meaning. Don't repeat current examples.`,
+      `3. note is 1–2 sentences in ${system}: nuance, formality or how it differs from near-synonyms. Don't repeat the definition. etymology is a short root/affix breakdown or character origin in ${system} (optional; omit if none — don't force it).`,
+      `4. collocations: 0–4 common collocations for this meaning in ${card}${mono ? '' : `, with a short translation in ${system}`}; leave empty if none — don't force it. examples: 1–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`}, with enough context to show this meaning. Don't repeat current examples.`,
       `5. synonyms, antonyms, and contrasts (words easily confused in spelling, pronunciation, or meaning): 0–3 commonly used ${card} words for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. Don't repeat ones already listed above, and do not put words already in synonyms or antonyms into contrasts.`,
       '6. Reply with a single JSON object only (a ```json block is fine), nothing else.',
     ],
@@ -171,6 +180,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     ...(!mono && has(cur.originalDefinition) ? [line(t.current(t.def(card)), cur.originalDefinition!.trim())] : []),
     ...(has(cur.note) ? [line(t.current(t.note), cur.note!.trim())] : []),
     ...(has(etym) ? [line(t.current(t.etymology), etym!.trim())] : []),
+    ...(cur.collocations?.some(has) ? [line(t.current(t.collocations), cur.collocations.filter(has).join(' / '))] : []),
     ...(cur.examples?.some(has) ? [line(t.current(t.examples), cur.examples.filter(has).join(' / '))] : []),
     ...(others.length
       ? [
@@ -192,6 +202,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     ...(mono ? {} : { originalDefinition: t.sample(card) }),
     note: t.sample(system),
     etymology: t.sample(system),
+    collocations: [mono ? { text: '…' } : { text: t.sample(card), translation: t.sample(system) }],
     examples: [mono ? { text: '…' } : { text: t.sample(card), translation: t.sample(system) }],
     translations: mono ? [] : [t.sample(system)],
     synonyms: [t.sample(card)],

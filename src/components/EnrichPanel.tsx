@@ -141,14 +141,17 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   }
   const request = { senseIds: selected, learnLang, systemLang, notes }
 
-  const preview = (items: SenseEnrichment[]) => {
-    const list = items.flatMap((item) => {
+  const toPreviews = (items: SenseEnrichment[]) =>
+    items.flatMap((item) => {
       const word = graph.word(item.senseId)
       const next = word && enrichedSense(word, item, systemLang)
       if (!word || !next) return []
       const before = noteIn(word, systemLang)
       return [{ next, note: before ? undefined : noteIn({ ...word, sense: next }, systemLang), examples: next.examples.slice(word.sense.examples.length) }]
     })
+
+  const preview = (items: SenseEnrichment[]) => {
+    const list = toPreviews(items)
     setPreviews(list)
     setAccepted(new Set(list.map((p) => p.next.id)))
     report(list.length ? m.preview(list.length) : m.nothing)
@@ -174,6 +177,15 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
     preview(result.items)
   }
 
+  async function parseAndSave() {
+    const result = parseEnrichReply(reply, new Set(selected))
+    if (!result.ok) return report(b.parseFailed, result.issues)
+    const list = toPreviews(result.items)
+    if (!list.length) return report(m.nothing)
+    setReply('')
+    await saveSenses(list.map((p) => p.next))
+  }
+
   /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
   async function copyPrompt(text = prompt): Promise<boolean> {
     if (!text) return false
@@ -183,8 +195,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
     return ok
   }
 
-  async function save() {
-    const senses = previews.filter((p) => accepted.has(p.next.id)).map((p) => p.next)
+  async function saveSenses(senses: Sense[]) {
     if (!senses.length) return
     setBusy(true)
     try {
@@ -200,6 +211,8 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
       setBusy(false)
     }
   }
+
+  const save = () => saveSenses(previews.filter((p) => accepted.has(p.next.id)).map((p) => p.next))
 
   const toggle = (id: string) => setPicked(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
   const tooMany = selected.length > ENRICH_BATCH_LIMIT
@@ -288,9 +301,14 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
                 <span className="field-label">{b.step2}</span>
                 <textarea rows={6} value={reply} aria-label={b.reply} placeholder={'```json\n{"senses": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
               </div>
-              <button className="primary" disabled={!reply.trim()} onClick={parseReply}>
-                {b.parse}
-              </button>
+              <div className="bridge-actions">
+                <button type="button" className="ghost-button" disabled={busy || !reply.trim()} onClick={parseReply}>
+                  {b.parse}
+                </button>
+                <button type="button" className="primary" disabled={busy || !reply.trim()} onClick={() => void parseAndSave()}>
+                  {b.parseAndSave}
+                </button>
+              </div>
             </div>
           )}
 

@@ -83,11 +83,13 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
     if (!item.accepted) return undefined
     const c = item.card
     const [first, ...rest] = c.examples
-    const translationOf = (e?: AiCard['examples'][number]) => (e?.translation && !mono ? { [systemLang]: e.translation } : {})
+    const translationOf = (e?: { text: string; translation?: string }) => (e?.translation && !mono ? { [systemLang]: e.translation } : {})
+    const collocations = (c.collocations ?? []).map((col) => exampleOf(col.text, translationOf(col)))
     const id = addSense(graph, draft, cardLang, c.form, {
       pronunciation: c.pronunciation,
       etymology: c.etymology,
       partOfSpeech: c.partOfSpeech,
+      collocations,
       definitions: { [systemLang]: c.definition, ...(c.originalDefinition && !mono ? { [cardLang]: c.originalDefinition } : {}) },
       notes: c.note ? { [systemLang]: c.note } : {},
       example: first?.text,

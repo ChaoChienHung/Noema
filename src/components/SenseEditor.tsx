@@ -30,7 +30,12 @@ const M = defineMessages({
     required: (lang: string) => `用${lang}寫，必填`,
     optional: (lang: string) => `用${lang}寫，選填`,
     usage: '補充說明',
-    usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
+    usageHint: (lang: string) => `用${lang}寫，選填：語感、正式程度、地區差異…`,
+    collocations: '搭配詞',
+    collocationLabel: (lang: string) => `搭配詞（${lang}）`,
+    collocationHint: (lang: string) => `${lang}的搭配詞`.trim(),
+    removeCollocation: '刪除這個搭配詞',
+    addCollocation: '加搭配詞',
     examples: '例句',
     exampleLabel: (lang: string) => `例句（${lang}）`,
     sentence: (lang: string) => `${lang}的句子`.trim(),
@@ -55,7 +60,12 @@ const M = defineMessages({
     required: (lang: string) => `In ${lang.trim()}, required`,
     optional: (lang: string) => `In ${lang.trim()}, optional`,
     usage: 'Usage note',
-    usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, collocations, formality, regional use…`,
+    usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, formality, regional use…`,
+    collocations: 'Collocations',
+    collocationLabel: (lang: string) => `Collocation (${lang})`,
+    collocationHint: (lang: string) => `A collocation in ${lang.trim()}`,
+    removeCollocation: 'Remove this collocation',
+    addCollocation: 'Add collocation',
     examples: 'Examples',
     exampleLabel: (lang: string) => `Example (${lang})`,
     sentence: (lang: string) => `A sentence in ${lang.trim()}`,
@@ -110,6 +120,9 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
   const [partOfSpeech, setPartOfSpeech] = useState<PartOfSpeech | ''>(sense.partOfSpeech ?? '')
   const [pronunciation, setPronunciation] = useState(sense.pronunciation ?? '')
   const [register, setRegister] = useState<NonNullable<Sense['register']> | ''>(sense.register ?? '')
+  const [collocations, setCollocations] = useState(
+    (sense.collocations ?? []).map((col) => ({ key: crypto.randomUUID(), text: col.text, translation: col.translations?.[systemLang] ?? '', rest: col.translations })),
+  )
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
   )
@@ -121,7 +134,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
 
   function build(): Sense {
-    const { definition: _d, definitionTranslations: _t, note: _n, noteTranslations: _nt, partOfSpeech: _p, pronunciation: _pr, register: _rg, ...rest } = withNoteIn(word, systemLang, note)
+    const { definition: _d, definitionTranslations: _t, note: _n, noteTranslations: _nt, partOfSpeech: _p, pronunciation: _pr, register: _rg, collocations: _col, ...rest } = withNoteIn(word, systemLang, note)
     const translations = { ...sense.definitionTranslations }
     let own: string | undefined
     if (sameLang) own = definition.trim() || undefined
@@ -130,6 +143,12 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       if (definition.trim()) translations[systemLang] = definition.trim()
       else delete translations[systemLang]
     }
+    const nextCollocations = collocations
+      .filter((col) => col.text.trim())
+      .map((col) => {
+        const others = Object.fromEntries(Object.entries(col.rest ?? {}).filter(([l]) => l !== systemLang))
+        return exampleOf(col.text, mono ? others : { ...others, [systemLang]: col.translation })
+      })
     return {
       ...rest,
       ...(own ? { definition: own } : {}),
@@ -139,6 +158,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       ...(partOfSpeech ? { partOfSpeech } : {}),
       ...(pronunciation.trim() ? { pronunciation: pronunciation.trim() } : {}),
       ...(register ? { register } : {}),
+      ...(nextCollocations.length ? { collocations: nextCollocations } : {}),
       examples: examples
         .filter((ex) => ex.text.trim())
         .map((ex) => {
@@ -226,11 +246,16 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       ...collect('contrast', lexeme.lang, f.contrasts, true),
     ]
     if (nextSuggested.length) setSuggested(nextSuggested)
+    const hasCollocations = collocations.some((col) => col.text.trim())
+    if (f.collocations.length && (replace || !hasCollocations))
+      setCollocations(f.collocations.map((col) => ({ key: crypto.randomUUID(), text: col.text, translation: mono ? '' : (col.translation ?? ''), rest: undefined })))
     const hasExamples = examples.some((ex) => ex.text.trim())
     if (f.examples.length && (replace || !hasExamples))
       setExamples(f.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: mono ? '' : (ex.translation ?? ''), rest: undefined })))
   }
 
+  const updateCollocation = (key: string, patch: Partial<{ text: string; translation: string }>) =>
+    setCollocations((list) => list.map((col) => (col.key === key ? { ...col, ...patch } : col)))
   const updateExample = (key: string, patch: Partial<{ text: string; translation: string }>) =>
     setExamples((list) => list.map((ex) => (ex.key === key ? { ...ex, ...patch } : ex)))
 
@@ -249,6 +274,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
             originalDefinition: sameLang ? undefined : ownDefinition,
             note,
             etymology: lexeme.etymology,
+            collocations: collocations.map((col) => col.text),
             examples: examples.map((ex) => ex.text),
           }}
           onFill={fill}
@@ -358,6 +384,48 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
           onChange={(e) => setNote(e.target.value)}
         />
       </label>
+      <div className="field">
+        <FieldLabel text={m.collocations} lang={lexeme.lang} optional />
+        {collocations.map((col) => (
+          <div key={col.key} className="example-edit">
+            <div className="example-edit-fields">
+              <input
+                lang={lexeme.lang}
+                aria-label={m.collocationLabel(own.trim())}
+                placeholder={m.collocationHint(own)}
+                value={col.text}
+                onChange={(e) => updateCollocation(col.key, { text: e.target.value })}
+              />
+              {!mono && (
+                <label className="field">
+                  <span className="example-input-label">{m.translationLabel(system.trim())}</span>
+                  <input
+                    lang={systemLang}
+                    placeholder={m.translationHint(system)}
+                    value={col.translation}
+                    onChange={(e) => updateCollocation(col.key, { translation: e.target.value })}
+                  />
+                </label>
+              )}
+            </div>
+            <button
+              type="button"
+              className="icon-button example-remove"
+              aria-label={m.removeCollocation}
+              onClick={() => setCollocations((list) => list.filter((x) => x.key !== col.key))}
+            >
+              <Icon name="close" size={14} />
+            </button>
+          </div>
+        ))}
+        <button
+          type="button"
+          className="ghost-button small"
+          onClick={() => setCollocations((list) => [...list, { key: crypto.randomUUID(), text: '', translation: '', rest: undefined }])}
+        >
+          <Icon name="plus" size={14} /> {m.addCollocation}
+        </button>
+      </div>
       <div className="field">
         <FieldLabel text={m.examples} lang={lexeme.lang} optional />
         {examples.map((ex) => (

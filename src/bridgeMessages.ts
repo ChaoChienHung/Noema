@@ -14,7 +14,9 @@ export const BRIDGE = defineMessages({
     copyAgain: '再複製一次',
     step2: '2. 把 LLM 的回答整段貼回來',
     reply: 'LLM 的回答',
-    parse: '解析回答',
+    parse: '解析並預覽',
+    parseAndAdd: '解析並新增',
+    parseAndSave: '解析並寫入',
     notes: '其他要求（選填）',
   },
   en: {
@@ -29,7 +31,9 @@ export const BRIDGE = defineMessages({
     copyAgain: 'Copy again',
     step2: "2. Paste the LLM's whole reply here",
     reply: "LLM's reply",
-    parse: 'Parse reply',
+    parse: 'Parse and preview',
+    parseAndAdd: 'Parse and add',
+    parseAndSave: 'Parse and save',
     notes: 'Other requests (optional)',
   },
 })

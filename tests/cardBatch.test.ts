@@ -13,6 +13,7 @@ const graph = new ContentGraph(parsed.value)
 const card = (form: string, extra: Partial<AiCard> = {}): AiCard => ({
   form,
   definition: `${form} 的定義`,
+  collocations: [],
   examples: [],
   translations: [],
   synonyms: [],
