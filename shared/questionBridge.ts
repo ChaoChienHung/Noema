@@ -133,7 +133,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
       opts.systemLang === opts.learnLang ? '' : graph.translations(sid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
     const synonyms = graph.synonyms(sid).map((w) => w.lexeme.form).join(' / ')
     const definition = definitionIn(word, opts.systemLang)
-    const collocations = (word.sense.collocations ?? []).map((c) => c.text).join(' / ')
+    const collocations = (word.sense.collocations ?? []).join(' / ')
     const line = (label: string, value: string) => `  ${label}${t.sep}${value}`
     const parts = [`- senseId: ${sid}`, line(t.word, word.lexeme.form)]
     if (translations) parts.push(line(system, translations))

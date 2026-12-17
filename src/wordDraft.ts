@@ -18,7 +18,7 @@ export interface Draft {
     noteTranslations?: Record<string, string>
     partOfSpeech?: PartOfSpeech
     pronunciation?: string
-    collocations?: { text: string; translations?: Record<string, string> }[]
+    collocations?: string[]
     examples: { text: string; translations?: Record<string, string> }[]
     source: Source
   }[]
@@ -45,7 +45,7 @@ export function addSense(
     pronunciation?: string
     etymology?: string
     partOfSpeech?: PartOfSpeech
-    collocations?: { text: string; translations?: Record<string, string> }[]
+    collocations?: string[]
     definitions?: Record<string, string>
     notes?: Record<string, string>
     example?: string

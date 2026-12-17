@@ -121,7 +121,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
   const [pronunciation, setPronunciation] = useState(sense.pronunciation ?? '')
   const [register, setRegister] = useState<NonNullable<Sense['register']> | ''>(sense.register ?? '')
   const [collocations, setCollocations] = useState(
-    (sense.collocations ?? []).map((col) => ({ key: crypto.randomUUID(), text: col.text, translation: col.translations?.[systemLang] ?? '', rest: col.translations })),
+    (sense.collocations ?? []).map((text) => ({ key: crypto.randomUUID(), text })),
   )
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
@@ -143,12 +143,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       if (definition.trim()) translations[systemLang] = definition.trim()
       else delete translations[systemLang]
     }
-    const nextCollocations = collocations
-      .filter((col) => col.text.trim())
-      .map((col) => {
-        const others = Object.fromEntries(Object.entries(col.rest ?? {}).filter(([l]) => l !== systemLang))
-        return exampleOf(col.text, mono ? others : { ...others, [systemLang]: col.translation })
-      })
+    const nextCollocations = collocations.map((col) => col.text.trim()).filter(Boolean)
     return {
       ...rest,
       ...(own ? { definition: own } : {}),
@@ -248,14 +243,14 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
     if (nextSuggested.length) setSuggested(nextSuggested)
     const hasCollocations = collocations.some((col) => col.text.trim())
     if (f.collocations.length && (replace || !hasCollocations))
-      setCollocations(f.collocations.map((col) => ({ key: crypto.randomUUID(), text: col.text, translation: mono ? '' : (col.translation ?? ''), rest: undefined })))
+      setCollocations(f.collocations.map((text) => ({ key: crypto.randomUUID(), text })))
     const hasExamples = examples.some((ex) => ex.text.trim())
     if (f.examples.length && (replace || !hasExamples))
       setExamples(f.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: mono ? '' : (ex.translation ?? ''), rest: undefined })))
   }
 
-  const updateCollocation = (key: string, patch: Partial<{ text: string; translation: string }>) =>
-    setCollocations((list) => list.map((col) => (col.key === key ? { ...col, ...patch } : col)))
+  const updateCollocation = (key: string, text: string) =>
+    setCollocations((list) => list.map((col) => (col.key === key ? { ...col, text } : col)))
   const updateExample = (key: string, patch: Partial<{ text: string; translation: string }>) =>
     setExamples((list) => list.map((ex) => (ex.key === key ? { ...ex, ...patch } : ex)))
 
@@ -394,19 +389,8 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
                 aria-label={m.collocationLabel(own.trim())}
                 placeholder={m.collocationHint(own)}
                 value={col.text}
-                onChange={(e) => updateCollocation(col.key, { text: e.target.value })}
+                onChange={(e) => updateCollocation(col.key, e.target.value)}
               />
-              {!mono && (
-                <label className="field">
-                  <span className="example-input-label">{m.translationLabel(system.trim())}</span>
-                  <input
-                    lang={systemLang}
-                    placeholder={m.translationHint(system)}
-                    value={col.translation}
-                    onChange={(e) => updateCollocation(col.key, { translation: e.target.value })}
-                  />
-                </label>
-              )}
             </div>
             <button
               type="button"
@@ -421,7 +405,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
         <button
           type="button"
           className="ghost-button small"
-          onClick={() => setCollocations((list) => [...list, { key: crypto.randomUUID(), text: '', translation: '', rest: undefined }])}
+          onClick={() => setCollocations((list) => [...list, { key: crypto.randomUUID(), text: '' }])}
         >
           <Icon name="plus" size={14} /> {m.addCollocation}
         </button>

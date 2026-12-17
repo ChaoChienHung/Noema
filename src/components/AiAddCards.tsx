@@ -346,9 +346,8 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
                   {c.collocations.length > 0 && (
                     <ul className="collocations">
                       {c.collocations.map((col) => (
-                        <li key={col.text} className="collocation-chip">
-                          <span lang={cardLang}>{col.text}</span>
-                          {col.translation && <span className="collocation-translation">{col.translation}</span>}
+                        <li key={col} className="collocation-chip">
+                          <span lang={cardLang}>{col}</span>
                         </li>
                       ))}
                     </ul>

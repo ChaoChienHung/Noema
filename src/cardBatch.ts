@@ -84,7 +84,7 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
     const c = item.card
     const [first, ...rest] = c.examples
     const translationOf = (e?: { text: string; translation?: string }) => (e?.translation && !mono ? { [systemLang]: e.translation } : {})
-    const collocations = (c.collocations ?? []).map((col) => exampleOf(col.text, translationOf(col)))
+    const collocations = (c.collocations ?? []).map((col) => col.trim()).filter(Boolean)
     const id = addSense(graph, draft, cardLang, c.form, {
       pronunciation: c.pronunciation,
       etymology: c.etymology,

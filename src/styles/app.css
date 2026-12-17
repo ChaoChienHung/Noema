@@ -1116,24 +1116,34 @@ button.ghost-button.small {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
-  align-items: flex-start;
-  gap: var(--space-3);
+  align-items: flex-end;
+  gap: var(--space-3) var(--space-4);
 }
 
 .page-head-text {
   display: flex;
   flex: 1 1 16rem;
   flex-direction: column;
-  gap: 2px;
+  gap: 4px;
   min-width: 0;
+}
+
+.page-head-text p {
+  text-wrap: pretty;
 }
 
 .page-actions {
   display: flex;
   flex-shrink: 0;
-  /* 和標題下面那行說明對齊 */
-  align-self: flex-end;
+  align-items: center;
   gap: var(--space-2);
+}
+
+.page-actions > button {
+  height: 38px;
+  padding-top: 0;
+  padding-bottom: 0;
+  box-sizing: border-box;
 }
 
 .page-actions:empty {
@@ -6102,11 +6112,6 @@ button.danger {
 .collocation-chip > span:first-child {
   font-family: var(--font-word);
   color: var(--text-primary);
-}
-
-.collocation-translation {
-  color: var(--text-muted);
-  font-size: 0.8rem;
 }
 
 /* Prompt Bridge 底部雙按鈕（解析並預覽 / 解析並新增） */

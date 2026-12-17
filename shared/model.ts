@@ -111,8 +111,10 @@ export const senseSchema = z
      */
     pronunciation: z.string().min(1).optional(),
     register: z.enum(REGISTERS).optional(),
-    /** 常見搭配詞（選填）；translations 以語言代碼為鍵，單語模式不顯示翻譯。 */
-    collocations: z.array(example).optional(),
+    /** 常見搭配詞（選填，純短片語清單，不另建字卡）。相容舊的 { text } 物件寫法。 */
+    collocations: z
+      .array(z.union([z.string().min(1), z.object({ text: z.string().min(1) }).transform((c) => c.text)]))
+      .optional(),
     examples: z.array(example).default([]),
     source: z.enum(SOURCES).default('import'),
   })

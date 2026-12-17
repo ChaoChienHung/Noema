@@ -553,15 +553,11 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
             <div className="sense-field">
               <span className="sense-field-label">{m.collocations}</span>
               <ul className="collocations">
-                {sense.collocations!.map((col, i) => {
-                  const translation = mono ? undefined : col.translations?.[settings.systemLang]
-                  return (
-                    <li key={i} className="collocation-chip">
-                      <span lang={lexeme.lang}>{col.text}</span>
-                      {translation && <span className="collocation-translation">{translation}</span>}
-                    </li>
-                  )
-                })}
+                {sense.collocations!.map((col, i) => (
+                  <li key={i} className="collocation-chip">
+                    <span lang={lexeme.lang}>{col}</span>
+                  </li>
+                ))}
               </ul>
             </div>
           )}

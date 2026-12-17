@@ -10,7 +10,7 @@ import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../ca
 import { RELATION_LABELS, senseGloss, senseMark } from '../senseLabel.ts'
 import { LANGUAGES, languageName } from '../../shared/languages.ts'
 import type { Settings } from '../settings.ts'
-import { addSense, emptyDraft, exampleOf, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
+import { addSense, emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FieldLabel } from './FieldLabel.tsx'
 import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
@@ -59,7 +59,6 @@ const M = defineMessages({
     usageHint: (lang: string) => `用${lang}寫，選填：語感、正式程度、地區差異…`,
     collocations: '搭配詞',
     collocationHint: (own: string) => `${own}的搭配詞`.trim(),
-    collocationTranslation: '翻譯',
     addCollocation: '搭配詞',
     removeCollocation: '刪除這個搭配詞',
     etymology: '詞根／詞源',
@@ -111,7 +110,6 @@ const M = defineMessages({
     usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, formality, regional use…`,
     collocations: 'Collocations',
     collocationHint: (own: string) => `Collocation in ${own.trim()}`,
-    collocationTranslation: 'Translation',
     addCollocation: 'Collocation',
     removeCollocation: 'Remove this collocation',
     etymology: 'Root / Etymology',
@@ -200,7 +198,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   const [ownDefinition, setOwnDefinition] = useState('')
   const [note, setNote] = useState('')
   const [etymology, setEtymology] = useState('')
-  const [collocations, setCollocations] = useState<{ key: string; text: string; translation: string }[]>([])
+  const [collocations, setCollocations] = useState<{ key: string; text: string }[]>([])
   const [example, setExample] = useState('')
   const [exampleTranslation, setExampleTranslation] = useState('')
   const [relations, setRelations] = useState<RelationItem[]>([])
@@ -281,9 +279,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     e.preventDefault()
     if (!form.trim() || !definition.trim()) return
     const draft = emptyDraft()
-    const builtCollocations = collocations
-      .filter((col) => col.text.trim())
-      .map((col) => exampleOf(col.text, mono ? {} : { [systemLang]: col.translation }))
+    const builtCollocations = collocations.map((col) => col.text.trim()).filter(Boolean)
     const senseId = addSense(graph, draft, cardLang, form, {
       pronunciation,
       etymology,
@@ -476,14 +472,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                         value={col.text}
                         onChange={(e) => setCollocations((list) => list.map((x) => (x.key === col.key ? { ...x, text: e.target.value } : x)))}
                       />
-                      {!mono && (
-                        <input
-                          lang={systemLang}
-                          placeholder={`${m.collocationTranslation} · ${system.trim()}`}
-                          value={col.translation}
-                          onChange={(e) => setCollocations((list) => list.map((x) => (x.key === col.key ? { ...x, translation: e.target.value } : x)))}
-                        />
-                      )}
                     </div>
                     <button
                       type="button"
@@ -498,7 +486,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                 <button
                   type="button"
                   className="ghost-button small"
-                  onClick={() => setCollocations((list) => [...list, { key: crypto.randomUUID(), text: '', translation: '' }])}
+                  onClick={() => setCollocations((list) => [...list, { key: crypto.randomUUID(), text: '' }])}
                 >
                   <Icon name="plus" size={14} /> {m.addCollocation}
                 </button>
