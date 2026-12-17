@@ -42,22 +42,27 @@ const P = defineMessages({
     blank: '…{{答案}}…',
     word: '詞', definition: '定義', synonyms: '同義詞', sep: '：',
     intro: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的詞語，出 ${n} 題練習題給學${learn}的人。`,
+    introFree: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的規則與素材，出 ${n} 題練習題給學${learn}的人。`,
     typesHead: '## 題型',
     type: (t: string, label: string) => `- ${t}（${label}）`,
     rulesHead: '## 規則',
     monoRule: (learn: string) => `1. 全部用${learn}寫，包括 instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）。`,
     biRule: (learn: string, system: string) => `1. 題目句子、選項與答案用${learn}；instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）用${system}。`,
-    rules: [
+    rule2Words:
       '2. 每題只考一個詞的一個意思（看定義），題幹要自然、有足夠語境；檢查答案的詞性、詞形、文法與搭配是否符合句子及該詞義，不要勉強套用不自然或不同意思的詞。不要只是字典式解釋。',
+    rule2Free:
+      '2. 每題聚焦一個明確考點（可以是單字、片語、固定搭配或句型用法），題幹要自然、有足夠語境；檢查答案的詞性、詞形、文法與搭配是否符合句子，不要勉強套用不自然的用法，也不要只是字典式解釋。',
+    rulesMid: [
       '2-1. mcq、multi_select、fill_in_blank 不要寫 instruction（作答說明由程式依題型統一）。hint 是選填的額外線索，可說明詞性、搭配、語氣或語境；不可直接寫答案、任何可接受寫法或答案的完整拼字，也不要重複題幹。explanation 是作答後才顯示的解析，可以說明答案與用法。',
       '3. mcq：options 給 3–6 個（看題目需要，不必固定 4 個），只有一個正確；answer 必須和其中一個選項一字不差。',
       '3-1. multi_select：options 給 3–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差。',
       '4. fill_in_blank：prompt 裡用 {{完整答案}} 標出空格，空格外的題幹不能出現答案或直接洩漏答案。只有確實符合句意、文法、詞性與自然用法的替代寫法才用 | 列出，第一個是標準答案；不要把不同詞性或不自然的形式當成等價答案。不要給 options 與 answer。',
       '4-1. 題幹和 hint 應提供足以推理的語境與意義線索，但不能包含答案的完整拼字；詞組和複合詞尤其要提供清楚語境。不要在題幹或 hint 手寫字首、字尾或底線：程式會根據 {{完整答案}} 自動產生字首字尾線索（例如 swimming → s__ming、down-to-earth → d__n-to-e__h），有多個可接受寫法時分別顯示。答案在 {{ }} 裡仍須完整拼寫。',
       '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
-      '6. senseIds 只能填下面列出的 senseId。',
-      '7. 題型盡量平均分配，題目不要重複。',
     ],
+    rule6Words: '6. senseIds 只能填下面列出的 senseId。',
+    rule6Free: '6. senseIds 請保持空陣列 []。',
+    rule7: '7. 題型盡量平均分配，題目不要重複。',
     formatHead: '## 輸出格式',
     format: '只輸出一個 JSON（可以放在 ```json 區塊裡），不要輸出其他文字。格式如下（範例內容的「…」要換成真正的題目）：',
     wordsHead: '## 詞語',
@@ -73,22 +78,27 @@ const P = defineMessages({
     blank: '…{{answer}}…',
     word: 'Word', definition: 'Definition', synonyms: 'Synonyms', sep: ': ',
     intro: (learn: string, n: number) => `You write ${learn} language tests. Using the words below, write ${n} practice questions for ${learn} learners.`,
+    introFree: (learn: string, n: number) => `You write ${learn} language tests. Using the rules and material below, write ${n} practice questions for ${learn} learners.`,
     typesHead: '## Question types',
     type: (t: string, label: string) => `- ${t} (${label})`,
     rulesHead: '## Rules',
     monoRule: (learn: string) => `1. Write everything in ${learn}, including instruction (for rewrite questions), hint and explanation (brief).`,
     biRule: (learn: string, system: string) => `1. Sentences, options and answers are in ${learn}; instruction (for rewrite questions), hint and explanation (brief) are in ${system}.`,
-    rules: [
+    rule2Words:
       "2. Each question tests one meaning of one word (see its definition). Prompts must be natural, with enough context. Check that the answer's part of speech, form, grammar and collocations fit the sentence and that meaning; don't force in unnatural words or other meanings. Don't just restate a dictionary definition.",
+    rule2Free:
+      "2. Each question focuses on one clear target (a word, phrase, collocation or sentence pattern). Prompts must be natural, with enough context. Check that the answer's part of speech, form, grammar and collocations fit the sentence; don't force unnatural usage or just restate a dictionary definition.",
+    rulesMid: [
       "2-1. Don't write instruction for mcq, multi_select or fill_in_blank (the app supplies it per type). hint is an optional extra clue (part of speech, collocation, tone or context); it must not give the answer, any accepted form or its full spelling, and must not repeat the prompt. explanation is shown after answering and may explain the answer and usage.",
       '3. mcq: 3–6 options (as the question needs; not always 4), exactly one correct; answer must match one option character for character.',
       '3-1. multi_select: 3–6 options; answers lists every correct option (at least one, possibly several, e.g. all synonyms of a word), each matching an option exactly.',
       '4. fill_in_blank: mark the blank in prompt with {{full answer}}; the rest of the prompt must not contain or give away the answer. List alternatives with | only if they truly fit the meaning, grammar, part of speech and natural usage; the first is the standard answer. Don\'t treat other parts of speech or unnatural forms as equivalent. No options or answer field.',
       "4-1. The prompt and hint should give enough context and meaning to reason it out, but never the answer's full spelling; give clear context especially for phrases and compounds. Don't write first/last letters or underscores yourself: the app derives letter clues from {{full answer}} (e.g. swimming → s__ming, down-to-earth → d__n-to-e__h), separately for each accepted form. Still spell the answer in full inside {{ }}.",
       '5. transform: prompt is the original sentence, instruction says how to change it, answer is the rewritten sentence; separate alternatives with |.',
-      '6. senseIds may only contain the senseIds listed below.',
-      "7. Spread the question types evenly; don't repeat questions.",
     ],
+    rule6Words: '6. senseIds may only contain the senseIds listed below.',
+    rule6Free: '6. Keep senseIds as an empty array [].',
+    rule7: "7. Spread the question types evenly; don't repeat questions.",
     formatHead: '## Output format',
     format: 'Output a single JSON object only (a ```json block is fine), nothing else. Format (replace each “…” with real content):',
     wordsHead: '## Words',
@@ -137,15 +147,19 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     questions: types.map((type) => exampleFor(type, opts.senseIds[0], t)),
   }
 
+  const hasWords = words.length > 0
   return [
-    t.intro(learn, opts.count),
+    hasWords ? t.intro(learn, opts.count) : t.introFree(learn, opts.count),
     '',
     t.typesHead,
     ...types.map((type) => t.type(type, typeLabels[type])),
     '',
     t.rulesHead,
     opts.learnLang === opts.systemLang ? t.monoRule(learn) : t.biRule(learn, system),
-    ...t.rules,
+    hasWords ? t.rule2Words : t.rule2Free,
+    ...t.rulesMid,
+    hasWords ? t.rule6Words : t.rule6Free,
+    t.rule7,
     ...(opts.notes?.trim() ? [`8. ${opts.notes.trim()}`] : []),
     '',
     t.formatHead,
@@ -154,7 +168,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     '```json',
     JSON.stringify(example, null, 2),
     '```',
-    ...(words.length ? ['', t.wordsHead, ...words] : []),
+    ...(hasWords ? ['', t.wordsHead, ...words] : []),
   ].join('\n')
 }
 

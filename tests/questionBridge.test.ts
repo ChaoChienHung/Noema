@@ -42,6 +42,21 @@ describe('buildQuestionPrompt', () => {
     expect(prompt).toContain('程式會根據 {{完整答案}} 自動產生字首字尾線索')
     expect(prompt).not.toContain('"instruction": "…",')
   })
+
+  it('未指定詞義（反白片語／句子）時改用片語與句型規則，且 senseIds 留空陣列', () => {
+    const prompt = buildQuestionPrompt(graph(), {
+      senseIds: [],
+      types: ['fill_in_blank'],
+      count: 1,
+      learnLang: 'en',
+      systemLang: 'zh-Hant',
+      notes: '請針對以下反白內容出題：「held the audience captive」',
+    })
+    expect(prompt).toContain('可以是單字、片語、固定搭配或句型用法')
+    expect(prompt).toContain('senseIds 請保持空陣列 []')
+    expect(prompt).not.toContain('每題只考一個詞的一個意思')
+    expect(prompt).not.toContain('## 詞語')
+  })
 })
 
 describe('extractJson', () => {
