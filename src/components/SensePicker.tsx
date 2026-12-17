@@ -98,6 +98,7 @@ export function SensePicker({ graph, settings, lang, exclude, onPick, onCancel }
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
           if (e.key === 'Escape') onCancel?.()
+          if (e.key === 'Enter') e.preventDefault()
         }}
       />
       {q && (

@@ -1,15 +1,14 @@
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
-import { definitionIn, type ContentGraph, type RelationKind } from '../../shared/graph.ts'
+import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { searchForms } from '../../shared/similarForms.ts'
 import { toDateString } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
 import { senseCardState } from '../../shared/cardState.ts'
 import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
-import { splitForm } from '../../shared/splitForms.ts'
-import { RELATION_LABELS, senseGloss, senseMark, senseTitle } from '../senseLabel.ts'
-import { LANGUAGES } from '../../shared/languages.ts'
+import { RELATION_LABELS, senseGloss, senseMark } from '../senseLabel.ts'
+import { LANGUAGES, languageName } from '../../shared/languages.ts'
 import type { Settings } from '../settings.ts'
 import { addSense, emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FieldLabel } from './FieldLabel.tsx'
@@ -19,8 +18,7 @@ import { Modal } from './Modal.tsx'
 import { AiAddCards } from './AiAddCards.tsx'
 import { IssueList } from './IssueList.tsx'
 import { Select } from './Select.tsx'
-import { SensePicker, TranslationChoices } from './SensePicker.tsx'
-import { useTranslationTarget } from '../useTranslationTarget.ts'
+import { SenseOption, SensePicker } from './SensePicker.tsx'
 import { WordSuggestions } from './WordSuggestions.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
@@ -29,7 +27,6 @@ const M = defineMessages({
   'zh-Hant': {
     translationOf: (forms: string) => `${forms} 的翻譯`,
     sep: '、',
-    ambiguous: (t: string) => `「${t}」有好幾個意思，請先選一個`,
     added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) =>
       `已新增「${form}」` +
       (nth ? `（第 ${nth} 個意思）` : '') +
@@ -55,12 +52,7 @@ const M = defineMessages({
     definition: '定義',
     required: (lang: string) => `用${lang}寫，必填`,
     optional: (lang: string) => `用${lang}寫，選填`,
-    translation: '翻譯',
-    translationHint: (lang: string) => `${lang}的詞，選填；多個詞用「、」分開`,
     translationLang: '翻譯的語言',
-    otherLangHint: (system: string, trans: string) => `卡片上只顯示${system}的翻譯；${trans}的翻譯會存著，換系統語言時出現。`,
-    inLibrary: '卡庫裡已經有的詞',
-    useTranslation: (f: string) => `翻譯用「${f}」`,
     usage: '補充說明',
     usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
     etymology: '詞根／詞源',
@@ -69,12 +61,10 @@ const M = defineMessages({
     exampleHint: (own: string) => `${own}的句子，選填`.trim(),
     exampleTranslation: '例句翻譯',
     exampleFirst: '先填例句',
-    relations: '同義、反義、容易混淆',
-    relation: '關係',
-    newLocked: (form: string) => `${form}（新的詞，鎖定）`,
-    change: '換',
-    removeRelation: '移除這條關係',
-    addRelation: '加一條關係',
+    relations: '關係',
+    remove: (kind: string, form: string) => `移除${kind}：${form}`,
+    addKind: (kind: string) => `新增${kind}`,
+    addTranslation: (lang: string) => `加${lang}的翻譯`,
     startNow: '加入後開始複習',
     close: '關閉',
     submit: '加入字卡',
@@ -82,7 +72,6 @@ const M = defineMessages({
   en: {
     translationOf: (forms: string) => `translation of ${forms}`,
     sep: ', ',
-    ambiguous: (t: string) => `“${t}” has several meanings. Pick one first.`,
     added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) =>
       `Added “${form}”` +
       (nth ? ` (meaning ${nth})` : '') +
@@ -108,12 +97,7 @@ const M = defineMessages({
     definition: 'Definition',
     required: (lang: string) => `In ${lang.trim()}, required`,
     optional: (lang: string) => `In ${lang.trim()}, optional`,
-    translation: 'Translation',
-    translationHint: (lang: string) => `${lang.trim()} word, optional; separate several with “、”`,
     translationLang: 'Translation language',
-    otherLangHint: (system: string, trans: string) => `Cards show only ${system} translations. The ${trans} translation is kept and appears if you switch the system language.`,
-    inLibrary: 'Already in your library',
-    useTranslation: (f: string) => `Translate as “${f}”`,
     usage: 'Usage note',
     usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, collocations, formality, regional use…`,
     etymology: 'Root / Etymology',
@@ -122,25 +106,27 @@ const M = defineMessages({
     exampleHint: (own: string) => `Sentence in ${own.trim()}, optional`,
     exampleTranslation: 'Example translation',
     exampleFirst: 'Write the example first',
-    relations: 'Synonyms, antonyms, easily confused',
-    relation: 'Relation',
-    newLocked: (form: string) => `${form} (new word, locked)`,
-    change: 'Change',
-    removeRelation: 'Remove this relation',
-    addRelation: 'Add a relation',
+    relations: 'Relations',
+    remove: (kind: string, form: string) => `Remove ${kind.toLowerCase()}: ${form}`,
+    addKind: (kind: string) => `Add ${kind.toLowerCase()}`,
+    addTranslation: (lang: string) => `Add a translation in ${lang}`,
     startNow: 'Start reviewing once added',
     close: 'Close',
     submit: 'Add card',
   },
 })
 
-/** 新增單字時能加的關係（翻譯另有欄位） */
-const ROW_KINDS: RelationKind[] = ['synonym', 'antonym', 'contrast']
-
-interface RelationRow {
+interface RelationItem {
   key: string
   kind: RelationKind
-  target?: Target
+  target: Target
+}
+
+function sameTarget(a: Target, b: Target): boolean {
+  if (a.kind !== b.kind) return false
+  return a.kind === 'existing'
+    ? b.kind === 'existing' && a.senseId === b.senseId
+    : b.kind === 'new' && a.lang === b.lang && a.form.trim().toLowerCase() === b.form.trim().toLowerCase()
 }
 
 /**
@@ -149,10 +135,9 @@ interface RelationRow {
  * - 系統語言的定義必填；卡片語言不同時多一個選填的原文定義。用法說明存成系統語言那一份（noteIn）。
  * - 同一個詞已經存在時，加的是它的新意思（一詞多義）。
  * - 卡庫裡寫法相近的詞列在單字下方當推薦：點了就改用那個詞（加它的新意思），也可以查看；不點就照常新增。
- *   翻譯欄同樣推薦系統語言裡已經有的詞。比對都是 shared/similarForms.ts 的 searchForms。
- * - 翻譯（卡片語言不同時、選填）是連到系統語言的詞義；多個詞用「、」分開，每個各自成為一個詞（見 shared/splitForms.ts）。
  * - 例句是原文、選填；卡片語言不同時可附系統語言的翻譯。
- * - 可以加多條同義、反義、容易混淆，只能連同語言的卡；受詞是現有的詞義，或當場新增的詞（還沒有定義，是一張已鎖定的卡）。
+ * - 關係區與單字詳情（WordDetail 的 RelationList）共用同一套排版：依同義詞、（非單語時）翻譯、反義詞、容易混淆分列，
+ *   點各列的「＋」用 SensePicker 連到既有詞義或當場新建（鎖定的卡）；新增翻譯時可選翻譯語言（預設系統語言）。
  * 全部走一般的匯入流程（驗證、合併、參照檢查）。
  */
 interface Props {
@@ -194,23 +179,23 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     setOpen(true)
   }
   const [pronunciation, setPronunciation] = useState('')
-  const [translation, setTranslation] = useState('')
-  // 翻譯的語言（預設系統語言）：卡片上只顯示系統語言的翻譯，其他語言的存著，換系統語言時就會出現
+  // 新增翻譯時預設連到系統語言，可以選別的語言（卡片上只顯示系統語言的翻譯）
   const [translationLang, setTranslationLang] = useState(systemLang)
   const transLang = translationLang === cardLang ? systemLang : translationLang
-  const trans = langInText(transLang)
   const [definition, setDefinition] = useState('')
   const [ownDefinition, setOwnDefinition] = useState('')
   const [note, setNote] = useState('')
   const [etymology, setEtymology] = useState('')
   const [example, setExample] = useState('')
   const [exampleTranslation, setExampleTranslation] = useState('')
-  const [relations, setRelations] = useState<RelationRow[]>([])
+  const [relations, setRelations] = useState<RelationItem[]>([])
+  const [adding, setAdding] = useState<RelationKind>()
   // 主要那個詞預設加入複習；翻譯、關係另一端新建的詞是封存或已鎖定
   const [startNow, setStartNow] = useState(true)
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
-  const translationTarget = useTranslationTarget(graph, transLang, mono ? '' : translation)
+  const kinds = RELATION_KINDS.filter((k) => !(mono && k === 'translation'))
+  const targetLang = (kind: RelationKind) => (kind === 'translation' ? transLang : cardLang)
 
   // 同一個詞已經有的意思：新增的會是另一個意思
   const existing = graph.lexemesByForm(cardLang, form)[0]
@@ -223,15 +208,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     return searchForms(form, candidates, (l) => l.form, undefined, 5).map((s) => s.item)
   }, [graph, cardLang, form])
 
-  // 翻譯欄：推薦系統語言裡已經有的詞（多個翻譯用「、」分開時，看正在打的最後一個）
-  const translationParts = translation.split('、')
-  const translationTyping = translationParts[translationParts.length - 1]
-  const translationSuggestions = useMemo(() => {
-    if (mono) return []
-    const same = new Set(graph.lexemesByForm(transLang, translationTyping).map((l) => l.id))
-    const candidates = graph.content.lexemes.filter((l) => l.lang === transLang && !same.has(l.id))
-    return searchForms(translationTyping, candidates, (l) => l.form, undefined, 5).map((s) => s.item)
-  }, [graph, transLang, translationTyping, mono])
   const states = useMemo(() => progressMap(progress), [progress])
 
   /** 推薦詞的狀態與第一個意思，例：「複習中 · 運輸工具」；只當翻譯用、沒有定義的詞，例：「已鎖定 · angkutan 的翻譯」 */
@@ -261,7 +237,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   function reset() {
     setForm('')
     setPronunciation('')
-    setTranslation('')
     setDefinition('')
     setOwnDefinition('')
     setNote('')
@@ -269,16 +244,26 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     setExample('')
     setExampleTranslation('')
     setRelations([])
-    translationTarget.setChosen(undefined)
+    setAdding(undefined)
+  }
+
+  function addRelation(kind: RelationKind, target: Target) {
+    setRelations((rows) => (rows.some((r) => r.kind === kind && sameTarget(r.target, target)) ? rows : [...rows, { key: crypto.randomUUID(), kind, target }]))
+    setAdding(undefined)
+  }
+
+  function excludeFor(kind: RelationKind): Set<string> {
+    const ids = new Set<string>()
+    for (const r of relations) {
+      if (r.target.kind !== 'existing') continue
+      if (r.kind === kind || (kind === 'contrast' && (r.kind === 'synonym' || r.kind === 'antonym'))) ids.add(r.target.senseId)
+    }
+    return ids
   }
 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!form.trim() || !definition.trim()) return
-    if (translationTarget.ambiguous && splitForm(translation).length <= 1) {
-      setMessage(m.ambiguous(translation.trim()))
-      return
-    }
     const draft = emptyDraft()
     const senseId = addSense(graph, draft, cardLang, form, {
       pronunciation,
@@ -302,15 +287,10 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
       if (target.kind === 'new') placeholders++
       if (other) relate(graph, draft, senseId, kind, other)
     }
-    // 好幾個翻譯（「鹿、梅花鹿」）各自連一個詞：已經有、而且只有一個意思的詞直接連，其他新增已鎖定的
-    const parts = mono ? [] : splitForm(translation)
-    if (parts.length > 1) {
-      for (const part of parts) {
-        const senses = graph.lexemesByForm(transLang, part).flatMap((l) => graph.sensesOf(l.id))
-        link('translation', senses.length === 1 ? { kind: 'existing', senseId: senses[0].id } : { kind: 'new', lang: transLang, form: part })
-      }
-    } else if (translationTarget.target) link('translation', translationTarget.target)
-    for (const row of relations) if (row.target) link(row.kind, row.target)
+    for (const row of relations) {
+      if (mono && row.kind === 'translation') continue
+      link(row.kind, row.target)
+    }
     try {
       await api.importContent(toExchangeFile(draft), { resolutions })
       if (startNow) await api.setArchived({ itemType: 'sense', itemId: senseId }, false)
@@ -325,9 +305,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
       setIssues(err instanceof ApiError ? err.issues : [])
     }
   }
-
-  const updateRow = (key: string, patch: Partial<RelationRow>) =>
-    setRelations((rows) => rows.map((r) => (r.key === key ? { ...r, ...patch } : r)))
 
   const trigger = (
     <button type="button" className="primary add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)}>
@@ -371,8 +348,8 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
               options={LANGUAGES.map((l) => ({ value: l.code, label: l.name }))}
               onChange={(v) => {
                 onCardLang(v)
-                translationTarget.setChosen(undefined)
                 setRelations([])
+                setAdding(undefined)
               }}
             />
             <span className="field-hint">
@@ -437,51 +414,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
             </label>
           )}
 
-          {!mono && (
-            <div className="field wide-all">
-              <FieldLabel text={m.translation} lang={transLang} optional />
-              <div className="translation-row">
-                <input
-                  lang={transLang}
-                  aria-label={m.translation}
-                  placeholder={m.translationHint(trans.trimStart())}
-                  value={translation}
-                  onChange={(e) => {
-                    setTranslation(e.target.value)
-                    translationTarget.setChosen(undefined)
-                  }}
-                />
-                <Select
-                  ariaLabel={m.translationLang}
-                  className="translation-lang"
-                  value={transLang}
-                  options={LANGUAGES.filter((l) => l.code !== cardLang).map((l) => ({ value: l.code, label: l.name }))}
-                  onChange={(lang) => {
-                    setTranslationLang(lang)
-                    translationTarget.setChosen(undefined)
-                  }}
-                />
-              </div>
-              {transLang !== systemLang && (
-                <span className="field-hint">{m.otherLangHint(system.trim(), trans.trim())}</span>
-              )}
-            </div>
-          )}
-          {!mono && (
-            <WordSuggestions
-              title={m.inLibrary}
-              items={translationSuggestions.map((l) => ({ id: l.id, form: l.form, lang: l.lang, info: describe(l.id) }))}
-              pickLabel={m.useTranslation}
-              onPick={(item) => {
-                setTranslation([...translationParts.slice(0, -1), item.form].join('、'))
-                translationTarget.setChosen(undefined)
-              }}
-            />
-          )}
-          {!mono && splitForm(translation).length <= 1 && (
-            <TranslationChoices graph={graph} settings={settings} text={translation} state={translationTarget} />
-          )}
-
           <label className="field wide-all">
             <FieldLabel text={m.usage} lang={systemLang} optional />
             <textarea
@@ -521,49 +453,82 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
             <legend>
               <FieldLabel text={m.relations} optional />
             </legend>
-            {relations.map((row) => (
-              <div key={row.key} className="relation-row">
-                <Select
-                  ariaLabel={m.relation}
-                  value={row.kind}
-                  options={ROW_KINDS.map((k) => ({ value: k, label: rel[k] }))}
-                  onChange={(v) => updateRow(row.key, { kind: v as RelationKind })}
-                />
-                {row.target ? (
-                  <span className="target-chosen">
-                    <span>
-                      {row.target.kind === 'existing'
-                        ? (() => {
-                            const w = graph.word(row.target.senseId)!
-                            const gloss = senseGloss(graph, w, settings)
-                            return `${senseTitle(graph, w)}${gloss ? `（${gloss}）` : ''}`
-                          })()
-                        : m.newLocked(row.target.form)}
-                    </span>
-                    <button type="button" className="link small" onClick={() => updateRow(row.key, { target: undefined })}>
-                      {m.change}
-                    </button>
-                  </span>
-                ) : (
-                  <SensePicker graph={graph} settings={settings} lang={cardLang} onPick={(target) => updateRow(row.key, { target })} />
-                )}
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={m.removeRelation}
-                  onClick={() => setRelations((rows) => rows.filter((r) => r.key !== row.key))}
-                >
-                  <Icon name="close" size={14} />
-                </button>
-              </div>
-            ))}
-            <button
-              type="button"
-              className="ghost-button small"
-              onClick={() => setRelations((rows) => [...rows, { key: crypto.randomUUID(), kind: 'synonym' }])}
-            >
-              <Icon name="plus" size={14} /> {m.addRelation}
-            </button>
+            <dl className="neighbors">
+              {kinds.map((kind) => {
+                const items = relations.filter((r) => r.kind === kind)
+                return (
+                  <div key={kind} className={`neighbor-row relation-${kind}`}>
+                    <dt>{rel[kind]}</dt>
+                    <dd>
+                      {items.map((item) => {
+                        const existingWord = item.target.kind === 'existing' ? graph.word(item.target.senseId) : undefined
+                        const itemForm = existingWord ? existingWord.lexeme.form : item.target.kind === 'new' ? item.target.form : ''
+                        const itemLang = existingWord ? existingWord.lexeme.lang : item.target.kind === 'new' ? item.target.lang : cardLang
+                        return (
+                          <span key={item.key} className={`chip relation-${kind}`}>
+                            {existingWord ? (
+                              <>
+                                <SenseOption graph={graph} word={existingWord} settings={settings} bare={kind === 'translation'} />
+                                {kind === 'translation' && existingWord.lexeme.lang !== systemLang && (
+                                  <span className="chip-note">{languageName(existingWord.lexeme.lang)}</span>
+                                )}
+                              </>
+                            ) : (
+                              <span className="sense-option">
+                                <span lang={itemLang}>{itemForm}</span>
+                                {kind === 'translation' && itemLang !== systemLang && (
+                                  <span className="chip-note">{languageName(itemLang)}</span>
+                                )}
+                                <span className="chip-pending">{m.locked}</span>
+                              </span>
+                            )}
+                            <button
+                              type="button"
+                              className="chip-remove"
+                              aria-label={m.remove(rel[kind], itemForm)}
+                              onClick={() => setRelations((rows) => rows.filter((r) => r.key !== item.key))}
+                            >
+                              <Icon name="close" size={12} />
+                            </button>
+                          </span>
+                        )
+                      })}
+                      {adding !== kind && (
+                        <button
+                          type="button"
+                          className="ghost-button small relation-add-button"
+                          aria-label={m.addKind(rel[kind])}
+                          title={kind === 'translation' ? m.addTranslation(languageName(systemLang)) : undefined}
+                          onClick={() => setAdding(kind)}
+                        >
+                          <Icon name="plus" size={12} /> {rel[kind]}
+                        </button>
+                      )}
+                      {adding === kind && kind === 'translation' && (
+                        <Select
+                          ariaLabel={m.translationLang}
+                          className="translation-lang"
+                          value={transLang}
+                          options={LANGUAGES.filter((l) => l.code !== cardLang).map((l) => ({ value: l.code, label: l.name }))}
+                          onChange={setTranslationLang}
+                        />
+                      )}
+                      {adding === kind && (
+                        <SensePicker
+                          key={kind === 'translation' ? transLang : kind}
+                          graph={graph}
+                          settings={settings}
+                          lang={targetLang(kind)}
+                          exclude={excludeFor(kind)}
+                          onPick={(target) => addRelation(kind, target)}
+                          onCancel={() => setAdding(undefined)}
+                        />
+                      )}
+                    </dd>
+                  </div>
+                )
+              })}
+            </dl>
           </fieldset>
 
           <div className="form-actions wide-all">

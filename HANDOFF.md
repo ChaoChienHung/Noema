@@ -3,6 +3,7 @@
 ## Snapshot
 
 - 2026-12-17：
+  - **新增單字關係介面統一與題庫重複語言標籤修正**：`AddWord.tsx` 改用與單字詳情（`WordDetail.tsx` `RelationList`）相同的 `.neighbors` 分列關係介面（依 `RELATION_KINDS` 顯示同義詞、非單語時的翻譯＋語言選單、反義詞、容易混淆，選取後呈色碼膠囊、`SensePicker` 擋 Enter 誤送出表單，移除舊的獨立翻譯輸入欄與 `.relation-row`／`.target-chosen`／`.translation-row` CSS）；`QuestionBankView.tsx` 過濾掉與題目語言名稱相同的 `q.tags`（修正多語言篩選時出現兩個 `English` 的問題）。驗證：測試 236、lint、build 通過（未執行瀏覽器實機截圖，因本機 Chrome 未開啟 remote debugging）。
   - **複習答題防重刷與閱讀快閃練習**：`ReviewView.tsx` 練習題按「檢查」當下立即同步進度（`onChange()`）並以 `pinned` 鎖住該題供看解析，按「繼續／Enter」才解除，修掉切分頁回來重問同一題的漏洞；`ReadingView.tsx` 改為「新增練習題」直接進入快閃作答（不寫 Vault），交卷後再選擇「儲存素材與題目」或「不儲存，返回」。
   - **局部圖超量處理、容易混淆去重、連結數排序**：`LocalGraph` 超過 12 節點改交錯雙圈（上限 18）、改用 `pickBalancedNeighbors` 均衡輪流抽樣、下方圖例加上數量並可點擊切換顯示；`ContentGraph.neighbors` / `recommend`、`SenseEditor`、`senseFillBridge` 與 `cardBridge`（含 Prompt 與解析）皆排除已在同義／反義出現的容易混淆詞；卡庫（`WordsView`）與題庫（`QuestionBankView`）新增「連結最少／連結最多」排序並於該排序下顯示連結數（`ContentGraph.lexemeLinkCount` 計算關係＋題目＋文章）。
   - **狀態列固定尺寸與同尺寸細框膠囊**：`CardStatusControl`（單字詳情、題庫、字母／題目卡共用）的狀態標籤、熟練度下拉（`4.5rem × 28px`，`tabular-nums`）與「加入複習／封存」按鈕（`min-width: 5.5rem`／英文 `7.5rem`，高 `34px` 對齊右側圓形圖示按鈕）改為固定寬高，「封存」改為同尺寸細框膠囊（`.card-status-archive`），切換狀態時不跳動。

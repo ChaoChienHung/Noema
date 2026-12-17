@@ -3492,12 +3492,6 @@ button.bookmark:hover {
   white-space: nowrap;
 }
 
-.translation-row {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(120px, 180px);
-  gap: var(--space-2);
-}
-
 .add-word-form {
   display: grid;
   grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
@@ -3601,7 +3595,7 @@ button.bookmark:hover {
 .relations {
   display: flex;
   flex-direction: column;
-  align-items: flex-start;
+  align-items: stretch;
   gap: var(--space-2);
   margin: 0;
   padding: 0;
@@ -3611,18 +3605,6 @@ button.bookmark:hover {
 .relations legend {
   margin-bottom: var(--space-2);
   padding: 0;
-}
-
-.relation-row {
-  display: grid;
-  grid-template-columns: 10rem minmax(0, 1fr) auto;
-  gap: var(--space-2);
-  align-items: start;
-  width: 100%;
-}
-
-.relation-row .select {
-  min-width: 0;
 }
 
 .target-picker {
@@ -3665,13 +3647,6 @@ button.bookmark:hover {
 
 .picker-results .picker-new {
   color: var(--accent);
-}
-
-.target-chosen {
-  display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  min-height: 2.25rem;
 }
 
 .graduation {
@@ -4275,16 +4250,6 @@ button.bookmark:hover {
 
   .fill-fields .wide {
     grid-column: auto;
-  }
-
-  .relation-row {
-    grid-template-columns: minmax(0, 1fr) auto;
-  }
-
-  .relation-row .target-picker,
-  .relation-row .target-chosen {
-    grid-column: 1 / -1;
-    grid-row: 2;
   }
 
   .pack-row {

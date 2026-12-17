@@ -408,11 +408,13 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                             {form}
                           </span>
                         ))}
-                        {q.tags.map((tag) => (
-                          <span key={tag} className="tag">
-                            {tag}
-                          </span>
-                        ))}
+                        {q.tags
+                          .filter((tag) => tag !== languageName(q.lang))
+                          .map((tag) => (
+                            <span key={tag} className="tag">
+                              {tag}
+                            </span>
+                          ))}
                         {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}
                       </div>
                       <p className="qbank-prompt" lang={q.lang}>
