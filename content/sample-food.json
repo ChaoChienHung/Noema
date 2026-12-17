@@ -6,7 +6,6 @@
       "id": "lex.zh.daomi",
       "lang": "zh-Hant",
       "form": "稻米",
-      "pronunciation": "dàomǐ",
       "tags": [
         "food",
         "sample"
@@ -16,7 +15,6 @@
       "id": "lex.zh.mi",
       "lang": "zh-Hant",
       "form": "米",
-      "pronunciation": "mǐ",
       "langData": {
         "measureWord": "包"
       },
@@ -29,7 +27,6 @@
       "id": "lex.zh.fan",
       "lang": "zh-Hant",
       "form": "飯",
-      "pronunciation": "fàn",
       "langData": {
         "measureWord": "碗"
       },
@@ -42,7 +39,6 @@
       "id": "lex.zh.dao",
       "lang": "zh-Hant",
       "form": "稻",
-      "pronunciation": "dào",
       "tags": [
         "food",
         "sample"
@@ -52,7 +48,6 @@
       "id": "lex.zh.shui",
       "lang": "zh-Hant",
       "form": "水",
-      "pronunciation": "shuǐ",
       "langData": {
         "measureWord": "杯"
       },
@@ -65,7 +60,6 @@
       "id": "lex.zh.da",
       "lang": "zh-Hant",
       "form": "大",
-      "pronunciation": "dà",
       "tags": [
         "sample"
       ]
@@ -74,7 +68,6 @@
       "id": "lex.zh.xiao",
       "lang": "zh-Hant",
       "form": "小",
-      "pronunciation": "xiǎo",
       "tags": [
         "sample"
       ]
@@ -135,7 +128,6 @@
       "id": "lex.en.rice",
       "lang": "en",
       "form": "rice",
-      "pronunciation": "/raɪs/",
       "tags": [
         "food",
         "sample"
@@ -187,7 +179,6 @@
       "id": "lex.ko.ssal",
       "lang": "ko",
       "form": "쌀",
-      "pronunciation": "ssal",
       "tags": [
         "food",
         "sample"
@@ -197,7 +188,6 @@
       "id": "lex.ko.bap",
       "lang": "ko",
       "form": "밥",
-      "pronunciation": "bap",
       "tags": [
         "food",
         "sample"
@@ -207,7 +197,6 @@
       "id": "lex.ko.byeo",
       "lang": "ko",
       "form": "벼",
-      "pronunciation": "byeo",
       "tags": [
         "food",
         "sample"
@@ -217,7 +206,6 @@
       "id": "lex.ko.siksa",
       "lang": "ko",
       "form": "식사",
-      "pronunciation": "siksa",
       "langData": {
         "hanja": "食事"
       },
@@ -230,7 +218,6 @@
       "id": "lex.ko.mul",
       "lang": "ko",
       "form": "물",
-      "pronunciation": "mul",
       "tags": [
         "food",
         "sample"
@@ -240,7 +227,6 @@
       "id": "lex.ko.keuda",
       "lang": "ko",
       "form": "크다",
-      "pronunciation": "keuda",
       "tags": [
         "sample"
       ]
@@ -249,7 +235,6 @@
       "id": "lex.ko.jakda",
       "lang": "ko",
       "form": "작다",
-      "pronunciation": "jakda",
       "tags": [
         "sample"
       ]
@@ -260,7 +245,8 @@
       "id": "sense.zh.daomi",
       "lexemeId": "lex.zh.daomi",
       "register": "formal",
-      "note": "總稱，多用於農業、產業等書面語境。"
+      "note": "總稱，多用於農業、產業等書面語境。",
+      "pronunciation": "dàomǐ"
     },
     {
       "id": "sense.zh.mi",
@@ -273,7 +259,8 @@
             "id": "Saya pergi membeli sebungkus beras."
           }
         }
-      ]
+      ],
+      "pronunciation": "mǐ"
     },
     {
       "id": "sense.zh.fan.cooked",
@@ -286,7 +273,8 @@
             "id": "Saya makan semangkuk nasi."
           }
         }
-      ]
+      ],
+      "pronunciation": "fàn"
     },
     {
       "id": "sense.zh.fan.meal",
@@ -300,7 +288,8 @@
             "id": "Ayo kita makan bersama."
           }
         }
-      ]
+      ],
+      "pronunciation": "fàn"
     },
     {
       "id": "sense.zh.dao",
@@ -313,7 +302,8 @@
             "id": "Sawah penuh dengan padi."
           }
         }
-      ]
+      ],
+      "pronunciation": "dào"
     },
     {
       "id": "sense.zh.shui",
@@ -326,15 +316,18 @@
             "id": "Minta segelas air."
           }
         }
-      ]
+      ],
+      "pronunciation": "shuǐ"
     },
     {
       "id": "sense.zh.da",
-      "lexemeId": "lex.zh.da"
+      "lexemeId": "lex.zh.da",
+      "pronunciation": "dà"
     },
     {
       "id": "sense.zh.xiao",
-      "lexemeId": "lex.zh.xiao"
+      "lexemeId": "lex.zh.xiao",
+      "pronunciation": "xiǎo"
     },
     {
       "id": "sense.id.beras",
@@ -423,7 +416,8 @@
             "id": "sekantong beras"
           }
         }
-      ]
+      ],
+      "pronunciation": "/raɪs/"
     },
     {
       "id": "sense.en.rice.cooked",
@@ -436,7 +430,8 @@
             "id": "Saya makan nasi untuk makan siang."
           }
         }
-      ]
+      ],
+      "pronunciation": "/raɪs/"
     },
     {
       "id": "sense.en.rice.plant",
@@ -449,7 +444,8 @@
             "id": "Padi tumbuh di sawah yang tergenang air."
           }
         }
-      ]
+      ],
+      "pronunciation": "/raɪs/"
     },
     {
       "id": "sense.en.meal",
@@ -494,7 +490,8 @@
             "en": "I bought a sack of rice."
           }
         }
-      ]
+      ],
+      "pronunciation": "ssal"
     },
     {
       "id": "sense.ko.bap.cooked",
@@ -507,7 +504,8 @@
             "en": "A bowl of rice, please."
           }
         }
-      ]
+      ],
+      "pronunciation": "bap"
     },
     {
       "id": "sense.ko.bap.meal",
@@ -522,7 +520,8 @@
             "en": "Have you eaten yet?"
           }
         }
-      ]
+      ],
+      "pronunciation": "bap"
     },
     {
       "id": "sense.ko.byeo",
@@ -535,7 +534,8 @@
             "en": "Rice is growing in the paddy."
           }
         }
-      ]
+      ],
+      "pronunciation": "byeo"
     },
     {
       "id": "sense.ko.siksa",
@@ -550,7 +550,8 @@
             "en": "Have you had your meal?"
           }
         }
-      ]
+      ],
+      "pronunciation": "siksa"
     },
     {
       "id": "sense.ko.mul",
@@ -563,7 +564,8 @@
             "en": "Some water, please."
           }
         }
-      ]
+      ],
+      "pronunciation": "mul"
     },
     {
       "id": "sense.ko.keuda",
@@ -577,7 +579,8 @@
             "en": "The house is big."
           }
         }
-      ]
+      ],
+      "pronunciation": "keuda"
     },
     {
       "id": "sense.ko.jakda",
@@ -590,7 +593,8 @@
             "en": "The room is small."
           }
         }
-      ]
+      ],
+      "pronunciation": "jakda"
     }
   ],
   "relations": [

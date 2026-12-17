@@ -81,7 +81,7 @@ export function extractPartOfSpeech(sense: Sense): Sense {
  * 詞的讀音照詞性分開寫的（例：「/ɪkˈsplɔɪt/ (v.); /ˈeksplɔɪt/ (n.)」）：拆到各個意思的 pronunciation。
  * 每一段都要標了認得的詞性，而且每個意思都對得到一段，才拆（詞的讀音拿掉）；否則回傳 undefined，不動。
  */
-export function splitPronunciation(lexeme: Lexeme, senses: Sense[]): { lexeme: Lexeme; senses: Sense[] } | undefined {
+export function splitPronunciation(lexeme: Lexeme & { pronunciation?: string }, senses: Sense[]): { lexeme: Lexeme; senses: Sense[] } | undefined {
   if (!lexeme.pronunciation || !senses.length) return undefined
   const parts = lexeme.pronunciation.split(/[;；]/).map((p) => p.trim()).filter(Boolean)
   if (parts.length < 2) return undefined

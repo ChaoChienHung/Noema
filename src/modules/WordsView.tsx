@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
+import { definitionIn, sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
 import { masteryOf, MAX_MASTERY_LEVEL, toDateString } from '../../shared/srs.ts'
@@ -472,6 +472,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
           const picked = ids.filter((id) => selected.has(id)).length
           const single = row.total === 1
           const only = single ? row.cards[0] : undefined
+          const commonPron = sharedPronunciation(row.cards.map((c) => c.sense))
           return (
             <li key={row.lexeme.id} className={picked ? 'library-word picked' : 'library-word'}>
               <div className="library-row">
@@ -489,9 +490,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                     <span className="library-form" lang={row.lexeme.lang}>
                       {row.lexeme.form}
                     </span>
-                    {(row.lexeme.pronunciation ?? only?.sense.pronunciation) && (
-                      <span className="muted small">{row.lexeme.pronunciation ?? only?.sense.pronunciation}</span>
-                    )}
+                    {commonPron && <span className="muted small">{commonPron}</span>}
                     {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
                     {!single && <span className="muted small">{m.senses(row.total)}</span>}
                     {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}

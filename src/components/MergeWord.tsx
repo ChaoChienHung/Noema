@@ -25,8 +25,8 @@ const M = defineMessages({
         {carried.length > 0 && `，${carried.join('、')}都跟著`}。
       </>
     ),
-    note: (source: string, target: string) =>
-      `「${source}」這個詞會刪除；標籤合併，讀音以「${target}」的為主（讀音不同時，搬過去的意思帶著原本的讀音）。兩邊的意思其實一樣時，之後再把它們合成一個。`,
+    note: (source: string) =>
+      `「${source}」這個詞會刪除；標籤合併，搬過去的意思保留各自的讀音。兩邊的意思其實一樣時，之後再把它們合成一個。`,
     another: '換一個',
     merging: '合併中…',
     merge: '合併',
@@ -51,8 +51,8 @@ const M = defineMessages({
         {carried.length > 0 && `, along with ${carried.join(', ')}`}.
       </>
     ),
-    note: (source: string, target: string) =>
-      `The word “${source}” will be deleted. Tags are combined and “${target}”'s pronunciation is kept (moved meanings keep their own when the two differ). If some meanings are really the same, combine them afterwards.`,
+    note: (source: string) =>
+      `The word “${source}” will be deleted. Tags are combined and moved meanings keep their own pronunciations. If some meanings are really the same, combine them afterwards.`,
     another: 'Pick another',
     merging: 'Merging…',
     merge: 'Merge',
@@ -156,7 +156,7 @@ export function MergeWord({
             carried,
           )}
         </p>
-        <p className="muted small">{m.note(impact.sourceForm, impact.targetForm)}</p>
+        <p className="muted small">{m.note(impact.sourceForm)}</p>
         {error && <p className="error-text small">{error}</p>}
         <div className="form-actions">
           <button type="button" className="ghost-button" disabled={busy} onClick={() => setImpact(undefined)}>

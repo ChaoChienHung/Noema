@@ -22,14 +22,15 @@ describe('定義開頭的詞性', () => {
   })
 
   it('照詞性分開寫的讀音拆到各個意思', () => {
-    const lex = lexemeSchema.parse({ id: 'lex.x', lang: 'en', form: 'exploit', pronunciation: '/ɪkˈsplɔɪt/ (v.); /ˈeksplɔɪt/ (n.)', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' })
+    const base = lexemeSchema.parse({ id: 'lex.x', lang: 'en', form: 'exploit', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' })
+    const lex = { ...base, pronunciation: '/ɪkˈsplɔɪt/ (v.); /ˈeksplɔɪt/ (n.)' }
     const v = sense({ id: 'sense.v', partOfSpeech: 'verb' })
     const n = sense({ id: 'sense.n', partOfSpeech: 'noun' })
     const split = splitPronunciation(lex, [v, n])!
-    expect(split.lexeme.pronunciation).toBeUndefined()
+    expect('pronunciation' in split.lexeme).toBe(false)
     expect(split.senses.map((s) => s.pronunciation)).toEqual(['/ɪkˈsplɔɪt/', '/ˈeksplɔɪt/'])
     // 有意思沒有詞性、或只有一段讀音：不動
     expect(splitPronunciation(lex, [v, sense({ id: 'sense.y' })])).toBeUndefined()
-    expect(splitPronunciation({ ...lex, pronunciation: '/ˈsɜːrfɪs/' }, [v])).toBeUndefined()
+    expect(splitPronunciation({ ...base, pronunciation: '/ˈsɜːrfɪs/' }, [v])).toBeUndefined()
   })
 })

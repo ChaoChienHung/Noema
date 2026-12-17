@@ -8,7 +8,7 @@ import { EXCHANGE_VERSION, normalizeRelation, type PartOfSpeech, type RelationTy
 type Source = (typeof SOURCES)[number]
 
 export interface Draft {
-  lexemes: { id: string; lang: string; form: string; pronunciation?: string; etymology?: string; tags?: string[] }[]
+  lexemes: { id: string; lang: string; form: string; etymology?: string; tags?: string[] }[]
   senses: {
     id: string
     lexemeId: string
@@ -64,7 +64,6 @@ export function addSense(
       id: lexemeId,
       lang,
       form: text,
-      ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
       ...(extra.etymology?.trim() ? { etymology: extra.etymology.trim() } : {}),
       ...(extra.tags?.length ? { tags: extra.tags } : {}),
     })
@@ -80,10 +79,7 @@ export function addSense(
     ...(notes.definition ? { note: notes.definition } : {}),
     ...(notes.definitionTranslations ? { noteTranslations: notes.definitionTranslations } : {}),
     ...(extra.partOfSpeech ? { partOfSpeech: extra.partOfSpeech } : {}),
-    // 加到已有的詞、讀音又和詞不同：記在這個意思上
-    ...(existing && extra.pronunciation?.trim() && extra.pronunciation.trim() !== existing.pronunciation
-      ? { pronunciation: extra.pronunciation.trim() }
-      : {}),
+    ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
     examples: extra.example?.trim() ? [exampleOf(extra.example, extra.exampleTranslations)] : [],
     source: extra.source ?? 'manual',
   })

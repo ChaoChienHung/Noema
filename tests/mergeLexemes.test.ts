@@ -26,13 +26,13 @@ describe('合併兩個詞', () => {
         version: 2,
         lexemes: [
           lex('l.id.bisa', 'id', 'bisa', { tags: ['a'] }),
-          lex('l.id.bisa2', 'id', 'bisa', { pronunciation: 'bi-sa', tags: ['b', 'a'] }),
+          lex('l.id.bisa2', 'id', 'bisa', { tags: ['b', 'a'] }),
           lex('l.id.dapat', 'id', 'dapat'),
           lex('l.zh.neng', 'zh-Hant', '能'),
         ],
         senses: [
           { id: 's.bisa.can', lexemeId: 'l.id.bisa', definitionTranslations: { 'zh-Hant': '能夠' } },
-          { id: 's.bisa.venom', lexemeId: 'l.id.bisa2', definitionTranslations: { 'zh-Hant': '毒液' } },
+          { id: 's.bisa.venom', lexemeId: 'l.id.bisa2', pronunciation: 'bi-sa', definitionTranslations: { 'zh-Hant': '毒液' } },
           { id: 's.dapat', lexemeId: 'l.id.dapat', definitionTranslations: { 'zh-Hant': '得到' } },
           { id: 's.neng', lexemeId: 'l.zh.neng' },
         ],
@@ -70,8 +70,8 @@ describe('合併兩個詞', () => {
     expect((await readdir(path.join(dir, 'lexemes', 'id'))).sort()).toEqual(['l.id.bisa.json', 'l.id.dapat.json'])
     const content = await vault.loadContent()
     const target = content.lexemes.find((l) => l.id === 'l.id.bisa')!
-    expect(target.pronunciation).toBe('bi-sa')
     expect(target.tags).toEqual(['a', 'b'])
+    expect(content.senses.find((s) => s.id === 's.bisa.venom')?.pronunciation).toBe('bi-sa')
     expect(content.senses.filter((s) => s.lexemeId === 'l.id.bisa').map((s) => s.id)).toEqual(['s.bisa.can', 's.bisa.venom'])
     expect(content.relations).toHaveLength(2)
     expect(content.questions[0].senseIds).toEqual(['s.bisa.venom'])

@@ -39,8 +39,16 @@ export function definitionIn({ sense, lexeme }: WordSense, lang: string): string
 }
 
 /** 這個意思的讀音：詞義自己有寫就用它，否則用詞的讀音 */
-export function pronunciationOf({ sense, lexeme }: WordSense): string | undefined {
-  return sense.pronunciation ?? lexeme.pronunciation
+export function pronunciationOf({ sense }: WordSense): string | undefined {
+  return sense.pronunciation
+}
+
+/** 若同一個詞的所有意思都有相同讀音，回傳該讀音（供列表或卡片格精簡顯示）；否則回傳 undefined */
+export function sharedPronunciation(senses: readonly Sense[]): string | undefined {
+  if (!senses.length) return undefined
+  const first = senses[0].pronunciation
+  if (!first) return undefined
+  return senses.every((s) => s.pronunciation === first) ? first : undefined
 }
 
 /** 用某個語言寫的用法說明：和詞同語言時是 note，否則是 noteTranslations 裡那個語言的版本。 */

@@ -105,11 +105,11 @@ export function splitMultiWordLexemes(input: ContentData, now = new Date().toISO
       } else if (i === 0) {
         lexemeId = original.id
         keptOriginal = true
-        const { pronunciation: _p, langData: _d, ...rest } = original
+        const { langData: _d, ...rest } = original
         lexemes.set(original.id, { ...rest, form: part, updatedAt: now })
       } else {
         lexemeId = freshId(original.id, i + 1, takenLexemeIds)
-        const { pronunciation: _p, langData: _d, ...rest } = original
+        const { langData: _d, ...rest } = original
         lexemes.set(lexemeId, { ...rest, id: lexemeId, form: part, updatedAt: now })
       }
       byForm.set(formKey(original.lang, part), lexemeId)

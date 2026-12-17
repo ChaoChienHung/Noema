@@ -50,9 +50,8 @@ const M = defineMessages({
     fill: '補上',
     edit: '編輯這個意思',
     editTitle: '編輯',
-    editWord: '編輯詞條（拼寫、讀音、詞根／詞源）',
+    editWord: '編輯詞條（拼寫、詞根／詞源）',
     wordForm: '單字',
-    pron: '讀音',
     etymologyHint: '選填：詞根、詞綴拆解或漢字詞源',
     save: '儲存',
     sameFormHint: (form: string) => `卡庫已有「${form}」，若要合併請用旁邊的合併`,
@@ -99,9 +98,8 @@ const M = defineMessages({
     fill: 'Fill in',
     edit: 'Edit this meaning',
     editTitle: 'Edit',
-    editWord: 'Edit word (spelling, pronunciation, etymology)',
+    editWord: 'Edit word (spelling, etymology)',
     wordForm: 'Word',
-    pron: 'Pronunciation',
     etymologyHint: 'Optional: root/affix breakdown or character origin',
     save: 'Save',
     sameFormHint: (form: string) => `“${form}” already exists in your library; use Merge to combine them`,
@@ -177,7 +175,6 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
       <header className="word-header">
         <div className="word-header-main">
           <h2 lang={lexeme.lang}>{lexeme.form}</h2>
-          {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
           {onChange && (
             <button
               type="button"
@@ -275,7 +272,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
   )
 }
 
-/** 編輯詞條本身（lexemeSchema：拼寫、讀音、詞根／詞源）；ID 不變，底下的意思、關係與進度全部保留，寫入仍走 /api/import。 */
+/** 編輯詞條本身（lexemeSchema：拼寫、詞根／詞源）；ID 不變，底下的意思、關係與進度全部保留，寫入仍走 /api/import。 */
 function LexemeEditor({
   graph,
   lexeme,
@@ -289,7 +286,6 @@ function LexemeEditor({
 }) {
   const m = useMessages(M)
   const [form, setForm] = useState(lexeme.form)
-  const [pronunciation, setPronunciation] = useState(lexeme.pronunciation ?? '')
   const [etymology, setEtymology] = useState(lexeme.etymology ?? '')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
@@ -303,20 +299,18 @@ function LexemeEditor({
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (!trimmed) return
-    const nextPron = pronunciation.trim() || undefined
     const nextEtym = etymology.trim() || undefined
-    if (trimmed === lexeme.form && nextPron === lexeme.pronunciation && nextEtym === lexeme.etymology) {
+    if (trimmed === lexeme.form && nextEtym === lexeme.etymology) {
       onDone()
       return
     }
     setBusy(true)
     setError(undefined)
     try {
-      const { pronunciation: _p, etymology: _e, ...rest } = lexeme
+      const { etymology: _e, ...rest } = lexeme
       const updated: Lexeme = {
         ...rest,
         form: trimmed,
-        ...(nextPron ? { pronunciation: nextPron } : {}),
         ...(nextEtym ? { etymology: nextEtym } : {}),
       }
       await api.importContent(toExchangeFile({ lexemes: [updated], senses: [], relations: [] }), {
@@ -333,16 +327,10 @@ function LexemeEditor({
 
   return (
     <form className="lexeme-editor" onSubmit={(e) => void submit(e)} onKeyDown={(e) => { if (e.key === 'Escape') onDone() }}>
-      <div className="lexeme-editor-row">
-        <label className="field">
-          <span className="field-label">{m.wordForm}</span>
-          <input lang={lexeme.lang} value={form} autoFocus required onChange={(e) => setForm(e.target.value)} />
-        </label>
-        <label className="field">
-          <span className="field-label">{m.pron}</span>
-          <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} />
-        </label>
-      </div>
+      <label className="field">
+        <span className="field-label">{m.wordForm}</span>
+        <input lang={lexeme.lang} value={form} autoFocus required onChange={(e) => setForm(e.target.value)} />
+      </label>
       <label className="field">
         <span className="field-label">{m.etymology}</span>
         <input placeholder={m.etymologyHint} value={etymology} onChange={(e) => setEtymology(e.target.value)} />

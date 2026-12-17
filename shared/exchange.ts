@@ -282,15 +282,10 @@ function alignIncomingByForm(
     const match = existingByForm.get(formKey(l.lang, l.form))
     if (match) {
       lexemeRemap.set(l.id, match.id)
-      // 舊詞條已有值就保留舊的，缺讀音或詞源時補上新值
+      // 舊詞條已有值就保留舊的，缺詞源時補上新值
       const base = enrichedLexemes.get(match.id) ?? match
-      const patched = {
-        ...base,
-        ...(!base.pronunciation && l.pronunciation ? { pronunciation: l.pronunciation } : {}),
-        ...(!base.etymology && l.etymology ? { etymology: l.etymology } : {}),
-      }
-      if (patched !== base && (!base.pronunciation && l.pronunciation || !base.etymology && l.etymology)) {
-        enrichedLexemes.set(match.id, patched)
+      if (!base.etymology && l.etymology) {
+        enrichedLexemes.set(match.id, { ...base, etymology: l.etymology })
       }
       absorbedLexemes++
       return false

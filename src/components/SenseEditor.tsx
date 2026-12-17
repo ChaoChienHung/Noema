@@ -108,8 +108,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
   const [ownDefinition, setOwnDefinition] = useState(sameLang ? '' : (sense.definition ?? ''))
   const [note, setNote] = useState(noteIn(word, systemLang) ?? '')
   const [partOfSpeech, setPartOfSpeech] = useState<PartOfSpeech | ''>(sense.partOfSpeech ?? '')
-  // 顯示這張卡實際的讀音（這個意思自己的，沒有就是詞的）；存檔時和詞一樣就不另外存在意思上
-  const [pronunciation, setPronunciation] = useState(sense.pronunciation ?? lexeme.pronunciation ?? '')
+  const [pronunciation, setPronunciation] = useState(sense.pronunciation ?? '')
   const [register, setRegister] = useState<NonNullable<Sense['register']> | ''>(sense.register ?? '')
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
@@ -138,7 +137,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       ...(_n ? { note: _n } : {}),
       ...(_nt ? { noteTranslations: _nt } : {}),
       ...(partOfSpeech ? { partOfSpeech } : {}),
-      ...(pronunciation.trim() && pronunciation.trim() !== lexeme.pronunciation ? { pronunciation: pronunciation.trim() } : {}),
+      ...(pronunciation.trim() ? { pronunciation: pronunciation.trim() } : {}),
       ...(register ? { register } : {}),
       examples: examples
         .filter((ex) => ex.text.trim())

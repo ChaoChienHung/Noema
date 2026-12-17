@@ -54,7 +54,6 @@ export const lexemeSchema = z.object({
   id,
   lang,
   form: z.string().min(1),
-  pronunciation: z.string().optional(),
   /** 詞根／詞源（選填），例：「a-（無）+ gnōstos（知）」、詞綴拆解或漢字詞源 */
   etymology: z.string().min(1).optional(),
   /** 語言特有欄位，例：中文量詞 { measureWord: "碗" }、印尼文詞根 { root: "makan" } */
@@ -108,8 +107,7 @@ export const senseSchema = z
     /** 詞性（選填） */
     partOfSpeech: z.enum(PARTS_OF_SPEECH).optional(),
     /**
-     * 這個意思自己的讀音（選填）：和詞的讀音不同時才寫，例：exploit 動詞 /ɪkˈsplɔɪt/、名詞 /ˈeksplɔɪt/。
-     * 有寫就取代詞的 pronunciation（見 graph.ts 的 pronunciationOf）。
+     * 這個意思的讀音（選填，例：破音字、重音不同或不同義項的讀法）。
      */
     pronunciation: z.string().min(1).optional(),
     register: z.enum(REGISTERS).optional(),
@@ -435,18 +433,73 @@ export const practiceSessionSchema = z.object({
 /** 2：移除 Concept，改以詞義為核心。舊版（1）不再支援。 */
 export const EXCHANGE_VERSION = 2
 
-export const exchangeFileSchema = z.object({
-  format: z.literal('noema'),
-  version: z.literal(EXCHANGE_VERSION),
-  exportedAt: timestamp.optional(),
-  lexemes: z.array(lexemeSchema).default([]),
-  senses: z.array(senseSchema).default([]),
-  relations: z.array(senseRelationSchema).default([]),
-  symbols: z.array(symbolSchema).default([]),
-  stories: z.array(storySchema).default([]),
-  passages: z.array(passageSchema).default([]),
-  questions: z.array(questionSchema).default([]),
-})
+/**
+ * 舊版檔案把 pronunciation 寫在 lexeme 上；讀入時自動下放到該詞尚未標讀音的 senses，
+ * 讓現有 Vault 與舊匯出檔不報錯、無痛相容。
+ */
+function migrateExchangeLexemePronunciation(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw
+  const obj = raw as Record<string, unknown>
+  if (!Array.isArray(obj.lexemes)) return raw
+  const inherited = new Map<string, string>()
+  let changed = false
+  const lexemes = obj.lexemes.map((item) => {
+    if (!item || typeof item !== 'object') return item
+    const rec = item as Record<string, unknown>
+    if (!('pronunciation' in rec)) return item
+    changed = true
+    const { pronunciation, ...rest } = rec
+    if (typeof rec.id === 'string' && typeof pronunciation === 'string' && pronunciation.trim()) {
+      inherited.set(rec.id, pronunciation.trim())
+    }
+    return rest
+  })
+  if (!changed) return raw
+  const senses = Array.isArray(obj.senses)
+    ? obj.senses.map((item) => {
+        if (!item || typeof item !== 'object') return item
+        const rec = item as Record<string, unknown>
+        if (rec.pronunciation !== undefined || typeof rec.lexemeId !== 'string') return item
+        const pron = inherited.get(rec.lexemeId)
+        return pron ? { ...rec, pronunciation: pron } : item
+      })
+    : obj.senses
+  return { ...obj, lexemes, senses }
+}
+
+function migrateLexemeFilePronunciation(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw
+  const obj = raw as Record<string, unknown>
+  if (!obj.lexeme || typeof obj.lexeme !== 'object') return raw
+  const lex = obj.lexeme as Record<string, unknown>
+  if (!('pronunciation' in lex)) return raw
+  const { pronunciation, ...restLex } = lex
+  const pron = typeof pronunciation === 'string' && pronunciation.trim() ? pronunciation.trim() : undefined
+  const senses = Array.isArray(obj.senses) && pron
+    ? obj.senses.map((item) => {
+        if (!item || typeof item !== 'object') return item
+        const rec = item as Record<string, unknown>
+        return rec.pronunciation === undefined ? { ...rec, pronunciation: pron } : item
+      })
+    : obj.senses
+  return { ...obj, lexeme: restLex, senses }
+}
+
+export const exchangeFileSchema = z.preprocess(
+  migrateExchangeLexemePronunciation,
+  z.object({
+    format: z.literal('noema'),
+    version: z.literal(EXCHANGE_VERSION),
+    exportedAt: timestamp.optional(),
+    lexemes: z.array(lexemeSchema).default([]),
+    senses: z.array(senseSchema).default([]),
+    relations: z.array(senseRelationSchema).default([]),
+    symbols: z.array(symbolSchema).default([]),
+    stories: z.array(storySchema).default([]),
+    passages: z.array(passageSchema).default([]),
+    questions: z.array(questionSchema).default([]),
+  }),
+)
 
 export const progressFileSchema = z.object({
   format: z.literal('noema-progress'),
@@ -488,11 +541,14 @@ export function emptyContent(): ContentData {
  * Vault 裡每種檔案的內容（一個實體一個檔；字母與音標一個語言一個檔）。伺服器讀寫與「待修正」區的即時驗證共用。
  * 檔案配置見 docs/specs/vault-spec.md。
  */
-export const lexemeFileSchema = z.object({
-  lexeme: lexemeSchema,
-  senses: z.array(senseSchema).default([]),
-  relations: z.array(senseRelationSchema).default([]),
-})
+export const lexemeFileSchema = z.preprocess(
+  migrateLexemeFilePronunciation,
+  z.object({
+    lexeme: lexemeSchema,
+    senses: z.array(senseSchema).default([]),
+    relations: z.array(senseRelationSchema).default([]),
+  }),
+)
 export const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
 export const storyFileSchema = z.object({ story: storySchema })
 export const passageFileSchema = z.object({ passage: passageSchema })

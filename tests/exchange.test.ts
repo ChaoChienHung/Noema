@@ -195,7 +195,7 @@ describe('mergeContent', () => {
     const existing = sample()
     const incoming = sample()
     incoming.lexemes[0] = { ...incoming.lexemes[0], updatedAt: '2027-01-01T00:00:00.000Z' }
-    incoming.lexemes[2] = { ...incoming.lexemes[2], pronunciation: 'bɪɡ' }
+    incoming.lexemes[2] = { ...incoming.lexemes[2], etymology: 'from Middle English' }
     incoming.lexemes.push({ ...incoming.lexemes[2], id: 'l.new', form: 'huge' })
 
     const { result, report } = mergeContent(existing, incoming)
@@ -203,10 +203,10 @@ describe('mergeContent', () => {
     expect(report.unchanged.lexemes).toBe(3)
     expect(report.conflicts).toHaveLength(1)
     expect(report.conflicts[0].key).toBe('l.en.big')
-    expect(result.lexemes.find((l) => l.id === 'l.en.big')?.pronunciation).toBeUndefined()
+    expect(result.lexemes.find((l) => l.id === 'l.en.big')?.etymology).toBeUndefined()
 
     const taken = mergeContent(existing, incoming, { 'lexemes:l.en.big': 'incoming' })
-    expect(taken.result.lexemes.find((l) => l.id === 'l.en.big')?.pronunciation).toBe('bɪɡ')
+    expect(taken.result.lexemes.find((l) => l.id === 'l.en.big')?.etymology).toBe('from Middle English')
     expect(taken.report.replaced.lexemes).toBe(1)
   })
 
@@ -221,6 +221,23 @@ describe('mergeContent', () => {
   it('匯入到空的資料等於原內容', () => {
     const { result } = mergeContent(emptyContent(), sample())
     expect(result).toEqual(sample())
+  })
+
+  it('舊格式 lexeme.pronunciation 讀入時自動下放到未標讀音的 senses', () => {
+    const parsed = parseExchangeFile({
+      format: 'noema',
+      version: 2,
+      lexemes: [{ id: 'l.en.lead', lang: 'en', form: 'lead', pronunciation: '/liːd/', createdAt: '2026-01-01T00:00:00Z', updatedAt: '2026-01-01T00:00:00Z' }],
+      senses: [
+        { id: 's.lead.1', lexemeId: 'l.en.lead', definition: 'to guide' },
+        { id: 's.lead.2', lexemeId: 'l.en.lead', definition: 'a heavy metal', pronunciation: '/lɛd/' },
+      ],
+    })
+    expect(parsed.ok).toBe(true)
+    if (!parsed.ok) return
+    expect('pronunciation' in parsed.value.lexemes[0]).toBe(false)
+    expect(parsed.value.senses.find((s) => s.id === 's.lead.1')?.pronunciation).toBe('/liːd/')
+    expect(parsed.value.senses.find((s) => s.id === 's.lead.2')?.pronunciation).toBe('/lɛd/')
   })
 
   it('跨來源匯入同語言同拼寫（不同 ID）：併進既有詞條，不同定義當成新意思，缺詞源則補上、已有則保留舊的', () => {

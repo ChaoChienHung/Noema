@@ -363,13 +363,9 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                   {mono ? m.monoHint : m.biHint(system, own.trimStart())}
                 </span>
               </div>
-              <label className="field">
+              <label className="field wide-all">
                 <FieldLabel text={m.word} lang={cardLang} />
                 <input lang={cardLang} required autoFocus placeholder={m.wordHint(own)} value={form} onChange={(e) => setForm(e.target.value)} />
-              </label>
-              <label className="field">
-                <FieldLabel text={m.pron} optional />
-                <input value={pronunciation} onChange={(e) => setPronunciation(e.target.value)} />
               </label>
 
               <WordSuggestions
@@ -411,7 +407,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
           <section className="add-word-section wide-all">
             <h3 className="add-word-section-title">{m.senseSection}</h3>
             <div className="add-word-section-grid">
-              <label className="field wide-all">
+              <label className="field">
                 <FieldLabel text={m.definition} lang={systemLang} />
                 <input
                   lang={systemLang}
@@ -419,6 +415,14 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                   placeholder={m.required(system)}
                   value={definition}
                   onChange={(e) => setDefinition(e.target.value)}
+                />
+              </label>
+              <label className="field">
+                <FieldLabel text={m.pron} optional />
+                <input
+                  placeholder={existingSenses[0]?.sense.pronunciation ?? ''}
+                  value={pronunciation}
+                  onChange={(e) => setPronunciation(e.target.value)}
                 />
               </label>
               {!mono && (
