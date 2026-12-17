@@ -2721,26 +2721,24 @@ button.chip.recommend:hover:not(:disabled) {
   border-top: none;
 }
 
-/* 關係：左邊是關係名稱，右邊是一排詞 */
+/* 關係：左邊是關係名稱，右邊是一排詞（用外層 grid 讓所有列共用最寬標籤的寬度，中英文都不折行） */
 .neighbors {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
+  display: grid;
+  grid-template-columns: minmax(4.5rem, max-content) minmax(0, 1fr);
+  gap: var(--space-2) var(--space-3);
+  align-items: baseline;
   margin: 0;
 }
 
 .neighbor-row {
-  display: grid;
-  grid-template-columns: 4.5rem minmax(0, 1fr);
-  gap: var(--space-3);
-  /* 標籤和第一個詞（或「尚未新增」）的文字對齊 */
-  align-items: baseline;
+  display: contents;
 }
 
 .neighbor-row dt {
   color: var(--relation);
   font-size: 0.9rem;
   font-weight: 650;
+  white-space: nowrap;
 }
 
 .neighbor-row dd {
