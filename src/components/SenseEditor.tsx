@@ -2,9 +2,8 @@ import { useState, type ReactNode } from 'react'
 import { noteIn, withNoteIn, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { normalizeForm } from '../../shared/similarForms.ts'
 
-import { PARTS_OF_SPEECH, REGISTERS, type PartOfSpeech, type Sense } from '../../shared/model.ts'
-import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
-import { Select } from './Select.tsx'
+import type { PartOfSpeech, Sense } from '../../shared/model.ts'
+import { SenseMetaFields } from './SenseMetaFields.tsx'
 import { AiFillPanel } from './AiFillPanel.tsx'
 import type { SenseFill } from '../../shared/senseFillBridge.ts'
 import { api, ApiError } from '../api.ts'
@@ -22,10 +21,6 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': {
     aiFill: 'AI 填寫',
-    pos: '詞性',
-    register: '語體',
-    unset: '不指定',
-    pron: '讀音',
     definition: '定義',
     required: (lang: string) => `用${lang}寫，必填`,
     optional: (lang: string) => `用${lang}寫，選填`,
@@ -52,10 +47,6 @@ const M = defineMessages({
   },
   en: {
     aiFill: 'AI fill',
-    pos: 'Part of speech',
-    register: 'Register',
-    unset: 'Not set',
-    pron: 'Pronunciation',
     definition: 'Definition',
     required: (lang: string) => `In ${lang.trim()}, required`,
     optional: (lang: string) => `In ${lang.trim()}, optional`,
@@ -105,8 +96,6 @@ interface Props {
  */
 export function SenseEditor({ graph, word, settings, onChange, onDone, badge, activate, cancelLabel, submitLabel }: Props) {
   const m = useMessages(M)
-  const posLabels = useMessages(PART_OF_SPEECH_LABELS)
-  const regLabels = useMessages(REGISTER_LABELS)
   const relLabels = useMessages(RELATION_LABELS)
   const { lexeme, sense } = word
   const { systemLang } = settings
@@ -283,33 +272,14 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
           {badge}
         </div>
       )}
-      <div className="sense-editor-row">
-        <div className="field">
-          <FieldLabel text={m.pos} optional />
-          <Select
-            ariaLabel={m.pos}
-            value={partOfSpeech}
-            options={[{ value: '', label: m.unset }, ...PARTS_OF_SPEECH.map((p) => ({ value: p, label: posLabels[p] }))]}
-            onChange={(v) => setPartOfSpeech(v as PartOfSpeech | '')}
-          />
-        </div>
-        <div className="field">
-          <FieldLabel text={m.register} optional />
-          <Select
-            ariaLabel={m.register}
-            value={register}
-            options={[{ value: '', label: m.unset }, ...REGISTERS.map((r) => ({ value: r, label: regLabels[r] }))]}
-            onChange={(v) => setRegister(v as NonNullable<Sense['register']> | '')}
-          />
-        </div>
-        <label className="field">
-          <FieldLabel text={m.pron} optional />
-          <input
-            value={pronunciation}
-            onChange={(e) => setPronunciation(e.target.value)}
-          />
-        </label>
-      </div>
+      <SenseMetaFields
+        value={{ partOfSpeech, register, pronunciation }}
+        onChange={(patch) => {
+          if (patch.partOfSpeech !== undefined) setPartOfSpeech(patch.partOfSpeech)
+          if (patch.register !== undefined) setRegister(patch.register)
+          if (patch.pronunciation !== undefined) setPronunciation(patch.pronunciation)
+        }}
+      />
       <label className="field">
         <FieldLabel text={m.definition} lang={systemLang} />
         <textarea

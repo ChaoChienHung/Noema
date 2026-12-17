@@ -4,7 +4,9 @@
  */
 import { isPlaceholderId, placeholderIds } from '../shared/placeholders.ts'
 import { relationTypeOf, type ContentGraph, type RelationKind } from '../shared/graph.ts'
-import { EXCHANGE_VERSION, normalizeRelation, type PartOfSpeech, type RelationType, type SOURCES } from '../shared/model.ts'
+import { EXCHANGE_VERSION, normalizeRelation, type PartOfSpeech, type RelationType, type Sense, type SOURCES } from '../shared/model.ts'
+
+type Register = NonNullable<Sense['register']>
 
 type Source = (typeof SOURCES)[number]
 
@@ -18,6 +20,7 @@ export interface Draft {
     note?: string
     noteTranslations?: Record<string, string>
     partOfSpeech?: PartOfSpeech
+    register?: Register
     pronunciation?: string
     collocations?: string[]
     examples: { text: string; translations?: Record<string, string> }[]
@@ -46,6 +49,7 @@ export function addSense(
     pronunciation?: string
     etymology?: string
     partOfSpeech?: PartOfSpeech
+    register?: Register
     collocations?: string[]
     definitions?: Record<string, string>
     notes?: Record<string, string>
@@ -83,6 +87,7 @@ export function addSense(
     ...(notes.definition ? { note: notes.definition } : {}),
     ...(notes.definitionTranslations ? { noteTranslations: notes.definitionTranslations } : {}),
     ...(extra.partOfSpeech ? { partOfSpeech: extra.partOfSpeech } : {}),
+    ...(extra.register ? { register: extra.register } : {}),
     ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
     ...(extra.collocations?.length ? { collocations: extra.collocations } : {}),
     examples: extra.example?.trim() ? [exampleOf(extra.example, extra.exampleTranslations)] : [],

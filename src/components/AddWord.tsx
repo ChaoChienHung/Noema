@@ -13,6 +13,7 @@ import { LANGUAGES, languageName } from '../../shared/languages.ts'
 import type { Settings } from '../settings.ts'
 import { addSense, emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FieldLabel } from './FieldLabel.tsx'
+import { SenseMetaFields, type SenseMeta } from './SenseMetaFields.tsx'
 import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
 import { Modal } from './Modal.tsx'
@@ -46,7 +47,6 @@ const M = defineMessages({
     biHint: (system: string, own: string) => `一定要有${system}的定義；${own}的定義、翻譯、例句都是選填`,
     word: '單字',
     wordHint: (own: string) => `${own}的單字`.trim(),
-    pron: '讀音',
     similar: '卡庫裡相近的詞',
     useSimilar: (f: string) => `改用「${f}」，加它的新意思`,
     existing: (form: string, n: number, list: string) => `「${form}」已經有 ${n} 個意思：${list}。這次會加上新的意思。`,
@@ -98,7 +98,6 @@ const M = defineMessages({
     biHint: (system: string, own: string) => `Required: a definition in ${system.trim()}. Optional: a definition in ${own.trim()}, translations and examples.`,
     word: 'Word',
     wordHint: (own: string) => `Word in ${own.trim()}`,
-    pron: 'Pronunciation',
     similar: 'Similar words in your library',
     useSimilar: (f: string) => `Use “${f}” and add a new meaning to it`,
     existing: (form: string, n: number, list: string) => `“${form}” already has ${n} meaning${n === 1 ? '' : 's'}: ${list}. This adds a new one.`,
@@ -194,7 +193,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     setMode('manual')
     setOpen(true)
   }
-  const [pronunciation, setPronunciation] = useState('')
+  const [meta, setMeta] = useState<SenseMeta>({ partOfSpeech: '', register: '', pronunciation: '' })
   // 新增翻譯時預設連到系統語言，可以選別的語言（卡片上只顯示系統語言的翻譯）
   const [translationLang, setTranslationLang] = useState(systemLang)
   const transLang = translationLang === cardLang ? systemLang : translationLang
@@ -256,7 +255,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
 
   function reset() {
     setForm('')
-    setPronunciation('')
+    setMeta({ partOfSpeech: '', register: '', pronunciation: '' })
     setDefinition('')
     setOwnDefinition('')
     setNote('')
@@ -288,7 +287,9 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     const draft = emptyDraft()
     const builtCollocations = collocations.map((col) => col.text.trim()).filter(Boolean)
     const senseId = addSense(graph, draft, cardLang, form, {
-      pronunciation,
+      pronunciation: meta.pronunciation,
+      partOfSpeech: meta.partOfSpeech || undefined,
+      register: meta.register || undefined,
       etymology,
       collocations: builtCollocations,
       definitions: mono ? { [systemLang]: definition } : { [systemLang]: definition, [cardLang]: ownDefinition },
@@ -435,7 +436,14 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
           <section className="add-word-section wide-all">
             <h3 className="add-word-section-title">{m.senseSection}</h3>
             <div className="add-word-section-grid">
-              <label className="field">
+              <div className="wide-all">
+                <SenseMetaFields
+                  value={meta}
+                  onChange={(patch) => setMeta((v) => ({ ...v, ...patch }))}
+                  pronunciationHint={existingSenses[0]?.sense.pronunciation ?? ''}
+                />
+              </div>
+              <label className="field wide-all">
                 <FieldLabel text={m.definition} lang={systemLang} />
                 <input
                   lang={systemLang}
@@ -443,14 +451,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                   placeholder={m.required(system)}
                   value={definition}
                   onChange={(e) => setDefinition(e.target.value)}
-                />
-              </label>
-              <label className="field">
-                <FieldLabel text={m.pron} optional />
-                <input
-                  placeholder={existingSenses[0]?.sense.pronunciation ?? ''}
-                  value={pronunciation}
-                  onChange={(e) => setPronunciation(e.target.value)}
                 />
               </label>
               {!mono && (

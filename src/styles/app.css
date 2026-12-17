@@ -5407,19 +5407,42 @@ button.danger {
     padding-left: calc(var(--space-3) + 24px);
   }
 
+  /* 手機：動作列只佔一行、矮一點，少擋卡片（放不下就在列裡橫捲）；確認列的說明才換行 */
   .library-bulk {
     bottom: calc(var(--tabbar-height, 64px) + var(--space-2));
-    gap: 2px;
-    padding: var(--space-1) var(--space-2);
+    flex-wrap: nowrap;
+    gap: 0;
+    padding: 2px var(--space-1);
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .library-bulk.confirm {
+    flex-wrap: wrap;
+    padding: var(--space-2);
   }
 
   .library-bulk button {
-    padding: 6px 10px;
-    font-size: 0.85rem;
+    flex: none;
+    padding: 6px 5px;
+    font-size: 0.8rem;
+    white-space: nowrap;
   }
 
   .library-bulk-count {
+    flex: none;
     padding: 0 4px;
+    font-size: 0.8rem;
+    white-space: nowrap;
+  }
+
+  .library-bulk.confirm .library-bulk-count {
+    flex: 1 1 100%;
+    white-space: normal;
+  }
+
+  .library-bulk-delete svg {
+    display: none;
   }
 }
 
