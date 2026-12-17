@@ -209,16 +209,16 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
                   </span>
                 ) : null,
               )}
-              <span className="muted small">
-                {onlySense && allSenses.length > 1
-                  ? m.nth(allSenses.findIndex((s) => s.id === focusSenseId) + 1, allSenses.length)
-                  : (summary ?? m.senses(allSenses.length))}
-              </span>
               {lexeme.tags.filter((t) => !showLanguage || t !== languageName(lexeme.lang)).map((t) => (
                 <span key={t} className="tag">
                   {t}
                 </span>
               ))}
+              <span className="muted small">
+                {onlySense && allSenses.length > 1
+                  ? m.nth(allSenses.findIndex((s) => s.id === focusSenseId) + 1, allSenses.length)
+                  : (summary ?? m.senses(allSenses.length))}
+              </span>
             </p>
             {lexeme.etymology && (
               <p className="word-etymology">
@@ -480,9 +480,9 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
             </span>
           )}
           {sense.partOfSpeech && <span className="badge pos">{pos[sense.partOfSpeech]}</span>}
-          {sense.pronunciation && <span className="pron">{sense.pronunciation}</span>}
           {sense.register && <span className="badge">{reg[sense.register]}</span>}
           {sense.source === 'ai' && <span className="badge">AI</span>}
+          {sense.pronunciation && <span className="pron">{sense.pronunciation}</span>}
         </div>
       )}
       {card && onChange && !compact && (
