@@ -1,0 +1,451 @@
+import { useMemo, useRef, useState } from 'react'
+import { createPortal } from 'react-dom'
+import { questionHint, questionSupportsSystemLang } from '../../shared/exercise.ts'
+import type { ContentGraph } from '../../shared/graph.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { languageName } from '../../shared/languages.ts'
+import { QUESTION_TYPES, type Question, type ReviewState } from '../../shared/model.ts'
+import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
+import { questionTextIn } from '../../shared/questionText.ts'
+import { masteryOf, toDateString } from '../../shared/srs.ts'
+import { dueOf, progressMap, statusOf, type CardStatus } from '../cardStatus.ts'
+import { CardStatusControl } from '../components/CardStatusControl.tsx'
+import { FilterPicker } from '../components/FilterPicker.tsx'
+import { Icon } from '../components/Icon.tsx'
+import { Select } from '../components/Select.tsx'
+import { useMessages } from '../i18n.ts'
+import { contentLangs } from '../langs.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
+import { QuestionsView } from './QuestionsView.tsx'
+
+const M = defineMessages({
+  'zh-Hant': {
+    addQuestion: '新增題目',
+    addTitle: '新增題目',
+    close: '關閉',
+    search: '搜尋題目、提示、解析、標籤或考詞',
+    lang: '語言',
+    typeLabel: '題型',
+    stateLabel: '狀態',
+    masteryLabel: '熟練度',
+    all: '全部',
+    states: { all: '全部', locked: '鎖定', new: '還沒學', archived: '封存', reviewing: '複習中', due: '今天到期' } as Record<StateFilter, string>,
+    masteries: {
+      all: '全部',
+      '0': 'Lv.0（未複習）',
+      '1': 'Lv.1',
+      '2': 'Lv.2',
+      '3': 'Lv.3',
+      '4': 'Lv.4',
+      '5': 'Lv.5',
+      '6': 'Lv.6（已熟練）',
+    } as Record<MasteryFilter, string>,
+    total: (n: number) => `共 ${n} 題`,
+    clearFilters: '清除篩選',
+    empty: '還沒有任何題目',
+    emptyHint: '按右上角的「新增題目」手動出題或讓 AI 出題。',
+    noMatch: '沒有符合條件的題目。',
+    missing: (lang: string) => `缺${lang}的說明`,
+    answer: '答案',
+    hint: '提示',
+    explanation: '解析',
+    pages: '分頁',
+    prev: '‹ 上一頁',
+    page: (i: number, n: number) => `第 ${i} / ${n} 頁`,
+    next: '下一頁 ›',
+  },
+  en: {
+    addQuestion: 'Add questions',
+    addTitle: 'Add questions',
+    close: 'Close',
+    search: 'Search prompts, hints, explanations, tags or linked words',
+    lang: 'Language',
+    typeLabel: 'Type',
+    stateLabel: 'Status',
+    masteryLabel: 'Mastery',
+    all: 'All',
+    states: { all: 'All', locked: 'Locked', new: 'Not started', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today' } as Record<StateFilter, string>,
+    masteries: {
+      all: 'All',
+      '0': 'Lv.0 (Unreviewed)',
+      '1': 'Lv.1',
+      '2': 'Lv.2',
+      '3': 'Lv.3',
+      '4': 'Lv.4',
+      '5': 'Lv.5',
+      '6': 'Lv.6 (Mastered)',
+    } as Record<MasteryFilter, string>,
+    total: (n: number) => `${n} question${n === 1 ? '' : 's'}`,
+    clearFilters: 'Clear filters',
+    empty: 'No questions yet',
+    emptyHint: 'Click “Add questions” at the top right to write or generate questions with AI.',
+    noMatch: 'No matching questions.',
+    missing: (lang: string) => `Missing ${lang} text`,
+    answer: 'Answer',
+    hint: 'Hint',
+    explanation: 'Explanation',
+    pages: 'Pages',
+    prev: '‹ Previous',
+    page: (i: number, n: number) => `Page ${i} of ${n}`,
+    next: 'Next ›',
+  },
+})
+
+const STATE_FILTERS = ['all', 'locked', 'new', 'archived', 'reviewing', 'due'] as const
+type StateFilter = (typeof STATE_FILTERS)[number]
+
+const MASTERY_FILTERS = ['all', '0', '1', '2', '3', '4', '5', '6'] as const
+type MasteryFilter = (typeof MASTERY_FILTERS)[number]
+
+type TypeFilter = 'all' | QuestionType
+
+interface QuestionRow {
+  question: Question
+  state?: ReviewState
+  status: CardStatus | 'locked'
+  level: number
+  due: boolean
+  missing: boolean
+  promptText: string
+  hintText: string
+  answerText: string
+  explanationText: string
+  linkedForms: string[]
+}
+
+const PAGE_SIZE = 25
+
+function answerSummary(q: Question): string {
+  if (q.type === 'fill_in_blank') {
+    const blanks = [...q.prompt.matchAll(/\{\{([^{}]+)\}\}/g)].map((m) => m[1])
+    return blanks.join(' / ')
+  }
+  if (q.type === 'multi_select') return (q.answers ?? []).join('、')
+  return q.answer ?? ''
+}
+
+interface Props {
+  graph: ContentGraph
+  progress: ReviewState[]
+  settings: Settings
+  updateSettings: UpdateSettings
+  onChange: () => Promise<void>
+  actionsSlot?: HTMLElement | null
+}
+
+/**
+ * 題庫：以單列（row）呈現所有練習題目，提供搜尋與語言／題型／狀態／熟練度篩選，
+ * 每列可直接查看題幹、考詞與調整熟練度／封存，右上角可打開手動／AI 新增題目視窗。
+ */
+export function QuestionBankView({ graph, progress, settings, updateSettings, onChange, actionsSlot }: Props) {
+  const m = useMessages(M)
+  const typeLabels = useMessages(QUESTION_TYPE_LABELS)
+  const { langs, systemLang } = settings
+  const available = useMemo(() => contentLangs(graph.content), [graph])
+  const [today] = useState(() => toDateString(new Date()))
+  const [query, setQuery] = useState('')
+  const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
+  const [stateFilter, setStateFilter] = useState<StateFilter>('all')
+  const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
+  const [expanded, setExpanded] = useState<Set<string>>(new Set())
+  const [addOpen, setAddOpen] = useState(false)
+  const [page, setPageState] = useState({ key: '', n: 0 })
+  const listTop = useRef<HTMLDivElement>(null)
+
+  const allRows = useMemo(() => {
+    const states = progressMap(progress)
+    return graph.content.questions.map((q): QuestionRow => {
+      const state = states.get(`question:${q.id}`)
+      const missing = !questionSupportsSystemLang(q, systemLang)
+      const status: CardStatus | 'locked' = missing ? 'locked' : statusOf(state)
+      const linkedForms = q.senseIds.flatMap((sid) => {
+        const w = graph.word(sid)
+        return w ? [w.lexeme.form] : []
+      })
+      return {
+        question: q,
+        state,
+        status,
+        level: masteryOf(state),
+        due: status !== 'locked' && dueOf(state, today),
+        missing,
+        promptText: q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'),
+        hintText: missing ? m.missing(languageName(systemLang)) : (questionHint(q, systemLang) ?? ''),
+        answerText: answerSummary(q),
+        explanationText: questionTextIn(q, 'explanation', systemLang) ?? '',
+        linkedForms: [...new Set(linkedForms)],
+      }
+    })
+  }, [graph, progress, systemLang, today, m])
+
+  const inLang = useMemo(() => allRows.filter((r) => langs.includes(r.question.lang)), [allRows, langs])
+
+  const matchesType = (r: QuestionRow, f: TypeFilter) => f === 'all' || r.question.type === f
+  const matchesState = (r: QuestionRow, f: StateFilter) => (f === 'all' ? true : f === 'due' ? r.due : r.status === f)
+  const matchesMastery = (r: QuestionRow, f: MasteryFilter) => f === 'all' || r.level === Number(f)
+
+  const typeCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        (['all', ...QUESTION_TYPES] as const).map((f) => [
+          f,
+          inLang.filter((r) => matchesType(r, f) && matchesState(r, stateFilter) && matchesMastery(r, masteryFilter)).length,
+        ]),
+      ) as Record<TypeFilter, number>,
+    [inLang, stateFilter, masteryFilter],
+  )
+
+  const stateCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        STATE_FILTERS.map((f) => [
+          f,
+          inLang.filter((r) => matchesType(r, typeFilter) && matchesState(r, f) && matchesMastery(r, masteryFilter)).length,
+        ]),
+      ) as Record<StateFilter, number>,
+    [inLang, typeFilter, masteryFilter],
+  )
+
+  const masteryCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        MASTERY_FILTERS.map((f) => [
+          f,
+          inLang.filter((r) => matchesType(r, typeFilter) && matchesState(r, stateFilter) && matchesMastery(r, f)).length,
+        ]),
+      ) as Record<MasteryFilter, number>,
+    [inLang, typeFilter, stateFilter],
+  )
+
+  const rows = useMemo(() => {
+    const q = query.trim().toLowerCase()
+    return inLang.filter((r) => {
+      if (!matchesType(r, typeFilter) || !matchesState(r, stateFilter) || !matchesMastery(r, masteryFilter)) return false
+      if (!q) return true
+      return (
+        r.promptText.toLowerCase().includes(q) ||
+        r.hintText.toLowerCase().includes(q) ||
+        r.answerText.toLowerCase().includes(q) ||
+        r.explanationText.toLowerCase().includes(q) ||
+        r.question.tags.some((t) => t.toLowerCase().includes(q)) ||
+        r.linkedForms.some((f) => f.toLowerCase().includes(q))
+      )
+    })
+  }, [inLang, query, typeFilter, stateFilter, masteryFilter])
+
+  const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
+  const filterKey = JSON.stringify([query, typeFilter, stateFilter, masteryFilter, langs])
+  const pageIndex = Math.min(page.key === filterKey ? page.n : 0, totalPages - 1)
+  const pageRows = rows.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE)
+  const goTo = (n: number) => {
+    setPageState({ key: filterKey, n })
+    listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+
+  const toggleExpand = (id: string) =>
+    setExpanded((prev) => {
+      const next = new Set(prev)
+      if (next.has(id)) next.delete(id)
+      else next.add(id)
+      return next
+    })
+
+  const addButton = (
+    <button type="button" className="primary" onClick={() => setAddOpen(true)}>
+      <Icon name="plus" size={16} /> {m.addQuestion}
+    </button>
+  )
+
+  const addModal = addOpen && (
+    <div className="modal-backdrop help-backdrop" onClick={() => setAddOpen(false)}>
+      <div className="modal qbank-add-modal" role="dialog" aria-modal="true" aria-label={m.addTitle} onClick={(e) => e.stopPropagation()}>
+        <header className="settings-modal-head">
+          <div className="settings-modal-title">
+            <span className="help-head-icon">
+              <Icon name="plus" size={18} />
+            </span>
+            <h2>{m.addTitle}</h2>
+          </div>
+          <button type="button" className="icon-button" aria-label={m.close} onClick={() => setAddOpen(false)}>
+            <Icon name="close" size={18} />
+          </button>
+        </header>
+        <div className="qbank-add-body">
+          <QuestionsView graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} />
+        </div>
+      </div>
+    </div>
+  )
+
+  const showLang = langs.length > 1
+
+  return (
+    <div className="words-page library">
+      {actionsSlot ? createPortal(addButton, actionsSlot) : <div className="qbank-inline-action">{addButton}</div>}
+
+      {allRows.length === 0 ? (
+        <div className="empty-state">
+          <span className="empty-icon">
+            <Icon name="list" size={28} />
+          </span>
+          <h2>{m.empty}</h2>
+          <p className="muted">{m.emptyHint}</p>
+          {addButton}
+        </div>
+      ) : (
+        <>
+          <section className="panel library-filters" ref={listTop}>
+            <label className="search">
+              <Icon name="search" size={16} />
+              <input type="search" placeholder={m.search} value={query} onChange={(e) => setQuery(e.target.value)} />
+            </label>
+            <div className="library-filter-row">
+              {available.length > 1 && (
+                <FilterPicker
+                  label={m.lang}
+                  options={available.map((l) => ({ value: l, label: languageName(l) }))}
+                  selected={langs}
+                  onChange={(next) => updateSettings({ langs: next })}
+                  onSelectAll={() => updateSettings({ langs: undefined })}
+                />
+              )}
+              <div className="filter-picker">
+                <span className="filter-picker-label">{m.typeLabel}</span>
+                <Select
+                  className="library-select"
+                  ariaLabel={m.typeLabel}
+                  value={typeFilter}
+                  options={(['all', ...QUESTION_TYPES] as const).map((t) => ({
+                    value: t,
+                    label: t === 'all' ? m.all : typeLabels[t],
+                    hint: String(typeCounts[t]),
+                  }))}
+                  onChange={(v) => setTypeFilter(v as TypeFilter)}
+                />
+              </div>
+              <div className="filter-picker">
+                <span className="filter-picker-label">{m.stateLabel}</span>
+                <Select
+                  className="library-select"
+                  ariaLabel={m.stateLabel}
+                  value={stateFilter}
+                  options={STATE_FILTERS.map((f) => ({ value: f, label: m.states[f], hint: String(stateCounts[f]) }))}
+                  onChange={(v) => setStateFilter(v as StateFilter)}
+                />
+              </div>
+              <div className="filter-picker">
+                <span className="filter-picker-label">{m.masteryLabel}</span>
+                <Select
+                  className="library-select"
+                  ariaLabel={m.masteryLabel}
+                  value={masteryFilter}
+                  options={MASTERY_FILTERS.map((f) => ({ value: f, label: m.masteries[f], hint: String(masteryCounts[f]) }))}
+                  onChange={(v) => setMasteryFilter(v as MasteryFilter)}
+                />
+              </div>
+            </div>
+            <div className="library-meta">
+              <span>{m.total(rows.length)}</span>
+              {(query || typeFilter !== 'all' || stateFilter !== 'all' || masteryFilter !== 'all') && (
+                <button
+                  type="button"
+                  className="link small"
+                  onClick={() => {
+                    setQuery('')
+                    setTypeFilter('all')
+                    setStateFilter('all')
+                    setMasteryFilter('all')
+                  }}
+                >
+                  {m.clearFilters}
+                </button>
+              )}
+            </div>
+          </section>
+
+          <ul className="qbank-list">
+            {pageRows.map((row) => {
+              const q = row.question
+              const isOpen = expanded.has(q.id)
+              return (
+                <li key={q.id} className={row.missing ? 'qbank-row locked' : 'qbank-row'}>
+                  <div className="qbank-row-main">
+                    <button type="button" className="qbank-row-trigger" aria-expanded={isOpen} onClick={() => toggleExpand(q.id)}>
+                      <div className="qbank-row-badges">
+                        <span className="badge">{typeLabels[q.type]}</span>
+                        {showLang && <span className="badge">{languageName(q.lang)}</span>}
+                        {row.linkedForms.map((form) => (
+                          <span key={form} className="tag" lang={q.lang}>
+                            {form}
+                          </span>
+                        ))}
+                        {q.tags.map((tag) => (
+                          <span key={tag} className="tag">
+                            {tag}
+                          </span>
+                        ))}
+                      </div>
+                      <p className="qbank-prompt" lang={q.lang}>
+                        {row.promptText}
+                      </p>
+                      {row.hintText && <p className="muted small qbank-hint">{row.hintText}</p>}
+                    </button>
+                    <CardStatusControl
+                      item={{ itemType: 'question', itemId: q.id }}
+                      state={row.state}
+                      today={today}
+                      locked={row.missing}
+                      onChange={onChange}
+                    />
+                  </div>
+                  {isOpen && (
+                    <div className="qbank-detail">
+                      {(q.type === 'mcq' || q.type === 'multi_select') && q.options && (
+                        <ul className="qbank-options">
+                          {q.options.map((opt, idx) => {
+                            const correct = q.type === 'multi_select' ? (q.answers ?? []).includes(opt) : q.answer === opt
+                            return (
+                              <li key={idx} className={correct ? 'correct' : undefined} lang={q.lang}>
+                                {opt}
+                              </li>
+                            )
+                          })}
+                        </ul>
+                      )}
+                      {row.answerText && (
+                        <p className="small">
+                          <strong>{m.answer}：</strong>
+                          <span lang={q.lang}>{row.answerText}</span>
+                        </p>
+                      )}
+                      {row.explanationText && (
+                        <p className="small muted">
+                          <strong>{m.explanation}：</strong>
+                          {row.explanationText}
+                        </p>
+                      )}
+                    </div>
+                  )}
+                </li>
+              )
+            })}
+            {rows.length === 0 && <li className="muted small library-empty">{m.noMatch}</li>}
+          </ul>
+
+          {totalPages > 1 && (
+            <nav className="library-pages" aria-label={m.pages}>
+              <button type="button" className="ghost-button" disabled={pageIndex === 0} onClick={() => goTo(pageIndex - 1)}>
+                {m.prev}
+              </button>
+              <span className="muted small">{m.page(pageIndex + 1, totalPages)}</span>
+              <button type="button" className="ghost-button" disabled={pageIndex >= totalPages - 1} onClick={() => goTo(pageIndex + 1)}>
+                {m.next}
+              </button>
+            </nav>
+          )}
+        </>
+      )}
+      {addModal}
+    </div>
+  )
+}

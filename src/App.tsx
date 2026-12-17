@@ -12,6 +12,7 @@ import { activeLangs, contentLangs, defaultLang } from './langs.ts'
 import { FilterPicker } from './components/FilterPicker.tsx'
 import { buildQueue } from './reviewQueue.ts'
 import { WordsView } from './modules/WordsView.tsx'
+import { QuestionBankView } from './modules/QuestionBankView.tsx'
 import { ReviewView } from './modules/ReviewView.tsx'
 import { ReadingView } from './modules/ReadingView.tsx'
 import { PracticeView } from './modules/PracticeView.tsx'
@@ -40,10 +41,11 @@ const TAB_ICONS: Record<TabId, IconName> = {
   reading: 'book',
   practice: 'chat',
   words: 'graph',
+  questions: 'list',
   stats: 'stats',
   content: 'package',
 }
-const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'stats', 'content']
+const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'stats', 'content']
 
 const M = defineMessages({
   'zh-Hant': {
@@ -53,6 +55,7 @@ const M = defineMessages({
       reading: { label: '閱讀', title: '閱讀測驗', subtitle: '以文章題組為單位作答與記分，不進複習排程。' },
       practice: { label: '實戰', title: '實戰練習', subtitle: '對話與翻譯練習，由 LLM（API 或複製 Prompt 再貼回）批改並留下紀錄。' },
       words: { label: '卡庫', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，分成鎖定、封存、複習中，熟練度到 6 就是已熟練，有同義、反義、翻譯與局部圖。' },
+      questions: { label: '題庫', title: '題庫', subtitle: '你的練習題目：支援搜尋、依語言／題型／狀態／熟練度篩選，與手動或 AI 新增題目。' },
       stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
       content: { label: '內容', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
     } satisfies Record<TabId, TabMeta>,
@@ -106,6 +109,7 @@ const M = defineMessages({
       reading: { label: 'Reading', title: 'Reading', subtitle: 'Answer and score passage by passage. Not part of the review schedule.' },
       practice: { label: 'Practice', title: 'Practice', subtitle: 'Conversation and translation practice, checked by an LLM (API, or copy the prompt and paste back) and kept as a record.' },
       words: { label: 'Cards', title: 'Card library', subtitle: 'Your flashcards: each meaning is one card, from locked and ready to learning and mastered, with synonyms, antonyms, translations and a local graph.' },
+      questions: { label: 'Questions', title: 'Question bank', subtitle: 'Your practice questions: search, filter by language, type, status and mastery, and add questions manually or with AI.' },
       stats: { label: 'Stats', title: 'Stats', subtitle: 'Your review rhythm and progress.' },
       content: { label: 'Content', title: 'Content', subtitle: 'Content packs, questions, letter and question cards, and importing or exporting your own JSON files.' },
     },
@@ -157,7 +161,7 @@ const M = defineMessages({
 /** 選單上列出但鎖住、不能點的分頁 */
 const isLockedTab = (id: TabId) => id === 'roadmap' && !ROADMAP_ENABLED
 const HOME_TAB: TabId = ROADMAP_ENABLED ? 'roadmap' : 'review'
-type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'stats' | 'content'
+type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'questions' | 'stats' | 'content'
 /** 「待修正」不是選單上的分頁：有讀不進來的檔時，從提示列進去 */
 type PageId = TabId | 'quarantine'
 
@@ -391,6 +395,16 @@ export function App() {
                 actionsSlot={actionsSlot}
                 onOpenPacks={() => openTab('content')}
                 onChange={reload}
+              />
+            )}
+            {snapshot && graph && tab === 'questions' && (
+              <QuestionBankView
+                graph={graph}
+                progress={snapshot.progress}
+                settings={settings}
+                updateSettings={updateSettings}
+                onChange={reload}
+                actionsSlot={actionsSlot}
               />
             )}
             {snapshot && tab === 'stats' && <StatsView progress={snapshot.progress} today={today} />}

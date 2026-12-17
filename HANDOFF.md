@@ -7,8 +7,9 @@
   - **熟練度獨立篩選、標註與手動調整**：卡庫篩選列統一加上方標籤（語言／狀態／熟練度／排序），`狀態` 移出已熟練、新增 `熟練度`（Lv.0–Lv.6）下拉與每張卡的 `Lv.X` 標籤；`CardStatusControl` 可手動切換 Lv.0–Lv.6（`shared/srs.ts` `setMasteryLevel`、`POST /api/progress/mastery`，預設穩定度與到期日為 0→今天、1–6→1/3/10/30/90/180 天後）。
   - **介面文案與編輯**：所有「已鎖定」改為「鎖定」；單字詳情標題旁可原地修改拼寫（`lexeme.form`，走 `/api/import`）；意思編輯按鈕移至狀態列與刪除並列。
   - **Agent Persona**：新增 `docs/agents/persona.md`（平等對話夥伴、雙向尊重、作品歸屬與決策邊界、溝通原則），於 `AGENTS.md` 以 `@[persona](docs/agents/persona.md)` 引入，並已複製一份到其餘 10 個含 `docs/agents/` 的專案及 Ludwigia Toolkit 範本。
-  - **使用手冊、Info 視窗、翻譯辭典形與 UI 整併**：新增 `docs/guide/user-guide.md`、`shared/helpBridge.ts`、`/api/help/doc|ask`、`HelpModal.tsx`＋`MarkdownView.tsx`；AI Prompt 與 `sense-modeling-guide.md` 補上中文形容詞翻譯不加尾綴「的」規則；鎖定卡補資料改共用 `SenseEditor`（含 AI 填寫、拿掉多餘提示、統一膠囊樣式）；側欄「設定」對齊「說明手冊」並改為置中彈出視窗。
-  - 驗證：測試 229、lint、build 通過；瀏覽器 UI 排版待人工確認。
+  - **使用手冊、Info 視窗、翻譯辭典形與 UI 整併**：新增 `docs/guide/user-guide.md`、`shared/helpBridge.ts`、`/api/help/doc|ask`、`HelpModal.tsx`＋`MarkdownView.tsx`；AI Prompt 與 `sense-modeling-guide.md` 補上中文形容詞翻譯不加尾綴「的」規則；鎖定卡補資料改共用 `SenseEditor`（含 AI 填寫、撐滿寬度、拿掉多餘提示、統一膠囊樣式）；側欄「設定」對齊「說明手冊」並改為置中彈出視窗；修正新 CSS 對齊 `tokens.css`。
+  - **題庫分頁、AddWord 提示與跨來源匯入去重**：側欄新增「題庫」分頁（`QuestionBankView.tsx`，單列顯示、語言／題型／狀態／熟練度篩選＋手動／AI 新增題目彈窗）；修正新增單字既有意思清單重複詞形；`shared/exchange.ts` 實作跨來源同語言同拼寫併進既有詞條（同定義復用並重導參照、不同定義加為新意思）。
+  - 驗證：測試 231、lint、build 通過。
 - 2026-12-17：**SM-2 換成 FSRS**（作者決定，和 Mentorion 統一）：`shared/fsrs.ts`、規格 `docs/specs/fsrs-spec.md`、共用測試資料 `tests/fixtures/fsrs-vectors.json`。保留率 90%、最長 180 天、評分四級（1–4）、熟練度 0–6（6 = 已熟練，只是標記，照樣複習）。卡片狀態剩已鎖定（缺資料）／封存（就緒＋鎖回去合併，`archived`）／複習中；API 換成 `/api/progress/archived|start|archive`，`MasteredToggle` → `CardStatusControl`。舊進度與評分紀錄讀進來時換算，不改 `version`。作者開著的 dev server 已把 `../Noema-Vault` 的 155 筆進度寫成新格式（核對過，無殘留舊欄位；`review-log.jsonl` 新舊混存，讀時換算）。Mentorion 由另一個 session 同步改。
 - 同輪：卡庫清單可切換直式卡片格／列表（設定 `libraryView`，預設卡片格）；刪除改成以意思為單位（`shared/deleteSense.ts`、`/api/senses/delete`，取代 `/api/lexemes/delete`，垃圾桶在每個意思的狀態列）；AI 填寫多了讀音（標音方式在 `shared/languages.ts` 的 `PRONUNCIATION_STYLES`）與翻譯建議，編輯表單的讀音欄統一叫「讀音」。
 - 驗證：測試 221、lint、build、文件檢查通過；暫存 Vault（真 Vault 的複本）看過複習、卡庫封存／加入複習、卡片格（桌面、375px）、AI 填寫貼回並存檔（翻譯三條連上）。

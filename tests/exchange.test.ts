@@ -196,7 +196,7 @@ describe('mergeContent', () => {
     const incoming = sample()
     incoming.lexemes[0] = { ...incoming.lexemes[0], updatedAt: '2027-01-01T00:00:00.000Z' }
     incoming.lexemes[2] = { ...incoming.lexemes[2], pronunciation: 'bɪɡ' }
-    incoming.lexemes.push({ ...incoming.lexemes[2], id: 'l.new' })
+    incoming.lexemes.push({ ...incoming.lexemes[2], id: 'l.new', form: 'huge' })
 
     const { result, report } = mergeContent(existing, incoming)
     expect(report.added.lexemes).toBe(1)
@@ -221,6 +221,46 @@ describe('mergeContent', () => {
   it('匯入到空的資料等於原內容', () => {
     const { result } = mergeContent(emptyContent(), sample())
     expect(result).toEqual(sample())
+  })
+
+  it('跨來源匯入同語言同拼寫（不同 ID）：併進既有詞條，不同定義當成新意思', () => {
+    const existing = sample()
+    const incoming: ContentData = {
+      ...emptyContent(),
+      lexemes: [{ id: 'l.en.big.other', lang: 'en', form: 'Big', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' }],
+      senses: [{ id: 's.big.2', lexemeId: 'l.en.big.other', definition: 'important or serious', examples: [], source: 'import' }],
+    }
+    const { result, report } = mergeContent(existing, incoming)
+    expect(result.lexemes.filter((l) => l.lang === 'en' && l.form.toLowerCase() === 'big')).toHaveLength(1)
+    expect(result.senses.filter((s) => s.lexemeId === 'l.en.big').map((s) => s.id)).toEqual(['s3', 's.big.2'])
+    expect(report.unchanged.lexemes).toBe(1)
+    expect(report.added.senses).toBe(1)
+    expect(checkReferences(result)).toEqual([])
+  })
+
+  it('跨來源匯入同詞且定義完全相同：復用既有詞義並重導關係與題目參照', () => {
+    const existing = sample()
+    existing.senses[2] = { ...existing.senses[2], definition: 'of considerable size' }
+    const incoming: ContentData = {
+      ...emptyContent(),
+      lexemes: [
+        { id: 'l.en.big.dup', lang: 'en', form: 'big', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' },
+        { id: 'l.en.large', lang: 'en', form: 'large', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' },
+      ],
+      senses: [
+        { id: 's.big.dup', lexemeId: 'l.en.big.dup', definition: 'of considerable size', examples: [], source: 'import' },
+        { id: 's.large', lexemeId: 'l.en.large', definition: 'of great size', examples: [], source: 'import' },
+      ],
+      relations: [{ from: 's.big.dup', type: 'synonym', to: 's.large' }],
+      questions: [{ id: 'q.big', type: 'fill_in_blank', lang: 'en', prompt: 'a {{big}} house', senseIds: ['s.big.dup'], source: 'import', tags: [] }],
+    }
+    const { result, report } = mergeContent(existing, incoming)
+    expect(result.lexemes.filter((l) => l.form === 'big')).toHaveLength(1)
+    expect(result.senses.filter((s) => s.lexemeId === 'l.en.big').map((s) => s.id)).toEqual(['s3'])
+    expect(report.unchanged.senses).toBe(1)
+    expect(result.relations).toContainEqual({ from: 's.large', type: 'synonym', to: 's3' })
+    expect(result.questions.find((q) => q.id === 'q.big')?.senseIds).toEqual(['s3'])
+    expect(checkReferences(result)).toEqual([])
   })
 })
 

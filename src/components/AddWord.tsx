@@ -8,7 +8,7 @@ import { api, ApiError } from '../api.ts'
 import { senseCardState } from '../../shared/cardState.ts'
 import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { splitForm } from '../../shared/splitForms.ts'
-import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
+import { RELATION_LABELS, senseGloss, senseMark, senseTitle } from '../senseLabel.ts'
 import { LANGUAGES } from '../../shared/languages.ts'
 import type { Settings } from '../settings.ts'
 import { addSense, emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
@@ -380,7 +380,13 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
               {m.existing(
                 existing!.form,
                 existingSenses.length,
-                existingSenses.map((w) => `${senseTitle(graph, w)} ${senseGloss(graph, w, settings) || m.locked}`).join(m.listSep),
+                existingSenses
+                  .map((w) => {
+                    const mark = senseMark(graph, w.sense.id)
+                    const text = senseGloss(graph, w, settings) || m.locked
+                    return mark ? `${mark} ${text}` : text
+                  })
+                  .join(m.listSep),
               )}
             </p>
           )}

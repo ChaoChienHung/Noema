@@ -230,8 +230,120 @@ function sameContent(a: object, b: object): boolean {
   return isDeepStrictEqual(strip(a), strip(b))
 }
 
+function formKey(lang: string, form: string): string {
+  return `${lang}\0${form.trim().toLowerCase()}`
+}
+
+function defEntries(s: ContentData['senses'][number]): [string, string][] {
+  const entries: [string, string][] = []
+  if (s.definition?.trim()) entries.push(['_own', s.definition.trim()])
+  for (const [lang, text] of Object.entries(s.definitionTranslations ?? {})) {
+    if (text.trim()) entries.push([lang, text.trim()])
+  }
+  return entries
+}
+
+/** 同一個詞底下的兩個詞義是否定義完全相同（忽略前後空白）。 */
+function sameSenseDefinition(a: ContentData['senses'][number], b: ContentData['senses'][number], matchEmpty: boolean): boolean {
+  const ea = new Map(defEntries(a))
+  const eb = new Map(defEntries(b))
+  if (ea.size === 0 && eb.size === 0) return matchEmpty
+  let shared = 0
+  for (const [k, va] of ea) {
+    const vb = eb.get(k)
+    if (vb === undefined) continue
+    if (va !== vb) return false
+    shared++
+  }
+  return shared > 0
+}
+
+/**
+ * 匯入去重（跨來源／不同 ID）：
+ * - 同語言、同拼寫的新 Lexeme 自動併進既有 Lexeme（不長出重複詞條）。
+ * - 併進既有 Lexeme 的新 Sense：定義完全相同就復用既有 Sense（並重導關係、題目、文章的參照），否則當成同單字的新意思加入。
+ */
+function alignIncomingByForm(
+  existing: ContentData,
+  incoming: ContentData,
+): { aligned: ContentData; absorbedLexemes: number; absorbedSenses: number } {
+  const existingLexemeIds = new Set(existing.lexemes.map((l) => l.id))
+  const existingByForm = new Map<string, ContentData['lexemes'][number]>()
+  for (const l of existing.lexemes) {
+    const k = formKey(l.lang, l.form)
+    if (!existingByForm.has(k)) existingByForm.set(k, l)
+  }
+
+  const lexemeRemap = new Map<string, string>()
+  let absorbedLexemes = 0
+  const lexemes = incoming.lexemes.filter((l) => {
+    if (existingLexemeIds.has(l.id)) return true
+    const match = existingByForm.get(formKey(l.lang, l.form))
+    if (match) {
+      lexemeRemap.set(l.id, match.id)
+      absorbedLexemes++
+      return false
+    }
+    return true
+  })
+
+  const existingSenseIds = new Set(existing.senses.map((s) => s.id))
+  const existingSensesByLexeme = new Map<string, ContentData['senses']>()
+  for (const s of existing.senses) {
+    existingSensesByLexeme.set(s.lexemeId, [...(existingSensesByLexeme.get(s.lexemeId) ?? []), s])
+  }
+
+  const senseRemap = new Map<string, string>()
+  let absorbedSenses = 0
+  const senses: ContentData['senses'] = []
+  for (const raw of incoming.senses) {
+    const remappedFromOtherLexeme = lexemeRemap.has(raw.lexemeId)
+    const lexemeId = lexemeRemap.get(raw.lexemeId) ?? raw.lexemeId
+    const s = lexemeId === raw.lexemeId ? raw : { ...raw, lexemeId }
+    if (!existingSenseIds.has(s.id)) {
+      const candidates = existingSensesByLexeme.get(lexemeId) ?? []
+      const match = candidates.find((c) => sameSenseDefinition(c, s, remappedFromOtherLexeme))
+      if (match) {
+        senseRemap.set(s.id, match.id)
+        absorbedSenses++
+        continue
+      }
+    }
+    senses.push(s)
+  }
+
+  const remapSenseId = (id: string) => senseRemap.get(id) ?? id
+  const seenRel = new Set<string>()
+  const relations: ContentData['relations'] = []
+  for (const r of incoming.relations) {
+    const from = remapSenseId(r.from)
+    const to = remapSenseId(r.to)
+    if (from === to) continue
+    const norm = normalizeRelation({ from, type: r.type, to })
+    const key = entityKey('relations', norm)
+    if (seenRel.has(key)) continue
+    seenRel.add(key)
+    relations.push(norm)
+  }
+
+  const remapSenseIds = (ids: string[]) => [...new Set(ids.map(remapSenseId))]
+  const passages = senseRemap.size
+    ? incoming.passages.map((p) => ({ ...p, senseIds: remapSenseIds(p.senseIds) }))
+    : incoming.passages
+  const questions = senseRemap.size
+    ? incoming.questions.map((q) => ({ ...q, senseIds: remapSenseIds(q.senseIds) }))
+    : incoming.questions
+
+  return {
+    aligned: { ...incoming, lexemes, senses, relations, passages, questions },
+    absorbedLexemes,
+    absorbedSenses,
+  }
+}
+
 /**
  * 以識別鍵合併：新的加入、相同的略過、不同的列為衝突。
+ * 不同 ID 但同語言同拼寫的詞會先併進既有詞條，定義相同的詞義復用既有詞義、不同則當成新意思。
  * 衝突依 resolutions[`${kind}:${key}`] 決定，未指定時用 defaultResolution（預設保留既有）。
  */
 export function mergeContent(
@@ -240,13 +352,16 @@ export function mergeContent(
   resolutions: Record<string, Resolution> = {},
   defaultResolution: Resolution = 'existing',
 ): { result: ContentData; report: MergeReport } {
+  const { aligned, absorbedLexemes, absorbedSenses } = alignIncomingByForm(existing, incoming)
   const result = emptyContent()
   const report: MergeReport = { added: zeroCounts(), unchanged: zeroCounts(), replaced: zeroCounts(), conflicts: [] }
+  report.unchanged.lexemes += absorbedLexemes
+  report.unchanged.senses += absorbedSenses
 
   for (const kind of ENTITY_KINDS) {
     const merged = new Map<string, ContentData[typeof kind][number]>()
     for (const item of existing[kind]) merged.set(entityKey(kind, item), item)
-    for (const item of incoming[kind]) {
+    for (const item of aligned[kind]) {
       const key = entityKey(kind, item)
       const current = merged.get(key)
       if (!current) {

@@ -3192,7 +3192,7 @@ button.card-front-text {
 
 .mastery-select.mastered .select-trigger {
   border-color: color-mix(in srgb, var(--rate-good) 45%, transparent);
-  background: var(--rate-good-soft);
+  background: color-mix(in srgb, var(--rate-good) 14%, transparent);
   color: var(--rate-good);
 }
 
@@ -4779,7 +4779,7 @@ button.danger {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
-  align-items: flex-start;
+  align-items: stretch;
   padding: var(--space-3);
   border: 1px solid var(--accent-border);
   border-radius: var(--radius-md);
@@ -4787,6 +4787,7 @@ button.danger {
 }
 
 .locked-panel > .fill-missing,
+.locked-panel > .sense-editor,
 .locked-panel > .row {
   width: 100%;
 }
@@ -5090,7 +5091,7 @@ button.danger {
   align-items: center;
   padding: 2px 7px;
   border-radius: 999px;
-  background: var(--surface-alt);
+  background: var(--bg-subtle);
   color: var(--text-secondary);
   font-size: 0.74rem;
   font-weight: 500;
@@ -5099,7 +5100,7 @@ button.danger {
 }
 
 .level-badge.mastered {
-  background: var(--rate-good-soft);
+  background: color-mix(in srgb, var(--rate-good) 14%, transparent);
   color: var(--rate-good);
 }
 
@@ -5478,7 +5479,7 @@ button.danger {
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: color-mix(in srgb, #000 55%, transparent);
+  background: var(--backdrop);
 }
 
 .help-modal {
@@ -5487,10 +5488,10 @@ button.danger {
   width: min(72rem, 100%);
   height: min(86vh, 52rem);
   overflow: hidden;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
 }
 
 .help-head {
@@ -5500,7 +5501,7 @@ button.danger {
   align-items: center;
   justify-content: space-between;
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .help-head-title {
@@ -5563,8 +5564,8 @@ button.danger {
   min-width: 0;
   padding: var(--space-4);
   overflow-y: auto;
-  border-left: 1px solid var(--border);
-  background: var(--surface-alt);
+  border-left: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
 }
 
 .help-ai-head strong {
@@ -5608,9 +5609,9 @@ button.danger {
   flex-direction: column;
   gap: var(--space-2);
   padding: var(--space-3);
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
-  background: var(--surface);
+  background: var(--bg-surface);
 }
 
 .help-answer-meta {
@@ -5622,7 +5623,7 @@ button.danger {
 
 /* Markdown 渲染樣式 */
 .markdown-view {
-  color: var(--text);
+  color: var(--text-primary);
   font-size: 0.92rem;
   line-height: 1.68;
 }
@@ -5640,7 +5641,7 @@ button.danger {
 .markdown-view h2 {
   margin: var(--space-5) 0 var(--space-2);
   padding-bottom: var(--space-1);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
   font-size: 1.08rem;
 }
 
@@ -5671,13 +5672,13 @@ button.danger {
 .markdown-view hr {
   margin: var(--space-4) 0;
   border: 0;
-  border-top: 1px solid var(--border);
+  border-top: 1px solid var(--border-subtle);
 }
 
 .markdown-view code {
   padding: 1px 5px;
   border-radius: var(--radius-sm);
-  background: var(--surface-alt);
+  background: var(--bg-subtle);
   font-size: 0.86em;
 }
 
@@ -5685,7 +5686,7 @@ button.danger {
   padding: var(--space-3);
   overflow-x: auto;
   border-radius: var(--radius-md);
-  background: var(--surface-alt);
+  background: var(--bg-subtle);
 }
 
 .markdown-view pre code {
@@ -5707,13 +5708,13 @@ button.danger {
 .markdown-view th,
 .markdown-view td {
   padding: 7px 10px;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   text-align: left;
   vertical-align: top;
 }
 
 .markdown-view th {
-  background: var(--surface-alt);
+  background: var(--bg-subtle);
   font-weight: 600;
 }
 
@@ -5759,7 +5760,7 @@ button.danger {
   align-items: center;
   justify-content: center;
   padding: var(--space-4);
-  background: color-mix(in srgb, #000 55%, transparent);
+  background: var(--backdrop);
 }
 
 .settings-modal {
@@ -5768,10 +5769,10 @@ button.danger {
   width: min(28rem, 100%);
   max-height: 86vh;
   overflow: visible;
-  border: 1px solid var(--border);
+  border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
-  background: var(--surface);
-  box-shadow: var(--shadow-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
 }
 
 .settings-modal-head {
@@ -5779,7 +5780,7 @@ button.danger {
   align-items: center;
   justify-content: space-between;
   padding: var(--space-4) var(--space-5);
-  border-bottom: 1px solid var(--border);
+  border-bottom: 1px solid var(--border-subtle);
 }
 
 .settings-modal-title {
@@ -5798,4 +5799,123 @@ button.danger {
   flex-direction: column;
   gap: var(--space-4);
   padding: var(--space-5);
+}
+
+/* ---------- 題庫（QuestionBankView） ---------- */
+.qbank-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qbank-row {
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  transition: border-color 0.15s ease;
+}
+
+.qbank-row:hover {
+  border-color: var(--border-strong);
+}
+
+.qbank-row.locked {
+  opacity: 0.78;
+}
+
+.qbank-row-main {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+  align-items: center;
+  justify-content: space-between;
+  padding: var(--space-3) var(--space-4);
+}
+
+.qbank-row-trigger {
+  flex: 1 1 20rem;
+  min-width: 0;
+  padding: 0;
+  border: none;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.qbank-row-badges {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  align-items: center;
+  margin-bottom: 4px;
+}
+
+.qbank-prompt {
+  margin: 0;
+  font-size: 0.96rem;
+  line-height: 1.5;
+}
+
+.qbank-hint {
+  margin: 3px 0 0;
+}
+
+.qbank-detail {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-3) var(--space-4);
+  border-top: 1px solid var(--border-subtle);
+  background: var(--bg-subtle);
+}
+
+.qbank-detail p {
+  margin: 0;
+}
+
+.qbank-options {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.qbank-options li {
+  padding: 3px 10px;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  font-size: 0.85rem;
+}
+
+.qbank-options li.correct {
+  border-color: color-mix(in srgb, var(--rate-good) 50%, transparent);
+  background: color-mix(in srgb, var(--rate-good) 14%, transparent);
+  color: var(--rate-good);
+  font-weight: 500;
+}
+
+.qbank-add-modal {
+  display: flex;
+  flex-direction: column;
+  width: min(56rem, 100%);
+  max-height: 88vh;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+}
+
+.qbank-add-body {
+  flex: 1;
+  min-height: 0;
+  padding: var(--space-4) var(--space-5);
+  overflow-y: auto;
 }
