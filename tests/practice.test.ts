@@ -61,20 +61,20 @@ describe('buildQueue（SM-2 單題混合流與 Passage 排除）', () => {
       {
         itemType: 'sense',
         itemId: 'sen.en.book',
-        easeFactor: 2.5,
-        intervalDays: 400,
-        repetitions: 5,
+        stability: 400,
+        difficulty: 5,
+        intervalDays: 180,
+        reps: 5,
         dueDate: '2027-12-01',
-        mastered: true,
       },
       // 單字卡要解鎖（有進度）才進複習
-      { itemType: 'sense', itemId: 'sen.en.apple', easeFactor: 2.5, intervalDays: 0, repetitions: 0, dueDate: '2026-12-14' },
+      { itemType: 'sense', itemId: 'sen.en.apple', difficulty: 5, intervalDays: 0, reps: 0, dueDate: '2026-12-14' },
       {
         itemType: 'question',
         itemId: 'q.blank',
-        easeFactor: 2.5,
+        difficulty: 5,
         intervalDays: 1,
-        repetitions: 1,
+        reps: 1,
         dueDate: '2026-12-14',
       },
     ]
@@ -85,7 +85,7 @@ describe('buildQueue（SM-2 單題混合流與 Passage 排除）', () => {
     expect(queue.dueByFilter.sense.map(reviewItemId)).toEqual(['sen.en.apple'])
     expect(queue.dueByFilter.mcq.map(reviewItemId)).toEqual(['q.mcq'])
     expect(queue.dueByFilter.fill_in_blank.map(reviewItemId)).toEqual(['q.blank'])
-    expect(queue.sm2Counts).toEqual({ learning: 2, due: 3, mastered: 1 })
+    expect(queue.reviewCounts).toEqual({ reviewing: 3, due: 3, mastered: 1 })
   })
 })
 

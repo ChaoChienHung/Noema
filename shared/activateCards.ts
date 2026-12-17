@@ -7,7 +7,7 @@
 import { reviewKey } from './exchange.ts'
 import { definitionIn, type WordSense } from './graph.ts'
 import type { ContentData, ReviewState } from './model.ts'
-import { setLocked } from './srs.ts'
+import { startState } from './srs.ts'
 
 export function activateCards(content: ContentData, progress: ReviewState[], systemLang: string, now = new Date()) {
   const have = new Set(progress.map(reviewKey))
@@ -20,7 +20,7 @@ export function activateCards(content: ContentData, progress: ReviewState[], sys
     const item = { itemType: 'sense' as const, itemId: sense.id }
     if (have.has(reviewKey(item)) || !definitionIn({ lexeme, sense }, systemLang)) continue
     activated.push({ lexeme, sense })
-    added.push(setLocked(undefined, item, false, now)!)
+    added.push(startState(item, now))
   }
   return { progress: [...progress, ...added], activated }
 }

@@ -4,11 +4,15 @@
  * 舊格式是字串：語言看題目的 systemLang，沒填就是不限（任何系統語言都顯示）。
  */
 import type { Question, QuestionText } from './model.ts'
+import { defineMessages } from './i18n.ts'
 
 export const QUESTION_TEXT_FIELDS = ['instruction', 'hint', 'explanation'] as const
 export type QuestionTextField = (typeof QUESTION_TEXT_FIELDS)[number]
 
-export const QUESTION_TEXT_LABELS: Record<QuestionTextField, string> = { instruction: '作答說明', hint: '提示', explanation: '解析' }
+export const QUESTION_TEXT_LABELS = defineMessages<Record<QuestionTextField, string>>({
+  'zh-Hant': { instruction: '作答說明', hint: '提示', explanation: '解析' },
+  en: { instruction: 'instructions', hint: 'hint', explanation: 'explanation' },
+})
 
 type TextHolder = Partial<Pick<Question, QuestionTextField | 'systemLang'>>
 

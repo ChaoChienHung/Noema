@@ -12,7 +12,74 @@ import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 import { LangPicker } from './LangPicker.tsx'
 import { OpenLlmButtons } from './OpenLlmButtons.tsx'
+import { BRIDGE } from '../bridgeMessages.ts'
+import { copyText } from '../clipboard.ts'
 import { Select } from './Select.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages, useUiLang } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    preview: (n: number) => `${n} 張卡，確認後寫入；不要的卡或關係可以取消`,
+    added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
+      `已新增 ${n} 張卡` +
+      (startNow ? '，今天開始複習' : '，先放在已鎖定') +
+      (placeholders ? `；另外建了 ${placeholders} 張關係另一端的卡（已鎖定，補上定義後才會複習）` : '') +
+      (skipped ? `；${skipped} 條關係沒有連（另一端沒收下或還沒選）` : ''),
+    pick: (n: number) => `卡庫有 ${n} 個意思，選一個…`,
+    thisBatch: (form: string, accepted: boolean) => `這次的「${form}」${accepted ? '' : '（沒收下）'}`,
+    existing: (title: string, gloss: string) => `已有：${title}${gloss ? ` — ${gloss}` : ''}`,
+    newLocked: '新增一張（已鎖定）',
+    skip: '不連',
+    cardLang: '卡片語言',
+    count: (max: number) => `幾張（最多 ${max}）`,
+    topic: '主題、素材或詞清單（一行一個詞）',
+    topicHint: '例：在市場買菜\n或貼上一段文章、一串詞',
+    notesHint: '例：偏口語、每張都附反義詞',
+    useApi: '用 LLM API 產生',
+    private: '不會把你的卡庫送給 LLM；回來後在這台電腦上比對已有的卡。',
+    promptLabel: 'AI 新增單字的 Prompt',
+    inLibrary: (form: string, n: number) => `卡庫已經有「${form}」（${n} 個意思），這張會成為第 ${n + 1} 個意思。`,
+    similar: (forms: string[]) => `寫法相近的已有詞：${forms.join('、')}`,
+    usage: '用法',
+    linkLang: (form: string) => `「${form}」的語言`,
+    linkTarget: (form: string) => `「${form}」要連到哪裡`,
+    startNow: '今天開始複習',
+    discard: '放棄',
+    save: (n: number) => `寫入 ${n} 張`,
+    footer: (system: string) => `新卡標上 ai-made；翻譯存成所選語言的卡，卡片上只顯示${system}的翻譯。`,
+  },
+  en: {
+    preview: (n: number) => `${n} card${n === 1 ? '' : 's'}. Nothing is saved until you confirm; untick cards or links you don't want.`,
+    added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
+      `Added ${n} card${n === 1 ? '' : 's'}` +
+      (startNow ? ', in review from today' : ', locked for now') +
+      (placeholders ? `. Also made ${placeholders} card${placeholders === 1 ? '' : 's'} for the other end of relations (locked until defined)` : '') +
+      (skipped ? `. ${skipped} relation${skipped === 1 ? ' was' : 's were'} not linked (other end not accepted or not chosen)` : ''),
+    pick: (n: number) => `${n} meanings in your library, pick one…`,
+    thisBatch: (form: string, accepted: boolean) => `“${form}” in this batch${accepted ? '' : ' (not accepted)'}`,
+    existing: (title: string, gloss: string) => `Existing: ${title}${gloss ? ` — ${gloss}` : ''}`,
+    newLocked: 'New card (locked)',
+    skip: "Don't link",
+    cardLang: 'Card language',
+    count: (max: number) => `How many (up to ${max})`,
+    topic: 'Topic, material or word list (one word per line)',
+    topicHint: 'e.g. Grocery shopping at the market\nor paste a passage or a list of words',
+    notesHint: 'e.g. casual style, an antonym on every card',
+    useApi: 'Generate with LLM API',
+    private: 'Your library is not sent to the LLM; replies are matched against your cards on this computer.',
+    promptLabel: 'AI add-words prompt',
+    inLibrary: (form: string, n: number) => `Your library already has “${form}” (${n} meaning${n === 1 ? '' : 's'}); this becomes meaning ${n + 1}.`,
+    similar: (forms: string[]) => `Similarly spelled words you have: ${forms.join(', ')}`,
+    usage: 'Usage',
+    linkLang: (form: string) => `Language of “${form}”`,
+    linkTarget: (form: string) => `Where “${form}” links to`,
+    startNow: 'Start reviewing today',
+    discard: 'Discard',
+    save: (n: number) => `Save ${n} card${n === 1 ? '' : 's'}`,
+    footer: (system: string) => `New cards are tagged ai-made. Translations are saved as cards in the chosen language; cards show only ${system} translations.`,
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -34,6 +101,10 @@ const decode = (value: string): LinkChoice => {
  * 回來後在本機比對卡庫，預覽裡逐張、逐條關係決定，確認後一次送 /api/import。
  */
 export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
+  const m = useMessages(M)
+  const b = useMessages(BRIDGE)
+  const rel = useMessages(RELATION_LABELS)
+  const uiLang = useUiLang()
   const { systemLang } = settings
   const cardLang = settings.lastLang
   const [topic, setTopic] = useState('')
@@ -61,12 +132,12 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
 
   const preview = (cards: AiCard[]) => {
     setItems(planBatch(graph, cards, cardLang))
-    report(`${cards.length} 張卡，確認後寫入；不要的卡或關係可以取消`)
+    report(m.preview(cards.length))
   }
 
   async function generateWithApi() {
     setBusy(true)
-    report('正在請 LLM 產生…')
+    report(b.working)
     try {
       const { cards } = await api.aiCards(request)
       preview(cards)
@@ -79,21 +150,18 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
 
   function parseReply() {
     const result = parseCardReply(reply, { cardLang })
-    if (!result.ok) return report('解析失敗，修正後再試一次（可以直接改下面的文字）', result.issues)
+    if (!result.ok) return report(b.parseFailed, result.issues)
     setReply('')
     preview(result.cards)
   }
 
-  async function copyPrompt(): Promise<boolean> {
-    if (!prompt) return false
-    try {
-      await navigator.clipboard.writeText(prompt)
-      report('已複製 Prompt，貼到任何 LLM，再把回答貼到下面')
-      return true
-    } catch {
-      report('無法存取剪貼簿，請手動選取上面的文字複製')
-      return false
-    }
+  /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
+  async function copyPrompt(text = prompt): Promise<boolean> {
+    if (!text) return false
+    setPrompt(text)
+    const ok = await copyText(text)
+    report(ok ? b.copied : b.noClipboard)
+    return ok
   }
 
   const updateItem = (i: number, patch: Partial<BatchItem>) => setItems((list) => list.map((item, j) => (j === i ? { ...item, ...patch } : item)))
@@ -119,14 +187,11 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
     try {
       const { draft, senseIds, placeholders, skipped } = buildBatchDraft(graph, items, cardLang, systemLang)
       await api.importContent(toExchangeFile(draft))
-      if (startNow) for (const id of senseIds) if (id) await api.setLocked({ itemType: 'sense', itemId: id }, false)
+      if (startNow) for (const id of senseIds) if (id) await api.setArchived({ itemType: 'sense', itemId: id }, false)
       setItems([])
       setPrompt(undefined)
       report(
-        `已新增 ${accepted} 張卡` +
-          (startNow ? '，今天開始複習' : '，先放在已鎖定') +
-          (placeholders ? `；另外建了 ${placeholders} 張關係另一端的卡（已鎖定，補上定義後才會複習）` : '') +
-          (skipped ? `；${skipped} 條關係沒有連（另一端沒收下或還沒選）` : ''),
+        m.added(accepted, startNow, placeholders, skipped),
       )
       await onChange()
     } catch (err) {
@@ -148,14 +213,14 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
       i,
     )
     return [
-      ...(link.choice.kind === 'pick' ? [{ value: 'pick', label: `卡庫有 ${match.exact.length} 個意思，選一個…` }] : []),
-      ...(batch >= 0 ? [{ value: `batch:${batch}`, label: `這次的「${items[batch].card.form}」${items[batch].accepted ? '' : '（沒收下）'}` }] : []),
+      ...(link.choice.kind === 'pick' ? [{ value: 'pick', label: m.pick(match.exact.length) }] : []),
+      ...(batch >= 0 ? [{ value: `batch:${batch}`, label: m.thisBatch(items[batch].card.form, items[batch].accepted) }] : []),
       ...match.exact.map((w) => {
         const gloss = senseGloss(graph, w, settings)
-        return { value: `existing:${w.sense.id}`, label: `已有：${senseTitle(graph, w)}${gloss ? ` — ${gloss}` : ''}` }
+        return { value: `existing:${w.sense.id}`, label: m.existing(senseTitle(graph, w), gloss) }
       }),
-      { value: 'new', label: '新增一張（已鎖定）' },
-      { value: 'skip', label: '不連' },
+      { value: 'new', label: m.newLocked },
+      { value: 'skip', label: m.skip },
     ]
   }
 
@@ -163,7 +228,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
     <div className="ai-batch-body">
       <div className="ai-batch-row">
         <LangPicker
-          label="卡片語言"
+          label={m.cardLang}
           value={cardLang}
           onChange={(lang) => {
             setItems([])
@@ -172,56 +237,56 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
           }}
         />
         <label className="field ai-batch-count">
-          <span className="field-label">幾張（最多 {CARD_BATCH_LIMIT}）</span>
+          <span className="field-label">{m.count(CARD_BATCH_LIMIT)}</span>
           <input type="number" min={1} max={CARD_BATCH_LIMIT} value={count} onChange={(e) => setCount(Number(e.target.value))} />
         </label>
       </div>
       <label className="field">
-        <span className="field-label">主題、素材或詞清單（一行一個詞）</span>
+        <span className="field-label">{m.topic}</span>
         <textarea
           className="prose-input"
           rows={4}
           maxLength={CARD_TOPIC_LIMIT}
           value={topic}
-          placeholder={'例：在市場買菜\n或貼上一段文章、一串詞'}
+          placeholder={m.topicHint}
           onChange={(e) => setTopic(e.target.value)}
         />
       </label>
       <label className="field">
-        <span className="field-label">其他要求（選填）</span>
-        <input value={notes} placeholder="例：偏口語、每張都附反義詞" onChange={(e) => setNotes(e.target.value)} />
+        <span className="field-label">{b.notes}</span>
+        <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
       </label>
 
       <div className="ai-actions">
         <button className="primary" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
-          {busy ? '處理中…' : '用 LLM API 產生'}
+          {busy ? b.busy : m.useApi}
         </button>
-        <button disabled={!ready} onClick={() => setPrompt(buildCardPrompt(request))}>
-          產生 Prompt
+        <button disabled={!ready} onClick={() => void copyPrompt(buildCardPrompt(request, uiLang))}>
+          <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
-        {ai && !ai.available && <p className="muted small">LLM API 未設定，用「產生 Prompt」貼到任何 LLM。</p>}
-        <p className="muted small">不會把你的卡庫送給 LLM；回來後在這台電腦上比對已有的卡。</p>
+        {ai && !ai.available && <p className="muted small">{b.noApi}</p>}
+        <p className="muted small">{m.private}</p>
       </div>
 
       {prompt && (
         <div className="bridge">
           <div className="field">
             <span className="field-label">
-              1. 複製 Prompt，貼到任何 LLM
+              {b.step1}
               <button className="link small" onClick={() => void copyPrompt()}>
-                複製
+                {b.copyAgain}
               </button>
-              <OpenLlmButtons onCopy={copyPrompt} />
+              <OpenLlmButtons onCopy={() => copyPrompt()} />
             </span>
-            <textarea readOnly rows={6} value={prompt} aria-label="AI 新增單字的 Prompt" onFocus={(e) => e.currentTarget.select()} />
+            <textarea readOnly rows={6} value={prompt} aria-label={m.promptLabel} onFocus={(e) => e.currentTarget.select()} />
           </div>
           <div className="field">
-            <span className="field-label">2. 把 LLM 的回答整段貼回來</span>
-            <textarea rows={6} value={reply} aria-label="LLM 的回答" placeholder={'```json\n{"cards": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
+            <span className="field-label">{b.step2}</span>
+            <textarea rows={6} value={reply} aria-label={b.reply} placeholder={'```json\n{"cards": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
           </div>
           <button className="primary" disabled={!reply.trim()} onClick={parseReply}>
-            解析回答
+            {b.parse}
           </button>
         </div>
       )}
@@ -249,15 +314,15 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
                   </label>
                   {match.exact.length > 0 && (
                     <p className="muted small batch-card-note">
-                      卡庫已經有「{match.exact[0].lexeme.form}」（{match.exact.length} 個意思），這張會成為第 {match.exact.length + 1} 個意思。
+                      {m.inLibrary(match.exact[0].lexeme.form, match.exact.length)}
                     </p>
                   )}
                   {!match.exact.length && match.similar.length > 0 && (
-                    <p className="muted small batch-card-note">寫法相近的已有詞：{match.similar.map((l) => l.form).join('、')}</p>
+                    <p className="muted small batch-card-note">{m.similar(match.similar.map((l) => l.form))}</p>
                   )}
                   {c.note && (
                     <p className="sense-note">
-                      <span className="sense-note-label">用法</span>
+                      <span className="sense-note-label">{m.usage}</span>
                       {c.note}
                     </p>
                   )}
@@ -275,14 +340,14 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
                     <ul className="batch-links">
                       {item.links.map((link, li) => (
                         <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'pick' ? 'batch-link needs-pick' : 'batch-link'}>
-                          <span className="batch-link-kind">{RELATION_LABELS[link.kind]}</span>
+                          <span className="batch-link-kind">{rel[link.kind]}</span>
                           <span className="batch-link-form" lang={link.lang}>
                             {link.form}
                           </span>
                           {link.kind === 'translation' ? (
                             <Select
                               className="batch-link-lang"
-                              ariaLabel={`「${link.form}」的語言`}
+                              ariaLabel={m.linkLang(link.form)}
                               value={link.lang}
                               options={langOptions}
                               onChange={(lang) => changeLang(i, li, lang)}
@@ -292,7 +357,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
                           )}
                           <Select
                             className="batch-link-choice"
-                            ariaLabel={`「${link.form}」要連到哪裡`}
+                            ariaLabel={m.linkTarget(link.form)}
                             value={encode(link.choice)}
                             options={choiceOptions(i, link)}
                             onChange={(value) => updateLink(i, li, { choice: decode(value) })}
@@ -308,17 +373,17 @@ export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
           <div className="form-actions">
             <label className="mastered-toggle">
               <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} />
-              今天開始複習
+              {m.startNow}
             </label>
             <button type="button" className="ghost-button" onClick={() => setItems([])}>
-              放棄
+              {m.discard}
             </button>
             <button className="primary" disabled={busy || !accepted} onClick={() => void save()}>
-              寫入 {accepted} 張
+              {m.save(accepted)}
             </button>
           </div>
           <p className="muted small">
-            新卡標上 ai-made；翻譯存成所選語言的卡，卡片上只顯示{languageName(systemLang)}的翻譯。
+            {m.footer(languageName(systemLang))}
           </p>
         </div>
       )}

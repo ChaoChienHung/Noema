@@ -4,6 +4,37 @@ import type { Lexeme } from '../../shared/model.ts'
 import { searchForms } from '../../shared/similarForms.ts'
 import { senseGloss } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    title: (words: number, senses: number) => `要考的詞（已選 ${words} 個詞、${senses} 個意思）`,
+    clear: '清除',
+    search: '搜尋詞或意思',
+    searchLabel: '搜尋詞',
+    selectShown: (n: number) => `全選列出的 ${n} 個詞`,
+    list: '要考的詞',
+    none: '沒有符合的詞',
+    partial: (k: number, n: number) => `${k}／${n} 個意思`,
+    senses: (n: number) => `${n} 個意思`,
+    sensesOf: (form: string) => `${form} 的意思`,
+    locked: '已鎖定',
+  },
+  en: {
+    title: (words: number, senses: number) => `Words to test (${words} word${words === 1 ? '' : 's'}, ${senses} meaning${senses === 1 ? '' : 's'} selected)`,
+    clear: 'Clear',
+    search: 'Search words or meanings',
+    searchLabel: 'Search words',
+    selectShown: (n: number) => `Select all ${n} shown`,
+    list: 'Words to test',
+    none: 'No matching words',
+    partial: (k: number, n: number) => `${k}/${n} meanings`,
+    senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
+    sensesOf: (form: string) => `Meanings of ${form}`,
+    locked: 'Locked',
+  },
+})
 
 /**
  * 先選多個詞、再各自選意思（AI 出題用）：勾詞＝選它所有的意思；一詞多義時，選了之後展開，可以只留其中幾個意思。
@@ -23,6 +54,7 @@ export function WordSensePicker({
   selected: string[]
   onChange: (senseIds: string[]) => void
 }) {
+  const m = useMessages(M)
   const [query, setQuery] = useState('')
   const chosen = useMemo(() => new Set(selected), [selected])
 
@@ -54,29 +86,29 @@ export function WordSensePicker({
   return (
     <div className="field">
       <span className="field-label">
-        要考的詞（已選 {pickedWords} 個詞、{selected.length} 個意思）
+        {m.title(pickedWords, selected.length)}
         {selected.length > 0 && (
           <button type="button" className="link small" onClick={() => onChange([])}>
-            清除
+            {m.clear}
           </button>
         )}
       </span>
       <div className="row">
-        <input type="search" placeholder="搜尋詞或意思" value={query} onChange={(e) => setQuery(e.target.value)} aria-label="搜尋詞" />
+        <input type="search" placeholder={m.search} value={query} onChange={(e) => setQuery(e.target.value)} aria-label={m.searchLabel} />
         <button
           type="button"
           className="link small"
           disabled={!shown.length}
           onClick={() => set(shown.flatMap((w) => w.senses.map((s) => s.sense.id)), true)}
         >
-          全選列出的 {shown.length} 個詞
+          {m.selectShown(shown.length)}
         </button>
       </div>
-      <ul className="word-sense-pick" aria-label="要考的詞">
+      <ul className="word-sense-pick" aria-label={m.list}>
         {shown.map((w) => (
           <WordRow key={w.lexeme.id} lexeme={w.lexeme} senses={w.senses} graph={graph} settings={settings} chosen={chosen} onSet={set} />
         ))}
-        {!shown.length && <li className="muted small">沒有符合的詞</li>}
+        {!shown.length && <li className="muted small">{m.none}</li>}
       </ul>
     </div>
   )
@@ -97,6 +129,7 @@ function WordRow({
   chosen: ReadonlySet<string>
   onSet: (ids: string[], on: boolean) => void
 }) {
+  const m = useMessages(M)
   const ids = senses.map((s) => s.sense.id)
   const count = ids.filter((id) => chosen.has(id)).length
   const all = count === ids.length
@@ -114,16 +147,16 @@ function WordRow({
           {lexeme.form}
         </span>
         <span className="muted small">
-          {multi ? (count && !all ? `${count}／${senses.length} 個意思` : `${senses.length} 個意思`) : senseGloss(graph, senses[0], settings)}
+          {multi ? (count && !all ? m.partial(count, senses.length) : m.senses(senses.length)) : senseGloss(graph, senses[0], settings)}
         </span>
       </label>
       {multi && count > 0 && (
-        <div className="word-pick-senses" role="group" aria-label={`${lexeme.form} 的意思`}>
+        <div className="word-pick-senses" role="group" aria-label={m.sensesOf(lexeme.form)}>
           {senses.map((s, i) => (
             <label key={s.sense.id} className={chosen.has(s.sense.id) ? 'pick chosen' : 'pick'}>
               <input type="checkbox" checked={chosen.has(s.sense.id)} onChange={() => onSet([s.sense.id], !chosen.has(s.sense.id))} />
               <span>
-                {'①②③④⑤⑥⑦⑧⑨⑩'[i] ?? `${i + 1}.`} {senseGloss(graph, s, settings) || '已鎖定'}
+                {'①②③④⑤⑥⑦⑧⑨⑩'[i] ?? `${i + 1}.`} {senseGloss(graph, s, settings) || m.locked}
               </span>
             </label>
           ))}

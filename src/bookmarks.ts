@@ -6,6 +6,8 @@ export interface Bookmark {
   lexemeId: string
   /** 從清單打開一個詞時沒有，點連結（某個意思）時有 */
   senseId?: string
+  /** 卡庫清單點了單一意思那一列：只看這個意思 */
+  only?: boolean
 }
 export type Trail = Bookmark[]
 

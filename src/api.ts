@@ -1,11 +1,14 @@
 /** 前端唯一的資料入口：所有讀寫都透過本機 API，不直接碰檔案。 */
-import type { LexemeDeletion } from '../shared/deleteLexeme.ts'
+import type { SenseFill, SenseFillRequest } from '../shared/senseFillBridge.ts'
+import type { SenseDeletion } from '../shared/deleteSense.ts'
 import type { LexemeMerge } from '../shared/mergeLexemes.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
 import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
-import type { Rating, ReviewAnchor } from '../shared/srs.ts'
+import type { Grade, ReviewAnchor } from '../shared/srs.ts'
+import { defineMessages, messagesFor } from '../shared/i18n.ts'
+import { localizeIssues, localizeText } from '../shared/issueText.ts'
 
 export class ApiError extends Error {
   readonly issues: ValidationIssue[]
@@ -20,15 +23,27 @@ export class ApiError extends Error {
   }
 }
 
+/** 系統語言：每個請求帶 X-Noema-Lang，伺服器的訊息與 AI Prompt 跟著它（shared/i18n.ts）。App 每次 render 時更新。 */
+let apiLang = 'zh-Hant'
+export function setApiLang(lang: string): void {
+  apiLang = lang
+}
+
+const M = defineMessages({
+  'zh-Hant': { offline: '連不到本機伺服器，請確認 npm run dev 正在執行' },
+  en: { offline: 'Cannot reach the local server. Make sure npm run dev is running.' },
+})
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
   let res: Response
   try {
-    res = await fetch(url, init)
+    res = await fetch(url, { ...init, headers: { ...init?.headers, 'X-Noema-Lang': apiLang } })
   } catch {
-    throw new ApiError('連不到本機伺服器，請確認 npm run dev 正在執行')
+    throw new ApiError(messagesFor(M, apiLang).offline)
   }
   const body = await res.json().catch(() => ({}))
-  if (!res.ok) throw new ApiError(body.error ?? `HTTP ${res.status}`, body.issues ?? [], body.report, body.reply)
+  // 伺服器的錯誤訊息只寫中文一份；英文介面在這裡翻（shared/issueText.ts）
+  if (!res.ok) throw new ApiError(localizeText(body.error ?? `HTTP ${res.status}`, apiLang), localizeIssues(body.issues ?? [], apiLang), body.report, body.reply)
   return body as T
 }
 
@@ -59,9 +74,9 @@ export const api = {
   importProgress: (file: unknown) =>
     postJson<{ ok: true; updated: number }>('/api/import/progress', file),
 
-  /** 刪除一個詞（連同詞義、關係與進度）；dryRun 只回傳影響 */
-  deleteLexeme: (lexemeId: string, dryRun = false) =>
-    postJson<{ ok: true; dryRun: boolean; impact: LexemeDeletion }>('/api/lexemes/delete', { lexemeId, dryRun }),
+  /** 刪除一個意思（連同關係與進度；最後一個意思時詞也刪）；dryRun 只回傳影響 */
+  deleteSense: (senseId: string, dryRun = false) =>
+    postJson<{ ok: true; dryRun: boolean; impact: SenseDeletion }>('/api/senses/delete', { senseId, dryRun }),
 
   /** 合併兩個詞：來源詞的意思搬到目標詞底下，來源詞刪除；dryRun 只回傳影響。 */
   mergeLexemes: (sourceId: string, targetId: string, dryRun = false) =>
@@ -90,25 +105,26 @@ export const api = {
 
   exportProgress: () => request<ProgressFile>('/api/export/progress'),
 
-  setMastered: (
-    item: { itemType: ReviewState['itemType']; itemId: string },
-    mastered: boolean,
-    restart = false,
-  ) => postJson<ReviewState>('/api/progress/mastered', { ...item, mastered, restart }),
+  /** 封存（排程保留）或取消封存（接著原本的進度；沒有進度的從今天開始）。 */
+  setArchived: (item: { itemType: ReviewState['itemType']; itemId: string }, archived: boolean) =>
+    postJson<ReviewState>('/api/progress/archived', { ...item, archived }),
 
-  /** 解鎖（開始或接著複習）或鎖回去（排程保留）。 */
-  setLocked: (item: { itemType: ReviewState['itemType']; itemId: string }, locked: boolean) =>
-    postJson<ReviewState | null>('/api/progress/locked', { ...item, locked }),
-
-  /** 把就緒的卡加入複習（一次很多張；已有進度或已熟練的不動） */
+  /** 把封存的卡加入複習（一次很多張；沒有進度的從今天開始，手動封存的接著原本的進度） */
   startReview: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
     postJson<{ started: number }>('/api/progress/start', { items }),
+
+  /** 卡庫多選：一次封存（只動複習中的卡，排程保留） */
+  archiveMany: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
+    postJson<{ changed: number }>('/api/progress/archive', { items }),
 
   aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
 
   /** 用 LLM API 補充用法與例句：只回傳解析好的補充，不寫入（寫入仍走 importContent） */
   aiEnrich: (body: { senseIds: string[]; learnLang: string; systemLang: string; notes?: string }) =>
     postJson<{ ok: true; items: SenseEnrichment[]; reply: string }>('/api/ai/enrich', body),
+
+  /** 用 LLM API（雲端或本機）替一張卡填內容：只回傳解析好的欄位，填進編輯表單，不寫入 */
+  aiFill: (body: SenseFillRequest) => postJson<{ ok: true; fill: SenseFill; reply: string }>('/api/ai/fill', body),
 
   /** 用 LLM API 批次產生單字卡：只回傳解析好的卡，不寫入（預覽後走 importContent） */
   aiCards: (body: CardBatchRequest) => postJson<{ ok: true; cards: AiCard[]; reply: string }>('/api/ai/cards', body),
@@ -124,8 +140,8 @@ export const api = {
     tags?: string[]
   }) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/questions', body),
 
-  review: (itemType: ReviewState['itemType'], itemId: string, rating: Rating, anchor: ReviewAnchor) =>
-    postJson<ReviewState>('/api/review', { itemType, itemId, rating, anchor }),
+  review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor) =>
+    postJson<ReviewState>('/api/review', { itemType, itemId, grade, anchor }),
 
   savePracticeSession: (session: {
     mode: PracticeMode

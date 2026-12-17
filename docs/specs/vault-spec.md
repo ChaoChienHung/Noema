@@ -46,7 +46,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
   - 載入時隱藏的參照（見下方）寫回檔案；待修正區清空後還接不上的參照不再寫回（清掉）。
   - 先寫暫存檔再 rename，避免寫到一半的檔案。
 
-- JSON 以 2 空格縮排、結尾換行；進度依 `itemType:itemId` 排序，`practice-sessions.json` 依 `createdAt` 新到舊排序，讓 diff 穩定。已熟練的項目在進度裡多一個 `"mastered": true`。
+- JSON 以 2 空格縮排、結尾換行；進度依 `itemType:itemId` 排序，`practice-sessions.json` 依 `createdAt` 新到舊排序，讓 diff 穩定。手動封存的項目在進度裡多一個 `"archived": true`；FSRS 的穩定度與難度四捨五入到小數 4 位。舊的 SM-2 進度讀進來時自動換算，下次寫入時才變成新格式（[data-model-spec.md](data-model-spec.md)〈字卡與複習排程〉）。
 - 寫入路徑以 ID 組成，寫入前再檢查一次 `ID_PATTERN`，不會寫到 Vault 外。
 - 寫入操作排隊執行（`Vault.exclusive`），不會同時寫同一個檔案。
 

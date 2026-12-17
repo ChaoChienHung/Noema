@@ -52,7 +52,7 @@ describe('splitMultiWordLexemes', () => {
   it('進度跟著第一個部分', () => {
     const map = new Map([['s.a', ['s.x', 's.y']]])
     const states = remapReviewStates(
-      [{ itemType: 'sense', itemId: 's.a', easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-12-20' }],
+      [{ itemType: 'sense', itemId: 's.a', difficulty: 5, intervalDays: 1, reps: 1, dueDate: '2026-12-20' }],
       map,
     )
     expect(states.map((s) => s.itemId)).toEqual(['s.x'])

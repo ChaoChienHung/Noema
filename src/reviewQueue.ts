@@ -4,7 +4,7 @@ import type { ContentGraph, WordSense } from '../shared/graph.ts'
 import type { LangSymbol, Question, ReviewState } from '../shared/model.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
 import { senseCardState, symbolCardState } from '../shared/cardState.ts'
-import { isDue } from '../shared/srs.ts'
+import { isDue, masteryOf, MAX_MASTERY_LEVEL } from '../shared/srs.ts'
 
 /** exercise：字母與題目，用練習題複習；sense：單字（一個詞義一張），用字卡複習 */
 export type Deck = 'exercise' | 'sense'
@@ -35,8 +35,8 @@ export interface ReviewQueue {
   doneTodayTotal: number
   /** 同一個詞今天已經複習過（或排在前面）另一個意思，延到明天的單字卡數 */
   buriedWords: number
-  /** SM-2 追蹤統計（只算目前語言的單題／字卡；不含閱讀測驗題組與對話／翻譯） */
-  sm2Counts: { learning: number; due: number; mastered: number }
+  /** 複習統計（只算目前語言的單題／字卡；不含閱讀測驗題組與對話／翻譯）。已熟練 = 熟練度 6，也算在複習中 */
+  reviewCounts: { reviewing: number; due: number; mastered: number }
 }
 
 export function exerciseItemId(item: ExerciseItem): string {
@@ -72,10 +72,10 @@ function interleave<T>(a: readonly T[], b: readonly T[]): T[] {
 const FILTERS: readonly ReviewFilter[] = ['all', 'sense', 'mcq', 'multi_select', 'fill_in_blank', 'transform', 'symbol']
 
 /**
- * 語言篩選選到的語言（可以好幾個）的 SM-2 單題複習佇列與今天到期的項目。
+ * 語言篩選選到的語言（可以好幾個）的單題複習佇列（FSRS 排程）與今天到期的項目。
  * - 屬於某一集的字母與題目，要先在學習路線上練習過才會進複習；字母依學習順序排在題目前面。
  * - 掛在 Passage（閱讀測驗）底下的題目不進單題複習，留在「閱讀測驗」以題組為單位練習。
- * - 只有學習中的單字卡進複習（shared/cardState.ts）：沒有進度、鎖回去、缺系統語言定義的都是已鎖定，已熟練的不再到期。
+ * - 只有複習中的單字卡進複習（shared/cardState.ts）：沒有進度或封存的不出，缺系統語言定義的是已鎖定。已熟練的照樣到期。
  * - 同詞錯開：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一張，其他意思延到明天；
  *   好幾張同時到期時，先出最早到期的那張。不改排程，只是今天不列。
  */
@@ -89,8 +89,8 @@ export function buildQueue(
   const states = new Map(progress.map((s) => [reviewKey(s), s]))
   const seen = new Set(states.keys())
   const symbols = graph.content.symbols
-    // 字母卡和單字卡一樣：只有學習中的卡進複習（已鎖定的要先解鎖）
-    .filter((s) => langs.includes(s.lang) && symbolCardState(states.get(reviewKey({ itemType: 'symbol', itemId: s.id }))).status === 'learning')
+    // 字母卡和單字卡一樣：只有複習中的卡進複習（封存的要先加入複習）
+    .filter((s) => langs.includes(s.lang) && symbolCardState(states.get(reviewKey({ itemType: 'symbol', itemId: s.id }))) === 'reviewing')
     .sort((a, b) => a.order - b.order)
   const questions = graph.content.questions.filter(
     (q) =>
@@ -105,9 +105,8 @@ export function buildQueue(
   ]
   const words = langs.flatMap((lang) => graph.words(lang)).filter((w) => {
     const state = states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id }))
-    const { status } = senseCardState(state, graph.missing(w.sense.id, systemLang).length > 0)
-    // 已鎖定與就緒（還沒加入複習）的卡不進複習
-    return status === 'learning' || status === 'mastered'
+    // 已鎖定與封存（還沒加入複習或手動封存）的卡不進複習
+    return senseCardState(state, graph.missing(w.sense.id, systemLang).length > 0) === 'reviewing'
   })
 
   const stateFor = (item: ReviewItem): ReviewState | undefined =>
@@ -150,12 +149,13 @@ export function buildQueue(
   const wordKeys = new Set(words.map((w) => reviewKey({ itemType: 'sense', itemId: w.sense.id })))
   const doneWord = reviewedToday.filter((s) => wordKeys.has(reviewKey(s))).length
 
-  let learning = 0
+  let reviewing = 0
   let mastered = 0
   for (const item of allItems) {
     const st = stateFor(item)
-    if (st?.mastered) mastered++
-    else if (st) learning++
+    if (!st || st.archived) continue
+    reviewing++
+    if (masteryOf(st) >= MAX_MASTERY_LEVEL) mastered++
   }
 
   return {
@@ -173,7 +173,7 @@ export function buildQueue(
     },
     doneTodayTotal: doneExercise + doneWord,
     buriedWords: dueCandidates.length - dueWords.length,
-    sm2Counts: { learning, due: dueItems.length, mastered },
+    reviewCounts: { reviewing, due: dueItems.length, mastered },
   }
 }
 

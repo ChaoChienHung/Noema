@@ -1,6 +1,13 @@
 import { RELATION_KINDS, type ContentGraph, type Neighbor } from '../../shared/graph.ts'
 import type { Settings } from '../settings.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': { graph: (form: string) => `${form} 的局部圖`, more: (n: number) => `還有 ${n} 個` },
+  en: { graph: (form: string) => `Local graph of ${form}`, more: (n: number) => `${n} more` },
+})
 
 const W = 560
 const RX = 205
@@ -23,6 +30,8 @@ interface Props {
  * 翻譯只畫連到系統語言的詞；詞本身就是系統語言時不畫翻譯（單語看每張卡）。
  */
 export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
+  const m = useMessages(M)
+  const rel = useMessages(RELATION_LABELS)
   const center = graph.word(senseId)
   if (!center) return null
   const mono = center.lexeme.lang === settings.systemLang
@@ -49,7 +58,7 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
   const node = (n: Neighbor, i: number) => {
     const { x, y } = position(i)
     const gloss = short(senseGloss(graph, n, settings), 14)
-    const label = `${RELATION_LABELS[n.kind]}：${senseTitle(graph, n)}${gloss ? `（${gloss}）` : ''}`
+    const label = `${rel[n.kind]}: ${senseTitle(graph, n)}${gloss ? ` (${gloss})` : ''}`
     const go = onNavigate ? () => onNavigate(n.sense.id) : undefined
     return (
       <g
@@ -87,7 +96,7 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
 
   return (
     <figure className="local-graph">
-      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={`${senseTitle(graph, center)} 的局部圖`}>
+      <svg viewBox={`0 0 ${W} ${H}`} role="img" aria-label={m.graph(senseTitle(graph, center))}>
         {shown.map((n, i) => {
           const { x, y } = position(i)
           return <line key={n.sense.id} className={`lg-edge ${n.kind}`} x1={CX} y1={CY} x2={x} y2={y} />
@@ -101,14 +110,14 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
         {shown.map(node)}
         {hidden > 0 && (
           <text className="lg-more" x={W - 8} y={H - 8}>
-            還有 {hidden} 個
+            {m.more(hidden)}
           </text>
         )}
       </svg>
       <figcaption className="lg-legend">
         {kinds.map((k) => (
           <span key={k} className={`lg-key ${k}`}>
-            {RELATION_LABELS[k]}
+            {rel[k]}
           </span>
         ))}
       </figcaption>

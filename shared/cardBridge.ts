@@ -9,12 +9,14 @@
  * 設計見 docs/design/card-library-design.md〈AI 新增單字〉。
  */
 import { z } from 'zod'
+import { PARTS_OF_SPEECH } from './model.ts'
 import type { ValidationIssue } from './exchange.ts'
 import type { ContentGraph, WordSense } from './graph.ts'
-import { isKnownLanguage, languageName } from './languages.ts'
+import { isKnownLanguage, languageName, PRONUNCIATION_STYLES } from './languages.ts'
 import type { Lexeme } from './model.ts'
 import { normalizeForm, searchForms } from './similarForms.ts'
 import { extractJson } from './questionBridge.ts'
+import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 
 /** 一次最多幾張：太多時 LLM 容易漏寫或格式出錯 */
 export const CARD_BATCH_LIMIT = 20
@@ -28,7 +30,9 @@ const langCode = z.string().refine(isKnownLanguage, { message: '不在語言註�
 export const aiCardSchema = z.object({
   form: text,
   pronunciation: text.optional(),
-  /** 系統語言的定義（必填：有它卡片才是學習中） */
+  /** 詞性（選填）；寫錯的值當成沒寫，不讓整張卡失敗 */
+  partOfSpeech: z.enum(PARTS_OF_SPEECH).optional().catch(undefined),
+  /** 系統語言的定義（必填：有它卡片才能複習） */
   definition: text,
   /** 卡片語言的原文定義（選填；卡片語言和系統語言一樣時不用） */
   originalDefinition: text.optional(),
@@ -60,39 +64,78 @@ export interface CardBatchRequest {
   notes?: string
 }
 
-export function buildCardPrompt(req: CardBatchRequest): string {
+/** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則與回傳格式兩種語言一樣 */
+const P = defineMessages({
+  'zh-Hant': {
+    sample: (lang: string, optional = false) => `…（${lang}${optional ? '，選填' : ''}）`,
+    intro: (card: string, system: string, n: number) => `你是${card}老師。請替母語是${system}的學習者做 ${n} 張${card}單字卡（一個意思一張）。`,
+    material: '## 素材',
+    rulesHead: '## 規則',
+    rules: (card: string, system: string, mono: boolean, pos: string, sys: string, style?: string) => [
+      '1. 素材是詞清單時，照清單做（一個詞有幾個常用意思就做幾張，總數不超過要求）；是主題或文章時，挑最值得學的詞。',
+      `2. form 是${card}的詞（辭典形，不要加冠詞或詞綴說明）；${style ? `pronunciation 用${style}；一詞多讀時寫這個意思的讀法。` : `${card}照拼寫就讀得出來，不用寫 pronunciation。`}`,
+      `3. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。definition 用${system}寫，一句話講清楚這個意思，不要在定義裡寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫（選填）。`}`,
+      `4. note 用${system}寫 1–2 句：語感、正式程度、常見搭配或和近義詞的差別（選填，不要重複定義）。`,
+      `5. examples 0–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；例句要自然、能看出這個意思。`,
+      `6. synonyms、antonyms、contrasts 只寫${card}裡真的常用的詞（只寫詞，不加說明），沒有就空陣列。contrasts 是容易和它搞混的詞（拼法或意思相近）。`,
+      `7. translations 是其他語言的對應詞，每個帶語言代碼 lang${mono ? '（這次不需要）' : `，預設 ${sys}`}；只寫詞，多個對應詞各寫一筆。`,
+      '8. 不要寫任何 ID，也不要猜學習者已經有哪些卡；只回傳 JSON，不要其他文字。',
+    ],
+    posSep: '、',
+    notesHead: '## 其他要求',
+    formatHead: '## 回傳格式',
+  },
+  en: {
+    sample: (lang: string, optional = false) => `… (${lang}${optional ? ', optional' : ''})`,
+    intro: (card: string, system: string, n: number) => `You teach ${card}. Make ${n} ${card} flashcards (one per meaning) for a learner whose native language is ${system}.`,
+    material: '## Material',
+    rulesHead: '## Rules',
+    rules: (card: string, system: string, mono: boolean, pos: string, sys: string, style?: string) => [
+      '1. If the material is a word list, follow it (one card per common meaning, within the requested total); if it is a topic or passage, pick the words most worth learning.',
+      `2. form is the ${card} word (dictionary form, no articles or affix notes); ${style ? `pronunciation is the reading in ${style}; if the word has several readings, give the one for this meaning.` : `${card} is read as spelled, so leave out pronunciation.`}`,
+      `3. partOfSpeech is this meaning's part of speech, one of ${pos} (idiom for idioms and set phrases, classifier for measure words). definition is one sentence in ${system} that makes the meaning clear, without the part of speech.${mono ? '' : ` originalDefinition is the same definition in ${card} (optional).`}`,
+      `4. note is 1–2 sentences in ${system}: nuance, formality, common collocations or how it differs from near-synonyms (optional; don't repeat the definition).`,
+      `5. examples: 0–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`} that show this meaning.`,
+      `6. synonyms, antonyms and contrasts list only words really used in ${card} (words only, no notes); use an empty array if none. contrasts are words easily confused with it (similar spelling or meaning).`,
+      `7. translations are equivalents in other languages, each with a language code lang${mono ? ' (not needed this time)' : `, default ${sys}`}; words only, one entry per equivalent.`,
+      "8. Don't write any IDs or guess which cards the learner already has. Reply with JSON only, nothing else.",
+    ],
+    posSep: ', ',
+    notesHead: '## Other requests',
+    formatHead: '## Reply format',
+  },
+})
+
+export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant'): string {
+  const t = messagesFor(P, uiLang)
   const card = languageName(req.cardLang)
   const system = languageName(req.systemLang)
   const mono = req.cardLang === req.systemLang
+  const style = PRONUNCIATION_STYLES[uiLang][req.cardLang]
   const example: AiCard = {
     form: '…',
-    definition: `…（${system}）`,
-    ...(mono ? {} : { originalDefinition: `…（${card}，選填）` }),
-    note: `…（${system}，選填）`,
-    examples: [mono ? { text: '…' } : { text: `…（${card}）`, translation: `…（${system}）` }],
+    ...(style ? { pronunciation: '…' } : {}),
+    partOfSpeech: 'verb',
+    definition: t.sample(system),
+    ...(mono ? {} : { originalDefinition: t.sample(card, true) }),
+    note: t.sample(system, true),
+    examples: [mono ? { text: '…' } : { text: t.sample(card), translation: t.sample(system) }],
     translations: mono ? [] : [{ lang: req.systemLang, form: '…' }],
     synonyms: ['…'],
     antonyms: [],
     contrasts: ['…'],
   }
   return [
-    `你是${card}老師。請替母語是${system}的學習者做 ${req.count} 張${card}單字卡（一個意思一張）。`,
+    t.intro(card, system, req.count),
     '',
-    '## 素材',
+    t.material,
     req.topic.trim().slice(0, CARD_TOPIC_LIMIT),
     '',
-    '## 規則',
-    '1. 素材是詞清單時，照清單做（一個詞有幾個常用意思就做幾張，總數不超過要求）；是主題或文章時，挑最值得學的詞。',
-    `2. form 是${card}的詞（辭典形，不要加冠詞或詞綴說明）；pronunciation 只在${card}需要標音時寫。`,
-    `3. definition 用${system}寫，一句話講清楚這個意思。${mono ? '' : `originalDefinition 是同一個定義用${card}寫（選填）。`}`,
-    `4. note 用${system}寫 1–2 句：語感、正式程度、常見搭配或和近義詞的差別（選填，不要重複定義）。`,
-    `5. examples 0–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；例句要自然、能看出這個意思。`,
-    `6. synonyms、antonyms、contrasts 只寫${card}裡真的常用的詞（只寫詞，不加說明），沒有就空陣列。contrasts 是容易和它搞混的詞（拼法或意思相近）。`,
-    `7. translations 是其他語言的對應詞，每個帶語言代碼 lang${mono ? '（這次不需要）' : `，預設 ${req.systemLang}`}；只寫詞，多個對應詞各寫一筆。`,
-    '8. 不要寫任何 ID，也不要猜學習者已經有哪些卡；只回傳 JSON，不要其他文字。',
-    ...(req.notes?.trim() ? ['', '## 其他要求', req.notes.trim()] : []),
+    t.rulesHead,
+    ...t.rules(card, system, mono, PARTS_OF_SPEECH.join(t.posSep), req.systemLang, style),
+    ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),
     '',
-    '## 回傳格式',
+    t.formatHead,
     '```json',
     JSON.stringify({ cards: [example] }, null, 2),
     '```',

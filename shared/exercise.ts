@@ -9,6 +9,7 @@ import { questionTextIn } from './questionText.ts'
 import { definitionIn, type ContentGraph } from './graph.ts'
 import type { LangSymbol, Question } from './model.ts'
 import { BLANK_PATTERN, HIGHLIGHT_PATTERN } from './model.ts'
+import { defineMessages, messagesFor, uiLangOf } from './i18n.ts'
 
 export type Segment = string | { blank: number }
 
@@ -211,12 +212,16 @@ export function maskAnswers(text: string, answers: readonly string[]): string {
 /**
  * 題型的作答說明。選擇、多選、填空一律用這裡的（格式統一）；只有改寫用題目自己的 instruction（說要怎麼改）。
  */
-export const DEFAULT_INSTRUCTION = {
-  mcq: '選出最適合的答案',
-  multi_select: '選出所有正確的答案（可複選）',
-  fill_in_blank: '填入空格',
-  transform: '改寫句子',
-} as const
+export const DEFAULT_INSTRUCTION = defineMessages({
+  'zh-Hant': { mcq: '選出最適合的答案', multi_select: '選出所有正確的答案（可複選）', fill_in_blank: '填入空格', transform: '改寫句子' },
+  en: { mcq: 'Choose the best answer', multi_select: 'Choose all correct answers', fill_in_blank: 'Fill in the blank', transform: 'Rewrite the sentence' },
+})
+
+/** 字母卡的作答說明 */
+const SYMBOL_INSTRUCTION = defineMessages({
+  'zh-Hant': { missingSound: '選出缺的音', howToSay: '這個字母怎麼念？', whichSound: '這個詞裡有哪個音？', whichLetter: '這個詞裡有哪個字母？' },
+  en: { missingSound: 'Choose the missing sound', howToSay: 'How is this letter pronounced?', whichSound: 'Which sound is in this word?', whichLetter: 'Which letter is in this word?' },
+})
 
 /**
  * 題目的提示：有 hint 用 hint。選擇、多選、填空的舊題目把細節寫在 instruction 裡
@@ -234,7 +239,9 @@ export function questionHint(q: Pick<Question, 'type' | 'instruction' | 'hint' |
 export function questionExercise(q: Question, context?: { graph: ContentGraph; systemLang: string }): Exercise {
   const systemLang = context?.systemLang
   const instruction =
-    q.type === 'transform' ? (questionTextIn(q, 'instruction', systemLang) ?? DEFAULT_INSTRUCTION.transform) : DEFAULT_INSTRUCTION[q.type]
+    q.type === 'transform'
+      ? (questionTextIn(q, 'instruction', systemLang) ?? messagesFor(DEFAULT_INSTRUCTION, uiLangOf(systemLang)).transform)
+      : messagesFor(DEFAULT_INSTRUCTION, uiLangOf(systemLang))[q.type]
   const base = {
     itemType: 'question' as const,
     itemId: q.id,
@@ -309,7 +316,9 @@ function distractors<T>(target: LangSymbol, pool: readonly LangSymbol[], value: 
  *   3. 都沒有 → 看例詞選字母
  * `variant` 讓複習時可以換另一種形式（有多種可用時）。
  */
-export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], variant = 0): Exercise | undefined {
+/** 作答說明跟著介面語言：傳入系統語言（沒給時用中文） */
+export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], variant = 0, systemLang?: string): Exercise | undefined {
+  const si = messagesFor(SYMBOL_INSTRUCTION, uiLangOf(systemLang))
   const base = { kind: 'choice' as const, itemType: 'symbol' as const, itemId: symbol.id, lang: symbol.lang, explanation: symbol.note }
   const c = core(symbol.symbol)
   const forms: (() => Exercise | undefined)[] = []
@@ -321,7 +330,7 @@ export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], 
       if (!wrong.length) return undefined
       return {
         ...base,
-        instruction: '選出缺的音',
+        instruction: si.missingSound,
         prompt: example.text,
         cue: example.reading!.replaceAll(c, '＿'),
         audio: example.text,
@@ -338,7 +347,7 @@ export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], 
       if (!wrong.length) return undefined
       return {
         ...base,
-        instruction: '這個字母怎麼念？',
+        instruction: si.howToSay,
         prompt: symbol.symbol,
         audio: symbol.examples[0]?.text,
         options: seededShuffle([reading, ...wrong], symbol.id),
@@ -354,7 +363,7 @@ export function symbolExercise(symbol: LangSymbol, pool: readonly LangSymbol[], 
       if (!wrong.length) return undefined
       return {
         ...base,
-        instruction: /^[[/]/.test(symbol.symbol) ? '這個詞裡有哪個音？' : '這個詞裡有哪個字母？',
+        instruction: /^[[/]/.test(symbol.symbol) ? si.whichSound : si.whichLetter,
         prompt: anyExample.text,
         // 讀音裡就有答案（例：[si] 裡的 i）時不顯示，免得直接看到答案
         cue: anyExample.reading?.includes(c) ? undefined : anyExample.reading,
@@ -391,9 +400,9 @@ export function checkExercise(ex: Exercise, response: Response): boolean {
   return false
 }
 
-/** 作答正確記「記得」，答錯記「忘了」，接到同一套 SM-2 排程。 */
-export const CORRECT_RATING = 4
-export const WRONG_RATING = 1
+/** 作答正確記「記得」，答錯記「忘了」，接到同一套 FSRS 排程。 */
+export const CORRECT_GRADE = 3
+export const WRONG_GRADE = 1
 
 /** 把對話裡 [[ ]] 標起來的部分拆出來，讓畫面可以強調。 */
 export function splitHighlights(text: string): { text: string; mark: boolean }[] {

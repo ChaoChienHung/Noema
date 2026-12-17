@@ -1,3 +1,4 @@
+import { defineMessages } from './i18n.ts'
 /** 語言註冊表：UI、驗證器與資料層都從這裡讀語言清單，不寫死。 */
 export interface LanguageDef {
   /** BCP 47 語言代碼 */
@@ -25,18 +26,33 @@ export function isKnownLanguage(code: string): boolean {
  * Lexeme.langData 裡要顯示在詞旁邊的欄位與標籤；其他欄位只存不顯示。
  * 例：中文量詞 measureWord、韓文漢字詞的 hanja（中文母語者看漢字很快就能猜到意思）。
  */
-export const LANG_DATA_LABELS: Readonly<Record<string, string>> = {
-  measureWord: '量詞',
-  hanja: '漢字',
-}
+export const LANG_DATA_LABELS = defineMessages<Readonly<Record<string, string>>>({
+  'zh-Hant': { measureWord: '量詞', hanja: '漢字' },
+  en: { measureWord: 'Measure word', hanja: 'Hanja' },
+})
 
 /** Symbol.readings 的標音方式標籤；沒列出的直接顯示鍵名。 */
-export const READING_LABELS: Readonly<Record<string, string>> = {
-  rr: '羅馬拼音',
-  pinyin: '漢語拼音',
-  zhuyin: '注音',
-  ipa: 'IPA',
-}
+export const READING_LABELS = defineMessages<Readonly<Record<string, string>>>({
+  'zh-Hant': { rr: '羅馬拼音', pinyin: '漢語拼音', zhuyin: '注音', ipa: 'IPA' },
+  en: { rr: 'Romanization', pinyin: 'Pinyin', zhuyin: 'Zhuyin', ipa: 'IPA' },
+})
+
+/**
+ * AI 寫讀音（pronunciation）時用的標音方式，給 Prompt 用；沒列出的語言照拼寫就讀得出來，不用標。
+ * 例：中文用漢語拼音（作者決定，2026-12-17），英文用 IPA。
+ */
+export const PRONUNCIATION_STYLES = defineMessages<Readonly<Record<string, string>>>({
+  'zh-Hant': {
+    'zh-Hant': '漢語拼音，標聲調、字間空一格（例：āi dào）',
+    en: 'IPA，前後加斜線（例：/ˈtʃerɪʃ/）',
+    ko: '韓文羅馬拼音（例：saranghada）',
+  },
+  en: {
+    'zh-Hant': 'Hanyu Pinyin with tone marks, one space between syllables (e.g. āi dào)',
+    en: 'IPA between slashes (e.g. /ˈtʃerɪʃ/)',
+    ko: 'Revised Romanization (e.g. saranghada)',
+  },
+})
 
 export function speechLang(code: string): string {
   return LANGUAGES.find((l) => l.code === code)?.speech ?? code

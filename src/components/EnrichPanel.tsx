@@ -21,6 +21,63 @@ import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 import { Modal } from './Modal.tsx'
 import { OpenLlmButtons } from './OpenLlmButtons.tsx'
+import { BRIDGE } from '../bridgeMessages.ts'
+import { copyText } from '../clipboard.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages, useUiLang } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    preview: (n: number) => `${n} 個意思有新的用法或例句，確認後寫入`,
+    nothing: '回答裡沒有新的內容',
+    done: (n: number) => `已補上 ${n} 個意思`,
+    missing: (lang: string, n: number) => `${lang}有 ${n} 個意思還缺用法說明或例句`,
+    trigger: '補充用法',
+    title: '補充用法與例句',
+    whichLang: '補哪個語言的卡',
+    allDone: (lang: string) => `${lang}的卡都有用法說明與例句了。`,
+    pickTitle: (n: number, max: number) => `要補的意思（已選 ${n}，一次最多 ${max} 個）`,
+    clear: '清除',
+    first: (n: number) => `選前 ${n} 個`,
+    pickLabel: '要補的意思',
+    noUsage: '缺用法',
+    noExamples: '缺例句',
+    sep: '、',
+    notesHint: '例：例句偏口語、用法說明提一下印尼與馬來西亞的差別',
+    useApi: '用 LLM API 補充',
+    tooMany: (max: number) => `一次最多 ${max} 個，太多時 LLM 容易漏寫。`,
+    promptLabel: '補充用的 Prompt',
+    usage: '用法',
+    discard: '放棄',
+    save: (n: number) => `寫入 ${n} 個意思`,
+    footer: (system: string) => `只補缺的：已有的用法說明不會被覆蓋，新例句接在原本的後面；例句附${system}翻譯。`,
+  },
+  en: {
+    preview: (n: number) => `${n} meaning${n === 1 ? ' has' : 's have'} new usage notes or examples. Nothing is saved until you confirm.`,
+    nothing: 'Nothing new in the reply',
+    done: (n: number) => `Filled in ${n} meaning${n === 1 ? '' : 's'}`,
+    missing: (lang: string, n: number) => `${n} ${lang} meaning${n === 1 ? ' is' : 's are'} missing a usage note or examples`,
+    trigger: 'Add usage',
+    title: 'Add usage notes and examples',
+    whichLang: 'Which language',
+    allDone: (lang: string) => `Every ${lang} card has a usage note and examples.`,
+    pickTitle: (n: number, max: number) => `Meanings to fill in (${n} selected, up to ${max} at a time)`,
+    clear: 'Clear',
+    first: (n: number) => `Select first ${n}`,
+    pickLabel: 'Meanings to fill in',
+    noUsage: 'no usage',
+    noExamples: 'no examples',
+    sep: ', ',
+    notesHint: 'e.g. casual examples; note differences between Indonesia and Malaysia',
+    useApi: 'Fill in with LLM API',
+    tooMany: (max: number) => `Up to ${max} at a time; with more, the LLM tends to skip some.`,
+    promptLabel: 'Usage prompt',
+    usage: 'Usage',
+    discard: 'Discard',
+    save: (n: number) => `Save ${n} meaning${n === 1 ? '' : 's'}`,
+    footer: (system: string) => `Only fills gaps: existing usage notes are kept and new examples go after the old ones, with ${system} translations.`,
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -42,6 +99,9 @@ interface Preview {
  * 結果先預覽、可逐個取消，確認後一次送 /api/import 覆蓋那些詞義（已有的內容保留）。
  */
 export function EnrichPanel({ graph, settings, updateSettings, onChange, actionsSlot }: Props) {
+  const m = useMessages(M)
+  const b = useMessages(BRIDGE)
+  const uiLang = useUiLang()
   const { systemLang } = settings
   // 一次補一個語言（預設上次選的）
   const learnLang = settings.lastLang
@@ -91,12 +151,12 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
     })
     setPreviews(list)
     setAccepted(new Set(list.map((p) => p.next.id)))
-    report(list.length ? `${list.length} 個意思有新的用法或例句，確認後寫入` : '回答裡沒有新的內容')
+    report(list.length ? m.preview(list.length) : m.nothing)
   }
 
   async function generateWithApi() {
     setBusy(true)
-    report('正在請 LLM 補充…')
+    report(b.working)
     try {
       const { items } = await api.aiEnrich(request)
       preview(items)
@@ -109,21 +169,18 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
 
   function parseReply() {
     const result = parseEnrichReply(reply, new Set(selected))
-    if (!result.ok) return report('解析失敗，修正後再試一次（可以直接改下面的文字）', result.issues)
+    if (!result.ok) return report(b.parseFailed, result.issues)
     setReply('')
     preview(result.items)
   }
 
-  async function copyPrompt(): Promise<boolean> {
-    if (!prompt) return false
-    try {
-      await navigator.clipboard.writeText(prompt)
-      report('已複製 Prompt，貼到任何 LLM，再把回答貼到下面')
-      return true
-    } catch {
-      report('無法存取剪貼簿，請手動選取上面的文字複製')
-      return false
-    }
+  /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
+  async function copyPrompt(text = prompt): Promise<boolean> {
+    if (!text) return false
+    setPrompt(text)
+    const ok = await copyText(text)
+    report(ok ? b.copied : b.noClipboard)
+    return ok
   }
 
   async function save() {
@@ -135,7 +192,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
       await api.importContent(file, { resolutions })
       setPreviews([])
       setPrompt(undefined)
-      report(`已補上 ${senses.length} 個意思`)
+      report(m.done(senses.length))
       await onChange()
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
@@ -147,9 +204,9 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   const toggle = (id: string) => setPicked(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
   const tooMany = selected.length > ENRICH_BATCH_LIMIT
   const trigger = (
-    <button type="button" className="add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)} title={`${languageName(learnLang)}有 ${candidates.length} 個意思還缺用法說明或例句`}>
+    <button type="button" className="add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)} title={m.missing(languageName(learnLang), candidates.length)}>
       <Icon name="sparkle" size={16} />
-      補充用法
+      {m.trigger}
       <span className="trigger-count">{candidates.length}</span>
     </button>
   )
@@ -161,78 +218,78 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
       <Modal
         open={open}
         onClose={() => setOpen(false)}
-        title="補充用法與例句"
-        subtitle={`${languageName(learnLang)}有 ${candidates.length} 個意思還缺用法說明或例句`}
+        title={m.title}
+        subtitle={m.missing(languageName(learnLang), candidates.length)}
         className="enrich"
       >
         <div className="enrich-body">
           <LangPicker
-            label="補哪個語言的卡"
+            label={m.whichLang}
             value={learnLang}
             onChange={(lastLang) => {
               setSelected([])
               updateSettings({ lastLang })
             }}
           />
-          {!candidates.length && <p className="muted">{languageName(learnLang)}的卡都有用法說明與例句了。</p>}
+          {!candidates.length && <p className="muted">{m.allDone(languageName(learnLang))}</p>}
           <div className="field" hidden={!candidates.length}>
             <span className="field-label">
-              要補的意思（已選 {selected.length}，一次最多 {ENRICH_BATCH_LIMIT} 個）
+              {m.pickTitle(selected.length, ENRICH_BATCH_LIMIT)}
               {selected.length > 0 ? (
                 <button className="link small" onClick={() => setSelected([])}>
-                  清除
+                  {m.clear}
                 </button>
               ) : (
                 <button className="link small" onClick={firstBatch}>
-                  選前 {Math.min(ENRICH_BATCH_LIMIT, candidates.length)} 個
+                  {m.first(Math.min(ENRICH_BATCH_LIMIT, candidates.length))}
                 </button>
               )}
             </span>
-            <div className="sense-pick-list" role="group" aria-label="要補的意思">
+            <div className="sense-pick-list" role="group" aria-label={m.pickLabel}>
               {candidates.map((w) => (
                 <label key={w.sense.id} className={selected.includes(w.sense.id) ? 'pick chosen' : 'pick'}>
                   <input type="checkbox" checked={selected.includes(w.sense.id)} onChange={() => toggle(w.sense.id)} />
                   <span lang={learnLang}>{senseTitle(graph, w)}</span>
-                  <span className="muted small">{[!noteIn(w, systemLang) && '缺用法', !w.sense.examples.length && '缺例句'].filter(Boolean).join('、')}</span>
+                  <span className="muted small">{[!noteIn(w, systemLang) && m.noUsage, !w.sense.examples.length && m.noExamples].filter(Boolean).join(m.sep)}</span>
                 </label>
               ))}
             </div>
           </div>
           <label className="field">
-            <span className="field-label">其他要求（選填）</span>
-            <input value={notes} placeholder="例：例句偏口語、用法說明提一下印尼與馬來西亞的差別" onChange={(e) => setNotes(e.target.value)} />
+            <span className="field-label">{b.notes}</span>
+            <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
           </label>
 
           <div className="ai-actions">
             <button className="primary" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
               <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
-              {busy ? '處理中…' : '用 LLM API 補充'}
+              {busy ? b.busy : m.useApi}
             </button>
-            <button disabled={!ready} onClick={() => setPrompt(buildEnrichPrompt(graph, request))}>
-              產生 Prompt
+            <button disabled={!ready} onClick={() => void copyPrompt(buildEnrichPrompt(graph, request, uiLang))}>
+              <Icon name="copy" size={15} /> {b.copyPrompt}
             </button>
-            {tooMany && <p className="muted small">一次最多 {ENRICH_BATCH_LIMIT} 個，太多時 LLM 容易漏寫。</p>}
-            {ai && !ai.available && <p className="muted small">LLM API 未設定，用「產生 Prompt」貼到任何 LLM。</p>}
+            {tooMany && <p className="muted small">{m.tooMany(ENRICH_BATCH_LIMIT)}</p>}
+            {ai && !ai.available && <p className="muted small">{b.noApi}</p>}
           </div>
 
           {prompt && (
             <div className="bridge">
               <div className="field">
                 <span className="field-label">
-                  1. 複製 Prompt，貼到任何 LLM
+                  {b.step1}
                   <button className="link small" onClick={() => void copyPrompt()}>
-                    複製
+                    {b.copyAgain}
                   </button>
-                  <OpenLlmButtons onCopy={copyPrompt} />
+                  <OpenLlmButtons onCopy={() => copyPrompt()} />
                 </span>
-                <textarea readOnly rows={6} value={prompt} aria-label="補充用的 Prompt" onFocus={(e) => e.currentTarget.select()} />
+                <textarea readOnly rows={6} value={prompt} aria-label={m.promptLabel} onFocus={(e) => e.currentTarget.select()} />
               </div>
               <div className="field">
-                <span className="field-label">2. 把 LLM 的回答整段貼回來</span>
-                <textarea rows={6} value={reply} aria-label="LLM 的回答" placeholder={'```json\n{"senses": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
+                <span className="field-label">{b.step2}</span>
+                <textarea rows={6} value={reply} aria-label={b.reply} placeholder={'```json\n{"senses": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
               </div>
               <button className="primary" disabled={!reply.trim()} onClick={parseReply}>
-                解析回答
+                {b.parse}
               </button>
             </div>
           )}
@@ -264,7 +321,7 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
                       </label>
                       {p.note && (
                         <p className="sense-note">
-                          <span className="sense-note-label">用法</span>
+                          <span className="sense-note-label">{m.usage}</span>
                           {p.note}
                         </p>
                       )}
@@ -284,15 +341,15 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
               </ul>
               <div className="form-actions">
                 <button type="button" className="ghost-button" onClick={() => setPreviews([])}>
-                  放棄
+                  {m.discard}
                 </button>
                 <button className="primary" disabled={busy || !accepted.size} onClick={() => void save()}>
-                  寫入 {accepted.size} 個意思
+                  {m.save(accepted.size)}
                 </button>
               </div>
             </div>
           )}
-          {!mono && <p className="muted small">只補缺的：已有的用法說明不會被覆蓋，新例句接在原本的後面；例句附{languageName(systemLang)}翻譯。</p>}
+          {!mono && <p className="muted small">{m.footer(languageName(systemLang))}</p>}
         </div>
       </Modal>
     </>

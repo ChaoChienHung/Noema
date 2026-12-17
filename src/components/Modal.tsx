@@ -1,5 +1,9 @@
 import { useEffect, useRef } from 'react'
 import { Icon } from './Icon.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({ 'zh-Hant': { close: '關閉' }, en: { close: 'Close' } })
 
 /**
  * 彈出視窗：原生 <dialog>（Esc 關閉、焦點留在視窗裡、背景不能點）。關掉只是藏起來，表單內容保留。
@@ -22,6 +26,7 @@ export function Modal({
   className?: string
   children: React.ReactNode
 }) {
+  const m = useMessages(M)
   const ref = useRef<HTMLDialogElement>(null)
   useEffect(() => {
     const dialog = ref.current
@@ -46,7 +51,7 @@ export function Modal({
               {subtitle && <p className="muted small">{subtitle}</p>}
             </div>
           )}
-          <button type="button" className="icon-button" aria-label="關閉" onClick={onClose}>
+          <button type="button" className="icon-button" aria-label={m.close} onClick={onClose}>
             <Icon name="close" size={18} />
           </button>
         </div>

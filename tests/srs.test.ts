@@ -1,95 +1,125 @@
 import { describe, expect, it } from 'vitest'
-import { addDays, isDue, review } from '../shared/srs.ts'
+import { reviewLogEntrySchema, reviewStateSchema, type ReviewState } from '../shared/model.ts'
+import { addDays, isDue, masteryOf, review, setArchived, startState } from '../shared/srs.ts'
 
 const item = { itemType: 'sense' as const, itemId: 'c1' }
 const day = (d: string) => new Date(`${d}T09:00:00`)
 
-describe('SM-2', () => {
-  it('記得時間隔依 1 → 6 → interval × ease 成長', () => {
-    const s1 = review(undefined, item, 4, day('2026-12-11'))
-    expect(s1).toMatchObject({ repetitions: 1, intervalDays: 1, dueDate: '2026-12-12', easeFactor: 2.5 })
-    const s2 = review(s1, item, 4, day('2026-12-12'))
-    expect(s2).toMatchObject({ repetitions: 2, intervalDays: 6, dueDate: '2026-12-18' })
-    const s3 = review(s2, item, 5, day('2026-12-18'))
-    expect(s3.intervalDays).toBe(15)
-    expect(s3.easeFactor).toBe(2.6)
+describe('FSRS 排程', () => {
+  it('一直按記得：3 → 11 → 35 天，熟練度跟著上升', () => {
+    const s1 = review(startState(item, day('2026-12-11')), item, 3, day('2026-12-11'))
+    expect(s1).toMatchObject({ reps: 1, intervalDays: 3, dueDate: '2026-12-14' })
+    const s2 = review(s1, item, 3, day('2026-12-14'))
+    expect(s2).toMatchObject({ reps: 2, intervalDays: 11, dueDate: '2026-12-25' })
+    const s3 = review(s2, item, 3, day('2026-12-25'))
+    expect(s3.intervalDays).toBe(35)
+    expect([masteryOf(s1), masteryOf(s2), masteryOf(s3)]).toEqual([2, 3, 4])
   })
 
-  it('忘記時重設，ease 下降但不低於 1.3', () => {
-    let s = review(undefined, item, 5, day('2026-12-11'))
-    s = review(s, item, 5, day('2026-12-12'))
-    s = review(s, item, 1, day('2026-12-18'))
-    expect(s).toMatchObject({ repetitions: 0, intervalDays: 1, dueDate: '2026-12-19' })
-    for (let i = 0; i < 20; i++) s = review(s, item, 0, day('2026-12-19'))
-    expect(s.easeFactor).toBe(1.3)
+  it('忘了：穩定度掉回來、明天再出', () => {
+    let s = review(undefined, item, 3, day('2026-12-11'))
+    s = review(s, item, 3, day('2026-12-14'))
+    const before = s.stability!
+    s = review(s, item, 1, day('2026-12-25'))
+    expect(s.stability!).toBeLessThan(before)
+    expect(s.intervalDays).toBeGreaterThanOrEqual(1)
+    expect(s.dueDate > '2026-12-25').toBe(true)
+  })
+
+  it('最長間隔 180 天：已熟練照樣排程，不會畢業', () => {
+    let s = review(undefined, item, 4, day('2026-01-01'))
+    let date = '2026-01-01'
+    for (let i = 0; i < 5; i++) {
+      date = addDays(date, s.intervalDays)
+      s = review(s, item, 4, day(date))
+    }
+    expect(s.intervalDays).toBe(180)
+    expect(masteryOf(s)).toBe(6)
+    expect(isDue(s, addDays(date, 180))).toBe(true)
   })
 
   it('跨月加天數與到期判斷', () => {
     expect(addDays('2026-12-30', 3)).toBe('2027-01-02')
     expect(isDue(undefined, '2026-12-11')).toBe(true)
-    const s = review(undefined, item, 4, day('2026-12-11'))
-    expect(isDue(s, '2026-12-11')).toBe(false)
-    expect(isDue(s, '2026-12-12')).toBe(true)
+    const s = review(undefined, item, 3, day('2026-12-11'))
+    expect(isDue(s, '2026-12-13')).toBe(false)
+    expect(isDue(s, '2026-12-14')).toBe(true)
   })
 })
 
-describe('已熟練', async () => {
-  const { setMastered, shouldAskMastered, isDue, GRADUATION_DAYS } = await import('../shared/srs.ts')
-  const item = { itemType: 'sense' as const, itemId: 'c' }
-  const old = {
-    ...item,
-    easeFactor: 2.6,
-    intervalDays: 400,
-    repetitions: 7,
-    dueDate: '2026-01-01',
-    lastReviewedAt: '2025-01-01T00:00:00.000Z',
-  }
+describe('封存', () => {
+  const old: ReviewState = { ...item, stability: 20, difficulty: 5, intervalDays: 20, reps: 4, dueDate: '2026-01-01', lastReviewedAt: '2025-12-12T00:00:00.000Z' }
 
-  it('間隔超過一年、還沒標成已熟練時才問', () => {
-    expect(shouldAskMastered({ ...old, intervalDays: GRADUATION_DAYS })).toBe(true)
-    expect(shouldAskMastered({ ...old, intervalDays: GRADUATION_DAYS - 1 })).toBe(false)
-    expect(shouldAskMastered({ ...old, mastered: true })).toBe(false)
+  it('封存的不到期；取消封存接著原本的進度', () => {
+    const archived = setArchived(old, item, true)
+    expect(isDue(archived, '2030-01-01')).toBe(false)
+    expect(setArchived(archived, item, false)).toEqual(old)
   })
 
-  it('已熟練的不再到期；複習後仍保持已熟練', () => {
-    const m = setMastered(old, item, true)
-    expect(isDue(m, '2030-01-01')).toBe(false)
-    expect(review(m, item, 4).mastered).toBe(true)
-  })
-
-  it('取消已熟練：接續保留排程，重新計算從頭開始', () => {
-    const m = setMastered(old, item, true)
-    const kept = setMastered(m, item, false)
-    expect(kept).toEqual(old)
+  it('沒有進度的也能封存；取消封存從今天開始', () => {
     const now = new Date(2026, 11, 12)
-    const restarted = setMastered(m, item, false, true, now)
-    expect(restarted).toMatchObject({ repetitions: 0, intervalDays: 0, easeFactor: 2.5, dueDate: '2026-12-12' })
-    expect(restarted.mastered).toBeUndefined()
+    expect(setArchived(undefined, { itemType: 'question', itemId: 'q' }, true, now)).toMatchObject({ archived: true, reps: 0 })
+    expect(setArchived(undefined, item, false, now)).toEqual({ ...item, intervalDays: 0, reps: 0, dueDate: '2026-12-12' })
+  })
+})
+
+describe('舊的 SM-2 進度', () => {
+  it('讀進來時換算成 FSRS；鎖回去變封存、已熟練只剩熟練度', () => {
+    const legacy = {
+      ...item,
+      easeFactor: 2.5,
+      intervalDays: 400,
+      repetitions: 7,
+      dueDate: '2027-01-20',
+      lastReviewedAt: '2025-12-16T08:00:00.000Z',
+      mastered: true,
+      locked: true,
+    }
+    const parsed = reviewStateSchema.parse(legacy)
+    expect(parsed).toEqual({
+      ...item,
+      stability: 400,
+      difficulty: 5,
+      intervalDays: 180,
+      reps: 7,
+      dueDate: '2026-06-14',
+      lastReviewedAt: '2025-12-16T08:00:00.000Z',
+      archived: true,
+    })
+    expect(masteryOf(parsed)).toBe(6)
   })
 
-  it('沒複習過的也能直接標成已熟練', () => {
-    expect(setMastered(undefined, item, true)).toMatchObject({ repetitions: 0, mastered: true })
+  it('加入複習但還沒評分的舊進度：沒有記憶狀態', () => {
+    const parsed = reviewStateSchema.parse({ ...item, easeFactor: 2.5, intervalDays: 0, repetitions: 0, dueDate: '2026-12-11' })
+    expect(parsed).toEqual({ ...item, intervalDays: 0, reps: 0, dueDate: '2026-12-11' })
+  })
+
+  it('舊評分紀錄 0–5 換成四級', () => {
+    const grades = [1, 3, 4, 5].map((rating) =>
+      reviewLogEntrySchema.parse({ date: '2026-12-01', ...item, rating, firstReview: false }).grade,
+    )
+    expect(grades).toEqual([1, 2, 3, 4])
   })
 })
 
 describe('下次複習的基準日', () => {
-  const item = { itemType: 'sense' as const, itemId: 's1' }
   const now = new Date(2026, 11, 16, 12)
-  const prev = { ...item, easeFactor: 2.5, intervalDays: 6, repetitions: 2, dueDate: '2026-12-01', lastReviewedAt: '2026-11-25T00:00:00.000Z' }
+  const prev: ReviewState = { ...item, stability: 6, difficulty: 5, intervalDays: 6, reps: 2, dueDate: '2026-12-01', lastReviewedAt: '2026-11-25T00:00:00.000Z' }
 
-  it('原訂排程日：逾期時從原訂日往後算', () => {
-    // 間隔 round(6 × 2.5) = 15：12/01 + 15 = 12/16 不晚於今天 → 明天
-    expect(review(prev, item, 4, now, 'scheduled').dueDate).toBe('2026-12-17')
-    const longer = { ...prev, intervalDays: 10 } // 25 天 → 12/26
-    expect(review(longer, item, 4, now, 'scheduled').dueDate).toBe('2026-12-26')
+  it('原訂排程日：逾期時從原訂日往後算，不晚於今天就改明天', () => {
+    const next = review(prev, item, 3, now, 'scheduled')
+    const fromScheduled = addDays('2026-12-01', next.intervalDays)
+    expect(next.dueDate).toBe(fromScheduled > '2026-12-16' ? fromScheduled : '2026-12-17')
   })
 
   it('實際複習日：從今天往後算', () => {
-    expect(review(prev, item, 4, now, 'actual').dueDate).toBe('2026-12-31')
+    const next = review(prev, item, 3, now, 'actual')
+    expect(next.dueDate).toBe(addDays('2026-12-16', next.intervalDays))
   })
 
   it('第一次複習、提前複習都用今天', () => {
-    expect(review(undefined, item, 4, now, 'scheduled').dueDate).toBe('2026-12-17')
-    expect(review({ ...prev, dueDate: '2026-12-20' }, item, 4, now, 'scheduled').dueDate).toBe('2026-12-31')
+    expect(review(undefined, item, 3, now, 'scheduled').dueDate).toBe('2026-12-19')
+    const early = review({ ...prev, dueDate: '2026-12-20' }, item, 3, now, 'scheduled')
+    expect(early.dueDate).toBe(addDays('2026-12-16', early.intervalDays))
   })
 })

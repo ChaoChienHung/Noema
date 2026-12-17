@@ -6,6 +6,7 @@
  * - theme：外觀，system 跟隨作業系統。
  * - reviewTypes：複習的題型篩選（多選），沒有是全部題型。
  * - reviewAnchor：下次複習的基準日（原訂排程日或實際複習日，見 shared/srs.ts）。
+ * - libraryView：卡庫清單的樣子（卡片格或列表），預設卡片格（docs/specs/ui-design-spec.md〈卡庫〉）。
  * 以前的全域「學習語言」（learnLang）已拿掉：可以同時學好幾個語言（docs/design/card-library-design.md）。
  */
 import { useCallback, useState } from 'react'
@@ -14,6 +15,8 @@ import { REVIEW_ANCHORS, type ReviewAnchor } from '../shared/srs.ts'
 
 export const THEMES = ['system', 'light', 'dark'] as const
 export type Theme = (typeof THEMES)[number]
+export const LIBRARY_VIEWS = ['grid', 'list'] as const
+export type LibraryView = (typeof LIBRARY_VIEWS)[number]
 
 /** 存在瀏覽器的設定 */
 export interface StoredSettings {
@@ -26,6 +29,8 @@ export interface StoredSettings {
   lastLang?: string
   /** 複習的題型篩選；沒有時是全部題型，空陣列是一個都沒選 */
   reviewTypes?: string[]
+  /** 卡庫清單的樣子；沒有時是卡片格 */
+  libraryView?: LibraryView
 }
 
 const STORAGE_KEY = 'noema.settings'
@@ -45,6 +50,7 @@ function load(): StoredSettings {
       ...(langs ? { langs } : {}),
       ...(last ? { lastLang: last } : {}),
       ...(Array.isArray(raw.reviewTypes) ? { reviewTypes: raw.reviewTypes.filter((t) => typeof t === 'string') } : {}),
+      ...(raw.libraryView && (LIBRARY_VIEWS as readonly string[]).includes(raw.libraryView) ? { libraryView: raw.libraryView } : {}),
     }
   } catch {
     return DEFAULTS

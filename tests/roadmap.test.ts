@@ -56,9 +56,9 @@ function course(): ContentData {
 const state = (itemType: 'symbol' | 'question', itemId: string): ReviewState => ({
   itemType,
   itemId,
-  easeFactor: 2.5,
+  difficulty: 5,
   intervalDays: 1,
-  repetitions: 1,
+  reps: 1,
   dueDate: '2026-12-13',
 })
 

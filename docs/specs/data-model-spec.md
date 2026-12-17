@@ -17,8 +17,8 @@ Sense ──SenseRelation（synonym、antonym、contrast）── Sense
   - 反義（`antonym`，只能同語言）
   - 容易混淆（`contrast`，只能同語言）
 - **一個詞檔只放一個詞**：「揭穿、駁斥（迷思／假說）」這種把好幾個意思寫在一起的，要拆成「揭穿」「駁斥」兩個詞，各自連成翻譯。`shared/splitForms.ts` 在交換格式每次寫入前自動拆：在最外層的 `、`、`；`、`;`、`／` 切開；要拆的詞或沒有定義的詞（純翻譯）去掉括號說明（「適應（新環境、氣候）」→「適應」），不另外留註記：限定語寫在學習語言那個詞義的定義或 `note`。第一個部分沿用原本的詞與詞義 ID（進度跟著走），其他部分併進同寫法的詞或建新詞，連到原詞義的關係改連到每一個部分。
-- **系統語言的詞也是卡**：翻譯詞（例：rusa 的翻譯「鹿」）沒有定義，是卡庫裡已鎖定（缺資料）的系統語言卡；補上定義、解鎖就能學（見〈字卡與 SRS〉）。
-- **翻譯只看直接連著的詞義，不跨詞推導**：例如英文 you 有「你」與「你們」兩個意思，從 kamu 經過 you 去找中文會找錯，所以不這樣做。沒有直接連著的翻譯就不顯示，讓使用者自己補（見下方「字卡與 SRS」）。
+- **系統語言的詞也是卡**：翻譯詞（例：rusa 的翻譯「鹿」）沒有定義，是卡庫裡已鎖定（缺資料）的系統語言卡；補上定義、加入複習就能學（見〈字卡與複習排程〉）。
+- **翻譯只看直接連著的詞義，不跨詞推導**：例如英文 you 有「你」與「你們」兩個意思，從 kamu 經過 you 去找中文會找錯，所以不這樣做。沒有直接連著的翻譯就不顯示，讓使用者自己補（見下方「字卡與複習排程」）。
 - **推薦單字**：從已有的關係往外走一步（`ContentGraph.recommend`），只當建議、點了才連上：
   - 同義：同義的同義。
   - 反義：反義的同義、同義的反義。
@@ -58,13 +58,13 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | 實體 | 主要欄位 | 識別鍵 | 說明 |
 | --- | --- | --- | --- |
 | Lexeme | `id`、`lang`、`form`、`pronunciation?`、`langData?`、`tags`、時間戳 | `id` | 某語言的一個詞或詞組。語言特有欄位放 `langData`（例：中文量詞 `{ "measureWord": "碗" }`、韓文漢字詞 `{ "hanja": "食事" }`）。`shared/languages.ts` 的 `LANG_DATA_LABELS` 列出的欄位會顯示在詞旁邊。至少要有一個詞義。 |
-| Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`noteTranslations?`、`register?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在用法說明：`note` 是原文（詞本身的語言），`noteTranslations` 是其他語言的版本（和 `definitionTranslations` 同形），畫面只顯示系統語言那一份（`noteIn`）；`register` 為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），卡庫的「已鎖定」可以依它篩出 AI 推薦的。 |
+| Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`noteTranslations?`、`partOfSpeech?`、`pronunciation?`、`register?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在用法說明：`note` 是原文（詞本身的語言），`noteTranslations` 是其他語言的版本（和 `definitionTranslations` 同形），畫面只顯示系統語言那一份（`noteIn`）；`partOfSpeech` 是這個意思的詞性（`PARTS_OF_SPEECH`：`noun`、`verb`、`adjective`、`adverb`… `classifier` 量詞、`idiom` 成語），記在詞義上，因為同一個詞的不同意思可以是不同詞性，不寫進定義文字（作者決定，2026-12-17；舊資料寫在定義開頭的「（動詞）」用 `tools/migrate-part-of-speech.ts` 搬過來，先在複本上跑）；`pronunciation` 是這個意思自己的讀音，只在和詞的讀音不同時寫（例：exploit 動詞 /ɪkˈsplɔɪt/、名詞 /ˈeksplɔɪt/），有寫就取代詞的讀音（`pronunciationOf`）；新增單字加到已有的詞、讀音又不同時記在意思上，合併兩個讀音不同的詞時搬過去的意思帶著原本的讀音；同一個工具也把「/a/ (v.); /b/ (n.)」這種照詞性寫的詞讀音拆到各個意思；詞性、讀音、`register` 都是選填；`register`（語體）為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），卡庫的「已鎖定」可以依它篩出 AI 推薦的。 |
 | SenseRelation | `from`、`type`、`to` | `from:type:to`（兩端排序） | 詞義之間的關係，見下表。不能指向自己。 |
 | Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
 | Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`senseIds[]`、`tags` | `id` | 閱讀測驗文章。 |
 | Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`hint?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`senseIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction`（作答說明，例：「改成過去式」）、`hint`、`explanation` 是**系統語言的說明文字**，以語言代碼為鍵（`{ "zh-Hant": "…" }`），和詞義的 `definitionTranslations` 一樣；`episodeId` 指向學習路線的集。 | |
-| ReviewState | `itemType`（`sense` / `symbol` / `question`）、`itemId`、`easeFactor`、`intervalDays`、`repetitions`、`dueDate`、`lastReviewedAt?`、`mastered?`、`locked?` | `itemType:itemId` | 個人 SRS 進度，和內容分開存放。`mastered` 為已熟練：不再進複習。`locked` 為手動鎖回去的單字卡：不進複習，排程保留。 |
+| ReviewState | `itemType`（`sense` / `symbol` / `question`）、`itemId`、`stability?`、`difficulty?`（FSRS 記憶狀態，第一次評分後才有）、`intervalDays`、`reps`、`dueDate`、`lastReviewedAt?`、`archived?` | `itemType:itemId` | 個人複習進度（FSRS），和內容分開存放。`archived` 為手動封存：不進複習，排程保留。舊格式（SM-2 的 `easeFactor`、`repetitions`、`mastered`、`locked`）讀進來時自動換算。 |
 
 詞義關係（全部對稱，存一次、兩邊都看得到）：
 
@@ -109,47 +109,47 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - Passage 與 Question 的 `senseIds` 必須存在；Question 的 `passageId` 必須存在。
 - Symbol 與 Question 的 `episodeId` 必須指到存在的集，而且那一集要有該項目語言的 `lessons`。集 ID 在所有故事之間也不能重複。
 
-## 字卡與 SRS
+## 字卡與複習排程
 
 - 複習與練習分成三個模式，各是側欄的一個分頁（複習、閱讀、實戰）：
-  - **SM-2 單題複習（`ReviewView`，零 AI）**：混合單字卡、選擇題、填空題、句子改寫與字母，支援題型篩選器（全部／單字卡／選擇題／填空題／句子改寫／字母），**一題一題**依 SM-2 記憶排程複習；只記錄「複習中（`dueDate`）」與「已熟練（`mastered: true`）」，不另建排程任務。掛在 `passageId` 底下的閱讀題不進入此單題流。
-  - **閱讀測驗（`ReadingView`，零 AI）**：以 `Passage` ＋ 所屬題組為單位一次作答與離線判分，結果存成 `PracticeSession`（`mode: 'reading'`、`score`），不進 SM-2 排程。
-  - **實戰練習（`PracticeView`，LLM 輔助審核）**：涵蓋對話（`dialogue`）與翻譯（`translation`）練習，支援 Mode A（Prompt Bridge）與 Mode B/C（`/api/ai/practice-review`），將主題、作答與 LLM 評語存為 `PracticeSession`，不進 SM-2 排程。
-  - **練習題規則**：字母是另一種單字卡，用同一套狀態（`symbolCardState`，沒有缺資料）：只有學習中的字母進 SM-2 複習，沒有進度的字母是就緒，在「內容」的字母與題目卡加入複習（在學習路線的集裡練過也會有進度）。屬於某一集的題目要先在集練過才會進 SM-2 複習；填空題若有連回 `senseIds`，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 4」、答錯記「忘了 1」。
-  - **卡庫的四個狀態**（`shared/cardState.ts` 的 `senseCardState`，從進度與內容推導、不另外存；作者 2026-12-16 決定加「就緒」）：每個詞義都是卡庫裡的一張卡，翻譯詞、AI 產生的詞、內容包的詞也是。順序是 已鎖定 → 就緒 → 學習中 → 已熟練。
-    - **已熟練**：進度有 `mastered`，不再複習（已鎖定的卡也可以直接標）。
-    - **已鎖定（缺資料）**：缺系統語言定義，不能用。補齊後變就緒；有進度的（學習中的卡缺資料時進度凍結）補齊後接著原本的排程（逾期照算）。補資料時勾「補上後開始複習」就直接加入複習。
-    - **已鎖定（鎖回去）**：進度有 `locked`，手動暫停、不能用，排程保留。「解鎖」拿掉旗標，接著原本的排程。
-    - **就緒**：資料齊了、還沒有進度。可以用（卡庫看得到、能連關係），但不排程；「加入複習」建立今天到期的進度。卡庫的就緒分頁可以一次全部加入（`POST /api/progress/start`，已有進度的不動）。
-    - **學習中**：其他，照 SM-2 排程；只有學習中的卡進複習佇列（`buildQueue`）。
-    - **預設**：「新增單字」主要的詞預設學習中（表單勾選框「加入後開始複習」）；有定義、沒進度的（AI 新增沒勾「今天開始複習」、內容包）是就緒；翻譯詞、關係另一端新建的詞沒有定義，是已鎖定。
+  - **單題複習（`ReviewView`，零 AI）**：混合單字卡、選擇題、填空題、句子改寫與字母，支援題型篩選器（全部／單字卡／選擇題／填空題／句子改寫／字母），**一題一題**依 FSRS 記憶排程複習，不另建排程任務。掛在 `passageId` 底下的閱讀題不進入此單題流。
+  - **閱讀測驗（`ReadingView`，零 AI）**：以 `Passage` ＋ 所屬題組為單位一次作答與離線判分，結果存成 `PracticeSession`（`mode: 'reading'`、`score`），不進複習排程。
+  - **實戰練習（`PracticeView`，LLM 輔助審核）**：涵蓋對話（`dialogue`）與翻譯（`translation`）練習，支援 Mode A（Prompt Bridge）與 Mode B/C（`/api/ai/practice-review`），將主題、作答與 LLM 評語存為 `PracticeSession`，不進複習排程。
+  - **練習題規則**：字母是另一種單字卡，用同一套狀態（`symbolCardState`，沒有缺資料）：只有複習中的字母進複習，沒有進度的字母是封存，在「內容」的字母與題目卡加入複習（在學習路線的集裡練過也會有進度）。屬於某一集的題目要先在集練過才會進複習；題目沒有進度也會出（還沒學），手動封存的不出；填空題若有連回 `senseIds`，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 3」、答錯記「忘了 1」。
+  - **卡庫的三個狀態**（`shared/cardState.ts` 的 `senseCardState`，從進度與內容推導、不另外存；作者 2026-12-17 決定：「就緒」改叫封存並和「鎖回去」合併，「已熟練」改成熟練度的一階）：每個詞義都是卡庫裡的一張卡，翻譯詞、AI 產生的詞、內容包的詞也是。
+    - **已鎖定**：缺系統語言定義，不能用。補齊後回到原本的狀態；有進度的（複習中的卡缺資料時進度凍結）補齊後接著原本的排程（逾期照算）。補資料時勾「補上後開始複習」就直接加入複習。
+    - **封存**：還沒有進度（資料齊、還沒加入複習），或進度有 `archived`（手動封存，排程保留）。可以用（卡庫看得到、能連關係），但不排程。「加入複習」：沒有進度的建立今天到期的進度，手動封存的拿掉旗標、接著原本的排程。卡庫可以一次加入或封存很多張（`POST /api/progress/start`、`POST /api/progress/archive`）。
+    - **複習中**：其他，照 FSRS 排程；只有複習中的卡進複習佇列（`buildQueue`）。
+    - **熟練度與已熟練**：熟練度 0–6 從 FSRS 的穩定度換算（`masteryOf`，規則見 [fsrs-spec.md](fsrs-spec.md)），只是標記；6 是**已熟練**，照樣每 180 天複習一次，不會畢業。卡庫與內容頁可以篩選已熟練。
+    - **預設**：「新增單字」主要的詞預設加入複習（表單勾選框「加入後開始複習」）；有定義、沒進度的（AI 新增沒勾「今天開始複習」、內容包）是封存；翻譯詞、關係另一端新建的詞沒有定義，是已鎖定。
   - **單字卡**：每個詞義就是一張卡，不另外存。進度依詞義記錄（`sense:<senseId>`）。正面是學習語言的詞（一詞多義時帶 ①②），附上這個詞義的第一個例句當語境；背面是這個詞義的定義組（定義、例句、關係與局部圖）。
-  - **缺資料**：單字卡一定要有**用系統語言寫的定義**（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡是已鎖定（缺資料），不進複習，卡庫標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。AI 產生的同義、反義詞若還不在 Vault，就新增一個沒有定義的詞義（`source: ai`），所以一開始就是已鎖定的卡；卡庫的「已鎖定」可以再分成缺資料、鎖回去的、AI 產生、翻譯詞。
+  - **缺資料**：單字卡一定要有**用系統語言寫的定義**（和詞同語言時是 `definition`，否則是 `definitionTranslations[系統語言]`，見 `definitionIn`），否則這張卡是已鎖定（缺資料），不進複習，卡庫標出缺什麼並可以當場補上（`ContentGraph.missing`）。系統語言是使用者的母語，定義一律用它顯示；單語模式下就是學習語言本身的定義。換系統語言後，還沒有那個語言定義的卡會鎖住。鎖住是從資料算出來的，不另外存。AI 產生的同義、反義詞若還不在 Vault，就新增一個沒有定義的詞義（`source: ai`），所以一開始就是已鎖定的卡；卡庫的「已鎖定」都是缺資料（AI 產生的詞、翻譯詞常常是這種）。
   - **翻譯是選填**：只在雙語模式出現，是用 `synonym` 直接連著的系統語言詞義。缺了不鎖，只標成待填（`ContentGraph.needsTranslation`），可以「補翻譯」。單語模式沒有翻譯。
   - 同義、反義、容易混淆都是選填，有才顯示；只連同語言的卡（跨語言一律是翻譯）。
   - **單語或雙語看每張卡**：卡片語言（詞的 `lang`）和系統語言相同時，這張卡不顯示翻譯與例句翻譯，用法說明是 `note`；不同時翻譯只顯示連到系統語言詞的，例句翻譯、用法說明只顯示系統語言那一份。其他語言的版本放著不顯示。
   - **新增與編輯單字卡**：先選卡片語言；系統語言定義必填，卡片語言不同時多一個選填的原文定義；例句一定是原文、選填。完整欄位表與由來見 [card-language-design.md](../design/card-language-design.md)〈新增卡片〉。
   - 字母卡與題目卡不鎖：它們的背面是讀音、例詞與作答說明，本來就跟著內容包。
-- SM-2（`shared/srs.ts`），只用這一種排程：評分 0–5，3 以上算記得；單字卡的四個按鈕為「忘了 1、困難 3、記得 4、簡單 5」。
-  - 記得：間隔依 1 天 → 6 天 → `round(間隔 × ease)` 成長，`repetitions + 1`。
-  - 忘記：`repetitions` 歸零，間隔 1 天。
-  - ease 每次依評分調整，初始 2.5，最低 1.3。
-  - 沒有 ReviewState 的項目視為今天到期。
-  - **下次複習的基準日**（使用者設定 `reviewAnchor`，隨 `/api/review` 送出）：下次到期日 = 基準日 + 新間隔。`scheduled`（預設，原訂排程日）用原本的到期日——逾期很久才複習，下次不會被往後推，算出來不晚於今天時改成明天；`actual`（實際複習日）用今天。第一次複習與提前複習一律用今天。鎖住期間不平移排程，解鎖後照常逾期。
+- FSRS-5（`shared/fsrs.ts` 公式、`shared/srs.ts` 排程），只用這一種排程；公式、參數與和 Mentorion 共用的測試資料見 [fsrs-spec.md](fsrs-spec.md)（作者決定，2026-12-17，取代 SM-2）。
+  - 評分四級：忘了 1、困難 2、記得 3、簡單 4；單字卡四個按鈕，練習題答對 3、答錯 1。
+  - 每張卡記穩定度與難度；下次間隔排在「還記得的機率降到 90%」的那天，最長 180 天。一直按記得大約是 3 → 11 → 35 → 101 → 180 天。
+  - `reps` 是評分過幾次（忘了也算一次）。沒有 ReviewState 的項目視為今天到期。
+  - **下次複習的基準日**（使用者設定 `reviewAnchor`，隨 `/api/review` 送出）：下次到期日 = 基準日 + 新間隔。`scheduled`（預設，原訂排程日）用原本的到期日——逾期很久才複習，下次不會被往後推，算出來不晚於今天時改成明天；`actual`（實際複習日）用今天。第一次複習與提前複習一律用今天。封存或鎖住期間不平移排程，回到複習後照常逾期；FSRS 用實際經過的天數算記憶。
 - **同詞錯開**：一詞多義時，同一個詞一天只出一張單字卡。今天已經複習過其中一個意思，其他意思延到明天；好幾個意思同時到期時，先出最早到期的那個。不改排程，只是當天不列進複習（`buildQueue`），複習頁顯示延後的張數。
-- **已熟練**：複習後下次間隔超過 365 天（`GRADUATION_DAYS`）時，不自動拿掉，而是問使用者要不要標成已熟練。標了就不再進複習；選「繼續複習」就照 SM-2 繼續，只是隔很久。卡庫（單字卡）與內容頁的「字母與題目卡」也能手動勾選；取消已熟練時選**接續原本進度**（保留排程）或**重新計算**（從頭開始、今天到期）。
-- SM-2 之外的閱讀題組與對話／翻譯紀錄另外存成 `PracticeSession`（`progress/practice-sessions.json`），不進 SM-2 排程。
+- **已熟練**：熟練度升到 6 時複習頁提示一下（`ReviewView`），卡片照樣留在複習裡。不想再複習就封存（卡庫的單字卡、內容頁的字母與題目卡都可以），取消封存接著原本的進度。
+- **舊的 SM-2 進度**：讀進來時自動換算（`reviewStateSchema` 的前處理）：目前間隔當穩定度、難易係數換成難度，`locked` 變 `archived`，`mastered` 拿掉（變成熟練度），間隔超過 180 天的到期日改成上次複習後 180 天；下次寫進度檔時就是新格式。舊的評分紀錄 `rating`（0–5）讀進來時換成 `grade`（1–4）。換算規則見 [fsrs-spec.md](fsrs-spec.md)。
+- 閱讀題組與對話／翻譯紀錄另外存成 `PracticeSession`（`progress/practice-sessions.json`），不進複習排程。
 
 ## 使用者設定
 
 存在瀏覽器 localStorage（`src/settings.ts`），不進 Vault、不進匯出檔：
 
 - `systemLang`（系統語言）：使用者的母語，翻譯、定義與介面用的語言。目前介面文字只有中文，系統語言決定翻譯與定義用哪個語言顯示。
-- 沒有全域的「學習語言」：可以同時學好幾個語言（見 [card-library-design.md](../design/card-library-design.md)〈同時學多個語言〉）。單語或雙語看每張卡的語言（見〈字卡與 SRS〉）。
+- 沒有全域的「學習語言」：可以同時學好幾個語言（見 [card-library-design.md](../design/card-library-design.md)〈同時學多個語言〉）。單語或雙語看每張卡的語言（見〈字卡與複習排程〉）。
 - `langs`：語言篩選（多選），複習、閱讀、實戰、卡庫、內容共用。沒存是「全部有內容的語言」（之後新加的語言也算在內），空陣列是一個都沒選；只有一個語言有內容時不顯示篩選。
 - `reviewTypes`：複習的題型篩選（多選），沒存是全部題型。
 - `lastLang`：只能選一個語言的工作（新增單字、補充用法與例句、出題、新增閱讀文章、實戰練習、學習路線）預設的語言：語言篩選只選一個語言時用它，否則用上次選的。舊設定的 `learnLang`、`cardLang` 讀進來時當成上次選的語言。
 - `reviewAnchor`：下次複習的基準日，`scheduled`（原訂排程日，預設）或 `actual`（實際複習日）。
+- `libraryView`：卡庫清單的樣子，`grid`（卡片格，預設）或 `list`（列表）。
 - 規則在 `src/settings.ts` 與 `src/langs.ts`，測試在 `tests/langs.test.ts`。
 
 ## Exchange Format
@@ -168,7 +168,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 進度檔另外一種格式：`{ "format": "noema-progress", "version": 1, "reviewStates": [], "practiceSessions": [] }`（舊版匯入檔省略 `practiceSessions` 時預設為空陣列）。
 
-逐次複習紀錄由 `reviewLogEntrySchema` 定義：本機日期、項目種類與 ID、0–5 評分和是否首次複習；保存在 Vault 的 `progress/review-log.jsonl`，不含於目前進度匯出格式。
+逐次複習紀錄由 `reviewLogEntrySchema` 定義：本機日期、項目種類與 ID、評分 `grade`（1–4；舊紀錄的 `rating` 0–5 讀進來時換算）和是否首次複習；保存在 Vault 的 `progress/review-log.jsonl`，不含於目前進度匯出格式。
 
 規則：
 

@@ -5,11 +5,38 @@ import { questionHint, questionSupportsSystemLang } from '../../shared/exercise.
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { toDateString } from '../../shared/srs.ts'
-import { dueOf, progressMap, statusOf, type CardStatus } from '../cardStatus.ts'
+import { dueOf, isMastered, progressMap, statusOf, type CardStatus } from '../cardStatus.ts'
 import { symbolCardState, type CardState } from '../../shared/cardState.ts'
 import { Icon } from '../components/Icon.tsx'
-import { CardStatusControl } from '../components/MasteredToggle.tsx'
+import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import type { Settings } from '../settings.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    kinds: { symbol: '字母', question: '題目' } as Record<Kind, string>,
+    filters: { all: '全部', due: '今天到期', reviewing: '複習中', mastered: '已熟練', new: '還沒學', archived: '封存', locked: '已鎖定' } as Record<Filter, string>,
+    missing: (lang: string) => `缺${lang}的說明`,
+    empty: '還沒有字母或題目。',
+    kind: '種類',
+    all: '全部',
+    search: '搜尋',
+    state: '狀態',
+    none: '沒有符合的卡。',
+  },
+  en: {
+    kinds: { symbol: 'Letters', question: 'Questions' } as Record<Kind, string>,
+    filters: { all: 'All', due: 'Due today', reviewing: 'Reviewing', mastered: 'Mastered', new: 'New', archived: 'Archived', locked: 'Locked' } as Record<Filter, string>,
+    missing: (lang: string) => `Missing ${lang} text`,
+    empty: 'No letters or questions yet.',
+    kind: 'Kind',
+    all: 'All',
+    search: 'Search',
+    state: 'State',
+    none: 'No matching cards.',
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -27,22 +54,23 @@ interface Card {
   front: string
   back: string
   state?: ReviewState
-  /** 字母卡是單字卡的三個狀態；題目卡是 還沒學／學習中／已熟練 */
+  /** 字母卡是單字卡的狀態（封存／複習中）；題目卡是 還沒學／複習中／封存，缺說明文字時是已鎖定 */
   status: CardStatus | CardState
   due: boolean
 }
 
-const KIND_LABELS: Record<Kind, string> = { symbol: '字母', question: '題目' }
-const FILTERS = ['all', 'due', 'learning', 'mastered', 'locked', 'new'] as const
+const FILTERS = ['all', 'due', 'reviewing', 'mastered', 'new', 'archived', 'locked'] as const
 type Filter = (typeof FILTERS)[number]
-const FILTER_LABELS: Record<Filter, string> = { all: '全部', due: '今天到期', learning: '學習中', mastered: '已熟練', locked: '已鎖定', new: '還沒學' }
 
 /**
- * 字母與題目卡：語言篩選選到的語言的字母／音標與題目。字母卡和單字卡一樣有已鎖定、學習中、已熟練（解鎖才進複習）；
- * 題目卡是還沒學、學習中、已熟練，可以標成已熟練（不進複習）。
- * 單字卡在卡庫裡管理（每個意思旁邊有同樣的狀態與「已熟練」）。
+ * 字母與題目卡：語言篩選選到的語言的字母／音標與題目。字母卡和單字卡一樣要加入複習才會出（封存 → 複習中）；
+ * 題目卡沒有進度也會出（還沒學），可以封存（不進複習，排程保留）。「已熟練」是熟練度 6 的篩選，不是狀態。
+ * 單字卡在卡庫裡管理（每個意思旁邊有同樣的狀態與熟練度）。
  */
 export function CardsView({ graph, progress, settings, onChange }: Props) {
+  const m = useMessages(M)
+  const KIND_LABELS = m.kinds
+  const FILTER_LABELS = m.filters
   const { langs, systemLang } = settings
   const [today] = useState(() => toDateString(new Date()))
   const [kind, setKind] = useState<Kind | 'all'>('all')
@@ -55,9 +83,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
       const key = reviewKey(item)
       const state = states.get(key)
       // 題目缺目前系統語言的說明文字時和缺定義的卡一樣是已鎖定
-      const symbol = kind === 'symbol' ? symbolCardState(state).status : undefined
-      // 字母卡的「就緒」（還沒加入複習）和題目卡的「還沒學」放在同一個篩選
-      const status = symbol ? (symbol === 'ready' ? 'new' : symbol) : missing ? 'locked' : statusOf(state)
+      const status = kind === 'symbol' ? symbolCardState(state) : missing ? 'locked' : statusOf(state)
       return { key, kind, item, front, back, state, status, due: status !== 'locked' && dueOf(state, today) }
     }
     return [
@@ -72,21 +98,22 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
             'question',
             { itemType: 'question', itemId: q.id },
             q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'),
-            questionSupportsSystemLang(q, systemLang) ? (questionHint(q, systemLang) ?? '') : `缺${languageName(systemLang)}的說明`,
+            questionSupportsSystemLang(q, systemLang) ? (questionHint(q, systemLang) ?? '') : m.missing(languageName(systemLang)),
             !questionSupportsSystemLang(q, systemLang),
           ),
         ),
     ]
-  }, [graph, progress, langs, systemLang, today])
+  }, [graph, progress, langs, systemLang, today, m])
 
   const counts = useMemo(
     () => ({
       all: cards.length,
       due: cards.filter((c) => c.due).length,
-      learning: cards.filter((c) => c.status === 'learning').length,
-      mastered: cards.filter((c) => c.status === 'mastered').length,
-      locked: cards.filter((c) => c.status === 'locked').length,
+      reviewing: cards.filter((c) => c.status === 'reviewing').length,
+      mastered: cards.filter((c) => c.status === 'reviewing' && isMastered(c.state)).length,
       new: cards.filter((c) => c.status === 'new').length,
+      archived: cards.filter((c) => c.status === 'archived').length,
+      locked: cards.filter((c) => c.status === 'locked').length,
     }),
     [cards],
   )
@@ -95,29 +122,29 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
   const shown = cards.filter(
     (c) =>
       (kind === 'all' || c.kind === kind) &&
-      (filter === 'all' || (filter === 'due' ? c.due : c.status === filter)) &&
+      (filter === 'all' || (filter === 'due' ? c.due : filter === 'mastered' ? c.status === 'reviewing' && isMastered(c.state) : c.status === filter)) &&
       (!q || c.front.toLowerCase().includes(q) || c.back.toLowerCase().includes(q)),
   )
 
-  if (!cards.length) return <p className="muted small">還沒有字母或題目。</p>
+  if (!cards.length) return <p className="muted small">{m.empty}</p>
 
   return (
     <div className="cards">
       <div className="cards-toolbar">
-        <div className="segmented small" role="tablist" aria-label="種類">
+        <div className="segmented small" role="tablist" aria-label={m.kind}>
           {(['all', 'symbol', 'question'] as const).map((k) => (
             <button key={k} role="tab" aria-selected={kind === k} className={kind === k ? 'active' : ''} onClick={() => setKind(k)}>
-              {k === 'all' ? '全部' : KIND_LABELS[k]}
+              {k === 'all' ? m.all : KIND_LABELS[k]}
             </button>
           ))}
         </div>
         <label className="search">
           <Icon name="search" size={16} />
-          <input type="search" placeholder="搜尋" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder={m.search} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
       </div>
 
-      <div className="pills" role="radiogroup" aria-label="狀態">
+      <div className="pills" role="radiogroup" aria-label={m.state}>
         {FILTERS.filter((f) => f === 'all' || counts[f] > 0 || filter === f).map((f) => (
           <button key={f} role="radio" aria-checked={filter === f} className={filter === f ? 'pill active' : 'pill'} onClick={() => setFilter(f)}>
             {FILTER_LABELS[f]}
@@ -143,7 +170,7 @@ export function CardsView({ graph, progress, settings, onChange }: Props) {
             <CardStatusControl item={card.item} state={card.state} today={today} onChange={onChange} />
           </li>
         ))}
-        {shown.length === 0 && <li className="muted card-row empty">沒有符合的卡。</li>}
+        {shown.length === 0 && <li className="muted card-row empty">{m.none}</li>}
       </ul>
     </div>
   )

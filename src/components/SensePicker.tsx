@@ -6,6 +6,31 @@ import { senseGloss, senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import type { Target } from '../wordDraft.ts'
 import { NEW_SENSE, type useTranslationTarget } from '../useTranslationTarget.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    locked: '已鎖定',
+    search: (lang: string) => `搜尋或新增${lang}的詞…`,
+    newSense: (form: string) => `「${form}」的新意思（已鎖定）`,
+    newWord: (lang: string, form: string) => `新增${lang} 的「${form}」（已鎖定）`,
+    cancel: '取消',
+    attach: '翻譯接到哪個意思',
+    which: (form: string) => `「${form}」有好幾個意思，翻譯要接到哪一個？`,
+    newMeaning: '新的意思（已鎖定）',
+  },
+  en: {
+    locked: 'Locked',
+    search: (lang: string) => `Search or add a word (${lang})…`,
+    newSense: (form: string) => `New meaning of “${form}” (locked)`,
+    newWord: (lang: string, form: string) => `Add ${lang} “${form}” (locked)`,
+    cancel: 'Cancel',
+    attach: 'Which meaning the translation attaches to',
+    which: (form: string) => `“${form}” has several meanings. Which one does the translation belong to?`,
+    newMeaning: 'A new meaning (locked)',
+  },
+})
 
 /** 選詞義時顯示的文字：詞（同形有多個意思時加編號）＋分辨意思用的小字。 */
 export function SenseOption({
@@ -20,11 +45,12 @@ export function SenseOption({
   /** 只顯示詞，不顯示釋義（例：翻譯本身就是系統語言，不用再解釋） */
   bare?: boolean
 }) {
+  const m = useMessages(M)
   const gloss = senseGloss(graph, word, settings)
   return (
     <span className="sense-option">
       <span lang={word.lexeme.lang}>{senseTitle(graph, word)}</span>
-      {!bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">已鎖定</span>)}
+      {!bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">{m.locked}</span>)}
     </span>
   )
 }
@@ -47,6 +73,7 @@ interface PickerProps {
  * 已經有這個詞時，新增的是它的新意思。
  */
 export function SensePicker({ graph, settings, lang, exclude, onPick, onCancel }: PickerProps) {
+  const m = useMessages(M)
   const [query, setQuery] = useState('')
   const q = query.trim()
   const results = useMemo(() => {
@@ -66,7 +93,7 @@ export function SensePicker({ graph, settings, lang, exclude, onPick, onCancel }
         type="search"
         autoFocus
         lang={lang}
-        placeholder={`搜尋或新增${languageName(lang)}的詞…`}
+        placeholder={m.search(languageName(lang))}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => {
@@ -84,14 +111,14 @@ export function SensePicker({ graph, settings, lang, exclude, onPick, onCancel }
           ))}
           <li>
             <button type="button" className="picker-new" onClick={() => onPick({ kind: 'new', lang, form: query.trim() })}>
-              ＋ {exists ? `「${query.trim()}」的新意思（已鎖定）` : `新增${languageName(lang)} 的「${query.trim()}」（已鎖定）`}
+              ＋ {exists ? m.newSense(query.trim()) : m.newWord(languageName(lang), query.trim())}
             </button>
           </li>
         </ul>
       )}
       {onCancel && (
         <button type="button" className="link small" onClick={onCancel}>
-          取消
+          {m.cancel}
         </button>
       )}
     </div>
@@ -110,11 +137,12 @@ export function TranslationChoices({
   text: string
   state: ReturnType<typeof useTranslationTarget>
 }) {
+  const m = useMessages(M)
   if (state.candidates.length < 2) return null
   const value = state.target?.kind === 'existing' ? state.target.senseId : state.target ? NEW_SENSE : undefined
   return (
-    <div className="attach wide-all" role="radiogroup" aria-label="翻譯接到哪個意思">
-      <p className="small">「{text.trim()}」有好幾個意思，翻譯要接到哪一個？</p>
+    <div className="attach wide-all" role="radiogroup" aria-label={m.attach}>
+      <p className="small">{m.which(text.trim())}</p>
       {state.candidates.map((c) => (
         <label key={c.sense.id} className="attach-option small">
           <input type="radio" checked={value === c.sense.id} onChange={() => state.setChosen(c.sense.id)} />
@@ -123,7 +151,7 @@ export function TranslationChoices({
       ))}
       <label className="attach-option small">
         <input type="radio" checked={value === NEW_SENSE} onChange={() => state.setChosen(NEW_SENSE)} />
-        新的意思（已鎖定）
+        {m.newMeaning}
       </label>
     </div>
   )

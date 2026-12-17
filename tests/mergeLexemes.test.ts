@@ -46,7 +46,7 @@ describe('合併兩個詞', () => {
       },
     })
     expect(res.status).toBe(200)
-    await post('/api/review', { itemType: 'sense', itemId: 's.bisa.venom', rating: 4 })
+    await post('/api/review', { itemType: 'sense', itemId: 's.bisa.venom', grade: 3 })
     await vault.saveReviewReport('l.id.bisa2', {
       lexemeId: 'l.id.bisa2',
       checkedAt: TS,

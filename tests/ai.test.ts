@@ -110,4 +110,35 @@ describe('/api/ai', () => {
     expect(fail.status).toBe(422)
     expect(fail.json.issues[0].path).toBe('第 1 張 · definition')
   })
+
+  it('AI 填寫一張卡：送目前的內容、解析成欄位、不寫入；詞義不存在回 404', async () => {
+    const reply = '```json\n{"partOfSpeech":"noun","definition":"米","note":"生的米","examples":[{"text":"Beli beras.","translation":"買米。"}]}\n```'
+    const llm = fakeLlm(reply)
+    const app = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: llm.fetch })
+    const before = JSON.stringify(await vault.loadContent())
+    const res = await post(app, '/api/ai/fill', { senseId: 'sense.id.beras', systemLang: 'zh-Hant', current: { definition: '生米' } })
+    expect(res.status).toBe(200)
+    expect(res.json.fill).toMatchObject({ partOfSpeech: 'noun', definition: '米', examples: [{ text: 'Beli beras.', translation: '買米。' }] })
+    const sent = JSON.parse(llm.calls[0].init.body as string).messages[0].content as string
+    expect(sent).toContain('beras')
+    expect(sent).toContain('目前的中文（繁體）定義：生米')
+    expect(JSON.stringify(await vault.loadContent())).toBe(before)
+    expect((await post(app, '/api/ai/fill', { senseId: 'sense.nope', systemLang: 'zh-Hant' })).status).toBe(404)
+    // 介面語言是英文時，Prompt 與錯誤訊息都是英文
+    const en = await app.request('/api/ai/fill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Noema-Lang': 'en' },
+      body: JSON.stringify({ senseId: 'sense.id.beras', systemLang: 'en' }),
+    })
+    expect(en.status).toBe(200)
+    expect(JSON.parse(llm.calls[1].init.body as string).messages[0].content).toContain('You teach Bahasa Indonesia.')
+    const missing = await app.request('/api/ai/fill', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json', 'X-Noema-Lang': 'ko' },
+      body: JSON.stringify({ senseId: 'sense.nope', systemLang: 'ko' }),
+    })
+    expect(((await missing.json()) as { error: string }).error).toBe('Meaning not found: sense.nope')
+    const bad = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('{"note":"x"}').fetch })
+    expect((await post(bad, '/api/ai/fill', { senseId: 'sense.id.beras', systemLang: 'zh-Hant' })).json.issues[0].path).toBe('definition')
+  })
 })

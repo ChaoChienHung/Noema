@@ -9,6 +9,7 @@ import { definitionIn, noteIn, withNoteIn, type ContentGraph, type WordSense } f
 import { languageName } from './languages.ts'
 import { EXCHANGE_VERSION, type ExchangeFile, type Sense } from './model.ts'
 import { extractJson } from './questionBridge.ts'
+import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 
 /** 一次最多送幾個詞義：太多時 LLM 容易漏寫或格式出錯 */
 export const ENRICH_BATCH_LIMIT = 15
@@ -26,22 +27,56 @@ export interface EnrichPromptOptions {
   notes?: string
 }
 
-export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions): string {
+/** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則與輸出格式兩種語言一樣 */
+const P = defineMessages({
+  'zh-Hant': {
+    word: '詞', definition: '定義', ownDef: (l: string) => `${l}定義`, translations: (l: string) => `${l}翻譯`,
+    hasNote: '已有用法說明（不用再寫）', hasExamples: '已有例句（不要重複）', sep: '：',
+    intro: (learn: string, system: string) => `你是${learn}老師。下面每個詞義都已經有定義，請替它補上「用法說明」與例句，給母語是${system}的學習者。`,
+    rulesHead: '## 規則',
+    rules: (learn: string, system: string, mono: boolean) => [
+      `1. note（用法說明）用${system}寫，1–2 句：語感、正式程度、常見搭配、和近義詞的差別、地區差異或詞根構詞，挑對學習者最有用的。不要重複定義。已有用法說明的詞義不用寫 note。`,
+      `2. examples 給 1–2 句${learn}例句，自然、有語境，看得出這個意思（不是這個詞的其他意思）。${mono ? '' : `每句附 translation（${system}翻譯）。`}不要和已有的例句重複。`,
+      '3. 只針對下面列出的 senseId，每個都要回；senseId 照抄。',
+    ],
+    formatHead: '## 輸出格式',
+    format: '只輸出一個 JSON（可以放在 ```json 區塊裡），不要輸出其他文字：',
+    sensesHead: '## 詞義',
+  },
+  en: {
+    word: 'Word', definition: 'Definition', ownDef: (l: string) => `${l} definition`, translations: (l: string) => `${l} translations`,
+    hasNote: 'Existing usage note (no need to write one)', hasExamples: "Existing examples (don't repeat)", sep: ': ',
+    intro: (learn: string, system: string) => `You teach ${learn}. Each meaning below already has a definition. Add a usage note and examples for a learner whose native language is ${system}.`,
+    rulesHead: '## Rules',
+    rules: (learn: string, system: string, mono: boolean) => [
+      `1. note (usage note) is 1–2 sentences in ${system}: nuance, formality, common collocations, how it differs from near-synonyms, regional use or word formation, whichever helps the learner most. Don't repeat the definition. Skip note for meanings that already have one.`,
+      `2. examples: 1–2 natural ${learn} sentences with context that show this meaning (not the word's other meanings).${mono ? '' : ` Give each a translation in ${system}.`} Don't repeat existing examples.`,
+      '3. Answer every senseId listed below and only those; copy each senseId exactly.',
+    ],
+    formatHead: '## Output format',
+    format: 'Output a single JSON object only (a ```json block is fine), nothing else:',
+    sensesHead: '## Meanings',
+  },
+})
+
+export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions, uiLang: UiLang = 'zh-Hant'): string {
+  const t = messagesFor(P, uiLang)
   const learn = languageName(opts.learnLang)
   const system = languageName(opts.systemLang)
   const mono = opts.learnLang === opts.systemLang
   const words = opts.senseIds.flatMap((sid) => {
     const word = graph.word(sid)
     if (!word) return []
-    const parts = [`- senseId: ${sid}`, `  詞：${word.lexeme.form}`]
+    const line = (label: string, value: string) => `  ${label}${t.sep}${value}`
+    const parts = [`- senseId: ${sid}`, line(t.word, word.lexeme.form)]
     const definition = definitionIn(word, opts.systemLang)
-    if (definition) parts.push(`  定義：${definition}`)
-    if (!mono && word.sense.definition && word.lexeme.lang !== opts.systemLang) parts.push(`  ${learn}定義：${word.sense.definition}`)
+    if (definition) parts.push(line(t.definition, definition))
+    if (!mono && word.sense.definition && word.lexeme.lang !== opts.systemLang) parts.push(line(t.ownDef(learn), word.sense.definition))
     const translations = mono ? '' : graph.translations(sid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
-    if (translations) parts.push(`  ${system}翻譯：${translations}`)
+    if (translations) parts.push(line(t.translations(system), translations))
     const note = noteIn(word, opts.systemLang)
-    if (note) parts.push(`  已有用法說明（不用再寫）：${note}`)
-    if (word.sense.examples.length) parts.push(`  已有例句（不要重複）：${word.sense.examples.map((e) => e.text).join(' / ')}`)
+    if (note) parts.push(line(t.hasNote, note))
+    if (word.sense.examples.length) parts.push(line(t.hasExamples, word.sense.examples.map((e) => e.text).join(' / ')))
     return [parts.join('\n')]
   })
   const example = {
@@ -54,22 +89,20 @@ export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions
     ],
   }
   return [
-    `你是${learn}老師。下面每個詞義都已經有定義，請替它補上「用法說明」與例句，給母語是${system}的學習者。`,
+    t.intro(learn, system),
     '',
-    '## 規則',
-    `1. note（用法說明）用${system}寫，1–2 句：語感、正式程度、常見搭配、和近義詞的差別、地區差異或詞根構詞，挑對學習者最有用的。不要重複定義。已有用法說明的詞義不用寫 note。`,
-    `2. examples 給 1–2 句${learn}例句，自然、有語境，看得出這個意思（不是這個詞的其他意思）。${mono ? '' : `每句附 translation（${system}翻譯）。`}不要和已有的例句重複。`,
-    '3. 只針對下面列出的 senseId，每個都要回；senseId 照抄。',
+    t.rulesHead,
+    ...t.rules(learn, system, mono),
     ...(opts.notes?.trim() ? [`4. ${opts.notes.trim()}`] : []),
     '',
-    '## 輸出格式',
-    '只輸出一個 JSON（可以放在 ```json 區塊裡），不要輸出其他文字：',
+    t.formatHead,
+    t.format,
     '',
     '```json',
     JSON.stringify(example, null, 2),
     '```',
     '',
-    '## 詞義',
+    t.sensesHead,
     ...words,
   ].join('\n')
 }

@@ -8,6 +8,14 @@ describe('AI 批次新增卡片', () => {
     expect(p).not.toContain('senseId')
   })
 
+  it('讀音依卡片語言的標音方式：中文拼音、英文 IPA，印尼文不用寫', () => {
+    expect(buildCardPrompt({ cardLang: 'zh-Hant', systemLang: 'en', topic: '哀悼', count: 1 })).toContain('漢語拼音')
+    expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'cherish', count: 1 }, 'en')).toContain('IPA between slashes')
+    const id = buildCardPrompt({ cardLang: 'id', systemLang: 'zh-Hant', topic: 'makan', count: 1 })
+    expect(id).toContain('不用寫 pronunciation')
+    expect(id).not.toContain('"pronunciation"')
+  })
+
   it('解析並整理：拿掉連到自己的關係、同語言的翻譯、重複的卡', () => {
     const reply = '```json\n' + JSON.stringify({
       cards: [

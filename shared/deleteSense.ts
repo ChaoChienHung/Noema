@@ -1,14 +1,18 @@
 /**
- * 刪除一個詞：詞、它所有的詞義、連到這些詞義的關係（不論存在哪個詞檔）、這些詞義的複習進度，
- * 以及題目、文章、練習紀錄裡指向它們的 senseIds（那只是「跟哪些詞有關」，拿掉不影響題目本身）。
+ * 刪除一個意思（詞義）：卡庫所有操作的單位都是意思（作者決定，2026-12-17），刪除也是。
+ * 一起刪的有：連到它的關係（不論存在哪個詞檔）、它的複習進度；題目、文章、練習紀錄裡指向它的 senseIds 拿掉
+ * （那只是「跟哪些詞有關」，題目本身保留）。它是詞的最後一個意思時，詞也一起刪。
  * 先算影響（給確認畫面），再套用；伺服器寫入前一樣做參照檢查。
  */
 import type { ContentData, PracticeSession, ReviewState } from './model.ts'
 
-export interface LexemeDeletion {
+export interface SenseDeletion {
+  senseId: string
   lexemeId: string
+  /** 詞的寫法，給確認畫面用 */
   form: string
-  senseIds: string[]
+  /** 刪掉之後詞沒有其他意思，詞也一起刪 */
+  lexemeDeleted: boolean
   /** 會一起刪掉的關係數 */
   relations: number
   /** 會一起刪掉的複習進度數 */
@@ -23,30 +27,30 @@ export interface DeletionResult {
   content: ContentData
   progress: ReviewState[]
   practiceSessions: PracticeSession[]
-  impact: LexemeDeletion
+  impact: SenseDeletion
 }
 
-const without = (ids: ReadonlySet<string>) => (list: string[]) => list.filter((id) => !ids.has(id))
-
-export function deleteLexeme(
+export function deleteSense(
   content: ContentData,
   progress: ReviewState[],
   practiceSessions: PracticeSession[],
-  lexemeId: string,
+  senseId: string,
 ): DeletionResult | undefined {
-  const lexeme = content.lexemes.find((l) => l.id === lexemeId)
-  if (!lexeme) return undefined
-  const senseIds = new Set(content.senses.filter((s) => s.lexemeId === lexemeId).map((s) => s.id))
-  const touches = (list: string[]) => list.some((id) => senseIds.has(id))
-  const strip = without(senseIds)
+  const sense = content.senses.find((s) => s.id === senseId)
+  const lexeme = sense && content.lexemes.find((l) => l.id === sense.lexemeId)
+  if (!sense || !lexeme) return undefined
+  const lexemeDeleted = !content.senses.some((s) => s.lexemeId === lexeme.id && s.id !== senseId)
+  const touches = (list: string[]) => list.includes(senseId)
+  const strip = (list: string[]) => list.filter((id) => id !== senseId)
 
-  const relations = content.relations.filter((r) => !senseIds.has(r.from) && !senseIds.has(r.to))
-  const states = progress.filter((s) => !(s.itemType === 'sense' && senseIds.has(s.itemId)))
+  const relations = content.relations.filter((r) => r.from !== senseId && r.to !== senseId)
+  const states = progress.filter((s) => !(s.itemType === 'sense' && s.itemId === senseId))
 
-  const impact: LexemeDeletion = {
-    lexemeId,
+  const impact: SenseDeletion = {
+    senseId,
+    lexemeId: lexeme.id,
     form: lexeme.form,
-    senseIds: [...senseIds],
+    lexemeDeleted,
     relations: content.relations.length - relations.length,
     reviewStates: progress.length - states.length,
     questions: content.questions.filter((q) => touches(q.senseIds)).length,
@@ -58,8 +62,8 @@ export function deleteLexeme(
     impact,
     content: {
       ...content,
-      lexemes: content.lexemes.filter((l) => l.id !== lexemeId),
-      senses: content.senses.filter((s) => !senseIds.has(s.id)),
+      lexemes: lexemeDeleted ? content.lexemes.filter((l) => l.id !== lexeme.id) : content.lexemes,
+      senses: content.senses.filter((s) => s.id !== senseId),
       relations,
       questions: content.questions.map((q) => (touches(q.senseIds) ? { ...q, senseIds: strip(q.senseIds) } : q)),
       passages: content.passages.map((p) => (touches(p.senseIds) ? { ...p, senseIds: strip(p.senseIds) } : p)),

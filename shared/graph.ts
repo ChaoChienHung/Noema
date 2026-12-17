@@ -38,6 +38,11 @@ export function definitionIn({ sense, lexeme }: WordSense, lang: string): string
   return lexeme.lang === lang ? sense.definition : sense.definitionTranslations?.[lang]
 }
 
+/** 這個意思的讀音：詞義自己有寫就用它，否則用詞的讀音 */
+export function pronunciationOf({ sense, lexeme }: WordSense): string | undefined {
+  return sense.pronunciation ?? lexeme.pronunciation
+}
+
 /** 用某個語言寫的用法說明：和詞同語言時是 note，否則是 noteTranslations 裡那個語言的版本。 */
 export function noteIn({ sense, lexeme }: WordSense, lang: string): string | undefined {
   return lexeme.lang === lang ? sense.note : sense.noteTranslations?.[lang]

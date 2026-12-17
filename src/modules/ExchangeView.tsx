@@ -5,6 +5,47 @@ import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { ImportResult } from '../components/ImportResult.tsx'
 import { useImporter } from '../importer.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    badJson: (msg: string) => `不是合法的 JSON：${msg}`,
+    progressImported: (n: number) => `已匯入進度，更新 ${n} 筆`,
+    import: '匯入',
+    importHint: 'Noema 交換格式（內容）或進度檔；AI 產生的內容也從這裡進來。有衝突時會先讓你選。',
+    drop: '把 JSON 檔拖到這裡，或',
+    choose: '選擇檔案',
+    paste: '貼上 JSON',
+    importPasted: '匯入貼上的內容',
+    export: '匯出',
+    exportHint: '內容與進度分開匯出；分享內容包時不會帶到你的複習紀錄。',
+    tag: '標籤',
+    allTags: '全部標籤',
+    lang: '語言',
+    allLangs: '全部語言',
+    exportContent: '匯出內容',
+    exportProgress: '匯出進度',
+  },
+  en: {
+    badJson: (msg: string) => `Not valid JSON: ${msg}`,
+    progressImported: (n: number) => `Progress imported, ${n} record${n === 1 ? '' : 's'} updated`,
+    import: 'Import',
+    importHint: 'Noema exchange files (content) or progress files; AI-made content comes in here too. You choose what to do about conflicts first.',
+    drop: 'Drop a JSON file here, or ',
+    choose: 'choose a file',
+    paste: 'Paste JSON',
+    importPasted: 'Import pasted content',
+    export: 'Export',
+    exportHint: "Content and progress export separately, so sharing a content pack never includes your review history.",
+    tag: 'Tag',
+    allTags: 'All tags',
+    lang: 'Language',
+    allLangs: 'All languages',
+    exportContent: 'Export content',
+    exportProgress: 'Export progress',
+  },
+})
 
 function download(data: unknown, filename: string) {
   const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }))
@@ -24,6 +65,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
   const [dragging, setDragging] = useState(false)
 
   const tags = [...new Set(snapshot.content.lexemes.flatMap((l) => l.tags))].sort()
+  const m = useMessages(M)
 
   async function preview(file: unknown) {
     if (await importer.preview(file)) setText('')
@@ -33,7 +75,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
     try {
       return JSON.parse(raw)
     } catch (err) {
-      fail(new Error(`不是合法的 JSON：${(err as Error).message}`))
+      fail(new Error(m.badJson((err as Error).message)))
       return undefined
     }
   }
@@ -45,7 +87,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
     if (data?.format === 'noema-progress') {
       try {
         const { updated } = await api.importProgress(data)
-        setMessage(`已匯入進度，更新 ${updated} 筆`)
+        setMessage(m.progressImported(updated))
         await onChange()
       } catch (err) {
         fail(err)
@@ -68,8 +110,8 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
             <Icon name="upload" />
           </span>
           <div>
-            <h2>匯入</h2>
-            <p className="muted small">Noema 交換格式（內容）或進度檔；AI 產生的內容也從這裡進來。有衝突時會先讓你選。</p>
+            <h2>{m.import}</h2>
+            <p className="muted small">{m.importHint}</p>
           </div>
         </div>
 
@@ -88,13 +130,14 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
         >
           <Icon name="upload" size={22} />
           <span>
-            把 JSON 檔拖到這裡，或<span className="link-text">選擇檔案</span>
+            {m.drop}
+            <span className="link-text">{m.choose}</span>
           </span>
           <input type="file" accept="application/json,.json" hidden onChange={(e) => void onFile(e.target.files?.[0])} />
         </label>
 
         <details className="paste">
-          <summary>貼上 JSON</summary>
+          <summary>{m.paste}</summary>
           <textarea
             rows={8}
             placeholder='{"format": "noema", "version": 2, "lexemes": [...], "senses": [...]}'
@@ -109,7 +152,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
               if (data !== undefined) void preview(data)
             }}
           >
-            匯入貼上的內容
+            {m.importPasted}
           </button>
         </details>
 
@@ -122,30 +165,30 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
             <Icon name="download" />
           </span>
           <div>
-            <h2>匯出</h2>
-            <p className="muted small">內容與進度分開匯出；分享內容包時不會帶到你的複習紀錄。</p>
+            <h2>{m.export}</h2>
+            <p className="muted small">{m.exportHint}</p>
           </div>
         </div>
         <div className="row">
           <Select
             value={tag}
             onChange={setTag}
-            ariaLabel="標籤"
-            options={[{ value: '', label: '全部標籤' }, ...tags.map((t) => ({ value: t, label: t }))]}
+            ariaLabel={m.tag}
+            options={[{ value: '', label: m.allTags }, ...tags.map((t) => ({ value: t, label: t }))]}
           />
           <Select
             value={lang}
             onChange={setLang}
-            ariaLabel="語言"
-            options={[{ value: '', label: '全部語言' }, ...LANGUAGES.map((l) => ({ value: l.code, label: l.name }))]}
+            ariaLabel={m.lang}
+            options={[{ value: '', label: m.allLangs }, ...LANGUAGES.map((l) => ({ value: l.code, label: l.name }))]}
           />
         </div>
         <div className="row">
           <button className="primary" onClick={() => void exportContent().catch(fail)}>
-            匯出內容
+            {m.exportContent}
           </button>
           <button onClick={() => void api.exportProgress().then((f) => download(f, 'noema-progress.json'), fail)}>
-            匯出進度
+            {m.exportProgress}
           </button>
         </div>
       </section>

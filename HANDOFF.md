@@ -2,6 +2,11 @@
 
 ## Snapshot
 
+- 2026-12-17（未提交）：**SM-2 換成 FSRS**（作者決定，和 Mentorion 統一）：`shared/fsrs.ts`、規格 `docs/specs/fsrs-spec.md`、共用測試資料 `tests/fixtures/fsrs-vectors.json`。保留率 90%、最長 180 天、評分四級（1–4）、熟練度 0–6（6 = 已熟練，只是標記，照樣複習）。卡片狀態剩已鎖定（缺資料）／封存（就緒＋鎖回去合併，`archived`）／複習中；API 換成 `/api/progress/archived|start|archive`，`MasteredToggle` → `CardStatusControl`。舊進度與評分紀錄讀進來時換算，不改 `version`。作者開著的 dev server 已把 `../Noema-Vault` 的 155 筆進度寫成新格式（核對過，無殘留舊欄位；`review-log.jsonl` 新舊混存，讀時換算）。Mentorion 由另一個 session 同步改。
+- 同輪：卡庫清單可切換直式卡片格／列表（設定 `libraryView`，預設卡片格）；刪除改成以意思為單位（`shared/deleteSense.ts`、`/api/senses/delete`，取代 `/api/lexemes/delete`，垃圾桶在每個意思的狀態列）；AI 填寫多了讀音（標音方式在 `shared/languages.ts` 的 `PRONUNCIATION_STYLES`）與翻譯建議，編輯表單的讀音欄統一叫「讀音」。
+- 驗證：測試 221、lint、build、文件檢查通過；暫存 Vault（真 Vault 的複本）看過複習、卡庫封存／加入複習、卡片格（桌面、375px）、AI 填寫貼回並存檔（翻譯三條連上）。
+- 2026-12-17（未提交）：**介面跟著系統語言**（中文；其他語言一律英文）。各檔 `defineMessages` 中英目錄（`shared/i18n.ts`、`src/i18n.ts`），AI Prompt 加 `uiLang`，伺服器看 `X-Noema-Lang`；驗證／Vault／解析訊息只寫中文，英文介面由 `shared/issueText.ts` 翻。**一鍵複製 Prompt**（`src/clipboard.ts`、`src/bridgeMessages.ts`）。同輪：卡庫重做（篩選卡、分頁、批次列）、詞性／語體／每個意思的讀音（選填）、意思側欄、AI 填寫（`shared/senseFillBridge.ts`）。作者 Vault 已改：詞性與讀音拆分、拿掉 256 個「English」標籤、`zh-literary` 標籤改成「國文」（111 筆）。
+- 驗證：測試 197、lint、build、文件檢查通過；暫存 Vault 看過中文與英文（桌面、375px），瀏覽器面板沒有剪貼簿權限，複製失敗時的提示正常。英文介面裡沒有英文定義的卡仍是已鎖定（照系統語言規則）。
 - 作者 Vault 的 100 筆中文用法說明已移到 `noteTranslations["zh-Hant"]`，98 個詞檔、0 衝突；先在複本測試，再掃描確認無剩餘。中文短句及挖空選擇題改用一般句子字級。
 
 - 2026-12-16：作者同意新增 `progress/review-log.jsonl`；複習追加日期、項目、評分、是否首次複習，統計頁顯示記錄開始後的次數、新學、連續天數、記得比例、12 週熱力圖和近 7 天。舊進度只存最後複習時間；目前進度匯出不含逐次紀錄，完整備份須保留 Vault 的 `progress/`。
@@ -25,7 +30,7 @@
 
 ## 等作者決定（會寫真的 Vault，都只在複本上跑過）
 
-- `npx tsx tools/activate-cards.ts ../Noema-Vault --write`：141 張以前「還沒學」的卡轉成學習中。沒轉之前它們是已鎖定，不進複習。
+- `npx tsx tools/activate-cards.ts ../Noema-Vault --write`：141 張有定義、沒進度的卡直接加入複習。不跑也行：它們現在是封存，可在卡庫一次加入。
 - `npx tsx tools/migrate-question-text.ts ../Noema-Vault --write`：91 題的說明文字改成以語言為鍵。不跑也能用（舊字串照常讀）。
 
 ## 注意

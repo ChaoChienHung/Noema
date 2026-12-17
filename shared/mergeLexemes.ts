@@ -76,7 +76,12 @@ export function mergeLexemes(
   if (merged.pronunciation === undefined) delete merged.pronunciation
 
   // 搬過去的意思排在目標詞原有的意思後面（編號 ①② 不變，新的接在後面）
-  const senses = [...content.senses.filter((s) => !senseIds.has(s.id)), ...moving.map((s) => ({ ...s, lexemeId: targetId }))]
+  // 兩個詞讀音不同時，搬過去的意思帶著原本的讀音（例：exploit 動詞與名詞重音不同）
+  const keepPron = source.pronunciation && merged.pronunciation !== source.pronunciation ? source.pronunciation : undefined
+  const senses = [
+    ...content.senses.filter((s) => !senseIds.has(s.id)),
+    ...moving.map((s) => ({ ...s, lexemeId: targetId, ...(keepPron && !s.pronunciation ? { pronunciation: keepPron } : {}) })),
+  ]
 
   const findings = [...(targetReport?.findings ?? []), ...(sourceReport?.findings ?? [])]
   return {

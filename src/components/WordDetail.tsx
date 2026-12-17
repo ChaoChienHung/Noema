@@ -1,15 +1,16 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
+import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { LANGUAGES, languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
 import { Select } from './Select.tsx'
 import { MergeWord } from './MergeWord.tsx'
-import type { LexemeDeletion } from '../../shared/deleteLexeme.ts'
+import type { SenseDeletion } from '../../shared/deleteSense.ts'
 import type { Lexeme, ReviewState } from '../../shared/model.ts'
-import { progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
-import { CardStatusControl } from './MasteredToggle.tsx'
+import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
+import { CardStatusControl } from './CardStatusControl.tsx'
 import { senseCardState } from '../../shared/cardState.ts'
 import { api, ApiError } from '../api.ts'
-import { RELATION_LABELS, senseMark } from '../senseLabel.ts'
+import { RELATION_LABELS, senseGloss, senseMark } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FillMissing } from './FillMissing.tsx'
@@ -18,8 +19,94 @@ import { SenseEditor } from './SenseEditor.tsx'
 import { IssueList } from './IssueList.tsx'
 import { LocalGraph } from './LocalGraph.tsx'
 import { SenseOption, SensePicker } from './SensePicker.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages, useUiLang } from '../i18n.ts'
 
-const REGISTER_LABELS = { formal: '正式', neutral: '中性', informal: '口語' } as const
+const M = defineMessages({
+  'zh-Hant': {
+    nth: (n: number, total: number) => `第 ${n} 個意思，共 ${total} 個`,
+    senses: (n: number) => `${n} 個意思`,
+    meanings: '意思',
+    noDefinition: '（還沒有定義）',
+    deleteSense: (form: string) => `刪除「${form}」這個意思`,
+    deleteTitle: '刪除這個意思',
+    relations: (n: number) => `${n} 條關係`,
+    states: (n: number) => `${n} 筆複習進度`,
+    questions: (n: number) => `${n} 題題目`,
+    passages: (n: number) => `${n} 篇文章`,
+    sessions: (n: number) => `${n} 筆練習紀錄`,
+    confirmDelete: '確認刪除',
+    deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => (
+      <>
+        {wholeWord ? <>刪除「{form}」（這是它唯一的意思，詞也會一起刪）</> : <>刪除「{form}」的這個意思</>}
+        {effects.length > 0 && `，連同 ${effects.join('、')}`}。
+      </>
+    ),
+    refs: (refs: string[]) => `${refs.join('、')}會拿掉對它的參照，內容本身保留。`,
+    cancel: '取消',
+    deleting: '刪除中…',
+    delete: '刪除',
+    notNow: '先不要',
+    edit: '編輯這個意思',
+    editTitle: '編輯',
+    definition: '定義',
+    usage: '用法',
+    examples: '例句',
+    noDef: '尚未新增定義',
+    noUsage: '尚未新增用法',
+    noExamples: '尚未新增例句',
+    locked: '已鎖定',
+    missingTap: (lang: string) => `還缺${lang}的定義，點一下補上`,
+    none: '尚未新增',
+    remove: (kind: string, form: string) => `移除${kind}：${form}`,
+    recommended: '推薦單字：點了才會連上',
+    add: (kind: string) => `新增${kind}`,
+    addTranslation: (lang: string) => `加${lang}的翻譯`,
+    translationLang: '翻譯的語言',
+  },
+  en: {
+    nth: (n: number, total: number) => `Meaning ${n} of ${total}`,
+    senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
+    meanings: 'Meanings',
+    noDefinition: '(no definition yet)',
+    deleteSense: (form: string) => `Delete this meaning of “${form}”`,
+    deleteTitle: 'Delete this meaning',
+    relations: (n: number) => `${n} relation${n === 1 ? '' : 's'}`,
+    states: (n: number) => `${n} review record${n === 1 ? '' : 's'}`,
+    questions: (n: number) => `${n} question${n === 1 ? '' : 's'}`,
+    passages: (n: number) => `${n} passage${n === 1 ? '' : 's'}`,
+    sessions: (n: number) => `${n} practice session${n === 1 ? '' : 's'}`,
+    confirmDelete: 'Confirm delete',
+    deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => (
+      <>
+        {wholeWord ? <>Delete “{form}” (its only meaning, so the word goes too)</> : <>Delete this meaning of “{form}”</>}
+        {effects.length > 0 && `, along with ${effects.join(', ')}`}.
+      </>
+    ),
+    refs: (refs: string[]) => `References to it are removed from ${refs.join(', ')}; their content stays.`,
+    cancel: 'Cancel',
+    deleting: 'Deleting…',
+    delete: 'Delete',
+    notNow: 'Not now',
+    edit: 'Edit this meaning',
+    editTitle: 'Edit',
+    definition: 'Definition',
+    usage: 'Usage',
+    examples: 'Examples',
+    noDef: 'No definition yet',
+    noUsage: 'No usage note yet',
+    noExamples: 'No examples yet',
+    locked: 'Locked',
+    missingTap: (lang: string) => `No definition in ${lang} yet. Tap to add one`,
+    none: 'None yet',
+    remove: (kind: string, form: string) => `Remove ${kind.toLowerCase()}: ${form}`,
+    recommended: 'Suggested word: tap to link it',
+    add: (kind: string) => `Add ${kind.toLowerCase()}`,
+    addTranslation: (lang: string) => `Add a translation in ${lang}`,
+    translationLang: 'Translation language',
+  },
+})
+
 
 interface DetailProps {
   graph: ContentGraph
@@ -27,32 +114,45 @@ interface DetailProps {
   settings: Settings
   /** 從別的詞跳過來時，捲到並標示這個詞義 */
   focusSenseId?: string
+  /** 只顯示 focusSenseId 那一個意思（卡庫清單點單一意思時） */
+  onlySense?: boolean
   onNavigate?: (senseId: string) => void
   /** 這個詞合併到另一個詞之後（打開目標詞） */
   onMerged?: (targetId: string) => void
   /** 提供時可以補資料、新增與刪除關係 */
   onChange?: () => Promise<void>
-  /** 提供時，要學的詞的每個意思顯示單字卡的複習狀態與「已熟練」 */
+  /** 提供時，要學的詞的每個意思顯示單字卡的複習狀態與熟練度 */
   progress?: ReviewState[]
   today?: string
 }
 
 /** 詞的詳情：依詞義分組，每一組是一個定義、它的同義詞、反義詞、翻譯，以及以它為中心的局部圖。 */
-export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, onMerged, onChange, progress, today }: DetailProps) {
-  const senses = graph.sensesOf(lexeme.id)
+export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, onNavigate, onMerged, onChange, progress, today }: DetailProps) {
+  const m = useMessages(M)
+  const lang = useUiLang()
+  const pos = useMessages(PART_OF_SPEECH_LABELS)
+  const states_ = useMessages(CARD_STATE_LABELS)
+  const langData = useMessages(LANG_DATA_LABELS)
+  const allSenses = graph.sensesOf(lexeme.id)
+  // 一詞多義時，意思上方一排分頁，一次只看一個意思（從連結跳過來時停在那個意思）
+  const [tab, setTab] = useState(() => (allSenses.some((s) => s.id === focusSenseId) ? focusSenseId! : allSenses[0]?.id))
+  const tabbed = !onlySense && allSenses.length > 1
+  const active = allSenses.find((s) => s.id === tab) ?? allSenses[0]
+  const senses = onlySense && focusSenseId ? allSenses.filter((s) => s.id === focusSenseId) : tabbed && active ? [active] : allSenses
   const states = useMemo(() => progressMap(progress ?? []), [progress])
   // 卡庫裡每個詞義都是一張卡（翻譯詞、AI 推薦的詞也是，沒有定義就是已鎖定）
   const isCard = !!progress && !!today
   const showLanguage = settings.langs.length !== 1 || lexeme.lang !== settings.langs[0]
   // 一詞多義時，標題下多一行整個詞的卡片摘要；各意思的狀態列仍在各自的組裡
   const summary =
-    isCard && senses.length > 1
+    isCard && allSenses.length > 1
       ? wordCardSummary(
-          senses.map((sense) => ({
+          allSenses.map((sense) => ({
             state: states.get(senseKey(sense.id)),
             locked: graph.missing(sense.id, settings.systemLang).length > 0,
           })),
           today!,
+          lang,
         )
       : undefined
   return (
@@ -62,18 +162,21 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
           <h2 lang={lexeme.lang}>{lexeme.form}</h2>
           {lexeme.pronunciation && <span className="pron">{lexeme.pronunciation}</span>}
           {onChange && <MergeWord key={`m:${lexeme.id}`} graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} onMerged={onMerged} />}
-          {onChange && <DeleteWord key={lexeme.id} lexeme={lexeme} onChange={onChange} />}
         </div>
         <p className="word-header-meta">
           {showLanguage && <span className="badge">{languageName(lexeme.lang)}</span>}
           {Object.entries(lexeme.langData ?? {}).map(([key, value]) =>
-            key in LANG_DATA_LABELS && typeof value === 'string' ? (
+            key in langData && typeof value === 'string' ? (
               <span key={key} className="badge">
-                {LANG_DATA_LABELS[key]} {value}
+                {langData[key]} {value}
               </span>
             ) : null,
           )}
-          <span className="muted small">{summary ?? (senses.length > 1 ? `${senses.length} 個意思` : '1 個意思')}</span>
+          <span className="muted small">
+            {onlySense && allSenses.length > 1
+              ? m.nth(allSenses.findIndex((s) => s.id === focusSenseId) + 1, allSenses.length)
+              : (summary ?? m.senses(allSenses.length))}
+          </span>
           {lexeme.tags.filter((t) => !showLanguage || t !== languageName(lexeme.lang)).map((t) => (
             <span key={t} className="tag">
               {t}
@@ -81,37 +184,70 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onNavigate, 
           ))}
         </p>
       </header>
-      <ol className="sense-groups">
-        {senses.map((sense) => (
-          <SenseGroup
-            key={sense.id}
-            graph={graph}
-            word={{ lexeme, sense }}
-            settings={settings}
-            focused={sense.id === focusSenseId}
-            onNavigate={onNavigate}
-            onChange={onChange}
-            card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
-          />
-        ))}
-      </ol>
+      <div className={tabbed ? 'word-senses tabbed' : 'word-senses'}>
+        {tabbed && (
+          <nav className="sense-nav" aria-label={m.meanings}>
+            {allSenses.map((sense) => {
+              const status = isCard ? senseCardState(states.get(senseKey(sense.id)), graph.missing(sense.id, settings.systemLang).length > 0) : undefined
+              const current = sense.id === active?.id
+              return (
+                <button
+                  key={sense.id}
+                  type="button"
+                  aria-current={current ? 'true' : undefined}
+                  className={current ? 'sense-nav-item active' : 'sense-nav-item'}
+                  onClick={() => setTab(sense.id)}
+                >
+                  <span className="sense-nav-head">
+                    <span className="sense-mark">{senseMark(graph, sense.id)}</span>
+                    {sense.partOfSpeech && <span className="sense-nav-pos">{pos[sense.partOfSpeech]}</span>}
+                    {sense.pronunciation && <span className="sense-nav-pron">{sense.pronunciation}</span>}
+                    {status && <span className={`status-dot ${status}`} title={states_[status]} />}
+                  </span>
+                  <span className="sense-nav-gloss">{senseGloss(graph, { lexeme, sense }, settings) || m.noDefinition}</span>
+                </button>
+              )
+            })}
+          </nav>
+        )}
+        <ol className="sense-groups">
+          {senses.map((sense) => (
+            <SenseGroup
+              key={sense.id}
+              graph={graph}
+              word={{ lexeme, sense }}
+              settings={settings}
+              focused={!onlySense && !tabbed && sense.id === focusSenseId}
+              onNavigate={onNavigate}
+              onChange={onChange}
+              card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
+            />
+          ))}
+        </ol>
+      </div>
     </div>
   )
 }
 
-/** 刪除整個詞：先問伺服器會影響什麼，列出來確認後才刪。 */
-function DeleteWord({ lexeme, onChange }: { lexeme: Lexeme; onChange: () => Promise<void> }) {
-  const [impact, setImpact] = useState<LexemeDeletion>()
+/**
+ * 刪除一個意思（卡庫所有操作的單位都是意思）：先問伺服器會影響什麼，列出來確認後才刪；
+ * 是詞的最後一個意思時詞也一起刪（shared/deleteSense.ts）。回傳狀態列上的按鈕與下面的確認框。
+ */
+function useSenseDelete(word: WordSense, mark: string, onChange?: () => Promise<void>): { button?: ReactNode; panel?: ReactNode } {
+  const m = useMessages(M)
+  const [impact, setImpact] = useState<SenseDeletion>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  if (!onChange) return {}
+  const { lexeme, sense } = word
 
   async function run(dryRun: boolean) {
     setBusy(true)
     setError(undefined)
     try {
-      const res = await api.deleteLexeme(lexeme.id, dryRun)
+      const res = await api.deleteSense(sense.id, dryRun)
       if (dryRun) setImpact(res.impact)
-      else await onChange()
+      else await onChange!()
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -119,43 +255,44 @@ function DeleteWord({ lexeme, onChange }: { lexeme: Lexeme; onChange: () => Prom
     }
   }
 
-  if (!impact) {
-    return (
-      <>
-        <button type="button" className="icon-button word-delete" aria-label={`刪除「${lexeme.form}」`} title="刪除這個詞" disabled={busy} onClick={() => void run(true)}>
-          <Icon name="trash" size={16} />
-        </button>
-        {error && <p className="error-text small">{error}</p>}
-      </>
-    )
-  }
+  const button = (
+    <button
+      type="button"
+      className="icon-button sense-delete"
+      aria-label={m.deleteSense(lexeme.form)}
+      title={m.deleteTitle}
+      disabled={busy || !!impact}
+      onClick={() => void run(true)}
+    >
+      <Icon name="trash" size={15} />
+    </button>
+  )
+  if (!impact) return { button, panel: error ? <p className="error-text small">{error}</p> : undefined }
   const effects = [
-    impact.relations && `${impact.relations} 條關係`,
-    impact.reviewStates && `${impact.reviewStates} 筆複習進度`,
-  ].filter(Boolean)
+    impact.relations && m.relations(impact.relations),
+    impact.reviewStates && m.states(impact.reviewStates),
+  ].filter((x): x is string => !!x)
   const refs = [
-    impact.questions && `${impact.questions} 題題目`,
-    impact.passages && `${impact.passages} 篇文章`,
-    impact.practiceSessions && `${impact.practiceSessions} 筆練習紀錄`,
-  ].filter(Boolean)
-  return (
-    <div className="word-delete-confirm" role="alertdialog" aria-label="確認刪除">
-      <p>
-        刪除「<strong lang={lexeme.lang}>{lexeme.form}</strong>」和它的 {impact.senseIds.length} 個意思
-        {effects.length > 0 && `，連同 ${effects.join('、')}`}。
-      </p>
-      {refs.length > 0 && <p className="muted small">{refs.join('、')}會拿掉對它的參照，內容本身保留。</p>}
+    impact.questions && m.questions(impact.questions),
+    impact.passages && m.passages(impact.passages),
+    impact.practiceSessions && m.sessions(impact.practiceSessions),
+  ].filter((x): x is string => !!x)
+  const panel = (
+    <div className="word-delete-confirm" role="alertdialog" aria-label={m.confirmDelete}>
+      <p>{m.deleteBody(<strong lang={lexeme.lang}>{lexeme.form}{mark}</strong>, impact.lexemeDeleted, effects)}</p>
+      {refs.length > 0 && <p className="muted small">{m.refs(refs)}</p>}
       {error && <p className="error-text small">{error}</p>}
       <div className="form-actions">
         <button type="button" className="ghost-button" disabled={busy} onClick={() => setImpact(undefined)}>
-          取消
+          {m.cancel}
         </button>
         <button type="button" className="danger" disabled={busy} onClick={() => void run(false)}>
-          {busy ? '刪除中…' : '刪除'}
+          {busy ? m.deleting : m.delete}
         </button>
       </div>
     </div>
   )
+  return { button, panel }
 }
 
 interface GroupProps {
@@ -167,12 +304,15 @@ interface GroupProps {
   onChange?: () => Promise<void>
   /** 複習卡背面：只看這一組，不能編輯 */
   compact?: boolean
-  /** 這個意思是一張單字卡時：它的進度，用來顯示狀態與「已熟練」 */
+  /** 這個意思是一張單字卡時：它的進度，用來顯示狀態與熟練度 */
   card?: { state?: ReviewState; today: string }
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
 export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, card }: GroupProps) {
+  const m = useMessages(M)
+  const pos = useMessages(PART_OF_SPEECH_LABELS)
+  const reg = useMessages(REGISTER_LABELS)
   const { lexeme, sense } = word
   const [editing, setEditing] = useState(false)
   // 單語看每張卡：詞和系統語言同語言時不顯示翻譯
@@ -182,15 +322,13 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const systemDefinition = definitionIn(word, settings.systemLang)
   const ownDefinition = lexeme.lang !== settings.systemLang ? sense.definition : undefined
   const missing = graph.missing(sense.id, settings.systemLang)
-  // 已鎖定的卡蓋一層模糊；點了才展開補資料（缺資料）或解鎖（鎖回去的）
-  const lock = card && !compact ? senseCardState(card.state, missing.length > 0) : undefined
-  const locked = lock?.status === 'locked'
+  // 已鎖定（缺資料）的卡蓋一層模糊；點了才展開補資料
+  const locked = !!card && !compact && senseCardState(card.state, missing.length > 0) === 'locked'
   const [opened, setOpened] = useState(false)
-  const [unlocking, setUnlocking] = useState(false)
-  const [unlockError, setUnlockError] = useState<string>()
   const [startAfterFill, setStartAfterFill] = useState(false)
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
+  const del = useSenseDelete(word, mark, editable ? onChange : undefined)
 
   return (
     <li
@@ -198,7 +336,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       id={`sense-${sense.id}`}
       ref={focused ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
     >
-      {(mark || compact || sense.register || sense.source === 'ai') && (
+      {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || sense.source === 'ai') && (
         <div className="word-head">
           {mark && <span className="sense-mark">{mark}</span>}
           {compact && (
@@ -206,7 +344,9 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               {lexeme.form}
             </span>
           )}
-          {sense.register && <span className="badge">{REGISTER_LABELS[sense.register]}</span>}
+          {sense.partOfSpeech && <span className="badge pos">{pos[sense.partOfSpeech]}</span>}
+          {sense.pronunciation && <span className="pron">{sense.pronunciation}</span>}
+          {sense.register && <span className="badge">{reg[sense.register]}</span>}
           {sense.source === 'ai' && <span className="badge">AI</span>}
         </div>
       )}
@@ -217,9 +357,19 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           today={card.today}
           locked={missing.length > 0}
           onChange={onChange}
+          extra={del.button}
+          below={del.panel}
         />
       )}
-      {locked && onChange && opened && lock?.reason === 'missing' && (
+      {!card && editable && (
+        <div className="card-status">
+          <div className="card-status-row">
+            <div className="card-status-actions">{del.button}</div>
+          </div>
+          {del.panel}
+        </div>
+      )}
+      {locked && onChange && opened && (
         <div className="locked-panel">
             <FillMissing
               key={sense.id}
@@ -231,15 +381,14 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               activate={!card?.state ? { checked: startAfterFill, set: setStartAfterFill } : undefined}
             />
           <button type="button" className="link small" onClick={() => setOpened(false)}>
-            先不要
+            {m.notNow}
           </button>
         </div>
       )}
-      {unlockError && <p className="error-text" role="alert">{unlockError}</p>}
       <div className="sense-lockable">
       <div className={locked ? 'sense-body locked' : 'sense-body'} inert={locked || undefined}>
       {editable && !editing && !missing.length && (
-        <button type="button" className="icon-button sense-edit" aria-label="編輯這個意思" title="編輯" onClick={() => setEditing(true)}>
+        <button type="button" className="icon-button sense-edit" aria-label={m.edit} title={m.editTitle} onClick={() => setEditing(true)}>
           <Icon name="edit" size={15} />
         </button>
       )}
@@ -248,7 +397,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       ) : (
         <>
           <div className="sense-field">
-          {!compact && <span className="sense-field-label">定義</span>}
+          {!compact && <span className="sense-field-label">{m.definition}</span>}
           {(systemDefinition || ownDefinition) ? (
             <div className="sense-definition">
               {systemDefinition && <p lang={settings.systemLang}>{systemDefinition}</p>}
@@ -258,20 +407,20 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
                 </p>
               )}
             </div>
-          ) : !compact && <p className="sense-empty">尚未新增定義</p>}
+          ) : !compact && <p className="sense-empty">{m.noDef}</p>}
           </div>
           {(note || !compact) && <div className="sense-field">
-          {!compact && <span className="sense-field-label">用法</span>}
+          {!compact && <span className="sense-field-label">{m.usage}</span>}
           {note && (
             <div className="sense-note">
-              {compact && <span className="sense-note-label">用法</span>}
+              {compact && <span className="sense-note-label">{m.usage}</span>}
               <p lang={settings.systemLang}>{note}</p>
             </div>
           )}
-          {!note && !compact && <p className="sense-empty">尚未新增用法</p>}
+          {!note && !compact && <p className="sense-empty">{m.noUsage}</p>}
           </div>}
           {(sense.examples.length > 0 || !compact) && <div className="sense-field">
-          {!compact && <span className="sense-field-label">例句</span>}
+          {!compact && <span className="sense-field-label">{m.examples}</span>}
           {sense.examples.length > 0 && (
             <ul className="examples">
               {sense.examples.map((ex, i) => {
@@ -285,9 +434,9 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               })}
             </ul>
           )}
-          {!sense.examples.length && !compact && <p className="sense-empty">尚未新增例句</p>}
+          {!sense.examples.length && !compact && <p className="sense-empty">{m.noExamples}</p>}
           </div>}
-          {onChange && missing.length > 0 && !lock && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
+          {onChange && missing.length > 0 && !locked && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
         </>
       )}
       <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} fixed />
@@ -295,31 +444,12 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       {!compact && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
       </div>
       {locked && !opened && (
-        <button type="button" className="locked-cover" disabled={unlocking} onClick={async () => {
-          if (lock?.reason === 'missing') {
-            setOpened(true)
-            return
-          }
-          setUnlocking(true)
-          setUnlockError(undefined)
-          try {
-            await api.setLocked({ itemType: 'sense', itemId: sense.id }, false)
-            await onChange?.()
-          } catch (err) {
-            setUnlockError(err instanceof Error ? err.message : String(err))
-          } finally {
-            setUnlocking(false)
-          }
-        }}>
+        <button type="button" className="locked-cover" onClick={() => setOpened(true)}>
           <span className="locked-cover-icon" aria-hidden="true">
             <Icon name="lock" size={20} />
           </span>
-          <strong>已鎖定</strong>
-          <span className="small">
-            {lock?.reason === 'missing'
-              ? `還缺${languageName(settings.systemLang)}的定義，點一下補上`
-              : unlocking ? '解鎖中…' : '點一下解鎖'}
-          </span>
+          <strong>{m.locked}</strong>
+          <span className="small">{m.missingTap(languageName(settings.systemLang))}</span>
         </button>
       )}
       </div>
@@ -342,6 +472,8 @@ interface RelationProps {
  * 可編輯時每組下面有「推薦單字」（只走一層的圖譜推薦，點了才連上）與新增按鈕；刪除時兩邊一起消失。
  */
 function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: RelationProps) {
+  const m = useMessages(M)
+  const rel = useMessages(RELATION_LABELS)
   const [adding, setAdding] = useState<RelationKind>()
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
@@ -409,9 +541,9 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
         <dl className="neighbors">
           {groups.map(({ kind, items, recommended }) => (
             <div key={kind} className={`neighbor-row relation-${kind}`}>
-              <dt>{RELATION_LABELS[kind]}</dt>
+              <dt>{rel[kind]}</dt>
               <dd>
-                {fixed && !onChange && !items.length && <span className="sense-empty">尚未新增</span>}
+                {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n) => (
                   <span key={n.sense.id} className={`chip relation-${kind}`}>
                     {link(n, kind)}
@@ -419,7 +551,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
                       <button
                         type="button"
                         className="chip-remove"
-                        aria-label={`移除${RELATION_LABELS[kind]}：${n.lexeme.form}`}
+                        aria-label={m.remove(rel[kind], n.lexeme.form)}
                         disabled={busy}
                         onClick={() => void run(() => api.deleteRelation(n.relation))}
                       >
@@ -433,7 +565,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
                     key={w.sense.id}
                     type="button"
                     className={`chip recommend relation-${kind}`}
-                    title="推薦單字：點了才會連上"
+                    title={m.recommended}
                     disabled={busy}
                     onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
                   >
@@ -445,16 +577,16 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
                     type="button"
                     className="ghost-button small relation-add-button"
                     disabled={busy}
-                    aria-label={`新增${RELATION_LABELS[kind]}`}
-                    title={kind === 'translation' ? `加${languageName(settings.systemLang)}的翻譯` : undefined}
+                    aria-label={m.add(rel[kind])}
+                    title={kind === 'translation' ? m.addTranslation(languageName(settings.systemLang)) : undefined}
                     onClick={() => setAdding(kind)}
                   >
-                    <Icon name="plus" size={12} /> {RELATION_LABELS[kind]}
+                    <Icon name="plus" size={12} /> {rel[kind]}
                   </button>
                 )}
                 {adding === kind && kind === 'translation' && (
                   <Select
-                    ariaLabel="翻譯的語言"
+                    ariaLabel={m.translationLang}
                     className="translation-lang"
                     value={transLang}
                     options={LANGUAGES.filter((l) => l.code !== word.lexeme.lang).map((l) => ({ value: l.code, label: l.name }))}

@@ -1,4 +1,4 @@
-import { useCallback, useMemo, useState } from 'react'
+import { useCallback, useMemo, useState, type ReactNode } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { Lexeme } from '../../shared/model.ts'
 import type { LexemeMerge } from '../../shared/mergeLexemes.ts'
@@ -7,6 +7,63 @@ import { api } from '../api.ts'
 import { senseGloss } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { Icon } from './Icon.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    open: (form: string) => `把「${form}」合併到另一個詞`,
+    openTitle: '合併到另一個詞…',
+    relations: (n: number) => `${n} 條關係`,
+    questions: (n: number) => `${n} 題題目`,
+    states: (n: number) => `${n} 筆複習進度`,
+    findings: (n: number) => `${n} 筆檢查建議`,
+    confirm: '確認合併',
+    move: (source: ReactNode, n: number, target: ReactNode, existing: number, carried: string[]) => (
+      <>
+        把「{source}」的 {n} 個意思搬到「{target}」底下（接在它原本的 {existing} 個意思後面）
+        {carried.length > 0 && `，${carried.join('、')}都跟著`}。
+      </>
+    ),
+    note: (source: string, target: string) =>
+      `「${source}」這個詞會刪除；標籤合併，讀音以「${target}」的為主（讀音不同時，搬過去的意思帶著原本的讀音）。兩邊的意思其實一樣時，之後再把它們合成一個。`,
+    another: '換一個',
+    merging: '合併中…',
+    merge: '合併',
+    into: (form: string) => `把「${form}」合併到…`,
+    cancel: '取消合併',
+    search: '搜尋同語言的詞（寫法或意思）',
+    senses: (n: number) => `${n} 個意思`,
+    none: '沒有符合的詞。',
+    hint: '沒有寫法相近的詞，打字搜尋。',
+  },
+  en: {
+    open: (form: string) => `Merge “${form}” into another word`,
+    openTitle: 'Merge into another word…',
+    relations: (n: number) => `${n} relation${n === 1 ? '' : 's'}`,
+    questions: (n: number) => `${n} question${n === 1 ? '' : 's'}`,
+    states: (n: number) => `${n} review record${n === 1 ? '' : 's'}`,
+    findings: (n: number) => `${n} check suggestion${n === 1 ? '' : 's'}`,
+    confirm: 'Confirm merge',
+    move: (source: ReactNode, n: number, target: ReactNode, existing: number, carried: string[]) => (
+      <>
+        Move {n} meaning{n === 1 ? '' : 's'} of “{source}” under “{target}” (after its {existing} existing meaning{existing === 1 ? '' : 's'})
+        {carried.length > 0 && `, along with ${carried.join(', ')}`}.
+      </>
+    ),
+    note: (source: string, target: string) =>
+      `The word “${source}” will be deleted. Tags are combined and “${target}”'s pronunciation is kept (moved meanings keep their own when the two differ). If some meanings are really the same, combine them afterwards.`,
+    another: 'Pick another',
+    merging: 'Merging…',
+    merge: 'Merge',
+    into: (form: string) => `Merge “${form}” into…`,
+    cancel: 'Cancel merge',
+    search: 'Search words in the same language (spelling or meaning)',
+    senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
+    none: 'No matching words.',
+    hint: 'No similarly spelled words. Type to search.',
+  },
+})
 
 /**
  * 合併到另一個詞（已經重複建立的詞）：搜尋同語言的詞（寫法相近的排前面）→ 預覽影響 → 確認。
@@ -25,6 +82,7 @@ export function MergeWord({
   onChange: () => Promise<void>
   onMerged?: (targetId: string) => void
 }) {
+  const m = useMessages(M)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const [impact, setImpact] = useState<LexemeMerge>()
@@ -74,7 +132,7 @@ export function MergeWord({
 
   if (!open) {
     return (
-      <button type="button" className="icon-button word-merge" aria-label={`把「${lexeme.form}」合併到另一個詞`} title="合併到另一個詞…" onClick={() => setOpen(true)}>
+      <button type="button" className="icon-button word-merge" aria-label={m.open(lexeme.form)} title={m.openTitle} onClick={() => setOpen(true)}>
         <Icon name="merge" size={16} />
       </button>
     )
@@ -82,26 +140,30 @@ export function MergeWord({
 
   if (impact) {
     const carried = [
-      impact.relations && `${impact.relations} 條關係`,
-      impact.questions && `${impact.questions} 題題目`,
-      impact.reviewStates && `${impact.reviewStates} 筆複習進度`,
-      impact.findings && `${impact.findings} 筆檢查建議`,
-    ].filter(Boolean)
+      impact.relations && m.relations(impact.relations),
+      impact.questions && m.questions(impact.questions),
+      impact.reviewStates && m.states(impact.reviewStates),
+      impact.findings && m.findings(impact.findings),
+    ].filter((x): x is string => !!x)
     return (
-      <div className="word-merge-panel" role="alertdialog" aria-label="確認合併">
+      <div className="word-merge-panel" role="alertdialog" aria-label={m.confirm}>
         <p>
-          把「<strong lang={lexeme.lang}>{impact.sourceForm}</strong>」的 {impact.senseIds.length} 個意思搬到「
-          <strong lang={lexeme.lang}>{impact.targetForm}</strong>」底下（接在它原本的 {impact.targetSenses} 個意思後面）
-          {carried.length > 0 && `，${carried.join('、')}都跟著`}。
+          {m.move(
+            <strong lang={lexeme.lang}>{impact.sourceForm}</strong>,
+            impact.senseIds.length,
+            <strong lang={lexeme.lang}>{impact.targetForm}</strong>,
+            impact.targetSenses,
+            carried,
+          )}
         </p>
-        <p className="muted small">「{impact.sourceForm}」這個詞會刪除；標籤合併，讀音以「{impact.targetForm}」的為主。兩邊的意思其實一樣時，之後再把它們合成一個。</p>
+        <p className="muted small">{m.note(impact.sourceForm, impact.targetForm)}</p>
         {error && <p className="error-text small">{error}</p>}
         <div className="form-actions">
           <button type="button" className="ghost-button" disabled={busy} onClick={() => setImpact(undefined)}>
-            換一個
+            {m.another}
           </button>
           <button type="button" className="primary" disabled={busy} onClick={() => void run(impact.targetId, false)}>
-            {busy ? '合併中…' : '合併'}
+            {busy ? m.merging : m.merge}
           </button>
         </div>
       </div>
@@ -111,8 +173,8 @@ export function MergeWord({
   return (
     <div className="word-merge-panel">
       <div className="word-merge-head">
-        <strong>把「{lexeme.form}」合併到…</strong>
-        <button type="button" className="icon-button" aria-label="取消合併" onClick={close}>
+        <strong>{m.into(lexeme.form)}</strong>
+        <button type="button" className="icon-button" aria-label={m.cancel} onClick={close}>
           <Icon name="close" size={16} />
         </button>
       </div>
@@ -120,7 +182,7 @@ export function MergeWord({
         type="search"
         autoFocus
         lang={lexeme.lang}
-        placeholder="搜尋同語言的詞（寫法或意思）"
+        placeholder={m.search}
         value={query}
         onChange={(e) => setQuery(e.target.value)}
         onKeyDown={(e) => e.key === 'Escape' && close()}
@@ -133,12 +195,12 @@ export function MergeWord({
                 {l.form}
               </span>
               <span className="muted small">
-                {graph.sensesOf(l.id).length} 個意思{gloss(l) && `・${gloss(l)}`}
+                {m.senses(graph.sensesOf(l.id).length)}{gloss(l) && `・${gloss(l)}`}
               </span>
             </button>
           </li>
         ))}
-        {results.length === 0 && <li className="muted small">{query.trim() ? '沒有符合的詞。' : '沒有寫法相近的詞，打字搜尋。'}</li>}
+        {results.length === 0 && <li className="muted small">{query.trim() ? m.none : m.hint}</li>}
       </ul>
       {error && <p className="error-text small">{error}</p>}
     </div>

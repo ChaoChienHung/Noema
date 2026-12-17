@@ -1,5 +1,6 @@
 import { definitionIn, type ContentGraph, type RelationKind, type WordSense } from '../shared/graph.ts'
 import type { Settings } from './settings.ts'
+import { defineMessages } from '../shared/i18n.ts'
 
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩']
 
@@ -30,9 +31,7 @@ export function senseGloss(graph: ContentGraph, w: WordSense, settings: Settings
   )
 }
 
-export const RELATION_LABELS: Record<RelationKind, string> = {
-  synonym: '同義',
-  translation: '翻譯',
-  antonym: '反義',
-  contrast: '容易混淆',
-}
+export const RELATION_LABELS = defineMessages<Record<RelationKind, string>>({
+  'zh-Hant': { synonym: '同義', translation: '翻譯', antonym: '反義', contrast: '容易混淆' },
+  en: { synonym: 'Synonym', translation: 'Translation', antonym: 'Antonym', contrast: 'Easily confused' },
+})

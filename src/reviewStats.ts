@@ -13,6 +13,6 @@ export function reviewStats(entries: readonly ReviewLogEntry[], today: string) {
   let streak = 0
   while (daily.has(date)) { streak++; date = addDays(date, -1) }
   const total = entries.length
-  const correct = entries.filter((entry) => entry.rating >= 3).length
+  const correct = entries.filter((entry) => entry.grade >= 2).length
   return { daily, streak, total, correct, newCards: entries.filter((entry) => entry.firstReview).length }
 }

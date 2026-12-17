@@ -28,7 +28,9 @@ interface LearningTaskRequest {
 ## Mode A — Prompt Bridge
 
 - 把 Prompt 範本與 `LearningTaskRequest` 編成一段可貼上的文字。
+- 一鍵複製（作者決定，2026-12-17）：「複製 Prompt」一按就組好 Prompt、複製到剪貼簿，並打開貼回回答的欄位；Prompt 原文也顯示出來，旁邊有「再複製一次」。瀏覽器不給剪貼簿權限時提示手動選取複製。各面板共用 `src/clipboard.ts`。
 - 「複製並開啟」按鈕：複製到剪貼簿，再開新分頁到使用者選的 Web App（Gemini、ChatGPT、Claude）。
+- Prompt 的說明文字跟著介面語言（系統語言是中文時用中文，其他用英文；`shared/i18n.ts`）：每個 Prompt 產生器多一個 `uiLang` 參數，規則、題型與回傳格式兩種語言一樣；Mode B/C 的路由用請求的 `X-Noema-Lang` 決定。
 - `content_generation` 的 Prompt 必須要求外部 AI 只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON；使用者貼回後走匯入流程。
 - 對話、故事只在外部 Web App 進行，App 不追蹤進度，SRS 也不依賴 Mode A。
 
@@ -59,7 +61,7 @@ interface LearningTaskRequest {
 
 
 - **用 LLM API 產生（Mode B / C）**：`GET /api/ai/status` 回報沒設定時按鈕鎖住並說明要設定哪些環境變數。伺服器用和 Mode A 相同的 Prompt 呼叫模型、解析回答，只回傳題目、不寫入。
-- **產生 Prompt（Mode A）**：顯示可複製的 Prompt；使用者把任何 LLM 的回答整段貼回，在瀏覽器解析。
+- **複製 Prompt（Mode A）**：組好 Prompt 並複製；使用者把任何 LLM 的回答整段貼回，在瀏覽器解析。
 
 兩條路的 Prompt 與解析都在 `shared/questionBridge.ts`（`buildQuestionPrompt`、`parseQuestionReply`）：
 
@@ -80,9 +82,18 @@ interface LearningTaskRequest {
 ## AI 新增單字（已實作）
 
 - 給卡片語言、主題或詞清單（最多 2000 字，`CARD_TOPIC_LIMIT`）、張數（最多 20，`CARD_BATCH_LIMIT`）與其他要求。**卡庫不放進 Prompt**，Prompt 長度只看素材。
-- 每張卡：`form`、讀音、系統語言的 `definition`（必填）、卡片語言的 `originalDefinition`、系統語言的 `note`、最多 3 個例句（附系統語言翻譯）、`translations`（`{ lang, form }`）、同語言的 `synonyms`／`antonyms`／`contrasts`（只寫詞）。不寫 ID。
+- 每張卡：`form`、讀音、詞性 `partOfSpeech`（選填，值不在清單裡就當沒寫）、系統語言的 `definition`（必填，不寫詞性）、卡片語言的 `originalDefinition`、系統語言的 `note`、最多 3 個例句（附系統語言翻譯）、`translations`（`{ lang, form }`）、同語言的 `synonyms`／`antonyms`／`contrasts`（只寫詞）。不寫 ID。
 - 共用 `shared/cardBridge.ts`（`buildCardPrompt`、`aiCardSchema`、`parseCardReply`）：`POST /api/ai/cards`（Mode B／C，只回傳解析好的卡，不寫入），或 Prompt Bridge。壞掉的卡回報「第 N 張 · 欄位」，整批不寫；連到自己、重複的關係與和卡片同語言的翻譯直接拿掉。
 - 回來後在本機比對（`matchForm`，和手動新增同一套 `searchForms`），預覽與組成 Draft 在 `src/cardBatch.ts`：同一批有的詞連到這批的卡；卡庫完全同字且只有一個意思時連過去，好幾個意思要使用者選；寫法相近或沒有時新增沒有定義、已鎖定的卡（同一個寫法只建一張）。新卡 `source: ai`、標籤 `ai-made`，寫入走 `/api/import`。
+
+## AI 填寫單字卡（已實作）
+
+- 編輯單字卡（`SenseEditor`）的「AI 填寫」：替**一個**詞義填詞性、語體、讀音、系統語言的定義、原文定義（詞和系統語言不同時）、用法說明與 1–2 句例句；詞和系統語言不同時另外建議 1–3 個系統語言的翻譯。
+- Prompt 放這個詞、讀音、系統語言的翻譯、表單目前寫的內容（當參考，沿著同一個意思改寫）與同一個詞的其他意思（不要寫成那些意思）。
+- 共用 `shared/senseFillBridge.ts`（`buildSenseFillPrompt`、`senseFillSchema`、`parseSenseFillReply`）：`POST /api/ai/fill`（Mode B／C，只回傳解析好的欄位，不寫入），或 Prompt Bridge（前端用同一個 Prompt 與解析器）。`definition` 必填；詞性、語體寫錯的值當成沒寫，不讓整份失敗。
+- **讀音**依卡片語言的標音方式（`shared/languages.ts` 的 `PRONUNCIATION_STYLES`：中文漢語拼音、英文 IPA、韓文羅馬拼音；沒列出的語言照拼寫就讀得出來，Prompt 不要讀音）。AI 新增單字（`shared/cardBridge.ts`）用同一份標音方式。
+- **翻譯**：已經連上的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在翻譯列選。勾選的翻譯和詞義在同一次匯入寫入。
+- 結果填進表單，不直接寫入：預設只填空的欄位，勾選後才取代已經寫的；使用者檢查後按儲存，寫入走 `/api/import`。
 
 ## 實戰練習審核（對話／翻譯，已實作）
 

@@ -3,7 +3,7 @@
  * 一律走 /api/import（驗證 → 合併 → 參照檢查），不另開寫入入口。
  */
 import { relationTypeOf, type ContentGraph, type RelationKind } from '../shared/graph.ts'
-import { EXCHANGE_VERSION, normalizeRelation, type RelationType, type SOURCES } from '../shared/model.ts'
+import { EXCHANGE_VERSION, normalizeRelation, type PartOfSpeech, type RelationType, type SOURCES } from '../shared/model.ts'
 
 type Source = (typeof SOURCES)[number]
 
@@ -16,6 +16,8 @@ export interface Draft {
     definitionTranslations?: Record<string, string>
     note?: string
     noteTranslations?: Record<string, string>
+    partOfSpeech?: PartOfSpeech
+    pronunciation?: string
     examples: { text: string; translations?: Record<string, string> }[]
     source: Source
   }[]
@@ -40,6 +42,7 @@ export function addSense(
   form: string,
   extra: {
     pronunciation?: string
+    partOfSpeech?: PartOfSpeech
     definitions?: Record<string, string>
     notes?: Record<string, string>
     example?: string
@@ -74,6 +77,11 @@ export function addSense(
     ...(definitionTranslations ? { definitionTranslations } : {}),
     ...(notes.definition ? { note: notes.definition } : {}),
     ...(notes.definitionTranslations ? { noteTranslations: notes.definitionTranslations } : {}),
+    ...(extra.partOfSpeech ? { partOfSpeech: extra.partOfSpeech } : {}),
+    // 加到已有的詞、讀音又和詞不同：記在這個意思上
+    ...(existing && extra.pronunciation?.trim() && extra.pronunciation.trim() !== existing.pronunciation
+      ? { pronunciation: extra.pronunciation.trim() }
+      : {}),
     examples: extra.example?.trim() ? [exampleOf(extra.example, extra.exampleTranslations)] : [],
     source: extra.source ?? 'manual',
   })

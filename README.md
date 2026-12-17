@@ -24,13 +24,13 @@
 - **Sense（詞義）**：詞的一個義項，附定義、語感說明與例句。一個詞可以有多個詞義（一詞多義）。
 - **Sense Relation（詞義關係）**：詞義之間雙向、不遞移的關係：`synonym`（同語言是同義，跨語言就是翻譯）、`antonym`（反義）、`contrast`（容易混淆）；後兩種只能同語言。
 - **Knowledge Graph / Local Graph（知識圖譜 / 局部圖）**：詞義與詞義關係構成的圖。畫面只顯示以某個詞義為中心、往外一層的局部圖；「推薦單字」從這一層再往外走一步。
-- **Card（字卡）**：每個詞義就是一張卡，進度依詞義記錄；不另外存。字母也是一種卡。卡有四個狀態：已鎖定、就緒、學習中、已熟練（缺系統語言的定義時鎖住；資料齊但還沒加入複習是就緒）。
+- **Card（字卡）**：每個詞義就是一張卡，進度依詞義記錄；不另外存。字母也是一種卡。卡有三個狀態：已鎖定（缺系統語言的定義）、封存（還沒加入複習，或手動封存）、複習中；另有熟練度 0–6，6 是已熟練（只是標記，照樣複習）。
 - **Story / Chapter / Episode（故事 / 章 / 集）**：學習路線。故事語言無關，換語言就成立；每一集是一段劇本，並帶著各語言這一集要學的文法與練習。
 - **Symbol（字母與音標）**：每個語言獨有、不進圖譜的發音單位，例如韓文字母、注音符號、英文 KK 音標，放在學習路線的第一章。
-- **System Language（系統語言）**：定義、翻譯與介面用的語言。可以同時學好幾個語言，用語言篩選切換；卡片語言和系統語言相同時那張卡是單語，不顯示翻譯。
+- **System Language（系統語言）**：定義、翻譯與介面用的語言（介面目前有中文與英文，其他系統語言用英文介面）。可以同時學好幾個語言，用語言篩選切換；卡片語言和系統語言相同時那張卡是單語，不顯示翻譯。
 - **Question（題目）**：選擇題、填空題、句子改寫，或掛在 Passage 下的閱讀測驗題。
 - **Passage（文章）**：閱讀測驗的文章。
-- **Review State（複習狀態）**：個人的 SRS 進度，和內容分開儲存、分開匯出；標成已熟練的項目不再進複習。
+- **Review State（複習狀態）**：個人的複習進度（FSRS 排程，見 [docs/specs/fsrs-spec.md](docs/specs/fsrs-spec.md)），和內容分開儲存、分開匯出；封存的項目不進複習。
 - **Vault**：存放內容與進度的資料夾，一個詞一個 JSON 檔（詞義與關係跟著詞）；預設 `./vault/`，可指到獨立的 Git repo。
 - **Exchange Format（交換格式）**：匯入/匯出用的 JSON 格式，帶 `version` 欄位；也是 Prompt Bridge 貼回的格式。
 - **Content Pack（內容包）**：交換格式的檔案，放在 `content/` 可直接匯入。
@@ -91,7 +91,7 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 
 | 模式 | 說明 | 適用 |
 | :--- | :--- | :--- |
-| A — Prompt Bridge | 產生 Prompt，讓你複製到 Gemini、ChatGPT、Claude 等 Web App 使用，結果再貼回匯入 | AI 出題、對話練習、故事產生 |
+| A — Prompt Bridge | 一鍵複製 Prompt，貼到 Gemini、ChatGPT、Claude 等 Web App 使用，結果再貼回匯入 | AI 出題、對話練習、故事產生 |
 | B — Cloud API | OpenAI 相容端點（Gemini API、OpenRouter、Groq 等），在 `.env.local` 設定 `NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL`、`NOEMA_AI_API_KEY` | AI 出題、造句批改等短文字任務 |
 | C — Local LLM | Ollama / LM Studio 等本地 OpenAI 相容端點 | 離線備援 |
 

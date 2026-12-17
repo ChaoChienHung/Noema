@@ -15,6 +15,89 @@ import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { LangPicker } from '../components/LangPicker.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    intro: '閱讀測驗：以文章題組為單位作答與記分，不拆進單題複習。',
+    hideForm: '收起表單',
+    add: '新增文章題組',
+    empty: (lang?: string) => `還沒有${lang ? ` ${lang} ` : ''}的閱讀文章`,
+    emptyHint: '點上方「新增文章題組」自己建立，或到「內容」匯入帶 Passage 的內容包。',
+    goPacks: '前往內容頁',
+    stats: (q: number, runs: number) => `${q} 題 · 已練習 ${runs} 次`,
+    latest: (c: number, t: number) => ` · 最近成績 ${c}/${t}`,
+    start: '開始閱讀測驗',
+    recent: '最近閱讀紀錄',
+    back: '返回文章列表',
+    score: (c: number, t: number) => `本次成績：${c} / ${t}`,
+    passage: '閱讀文章',
+    noQuestions: '這篇文章目前還沒有符合目前系統語言的題目。',
+    nth: (n: number, instruction: string) => `第 ${n} 題 · ${instruction}`,
+    multi: '可複選',
+    blank: (q: number, b: number) => `第 ${q} 題第 ${b} 格`,
+    write: '寫出答案',
+    right: '答對了',
+    wrong: '再看看文章細節',
+    answer: '正確答案：',
+    grading: '批改並記錄中…',
+    submit: (n: number) => `提交題組（共 ${n} 題）`,
+    again: '重新練習這篇文章',
+    invalid: '請填寫標題、文章、第一題題幹與至少兩個選項，且正解必須完全符合其中一個選項。',
+    formTitle: '建立閱讀文章與第一題（MCQ）',
+    lang: '文章的語言',
+    title: '文章標題',
+    titleHint: '例：At the Café',
+    body: '文章內容',
+    bodyHint: (lang: string) => `貼上${lang}短文…`,
+    q1: '第 1 題題目',
+    q1Hint: '根據文章，主角點了什麼？',
+    options: '選項（每行一個，至少 2 個）',
+    correct: '正確答案（須與上方某一行完全相同）',
+    saving: '儲存中…',
+    create: '建立並開始閱讀測驗',
+  },
+  en: {
+    intro: 'Reading tests are answered and scored per passage, not split into the review queue.',
+    hideForm: 'Hide form',
+    add: 'Add passage',
+    empty: (lang?: string) => `No ${lang ? `${lang} ` : ''}reading passages yet`,
+    emptyHint: 'Create one with “Add passage” above, or import a content pack with passages in Content.',
+    goPacks: 'Go to Content',
+    stats: (q: number, runs: number) => `${q} question${q === 1 ? '' : 's'} · practiced ${runs} time${runs === 1 ? '' : 's'}`,
+    latest: (c: number, t: number) => ` · last score ${c}/${t}`,
+    start: 'Start reading test',
+    recent: 'Recent reading',
+    back: 'Back to passages',
+    score: (c: number, t: number) => `Score: ${c} / ${t}`,
+    passage: 'Passage',
+    noQuestions: 'This passage has no questions for the current system language yet.',
+    nth: (n: number, instruction: string) => `Question ${n} · ${instruction}`,
+    multi: 'Choose all that apply',
+    blank: (q: number, b: number) => `Question ${q}, blank ${b}`,
+    write: 'Write your answer',
+    right: 'Correct',
+    wrong: 'Check the passage again',
+    answer: 'Answer: ',
+    grading: 'Grading and saving…',
+    submit: (n: number) => `Submit (${n} question${n === 1 ? '' : 's'})`,
+    again: 'Practice this passage again',
+    invalid: 'Fill in the title, passage, first question and at least two options; the answer must match one option exactly.',
+    formTitle: 'Create a passage and its first question (multiple choice)',
+    lang: 'Passage language',
+    title: 'Title',
+    titleHint: 'e.g. At the Café',
+    body: 'Passage',
+    bodyHint: (lang: string) => `Paste a short text in ${lang}…`,
+    q1: 'Question 1',
+    q1Hint: 'According to the passage, what did they order?',
+    options: 'Options (one per line, at least 2)',
+    correct: 'Answer (must match one line above exactly)',
+    saving: 'Saving…',
+    create: 'Create and start',
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -34,9 +117,10 @@ interface GradedQuestion {
 
 /**
  * 閱讀測驗（題組模式，零 AI 依賴）：
- * 以「文章（Passage）+ 題組」為單位一次作答與計分，紀錄存於 practiceSessions（不進 SM-2）。
+ * 以「文章（Passage）+ 題組」為單位一次作答與計分，紀錄存於 practiceSessions（不進複習排程）。
  */
 export function ReadingView({ graph, practiceSessions, settings, updateSettings, onChange, onOpenPacks }: Props) {
+  const m = useMessages(M)
   const { langs, systemLang } = settings
   const [activeId, setActiveId] = useState<string>()
   const [creating, setCreating] = useState(false)
@@ -80,11 +164,11 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
       <div className="row spread">
         <div>
           <p className="muted small">
-            閱讀測驗：以文章題組為單位作答與記分，不拆進 SM-2 單題流。
+            {m.intro}
           </p>
         </div>
         <button className={creating ? '' : 'primary'} onClick={() => setCreating((v) => !v)}>
-          {creating ? '收起表單' : '新增文章題組'}
+          {creating ? m.hideForm : m.add}
         </button>
       </div>
 
@@ -106,15 +190,15 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
           <span className="empty-icon">
             <Icon name="package" size={28} />
           </span>
-          <h2>還沒有{langs.length === 1 ? ` ${languageName(langs[0])} ` : ''}的閱讀文章</h2>
-          <p className="muted">點上方「新增文章題組」自己建立，或到「內容」匯入帶 Passage 的內容包。</p>
+          <h2>{m.empty(langs.length === 1 ? languageName(langs[0]) : undefined)}</h2>
+          <p className="muted">{m.emptyHint}</p>
           <div className="row">
             {!creating && (
               <button className="primary" onClick={() => setCreating(true)}>
-                新增文章題組
+                {m.add}
               </button>
             )}
-            <button onClick={onOpenPacks}>前往內容頁</button>
+            <button onClick={onOpenPacks}>{m.goPacks}</button>
           </div>
         </div>
       ) : (
@@ -129,12 +213,12 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
                   <div>
                     <h3>{p.title}</h3>
                     <p className="muted small">
-                      {qs.length} 題 · 已練習 {runs.length} 次
-                      {latest?.score ? ` · 最近成績 ${latest.score.correct}/${latest.score.total}` : ''}
+                      {m.stats(qs.length, runs.length)}
+                      {latest?.score ? m.latest(latest.score.correct, latest.score.total) : ''}
                     </p>
                   </div>
                   <button className="primary" onClick={() => setActiveId(p.id)}>
-                    開始閱讀測驗
+                    {m.start}
                   </button>
                 </div>
                 <p className="passage-snippet" lang={p.lang}>
@@ -148,7 +232,7 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
 
       {readingHistory.length > 0 && (
         <div className="panel">
-          <h3>最近閱讀紀錄</h3>
+          <h3>{m.recent}</h3>
           <ul className="session-list">
             {readingHistory.slice(0, 8).map((s) => (
               <li key={s.id} className="session-row">
@@ -185,6 +269,7 @@ function PassageRunner({
   onBack: () => void
   onSaved: () => Promise<void>
 }) {
+  const m = useMessages(M)
   const exercises = useMemo(
     () => questions.map((q) => ({ question: q, exercise: questionExercise(q, { graph, systemLang: settings.systemLang }) })),
     [questions, graph, settings.systemLang],
@@ -261,17 +346,17 @@ function PassageRunner({
       <div className="row spread">
         <button onClick={onBack}>
           <Icon name="back" size={16} />
-          返回文章列表
+          {m.back}
         </button>
         {score && (
           <span className="pill tabular">
-            本次成績：{score.correct} / {score.total}
+            {m.score(score.correct, score.total)}
           </span>
         )}
       </div>
 
       <article className="panel passage-article">
-        <p className="card-kicker">{languageName(passage.lang)} · 閱讀文章</p>
+        <p className="card-kicker">{languageName(passage.lang)} · {m.passage}</p>
         <h2 lang={passage.lang}>{passage.title}</h2>
         <div className="passage-body" lang={passage.lang}>
           {passage.body.split(/\n+/).map((para, i) => (
@@ -282,7 +367,7 @@ function PassageRunner({
 
       {exercises.length === 0 ? (
         <div className="panel">
-          <p className="muted">這篇文章目前還沒有符合目前系統語言的題目。</p>
+          <p className="muted">{m.noQuestions}</p>
         </div>
       ) : (
         <div className="passage-questions">
@@ -298,7 +383,7 @@ function PassageRunner({
                 }
               >
                 <p className="exercise-instruction">
-                  第 {idx + 1} 題 · {exercise.instruction}
+                  {m.nth(idx + 1, exercise.instruction)}
                 </p>
 
                 {exercise.kind === 'choice' && (
@@ -341,7 +426,7 @@ function PassageRunner({
                     <div className="exercise-prompt" lang={exercise.lang}>
                       {exercise.prompt}
                     </div>
-                    <div className="options" role="group" aria-label="可複選">
+                    <div className="options" role="group" aria-label={m.multi}>
                       {exercise.options.map((opt, oi) => {
                         const selected = (multis[question.id] ?? []).includes(opt)
                         const isAnswer = exercise.answers.includes(opt)
@@ -390,7 +475,7 @@ function PassageRunner({
                         <input
                           key={si}
                           className="blank-input"
-                          aria-label={`第 ${idx + 1} 題第 ${seg.blank + 1} 格`}
+                          aria-label={m.blank(idx + 1, seg.blank + 1)}
                           readOnly={Boolean(outcome)}
                           size={Math.max(4, exercise.blanks[seg.blank][0].length + 1)}
                           value={(blanks[question.id] ?? [])[seg.blank] ?? ''}
@@ -414,7 +499,7 @@ function PassageRunner({
                       className="write-input"
                       lang={exercise.lang}
                       readOnly={Boolean(outcome)}
-                      placeholder="寫出答案"
+                      placeholder={m.write}
                       value={writes[question.id] ?? ''}
                       onChange={(e) => setWrites((prev) => ({ ...prev, [question.id]: e.target.value }))}
                     />
@@ -425,11 +510,11 @@ function PassageRunner({
                   <div className="feedback" role="status">
                     <p className="feedback-title">
                       <Icon name={outcome.correct ? 'check' : 'close'} size={16} />
-                      {outcome.correct ? '答對了' : '再看看文章細節'}
+                      {outcome.correct ? m.right : m.wrong}
                     </p>
                     {!outcome.correct && (
                       <p>
-                        正確答案：<strong lang={exercise.lang}>{outcome.correctAnswer}</strong>
+                        {m.answer}<strong lang={exercise.lang}>{outcome.correctAnswer}</strong>
                       </p>
                     )}
                     {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
@@ -442,11 +527,11 @@ function PassageRunner({
           <div className="row">
             {!graded ? (
               <button className="primary" disabled={busy} onClick={() => void submitSet()}>
-                {busy ? '批改並記錄中…' : `提交題組（共 ${exercises.length} 題）`}
+                {busy ? m.grading : m.submit(exercises.length)}
               </button>
             ) : (
               <button className="primary" onClick={reset}>
-                重新練習這篇文章
+                {m.again}
               </button>
             )}
           </div>
@@ -468,6 +553,7 @@ function QuickPassageForm({
   systemLang: string
   onCreated: (passageId: string) => Promise<void>
 }) {
+  const m = useMessages(M)
   const [learnLang, setLearnLang] = useState(initialLang)
   const [title, setTitle] = useState('')
   const [body, setBody] = useState('')
@@ -485,7 +571,7 @@ function QuickPassageForm({
       .map((s) => s.trim())
       .filter(Boolean)
     if (!title.trim() || !body.trim() || !prompt.trim() || options.length < 2 || !options.includes(answer.trim())) {
-      setError('請填寫標題、文章、第一題題幹與至少兩個選項，且正解必須完全符合其中一個選項。')
+      setError(m.invalid)
       return
     }
     const slug = `${Date.now().toString(36)}`
@@ -525,9 +611,9 @@ function QuickPassageForm({
 
   return (
     <form className="panel" onSubmit={(e) => void submit(e)}>
-      <h3>建立閱讀文章與第一題（MCQ）</h3>
+      <h3>{m.formTitle}</h3>
       <LangPicker
-        label="文章的語言"
+        label={m.lang}
         value={learnLang}
         onChange={(lang) => {
           setLearnLang(lang)
@@ -535,29 +621,29 @@ function QuickPassageForm({
         }}
       />
       <label className="field">
-        <span>文章標題</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="例：At the Café" />
+        <span>{m.title}</span>
+        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={m.titleHint} />
       </label>
       <label className="field">
-        <span>文章內容</span>
-        <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder={`貼上${languageName(learnLang)}短文…`} />
+        <span>{m.body}</span>
+        <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder={m.bodyHint(languageName(learnLang))} />
       </label>
       <label className="field">
-        <span>第 1 題題目</span>
-        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder="根據文章，主角點了什麼？" />
+        <span>{m.q1}</span>
+        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={m.q1Hint} />
       </label>
       <label className="field">
-        <span>選項（每行一個，至少 2 個）</span>
+        <span>{m.options}</span>
         <textarea rows={3} value={optionsText} onChange={(e) => setOptionsText(e.target.value)} placeholder={'Coffee\nTea\nJuice'} />
       </label>
       <label className="field">
-        <span>正確答案（須與上方某一行完全相同）</span>
+        <span>{m.correct}</span>
         <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Coffee" />
       </label>
       {error && <p className="error-text">{error}</p>}
       <div className="row">
         <button className="primary" type="submit" disabled={busy}>
-          {busy ? '儲存中…' : '建立並開始閱讀測驗'}
+          {busy ? m.saving : m.create}
         </button>
       </div>
     </form>

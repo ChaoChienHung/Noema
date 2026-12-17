@@ -2,6 +2,37 @@ import { useEffect, useId, useRef, useState } from 'react'
 import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { Icon } from './Icon.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    multi: '可複選',
+    blank: (n: number) => `第 ${n} 格`,
+    rewrite: '寫出改好的句子',
+    right: '答對了',
+    wrong: '再想想',
+    answer: '正確答案：',
+    next: '繼續',
+    hint: '提示',
+    play: (text: string) => `播放 ${text}`,
+    playTitle: '播放',
+    check: '檢查',
+  },
+  en: {
+    multi: 'Choose all that apply',
+    blank: (n: number) => `Blank ${n}`,
+    rewrite: 'Write the corrected sentence',
+    right: 'Correct',
+    wrong: 'Not quite',
+    answer: 'Answer: ',
+    next: 'Continue',
+    hint: 'Hint',
+    play: (text: string) => `Play ${text}`,
+    playTitle: 'Play',
+    check: 'Check',
+  },
+})
 
 interface Props {
   exercise: Exercise
@@ -22,6 +53,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 對答案後顯示回饋與解析，再按 Enter 或「繼續」。
  */
 export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
+  const m = useMessages(M)
   const [chosen, setChosen] = useState<string>()
   const [values, setValues] = useState<string[]>([])
   /** 多選題目前勾選的選項 */
@@ -131,7 +163,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
         <div className={promptClass(exercise.prompt)} lang={exercise.lang}>
           {exercise.prompt}
         </div>
-        <div className="options" role="group" aria-label="可複選">
+        <div className="options" role="group" aria-label={m.multi}>
           {exercise.options.map((option, i) => {
             const isPicked = picked.includes(option)
             const isAnswer = exercise.answers.includes(option)
@@ -187,7 +219,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
                 key={i}
                 ref={seg.blank === 0 ? firstInput : undefined}
                 className="blank-input"
-                aria-label={`第 ${seg.blank + 1} 格`}
+                aria-label={m.blank(seg.blank + 1)}
                 placeholder={blankSpellingHint(exercise.blanks[seg.blank])}
                 autoComplete="off"
                 autoCapitalize="off"
@@ -225,7 +257,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           ref={firstInput}
           className="write-input"
           lang={exercise.lang}
-          placeholder="寫出改好的句子"
+          placeholder={m.rewrite}
           autoComplete="off"
           autoCapitalize="off"
           spellCheck={false}
@@ -243,17 +275,17 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
       <>
         <p className="feedback-title">
           <Icon name={correct ? 'check' : 'close'} size={16} />
-          {correct ? '答對了' : '再想想'}
+          {correct ? m.right : m.wrong}
         </p>
         {!correct && (
           <p>
-            正確答案：
+            {m.answer}
             <strong lang={exercise.lang}>{correctAnswer}</strong>
           </p>
         )}
         {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
         <button ref={live ? nextButton : undefined} className="primary next" disabled={busy || !live} onClick={onNext} tabIndex={live ? 0 : -1}>
-          繼續 <kbd>Enter</kbd>
+          {m.next} <kbd>Enter</kbd>
         </button>
       </>
     )
@@ -265,11 +297,11 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
         <p className="exercise-instruction">{exercise.instruction}</p>
         {exercise.hint && !checked && (
           <button type="button" className="link small exercise-hint-toggle" aria-expanded={showHint} onClick={() => setShowHint((shown) => !shown)}>
-            提示
+            {m.hint}
           </button>
         )}
         {canSpeak() && audio && (
-          <button className="icon-button" aria-label={`播放 ${audio}`} title="播放" onClick={() => speak(audio, exercise.lang)}>
+          <button className="icon-button" aria-label={m.play(audio)} title={m.playTitle} onClick={() => speak(audio, exercise.lang)}>
             <Icon name="volume" size={16} />
           </button>
         )}
@@ -293,7 +325,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
             )}
             {needsCheck && (
               <button className="primary check" type="submit" form={formId} disabled={exercise.kind === 'multi' && !picked.length}>
-                檢查 <kbd>Enter</kbd>
+                {m.check} <kbd>Enter</kbd>
               </button>
             )}
           </div>

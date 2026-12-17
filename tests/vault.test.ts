@@ -47,11 +47,11 @@ describe('Vault 匯入/匯出', () => {
   it('複習逐筆記錄日期、評分與首次學習，且不進內容匯出', async () => {
     await post('/api/import', { file: await sampleFile() })
     const item = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }
-    expect((await post('/api/review', { ...item, rating: 4 })).status).toBe(200)
-    expect((await post('/api/review', { ...item, rating: 1 })).status).toBe(200)
-    const log = await (await app.request('/api/review-log')).json() as Array<{ date: string; rating: number; firstReview: boolean }>
+    expect((await post('/api/review', { ...item, grade: 3 })).status).toBe(200)
+    expect((await post('/api/review', { ...item, grade: 1 })).status).toBe(200)
+    const log = await (await app.request('/api/review-log')).json() as Array<{ date: string; grade: number; firstReview: boolean }>
     expect(log).toHaveLength(2)
-    expect(log.map((e) => [e.rating, e.firstReview])).toEqual([[4, true], [1, false]])
+    expect(log.map((e) => [e.grade, e.firstReview])).toEqual([[3, true], [1, false]])
     expect(log[0].date).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     expect((await readFile(path.join(dir, 'progress', 'review-log.jsonl'), 'utf8')).trim().split('\n')).toHaveLength(2)
     const exported = await (await app.request('/api/export')).json()
@@ -61,12 +61,12 @@ describe('Vault 匯入/匯出', () => {
   it('舊的複習狀態不被算作第一次，損壞的紀錄不會改變進度', async () => {
     await post('/api/import', { file: await sampleFile() })
     const item = { itemType: 'sense' as const, itemId: 'sense.id.nasi.cooked' }
-    await vault.saveProgress([{ ...item, easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-01-01', lastReviewedAt: '2025-12-31T00:00:00.000Z' }])
-    expect((await post('/api/review', { ...item, rating: 4 })).status).toBe(200)
+    await vault.saveProgress([{ ...item, difficulty: 5, intervalDays: 1, reps: 1, dueDate: '2026-01-01', lastReviewedAt: '2025-12-31T00:00:00.000Z' }])
+    expect((await post('/api/review', { ...item, grade: 3 })).status).toBe(200)
     expect((await vault.loadReviewLog())[0].firstReview).toBe(false)
     const before = await vault.loadProgress()
     await writeFile(path.join(dir, 'progress', 'review-log.jsonl'), '{壞掉}\n')
-    expect((await post('/api/review', { ...item, rating: 4 })).status).toBeGreaterThanOrEqual(400)
+    expect((await post('/api/review', { ...item, grade: 3 })).status).toBeGreaterThanOrEqual(400)
     expect(await vault.loadProgress()).toEqual(before)
   })
   it('round-trip：匯入 → 匯出 → 匯入到新的 Vault，內容相同', async () => {
@@ -148,7 +148,7 @@ describe('Vault 匯入/匯出', () => {
 
   it('匯出內容不含進度；進度另外匯出', async () => {
     await post('/api/import', { file: await sampleFile() })
-    await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.cooked', rating: 4 })
+    await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.cooked', grade: 3 })
     const exported = await (await app.request('/api/export')).json()
     expect(JSON.stringify(exported)).not.toContain('easeFactor')
     const progress = (await (await app.request('/api/export/progress')).json()) as any
@@ -212,59 +212,71 @@ describe("學習路線", () => {
 describe('複習', () => {
   it('更新進度檔', async () => {
     await post('/api/import', { file: await sampleFile() })
-    const res = await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.cooked', rating: 4 })
-    expect(res.json.repetitions).toBe(1)
+    const res = await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.cooked', grade: 3 })
+    expect(res.json).toMatchObject({ reps: 1, intervalDays: 3 })
     expect(await vault.loadProgress()).toHaveLength(1)
   })
 
   it('同一個詞的不同詞義各是一張卡，進度分開記', async () => {
     await post('/api/import', { file: await sampleFile() })
-    await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.cooked', rating: 4 })
-    await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.meal', rating: 1 })
+    await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.cooked', grade: 3 })
+    await post('/api/review', { itemType: 'sense', itemId: 'sense.id.nasi.meal', grade: 1 })
     const states = await vault.loadProgress()
-    expect(states.map((s) => [s.itemId, s.repetitions])).toEqual([
-      ['sense.id.nasi.cooked', 1],
-      ['sense.id.nasi.meal', 0],
+    expect(states.map((s) => [s.itemId, s.reps, s.intervalDays])).toEqual([
+      ['sense.id.nasi.cooked', 1, 3],
+      ['sense.id.nasi.meal', 1, 1],
     ])
   })
 
   it('複習字母', async () => {
     await post('/api/import', { file: await koCourse() })
-    expect((await post('/api/review', { itemType: 'symbol', itemId: 'sym.ko.g', rating: 4 })).status).toBe(200)
+    expect((await post('/api/review', { itemType: 'symbol', itemId: 'sym.ko.g', grade: 3 })).status).toBe(200)
     expect((await vault.loadProgress()).map((s) => [s.itemType, s.itemId])).toEqual([['symbol', 'sym.ko.g']])
-    expect((await post('/api/review', { itemType: 'symbol', itemId: 'sym.ko.nope', rating: 4 })).status).toBe(404)
+    expect((await post('/api/review', { itemType: 'symbol', itemId: 'sym.ko.nope', grade: 3 })).status).toBe(404)
   })
 
-  it('標成已熟練、取消時接續或重新計算', async () => {
+  it('封存（排程保留）、取消封存接著原本的進度', async () => {
     await post('/api/import', { file: await sampleFile() })
     const item = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }
-    await post('/api/review', { ...item, rating: 4 })
-    await post('/api/review', { ...item, rating: 4 })
-    expect((await post('/api/progress/mastered', { ...item, mastered: true })).json.mastered).toBe(true)
-    const kept = (await post('/api/progress/mastered', { ...item, mastered: false })).json
-    expect([kept.repetitions, kept.mastered]).toEqual([2, undefined])
-    await post('/api/progress/mastered', { ...item, mastered: true })
-    const restarted = (await post('/api/progress/mastered', { ...item, mastered: false, restart: true })).json
-    expect([restarted.repetitions, restarted.intervalDays]).toEqual([0, 0])
-    expect((await post('/api/progress/mastered', { ...item, itemId: 'nope', mastered: true })).status).toBe(404)
+    await post('/api/review', { ...item, grade: 3 })
+    const before = (await post('/api/review', { ...item, grade: 3 })).json
+    expect((await post('/api/progress/archived', { ...item, archived: true })).json).toEqual({ ...before, archived: true })
+    expect((await post('/api/progress/archived', { ...item, archived: false })).json).toEqual(before)
+    expect((await post('/api/progress/archived', { ...item, itemId: 'nope', archived: true })).status).toBe(404)
+    expect((await post('/api/review', { ...item, grade: 5 })).status).toBe(400)
   })
 
-  it('就緒的卡一次加入複習：今天開始；已有進度的不動', async () => {
+  it('封存的卡一次加入複習：新卡今天開始、手動封存的接著進度；複習中的不動', async () => {
     await post('/api/import', { file: await sampleFile() })
     const reviewed = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }
-    await post('/api/review', { ...reviewed, rating: 4 })
+    await post('/api/review', { ...reviewed, grade: 3 })
     const res = await post('/api/progress/start', { items: [reviewed, { itemType: 'sense', itemId: 'sense.id.nasi.meal' }] })
     expect(res.json.started).toBe(1)
     const states = await vault.loadProgress()
-    expect(states.find((s) => s.itemId === 'sense.id.nasi.cooked')!.repetitions).toBe(1)
-    expect(states.find((s) => s.itemId === 'sense.id.nasi.meal')).toMatchObject({ repetitions: 0 })
+    expect(states.find((s) => s.itemId === 'sense.id.nasi.cooked')!.reps).toBe(1)
+    expect(states.find((s) => s.itemId === 'sense.id.nasi.meal')).toMatchObject({ reps: 0 })
     expect((await post('/api/progress/start', { items: [{ itemType: 'sense', itemId: 'nope' }] })).status).toBe(404)
+  })
+
+  it('多選：一次封存（只動複習中的），再一次加入複習', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const reviewing = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }
+    const unstarted = { itemType: 'sense', itemId: 'sense.id.nasi.meal' }
+    await post('/api/review', { ...reviewing, grade: 3 })
+    expect((await post('/api/progress/archive', { items: [reviewing, unstarted] })).json.changed).toBe(1)
+    let states = await vault.loadProgress()
+    expect(states.find((s) => s.itemId === reviewing.itemId)).toMatchObject({ archived: true, reps: 1 })
+    expect(states.find((s) => s.itemId === unstarted.itemId)).toBeUndefined()
+    expect((await post('/api/progress/start', { items: [reviewing, unstarted] })).json.started).toBe(2)
+    states = await vault.loadProgress()
+    expect(states.find((s) => s.itemId === reviewing.itemId)).toMatchObject({ reps: 1 })
+    expect(states.some((s) => s.archived)).toBe(false)
   })
 
   it('不存在的項目回 404；舊的 concept 類型回 400', async () => {
     await post('/api/import', { file: await sampleFile() })
-    expect((await post('/api/review', { itemType: 'sense', itemId: 'nope', rating: 4 })).status).toBe(404)
-    expect((await post('/api/review', { itemType: 'concept', itemId: 'concept.water', rating: 4 })).status).toBe(400)
+    expect((await post('/api/review', { itemType: 'sense', itemId: 'nope', grade: 3 })).status).toBe(404)
+    expect((await post('/api/review', { itemType: 'concept', itemId: 'concept.water', grade: 3 })).status).toBe(400)
   })
 })
 
@@ -324,7 +336,7 @@ describe('拆開多個詞寫在一起的詞', () => {
         senses: [{ id: 's.zh', lexemeId: 'l.zh.x' }],
       })
       await write('progress/review-states.json', [
-        { itemType: 'sense', itemId: 's.zh', easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-12-20' },
+        { itemType: 'sense', itemId: 's.zh', difficulty: 5, intervalDays: 1, reps: 1, dueDate: '2026-12-20' },
       ])
       const v = new Vault(root)
       await v.init()

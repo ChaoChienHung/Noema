@@ -1,9 +1,24 @@
 import { useState } from 'react'
-import { CORRECT_RATING, WRONG_RATING, type Exercise } from '../../shared/exercise.ts'
+import { CORRECT_GRADE, WRONG_GRADE, type Exercise } from '../../shared/exercise.ts'
 import type { ReviewAnchor } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
 import { ExerciseCard } from './ExerciseCard.tsx'
 import { Icon } from './Icon.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    done: '這一集練完了',
+    score: (right: number, total: number) => `第一次就答對 ${right} / ${total} 題。練過的內容會依記憶排程出現在「複習」。`,
+    quit: '離開練習',
+  },
+  en: {
+    done: 'Episode complete',
+    score: (right: number, total: number) => `${right} / ${total} right on the first try. What you practiced comes back in Review on its memory schedule.`,
+    quit: 'Leave practice',
+  },
+})
 
 interface Props {
   exercises: Exercise[]
@@ -21,6 +36,7 @@ interface Props {
  * 答錯的題目排到最後再出一次，直到全部答對。
  */
 export function PracticeSession({ exercises, anchor, onFinish, finishActions, onQuit }: Props) {
+  const m = useMessages(M)
   const [queue, setQueue] = useState(exercises)
   const [attempt, setAttempt] = useState(0)
   const [firstTry, setFirstTry] = useState<Record<string, boolean>>({})
@@ -33,7 +49,7 @@ export function PracticeSession({ exercises, anchor, onFinish, finishActions, on
     if (ex.itemId in firstTry) return
     setFirstTry((prev) => ({ ...prev, [ex.itemId]: correct }))
     try {
-      await api.review(ex.itemType, ex.itemId, correct ? CORRECT_RATING : WRONG_RATING, anchor)
+      await api.review(ex.itemType, ex.itemId, correct ? CORRECT_GRADE : WRONG_GRADE, anchor)
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err))
     }
@@ -57,9 +73,9 @@ export function PracticeSession({ exercises, anchor, onFinish, finishActions, on
         <span className="empty-icon">
           <Icon name="check" size={28} />
         </span>
-        <h3>這一集練完了</h3>
+        <h3>{m.done}</h3>
         <p className="muted">
-          第一次就答對 {right} / {exercises.length} 題。練過的內容會依記憶排程出現在「複習」。
+          {m.score(right, exercises.length)}
         </p>
         <div className="row">{finishActions}</div>
       </div>
@@ -69,7 +85,7 @@ export function PracticeSession({ exercises, anchor, onFinish, finishActions, on
   return (
     <div className="practice">
       <div className="practice-bar">
-        <button className="icon-button" aria-label="離開練習" title="離開練習" onClick={onQuit}>
+        <button className="icon-button" aria-label={m.quit} title={m.quit} onClick={onQuit}>
           <Icon name="close" size={16} />
         </button>
         <div className="progress-track">

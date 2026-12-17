@@ -1,4 +1,5 @@
 import { languageName } from '../shared/languages.ts'
+import { defineMessages, messagesFor, type UiLang } from '../shared/i18n.ts'
 
 /**
  * content/ 裡隨 Noema 附帶的內容包，建置時一起打包，在「內容包」分頁列出。使用者按下才匯入，不自動寫進 Vault。
@@ -16,8 +17,14 @@ export interface ContentPack {
   data: Record<string, unknown>
 }
 
-const PACK_LABELS: Record<string, string> = {
-  'sample-food.json': '範例：食物與基本形容詞',
+const PACK_LABELS = defineMessages<Readonly<Record<string, string>>>({
+  'zh-Hant': { 'sample-food.json': '範例：食物與基本形容詞' },
+  en: { 'sample-food.json': 'Sample: food and basic adjectives' },
+})
+
+/** 主題內容包的名稱（跟著介面語言）；語言包顯示語言名稱 */
+export function packLabel(pack: ContentPack, lang: UiLang): string {
+  return pack.lang ? languageName(pack.lang) : (messagesFor(PACK_LABELS, lang)[pack.path] ?? pack.path)
 }
 
 const entries = Object.entries(modules).map(([file, data]) => ({ path: file.replace('../content/', ''), data }))
@@ -30,11 +37,11 @@ export const CONTENT_PACKS: ContentPack[] = entries
     if (course) {
       return {
         path,
-        label: `${languageName(course[1])} 學習路線`,
+        label: languageName(course[1]),
         lang: course[1],
         data: { ...data, stories: [...((data.stories as unknown[]) ?? []), ...stories] },
       }
     }
-    return { path, label: PACK_LABELS[path] ?? path, data }
+    return { path, label: PACK_LABELS['zh-Hant'][path] ?? path, data }
   })
   .sort((a, b) => Number(a.lang !== undefined) - Number(b.lang !== undefined) || a.label.localeCompare(b.label))

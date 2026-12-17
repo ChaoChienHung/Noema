@@ -1,10 +1,10 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { reviewKey } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
-import { RATING_BUTTONS, review, shouldAskMastered, toDateString, type Rating } from '../../shared/srs.ts'
-import { CORRECT_RATING, WRONG_RATING, questionExercise, symbolExercise } from '../../shared/exercise.ts'
+import { GRADE_BUTTONS, GRADE_LABELS, MAX_MASTERY_LEVEL, masteryOf, review, toDateString, type Grade } from '../../shared/srs.ts'
+import { CORRECT_GRADE, WRONG_GRADE, questionExercise, symbolExercise } from '../../shared/exercise.ts'
 import { api, ApiError } from '../api.ts'
 import { SenseGroup } from '../components/WordDetail.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
@@ -17,6 +17,79 @@ import { FilterPicker } from '../components/FilterPicker.tsx'
 import { senseTitle } from '../senseLabel.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { canSpeak, speak } from '../speech.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    filters: { all: '全部', sense: '單字卡', mcq: '選擇題', multi_select: '多選題', fill_in_blank: '填空題', transform: '句子改寫', symbol: '字母' } as Record<ReviewFilter, string>,
+    days: (n: number) => `${n} 天`,
+    months: (n: number) => `${n} 個月`,
+    years: (n: string) => `${n} 年`,
+    graduate: (label: ReactNode) => <>{label} 已熟練了！</>,
+    graduateHint: '已熟練的卡照樣留在複習裡，大約每半年出現一次。不想再複習可以在「卡庫」封存（字母與題目在「內容」）。',
+    gotIt: '知道了',
+    types: '題型',
+    today: '今天',
+    progress: (done: number, left: number) => `今天已複習 ${done} 題，還有 ${left} 題`,
+    due: '到期',
+    reviewing: '複習中',
+    mastered: '已熟練',
+    buried: (n: number) => `同一個詞今天只出一張，${n} 張延到明天。`,
+    allDone: (what: string | undefined) => `今天的${what ?? '複習'}都完成了`,
+    total: (n: number, cards: boolean) => `共 ${n} ${cards ? '張' : '題'}，明天再來。`,
+    showAllDue: (n: number) => `看全部題型（還有 ${n} 項到期）`,
+    noneChosen: '沒有選題型',
+    nothingYet: (what: string | undefined) => `還沒有${what ?? '複習項目'}`,
+    chooseTypes: '在右邊的「題型」選要複習哪些。',
+    addWords: '到「卡庫」新增單字，或載入內容包。',
+    howItWorks: '「卡庫」新增的單字卡、「內容」頁的字母與題目，會依記憶排程（FSRS）回到這裡。',
+    showAll: '查看全部',
+    goWords: '前往卡庫新增單字',
+    goPacks: '前往內容頁',
+    noExercise: '這個項目沒有足夠的資料出題。',
+    card: '單字卡',
+    otherSenses: (form: string, n: number) => `「${form}」還有 ${n} 個其他意思，在卡庫裡看。`,
+    play: (text: string) => `播放 ${text}`,
+    playTitle: '播放',
+    details: '詳細',
+    reveal: '顯示答案',
+  },
+  en: {
+    filters: { all: 'All', sense: 'Word cards', mcq: 'Multiple choice', multi_select: 'Select all', fill_in_blank: 'Fill in the blank', transform: 'Rewrite', symbol: 'Letters' } as Record<ReviewFilter, string>,
+    days: (n: number) => `${n}d`,
+    months: (n: number) => `${n}mo`,
+    years: (n: string) => `${n}y`,
+    graduate: (label: ReactNode) => <>{label} is mastered!</>,
+    graduateHint: 'Mastered cards stay in review and come back about every six months. To stop reviewing one, archive it in Library (letters and questions in Content).',
+    gotIt: 'Got it',
+    types: 'Types',
+    today: 'Today',
+    progress: (done: number, left: number) => `${done} reviewed today, ${left} to go`,
+    due: 'Due',
+    reviewing: 'Reviewing',
+    mastered: 'Mastered',
+    buried: (n: number) => `One card per word per day; ${n} moved to tomorrow.`,
+    allDone: (what: string | undefined) => `${what ? `${what}: all` : 'All'} done for today`,
+    total: (n: number, cards: boolean) => `${n} ${cards ? 'card' : 'item'}${n === 1 ? '' : 's'}. See you tomorrow.`,
+    showAllDue: (n: number) => `Show all types (${n} more due)`,
+    noneChosen: 'No types selected',
+    nothingYet: (what: string | undefined) => `No ${what?.toLowerCase() ?? 'review items'} yet`,
+    chooseTypes: 'Pick what to review under “Types” on the right.',
+    addWords: 'Add words in Library, or load a content pack.',
+    howItWorks: 'Word cards from Library and letters and questions from Content come back here on a memory schedule (FSRS).',
+    showAll: 'Show all',
+    goWords: 'Add words in Library',
+    goPacks: 'Go to Content',
+    noExercise: "There isn't enough data to make an exercise from this item.",
+    card: 'Word card',
+    otherSenses: (form: string, n: number) => `“${form}” has ${n} other meaning${n === 1 ? '' : 's'}; see them in Library.`,
+    play: (text: string) => `Play ${text}`,
+    playTitle: 'Play',
+    details: 'Details',
+    reveal: 'Show answer',
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -31,25 +104,16 @@ interface Props {
   onOpenWords: () => void
 }
 
-const FILTER_LABELS: Record<ReviewFilter, string> = {
-  all: '全部',
-  sense: '單字卡',
-  mcq: '選擇題',
-  multi_select: '多選題',
-  fill_in_blank: '填空題',
-  transform: '句子改寫',
-  symbol: '字母',
-}
-const RATING_CLASS: Record<Rating, string> = { 0: 'again', 1: 'again', 2: 'again', 3: 'hard', 4: 'good', 5: 'easy' }
+const GRADE_CLASS: Record<Grade, string> = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' }
 
 /** 評分後卡片滑出去的時間（和 app.css 的 .flashcard.leaving 一致） */
 const LEAVE_MS = 220
 const wait = (ms: number) => new Promise<void>((resolve) => setTimeout(resolve, ms))
 
-function formatInterval(days: number): string {
-  if (days < 30) return `${days} 天`
-  if (days < 365) return `${Math.round(days / 30)} 個月`
-  return `${(days / 365).toFixed(1)} 年`
+function formatInterval(days: number, m: (typeof M)['en']): string {
+  if (days < 30) return m.days(days)
+  if (days < 365) return m.months(Math.round(days / 30))
+  return m.years((days / 365).toFixed(1))
 }
 
 /** 正在打字時不攔截快捷鍵。 */
@@ -58,10 +122,13 @@ function isTyping(target: EventTarget | null): boolean {
 }
 
 /**
- * 複習模式（SM-2 單題流）：一題一題依記憶排程複習單字卡、選擇題、填空題、句子改寫與字母。
- * 只用 SM-2 追蹤「複習中」與「已熟練（已完成）」，不另建排程任務。
+ * 複習模式（單題流）：一題一題依記憶排程（FSRS）複習單字卡、選擇題、填空題、句子改寫與字母。
+ * 卡片剛升到已熟練（熟練度 6）時提示一下；已熟練只是標記，照樣排程。
  */
 export function ReviewView({ graph, queue, progress, settings, updateSettings, railSlot, onChange, onOpenPacks, onOpenWords }: Props) {
+  const m = useMessages(M)
+  const FILTER_LABELS = m.filters
+  const gradeLabels = useMessages(GRADE_LABELS)
   const [revealed, setRevealed] = useState(false)
   /** 從卡背點開的別張卡（書籤棧）；空的＝沒開 */
   const [peek, setPeek] = useState<Trail>([])
@@ -70,10 +137,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const [leaving, setLeaving] = useState(false)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
-  /** 剛複習完、下次間隔超過一年的項目：問使用者要不要標成已熟練 */
-  const [ask, setAsk] = useState<{ state: ReviewState; label: string }>()
+  /** 剛升到已熟練的項目：提示一下 */
+  const [ask, setAsk] = useState<{ label: string }>()
 
-  const { dueByFilter, totalByFilter, doneTodayTotal, sm2Counts, buriedWords } = queue
+  const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords } = queue
   // 題型篩選（多選）：只列有題目的題型；沒存是全部題型
   const types = useMemo(() => REVIEW_TYPES.filter((t) => totalByFilter[t] > 0), [totalByFilter])
   const chosen = useMemo(
@@ -112,8 +179,16 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           : current.word.lexeme.form
   const previous = item ? progress.find((s) => reviewKey(s) === reviewKey(item)) : undefined
 
+  /** 這次評分讓卡片升到已熟練時提示 */
+  const noteMastered = useCallback(
+    (next: ReviewState) => {
+      if (masteryOf(previous) < MAX_MASTERY_LEVEL && masteryOf(next) >= MAX_MASTERY_LEVEL) setAsk({ label: currentLabel })
+    },
+    [previous, currentLabel],
+  )
+
   const rate = useCallback(
-    async (rating: Rating) => {
+    async (grade: Grade) => {
       if (!item || busy) return
       setBusy(true)
       try {
@@ -121,10 +196,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         const isCard = currentType === 'sense'
         setLeaving(isCard)
         const [next] = await Promise.all([
-          api.review(item.itemType, item.itemId, rating, settings.reviewAnchor),
+          api.review(item.itemType, item.itemId, grade, settings.reviewAnchor),
           isCard ? wait(LEAVE_MS) : undefined,
         ])
-        if (shouldAskMastered(next)) setAsk({ state: next, label: currentLabel })
+        noteMastered(next)
         setError(undefined)
         await onChange()
         setRevealed(false)
@@ -135,7 +210,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         setLeaving(false)
       }
     },
-    [item, busy, onChange, currentLabel, settings.reviewAnchor, currentType],
+    [item, busy, onChange, noteMastered, settings.reviewAnchor, currentType],
   )
 
   useEffect(() => {
@@ -145,10 +220,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         e.preventDefault()
         setRevealed(true)
       } else if (revealed) {
-        const button = RATING_BUTTONS[Number(e.key) - 1]
+        const button = GRADE_BUTTONS[Number(e.key) - 1]
         if (button) {
           e.preventDefault()
-          void rate(button.rating)
+          void rate(button)
         }
       }
     }
@@ -158,19 +233,6 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
 
   const progressRatio = doneTodayTotal + dueByFilter.all.length ? doneTodayTotal / (doneTodayTotal + dueByFilter.all.length) : 1
 
-  async function answerAsk(mastered: boolean) {
-    if (!ask) return
-    const { itemType, itemId } = ask.state
-    setAsk(undefined)
-    if (!mastered) return
-    try {
-      await api.setMastered({ itemType, itemId }, true)
-      await onChange()
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
-    }
-  }
-
   const askPanel = ask && (
     <div className="graduation" role="status">
       <span className="empty-icon">
@@ -178,15 +240,14 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
       </span>
       <div className="graduation-text">
         <p>
-          <strong>{ask.label}</strong> 的下次複習已經在一年以後了。
+          {m.graduate(<strong>{ask.label}</strong>)}
         </p>
-        <p className="muted small">標成已熟練就不再出現在複習裡；之後可以在「卡庫」（字母與題目在「內容」）取消。</p>
+        <p className="muted small">{m.graduateHint}</p>
       </div>
       <div className="row">
-        <button className="primary" onClick={() => void answerAsk(true)}>
-          標成已熟練
+        <button className="primary" onClick={() => setAsk(undefined)}>
+          {m.gotIt}
         </button>
-        <button onClick={() => void answerAsk(false)}>繼續複習</button>
       </div>
     </div>
   )
@@ -195,7 +256,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
     <>
       {types.length > 1 && (
         <FilterPicker<ReviewType>
-          label="題型"
+          label={m.types}
           options={types.map((t) => ({ value: t, label: FILTER_LABELS[t], count: dueByFilter[t].length }))}
           selected={chosen}
           onChange={(reviewTypes) => {
@@ -206,9 +267,9 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         />
       )}
       <div className="rail-stats">
-        <span className="filter-picker-label">今天</span>
+        <span className="filter-picker-label">{m.today}</span>
         {totalByFilter.all > 0 && (
-          <div className="session-progress" title={`今天已複習 ${doneTodayTotal} 題，還有 ${dueByFilter.all.length} 題`}>
+          <div className="session-progress" title={m.progress(doneTodayTotal, dueByFilter.all.length)}>
             <div className="progress-track">
               <div className="progress-fill" style={{ width: `${Math.round(progressRatio * 100)}%` }} />
             </div>
@@ -219,19 +280,19 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         )}
         <dl className="rail-numbers tabular">
           <div>
-            <dt>到期</dt>
+            <dt>{m.due}</dt>
             <dd>{due.length}</dd>
           </div>
           <div>
-            <dt>學習中</dt>
-            <dd>{sm2Counts.learning}</dd>
+            <dt>{m.reviewing}</dt>
+            <dd>{reviewCounts.reviewing}</dd>
           </div>
           <div>
-            <dt>已熟練</dt>
-            <dd>{sm2Counts.mastered}</dd>
+            <dt>{m.mastered}</dt>
+            <dd>{reviewCounts.mastered}</dd>
           </div>
         </dl>
-        {buriedWords > 0 && <p className="muted small">同一個詞今天只出一張，{buriedWords} 張延到明天。</p>}
+        {buriedWords > 0 && <p className="muted small">{m.buried(buriedWords)}</p>}
       </div>
     </>
   )
@@ -253,39 +314,39 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           </span>
           {total ? (
             <>
-              <h2>今天的{only === 'all' ? '複習' : FILTER_LABELS[only]}都完成了</h2>
+              <h2>{m.allDone(only === 'all' ? undefined : FILTER_LABELS[only])}</h2>
               <p className="muted">
-                共 {total} {only === 'sense' ? '張' : '題'}，明天再來。
+                {m.total(total, only === 'sense')}
               </p>
               {!allTypes && dueByFilter.all.length > 0 && (
                 <button className="primary" onClick={showAll}>
-                  看全部題型（還有 {dueByFilter.all.length} 項到期）
+                  {m.showAllDue(dueByFilter.all.length)}
                 </button>
               )}
             </>
           ) : (
             <>
               <h2>
-                {chosen.length === 0 ? '沒有選題型' : `還沒有${only === 'all' ? '複習項目' : FILTER_LABELS[only]}`}
+                {chosen.length === 0 ? m.noneChosen : m.nothingYet(only === 'all' ? undefined : FILTER_LABELS[only])}
               </h2>
               <p className="muted">
                 {chosen.length === 0
-                  ? '在右邊的「題型」選要複習哪些。'
+                  ? m.chooseTypes
                   : only === 'sense'
-                  ? '到「卡庫」新增單字，或載入內容包。'
-                  : '「卡庫」新增的單字卡、「內容」頁的字母與題目，會依 SM-2 排程回到這裡。'}
+                  ? m.addWords
+                  : m.howItWorks}
               </p>
               <div className="row">
                 {!allTypes ? (
                   <button className="primary" onClick={showAll}>
-                    查看全部
+                    {m.showAll}
                   </button>
                 ) : (
                   <>
                     <button className="primary" onClick={onOpenWords}>
-                      前往卡庫新增單字
+                      {m.goWords}
                     </button>
-                    <button onClick={onOpenPacks}>前往內容頁</button>
+                    <button onClick={onOpenPacks}>{m.goPacks}</button>
                   </>
                 )}
               </div>
@@ -297,10 +358,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   }
 
   if (current.kind === 'symbol' || current.kind === 'question') {
-    const previousReps = previous?.repetitions ?? 0
+    const previousReps = previous?.reps ?? 0
     const exercise =
       current.kind === 'symbol'
-        ? symbolExercise(current.symbol, graph.content.symbols, previousReps)
+        ? symbolExercise(current.symbol, graph.content.symbols, previousReps, settings.systemLang)
         : questionExercise(current.question, { graph, systemLang: settings.systemLang })
     return (
       <section className="review">
@@ -313,10 +374,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
             onAnswered={(correct) => {
               setBusy(true)
               api
-                .review(item.itemType, item.itemId, correct ? CORRECT_RATING : WRONG_RATING, settings.reviewAnchor)
+                .review(item.itemType, item.itemId, correct ? CORRECT_GRADE : WRONG_GRADE, settings.reviewAnchor)
                 .then((next) => {
                   setError(undefined)
-                  if (shouldAskMastered(next)) setAsk({ state: next, label: currentLabel })
+                  noteMastered(next)
                 })
                 .catch((err) => setError(err instanceof ApiError ? err.message : String(err)))
                 .finally(() => setBusy(false))
@@ -324,7 +385,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
             onNext={() => void onChange()}
           />
         ) : (
-          <p className="muted">這個項目沒有足夠的資料出題。</p>
+          <p className="muted">{m.noExercise}</p>
         )}
         {error && <p className="error-text">{error}</p>}
       </section>
@@ -338,7 +399,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const others = graph.sensesOf(word.lexeme.id).length - 1
   const front = (
     <>
-      <p className="card-kicker">{languageName(word.lexeme.lang)} · 單字卡</p>
+      <p className="card-kicker">{languageName(word.lexeme.lang)} · {m.card}</p>
       <div className="card-front" lang={word.lexeme.lang}>
         {senseTitle(graph, word)}
       </div>
@@ -363,7 +424,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           }}
         />
       </ol>
-      {others > 0 && <p className="muted small">「{word.lexeme.form}」還有 {others} 個其他意思，在卡庫裡看。</p>}
+      {others > 0 && <p className="muted small">{m.otherSenses(word.lexeme.form, others)}</p>}
     </>
   )
 
@@ -378,8 +439,8 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
             {canSpeak() && spoken && (
               <button
                 className="icon-button speak"
-                aria-label={`播放 ${spoken}`}
-                title="播放"
+                aria-label={m.play(spoken)}
+                title={m.playTitle}
                 tabIndex={revealed ? -1 : 0}
                 onClick={() => speak(spoken, word.lexeme.lang)}
               >
@@ -389,7 +450,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           </div>
           <div className="flashcard-face flashcard-back" aria-hidden={!revealed}>
             <div className="flashcard-back-head">
-              <p className="card-kicker">{languageName(word.lexeme.lang)} · 單字卡</p>
+              <p className="card-kicker">{languageName(word.lexeme.lang)} · {m.card}</p>
               {/* 詳細單字卡：彈出視窗裡看整個詞（所有意思、局部圖），和卡庫一樣 */}
               <button
                 type="button"
@@ -397,7 +458,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
                 tabIndex={revealed ? 0 : -1}
                 onClick={() => setPeek(startTrail({ lexemeId: word.lexeme.id, senseId: word.sense.id }))}
               >
-                <Icon name="expand" size={14} /> 詳細
+                <Icon name="expand" size={14} /> {m.details}
               </button>
             </div>
             {back}
@@ -416,22 +477,22 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
 
       {revealed ? (
         <div className="rating">
-          {RATING_BUTTONS.map((b, i) => (
+          {GRADE_BUTTONS.map((grade, i) => (
             <button
-              key={b.rating}
-              className={`rate ${RATING_CLASS[b.rating]}`}
+              key={grade}
+              className={`rate ${GRADE_CLASS[grade]}`}
               disabled={busy}
-              onClick={() => void rate(b.rating)}
+              onClick={() => void rate(grade)}
             >
-              <span className="rate-label">{b.label}</span>
-              <span className="rate-interval">{formatInterval(review(previous, item, b.rating).intervalDays)}</span>
+              <span className="rate-label">{gradeLabels[grade]}</span>
+              <span className="rate-interval">{formatInterval(review(previous, item, grade).intervalDays, m)}</span>
               <kbd>{i + 1}</kbd>
             </button>
           ))}
         </div>
       ) : (
         <button className="primary reveal" onClick={() => setRevealed(true)}>
-          顯示答案 <kbd>Space</kbd>
+          {m.reveal} <kbd>Space</kbd>
         </button>
       )}
       {error && <p className="error-text">{error}</p>}

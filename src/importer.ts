@@ -2,23 +2,39 @@ import { useState } from 'react'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
 import { ENTITY_KINDS } from '../shared/model.ts'
 import { api, ApiError } from './api.ts'
+import { defineMessages, messagesFor, type UiLang } from '../shared/i18n.ts'
+import { useUiLang } from './i18n.ts'
 
-export const KIND_LABELS: Record<(typeof ENTITY_KINDS)[number], string> = {
-  lexemes: '詞',
-  senses: '詞義',
-  relations: '詞義關係',
-  symbols: '字母／音標',
-  stories: '故事',
-  passages: '文章',
-  questions: '題目',
-}
+export const KIND_LABELS = defineMessages<Record<(typeof ENTITY_KINDS)[number], string>>({
+  'zh-Hant': { lexemes: '詞', senses: '詞義', relations: '詞義關係', symbols: '字母／音標', stories: '故事', passages: '文章', questions: '題目' },
+  en: { lexemes: 'words', senses: 'meanings', relations: 'relations', symbols: 'letters/sounds', stories: 'stories', passages: 'passages', questions: 'questions' },
+})
 
-function summarize(report: MergeReport): string {
+const M = defineMessages({
+  'zh-Hant': {
+    sep: '、',
+    none: '無',
+    summary: (added: string, unchanged: string, conflicts: number) => `新增：${added}；未變更：${unchanged}；衝突：${conflicts}`,
+    imported: (s: string) => `已匯入 — ${s}`,
+    preview: (s: string) => `預覽 — ${s}`,
+  },
+  en: {
+    sep: ', ',
+    none: 'none',
+    summary: (added: string, unchanged: string, conflicts: number) => `Added: ${added}; unchanged: ${unchanged}; conflicts: ${conflicts}`,
+    imported: (s: string) => `Imported — ${s}`,
+    preview: (s: string) => `Preview — ${s}`,
+  },
+})
+
+function summarize(report: MergeReport, lang: UiLang): string {
+  const m = messagesFor(M, lang)
+  const kinds = messagesFor(KIND_LABELS, lang)
   const part = (counts: Record<string, number>) =>
     ENTITY_KINDS.filter((k) => counts[k])
-      .map((k) => `${KIND_LABELS[k]} ${counts[k]}`)
-      .join('、') || '無'
-  return `新增：${part(report.added)}；未變更：${part(report.unchanged)}；衝突：${report.conflicts.length}`
+      .map((k) => `${kinds[k]} ${counts[k]}`)
+      .join(m.sep) || m.none
+  return m.summary(part(report.added), part(report.unchanged), report.conflicts.length)
 }
 
 /**
@@ -26,6 +42,8 @@ function summarize(report: MergeReport): string {
  * 先 dryRun 預覽，沒有衝突就直接匯入，有衝突就讓使用者逐筆選。
  */
 export function useImporter(onChange: () => Promise<void>, onCommitted?: () => void) {
+  const lang = useUiLang()
+  const m = messagesFor(M, lang)
   const [pending, setPending] = useState<{ file: unknown; report: MergeReport }>()
   const [resolutions, setResolutions] = useState<Record<string, Resolution>>({})
   const [issues, setIssues] = useState<ValidationIssue[]>([])
@@ -41,7 +59,7 @@ export function useImporter(onChange: () => Promise<void>, onCommitted?: () => v
     try {
       const { report } = await api.importContent(file, { resolutions: chosen })
       setPending(undefined)
-      setMessage(`已匯入 — ${summarize(report)}`)
+      setMessage(m.imported(summarize(report, lang)))
       onCommitted?.()
       await onChange()
       return true
@@ -60,7 +78,7 @@ export function useImporter(onChange: () => Promise<void>, onCommitted?: () => v
       const { report } = await api.importContent(file, { dryRun: true })
       if (report.conflicts.length) {
         setPending({ file, report })
-        setMessage(`預覽 — ${summarize(report)}`)
+        setMessage(m.preview(summarize(report, lang)))
         return false
       }
       return await commit(file, {})

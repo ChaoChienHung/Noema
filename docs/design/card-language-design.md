@@ -1,6 +1,6 @@
 # 提案：單字卡的語言規則（系統語言定義必填，原文定義選填）
 
-> 狀態：**大部分已實作**（2026-12-16）：新增／編輯表單、`noteTranslations` 與 `noteIn`、每張卡各自的單語／雙語顯示、下次複習的基準日，規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與 SRS〉〈使用者設定〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈詞庫〉。作者 Vault 的 100 筆中文用法說明已遷移；用法說明的 Markdown 尚未實作。本文件留由來。相關背景：[sense-centric-model-design.md](sense-centric-model-design.md)；卡片狀態與卡庫見 [card-library-design.md](card-library-design.md)。
+> 狀態：**大部分已實作**（2026-12-16）：新增／編輯表單、`noteTranslations` 與 `noteIn`、每張卡各自的單語／雙語顯示、下次複習的基準日，規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與複習排程〉〈使用者設定〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈詞庫〉。作者 Vault 的 100 筆中文用法說明已遷移；用法說明的 Markdown 尚未實作。本文件留由來。相關背景：[sense-centric-model-design.md](sense-centric-model-design.md)；卡片狀態與卡庫見 [card-library-design.md](card-library-design.md)。
 
 ## 為什麼要定這些規則
 

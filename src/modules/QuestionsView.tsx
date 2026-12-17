@@ -1,5 +1,7 @@
 import { QUESTION_TEXT_LABELS, questionMissing, questionTextIn } from '../../shared/questionText.ts'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { BRIDGE } from '../bridgeMessages.ts'
+import { copyText } from '../clipboard.ts'
+import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
@@ -23,6 +25,127 @@ import { useImporter } from '../importer.ts'
 import { questionHint } from '../../shared/exercise.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { LangPicker } from '../components/LangPicker.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages, useUiLang } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    title: '新增題目',
+    intro: '手動輸入或讓 AI 出題，都會先放進下面的待匯入清單，確認後一次匯入。',
+    lang: '題目的語言',
+    how: '出題方式',
+    ai: 'AI 新增題目',
+    manual: '手動輸入',
+    pending: (n: number) => `待匯入（${n} 題）`,
+    clearAll: '清空',
+    remove: (n: number) => `移除第 ${n} 題`,
+    import: (n: number) => `匯入 ${n} 題`,
+    missingBadge: '缺資料',
+    missing: (lang: string, fields: string[]) => `缺${lang}的${fields.join('、')}，補上之前不會出題`,
+    hint: (text: string) => `提示：${text}`,
+    answer: (text: string) => `答案：${text}`,
+    explanation: (text: string) => `解析：${text}`,
+    generated: (n: number) => `已產生 ${n} 題，加入待匯入清單`,
+    parsed: (n: number) => `已解析 ${n} 題，加入待匯入清單`,
+    noWords: (lang: string) => `${lang}還沒有任何詞，先到「卡庫」新增單字或加入內容包。`,
+    types: '題型',
+    count: '題數',
+    tag: '標籤（選填）',
+    tagHint: '例：week-3',
+    notesHint: '例：偏向日常對話、難度 2',
+    withModel: (model?: string) => `用 ${model} 產生`,
+    generating: '產生中…',
+    useApi: '用 LLM API 產生',
+    noApi: (file: ReactNode, url: ReactNode, model: ReactNode, key: ReactNode) => (
+      <>
+        LLM API 未設定：在 {file} 設定 {url}、{model}（雲端再加 {key}）後重新啟動。沒有 API 時用「複製 Prompt」。
+      </>
+    ),
+    api: (model?: string) => `LLM API：${model}`,
+    promptLabel: '出題 Prompt',
+    parse: '解析成題目',
+    raw: 'LLM 的原始回答',
+    selectFirst: '先在句子裡選取要挖空的文字',
+    added: '已加入待匯入清單',
+    textField: (transform: boolean, lang: string) => `${transform ? '作答說明' : '提示'}（${lang}，選填）`,
+    instructionHint: '例：改成否定句',
+    hintHint: '例：考「名詞」、和 skills 的搭配；作答時按「提示」才顯示',
+    promptField: (transform: boolean, lang: string) => `${transform ? '原句' : '題目'}（${lang}）`,
+    blank: '把選取的文字挖空',
+    prompt: '題目',
+    blankHint: '例：Saya {{makan}} nasi.（多種寫法用 | 分隔：{{is not|isn\'t}}）',
+    optionsMulti: '選項（勾選所有正確答案，可複選）',
+    optionsOne: '選項（點圓圈標出正確答案）',
+    isCorrect: (n: number) => `第 ${n} 個選項是正確答案`,
+    option: (n: number) => `選項 ${n}`,
+    removeOption: (n: number) => `刪除選項 ${n}`,
+    addOption: '＋ 新增選項',
+    answerField: '答案（多種寫法用 | 分隔）',
+    explanationField: '解析（選填）',
+    sense: '考的詞（選填）',
+    senseLabel: '考的詞',
+    unset: '不指定',
+    addToBatch: '加入待匯入清單',
+  },
+  en: {
+    title: 'Add questions',
+    intro: 'Typed or AI-made questions go into the list below first; import them together once you have checked them.',
+    lang: 'Question language',
+    how: 'How to add',
+    ai: 'Add with AI',
+    manual: 'Type them in',
+    pending: (n: number) => `To import (${n})`,
+    clearAll: 'Clear all',
+    remove: (n: number) => `Remove question ${n}`,
+    import: (n: number) => `Import ${n} question${n === 1 ? '' : 's'}`,
+    missingBadge: 'Missing',
+    missing: (lang: string, fields: string[]) => `Missing ${lang} ${fields.join(', ')}; not used until filled in`,
+    hint: (text: string) => `Hint: ${text}`,
+    answer: (text: string) => `Answer: ${text}`,
+    explanation: (text: string) => `Explanation: ${text}`,
+    generated: (n: number) => `Generated ${n} question${n === 1 ? '' : 's'}, added to the import list`,
+    parsed: (n: number) => `Parsed ${n} question${n === 1 ? '' : 's'}, added to the import list`,
+    noWords: (lang: string) => `No ${lang} words yet. Add words in Library or add a content pack first.`,
+    types: 'Question types',
+    count: 'How many',
+    tag: 'Tag (optional)',
+    tagHint: 'e.g. week-3',
+    notesHint: 'e.g. everyday conversation, difficulty 2',
+    withModel: (model?: string) => `Generate with ${model}`,
+    generating: 'Generating…',
+    useApi: 'Generate with LLM API',
+    noApi: (file: ReactNode, url: ReactNode, model: ReactNode, key: ReactNode) => (
+      <>
+        No LLM API is set up: set {url} and {model} in {file} (plus {key} for cloud APIs) and restart. Without an API, use “Copy prompt”.
+      </>
+    ),
+    api: (model?: string) => `LLM API: ${model}`,
+    promptLabel: 'Question prompt',
+    parse: 'Parse into questions',
+    raw: "LLM's raw reply",
+    selectFirst: 'Select the text to blank out first',
+    added: 'Added to the import list',
+    textField: (transform: boolean, lang: string) => `${transform ? 'Instructions' : 'Hint'} (${lang}, optional)`,
+    instructionHint: 'e.g. Make it negative',
+    hintHint: 'e.g. tests the noun and its collocation with skills; shown only when “Hint” is pressed',
+    promptField: (transform: boolean, lang: string) => `${transform ? 'Original sentence' : 'Question'} (${lang})`,
+    blank: 'Blank out the selection',
+    prompt: 'Question',
+    blankHint: "e.g. Saya {{makan}} nasi. (separate alternatives with |: {{is not|isn't}})",
+    optionsMulti: 'Options (tick every correct answer)',
+    optionsOne: 'Options (click the circle of the correct answer)',
+    isCorrect: (n: number) => `Option ${n} is correct`,
+    option: (n: number) => `Option ${n}`,
+    removeOption: (n: number) => `Remove option ${n}`,
+    addOption: '+ Add option',
+    answerField: 'Answer (separate alternatives with |)',
+    explanationField: 'Explanation (optional)',
+    sense: 'Word tested (optional)',
+    senseLabel: 'Word tested',
+    unset: 'Not set',
+    addToBatch: 'Add to import list',
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -38,6 +161,7 @@ type Mode = 'manual' | 'ai'
  * 三種來源都先進「待匯入」清單預覽，確認後一次送進 /api/import。
  */
 export function QuestionsView({ graph, settings, updateSettings, onChange }: Props) {
+  const m = useMessages(M)
   // 題目的語言（只能一個，預設上次選的）
   const lang = settings.lastLang
   const [mode, setMode] = useState<Mode>('ai')
@@ -57,19 +181,19 @@ export function QuestionsView({ graph, settings, updateSettings, onChange }: Pro
           <Icon name="sparkle" />
         </span>
         <div>
-          <h2>新增題目</h2>
+          <h2>{m.title}</h2>
           <p className="muted small">
-            手動輸入或讓 AI 出題，都會先放進下面的待匯入清單，確認後一次匯入。
+            {m.intro}
           </p>
         </div>
       </div>
-      <LangPicker label="題目的語言" value={lang} onChange={(lastLang) => updateSettings({ lastLang })} />
+      <LangPicker label={m.lang} value={lang} onChange={(lastLang) => updateSettings({ lastLang })} />
 
-      <div className="segmented" role="tablist" aria-label="出題方式">
+      <div className="segmented" role="tablist" aria-label={m.how}>
         {(
           [
-            ['ai', 'AI 新增題目'],
-            ['manual', '手動輸入'],
+            ['ai', m.ai],
+            ['manual', m.manual],
           ] as const
         ).map(([id, label]) => (
           <button key={id} role="tab" aria-selected={mode === id} className={mode === id ? 'active' : ''} onClick={() => setMode(id)}>
@@ -87,9 +211,9 @@ export function QuestionsView({ graph, settings, updateSettings, onChange }: Pro
       {batch.length > 0 && (
         <div className="question-batch">
           <div className="row spread">
-            <h3>待匯入（{batch.length} 題）</h3>
+            <h3>{m.pending(batch.length)}</h3>
             <button className="link" onClick={() => setBatch([])}>
-              清空
+              {m.clearAll}
             </button>
           </div>
           <ol className="question-list">
@@ -98,7 +222,7 @@ export function QuestionsView({ graph, settings, updateSettings, onChange }: Pro
                 <QuestionPreview question={q} graph={graph} settings={settings} />
                 <button
                   className="icon-button"
-                  aria-label={`移除第 ${i + 1} 題`}
+                  aria-label={m.remove(i + 1)}
                   onClick={() => setBatch((current) => current.filter((_, j) => j !== i))}
                 >
                   <Icon name="close" size={16} />
@@ -108,7 +232,7 @@ export function QuestionsView({ graph, settings, updateSettings, onChange }: Pro
           </ol>
           <div className="row">
             <button className="primary" onClick={() => void importer.preview(questionsFile(batch))}>
-              匯入 {batch.length} 題
+              {m.import(batch.length)}
             </button>
           </div>
         </div>
@@ -120,6 +244,9 @@ export function QuestionsView({ graph, settings, updateSettings, onChange }: Pro
 
 /** 題目預覽：填空題的空格顯示標準答案，選擇題標出正解。 */
 function QuestionPreview({ question: q, graph, settings }: { question: Question; graph: ContentGraph; settings: Settings }) {
+  const m = useMessages(M)
+  const typeLabels = useMessages(QUESTION_TYPE_LABELS)
+  const textLabels = useMessages(QUESTION_TEXT_LABELS)
   const parts = q.type === 'fill_in_blank' ? q.prompt.split(BLANK_PATTERN) : [q.prompt]
   const words = q.senseIds.map((id) => graph.word(id)).filter((w) => w !== undefined)
   // 說明文字顯示目前系統語言的版本；沒有就標缺資料
@@ -131,7 +258,7 @@ function QuestionPreview({ question: q, graph, settings }: { question: Question;
   return (
     <div className="question-body">
       <div className="tags">
-        <span className="tag accent">{QUESTION_TYPE_LABELS[q.type]}</span>
+        <span className="tag accent">{typeLabels[q.type]}</span>
         {words.map((w) => (
           <span key={w.sense.id} className="tag" title={senseGloss(graph, w, settings)}>
             {senseTitle(graph, w)}
@@ -140,15 +267,15 @@ function QuestionPreview({ question: q, graph, settings }: { question: Question;
       </div>
       {missing.length > 0 && (
         <p className="small missing-note">
-          <span className="badge danger">缺資料</span> 缺{languageName(settings.systemLang)}的{missing.map((f) => QUESTION_TEXT_LABELS[f]).join('、')}，補上之前不會出題
+          <span className="badge danger">{m.missingBadge}</span> {m.missing(languageName(settings.systemLang), missing.map((f) => textLabels[f]))}
         </p>
       )}
       {q.type === 'transform' && instruction && <p className="muted small">{instruction}</p>}
-      {hint && <p className="muted small">提示：{hint}</p>}
+      {hint && <p className="muted small">{m.hint(hint)}</p>}
       <p lang={q.lang}>
         {parts.map((part, i) =>
           i % 2 === 1 ? (
-            <mark key={i} className="blank-answer" title={part.split('|').slice(1).join('、') || undefined}>
+            <mark key={i} className="blank-answer" title={part.split('|').slice(1).join(' / ') || undefined}>
               {part.split('|')[0]}
             </mark>
           ) : (
@@ -167,10 +294,10 @@ function QuestionPreview({ question: q, graph, settings }: { question: Question;
       )}
       {q.type === 'transform' && q.answer && (
         <p className="small" lang={q.lang}>
-          答案：{q.answer.split('|').join(' ／ ')}
+          {m.answer(q.answer.split('|').join(' ／ '))}
         </p>
       )}
-      {explanation && <p className="muted small">解析：{explanation}</p>}
+      {explanation && <p className="muted small">{m.explanation(explanation)}</p>}
     </div>
   )
 }
@@ -197,6 +324,10 @@ function useLearnSenses(graph: ContentGraph, settings: Settings, lang: string) {
 }
 
 function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerProps) {
+  const m = useMessages(M)
+  const b = useMessages(BRIDGE)
+  const typeLabels = useMessages(QUESTION_TYPE_LABELS)
+  const uiLang = useUiLang()
   const senses = useLearnSenses(graph, settings, lang)
   const [selected, setSelected] = useState<string[]>([])
   const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
@@ -227,11 +358,11 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
 
   async function generateWithApi() {
     setBusy(true)
-    report('正在請 LLM 出題…')
+    report(b.working)
     try {
       const { file } = await api.aiQuestions({ ...request, tags })
       onAdd(file.questions)
-      report(`已產生 ${file.questions.length} 題，加入待匯入清單`)
+      report(m.generated(file.questions.length))
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [], err instanceof ApiError ? err.reply : undefined)
     } finally {
@@ -242,36 +373,33 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
   function parseReply() {
     const result = parseQuestionReply(reply, { learnLang: lang, systemLang: settings.systemLang, knownSenseIds, tags })
     if (!result.ok) {
-      report('解析失敗，修正後再試一次（可以直接改下面的文字）', result.issues)
+      report(b.parseFailed, result.issues)
       return
     }
     onAdd(result.questions)
     setReply('')
-    report(`已解析 ${result.questions.length} 題，加入待匯入清單`)
+    report(m.parsed(result.questions.length))
   }
 
-  async function copyPrompt(): Promise<boolean> {
-    if (!prompt) return false
-    try {
-      await navigator.clipboard.writeText(prompt)
-      report('已複製 Prompt，貼到任何 LLM（Gemini、ChatGPT、Claude…），再把回答貼到下面')
-      return true
-    } catch {
-      report('無法存取剪貼簿，請手動選取上面的文字複製')
-      return false
-    }
+  /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
+  async function copyPrompt(text = prompt): Promise<boolean> {
+    if (!text) return false
+    setPrompt(text)
+    const ok = await copyText(text)
+    report(ok ? b.copied : b.noClipboard)
+    return ok
   }
 
   return (
     <div className="ai-composer">
       {senses.length === 0 ? (
-        <p className="muted small">{languageName(lang)}還沒有任何詞，先到「卡庫」新增單字或加入內容包。</p>
+        <p className="muted small">{m.noWords(languageName(lang))}</p>
       ) : (
         <WordSensePicker graph={graph} settings={settings} lang={lang} selected={selected} onChange={setSelected} />
       )}
 
       <div className="field">
-        <span className="field-label">題型</span>
+        <span className="field-label">{m.types}</span>
         <div className="pills">
           {QUESTION_TYPES.map((t) => (
             <button
@@ -280,7 +408,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
               aria-pressed={types.includes(t)}
               onClick={() => setTypes((s) => (s.includes(t) ? s.filter((x) => x !== t) : [...s, t]))}
             >
-              {QUESTION_TYPE_LABELS[t]}
+              {typeLabels[t]}
             </button>
           ))}
         </div>
@@ -288,16 +416,16 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
 
       <div className="ai-options">
         <label className="field">
-          <span className="field-label">題數</span>
+          <span className="field-label">{m.count}</span>
           <input type="number" min={1} max={50} value={count} onChange={(e) => setCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} />
         </label>
         <label className="field">
-          <span className="field-label">標籤（選填）</span>
-          <input value={tag} placeholder="例：week-3" onChange={(e) => setTag(e.target.value)} />
+          <span className="field-label">{m.tag}</span>
+          <input value={tag} placeholder={m.tagHint} onChange={(e) => setTag(e.target.value)} />
         </label>
         <label className="field wide">
-          <span className="field-label">其他要求（選填）</span>
-          <input value={notes} placeholder="例：偏向日常對話、難度 2" onChange={(e) => setNotes(e.target.value)} />
+          <span className="field-label">{b.notes}</span>
+          <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
         </label>
       </div>
 
@@ -306,41 +434,40 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
           className="primary"
           disabled={!ready || busy || !ai?.available}
           onClick={() => void generateWithApi()}
-          title={ai?.available ? `用 ${ai.model} 產生` : undefined}
+          title={ai?.available ? m.withModel(ai.model) : undefined}
         >
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
-          {busy ? '產生中…' : '用 LLM API 產生'}
+          {busy ? m.generating : m.useApi}
         </button>
-        <button disabled={!ready} onClick={() => setPrompt(buildQuestionPrompt(graph, request))}>
-          產生 Prompt
+        <button disabled={!ready} onClick={() => void copyPrompt(buildQuestionPrompt(graph, request, uiLang))}>
+          <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
         {ai && !ai.available && (
           <p className="muted small">
-            LLM API 未設定：在 <code>.env.local</code> 設定 <code>NOEMA_AI_BASE_URL</code>、<code>NOEMA_AI_MODEL</code>（雲端再加{' '}
-            <code>NOEMA_AI_API_KEY</code>）後重新啟動。沒有 API 時用「產生 Prompt」。
+            {m.noApi(<code>.env.local</code>, <code>NOEMA_AI_BASE_URL</code>, <code>NOEMA_AI_MODEL</code>, <code>NOEMA_AI_API_KEY</code>)}
           </p>
         )}
-        {ai?.available && <p className="muted small">LLM API：{ai.model}</p>}
+        {ai?.available && <p className="muted small">{m.api(ai.model)}</p>}
       </div>
 
       {prompt && (
         <div className="bridge">
           <div className="field">
             <span className="field-label">
-              1. 複製 Prompt，貼到任何 LLM
+              {b.step1}
               <button className="link small" onClick={() => void copyPrompt()}>
-                複製
+                {b.copyAgain}
               </button>
-              <OpenLlmButtons onCopy={copyPrompt} />
+              <OpenLlmButtons onCopy={() => copyPrompt()} />
             </span>
-            <textarea readOnly rows={8} value={prompt} aria-label="出題 Prompt" onFocus={(e) => e.currentTarget.select()} />
+            <textarea readOnly rows={8} value={prompt} aria-label={m.promptLabel} onFocus={(e) => e.currentTarget.select()} />
           </div>
           <div className="field">
-            <span className="field-label">2. 把 LLM 的回答整段貼回來（可以含 ```json 區塊）</span>
-            <textarea rows={8} value={reply} aria-label="LLM 的回答" placeholder={'```json\n{"format": "noema", "version": 1, "questions": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
+            <span className="field-label">{b.step2}</span>
+            <textarea rows={8} value={reply} aria-label={b.reply} placeholder={'```json\n{"format": "noema", "version": 1, "questions": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
           </div>
           <button className="primary" disabled={!reply.trim()} onClick={parseReply}>
-            解析成題目
+            {m.parse}
           </button>
         </div>
       )}
@@ -353,7 +480,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
       <IssueList issues={issues} />
       {rawReply && (
         <details className="paste">
-          <summary>LLM 的原始回答</summary>
+          <summary>{m.raw}</summary>
           <textarea readOnly rows={8} value={rawReply} />
         </details>
       )}
@@ -364,6 +491,8 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
 const NO_SENSE = ''
 
 function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerProps) {
+  const m = useMessages(M)
+  const typeLabels = useMessages(QUESTION_TYPE_LABELS)
   const senses = useLearnSenses(graph, settings, lang)
   const [type, setType] = useState<QuestionType>('fill_in_blank')
   const [instruction, setInstruction] = useState('')
@@ -384,7 +513,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
   function blankSelection() {
     const el = promptRef.current
     if (!el || el.selectionStart === el.selectionEnd) {
-      setMessage('先在句子裡選取要挖空的文字')
+      setMessage(m.selectFirst)
       return
     }
     const selected = prompt.slice(el.selectionStart, el.selectionEnd)
@@ -417,7 +546,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
     }
     onAdd(result.questions)
     setIssues([])
-    setMessage('已加入待匯入清單')
+    setMessage(m.added)
     setPrompt('')
     setOptions(['', '', '', ''])
     setCorrect(0)
@@ -428,31 +557,31 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
 
   return (
     <form className="manual-composer" onSubmit={submit}>
-      <div className="pills" role="radiogroup" aria-label="題型">
+      <div className="pills" role="radiogroup" aria-label={m.types}>
         {QUESTION_TYPES.map((t) => (
           <button key={t} type="button" role="radio" aria-checked={type === t} className={type === t ? 'pill active' : 'pill'} onClick={() => setType(t)}>
-            {QUESTION_TYPE_LABELS[t]}
+            {typeLabels[t]}
           </button>
         ))}
       </div>
 
       <label className="field">
         <span className="field-label">
-          {type === 'transform' ? '作答說明' : '提示'}（{languageName(settings.systemLang)}，選填）
+          {m.textField(type === 'transform', languageName(settings.systemLang))}
         </span>
         <input
           value={instruction}
-          placeholder={type === 'transform' ? '例：改成否定句' : '例：考「名詞」、和 skills 的搭配；作答時按「提示」才顯示'}
+          placeholder={type === 'transform' ? m.instructionHint : m.hintHint}
           onChange={(e) => setInstruction(e.target.value)}
         />
       </label>
 
       <div className="field">
         <span className="field-label">
-          {type === 'transform' ? '原句' : '題目'}（{languageName(learn)}）
+          {m.promptField(type === 'transform', languageName(learn))}
           {type === 'fill_in_blank' && (
             <button type="button" className="link small" onMouseDown={(e) => e.preventDefault()} onClick={blankSelection}>
-              把選取的文字挖空
+              {m.blank}
             </button>
           )}
         </span>
@@ -462,15 +591,15 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
           lang={learn}
           required
           value={prompt}
-          aria-label="題目"
-          placeholder={type === 'fill_in_blank' ? '例：Saya {{makan}} nasi.（多種寫法用 | 分隔：{{is not|isn\'t}}）' : ''}
+          aria-label={m.prompt}
+          placeholder={type === 'fill_in_blank' ? m.blankHint : ''}
           onChange={(e) => setPrompt(e.target.value)}
         />
       </div>
 
       {(type === 'mcq' || type === 'multi_select') && (
         <fieldset className="field mcq-options">
-          <legend className="field-label">{type === 'multi_select' ? '選項（勾選所有正確答案，可複選）' : '選項（點圓圈標出正確答案）'}</legend>
+          <legend className="field-label">{type === 'multi_select' ? m.optionsMulti : m.optionsOne}</legend>
           {options.map((o, i) => (
             <div key={i} className="mcq-option">
               {type === 'multi_select' ? (
@@ -478,22 +607,22 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
                   type="checkbox"
                   checked={corrects.includes(i)}
                   onChange={() => setCorrects((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort((a, b) => a - b)))}
-                  aria-label={`第 ${i + 1} 個選項是正確答案`}
+                  aria-label={m.isCorrect(i + 1)}
                 />
               ) : (
-                <input type="radio" name="correct" checked={correct === i} onChange={() => setCorrect(i)} aria-label={`第 ${i + 1} 個選項是正確答案`} />
+                <input type="radio" name="correct" checked={correct === i} onChange={() => setCorrect(i)} aria-label={m.isCorrect(i + 1)} />
               )}
               <input
                 lang={learn}
                 value={o}
-                aria-label={`選項 ${i + 1}`}
+                aria-label={m.option(i + 1)}
                 onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
               />
               {options.length > 2 && (
                 <button
                   type="button"
                   className="icon-button"
-                  aria-label={`刪除選項 ${i + 1}`}
+                  aria-label={m.removeOption(i + 1)}
                   onClick={() => {
                     setOptions(options.filter((_, j) => j !== i))
                     setCorrect((c) => (c === i ? 0 : c > i ? c - 1 : c))
@@ -507,7 +636,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
           ))}
           {options.length < 6 && (
             <button type="button" className="link small" onClick={() => setOptions([...options, ''])}>
-              ＋ 新增選項
+              {m.addOption}
             </button>
           )}
         </fieldset>
@@ -515,29 +644,29 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
 
       {type === 'transform' && (
         <label className="field">
-          <span className="field-label">答案（多種寫法用 | 分隔）</span>
+          <span className="field-label">{m.answerField}</span>
           <input lang={learn} required value={answer} onChange={(e) => setAnswer(e.target.value)} />
         </label>
       )}
 
       <label className="field">
-        <span className="field-label">解析（選填）</span>
+        <span className="field-label">{m.explanationField}</span>
         <input value={explanation} onChange={(e) => setExplanation(e.target.value)} />
       </label>
 
       <div className="field">
-        <span className="field-label">考的詞（選填）</span>
+        <span className="field-label">{m.sense}</span>
         <Select
           value={senseId}
           onChange={setSenseId}
-          ariaLabel="考的詞"
-          options={[{ value: NO_SENSE, label: '不指定' }, ...senses.map((c) => ({ value: c.id, label: c.label, hint: c.subtitle }))]}
+          ariaLabel={m.senseLabel}
+          options={[{ value: NO_SENSE, label: m.unset }, ...senses.map((c) => ({ value: c.id, label: c.label, hint: c.subtitle }))]}
         />
       </div>
 
       <div className="row">
         <button className="primary" type="submit">
-          加入待匯入清單
+          {m.addToBatch}
         </button>
       </div>
       {message && (

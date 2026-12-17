@@ -3,7 +3,7 @@ import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, type ReviewState } from '../shared/model.ts'
 import { senseCardState } from '../shared/cardState.ts'
-import { setLocked } from '../shared/srs.ts'
+import { setArchived } from '../shared/srs.ts'
 import { buildQueue } from '../src/reviewQueue.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
@@ -33,9 +33,9 @@ function graph() {
 const state = (itemId: string, dueDate: string, lastReviewedAt?: string): ReviewState => ({
   itemType: 'sense',
   itemId,
-  easeFactor: 2.5,
+  difficulty: 5,
   intervalDays: 1,
-  repetitions: 1,
+  reps: 1,
   dueDate,
   ...(lastReviewedAt ? { lastReviewedAt } : {}),
 })
@@ -56,27 +56,25 @@ describe('同詞錯開', () => {
 })
 
 describe('卡庫的狀態', () => {
-  it('沒有進度、鎖回去的卡是已鎖定，不進複習；解鎖後接著原本的排程', () => {
+  it('沒有進度、封存的卡不進複習；取消封存後接著原本的排程', () => {
     expect(dueIds([])).toEqual([])
-    const locked = { ...state('s.calm', '2026-12-10'), locked: true }
-    expect(dueIds([locked])).toEqual([])
-    expect(dueIds([setLocked(locked, locked, false)!])).toEqual(['s.calm'])
+    const archived = { ...state('s.calm', '2026-12-10'), archived: true as const }
+    expect(dueIds([archived])).toEqual([])
+    expect(dueIds([setArchived(archived, archived, false)])).toEqual(['s.calm'])
   })
 
-  it('解鎖沒有進度的卡：從頭開始、今天到期；鎖回去沒有進度的卡不用存', () => {
-    const fresh = setLocked(undefined, { itemType: 'sense', itemId: 's.calm' }, false, new Date(2026, 11, 16))!
-    expect(fresh).toMatchObject({ repetitions: 0, dueDate: TODAY })
-    expect(fresh.locked).toBeUndefined()
-    expect(setLocked(undefined, fresh, true)).toBeUndefined()
+  it('加入沒有進度的卡：從頭開始、今天到期', () => {
+    const fresh = setArchived(undefined, { itemType: 'sense', itemId: 's.calm' }, false, new Date(2026, 11, 16))
+    expect(fresh).toMatchObject({ reps: 0, dueDate: TODAY })
+    expect(fresh.archived).toBeUndefined()
   })
 
-  it('狀態推導：已熟練 > 缺資料 > 鎖回去 > 就緒 > 學習中', () => {
+  it('狀態推導：缺資料 > 封存（沒有進度或手動封存）> 複習中', () => {
     const s = state('s.calm', TODAY)
-    expect(senseCardState({ ...s, mastered: true }, true)).toEqual({ status: 'mastered' })
-    expect(senseCardState(s, true)).toEqual({ status: 'locked', reason: 'missing' })
-    expect(senseCardState(undefined, true)).toEqual({ status: 'locked', reason: 'missing' })
-    expect(senseCardState(undefined, false)).toEqual({ status: 'ready' })
-    expect(senseCardState({ ...s, locked: true }, false)).toEqual({ status: 'locked', reason: 'paused' })
-    expect(senseCardState(s, false)).toEqual({ status: 'learning' })
+    expect(senseCardState(s, true)).toBe('locked')
+    expect(senseCardState(undefined, true)).toBe('locked')
+    expect(senseCardState(undefined, false)).toBe('archived')
+    expect(senseCardState({ ...s, archived: true }, false)).toBe('archived')
+    expect(senseCardState(s, false)).toBe('reviewing')
   })
 })

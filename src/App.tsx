@@ -3,7 +3,10 @@ import { vaultErrorHints } from './vaultHints.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { LANGUAGES, languageName } from '../shared/languages.ts'
 import { REVIEW_ANCHORS, toDateString, type ReviewAnchor } from '../shared/srs.ts'
-import { api, ApiError, type VaultSnapshot } from './api.ts'
+import { api, ApiError, setApiLang, type VaultSnapshot } from './api.ts'
+import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
+import { useMessages } from './i18n.ts'
+import { UiLangProvider } from './components/UiLangProvider.tsx'
 import { THEMES, useSettings, type Settings, type Theme } from './settings.ts'
 import { activeLangs, contentLangs, defaultLang } from './langs.ts'
 import { FilterPicker } from './components/FilterPicker.tsx'
@@ -30,16 +33,123 @@ import { useDismiss } from './components/useDismiss.ts'
  */
 const ROADMAP_ENABLED = false
 
-const ALL_TABS: { id: TabId; label: string; icon: IconName; title: string; subtitle: string }[] = [
-  { id: 'roadmap', label: '學習路線', icon: 'route', title: '學習路線', subtitle: '跟著故事一集一集往下讀：先讀劇本，再學這一集的文法，最後換你上場。' },
-  { id: 'review', label: '複習', icon: 'cards', title: '複習', subtitle: '學習中的卡依記憶排程（SM-2）回來，一題一題再練一次。' },
-  { id: 'reading', label: '閱讀', icon: 'book', title: '閱讀測驗', subtitle: '以文章題組為單位作答與記分，不進 SM-2 排程。' },
-  { id: 'practice', label: '實戰', icon: 'chat', title: '實戰練習', subtitle: '對話與翻譯練習，由 LLM（API 或複製 Prompt 再貼回）批改並留下紀錄。' },
-  { id: 'words', label: '卡庫', icon: 'graph', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，從已鎖定、就緒到學習中、已熟練，有同義、反義、翻譯與局部圖。' },
-  { id: 'stats', label: '統計', icon: 'stats', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
-  { id: 'content', label: '內容', icon: 'package', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
-]
-const TABS = ALL_TABS
+type TabMeta = { label: string; title: string; subtitle: string }
+const TAB_ICONS: Record<TabId, IconName> = {
+  roadmap: 'route',
+  review: 'cards',
+  reading: 'book',
+  practice: 'chat',
+  words: 'graph',
+  stats: 'stats',
+  content: 'package',
+}
+const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'stats', 'content']
+
+const M = defineMessages({
+  'zh-Hant': {
+    tabs: {
+      roadmap: { label: '學習路線', title: '學習路線', subtitle: '跟著故事一集一集往下讀：先讀劇本，再學這一集的文法，最後換你上場。' },
+      review: { label: '複習', title: '複習', subtitle: '複習中的卡依記憶排程（FSRS）回來，一題一題再練一次。' },
+      reading: { label: '閱讀', title: '閱讀測驗', subtitle: '以文章題組為單位作答與記分，不進複習排程。' },
+      practice: { label: '實戰', title: '實戰練習', subtitle: '對話與翻譯練習，由 LLM（API 或複製 Prompt 再貼回）批改並留下紀錄。' },
+      words: { label: '卡庫', title: '卡庫', subtitle: '你的單字卡：一個意思就是一張卡，分成已鎖定、封存、複習中，熟練度到 6 就是已熟練，有同義、反義、翻譯與局部圖。' },
+      stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
+      content: { label: '內容', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
+    } satisfies Record<TabId, TabMeta>,
+    quarantine: { title: '待修正', subtitle: '讀不進來的檔，以及檢查卡片後的建議。' },
+    anchors: { scheduled: '原訂排程日', actual: '實際複習日' } satisfies Record<ReviewAnchor, string>,
+    themes: { system: '系統', light: '淺色', dark: '深色' } satisfies Record<Theme, string>,
+    lockedSoon: (label: string) => `${label}之後開放`,
+    soon: '之後開放',
+    due: (n: number) => `${n} 個到期`,
+    home: (label: string) => `Noema，回到${label}`,
+    mainNav: '主選單',
+    mobileNav: '主選單（行動版）',
+    needsFixing: '待修正',
+    cause: '可能原因：',
+    fix: '怎麼修：',
+    reload: '重新載入',
+    loading: '載入中…',
+    unreadable: (n: number) => (
+      <>
+        有 <strong>{n}</strong> 個檔讀不進來，其他內容照常使用。
+      </>
+    ),
+    suggestions: (n: number) => (
+      <>
+        卡片檢查有 <strong>{n}</strong> 個建議等你看。
+      </>
+    ),
+    goFix: '前往修正',
+    questions: '題目',
+    questionsHint: '自己出題，或讓 AI 出題（LLM API 或複製 Prompt 再貼回）。',
+    cards: '字母與題目卡',
+    cardsHint: '複習狀態與熟練度；封存的不會出現在複習裡。單字卡在「卡庫」。',
+    exchange: '匯入 / 匯出',
+    exchangeHint: '內容與進度都是你自己的 JSON 檔。',
+    filters: '篩選',
+    language: '語言',
+    settings: '設定',
+    systemLang: '系統語言',
+    systemLangHint: '介面、定義、翻譯與說明都用這個語言（介面目前有中文與英文，其他語言先顯示英文）；學習語言可在各頁篩選。',
+    anchor: '下次複習的基準日',
+    anchorScheduled: '逾期複習時，維持原本的排程節奏。',
+    anchorActual: '從實際複習的日期開始計算。',
+    theme: '外觀',
+  },
+  en: {
+    tabs: {
+      roadmap: { label: 'Roadmap', title: 'Roadmap', subtitle: 'Follow the story episode by episode: read the script, learn the grammar, then take your turn.' },
+      review: { label: 'Review', title: 'Review', subtitle: 'Cards you are reviewing come back on a memory schedule (FSRS), one at a time.' },
+      reading: { label: 'Reading', title: 'Reading', subtitle: 'Answer and score passage by passage. Not part of the review schedule.' },
+      practice: { label: 'Practice', title: 'Practice', subtitle: 'Conversation and translation practice, checked by an LLM (API, or copy the prompt and paste back) and kept as a record.' },
+      words: { label: 'Cards', title: 'Card library', subtitle: 'Your flashcards: each meaning is one card, from locked and ready to learning and mastered, with synonyms, antonyms, translations and a local graph.' },
+      stats: { label: 'Stats', title: 'Stats', subtitle: 'Your review rhythm and progress.' },
+      content: { label: 'Content', title: 'Content', subtitle: 'Content packs, questions, letter and question cards, and importing or exporting your own JSON files.' },
+    },
+    quarantine: { title: 'Needs fixing', subtitle: "Files that couldn't be read, and suggestions from card checks." },
+    anchors: { scheduled: 'Scheduled date', actual: 'Actual review date' },
+    themes: { system: 'System', light: 'Light', dark: 'Dark' },
+    lockedSoon: (label: string) => `${label} is coming later`,
+    soon: 'Coming later',
+    due: (n: number) => `${n} due`,
+    home: (label: string) => `Noema, back to ${label}`,
+    mainNav: 'Main menu',
+    mobileNav: 'Main menu (mobile)',
+    needsFixing: 'Needs fixing',
+    cause: 'Likely cause: ',
+    fix: 'How to fix: ',
+    reload: 'Reload',
+    loading: 'Loading…',
+    unreadable: (n: number) => (
+      <>
+        <strong>{n}</strong> file{n === 1 ? '' : 's'} couldn't be read. Everything else works as usual.
+      </>
+    ),
+    suggestions: (n: number) => (
+      <>
+        Card checks have <strong>{n}</strong> suggestion{n === 1 ? '' : 's'} for you.
+      </>
+    ),
+    goFix: 'Fix them',
+    questions: 'Questions',
+    questionsHint: 'Write your own questions, or let AI write them (LLM API, or copy the prompt and paste back).',
+    cards: 'Letter and question cards',
+    cardsHint: 'Review status. Marking a card mastered keeps it out of review. Word cards live in the Card library.',
+    exchange: 'Import / Export',
+    exchangeHint: 'Your content and progress are your own JSON files.',
+    filters: 'Filters',
+    language: 'Language',
+    settings: 'Settings',
+    systemLang: 'System language',
+    systemLangHint: 'The interface, definitions, translations and notes use this language (the interface is in Chinese or English for now; other languages show English). Filter learning languages on each page.',
+    anchor: 'Next review counts from',
+    anchorScheduled: 'When you review late, keep the original schedule.',
+    anchorActual: 'Count from the day you actually reviewed.',
+    theme: 'Appearance',
+  },
+})
+
 /** 選單上列出但鎖住、不能點的分頁 */
 const isLockedTab = (id: TabId) => id === 'roadmap' && !ROADMAP_ENABLED
 const HOME_TAB: TabId = ROADMAP_ENABLED ? 'roadmap' : 'review'
@@ -47,15 +157,7 @@ type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'stats' |
 /** 「待修正」不是選單上的分頁：有讀不進來的檔時，從提示列進去 */
 type PageId = TabId | 'quarantine'
 
-const QUARANTINE_PAGE = { title: '待修正', subtitle: '讀不進來的檔，以及檢查卡片後的建議。' }
-
-const ANCHOR_LABELS: Record<ReviewAnchor, string> = { scheduled: '原訂排程日', actual: '實際複習日' }
-
-const THEME_META: Record<Theme, { label: string; icon: IconName }> = {
-  system: { label: '系統', icon: 'monitor' },
-  light: { label: '淺色', icon: 'sun' },
-  dark: { label: '深色', icon: 'moon' },
-}
+const THEME_ICONS: Record<Theme, IconName> = { system: 'monitor', light: 'sun', dark: 'moon' }
 
 export function App() {
   const [tab, setTab] = useState<PageId>(HOME_TAB)
@@ -78,6 +180,13 @@ export function App() {
     [graph, snapshot, settings.langs, settings.systemLang, today],
   )
   const dueTotal = queue ? queue.dueExercises.length + queue.dueWords.length : 0
+  // 介面語言跟著系統語言；API 請求也帶著它（伺服器訊息與 AI Prompt）
+  const m = messagesFor(M, settings.systemLang)
+  setApiLang(settings.systemLang)
+  useEffect(() => {
+    document.documentElement.lang = uiLangOf(settings.systemLang)
+  }, [settings.systemLang])
+  const TABS = TAB_ORDER.map((id) => ({ id, icon: TAB_ICONS[id], ...m.tabs[id] }))
 
   useEffect(() => {
     if (settings.theme === 'system') document.documentElement.removeAttribute('data-theme')
@@ -104,7 +213,7 @@ export function App() {
     }
   }, [])
 
-  const current = TABS.find((t) => t.id === tab) ?? QUARANTINE_PAGE
+  const current = TABS.find((t) => t.id === tab) ?? m.quarantine
   /** 有右邊篩選欄的頁（卡庫自己有兩欄，語言篩選放在詞清單上面） */
   const hasRail = tab === 'review' || tab === 'reading' || tab === 'practice' || tab === 'content'
   const quarantined = (snapshot?.quarantine.length ?? 0) + (snapshot?.reviews.reduce((n, r) => n + r.findings.length, 0) ?? 0)
@@ -120,7 +229,7 @@ export function App() {
         className={`${className}${t.id === tab ? ' active' : ''}${isLockedTab(t.id) ? ' locked' : ''}`}
         aria-current={t.id === tab ? 'page' : undefined}
         disabled={isLockedTab(t.id)}
-        title={isLockedTab(t.id) ? `${t.label}之後開放` : undefined}
+        title={isLockedTab(t.id) ? m.lockedSoon(t.label) : undefined}
         onClick={() => openTab(t.id)}
       >
         <span className="nav-icon">
@@ -128,12 +237,12 @@ export function App() {
         </span>
         <span className="nav-label">{t.label}</span>
         {isLockedTab(t.id) && (
-          <span className="nav-lock" aria-label="之後開放">
+          <span className="nav-lock" aria-label={m.soon}>
             <Icon name="lock" size={12} />
           </span>
         )}
         {t.id === 'review' && dueTotal > 0 && (
-          <span className="nav-badge" aria-label={`${dueTotal} 個到期`}>
+          <span className="nav-badge" aria-label={m.due(dueTotal)}>
             {dueTotal > 99 ? '99+' : dueTotal}
           </span>
         )}
@@ -141,17 +250,18 @@ export function App() {
     ))
 
   return (
+    <UiLangProvider systemLang={settings.systemLang}>
     <div className="app">
       <aside className="sidebar">
         <button
           className="brand"
           onClick={() => openTab(HOME_TAB)}
-          aria-label={`Noema，回到${TABS.find((t) => t.id === HOME_TAB)!.label}`}
+          aria-label={m.home(m.tabs[HOME_TAB].label)}
         >
           <span className="brand-dot" aria-hidden="true" />
           Noema
         </button>
-        <nav className="side-nav" aria-label="主選單">
+        <nav className="side-nav" aria-label={m.mainNav}>
           {navItems('side-item', 18)}
           {quarantined > 0 && (
             <button
@@ -162,7 +272,7 @@ export function App() {
               <span className="nav-icon">
                 <Icon name="alert" size={18} />
               </span>
-              <span className="nav-label">待修正</span>
+              <span className="nav-label">{m.needsFixing}</span>
               <span className="nav-badge warn">{quarantined}</span>
             </button>
           )}
@@ -183,37 +293,29 @@ export function App() {
         {error && (
           <section className="panel error">
             <p>{error.message}</p>
-            {vaultErrorHints(error.message, error.issues).map((h) => (
+            {vaultErrorHints(error.message, error.issues, uiLangOf(settings.systemLang)).map((h) => (
               <div key={h.cause} className="vault-hint">
                 <p>
-                  <strong>可能原因：</strong>
+                  <strong>{m.cause}</strong>
                   {h.cause}
                 </p>
                 <p>
-                  <strong>怎麼修：</strong>
+                  <strong>{m.fix}</strong>
                   {h.fix}
                 </p>
               </div>
             ))}
             <IssueList issues={error.issues} />
-            <button onClick={() => void reload()}>重新載入</button>
+            <button onClick={() => void reload()}>{m.reload}</button>
           </section>
         )}
-        {!snapshot && !error && <p className="muted">載入中…</p>}
+        {!snapshot && !error && <p className="muted">{m.loading}</p>}
         {quarantined > 0 && tab !== 'quarantine' && (
           <button className="quarantine-banner" onClick={() => openTab('quarantine')}>
             <span>
-              {snapshot!.quarantine.length > 0 ? (
-                <>
-                  有 <strong>{snapshot!.quarantine.length}</strong> 個檔讀不進來，其他內容照常使用。
-                </>
-              ) : (
-                <>
-                  卡片檢查有 <strong>{quarantined}</strong> 個建議等你看。
-                </>
-              )}
+              {snapshot!.quarantine.length > 0 ? m.unreadable(snapshot!.quarantine.length) : m.suggestions(quarantined)}
             </span>
-            <span className="quarantine-banner-go">前往修正</span>
+            <span className="quarantine-banner-go">{m.goFix}</span>
           </button>
         )}
         <div className={hasRail ? 'page-body with-rail' : 'page-body'}>
@@ -284,22 +386,22 @@ export function App() {
                 <PacksView snapshot={snapshot} settings={settings} onChange={reload} />
                 <section className="pack-section">
                   <div className="section-head">
-                    <h2>題目</h2>
-                    <p className="muted small">自己出題，或讓 AI 出題（LLM API 或複製 Prompt 再貼回）。</p>
+                    <h2>{m.questions}</h2>
+                    <p className="muted small">{m.questionsHint}</p>
                   </div>
                   <QuestionsView graph={graph} settings={settings} updateSettings={updateSettings} onChange={reload} />
                 </section>
                 <section className="pack-section">
                   <div className="section-head">
-                    <h2>字母與題目卡</h2>
-                    <p className="muted small">複習狀態；標成已熟練就不再出現在複習裡。單字卡在「卡庫」。</p>
+                    <h2>{m.cards}</h2>
+                    <p className="muted small">{m.cardsHint}</p>
                   </div>
                   <CardsView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />
                 </section>
                 <section className="pack-section">
                   <div className="section-head">
-                    <h2>匯入 / 匯出</h2>
-                    <p className="muted small">內容與進度都是你自己的 JSON 檔。</p>
+                    <h2>{m.exchange}</h2>
+                    <p className="muted small">{m.exchangeHint}</p>
                   </div>
                   <ExchangeView snapshot={snapshot} onChange={reload} />
                 </section>
@@ -307,10 +409,10 @@ export function App() {
             )}
           </div>
           {hasRail && snapshot && (
-            <aside className="filter-rail" aria-label="篩選">
+            <aside className="filter-rail" aria-label={m.filters}>
               {available.length > 1 && (
                 <FilterPicker
-                  label="語言"
+                  label={m.language}
                   options={available.map((l) => ({ value: l, label: languageName(l) }))}
                   selected={settings.langs}
                   onChange={(langs) => updateSettings({ langs })}
@@ -323,10 +425,11 @@ export function App() {
         </div>
       </main>
 
-      <nav className="tabbar" aria-label="主選單（行動版）">
+      <nav className="tabbar" aria-label={m.mobileNav}>
         {navItems('tabbar-item', 20)}
       </nav>
     </div>
+    </UiLangProvider>
   )
 }
 
@@ -347,6 +450,7 @@ function SettingsMenu({
   const close = useCallback(() => setOpen(false), [])
   useDismiss(ref, open, close)
   const languageOptions = LANGUAGES.map((l) => ({ value: l.code, label: l.name }))
+  const m = useMessages(M)
 
   return (
     <div className="settings-menu" ref={ref}>
@@ -358,13 +462,13 @@ function SettingsMenu({
       >
         <span className="settings-lang">{languageName(settings.systemLang)}</span>
         <Icon name="settings" size={18} />
-        <span className="visually-hidden">設定</span>
+        <span className="visually-hidden">{m.settings}</span>
       </button>
       {open && (
-        <div className="settings-panel" role="dialog" aria-label="設定">
+        <div className="settings-panel" role="dialog" aria-label={m.settings}>
           <div className="field">
             <span className="field-label" id="system-lang-label">
-              系統語言
+              {m.systemLang}
             </span>
             <Select
               value={settings.systemLang}
@@ -373,12 +477,12 @@ function SettingsMenu({
               onChange={(v) => updateSettings({ systemLang: v })}
             />
             <span className="field-hint">
-              定義、翻譯與說明使用此語言；學習語言可在各頁篩選。
+              {m.systemLangHint}
             </span>
           </div>
           <div className="field">
-            <span className="field-label">下次複習的基準日</span>
-            <div className="pills anchor-pills" role="radiogroup" aria-label="下次複習的基準日">
+            <span className="field-label">{m.anchor}</span>
+            <div className="pills anchor-pills" role="radiogroup" aria-label={m.anchor}>
               {REVIEW_ANCHORS.map((a) => (
                 <button
                   key={a}
@@ -387,17 +491,17 @@ function SettingsMenu({
                   className={settings.reviewAnchor === a ? 'pill active' : 'pill'}
                   onClick={() => updateSettings({ reviewAnchor: a })}
                 >
-                  {ANCHOR_LABELS[a]}
+                  {m.anchors[a]}
                 </button>
               ))}
             </div>
             <span className="field-hint">
-              {settings.reviewAnchor === 'scheduled' ? '逾期複習時，維持原本的排程節奏。' : '從實際複習的日期開始計算。'}
+              {settings.reviewAnchor === 'scheduled' ? m.anchorScheduled : m.anchorActual}
             </span>
           </div>
           <div className="field">
-            <span className="field-label">外觀</span>
-            <div className="pills" role="radiogroup" aria-label="外觀">
+            <span className="field-label">{m.theme}</span>
+            <div className="pills" role="radiogroup" aria-label={m.theme}>
               {THEMES.map((t) => (
                 <button
                   key={t}
@@ -406,8 +510,8 @@ function SettingsMenu({
                   className={settings.theme === t ? 'pill active' : 'pill'}
                   onClick={() => updateSettings({ theme: t })}
                 >
-                  <Icon name={THEME_META[t].icon} size={15} />
-                  {THEME_META[t].label}
+                  <Icon name={THEME_ICONS[t]} size={15} />
+                  {m.themes[t]}
                 </button>
               ))}
             </div>

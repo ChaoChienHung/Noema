@@ -1,6 +1,13 @@
 import { useCallback, useId, useRef, useState } from 'react'
 import { Icon } from './Icon.tsx'
 import { useDismiss } from './useDismiss.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': { all: (n: number) => `全部（${n}）`, none: '沒有選', selectAll: '全選', clear: '清除', search: (label: string) => `搜尋${label}`, noMatch: '沒有符合的選項。' },
+  en: { all: (n: number) => `All (${n})`, none: 'None selected', selectAll: 'Select all', clear: 'Clear', search: (label: string) => `Search ${label.toLowerCase()}`, noMatch: 'No matching options.' },
+})
 
 export interface FilterOption<T extends string> {
   value: T
@@ -23,6 +30,7 @@ interface Props<T extends string> {
  * 選項多（語言、題型越來越多）也不會撐爆版面。點外面或 Esc 關閉。
  */
 export function FilterPicker<T extends string>({ label, options, selected, onChange, onSelectAll }: Props<T>) {
+  const m = useMessages(M)
   const [open, setOpen] = useState(false)
   const [query, setQuery] = useState('')
   const rootRef = useRef<HTMLDivElement>(null)
@@ -36,9 +44,9 @@ export function FilterPicker<T extends string>({ label, options, selected, onCha
   const chosen = options.filter((o) => selected.includes(o.value))
   const all = options.length > 0 && chosen.length === options.length
   const summary = all
-    ? `全部（${options.length}）`
+    ? m.all(options.length)
     : chosen.length === 0
-      ? '沒有選'
+      ? m.none
       : chosen.length === 1
         ? chosen[0].label
         : `${chosen.length} / ${options.length}`
@@ -69,16 +77,16 @@ export function FilterPicker<T extends string>({ label, options, selected, onCha
               disabled={options.every((o) => selected.includes(o.value))}
               onClick={() => (onSelectAll ? onSelectAll() : onChange(options.map((o) => o.value)))}
             >
-              全選
+              {m.selectAll}
             </button>
             <button type="button" className="link small" disabled={selected.length === 0} onClick={() => onChange([])}>
-              清除
+              {m.clear}
             </button>
           </div>
           {options.length > 6 && (
             <label className="search filter-picker-search">
               <Icon name="search" size={14} />
-              <input type="search" autoFocus placeholder={`搜尋${label}`} value={query} onChange={(e) => setQuery(e.target.value)} />
+              <input type="search" autoFocus placeholder={m.search(label)} value={query} onChange={(e) => setQuery(e.target.value)} />
             </label>
           )}
           <div className="filter-picker-list" role="group" aria-label={label}>
@@ -94,7 +102,7 @@ export function FilterPicker<T extends string>({ label, options, selected, onCha
                 {o.count !== undefined && <span className="filter-picker-count tabular">{o.count}</span>}
               </label>
             ))}
-            {visible.length === 0 && <p className="muted small">沒有符合的選項。</p>}
+            {visible.length === 0 && <p className="muted small">{m.noMatch}</p>}
           </div>
         </div>
       )}

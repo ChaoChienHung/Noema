@@ -97,7 +97,7 @@ describe('壞檔隔離', () => {
     await writeFile(rusaPath(), 'half edited')
     await vault.loadContent()
     // 刪掉 kijang：會重寫整個 lexemes/id/，rusa 的壞檔要留著
-    expect((await post('/api/lexemes/delete', { lexemeId: 'lex.id.kijang' })).status).toBe(200)
+    expect((await post('/api/senses/delete', { senseId: 'sense.id.kijang' })).status).toBe(200)
     expect(await readFile(rusaPath(), 'utf8')).toBe('half edited')
     // 匯入同一個詞（會覆蓋那個檔）被擋下
     const res = await post('/api/import', { file: { ...file, lexemes: [file.lexemes[0]], senses: [file.senses[0]], relations: [], questions: [] } })

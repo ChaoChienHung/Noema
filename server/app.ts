@@ -1,7 +1,9 @@
 /**
  * 本機 API。前端只透過這些路由讀寫 Vault，不直接碰檔案。
  */
-import { Hono } from 'hono'
+import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
+import { buildSenseFillPrompt, parseSenseFillReply, senseFillCurrentSchema } from '../shared/senseFillBridge.ts'
+import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { Vault, VaultError } from './vault.ts'
 import {
@@ -15,13 +17,13 @@ import {
   toProgressFile,
   type Resolution,
 } from '../shared/exchange.ts'
-import { REVIEW_ANCHORS, review, setLocked, setMastered, toDateString, type Rating } from '../shared/srs.ts'
+import { REVIEW_ANCHORS, review, setArchived, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
-import { deleteLexeme } from '../shared/deleteLexeme.ts'
+import { deleteSense } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
@@ -39,20 +41,14 @@ const importBodySchema = z.object({
 const reviewBodySchema = z.object({
   itemType: z.enum(REVIEW_ITEM_TYPES),
   itemId: z.string(),
-  rating: z.union([z.literal(0), z.literal(1), z.literal(2), z.literal(3), z.literal(4), z.literal(5)]),
+  /** 1 忘了、2 困難、3 記得、4 簡單 */
+  grade: z.union([z.literal(1), z.literal(2), z.literal(3), z.literal(4)]),
   /** 下次複習的基準日（使用者設定，存在瀏覽器） */
   anchor: z.enum(REVIEW_ANCHORS).default('scheduled'),
 })
 
-const lockedBodySchema = z.object({ itemType: z.enum(REVIEW_ITEM_TYPES), itemId: z.string(), locked: z.boolean() })
-
-const masteredBodySchema = z.object({
-  itemType: z.enum(REVIEW_ITEM_TYPES),
-  itemId: z.string(),
-  mastered: z.boolean(),
-  /** 取消已熟練時：true 重新計算，false 接續原本的排程 */
-  restart: z.boolean().default(false),
-})
+const itemRefSchema = z.object({ itemType: z.enum(REVIEW_ITEM_TYPES), itemId: z.string() })
+const archivedBodySchema = itemRefSchema.extend({ archived: z.boolean() })
 
 const knownLang = z.string().refine(isKnownLanguage)
 
@@ -81,15 +77,70 @@ const aiCardsBodySchema = z.object({
   notes: z.string().optional(),
 })
 
-const startBodySchema = z.object({ items: z.array(lockedBodySchema.pick({ itemType: true, itemId: true })).min(1).max(5000) })
+const aiFillBodySchema = z.object({
+  senseId: z.string(),
+  systemLang: knownLang,
+  current: senseFillCurrentSchema.optional(),
+  notes: z.string().max(1000).optional(),
+})
+
+const itemsBodySchema = z.object({ items: z.array(itemRefSchema).min(1).max(5000) })
 
 const quarantineFixBodySchema = z.object({ path: z.string().min(1), text: z.string(), dryRun: z.boolean().default(false) })
 const reviewResolveBodySchema = z.object({ lexemeId: z.string().min(1), index: z.number().int().min(0), apply: z.boolean() })
 const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
 
-const lexemeDeleteBodySchema = z.object({ lexemeId: z.string().min(1), dryRun: z.boolean().default(false) })
+const senseDeleteBodySchema = z.object({ senseId: z.string().min(1), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
-const MERGE_ERRORS = { missing: '找不到要合併的詞', same: '不能和自己合併', lang: '只能合併同語言的詞' } as const
+/** 伺服器回給使用者的訊息：跟著請求的 X-Noema-Lang（系統語言，見 shared/i18n.ts） */
+const SM = defineMessages({
+  'zh-Hant': {
+    noAi: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）',
+    badRequest: '請求格式錯誤',
+    noSenses: (ids: string) => `找不到詞義 ${ids}`,
+    badQuestions: 'AI 回答的題目驗證失敗',
+    badReply: 'AI 回答的格式驗證失敗',
+    badCards: 'AI 回答的卡片驗證失敗',
+    notQuarantined: (path: string) => `待修正區沒有這個檔：${path}`,
+    stillBroken: '這個檔還有問題',
+    duplicateOf: (kind: string, key: string) => `和其他檔重複：${kind} ${key}`,
+    duplicates: '這個檔的內容和其他檔重複',
+    refCheck: '參照檢查失敗',
+    noFinding: '找不到這筆建議',
+    invalidFile: '檔案驗證失敗',
+    noRelation: '找不到這條關係',
+    badPractice: '練習紀錄格式錯誤',
+    noPractice: (id: string) => `找不到練習紀錄 ${id}`,
+    noItem: (type: string, id: string) => `找不到 ${type} ${id}`,
+    mergeMissing: '找不到要合併的詞',
+    mergeSame: '不能和自己合併',
+    mergeLang: '只能合併同語言的詞',
+    listSep: '、',
+  },
+  en: {
+    noAi: 'No LLM API is set up (NOEMA_AI_BASE_URL and NOEMA_AI_MODEL in .env.local)',
+    badRequest: 'Malformed request',
+    noSenses: (ids: string) => `Meaning not found: ${ids}`,
+    badQuestions: "The AI's questions failed validation",
+    badReply: "The AI's reply failed validation",
+    badCards: "The AI's cards failed validation",
+    notQuarantined: (path: string) => `This file is not in Needs fixing: ${path}`,
+    stillBroken: 'This file still has problems',
+    duplicateOf: (kind: string, key: string) => `Duplicates another file: ${kind} ${key}`,
+    duplicates: "This file's content duplicates other files",
+    refCheck: 'Reference check failed',
+    noFinding: 'Suggestion not found',
+    invalidFile: 'File failed validation',
+    noRelation: 'Relation not found',
+    badPractice: 'Malformed practice session',
+    noPractice: (id: string) => `Practice session not found: ${id}`,
+    noItem: (type: string, id: string) => `Not found: ${type} ${id}`,
+    mergeMissing: 'Word to merge not found',
+    mergeSame: "A word can't be merged with itself",
+    mergeLang: 'Only words in the same language can be merged',
+    listSep: ', ',
+  },
+})
 
 const practiceSessionCreateSchema = z.object({
   id: z.string().optional(),
@@ -137,6 +188,11 @@ export interface AppOptions {
   fetch?: FetchLike
 }
 
+/** 這個請求的介面語言的訊息 */
+const t = (c: Context) => messagesFor(SM, c.req.header('x-noema-lang'))
+/** 這個請求的介面語言（AI Prompt 用） */
+const lang = (c: Context) => uiLangOf(c.req.header('x-noema-lang'))
+
 export function createApp(vault: Vault, options: AppOptions = {}) {
   const app = new Hono()
 
@@ -156,15 +212,15 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    * 只回傳解析好的交換格式檔案，不寫入；寫入一律由前端再送 /api/import。
    */
   app.post('/api/ai/questions', async (c) => {
-    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
     const body = aiQuestionsBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     const graph = new ContentGraph(await vault.loadContent())
     const missing = body.data.senseIds.filter((id) => !graph.sense(id))
-    if (missing.length) return c.json({ error: `找不到詞義 ${missing.join('、')}` }, 400)
+    if (missing.length) return c.json({ error: t(c).noSenses(missing.join(t(c).listSep)) }, 400)
     let reply: string
     try {
-      reply = await chatComplete(options.ai, buildQuestionPrompt(graph, body.data), options.fetch)
+      reply = await chatComplete(options.ai, buildQuestionPrompt(graph, body.data, lang(c)), options.fetch)
     } catch (err) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
       throw err
@@ -175,7 +231,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       knownSenseIds: new Set(graph.content.senses.map((x) => x.id)),
       tags: body.data.tags,
     })
-    if (!parsed.ok) return c.json({ error: 'AI 回答的題目驗證失敗', issues: parsed.issues, reply }, 422)
+    if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, file: parsed.file, reply })
   })
 
@@ -184,21 +240,21 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    * 只回傳解析好的補充，不寫入；前端預覽後再送 /api/import。
    */
   app.post('/api/ai/enrich', async (c) => {
-    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
     const body = aiEnrichBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     const graph = new ContentGraph(await vault.loadContent())
     const missing = body.data.senseIds.filter((id) => !graph.sense(id))
-    if (missing.length) return c.json({ error: `找不到詞義 ${missing.join('、')}` }, 400)
+    if (missing.length) return c.json({ error: t(c).noSenses(missing.join(t(c).listSep)) }, 400)
     let reply: string
     try {
-      reply = await chatComplete(options.ai, buildEnrichPrompt(graph, body.data), options.fetch)
+      reply = await chatComplete(options.ai, buildEnrichPrompt(graph, body.data, lang(c)), options.fetch)
     } catch (err) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
       throw err
     }
     const parsed = parseEnrichReply(reply, new Set(body.data.senseIds))
-    if (!parsed.ok) return c.json({ error: 'AI 回答的格式驗證失敗', issues: parsed.issues, reply }, 422)
+    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, items: parsed.items, reply })
   })
 
@@ -207,19 +263,41 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    * 不送卡庫、不寫入；前端在本機比對卡庫、預覽後再送 /api/import。
    */
   app.post('/api/ai/cards', async (c) => {
-    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
     const body = aiCardsBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     let reply: string
     try {
-      reply = await chatComplete(options.ai, buildCardPrompt(body.data), options.fetch)
+      reply = await chatComplete(options.ai, buildCardPrompt(body.data, lang(c)), options.fetch)
     } catch (err) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
       throw err
     }
     const parsed = parseCardReply(reply, { cardLang: body.data.cardLang })
-    if (!parsed.ok) return c.json({ error: 'AI 回答的卡片驗證失敗', issues: parsed.issues, reply }, 422)
+    if (!parsed.ok) return c.json({ error: t(c).badCards, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, cards: parsed.cards, reply })
+  })
+
+  /**
+   * 編輯單字卡的「AI 填寫」：用 LLM API（雲端或本機）替一個詞義填詞性、定義、用法與例句。
+   * 和 Prompt Bridge 同一份 Prompt 與解析（shared/senseFillBridge.ts）；不寫入，前端填進表單後由使用者儲存。
+   */
+  app.post('/api/ai/fill', async (c) => {
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
+    const body = aiFillBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const prompt = buildSenseFillPrompt(new ContentGraph(await vault.loadContent()), body.data, lang(c))
+    if (!prompt) return c.json({ error: t(c).noSenses(body.data.senseId) }, 404)
+    let reply: string
+    try {
+      reply = await chatComplete(options.ai, prompt, options.fetch)
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
+    const parsed = parseSenseFillReply(reply)
+    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
+    return c.json({ ok: true, fill: parsed.fill, reply })
   })
 
   app.get('/api/vault', async (c) => {
@@ -241,18 +319,18 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    */
   app.post('/api/quarantine/fix', async (c) => {
     const body = quarantineFixBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     const { path: rel, text, dryRun } = body.data
     return vault.exclusive(async () => {
       const existing = await vault.loadContent()
-      if (!vault.isQuarantined(rel)) return c.json({ error: `待修正區沒有這個檔：${rel}` }, 404)
+      if (!vault.isQuarantined(rel)) return c.json({ error: t(c).notQuarantined(rel) }, 404)
       const file = validateVaultFile(rel, text)
-      if (!file.ok) return c.json({ error: '這個檔還有問題', issues: file.issues }, 400)
+      if (!file.ok) return c.json({ error: t(c).stillBroken, issues: file.issues }, 400)
       const { result, report } = mergeContent(existing, file.content, {}, 'existing')
-      const conflicts = report.conflicts.map((x) => ({ path: rel, message: `和其他檔重複：${x.kind} ${x.key}` }))
-      if (conflicts.length) return c.json({ error: '這個檔的內容和其他檔重複', issues: conflicts }, 400)
+      const conflicts = report.conflicts.map((x) => ({ path: rel, message: t(c).duplicateOf(x.kind, x.key) }))
+      if (conflicts.length) return c.json({ error: t(c).duplicates, issues: conflicts }, 400)
       const refIssues = checkReferences(result).map((i) => ({ ...i, path: `${rel}（${i.path}）` }))
-      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       if (!dryRun) await vault.saveContent(result, { release: [rel] })
       return c.json({ ok: true, dryRun })
     })
@@ -264,18 +342,18 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    */
   app.post('/api/reviews/resolve', async (c) => {
     const body = reviewResolveBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     const { lexemeId, index, apply } = body.data
     return vault.exclusive(async () => {
       const [content, reviews] = await Promise.all([vault.loadContent(), vault.loadReviews()])
       const report = reviews.find((r) => r.lexemeId === lexemeId)
       const finding = report?.findings[index]
-      if (!report || !finding) return c.json({ error: '找不到這筆建議' }, 404)
+      if (!report || !finding) return c.json({ error: t(c).noFinding }, 404)
       if (apply) {
         const applied = applyFinding(content, finding)
         if (!applied.ok) return c.json({ error: applied.message }, 409)
         const refIssues = checkReferences(applied.content)
-        if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+        if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
         await vault.saveContent(applied.content)
       }
       await vault.saveReviewReport(lexemeId, { ...report, findings: report.findings.filter((_, i) => i !== index) })
@@ -286,10 +364,10 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   /** 放棄「待修正」區的一個檔：刪除（Vault 在 git 裡時可以還原）。 */
   app.post('/api/quarantine/discard', async (c) => {
     const body = quarantineDiscardBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     return vault.exclusive(async () => {
       await vault.loadContent()
-      if (!vault.isQuarantined(body.data.path)) return c.json({ error: `待修正區沒有這個檔：${body.data.path}` }, 404)
+      if (!vault.isQuarantined(body.data.path)) return c.json({ error: t(c).notQuarantined(body.data.path) }, 404)
       await vault.discardQuarantined(body.data.path)
       return c.json({ ok: true })
     })
@@ -311,9 +389,9 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   /** 匯入內容：驗證 → 合併 → 參照檢查 → 寫入。任何一步失敗都不寫入。dryRun 只回傳報告。 */
   app.post('/api/import', async (c) => {
     const body = importBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     const parsed = parseExchangeFile(body.data.file)
-    if (!parsed.ok) return c.json({ error: '檔案驗證失敗', issues: parsed.issues }, 400)
+    if (!parsed.ok) return c.json({ error: t(c).invalidFile, issues: parsed.issues }, 400)
 
     return vault.exclusive(async () => {
       const existing = await vault.loadContent()
@@ -324,7 +402,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
         body.data.defaultResolution,
       )
       const refIssues = checkReferences(result)
-      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues, report }, 400)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues, report }, 400)
       if (!body.data.dryRun) await vault.saveContent(result)
       return c.json({ ok: true, dryRun: body.data.dryRun, report })
     })
@@ -333,7 +411,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   /** 匯入進度：同一個項目以較新的 lastReviewedAt 為準。 */
   app.post('/api/import/progress', async (c) => {
     const parsed = parseProgressFile(await c.req.json().catch(() => undefined))
-    if (!parsed.ok) return c.json({ error: '檔案驗證失敗', issues: parsed.issues }, 400)
+    if (!parsed.ok) return c.json({ error: t(c).invalidFile, issues: parsed.issues }, 400)
     return vault.exclusive(async () => {
       const merged = new Map((await vault.loadProgress()).map((s) => [reviewKey(s), s]))
       let updated = 0
@@ -366,7 +444,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    */
   app.post('/api/relations/delete', async (c) => {
     const body = senseRelationSchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     const target = normalizeRelation(body.data)
     return vault.exclusive(async () => {
       const content = await vault.loadContent()
@@ -374,29 +452,29 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
         const n = normalizeRelation(r)
         return !(n.from === target.from && n.to === target.to && n.type === target.type)
       })
-      if (relations.length === content.relations.length) return c.json({ error: '找不到這條關係' }, 404)
+      if (relations.length === content.relations.length) return c.json({ error: t(c).noRelation }, 404)
       const next = { ...content, relations }
       const refIssues = checkReferences(next)
-      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       await vault.saveContent(next)
       return c.json({ ok: true })
     })
   })
 
   /**
-   * 刪除一個詞（連同詞義、關係、複習進度與其他內容對它的 senseIds 參照）。
+   * 刪除一個意思（連同關係、複習進度與其他內容對它的 senseIds 參照；是詞的最後一個意思時詞也刪，見 shared/deleteSense.ts）。
    * dryRun 只回傳影響，給確認畫面用；刪除沒有對應的匯入語意，才另開這個入口，寫入前一樣做參照檢查。
    */
-  app.post('/api/lexemes/delete', async (c) => {
-    const body = lexemeDeleteBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+  app.post('/api/senses/delete', async (c) => {
+    const body = senseDeleteBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     return vault.exclusive(async () => {
       const [content, progress, sessions] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadPracticeSessions()])
-      const result = deleteLexeme(content, progress, sessions, body.data.lexemeId)
-      if (!result) return c.json({ error: `找不到詞 ${body.data.lexemeId}` }, 404)
+      const result = deleteSense(content, progress, sessions, body.data.senseId)
+      if (!result) return c.json({ error: t(c).noSenses(body.data.senseId) }, 404)
       if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
       const refIssues = checkReferences(result.content)
-      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       await vault.saveContent(result.content)
       await vault.saveProgress(result.progress)
       await vault.savePracticeSessions(result.practiceSessions)
@@ -410,14 +488,14 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
    */
   app.post('/api/lexemes/merge', async (c) => {
     const body = lexemeMergeBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     return vault.exclusive(async () => {
       const [content, progress, reviews] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadReviews()])
       const result = mergeLexemes(content, progress, reviews, body.data.sourceId, body.data.targetId)
-      if (typeof result === 'string') return c.json({ error: MERGE_ERRORS[result] }, result === 'missing' ? 404 : 400)
+      if (typeof result === 'string') return c.json({ error: t(c)[({ missing: 'mergeMissing', same: 'mergeSame', lang: 'mergeLang' } as const)[result]] }, result === 'missing' ? 404 : 400)
       if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
       const refIssues = checkReferences(result.content)
-      if (refIssues.length) return c.json({ error: '參照檢查失敗', issues: refIssues }, 400)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       await vault.saveContent(result.content)
       await vault.saveReviewReport(body.data.targetId, result.targetReport)
       await vault.saveReviewReport(body.data.sourceId, undefined)
@@ -425,17 +503,17 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     })
   })
 
-  /** 記錄一次實戰練習（閱讀測驗題組、對話、翻譯）；不進 SM-2 排程。 */
+  /** 記錄一次實戰練習（閱讀測驗題組、對話、翻譯）；不進複習排程。 */
   app.post('/api/practice-sessions', async (c) => {
     const rawBody = practiceSessionCreateSchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!rawBody.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!rawBody.success) return c.json({ error: t(c).badRequest }, 400)
     const now = new Date().toISOString()
     const full = practiceSessionSchema.safeParse({
       ...rawBody.data,
       id: rawBody.data.id ?? `prac.${Date.now()}.${globalThis.crypto.randomUUID().slice(0, 8)}`,
       createdAt: rawBody.data.createdAt ?? now,
     })
-    if (!full.success) return c.json({ error: '練習紀錄格式錯誤' }, 400)
+    if (!full.success) return c.json({ error: t(c).badPractice }, 400)
 
     return vault.exclusive(async () => {
       const existing = await vault.loadPracticeSessions()
@@ -449,7 +527,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     return vault.exclusive(async () => {
       const existing = await vault.loadPracticeSessions()
       const next = existing.filter((s) => s.id !== id)
-      if (next.length === existing.length) return c.json({ error: `找不到練習紀錄 ${id}` }, 404)
+      if (next.length === existing.length) return c.json({ error: t(c).noPractice(id) }, 404)
       await vault.savePracticeSessions(next)
       return c.json({ ok: true })
     })
@@ -457,11 +535,11 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
 
   /** 用 LLM API 審核對話／翻譯／閱讀理解作答；不寫入，由使用者決定是否儲存。 */
   app.post('/api/ai/practice-review', async (c) => {
-    if (!options.ai) return c.json({ error: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）' }, 409)
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
     const body = aiPracticeReviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     try {
-      const feedback = await chatComplete(options.ai, buildPracticeReviewPrompt(body.data), options.fetch)
+      const feedback = await chatComplete(options.ai, buildPracticeReviewPrompt(body.data, lang(c)), options.fetch)
       return c.json({ ok: true, feedback })
     } catch (err) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
@@ -471,26 +549,20 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
 
   app.post('/api/review', async (c) => {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
-    const { itemType, itemId, rating, anchor } = body.data
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const { itemType, itemId, grade, anchor } = body.data
     return vault.exclusive(async () => {
-      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
+      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: t(c).noItem(itemType, itemId) }, 404)
       const progress = await vault.loadProgress()
       const item = { itemType, itemId }
       const key = reviewKey(item)
       const previous = progress.find((s) => reviewKey(s) === key)
       const now = new Date()
       const history = await vault.loadReviewLog()
-      const next = review(
-        previous,
-        item,
-        rating as Rating,
-        now,
-        anchor,
-      )
+      const next = review(previous, item, grade, now, anchor)
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
       try {
-        await vault.appendReviewLog({ date: toDateString(now), itemType, itemId, rating, firstReview: !previous?.lastReviewedAt && !history.some((entry) => entry.itemType === itemType && entry.itemId === itemId) })
+        await vault.appendReviewLog({ date: toDateString(now), itemType, itemId, grade, firstReview: !previous?.lastReviewedAt && !history.some((entry) => entry.itemType === itemType && entry.itemId === itemId) })
       } catch (err) {
         await vault.saveProgress(progress)
         throw err
@@ -499,57 +571,61 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     })
   })
 
-  /** 解鎖（開始或接著複習）或鎖回去（排程保留）。回傳新的進度；鎖回去一張沒有進度的卡時是 null。 */
-  app.post('/api/progress/locked', async (c) => {
-    const body = lockedBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
-    const { itemType, itemId, locked } = body.data
+  /** 封存（排程保留）或取消封存（接著原本的進度）。回傳新的進度。 */
+  app.post('/api/progress/archived', async (c) => {
+    const body = archivedBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const { itemType, itemId, archived } = body.data
     return vault.exclusive(async () => {
-      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
+      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: t(c).noItem(itemType, itemId) }, 404)
       const progress = await vault.loadProgress()
       const item = { itemType, itemId }
       const key = reviewKey(item)
-      const next = setLocked(progress.find((s) => reviewKey(s) === key), item, locked)
-      const rest = progress.filter((s) => reviewKey(s) !== key)
-      await vault.saveProgress(next ? [...rest, next] : rest)
-      return c.json(next ?? null)
-    })
-  })
-
-  /** 把就緒的卡（還沒有進度）一次加入複習：今天開始。已有進度的不動（鎖回去的要個別解鎖）。 */
-  app.post('/api/progress/start', async (c) => {
-    const body = startBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
-    return vault.exclusive(async () => {
-      for (const item of body.data.items)
-        if (!(await itemExists(vault, item.itemType, item.itemId))) return c.json({ error: `找不到 ${item.itemType} ${item.itemId}` }, 404)
-      const progress = await vault.loadProgress()
-      const keys = new Set(progress.map(reviewKey))
-      const added = body.data.items.filter((item) => !keys.has(reviewKey(item))).flatMap((item) => setLocked(undefined, item, false) ?? [])
-      const unique = [...new Map(added.map((s) => [reviewKey(s), s])).values()]
-      if (unique.length) await vault.saveProgress([...progress, ...unique])
-      return c.json({ started: unique.length })
-    })
-  })
-
-  /** 標成已熟練（不再進複習），或取消（重新計算或接續原本的排程）。 */
-  app.post('/api/progress/mastered', async (c) => {
-    const body = masteredBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: '請求格式錯誤' }, 400)
-    const { itemType, itemId, mastered, restart } = body.data
-    return vault.exclusive(async () => {
-      if (!(await itemExists(vault, itemType, itemId))) return c.json({ error: `找不到 ${itemType} ${itemId}` }, 404)
-      const progress = await vault.loadProgress()
-      const item = { itemType, itemId }
-      const key = reviewKey(item)
-      const next = setMastered(
-        progress.find((s) => reviewKey(s) === key),
-        item,
-        mastered,
-        restart,
-      )
+      const next = setArchived(progress.find((s) => reviewKey(s) === key), item, archived)
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
       return c.json(next)
+    })
+  })
+
+  /** 把封存的卡一次加入複習：沒有進度的今天開始，手動封存的接著原本的進度。複習中的不動。 */
+  app.post('/api/progress/start', async (c) => {
+    const body = itemsBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      for (const item of body.data.items)
+        if (!(await itemExists(vault, item.itemType, item.itemId))) return c.json({ error: t(c).noItem(item.itemType, item.itemId) }, 404)
+      const byKey = new Map((await vault.loadProgress()).map((s) => [reviewKey(s), s]))
+      let started = 0
+      for (const item of body.data.items) {
+        const key = reviewKey(item)
+        const prev = byKey.get(key)
+        if (prev && !prev.archived) continue
+        byKey.set(key, setArchived(prev, item, false))
+        started++
+      }
+      if (started) await vault.saveProgress([...byKey.values()])
+      return c.json({ started })
+    })
+  })
+
+  /** 卡庫多選：一次封存（只動複習中的卡，排程保留）。一次寫一次進度檔。 */
+  app.post('/api/progress/archive', async (c) => {
+    const body = itemsBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      for (const item of body.data.items)
+        if (!(await itemExists(vault, item.itemType, item.itemId))) return c.json({ error: t(c).noItem(item.itemType, item.itemId) }, 404)
+      const byKey = new Map((await vault.loadProgress()).map((s) => [reviewKey(s), s]))
+      let changed = 0
+      for (const item of body.data.items) {
+        const key = reviewKey(item)
+        const prev = byKey.get(key)
+        if (!prev || prev.archived) continue
+        byKey.set(key, setArchived(prev, item, true))
+        changed++
+      }
+      if (changed) await vault.saveProgress([...byKey.values()])
+      return c.json({ changed })
     })
   })
 

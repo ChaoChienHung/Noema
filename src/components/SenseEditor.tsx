@@ -1,14 +1,74 @@
 import { useState } from 'react'
 import { noteIn, withNoteIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
 
-import type { Sense } from '../../shared/model.ts'
+import { PARTS_OF_SPEECH, REGISTERS, type PartOfSpeech, type Sense } from '../../shared/model.ts'
+import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
+import { Select } from './Select.tsx'
+import { AiFillPanel } from './AiFillPanel.tsx'
+import type { SenseFill } from '../../shared/senseFillBridge.ts'
 import { api, ApiError } from '../api.ts'
 import type { Settings } from '../settings.ts'
-import { exampleOf, toExchangeFile } from '../wordDraft.ts'
+import { emptyDraft, exampleOf, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
+import { matchForm } from '../../shared/cardBridge.ts'
 import { FieldLabel } from './FieldLabel.tsx'
 import { langInText } from '../langInText.ts'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    aiFill: 'AI 填寫',
+    pos: '詞性',
+    register: '語體',
+    unset: '不指定',
+    pron: '讀音',
+    definition: '定義',
+    required: (lang: string) => `用${lang}寫，必填`,
+    optional: (lang: string) => `用${lang}寫，選填`,
+    usage: '用法說明',
+    usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
+    examples: '例句',
+    exampleLabel: (lang: string) => `例句（${lang}）`,
+    sentence: (lang: string) => `${lang}的句子`.trim(),
+    translationLabel: (lang: string) => `翻譯 · ${lang}`,
+    translationHint: (lang: string) => `${lang}翻譯，選填`.trim(),
+    translations: '翻譯',
+    translationsHint: 'AI 建議的翻譯，勾選的在儲存時連上',
+    newWord: '新的詞',
+    ambiguous: (n: number) => `卡庫有 ${n} 個意思，存檔後在翻譯列選`,
+    removeExample: '刪除這個例句',
+    addExample: '加例句',
+    cancel: '取消',
+    save: '儲存',
+  },
+  en: {
+    aiFill: 'AI fill',
+    pos: 'Part of speech',
+    register: 'Register',
+    unset: 'Not set',
+    pron: 'Pronunciation',
+    definition: 'Definition',
+    required: (lang: string) => `In ${lang.trim()}, required`,
+    optional: (lang: string) => `In ${lang.trim()}, optional`,
+    usage: 'Usage note',
+    usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, collocations, formality, regional use…`,
+    examples: 'Examples',
+    exampleLabel: (lang: string) => `Example (${lang})`,
+    sentence: (lang: string) => `A sentence in ${lang.trim()}`,
+    translationLabel: (lang: string) => `Translation · ${lang}`,
+    translationHint: (lang: string) => `${lang.trim()} translation, optional`,
+    translations: 'Translations',
+    translationsHint: 'Suggested by AI; checked ones are linked when you save',
+    newWord: 'new word',
+    ambiguous: (n: number) => `${n} meanings in your library; pick one in the translation row after saving`,
+    removeExample: 'Remove this example',
+    addExample: 'Add example',
+    cancel: 'Cancel',
+    save: 'Save',
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -25,7 +85,10 @@ interface Props {
  * - 例句是原文，詞和系統語言不同語言時可附系統語言的翻譯。
  * 寫入走一般的匯入流程，以這份為準覆蓋原本的詞義。
  */
-export function SenseEditor({ word, settings, onChange, onDone }: Props) {
+export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) {
+  const m = useMessages(M)
+  const posLabels = useMessages(PART_OF_SPEECH_LABELS)
+  const regLabels = useMessages(REGISTER_LABELS)
   const { lexeme, sense } = word
   const { systemLang } = settings
   const sameLang = lexeme.lang === systemLang
@@ -35,15 +98,22 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
   const [definition, setDefinition] = useState((sameLang ? sense.definition : sense.definitionTranslations?.[systemLang]) ?? '')
   const [ownDefinition, setOwnDefinition] = useState(sameLang ? '' : (sense.definition ?? ''))
   const [note, setNote] = useState(noteIn(word, systemLang) ?? '')
+  const [partOfSpeech, setPartOfSpeech] = useState<PartOfSpeech | ''>(sense.partOfSpeech ?? '')
+  // 顯示這張卡實際的讀音（這個意思自己的，沒有就是詞的）；存檔時和詞一樣就不另外存在意思上
+  const [pronunciation, setPronunciation] = useState(sense.pronunciation ?? lexeme.pronunciation ?? '')
+  const [register, setRegister] = useState<NonNullable<Sense['register']> | ''>(sense.register ?? '')
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
   )
+  /** AI 建議的翻譯（詞和系統語言不同時）：target 是要連的詞義或新詞；卡庫有好幾個同字的意思時沒有 target，請使用者之後自己選 */
+  const [suggested, setSuggested] = useState<{ form: string; target?: Target; senses: number; on: boolean }[]>([])
+  const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
 
   function build(): Sense {
-    const { definition: _d, definitionTranslations: _t, note: _n, noteTranslations: _nt, ...rest } = withNoteIn(word, systemLang, note)
+    const { definition: _d, definitionTranslations: _t, note: _n, noteTranslations: _nt, partOfSpeech: _p, pronunciation: _pr, register: _rg, ...rest } = withNoteIn(word, systemLang, note)
     const translations = { ...sense.definitionTranslations }
     let own: string | undefined
     if (sameLang) own = definition.trim() || undefined
@@ -58,6 +128,9 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
       ...(Object.keys(translations).length ? { definitionTranslations: translations } : {}),
       ...(_n ? { note: _n } : {}),
       ...(_nt ? { noteTranslations: _nt } : {}),
+      ...(partOfSpeech ? { partOfSpeech } : {}),
+      ...(pronunciation.trim() && pronunciation.trim() !== lexeme.pronunciation ? { pronunciation: pronunciation.trim() } : {}),
+      ...(register ? { register } : {}),
       examples: examples
         .filter((ex) => ex.text.trim())
         .map((ex) => {
@@ -71,7 +144,14 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
     e.preventDefault()
     setBusy(true)
     try {
-      await api.importContent(toExchangeFile({ lexemes: [], senses: [build()], relations: [] }), {
+      // 勾選的翻譯和這個詞義一起寫入（同一次匯入，失敗就都不寫）
+      const draft = emptyDraft()
+      for (const t of suggested) {
+        if (!t.on || !t.target) continue
+        const other = resolveTarget(graph, draft, t.target, 'ai')
+        if (other) relate(graph, draft, sense.id, 'translation', other)
+      }
+      await api.importContent(toExchangeFile({ ...draft, senses: [build(), ...draft.senses] }), {
         resolutions: { [`senses:${sense.id}`]: 'incoming' },
       })
       onDone()
@@ -84,62 +164,158 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
     }
   }
 
+  /** AI 填寫的結果填進表單：預設只填空的欄位，replace 時也取代已經填的 */
+  function fill(f: SenseFill, replace: boolean) {
+    const put = (value: string, next: string | undefined, set: (v: string) => void) => {
+      if (next && (replace || !value.trim())) set(next)
+    }
+    if (f.partOfSpeech && (replace || !partOfSpeech)) setPartOfSpeech(f.partOfSpeech)
+    if (f.register && (replace || !register)) setRegister(f.register)
+    put(pronunciation, f.pronunciation, setPronunciation)
+    put(definition, f.definition, setDefinition)
+    if (!sameLang) put(ownDefinition, f.originalDefinition, setOwnDefinition)
+    put(note, f.note, setNote)
+    if (!mono && f.translations.length) {
+      const linked = new Set(graph.translations(sense.id, systemLang).map((w) => w.lexeme.form))
+      const forms = [...new Set(f.translations)].filter((form) => !linked.has(form))
+      setSuggested(
+        forms.map((form) => {
+          const exact = matchForm(graph, systemLang, form).exact
+          const target: Target | undefined =
+            exact.length === 0 ? { kind: 'new', lang: systemLang, form } : exact.length === 1 ? { kind: 'existing', senseId: exact[0].sense.id } : undefined
+          return { form, target, senses: exact.length, on: !!target }
+        }),
+      )
+    }
+    const hasExamples = examples.some((ex) => ex.text.trim())
+    if (f.examples.length && (replace || !hasExamples))
+      setExamples(f.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: mono ? '' : (ex.translation ?? ''), rest: undefined })))
+  }
+
   const updateExample = (key: string, patch: Partial<{ text: string; translation: string }>) =>
     setExamples((list) => list.map((ex) => (ex.key === key ? { ...ex, ...patch } : ex)))
 
   return (
     <form className="sense-editor" onSubmit={(e) => void submit(e)}>
+      {aiOpen ? (
+        <AiFillPanel
+          graph={graph}
+          senseId={sense.id}
+          systemLang={systemLang}
+          current={{ definition, originalDefinition: sameLang ? undefined : ownDefinition, note, examples: examples.map((ex) => ex.text) }}
+          onFill={fill}
+          onClose={() => setAiOpen(false)}
+        />
+      ) : (
+        <button type="button" className="ghost-button small ai-fill-open" onClick={() => setAiOpen(true)}>
+          <Icon name="sparkle" size={14} /> {m.aiFill}
+        </button>
+      )}
+      <div className="sense-editor-row">
+        <div className="field">
+          <FieldLabel text={m.pos} optional />
+          <Select
+            ariaLabel={m.pos}
+            value={partOfSpeech}
+            options={[{ value: '', label: m.unset }, ...PARTS_OF_SPEECH.map((p) => ({ value: p, label: posLabels[p] }))]}
+            onChange={(v) => setPartOfSpeech(v as PartOfSpeech | '')}
+          />
+        </div>
+        <div className="field">
+          <FieldLabel text={m.register} optional />
+          <Select
+            ariaLabel={m.register}
+            value={register}
+            options={[{ value: '', label: m.unset }, ...REGISTERS.map((r) => ({ value: r, label: regLabels[r] }))]}
+            onChange={(v) => setRegister(v as NonNullable<Sense['register']> | '')}
+          />
+        </div>
+        <label className="field">
+          <FieldLabel text={m.pron} optional />
+          <input
+            value={pronunciation}
+            onChange={(e) => setPronunciation(e.target.value)}
+          />
+        </label>
+      </div>
       <label className="field">
-        <FieldLabel text="定義" lang={systemLang} />
+        <FieldLabel text={m.definition} lang={systemLang} />
         <textarea
           className="prose-input"
           rows={2}
           lang={systemLang}
           required
-          placeholder={`用${system}寫，必填`}
+          placeholder={m.required(system)}
           value={definition}
           onChange={(e) => setDefinition(e.target.value)}
         />
       </label>
+      {suggested.length > 0 && (
+        <div className="field">
+          <FieldLabel text={m.translations} lang={systemLang} optional />
+          <p className="muted small">{m.translationsHint}</p>
+          <div className="fill-translations">
+            {suggested.map((t, i) => (
+              <label key={t.form} className={t.target ? 'mastered-toggle' : 'mastered-toggle disabled'}>
+                <input
+                  type="checkbox"
+                  disabled={!t.target}
+                  checked={t.on}
+                  onChange={(e) => setSuggested((list) => list.map((x, j) => (j === i ? { ...x, on: e.target.checked } : x)))}
+                />
+                <span lang={systemLang}>{t.form}</span>
+                {!t.target ? (
+                  <span className="muted small">{m.ambiguous(t.senses)}</span>
+                ) : (
+                  t.target.kind === 'new' && <span className="muted small">{m.newWord}</span>
+                )}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
       {!sameLang && (
         <label className="field">
-          <FieldLabel text="定義" lang={lexeme.lang} optional />
+          <FieldLabel text={m.definition} lang={lexeme.lang} optional />
           <textarea
             className="prose-input"
             rows={2}
             lang={lexeme.lang}
-            placeholder={`用${own}寫，選填`}
+            placeholder={m.optional(own)}
             value={ownDefinition}
             onChange={(e) => setOwnDefinition(e.target.value)}
           />
         </label>
       )}
       <label className="field">
-        <FieldLabel text="用法說明" lang={systemLang} optional />
+        <FieldLabel text={m.usage} lang={systemLang} optional />
         <textarea
           className="prose-input"
           rows={2}
           lang={systemLang}
-          placeholder={`用${system}寫，選填：語感、搭配詞、正式程度、地區差異…`}
+          placeholder={m.usageHint(system)}
           value={note}
           onChange={(e) => setNote(e.target.value)}
         />
       </label>
       <div className="field">
-        <FieldLabel text="例句" optional />
+        <FieldLabel text={m.examples} lang={lexeme.lang} optional />
         {examples.map((ex) => (
           <div key={ex.key} className="example-edit">
             <div className="example-edit-fields">
-              <label className="field">
-                <span className="example-input-label">原文 · {own.trim()}</span>
-                <input lang={lexeme.lang} placeholder={`${own}的句子`.trim()} value={ex.text} onChange={(e) => updateExample(ex.key, { text: e.target.value })} />
-              </label>
+              <input
+                lang={lexeme.lang}
+                aria-label={m.exampleLabel(own.trim())}
+                placeholder={m.sentence(own)}
+                value={ex.text}
+                onChange={(e) => updateExample(ex.key, { text: e.target.value })}
+              />
               {!mono && (
                 <label className="field">
-                <span className="example-input-label">翻譯 · {system.trim()}</span>
+                <span className="example-input-label">{m.translationLabel(system.trim())}</span>
                 <input
                   lang={systemLang}
-                  placeholder={`${system}翻譯，選填`.trim()}
+                  placeholder={m.translationHint(system)}
                   value={ex.translation}
                   onChange={(e) => updateExample(ex.key, { translation: e.target.value })}
                 />
@@ -149,7 +325,7 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
             <button
               type="button"
               className="icon-button example-remove"
-              aria-label="刪除這個例句"
+              aria-label={m.removeExample}
               onClick={() => setExamples((list) => list.filter((x) => x.key !== ex.key))}
             >
               <Icon name="close" size={14} />
@@ -161,16 +337,16 @@ export function SenseEditor({ word, settings, onChange, onDone }: Props) {
           className="ghost-button small"
           onClick={() => setExamples((list) => [...list, { key: crypto.randomUUID(), text: '', translation: '', rest: undefined }])}
         >
-          <Icon name="plus" size={14} /> 加例句
+          <Icon name="plus" size={14} /> {m.addExample}
         </button>
       </div>
       <div className="form-actions">
         {message && <p className="error-text">{message}</p>}
         <button type="button" className="link" onClick={onDone}>
-          取消
+          {m.cancel}
         </button>
         <button className="primary" type="submit" disabled={busy || !definition.trim()}>
-          儲存
+          {m.save}
         </button>
       </div>
       <IssueList issues={issues} />

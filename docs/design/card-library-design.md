@@ -1,6 +1,6 @@
 # 提案：卡庫（Card Library Design）
 
-> 狀態：**狀態、分頁、新卡的預設狀態已實作**（2026-12-16；同一天作者加了「就緒」，見〈就緒〉），規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與 SRS〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈卡庫〉；有了就緒後，作者 Vault 的一次性轉換 `tools/activate-cards.ts` 多半不需要（見 TODO）。其他各節是提案（作者已決定下列各點）。語言顯示規則見 [card-language-design.md](card-language-design.md)。實作後把規則搬進 [data-model-spec.md](../specs/data-model-spec.md) 與 [ui-design-spec.md](../specs/ui-design-spec.md)，本文件只留由來。
+> 狀態：**狀態、分頁、新卡的預設狀態已實作**（2026-12-16；同一天作者加了「就緒」，見〈就緒〉）。**2026-12-17 作者改成三個狀態**：「就緒」改叫封存並和「鎖回去」合併，「已熟練」不再是狀態，只是熟練度 0–6 的最後一階，排程從 SM-2 換成 FSRS（見文末〈封存與 FSRS〉；下面的四個狀態、鎖回去、已熟練勾選是當時的由來），規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與複習排程〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈卡庫〉；有了就緒後，作者 Vault 的一次性轉換 `tools/activate-cards.ts` 多半不需要（見 TODO）。其他各節是提案（作者已決定下列各點）。語言顯示規則見 [card-language-design.md](card-language-design.md)。實作後把規則搬進 [data-model-spec.md](../specs/data-model-spec.md) 與 [ui-design-spec.md](../specs/ui-design-spec.md)，本文件只留由來。
 
 ## 卡庫是什麼
 
@@ -119,3 +119,10 @@
 - **預覽要列出**：搬過去幾個意思、帶著多少關係與題目、要刪的詞。走 `shared/exchange.ts` 的驗證與參照檢查，任何一步失敗都不寫入。
 - **檔案**：目標詞的檔案多了那些意思；另一個詞的檔案刪除。內容沒變的檔案不重寫。
 
+## 封存與 FSRS（作者決定，2026-12-17；已實作）
+
+- **為什麼**：「就緒」和「鎖回去」都是「資料齊了、但不排程」，只差有沒有排程可以接續，分兩個名字很怪；「已熟練」讓卡片畢業不再複習，但題目做久了會背答案，熟練的卡也該偶爾回來。SM-2 的 1 → 6 → ×2.5 間隔也太粗。
+- **三個狀態**：已鎖定（只剩缺資料）→ 封存（沒進度，或手動封存、排程保留）→ 複習中。題目卡沒有進度也會出（還沒學），只在手動封存或刷新題目時封存。
+- **已熟練**：熟練度 6（穩定度 ≥ 180 天）的標記，不改任何其他屬性，照樣每 180 天複習一次。
+- **排程**：FSRS-5、保留率 90%、最長 180 天、四級評分，和 Mentorion 共用 [fsrs-spec.md](../specs/fsrs-spec.md) 與測試資料。舊進度讀進來時換算，不改 `version`。
+- 規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與複習排程〉。

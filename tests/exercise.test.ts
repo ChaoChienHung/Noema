@@ -223,7 +223,7 @@ describe('題目格式統一：作答說明與提示', () => {
     expect(questionHint({ type: 'fill_in_blank', instruction: '填入適當的詞' })).toBeUndefined()
     expect(questionHint({ type: 'mcq', instruction: '選出「x」', hint: '提示' })).toBe('提示')
     const ex = questionExercise({ ...base, type: 'mcq', instruction: '選出「x」', options: ['a', 'b', 'c'], answer: 'a' })
-    expect(ex.instruction).toBe(DEFAULT_INSTRUCTION.mcq)
+    expect(ex.instruction).toBe(DEFAULT_INSTRUCTION['zh-Hant'].mcq)
     expect(ex.hint).toBe('選出「x」')
   })
   it('改寫題的 instruction 是作答說明，不當提示', () => {

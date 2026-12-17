@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { isKnownLanguage } from './languages.ts'
+import { MAX_INTERVAL_DAYS, memoryFromSm2 } from './fsrs.ts'
 
 /** ID 也會被當成 Vault 的檔名，只允許安全字元，避免路徑穿越。 */
 export const ID_PATTERN = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/
@@ -64,8 +65,28 @@ export const lexemeSchema = z.object({
 export const REGISTERS = ['formal', 'neutral', 'informal'] as const
 
 /**
+ * 詞性：記在詞義上（同一個詞的不同意思可以是不同詞性，例：exploit 動詞「利用」、名詞「壯舉」）。
+ * 不寫進定義文字裡。classifier 是量詞，idiom 是成語、慣用語。
+ */
+export const PARTS_OF_SPEECH = [
+  'noun',
+  'verb',
+  'adjective',
+  'adverb',
+  'pronoun',
+  'preposition',
+  'conjunction',
+  'interjection',
+  'numeral',
+  'classifier',
+  'particle',
+  'idiom',
+] as const
+export type PartOfSpeech = (typeof PARTS_OF_SPEECH)[number]
+
+/**
  * 詞義：詞的一個意思，像字典裡的一個義項，也是一張單字卡。
- * 同義、反義、翻譯都連在詞義上；語感、正式程度、用法差異寫在 note、register。
+ * 同義、反義、翻譯都連在詞義上；語感、正式程度、用法差異寫在 note、register，詞性寫在 partOfSpeech。
  */
 export const senseSchema = z
   .object({
@@ -82,6 +103,13 @@ export const senseSchema = z
     note: z.string().min(1).optional(),
     /** 同一段用法說明用其他語言寫的版本，以語言代碼為鍵；畫面只顯示系統語言那一份（見 graph.ts 的 noteIn）。 */
     noteTranslations: z.record(lang, z.string().min(1)).optional(),
+    /** 詞性（選填） */
+    partOfSpeech: z.enum(PARTS_OF_SPEECH).optional(),
+    /**
+     * 這個意思自己的讀音（選填）：和詞的讀音不同時才寫，例：exploit 動詞 /ɪkˈsplɔɪt/、名詞 /ˈeksplɔɪt/。
+     * 有寫就取代詞的 pronunciation（見 graph.ts 的 pronunciationOf）。
+     */
+    pronunciation: z.string().min(1).optional(),
     register: z.enum(REGISTERS).optional(),
     examples: z.array(example).default([]),
     source: z.enum(SOURCES).default('import'),
@@ -306,31 +334,78 @@ export const questionSchema = z
 export const REVIEW_ITEM_TYPES = ['sense', 'symbol', 'question'] as const
 export type ReviewItemType = (typeof REVIEW_ITEM_TYPES)[number]
 
-export const reviewStateSchema = z.object({
-  itemType: z.enum(REVIEW_ITEM_TYPES),
-  itemId: id,
-  easeFactor: z.number().min(1.3),
-  intervalDays: z.number().int().min(0),
-  repetitions: z.number().int().min(0),
-  dueDate: z.iso.date(),
-  lastReviewedAt: timestamp.optional(),
-  /** 已熟練：不再進複習；取消時可選重新計算或接續原本的排程 */
-  mastered: z.boolean().optional(),
-  /** 手動鎖回去：不進複習，排程保留（凍結），解鎖時接著用。沒有進度的單字卡本來就是已鎖定，不用這個旗標 */
-  locked: z.boolean().optional(),
-})
+/**
+ * 一張卡的 FSRS 進度（規則見 docs/specs/fsrs-spec.md）。stability／difficulty 第一次評分後才有。
+ * 舊格式（SM-2：easeFactor、repetitions、mastered、locked）讀進來時自動換算，寫回時就是新格式。
+ */
+export const reviewStateSchema = z.preprocess(
+  upgradeLegacyReviewState,
+  z.object({
+    itemType: z.enum(REVIEW_ITEM_TYPES),
+    itemId: id,
+    /** 穩定度（天）：複習後經過這麼多天，記得的機率剛好 90% */
+    stability: z.number().positive().optional(),
+    /** 難度 1–10 */
+    difficulty: z.number().min(1).max(10).optional(),
+    /** 這次排的間隔（天） */
+    intervalDays: z.number().int().min(0),
+    /** 評分過幾次 */
+    reps: z.number().int().min(0),
+    dueDate: z.iso.date(),
+    lastReviewedAt: timestamp.optional(),
+    /** 封存：不進複習，排程保留；取消封存時接著原本的進度 */
+    archived: z.literal(true).optional(),
+  }),
+)
 
-/** 每次實際複習的個人紀錄；與內容和目前排程分開。 */
-export const reviewLogEntrySchema = z.object({
-  date: z.iso.date(),
-  itemType: z.enum(REVIEW_ITEM_TYPES),
-  itemId: id,
-  rating: z.number().int().min(0).max(5),
-  firstReview: z.boolean(),
-})
+/** SM-2 時代的進度 → FSRS 進度。不是舊格式就原樣交給 schema 驗證。 */
+function upgradeLegacyReviewState(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || !('easeFactor' in raw)) return raw
+  const { easeFactor, repetitions, mastered: _mastered, locked, ...rest } = raw as Record<string, unknown>
+  const interval = typeof rest.intervalDays === 'number' ? rest.intervalDays : 0
+  const reps = typeof repetitions === 'number' ? repetitions : 0
+  const reviewed = typeof rest.lastReviewedAt === 'string'
+  const memory = reviewed || reps > 0 ? memoryFromSm2(interval, typeof easeFactor === 'number' ? easeFactor : 2.5) : undefined
+  let dueDate = rest.dueDate
+  // 已熟練的舊卡間隔可能超過一年：下次複習最晚排在上次複習後的最長間隔
+  if (memory && reviewed && typeof dueDate === 'string' && interval > MAX_INTERVAL_DAYS) {
+    const last = new Date(`${(rest.lastReviewedAt as string).slice(0, 10)}T00:00:00Z`)
+    last.setUTCDate(last.getUTCDate() + MAX_INTERVAL_DAYS)
+    const capped = last.toISOString().slice(0, 10)
+    if (capped < dueDate) dueDate = capped
+  }
+  return {
+    ...rest,
+    ...(memory ?? {}),
+    intervalDays: Math.min(interval, MAX_INTERVAL_DAYS),
+    reps,
+    dueDate,
+    ...(locked === true ? { archived: true } : {}),
+  }
+}
+
+/** SM-2 時代的 0–5 評分 → 四級（忘了、困難、記得、簡單） */
+const legacyRatingToGrade = (rating: number): number => (rating <= 1 ? 1 : rating <= 3 ? 2 : rating === 4 ? 3 : 4)
+
+/** 每次實際複習的個人紀錄；與內容和目前排程分開。舊紀錄的 rating（0–5）讀進來時換成 grade。 */
+export const reviewLogEntrySchema = z.preprocess(
+  (raw) => {
+    if (!raw || typeof raw !== 'object' || 'grade' in raw || !('rating' in raw)) return raw
+    const { rating, ...rest } = raw as Record<string, unknown>
+    return typeof rating === 'number' ? { ...rest, grade: legacyRatingToGrade(rating) } : raw
+  },
+  z.object({
+    date: z.iso.date(),
+    itemType: z.enum(REVIEW_ITEM_TYPES),
+    itemId: id,
+    /** 1 忘了、2 困難、3 記得、4 簡單 */
+    grade: z.number().int().min(1).max(4),
+    firstReview: z.boolean(),
+  }),
+)
 export type ReviewLogEntry = z.infer<typeof reviewLogEntrySchema>
 
-/** 實戰與題組練習模式（不進 SM-2 排程）：閱讀測驗、對話練習、翻譯練習 */
+/** 實戰與題組練習模式（不進複習排程）：閱讀測驗、對話練習、翻譯練習 */
 export const PRACTICE_MODES = ['reading', 'dialogue', 'translation'] as const
 export type PracticeMode = (typeof PRACTICE_MODES)[number]
 

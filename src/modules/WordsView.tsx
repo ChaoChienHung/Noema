@@ -1,23 +1,104 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
-import type { ReviewState } from '../../shared/model.ts'
+import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
 import { toDateString } from '../../shared/srs.ts'
-import { senseCardState, type CardState, type LockReason } from '../../shared/cardState.ts'
-import { dueOf, progressMap, senseKey } from '../cardStatus.ts'
+import { senseCardState, type CardState } from '../../shared/cardState.ts'
+import { CARD_STATE_LABELS, dueOf, isMastered, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
-import { api } from '../api.ts'
+import { api, ApiError } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
-import { MissingBadge } from '../components/FillMissing.tsx'
+import { CardPeek } from '../components/CardPeek.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
-import { BookmarkTrail } from '../components/BookmarkTrail.tsx'
-import { follow, jumpTo, startTrail, type Bookmark, type Trail } from '../bookmarks.ts'
+import { startTrail, type Trail } from '../bookmarks.ts'
 import { contentLangs } from '../langs.ts'
-import { WordDetail } from '../components/WordDetail.tsx'
-import { senseGloss } from '../senseLabel.ts'
-import type { Settings, UpdateSettings } from '../settings.ts'
+import { paginate } from '../library.ts'
+import { PART_OF_SPEECH_LABELS } from '../partOfSpeech.ts'
+import { senseGloss, senseMark } from '../senseLabel.ts'
+import { LIBRARY_VIEWS, type LibraryView, type Settings, type UpdateSettings } from '../settings.ts'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    states: { all: '全部狀態', locked: '已鎖定', archived: '封存', reviewing: '複習中', due: '今天到期', mastered: '已熟練' } as Record<StateFilter, string>,
+    sorts: { recent: '最近新增', az: 'A–Z', due: '到期日' } as Record<Sort, string>,
+    bulkDone: (label: string, n: number) => `${label} ${n} 張`,
+    peekNote: '點卡片裡的同義、翻譯等連結，可以一路看下去。',
+    empty: '還沒有任何詞',
+    emptyHint: '用右上角的「新增單字」加第一個詞，或載入範例內容包。',
+    pickPack: '挑選內容包',
+    search: '搜尋詞、定義或標籤',
+    lang: '語言',
+    stateLabel: '卡片狀態',
+    sortLabel: '排序',
+    selectAll: (cards: number, words: number) => `全選目前結果（${cards} 張卡、${words} 個詞）`,
+    clearFilters: '清除篩選',
+    select: (name: string) => `選取「${name}」`,
+    senses: (n: number) => `${n} 個意思`,
+    viewLabel: '清單樣式',
+    views: { grid: '卡片', list: '列表' } as Record<LibraryView, string>,
+    noDefinition: '（還沒有定義）',
+    noMatch: '沒有符合的卡。',
+    pages: '分頁',
+    prev: '‹ 上一頁',
+    page: (i: number, n: number) => `第 ${i} / ${n} 頁`,
+    next: '下一頁 ›',
+    selection: '選取的卡',
+    selected: (n: number) => `已選 ${n} 張`,
+    startTitle: '封存的卡加入複習：新卡今天開始，手動封存的接著原本的進度',
+    started: '已加入複習',
+    start: '加入複習',
+    archiveTitle: '複習中的卡封存，排程保留',
+    archivedDone: '已封存',
+    archive: '封存',
+    masteredChip: '已熟練',
+    count: (n: number) => (n ? `（${n}）` : ''),
+    deselect: '取消選取',
+    missing: '缺資料',
+    due: '今天到期',
+  },
+  en: {
+    states: { all: 'All states', locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today', mastered: 'Mastered' } as Record<StateFilter, string>,
+    sorts: { recent: 'Recently added', az: 'A–Z', due: 'Due date' } as Record<Sort, string>,
+    bulkDone: (label: string, n: number) => `${label}: ${n} card${n === 1 ? '' : 's'}`,
+    peekNote: 'Follow synonym, translation and other links in the card to keep exploring.',
+    empty: 'No words yet',
+    emptyHint: 'Add your first word with “Add word” at the top right, or load a sample content pack.',
+    pickPack: 'Choose a content pack',
+    search: 'Search words, definitions or tags',
+    lang: 'Language',
+    stateLabel: 'Card state',
+    sortLabel: 'Sort',
+    selectAll: (cards: number, words: number) => `Select all results (${cards} card${cards === 1 ? '' : 's'}, ${words} word${words === 1 ? '' : 's'})`,
+    clearFilters: 'Clear filters',
+    select: (name: string) => `Select “${name}”`,
+    senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
+    viewLabel: 'List style',
+    views: { grid: 'Cards', list: 'List' } as Record<LibraryView, string>,
+    noDefinition: '(no definition yet)',
+    noMatch: 'No matching cards.',
+    pages: 'Pages',
+    prev: '‹ Previous',
+    page: (i: number, n: number) => `Page ${i} of ${n}`,
+    next: 'Next ›',
+    selection: 'Selected cards',
+    selected: (n: number) => `${n} selected`,
+    startTitle: 'Add archived cards to review: new cards start today, archived ones pick up their progress',
+    started: 'Added to review',
+    start: 'Add to review',
+    archiveTitle: 'Archive reviewing cards; their schedule is kept',
+    archivedDone: 'Archived',
+    archive: 'Archive',
+    masteredChip: 'Mastered',
+    count: (n: number) => (n ? ` (${n})` : ''),
+    deselect: 'Clear selection',
+    missing: 'Missing data',
+    due: 'Due today',
+  },
+})
 
 interface Props {
   graph: ContentGraph
@@ -33,156 +114,168 @@ interface Props {
   actionsSlot?: HTMLElement | null
 }
 
-/** 卡庫的分頁：全部＋四個卡片狀態，依 已鎖定 → 就緒 → 學習中 → 已熟練 排（見 shared/cardState.ts） */
-const TABS = ['all', 'locked', 'ready', 'learning', 'mastered'] as const
-type Tab = (typeof TABS)[number]
-const TAB_LABELS: Record<Tab, string> = { all: '全部', locked: '鎖定', ready: '就緒', learning: '學習中', mastered: '已熟練' }
+/** 狀態篩選：三個卡片狀態（已鎖定 → 封存 → 複習中）＋今天到期＋已熟練（熟練度 6 的複習中卡片） */
+const STATE_FILTERS = ['all', 'locked', 'archived', 'reviewing', 'due', 'mastered'] as const
+type StateFilter = (typeof STATE_FILTERS)[number]
 
-/** 分頁內的細分 */
-const SUBS = {
-  all: ['all'],
-  locked: ['all', 'missing', 'paused', 'ai', 'translation'],
-  ready: ['all', 'ai'],
-  learning: ['all', 'due'],
-  mastered: ['all'],
-} as const
-type Sub = (typeof SUBS)[Tab][number]
-const SUB_LABELS: Record<Sub, string> = { all: '全部', due: '今天到期', missing: '缺資料', paused: '鎖回去的', ai: 'AI 產生', translation: '翻譯詞' }
+const SORTS = ['recent', 'az', 'due'] as const
+type Sort = (typeof SORTS)[number]
 
-/** 一個詞義（一張單字卡）的狀態 */
-interface SenseInfo {
-  senseId: string
+/** 一個詞義（一張單字卡） */
+interface CardRow {
+  sense: Sense
   status: CardState
-  reason?: LockReason
+  /** 熟練度到 6（已熟練）；只是標記 */
+  mastered: boolean
   due: boolean
-  ai: boolean
-  /** 只是別的詞的翻譯：沒有定義、有翻譯關係 */
-  translation: boolean
+  dueDate?: string
 }
 
-const matches = (info: SenseInfo, tab: Tab, sub: Sub) => {
-  if (tab !== 'all' && info.status !== tab) return false
-  switch (sub) {
-    case 'all':
-      return true
-    case 'due':
-      return info.due
-    case 'paused':
-    case 'missing':
-      return info.reason === sub
-    case 'ai':
-      return info.ai
-    case 'translation':
-      return info.translation
-  }
+/** 清單的一列：一個詞，底下是符合篩選的意思 */
+interface WordRow {
+  lexeme: Lexeme
+  cards: CardRow[]
+  /** 這個詞一共幾個意思（篩選後可能只列出其中幾個） */
+  total: number
 }
+
+const matches = (card: CardRow, filter: StateFilter) =>
+  filter === 'all' || (filter === 'due' ? card.due : filter === 'mastered' ? card.mastered : card.status === filter)
 
 /**
- * 卡庫：所有詞義都是卡，各自是已鎖定／就緒／學習中／已熟練（docs/design/card-library-design.md）。
- * 頁首右上角是新增單字與補充用法；左邊是詞的列表，分頁（全部＋四個狀態）與分頁內的細分，就緒分頁可以一次全部加入複習；
- * 右邊是選中的詞，依意思分組，每個意思是一張單字卡，有複習狀態、「已熟練」、關係與局部圖。手機上一次只顯示一邊。
- * 預設只列語言篩選選到的語言的詞；可以切到所有語言，找翻譯或其他語言的詞。
- * 已鎖定可以再分成缺資料、鎖回去的、AI 產生、翻譯詞：AI 或內容包一次可能塞進上百張卡，分開才不會淹沒。
+ * 卡庫（參考 Mentorion 的題庫）：上面是搜尋與篩選（語言、狀態、排序），下面是一整欄的清單。
+ * 一列是一個詞；有好幾個意思的詞底下每個意思一列。點詞打開它所有的意思，點一個意思只看那一個，都是彈出視窗。
+ * 詞與意思都可以勾選（勾詞＝勾它列出的所有意思），選了之後下方出現動作列：加入複習、封存。
+ * 一頁大約 15–20 個意思。狀態規則見 shared/cardState.ts 與 docs/design/card-library-design.md。
  */
 export function WordsView({ graph, progress, settings, updateSettings, focus, onOpenPacks, onChange, actionsSlot }: Props) {
+  const m = useMessages(M)
   const { langs, systemLang } = settings
-  const inFilter = (lang?: string) => !!lang && langs.includes(lang)
   const available = useMemo(() => contentLangs(graph.content), [graph])
   const [today] = useState(() => toDateString(new Date()))
   const [query, setQuery] = useState('')
-  const [allLangs, setAllLangs] = useState(false)
-  const [tab, setTab] = useState<Tab>('all')
-  const [sub, setSub] = useState<Sub>('all')
-  // 書籤棧：最後一個是正在看的卡（從清單選＝從頭開始，點卡片裡的連結＝往下一層）
+  const [stateFilter, setStateFilter] = useState<StateFilter>('all')
+  const [sort, setSort] = useState<Sort>('recent')
+  const view: LibraryView = settings.libraryView ?? 'grid'
+  // 頁碼跟著篩選：篩選一變就回到第一頁
+  const [page, setPageState] = useState({ key: '', n: 0 })
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [busy, setBusy] = useState(false)
+  const [message, setMessage] = useState<string>()
+  // 彈出視窗的書籤棧：空的時候關著
   const [trail, setTrail] = useState<Trail>([])
-  const selected = trail.length ? trail[trail.length - 1] : undefined
-  const setSelected = (at?: Bookmark) => setTrail(at ? startTrail(at) : [])
   const [focusSeen, setFocusSeen] = useState<number>()
-  // 從新增表單的推薦「查看」一個詞：詞的內容在表單下方，畫面更新後捲過去（表單內容保留，捲回來可以繼續填）
-  const [scrollToDetail, setScrollToDetail] = useState(0)
-  useEffect(() => {
-    if (scrollToDetail) document.querySelector('.word-detail')?.scrollIntoView({ behavior: 'smooth', block: 'start' })
-  }, [scrollToDetail])
+  const listTop = useRef<HTMLDivElement>(null)
 
-  // 外面要求打開某個詞義時（每次 nonce 不同），切過去
+  // 外面要求打開某個詞義時（每次 nonce 不同），打開它所在的詞
   if (focus && focus.nonce !== focusSeen) {
     setFocusSeen(focus.nonce)
     const sense = graph.sense(focus.senseId)
-    if (sense) {
-      setSelected({ lexemeId: sense.lexemeId, senseId: sense.id })
-      if (!inFilter(graph.lexeme(sense.lexemeId)?.lang)) setAllLangs(true)
-    }
+    if (sense) setTrail(startTrail({ lexemeId: sense.lexemeId, senseId: sense.id }))
   }
 
   const { lexemes } = graph.content
-  // 有任何一個詞義缺系統語言定義的詞
-  const missingIds = useMemo(
-    () => new Set(lexemes.filter((l) => graph.sensesOf(l.id).some((s) => graph.missing(s.id, systemLang).length)).map((l) => l.id)),
-    [lexemes, graph, systemLang],
-  )
-  const inLang = useMemo(() => lexemes.filter((l) => allLangs || langs.includes(l.lang)), [lexemes, allLangs, langs])
 
-  // 每個詞的各個意思（單字卡）的狀態
-  const infos = useMemo(() => {
+  // 每個詞的所有意思（單字卡）與狀態
+  const words = useMemo(() => {
     const states = progressMap(progress)
-    const map = new Map<string, SenseInfo[]>()
-    for (const l of lexemes) {
-      map.set(
-        l.id,
-        graph.sensesOf(l.id).map((sense) => {
-          const state = states.get(senseKey(sense.id))
-          const missing = graph.missing(sense.id, systemLang).length > 0
-          const card = senseCardState(state, missing)
-          return {
-            ...card,
-            senseId: sense.id,
-            due: card.status === 'learning' && dueOf(state, today),
-            ai: sense.source === 'ai',
-            translation: !sense.definition && !sense.definitionTranslations && graph.translations(sense.id).length > 0,
-          }
-        }),
-      )
-    }
-    return map
+    return lexemes.map((lexeme) => ({
+      lexeme,
+      cards: graph.sensesOf(lexeme.id).map((sense): CardRow => {
+        const state = states.get(senseKey(sense.id))
+        const status = senseCardState(state, graph.missing(sense.id, systemLang).length > 0)
+        const reviewing = status === 'reviewing'
+        return {
+          sense,
+          status,
+          mastered: reviewing && isMastered(state),
+          due: reviewing && dueOf(state, today),
+          dueDate: reviewing ? state?.dueDate : undefined,
+        }
+      }),
+    }))
   }, [lexemes, graph, progress, systemLang, today])
-  const has = useCallback(
-    (l: { id: string }, t: Tab, s: Sub) => (t === 'all' && s === 'all') || !!infos.get(l.id)?.some((i) => matches(i, t, s)),
-    [infos],
-  )
-  const tabCounts = useMemo(
-    () => Object.fromEntries(TABS.map((t) => [t, inLang.filter((l) => has(l, t, 'all')).length])) as Record<Tab, number>,
-    [inLang, has],
-  )
-  const subCounts = Object.fromEntries(SUBS[tab].map((s) => [s, inLang.filter((l) => has(l, tab, s)).length])) as Record<Sub, number>
 
-  const [starting, setStarting] = useState(false)
+  const inLang = useMemo(() => words.filter((w) => langs.includes(w.lexeme.lang)), [words, langs])
 
-  const list = useMemo(() => {
+  const counts = useMemo(
+    () =>
+      Object.fromEntries(STATE_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matches(c, f)).length, 0)])) as Record<
+        StateFilter,
+        number
+      >,
+    [inLang],
+  )
+
+  const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
-    return inLang.filter(
-      (l) =>
-        has(l, tab, sub) &&
-        (!q ||
-          l.form.toLowerCase().includes(q) ||
-          l.tags.some((t) => t.toLowerCase().includes(q)) ||
-          graph.sensesOf(l.id).some((sense) => definitionIn({ lexeme: l, sense }, systemLang)?.toLowerCase().includes(q))),
-    )
-  }, [inLang, graph, query, tab, sub, has, systemLang])
-
-  const current = (selected && graph.lexeme(selected.lexemeId)) || list[0]
-  // 「就緒」分頁：這份清單裡所有就緒的卡，一次加入複習
-  const readyIds = tab === 'ready' ? list.flatMap((l) => (infos.get(l.id) ?? []).filter((i) => matches(i, 'ready', sub)).map((i) => i.senseId)) : []
-  async function startAll() {
-    setStarting(true)
-    try {
-      await api.startReview(readyIds.map((itemId) => ({ itemType: 'sense' as const, itemId })))
-      await onChange()
-    } finally {
-      setStarting(false)
+    const list: WordRow[] = []
+    for (const w of inLang) {
+      const cards = w.cards.filter((c) => matches(c, stateFilter))
+      if (!cards.length) continue
+      if (
+        q &&
+        !w.lexeme.form.toLowerCase().includes(q) &&
+        !w.lexeme.tags.some((t) => t.toLowerCase().includes(q)) &&
+        !w.cards.some((c) => definitionIn({ lexeme: w.lexeme, sense: c.sense }, systemLang)?.toLowerCase().includes(q))
+      )
+        continue
+      list.push({ lexeme: w.lexeme, cards, total: w.cards.length })
     }
+    const firstDue = (r: WordRow) => r.cards.map((c) => c.dueDate ?? '9999').sort()[0]
+    if (sort === 'az') list.sort((a, b) => a.lexeme.form.localeCompare(b.lexeme.form))
+    else if (sort === 'due') list.sort((a, b) => firstDue(a).localeCompare(firstDue(b)) || a.lexeme.form.localeCompare(b.lexeme.form))
+    else list.sort((a, b) => b.lexeme.createdAt.localeCompare(a.lexeme.createdAt))
+    return list
+  }, [inLang, query, stateFilter, sort, systemLang])
+
+  const pages = useMemo(() => paginate(rows), [rows])
+  const filterKey = JSON.stringify([query, stateFilter, sort, langs])
+  const setPage = (n: number) => setPageState({ key: filterKey, n })
+  const pageIndex = Math.min(page.key === filterKey ? page.n : 0, Math.max(0, pages.length - 1))
+  const pageRows = pages[pageIndex] ?? []
+  const resultIds = useMemo(() => rows.flatMap((r) => r.cards.map((c) => c.sense.id)), [rows])
+
+  // 選取只算還在結果裡的
+  const selectedIds = resultIds.filter((id) => selected.has(id))
+  const cardOf = useMemo(() => new Map(words.flatMap((w) => w.cards.map((c) => [c.sense.id, c] as const))), [words])
+
+  const toggle = (ids: string[], on: boolean) =>
+    setSelected((prev) => {
+      const next = new Set(prev)
+      for (const id of ids) {
+        if (on) next.add(id)
+        else next.delete(id)
+      }
+      return next
+    })
+  const allSelected = resultIds.length > 0 && selectedIds.length === resultIds.length
+
+  const goTo = (n: number) => {
+    setPage(n)
+    listTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
 
-  const addWord = (
+  const pick = (status: CardState) => selectedIds.filter((id) => cardOf.get(id)?.status === status)
+  const archivedPicked = pick('archived')
+  const reviewingPicked = pick('reviewing')
+
+  async function bulk(label: string, run: () => Promise<number>) {
+    setBusy(true)
+    try {
+      const n = await run()
+      setMessage(m.bulkDone(label, n))
+      setSelected(new Set())
+      await onChange()
+    } catch (err) {
+      setMessage(err instanceof ApiError ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+  const items = (ids: string[]) => ids.map((itemId) => ({ itemType: 'sense' as const, itemId }))
+
+  const headerActions = (
     <>
       <AddWord
         graph={graph}
@@ -191,194 +284,259 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         actionsSlot={actionsSlot}
         onCardLang={(lastLang) => updateSettings({ lastLang })}
         onChange={onChange}
-        onOpenWord={(lexemeId) => {
-          setSelected({ lexemeId })
-          if (!inFilter(graph.lexeme(lexemeId)?.lang)) setAllLangs(true)
-          setQuery('')
-          setTab('all')
-          setSub('all')
-          setScrollToDetail((n) => n + 1)
-        }}
+        onOpenWord={(lexemeId) => setTrail(startTrail({ lexemeId }))}
       />
       <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} actionsSlot={actionsSlot} />
     </>
   )
 
+  const peek = (
+    <CardPeek
+      graph={graph}
+      settings={settings}
+      progress={progress}
+      today={today}
+      trail={trail}
+      onTrail={setTrail}
+      onChange={onChange}
+      note={m.peekNote}
+    />
+  )
+
   if (!lexemes.length) {
     return (
       <div className="words-page">
-        {addWord}
+        {headerActions}
         <div className="empty-state">
           <span className="empty-icon">
             <Icon name="graph" size={28} />
           </span>
-          <h2>還沒有任何詞</h2>
-          <p className="muted">用上面的「新增單字」加第一個詞，或載入範例內容包。</p>
+          <h2>{m.empty}</h2>
+          <p className="muted">{m.emptyHint}</p>
           <button className="primary" onClick={onOpenPacks}>
-            挑選內容包
+            {m.pickPack}
           </button>
         </div>
+        {peek}
       </div>
     )
   }
 
-  const glossOf = (lexemeId: string) => {
-    const lexeme = graph.lexeme(lexemeId)!
-    return graph
-      .sensesOf(lexemeId)
-      .map(
-        (sense) =>
-          senseGloss(graph, { lexeme, sense }, settings) ||
-          // 系統語言的翻譯詞沒有定義：列出它是哪些詞的翻譯
-          graph
-            .translations(sense.id)
-            .map((t) => t.lexeme.form)
-            .join('、'),
-      )
-      .filter(Boolean)
-      .join(' · ')
-  }
+  const gloss = (lexeme: Lexeme, sense: Sense) =>
+    senseGloss(graph, { lexeme, sense }, settings) ||
+    // 系統語言的翻譯詞沒有定義：列出它是哪些詞的翻譯
+    graph
+      .translations(sense.id)
+      .map((t) => t.lexeme.form)
+      .join('、')
+  const showLang = langs.length > 1
 
   return (
-    <div className="words-page">
-    {addWord}
-    <div className={selected ? 'words-layout has-selection' : 'words-layout'}>
-      <aside className="word-list">
+    <div className="words-page library">
+      {headerActions}
+      <section className="panel library-filters" ref={listTop}>
         <label className="search">
           <Icon name="search" size={16} />
-          <input type="search" placeholder="搜尋詞、定義或標籤" value={query} onChange={(e) => setQuery(e.target.value)} />
+          <input type="search" placeholder={m.search} value={query} onChange={(e) => setQuery(e.target.value)} />
         </label>
-        {available.length > 1 && (
-          <FilterPicker
-            label="語言"
-            options={available.map((l) => ({ value: l, label: languageName(l) }))}
-            selected={langs}
-            onChange={(next) => {
-              setAllLangs(false)
-              updateSettings({ langs: next })
-            }}
-            onSelectAll={() => {
-              setAllLangs(false)
-              updateSettings({ langs: undefined })
-            }}
-          />
-        )}
-        {allLangs && (
-          <p className="muted small lang-escape">
-            正在看所有語言的詞（從翻譯或局部圖跳過來）。
-            <button type="button" className="link small" onClick={() => setAllLangs(false)}>
-              回到語言篩選
-            </button>
-          </p>
-        )}
-        <div className="segmented small card-tabs" role="tablist" aria-label="卡片狀態">
-          {TABS.map((t) => (
-            <button
-              key={t}
-              role="tab"
-              aria-selected={tab === t}
-              className={tab === t ? 'active' : ''}
-              onClick={() => {
-                setTab(t)
-                setSub('all')
-              }}
-            >
-              {TAB_LABELS[t]}
-              <span className="count">{tabCounts[t]}</span>
-            </button>
-          ))}
-        </div>
-        <div className="list-meta">
-          <span className="muted small">{list.length} 個詞</span>
-          {SUBS[tab].length > 1 && (
-            <Select
-              className="status-filter"
-              ariaLabel="細分"
-              value={sub}
-              options={SUBS[tab].filter((s) => s === 'all' || s === sub || subCounts[s] > 0).map((s) => ({
-                value: s,
-                label: SUB_LABELS[s],
-                hint: String(subCounts[s]),
-              }))}
-              onChange={(v) => setSub(v as Sub)}
+        <div className="library-filter-row">
+          {available.length > 1 && (
+            <FilterPicker
+              label={m.lang}
+              options={available.map((l) => ({ value: l, label: languageName(l) }))}
+              selected={langs}
+              onChange={(next) => updateSettings({ langs: next })}
+              onSelectAll={() => updateSettings({ langs: undefined })}
             />
           )}
-        </div>
-        {tab === 'ready' && readyIds.length > 0 && (
-          <div className="list-bulk">
-            <span className="muted small">{readyIds.length} 張卡資料齊了，還沒加入複習</span>
-            <button type="button" className="primary small" disabled={starting} onClick={() => void startAll()}>
-              {starting ? '加入中…' : '全部加入複習'}
-            </button>
-          </div>
-        )}
-        <ul>
-          {list.map((l) => (
-            <li key={l.id}>
-              <button
-                className={l.id === current?.id ? 'word-item active' : 'word-item'}
-                onClick={() => setSelected({ lexemeId: l.id })}
-              >
-                <span className="word-title" lang={l.lang}>
-                  <StatusDot infos={infos.get(l.id)} />
-                  {l.form}
-                  {(allLangs || langs.length > 1) && l.lang !== systemLang && <span className="word-subtitle">{languageName(l.lang)}</span>}
-                </span>
-                {missingIds.has(l.id) ? (
-                  <MissingBadge missing={['definition']} settings={settings} />
-                ) : (
-                  <span className="word-gloss">{glossOf(l.id)}</span>
-                )}
-              </button>
-            </li>
-          ))}
-          {list.length === 0 && <li className="muted small">沒有符合的詞。</li>}
-        </ul>
-      </aside>
-      {current && (
-        <section className="word-view">
-          <button className="back-button" onClick={() => setSelected(undefined)}>
-            <Icon name="back" size={16} /> 所有詞
-          </button>
-          <BookmarkTrail graph={graph} trail={trail} onJump={(i) => setTrail(jumpTo(trail, i))} />
-          <WordDetail
-            key={`${current.id}:${selected?.senseId ?? ''}`}
-            graph={graph}
-            lexeme={current}
-            settings={settings}
-            focusSenseId={selected?.lexemeId === current.id ? selected.senseId : undefined}
-            onNavigate={(senseId) => {
-              const sense = graph.sense(senseId)
-              if (!sense) return
-              if (!inFilter(graph.lexeme(sense.lexemeId)?.lang)) setAllLangs(true)
-              // 還沒選詞時（預設顯示清單第一個），它就是第一個書籤
-              setTrail(follow(trail.length ? trail : startTrail({ lexemeId: current.id }), { lexemeId: sense.lexemeId, senseId }))
-            }}
-            onMerged={(targetId) => setSelected({ lexemeId: targetId })}
-            onChange={onChange}
-            progress={progress}
-            today={today}
+          <Select
+            className="library-select"
+            ariaLabel={m.stateLabel}
+            value={stateFilter}
+            options={STATE_FILTERS.map((f) => ({ value: f, label: m.states[f], hint: String(counts[f]) }))}
+            onChange={(v) => setStateFilter(v as StateFilter)}
           />
-        </section>
+          <Select
+            className="library-select"
+            ariaLabel={m.sortLabel}
+            value={sort}
+            options={SORTS.map((s) => ({ value: s, label: m.sorts[s] }))}
+            onChange={(v) => setSort(v as Sort)}
+          />
+          <div className="segmented small library-view" role="radiogroup" aria-label={m.viewLabel}>
+            {LIBRARY_VIEWS.map((v) => (
+              <button
+                key={v}
+                type="button"
+                role="radio"
+                aria-checked={view === v}
+                aria-label={m.views[v]}
+                title={m.views[v]}
+                className={view === v ? 'active' : ''}
+                onClick={() => updateSettings({ libraryView: v })}
+              >
+                <Icon name={v} size={16} />
+              </button>
+            ))}
+          </div>
+        </div>
+        <div className="library-meta">
+          <label className="mastered-toggle">
+            <input type="checkbox" checked={allSelected} disabled={!resultIds.length} onChange={() => toggle(resultIds, !allSelected)} />
+            {m.selectAll(resultIds.length, rows.length)}
+          </label>
+          {(query || stateFilter !== 'all') && (
+            <button
+              type="button"
+              className="link small"
+              onClick={() => {
+                setQuery('')
+                setStateFilter('all')
+              }}
+            >
+              {m.clearFilters}
+            </button>
+          )}
+        </div>
+      </section>
+
+      {message && (
+        <p className="muted small" role="status">
+          {message}
+        </p>
       )}
-    </div>
+
+      <ul className={`library-list ${view}`}>
+        {pageRows.map((row) => {
+          const ids = row.cards.map((c) => c.sense.id)
+          const picked = ids.filter((id) => selected.has(id)).length
+          const single = row.total === 1
+          const only = single ? row.cards[0] : undefined
+          return (
+            <li key={row.lexeme.id} className={picked ? 'library-word picked' : 'library-word'}>
+              <div className="library-row">
+                <input
+                  type="checkbox"
+                  aria-label={m.select(row.lexeme.form)}
+                  checked={picked === ids.length}
+                  ref={(el) => {
+                    if (el) el.indeterminate = picked > 0 && picked < ids.length
+                  }}
+                  onChange={() => toggle(ids, picked < ids.length)}
+                />
+                <button type="button" className="library-open" onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id }))}>
+                  <span className="library-title">
+                    <span className="library-form" lang={row.lexeme.lang}>
+                      {row.lexeme.form}
+                    </span>
+                    {(row.lexeme.pronunciation ?? only?.sense.pronunciation) && (
+                      <span className="muted small">{row.lexeme.pronunciation ?? only?.sense.pronunciation}</span>
+                    )}
+                    {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
+                    {!single && <span className="muted small">{m.senses(row.total)}</span>}
+                  </span>
+                  {only && (
+                    <span className="library-gloss">
+                      <PosTag sense={only.sense} />
+                      {gloss(row.lexeme, only.sense) || m.noDefinition}
+                    </span>
+                  )}
+                </button>
+                {only && <StateChip card={only} />}
+              </div>
+              {!single && (
+                <ul className="library-senses">
+                  {row.cards.map((card) => (
+                    <li key={card.sense.id} className={selected.has(card.sense.id) ? 'library-row sense picked' : 'library-row sense'}>
+                      <input
+                        type="checkbox"
+                        aria-label={m.select(`${row.lexeme.form}${senseMark(graph, card.sense.id)}`)}
+                        checked={selected.has(card.sense.id)}
+                        onChange={(e) => toggle([card.sense.id], e.target.checked)}
+                      />
+                      <button
+                        type="button"
+                        className="library-open"
+                        onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id, senseId: card.sense.id, only: true }))}
+                      >
+                        <span className="sense-mark">{senseMark(graph, card.sense.id)}</span>
+                        {card.sense.pronunciation && <span className="muted small library-pron">{card.sense.pronunciation}</span>}
+                        <span className="library-gloss">
+                          <PosTag sense={card.sense} />
+                          {gloss(row.lexeme, card.sense) || m.noDefinition}
+                        </span>
+                      </button>
+                      <StateChip card={card} />
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </li>
+          )
+        })}
+        {rows.length === 0 && <li className="muted small library-empty">{m.noMatch}</li>}
+      </ul>
+
+      {pages.length > 1 && (
+        <nav className="library-pages" aria-label={m.pages}>
+          <button type="button" className="ghost-button" disabled={pageIndex === 0} onClick={() => goTo(pageIndex - 1)}>
+            {m.prev}
+          </button>
+          <span className="muted small">
+            {m.page(pageIndex + 1, pages.length)}
+          </span>
+          <button type="button" className="ghost-button" disabled={pageIndex >= pages.length - 1} onClick={() => goTo(pageIndex + 1)}>
+            {m.next}
+          </button>
+        </nav>
+      )}
+
+      {selectedIds.length > 0 && (
+        <div className="library-bulk" role="toolbar" aria-label={m.selection}>
+          <span className="library-bulk-count">{m.selected(selectedIds.length)}</span>
+          <button
+            type="button"
+            disabled={busy || !archivedPicked.length}
+            title={m.startTitle}
+            onClick={() => void bulk(m.started, async () => (await api.startReview(items(archivedPicked))).started)}
+          >
+            {m.start}{m.count(archivedPicked.length)}
+          </button>
+          <button
+            type="button"
+            disabled={busy || !reviewingPicked.length}
+            title={m.archiveTitle}
+            onClick={() => void bulk(m.archivedDone, async () => (await api.archiveMany(items(reviewingPicked))).changed)}
+          >
+            {m.archive}{m.count(reviewingPicked.length)}
+          </button>
+          <button type="button" className="icon-button library-bulk-close" aria-label={m.deselect} onClick={() => setSelected(new Set())}>
+            <Icon name="close" size={15} />
+          </button>
+        </div>
+      )}
+      {peek}
     </div>
   )
 }
 
-/** 清單上的小圓點：有到期的卡（主色）、有在學的（橘）、全部已熟練（綠）、有就緒的（空心圈）；已鎖定不畫。 */
-function StatusDot({ infos }: { infos?: SenseInfo[] }) {
-  if (!infos?.length) return null
-  const kind = infos.some((i) => i.due)
-    ? 'due'
-    : infos.some((i) => i.status === 'learning')
-      ? 'learning'
-      : infos.every((i) => i.status === 'mastered')
-        ? 'mastered'
-        : infos.some((i) => i.status === 'ready')
-          ? 'ready'
-          : undefined
-  if (!kind) return null
-  const label = { due: '有到期的卡', learning: '學習中', mastered: '已熟練', ready: '就緒' }[kind]
-  return <span className={`list-dot ${kind}`} title={label} aria-label={label} />
+/** 詞性小標籤（有填才顯示） */
+function PosTag({ sense }: { sense: Sense }) {
+  const pos = useMessages(PART_OF_SPEECH_LABELS)
+  return sense.partOfSpeech ? <span className="pos-tag">{pos[sense.partOfSpeech]}</span> : null
+}
+
+/** 一張卡的狀態小標籤：缺資料、今天到期、已熟練，或狀態名稱 */
+function StateChip({ card }: { card: CardRow }) {
+  const m = useMessages(M)
+  const states = useMessages(CARD_STATE_LABELS)
+  const [label, kind] =
+    card.status === 'locked'
+      ? [m.missing, 'locked']
+      : card.due
+        ? [m.due, 'due']
+        : card.mastered
+          ? [m.masteredChip, 'mastered']
+          : [states[card.status], card.status]
+  return <span className={`state-chip ${kind}`}>{label}</span>
 }

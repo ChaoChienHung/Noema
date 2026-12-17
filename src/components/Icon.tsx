@@ -28,7 +28,10 @@ const PATHS = {
   trash: 'M4 7h16M10 11v6m4-6v6M6 7l1 13h10l1-13M9 7V4h6v3',
   edit: 'M4 20h4L19 9l-4-4L4 16v4zm9-13 4 4',
   arrowRight: 'M5 12h14m-6-6 6 6-6 6',
+  grid: 'M4 4h7v7H4zM13 4h7v7h-7zM4 13h7v7H4zM13 13h7v7h-7z',
+  list: 'M9 6h11M9 12h11M9 18h11M4.5 6h.01M4.5 12h.01M4.5 18h.01',
   alert: 'M12 4 2.5 20h19L12 4zm0 6v4.5m0 2.5v.01',
+  copy: 'M9 9h10v11H9zM5 15V4h10',
   sparkle: 'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6',
 } as const
 

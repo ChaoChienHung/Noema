@@ -7,16 +7,15 @@ import { localizeQuestion } from './questionText.ts'
 import { parseExchangeFile, type ValidationIssue } from './exchange.ts'
 import { definitionIn, type ContentGraph } from './graph.ts'
 import { languageName } from './languages.ts'
+import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 import { ENTITY_KINDS, EXCHANGE_VERSION, QUESTION_TYPES, questionSchema, type ExchangeFile, type Question } from './model.ts'
 
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 
-export const QUESTION_TYPE_LABELS: Record<QuestionType, string> = {
-  mcq: '選擇題',
-  multi_select: '多選題',
-  fill_in_blank: '填空題',
-  transform: '句子改寫',
-}
+export const QUESTION_TYPE_LABELS = defineMessages<Record<QuestionType, string>>({
+  'zh-Hant': { mcq: '選擇題', multi_select: '多選題', fill_in_blank: '填空題', transform: '句子改寫' },
+  en: { mcq: 'Multiple choice', multi_select: 'Select all', fill_in_blank: 'Fill in the blank', transform: 'Rewrite' },
+})
 
 export interface QuestionPromptOptions {
   /** 要考的詞義（一個詞義是一個意思） */
@@ -30,22 +29,90 @@ export interface QuestionPromptOptions {
   notes?: string
 }
 
+/** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則、題型與輸出格式兩種語言一樣 */
+const P = defineMessages({
+  'zh-Hant': {
+    optional: '…（選填）',
+    sameAsOption: '（和其中一個選項完全相同）',
+    allCorrect: '（所有正確選項，各自和選項完全相同）',
+    howToRewrite: '…（說明要怎麼改）',
+    original: '…（原句）',
+    accepted: '可接受寫法1|可接受寫法2',
+    hintNoAnswer: '…（選填，不包含答案）',
+    blank: '…{{答案}}…',
+    word: '詞', definition: '定義', synonyms: '同義詞', sep: '：',
+    intro: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的詞語，出 ${n} 題練習題給學${learn}的人。`,
+    typesHead: '## 題型',
+    type: (t: string, label: string) => `- ${t}（${label}）`,
+    rulesHead: '## 規則',
+    monoRule: (learn: string) => `1. 全部用${learn}寫，包括 instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）。`,
+    biRule: (learn: string, system: string) => `1. 題目句子、選項與答案用${learn}；instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）用${system}。`,
+    rules: [
+      '2. 每題只考一個詞的一個意思（看定義），題幹要自然、有足夠語境；檢查答案的詞性、詞形、文法與搭配是否符合句子及該詞義，不要勉強套用不自然或不同意思的詞。不要只是字典式解釋。',
+      '2-1. mcq、multi_select、fill_in_blank 不要寫 instruction（作答說明由程式依題型統一）。hint 是選填的額外線索，可說明詞性、搭配、語氣或語境；不可直接寫答案、任何可接受寫法或答案的完整拼字，也不要重複題幹。explanation 是作答後才顯示的解析，可以說明答案與用法。',
+      '3. mcq：options 給 3–6 個（看題目需要，不必固定 4 個），只有一個正確；answer 必須和其中一個選項一字不差。',
+      '3-1. multi_select：options 給 3–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差。',
+      '4. fill_in_blank：prompt 裡用 {{完整答案}} 標出空格，空格外的題幹不能出現答案或直接洩漏答案。只有確實符合句意、文法、詞性與自然用法的替代寫法才用 | 列出，第一個是標準答案；不要把不同詞性或不自然的形式當成等價答案。不要給 options 與 answer。',
+      '4-1. 題幹和 hint 應提供足以推理的語境與意義線索，但不能包含答案的完整拼字；詞組和複合詞尤其要提供清楚語境。不要在題幹或 hint 手寫字首、字尾或底線：程式會根據 {{完整答案}} 自動產生字首字尾線索（例如 swimming → s__ming、down-to-earth → d__n-to-e__h），有多個可接受寫法時分別顯示。答案在 {{ }} 裡仍須完整拼寫。',
+      '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
+      '6. senseIds 只能填下面列出的 senseId。',
+      '7. 題型盡量平均分配，題目不要重複。',
+    ],
+    formatHead: '## 輸出格式',
+    format: '只輸出一個 JSON（可以放在 ```json 區塊裡），不要輸出其他文字。格式如下（範例內容的「…」要換成真正的題目）：',
+    wordsHead: '## 詞語',
+  },
+  en: {
+    optional: '… (optional)',
+    sameAsOption: '(exactly the same as one of the options)',
+    allCorrect: '(every correct option, each exactly the same as an option)',
+    howToRewrite: '… (how to rewrite it)',
+    original: '… (original sentence)',
+    accepted: 'accepted form 1|accepted form 2',
+    hintNoAnswer: '… (optional, must not contain the answer)',
+    blank: '…{{answer}}…',
+    word: 'Word', definition: 'Definition', synonyms: 'Synonyms', sep: ': ',
+    intro: (learn: string, n: number) => `You write ${learn} language tests. Using the words below, write ${n} practice questions for ${learn} learners.`,
+    typesHead: '## Question types',
+    type: (t: string, label: string) => `- ${t} (${label})`,
+    rulesHead: '## Rules',
+    monoRule: (learn: string) => `1. Write everything in ${learn}, including instruction (for rewrite questions), hint and explanation (brief).`,
+    biRule: (learn: string, system: string) => `1. Sentences, options and answers are in ${learn}; instruction (for rewrite questions), hint and explanation (brief) are in ${system}.`,
+    rules: [
+      "2. Each question tests one meaning of one word (see its definition). Prompts must be natural, with enough context. Check that the answer's part of speech, form, grammar and collocations fit the sentence and that meaning; don't force in unnatural words or other meanings. Don't just restate a dictionary definition.",
+      "2-1. Don't write instruction for mcq, multi_select or fill_in_blank (the app supplies it per type). hint is an optional extra clue (part of speech, collocation, tone or context); it must not give the answer, any accepted form or its full spelling, and must not repeat the prompt. explanation is shown after answering and may explain the answer and usage.",
+      '3. mcq: 3–6 options (as the question needs; not always 4), exactly one correct; answer must match one option character for character.',
+      '3-1. multi_select: 3–6 options; answers lists every correct option (at least one, possibly several, e.g. all synonyms of a word), each matching an option exactly.',
+      '4. fill_in_blank: mark the blank in prompt with {{full answer}}; the rest of the prompt must not contain or give away the answer. List alternatives with | only if they truly fit the meaning, grammar, part of speech and natural usage; the first is the standard answer. Don\'t treat other parts of speech or unnatural forms as equivalent. No options or answer field.',
+      "4-1. The prompt and hint should give enough context and meaning to reason it out, but never the answer's full spelling; give clear context especially for phrases and compounds. Don't write first/last letters or underscores yourself: the app derives letter clues from {{full answer}} (e.g. swimming → s__ming, down-to-earth → d__n-to-e__h), separately for each accepted form. Still spell the answer in full inside {{ }}.",
+      '5. transform: prompt is the original sentence, instruction says how to change it, answer is the rewritten sentence; separate alternatives with |.',
+      '6. senseIds may only contain the senseIds listed below.',
+      "7. Spread the question types evenly; don't repeat questions.",
+    ],
+    formatHead: '## Output format',
+    format: 'Output a single JSON object only (a ```json block is fine), nothing else. Format (replace each “…” with real content):',
+    wordsHead: '## Words',
+  },
+})
+
 /** 單一題目在 Prompt 範例裡的樣子；欄位與 questionSchema 一致（省略 id、source，由匯入補上）。 */
-function exampleFor(type: QuestionType, senseId: string) {
+function exampleFor(type: QuestionType, senseId: string, t: (typeof P)['en']) {
   if (type === 'mcq') {
-    return { type, hint: '…（選填）', prompt: '…', options: ['…', '…', '…', '…'], answer: '（和其中一個選項完全相同）', explanation: '…', senseIds: [senseId] }
+    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answer: t.sameAsOption, explanation: '…', senseIds: [senseId] }
   }
   if (type === 'multi_select') {
-    return { type, hint: '…（選填）', prompt: '…', options: ['…', '…', '…', '…'], answers: ['（所有正確選項，各自和選項完全相同）'], explanation: '…', senseIds: [senseId] }
+    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answers: [t.allCorrect], explanation: '…', senseIds: [senseId] }
   }
   if (type === 'transform') {
-    return { type, instruction: '…（說明要怎麼改）', hint: '…（選填）', prompt: '…（原句）', answer: '可接受寫法1|可接受寫法2', explanation: '…', senseIds: [senseId] }
+    return { type, instruction: t.howToRewrite, hint: t.optional, prompt: t.original, answer: t.accepted, explanation: '…', senseIds: [senseId] }
   }
-  return { type, hint: '…（選填，不包含答案）', prompt: '…{{答案}}…', explanation: '…', senseIds: [senseId] }
+  return { type, hint: t.hintNoAnswer, prompt: t.blank, explanation: '…', senseIds: [senseId] }
 }
 
-/** 組出可以直接貼到任何 LLM 的出題 Prompt。 */
-export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOptions): string {
+/** 組出可以直接貼到任何 LLM 的出題 Prompt；說明文字跟著介面語言 */
+export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOptions, uiLang: UiLang = 'zh-Hant'): string {
+  const t = messagesFor(P, uiLang)
+  const typeLabels = messagesFor(QUESTION_TYPE_LABELS, uiLang)
   const learn = languageName(opts.learnLang)
   const system = languageName(opts.systemLang)
   const words = opts.senseIds.flatMap((sid) => {
@@ -55,48 +122,39 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
       opts.systemLang === opts.learnLang ? '' : graph.translations(sid, opts.systemLang).map((w) => w.lexeme.form).join(' / ')
     const synonyms = graph.synonyms(sid).map((w) => w.lexeme.form).join(' / ')
     const definition = definitionIn(word, opts.systemLang)
-    const parts = [`- senseId: ${sid}`, `  詞：${word.lexeme.form}`]
-    if (translations) parts.push(`  ${system}：${translations}`)
-    if (definition) parts.push(`  定義：${definition}`)
-    if (synonyms) parts.push(`  同義詞：${synonyms}`)
+    const line = (label: string, value: string) => `  ${label}${t.sep}${value}`
+    const parts = [`- senseId: ${sid}`, line(t.word, word.lexeme.form)]
+    if (translations) parts.push(line(system, translations))
+    if (definition) parts.push(line(t.definition, definition))
+    if (synonyms) parts.push(line(t.synonyms, synonyms))
     return [parts.join('\n')]
   })
   const types = opts.types.length ? opts.types : (['mcq'] as QuestionType[])
   const example = {
     format: 'noema',
     version: EXCHANGE_VERSION,
-    questions: types.map((t) => exampleFor(t, opts.senseIds[0] ?? 'sense.id')),
+    questions: types.map((type) => exampleFor(type, opts.senseIds[0] ?? 'sense.id', t)),
   }
 
   return [
-    `你是${learn}的語言測驗出題者。請根據下面的詞語，出 ${opts.count} 題練習題給學${learn}的人。`,
+    t.intro(learn, opts.count),
     '',
-    '## 題型',
-    ...types.map((t) => `- ${t}（${QUESTION_TYPE_LABELS[t]}）`),
+    t.typesHead,
+    ...types.map((type) => t.type(type, typeLabels[type])),
     '',
-    '## 規則',
-    opts.learnLang === opts.systemLang
-      ? `1. 全部用${learn}寫，包括 instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）。`
-      : `1. 題目句子、選項與答案用${learn}；instruction（改寫題的作答說明）、hint（提示）與 explanation（簡短解析）用${system}。`,
-    '2. 每題只考一個詞的一個意思（看定義），題幹要自然、有足夠語境；檢查答案的詞性、詞形、文法與搭配是否符合句子及該詞義，不要勉強套用不自然或不同意思的詞。不要只是字典式解釋。',
-    '2-1. mcq、multi_select、fill_in_blank 不要寫 instruction（作答說明由程式依題型統一）。hint 是選填的額外線索，可說明詞性、搭配、語氣或語境；不可直接寫答案、任何可接受寫法或答案的完整拼字，也不要重複題幹。explanation 是作答後才顯示的解析，可以說明答案與用法。',
-    '3. mcq：options 給 3–6 個（看題目需要，不必固定 4 個），只有一個正確；answer 必須和其中一個選項一字不差。',
-    "3-1. multi_select：options 給 3–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差。",
-    '4. fill_in_blank：prompt 裡用 {{完整答案}} 標出空格，空格外的題幹不能出現答案或直接洩漏答案。只有確實符合句意、文法、詞性與自然用法的替代寫法才用 | 列出，第一個是標準答案；不要把不同詞性或不自然的形式當成等價答案。不要給 options 與 answer。',
-    '4-1. 題幹和 hint 應提供足以推理的語境與意義線索，但不能包含答案的完整拼字；詞組和複合詞尤其要提供清楚語境。不要在題幹或 hint 手寫字首、字尾或底線：程式會根據 {{完整答案}} 自動產生字首字尾線索（例如 swimming → s__ming、down-to-earth → d__n-to-e__h），有多個可接受寫法時分別顯示。答案在 {{ }} 裡仍須完整拼寫。',
-    '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
-    '6. senseIds 只能填下面列出的 senseId。',
-    '7. 題型盡量平均分配，題目不要重複。',
+    t.rulesHead,
+    opts.learnLang === opts.systemLang ? t.monoRule(learn) : t.biRule(learn, system),
+    ...t.rules,
     ...(opts.notes?.trim() ? [`8. ${opts.notes.trim()}`] : []),
     '',
-    '## 輸出格式',
-    '只輸出一個 JSON（可以放在 ```json 區塊裡），不要輸出其他文字。格式如下（範例內容的「…」要換成真正的題目）：',
+    t.formatHead,
+    t.format,
     '',
     '```json',
     JSON.stringify(example, null, 2),
     '```',
     '',
-    '## 詞語',
+    t.wordsHead,
     ...words,
   ].join('\n')
 }

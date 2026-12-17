@@ -8,13 +8,39 @@ import { IssueList } from './IssueList.tsx'
 import { TranslationChoices } from './SensePicker.tsx'
 import { useTranslationTarget } from '../useTranslationTarget.ts'
 import { FieldLabel } from './FieldLabel.tsx'
+import { defineMessages } from '../../shared/i18n.ts'
+import { useMessages } from '../i18n.ts'
+
+const M = defineMessages({
+  'zh-Hant': {
+    badgeTitle: '資料補齊後才會進複習',
+    missingDef: (lang: string) => `缺${lang}定義`,
+    ambiguous: (form: string) => `「${form}」有好幾個意思，請先選一個`,
+    hint: '補上後就能用；加入複習才會排程',
+    definition: '定義',
+    translation: '翻譯',
+    startAfter: '補上後開始複習',
+    fill: '補上',
+  },
+  en: {
+    badgeTitle: 'Reviewed once the missing data is filled in',
+    missingDef: (lang: string) => `No ${lang} definition`,
+    ambiguous: (form: string) => `“${form}” has several meanings. Pick one first.`,
+    hint: 'Usable once filled in; add it to review to schedule it',
+    definition: 'Definition',
+    translation: 'Translation',
+    startAfter: 'Start reviewing after filling in',
+    fill: 'Fill in',
+  },
+})
 
 /** 鎖住的單字卡的標記：寫出缺什麼。 */
 export function MissingBadge({ missing, settings }: { missing: Missing[]; settings: Settings }) {
+  const m = useMessages(M)
   if (!missing.length) return null
   return (
-    <span className="missing-badge" title="資料補齊後才會進複習">
-      🔒 缺{languageName(settings.systemLang)}定義
+    <span className="missing-badge" title={m.badgeTitle}>
+      🔒 {m.missingDef(languageName(settings.systemLang))}
     </span>
   )
 }
@@ -35,6 +61,7 @@ interface Props {
  * 不缺定義時，就是單純的「補翻譯」。
  */
 export function FillMissing({ graph, word, settings, onChange, onDone, activate }: Props) {
+  const m = useMessages(M)
   const { systemLang } = settings
   const { sense, lexeme } = word
   const [translation, setTranslation] = useState('')
@@ -50,7 +77,7 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
   async function submit(e: React.FormEvent) {
     e.preventDefault()
     if (target.ambiguous) {
-      setMessage(`「${translation.trim()}」有好幾個意思，請先選一個`)
+      setMessage(m.ambiguous(translation.trim()))
       return
     }
     const draft = emptyDraft()
@@ -75,7 +102,7 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
     setBusy(true)
     try {
       await api.importContent(toExchangeFile(draft), { resolutions })
-      if (activate?.checked && missing.length && definition.trim()) await api.setLocked({ itemType: 'sense', itemId: sense.id }, false)
+      if (activate?.checked && missing.length && definition.trim()) await api.setArchived({ itemType: 'sense', itemId: sense.id }, false)
       setMessage(undefined)
       setIssues([])
       onDone?.()
@@ -93,19 +120,19 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
       {missing.length > 0 && (
         <p className="small">
           <MissingBadge missing={missing} settings={settings} />
-          <span className="muted"> · 補上後就能用；加入複習才會排程</span>
+          <span className="muted"> · {m.hint}</span>
         </p>
       )}
       <div className="fill-fields">
         {missing.length > 0 && (
           <label className="field wide">
-            <FieldLabel text="定義" lang={systemLang} />
+            <FieldLabel text={m.definition} lang={systemLang} />
             <input lang={systemLang} required value={definition} onChange={(e) => setDefinition(e.target.value)} />
           </label>
         )}
         {askTranslation && (
           <label className="field">
-            <FieldLabel text="翻譯" lang={systemLang} optional />
+            <FieldLabel text={m.translation} lang={systemLang} optional />
             <input
               lang={systemLang}
               value={translation}
@@ -119,11 +146,11 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
         {activate && missing.length > 0 && (
           <label className="mastered-toggle">
             <input type="checkbox" checked={activate.checked} onChange={(e) => activate.set(e.target.checked)} />
-            補上後開始複習
+            {m.startAfter}
           </label>
         )}
         <button className="primary" type="submit" disabled={busy}>
-          補上
+          {m.fill}
         </button>
       </div>
       {askTranslation && <TranslationChoices graph={graph} settings={settings} text={translation} state={target} />}

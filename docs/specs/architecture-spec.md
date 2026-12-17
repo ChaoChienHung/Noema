@@ -13,7 +13,7 @@ Noema 是在本機執行的 TypeScript 全端 App：React 前端 + Hono 本機�
   路由（server/app.ts）
      ├── shared/exchange.ts   驗證、合併、參照檢查、篩選（唯一的批次寫入流程）
      ├── shared/graph.ts      從知識圖譜推導局部視圖（同義、反義、多義、細分）
-     ├── shared/srs.ts        SM-2 排程（純函式）
+     ├── shared/srs.ts        FSRS 排程（純函式；公式在 shared/fsrs.ts）
      ├── server/vault.ts      讀寫 Vault 檔案（唯一碰檔案的地方）
      └── AI Provider（待實作） Mode B / C 經由伺服器呼叫，API Key 留在 .env.local
      ▼
@@ -39,12 +39,13 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
 | POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準。只接受目前的 version |
 | POST | `/api/relations/delete` | 移除一條詞義關係：`{ from, type, to }`（兩個方向都算同一條）；找不到回 404。新增關係走 `/api/import` |
-| POST | `/api/lexemes/delete` | 刪除一個詞：`{ lexemeId, dryRun? }`。連同它的詞義、兩端連到這些詞義的關係、這些詞義的複習進度一起刪；題目、文章、練習紀錄只拿掉 `senseIds` 參照、本身保留（`shared/deleteLexeme.ts`）。`dryRun` 只回傳影響（`impact`）給確認畫面；找不到回 404 |
-| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, rating }`（`itemType` 為 `sense`、`symbol` 或 `question`），回傳新的 Review State |
+| POST | `/api/senses/delete` | 刪除一個意思：`{ senseId, dryRun? }`（卡庫所有操作的單位都是意思）。連同兩端連到它的關係、它的複習進度一起刪；是詞的最後一個意思時詞也刪；題目、文章、練習紀錄只拿掉 `senseIds` 參照、本身保留（`shared/deleteSense.ts`）。`dryRun` 只回傳影響（`impact`，含 `lexemeDeleted`）給確認畫面；找不到回 404 |
+| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, grade, anchor? }`（`itemType` 為 `sense`、`symbol` 或 `question`；`grade` 1 忘了、2 困難、3 記得、4 簡單），回傳新的 Review State |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
 | POST | `/api/ai/questions` | 用 LLM API 出題：`{ senseIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |
-| POST | `/api/progress/locked` | 解鎖或鎖回去：`{ itemType, itemId, locked }`（`shared/srs.ts` 的 `setLocked`）。解鎖沒有進度的卡建立今天到期的進度；有 `locked` 旗標的拿掉旗標接著原本的排程；鎖回去加上旗標、排程保留（沒有進度就什麼都不存，回 null） |
-| POST | `/api/progress/mastered` | 標成已熟練或取消：`{ itemType, itemId, mastered, restart? }`；取消時 `restart` 為 true 重新計算，否則接續原本的排程 |
+| POST | `/api/progress/archived` | 封存或取消封存一張卡：`{ itemType, itemId, archived }`（`shared/srs.ts` 的 `setArchived`）。封存加上 `archived`、排程保留（沒有進度的也存一筆）；取消封存拿掉旗標接著原本的排程，沒有進度的建立今天到期的進度 |
+| POST | `/api/progress/start` | 一次把很多張封存的卡加入複習：`{ items }`；複習中的不動，回傳 `{ started }` |
+| POST | `/api/progress/archive` | 一次封存很多張複習中的卡：`{ items }`；排程保留，回傳 `{ changed }` |
 
 錯誤回應格式：`{ error: string, issues?: { path, message }[] }`。驗證錯誤回 400；Vault 內檔案損壞回 500，`issues[].path` 以 `檔案:欄位路徑` 標示。
 
@@ -53,9 +54,9 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | 模組 | 類型 | 狀態 |
 | --- | --- | --- |
 | 學習路線：故事 → 章 → 集，小說式劇本、各語言的文法說明、每集的練習 | 靜態 | 已實作（第一個故事英文版完整，中韓印只有字母與骨架課程） |
-| SRS 複習：練習題（依內容換題型）與單字卡兩副牌、快捷鍵、下次間隔預覽、瀏覽器語音朗讀、365 天後詢問已熟練 | 靜態 | 已實作 |
+| 複習（FSRS）：練習題（依內容換題型）與單字卡兩副牌、四級評分與快捷鍵、下次間隔預覽、瀏覽器語音朗讀、升到已熟練時提示 | 靜態 | 已實作 |
 | 複習紀錄與統計：逐次紀錄、每日數量、連續天數與熱力圖 | 靜態 | 已實作；歷史從啟用紀錄開始 |
-| 字卡管理：篩選、已熟練勾選（取消時接續或重新計算）、新增單字 | 靜態 | 已實作（還不能編輯或刪除既有的卡） |
+| 字卡管理：篩選（含已熟練）、封存與加入複習、熟練度、新增單字 | 靜態 | 已實作 |
 | 字母與音標：韓文字母、注音符號、英文 KK 音標、印尼文發音 | 靜態 | 已實作（`content/languages/`） |
 | 卡庫：每個詞依意思分成定義組，各有同義、翻譯、反義、容易混淆、推薦單字與局部圖（可點擊跳轉、可新增與移除關係） | 靜態 | 已實作 |
 | 系統語言設定、語言篩選（同時學多個語言） | 靜態 | 已實作（介面文字尚未多語化） |
