@@ -266,7 +266,7 @@ function sameSenseDefinition(a: ContentData['senses'][number], b: ContentData['s
 function alignIncomingByForm(
   existing: ContentData,
   incoming: ContentData,
-): { aligned: ContentData; absorbedLexemes: number; absorbedSenses: number } {
+): { aligned: ContentData; enrichedLexemes: Map<string, ContentData['lexemes'][number]>; absorbedLexemes: number; absorbedSenses: number } {
   const existingLexemeIds = new Set(existing.lexemes.map((l) => l.id))
   const existingByForm = new Map<string, ContentData['lexemes'][number]>()
   for (const l of existing.lexemes) {
@@ -275,12 +275,23 @@ function alignIncomingByForm(
   }
 
   const lexemeRemap = new Map<string, string>()
+  const enrichedLexemes = new Map<string, ContentData['lexemes'][number]>()
   let absorbedLexemes = 0
   const lexemes = incoming.lexemes.filter((l) => {
     if (existingLexemeIds.has(l.id)) return true
     const match = existingByForm.get(formKey(l.lang, l.form))
     if (match) {
       lexemeRemap.set(l.id, match.id)
+      // 舊詞條已有值就保留舊的，缺讀音或詞源時補上新值
+      const base = enrichedLexemes.get(match.id) ?? match
+      const patched = {
+        ...base,
+        ...(!base.pronunciation && l.pronunciation ? { pronunciation: l.pronunciation } : {}),
+        ...(!base.etymology && l.etymology ? { etymology: l.etymology } : {}),
+      }
+      if (patched !== base && (!base.pronunciation && l.pronunciation || !base.etymology && l.etymology)) {
+        enrichedLexemes.set(match.id, patched)
+      }
       absorbedLexemes++
       return false
     }
@@ -336,6 +347,7 @@ function alignIncomingByForm(
 
   return {
     aligned: { ...incoming, lexemes, senses, relations, passages, questions },
+    enrichedLexemes,
     absorbedLexemes,
     absorbedSenses,
   }
@@ -343,7 +355,7 @@ function alignIncomingByForm(
 
 /**
  * 以識別鍵合併：新的加入、相同的略過、不同的列為衝突。
- * 不同 ID 但同語言同拼寫的詞會先併進既有詞條，定義相同的詞義復用既有詞義、不同則當成新意思。
+ * 不同 ID 但同語言同拼寫的詞會先併進既有詞條（既有欄位保留，缺讀音／詞源時補上），定義相同的詞義復用既有詞義、不同則當成新意思。
  * 衝突依 resolutions[`${kind}:${key}`] 決定，未指定時用 defaultResolution（預設保留既有）。
  */
 export function mergeContent(
@@ -352,7 +364,7 @@ export function mergeContent(
   resolutions: Record<string, Resolution> = {},
   defaultResolution: Resolution = 'existing',
 ): { result: ContentData; report: MergeReport } {
-  const { aligned, absorbedLexemes, absorbedSenses } = alignIncomingByForm(existing, incoming)
+  const { aligned, enrichedLexemes, absorbedLexemes, absorbedSenses } = alignIncomingByForm(existing, incoming)
   const result = emptyContent()
   const report: MergeReport = { added: zeroCounts(), unchanged: zeroCounts(), replaced: zeroCounts(), conflicts: [] }
   report.unchanged.lexemes += absorbedLexemes
@@ -360,7 +372,10 @@ export function mergeContent(
 
   for (const kind of ENTITY_KINDS) {
     const merged = new Map<string, ContentData[typeof kind][number]>()
-    for (const item of existing[kind]) merged.set(entityKey(kind, item), item)
+    for (const item of existing[kind]) {
+      const key = entityKey(kind, item)
+      merged.set(key, kind === 'lexemes' ? (enrichedLexemes.get(key) ?? item) : item)
+    }
     for (const item of aligned[kind]) {
       const key = entityKey(kind, item)
       const current = merged.get(key)

@@ -96,17 +96,18 @@ const P = defineMessages({
 })
 
 /** 單一題目在 Prompt 範例裡的樣子；欄位與 questionSchema 一致（省略 id、source，由匯入補上）。 */
-function exampleFor(type: QuestionType, senseId: string, t: (typeof P)['en']) {
+function exampleFor(type: QuestionType, senseId: string | undefined, t: (typeof P)['en']) {
+  const senseIds = senseId ? [senseId] : []
   if (type === 'mcq') {
-    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answer: t.sameAsOption, explanation: '…', senseIds: [senseId] }
+    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answer: t.sameAsOption, explanation: '…', senseIds }
   }
   if (type === 'multi_select') {
-    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answers: [t.allCorrect], explanation: '…', senseIds: [senseId] }
+    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answers: [t.allCorrect], explanation: '…', senseIds }
   }
   if (type === 'transform') {
-    return { type, instruction: t.howToRewrite, hint: t.optional, prompt: t.original, answer: t.accepted, explanation: '…', senseIds: [senseId] }
+    return { type, instruction: t.howToRewrite, hint: t.optional, prompt: t.original, answer: t.accepted, explanation: '…', senseIds }
   }
-  return { type, hint: t.hintNoAnswer, prompt: t.blank, explanation: '…', senseIds: [senseId] }
+  return { type, hint: t.hintNoAnswer, prompt: t.blank, explanation: '…', senseIds }
 }
 
 /** 組出可以直接貼到任何 LLM 的出題 Prompt；說明文字跟著介面語言 */
@@ -133,7 +134,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
   const example = {
     format: 'noema',
     version: EXCHANGE_VERSION,
-    questions: types.map((type) => exampleFor(type, opts.senseIds[0] ?? 'sense.id', t)),
+    questions: types.map((type) => exampleFor(type, opts.senseIds[0], t)),
   }
 
   return [
@@ -153,9 +154,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     '```json',
     JSON.stringify(example, null, 2),
     '```',
-    '',
-    t.wordsHead,
-    ...words,
+    ...(words.length ? ['', t.wordsHead, ...words] : []),
   ].join('\n')
 }
 

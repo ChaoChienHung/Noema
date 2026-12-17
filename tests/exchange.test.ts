@@ -223,19 +223,31 @@ describe('mergeContent', () => {
     expect(result).toEqual(sample())
   })
 
-  it('跨來源匯入同語言同拼寫（不同 ID）：併進既有詞條，不同定義當成新意思', () => {
+  it('跨來源匯入同語言同拼寫（不同 ID）：併進既有詞條，不同定義當成新意思，缺詞源則補上、已有則保留舊的', () => {
     const existing = sample()
     const incoming: ContentData = {
       ...emptyContent(),
-      lexemes: [{ id: 'l.en.big.other', lang: 'en', form: 'Big', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' }],
+      lexemes: [
+        { id: 'l.en.big.other', lang: 'en', form: 'Big', etymology: 'Middle English bigge', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' },
+      ],
       senses: [{ id: 's.big.2', lexemeId: 'l.en.big.other', definition: 'important or serious', examples: [], source: 'import' }],
     }
     const { result, report } = mergeContent(existing, incoming)
     expect(result.lexemes.filter((l) => l.lang === 'en' && l.form.toLowerCase() === 'big')).toHaveLength(1)
+    expect(result.lexemes.find((l) => l.id === 'l.en.big')?.etymology).toBe('Middle English bigge')
     expect(result.senses.filter((s) => s.lexemeId === 'l.en.big').map((s) => s.id)).toEqual(['s3', 's.big.2'])
     expect(report.unchanged.lexemes).toBe(1)
     expect(report.added.senses).toBe(1)
     expect(checkReferences(result)).toEqual([])
+
+    // 再匯入一次帶不同詞源的同詞條：既有詞源保留不被覆蓋
+    const second = mergeContent(result, {
+      ...emptyContent(),
+      lexemes: [
+        { id: 'l.en.big.third', lang: 'en', form: 'big', etymology: 'should-not-overwrite', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' },
+      ],
+    })
+    expect(second.result.lexemes.find((l) => l.id === 'l.en.big')?.etymology).toBe('Middle English bigge')
   })
 
   it('跨來源匯入同詞且定義完全相同：復用既有詞義並重導關係與題目參照', () => {

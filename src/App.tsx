@@ -26,6 +26,7 @@ import { StatsView } from './modules/StatsView.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
 import { HelpModal } from './components/HelpModal.tsx'
+import { SelectionActions } from './components/SelectionActions.tsx'
 import { Select } from './components/Select.tsx'
 
 /**
@@ -456,6 +457,16 @@ export function App() {
         {navItems('tabbar-item', 20)}
       </nav>
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
+      {snapshot && graph && (
+        <SelectionActions
+          graph={graph}
+          progress={snapshot.progress}
+          settings={settings}
+          updateSettings={updateSettings}
+          onChange={reload}
+          onOpenWord={() => openTab('words')}
+        />
+      )}
     </div>
     </UiLangProvider>
   )

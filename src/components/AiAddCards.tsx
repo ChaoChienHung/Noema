@@ -86,6 +86,7 @@ interface Props {
   settings: Settings
   onCardLang: (lang: string) => void
   onChange: () => Promise<void>
+  initialTopic?: string
 }
 
 const encode = (c: LinkChoice) =>
@@ -100,14 +101,14 @@ const decode = (value: string): LinkChoice => {
  * AI 新增單字（新增單字視窗右上角切過來）：給主題或詞清單，請 LLM（API 或 Prompt Bridge）一次產生幾張卡。
  * 回來後在本機比對卡庫，預覽裡逐張、逐條關係決定，確認後一次送 /api/import。
  */
-export function AiAddCards({ graph, settings, onCardLang, onChange }: Props) {
+export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic }: Props) {
   const m = useMessages(M)
   const b = useMessages(BRIDGE)
   const rel = useMessages(RELATION_LABELS)
   const uiLang = useUiLang()
   const { systemLang } = settings
   const cardLang = settings.lastLang
-  const [topic, setTopic] = useState('')
+  const [topic, setTopic] = useState(() => initialTopic ?? '')
   const [count, setCount] = useState(10)
   const [notes, setNotes] = useState('')
   const [ai, setAi] = useState<{ available: boolean; model?: string }>()

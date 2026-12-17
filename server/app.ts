@@ -55,15 +55,17 @@ const masteryBodySchema = itemRefSchema.extend({ level: z.number().int().min(0).
 
 const knownLang = z.string().refine(isKnownLanguage)
 
-const aiQuestionsBodySchema = z.object({
-  senseIds: z.array(z.string()).min(1),
-  types: z.array(z.enum(QUESTION_TYPES)).min(1),
-  count: z.number().int().min(1).max(50),
-  learnLang: knownLang,
-  systemLang: knownLang,
-  notes: z.string().optional(),
-  tags: z.array(z.string().min(1)).default([]),
-})
+const aiQuestionsBodySchema = z
+  .object({
+    senseIds: z.array(z.string()).default([]),
+    types: z.array(z.enum(QUESTION_TYPES)).min(1),
+    count: z.number().int().min(1).max(50),
+    learnLang: knownLang,
+    systemLang: knownLang,
+    notes: z.string().optional(),
+    tags: z.array(z.string().min(1)).default([]),
+  })
+  .refine((d) => d.senseIds.length > 0 || !!d.notes?.trim(), { message: '需要至少選一個詞義，或提供出題素材' })
 
 const aiEnrichBodySchema = z.object({
   senseIds: z.array(z.string()).min(1).max(ENRICH_BATCH_LIMIT),

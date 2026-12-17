@@ -55,6 +55,8 @@ export const lexemeSchema = z.object({
   lang,
   form: z.string().min(1),
   pronunciation: z.string().optional(),
+  /** 詞根／詞源（選填），例：「a-（無）+ gnōstos（知）」、詞綴拆解或漢字詞源 */
+  etymology: z.string().min(1).optional(),
   /** 語言特有欄位，例：中文量詞 { measureWord: "碗" }、印尼文詞根 { root: "makan" } */
   langData: z.record(z.string(), z.unknown()).optional(),
   tags,

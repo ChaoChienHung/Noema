@@ -54,6 +54,7 @@ const M = defineMessages({
     save: '儲存',
     sameFormHint: (form: string) => `卡庫已有「${form}」，若要合併請用旁邊的合併`,
     definition: '定義',
+    etymology: '詞根／詞源',
     usage: '用法',
     examples: '例句',
     noDef: '尚未新增定義',
@@ -99,6 +100,7 @@ const M = defineMessages({
     save: 'Save',
     sameFormHint: (form: string) => `“${form}” already exists in your library; use Merge to combine them`,
     definition: 'Definition',
+    etymology: 'Root / Etymology',
     usage: 'Usage',
     examples: 'Examples',
     noDef: 'No definition yet',
@@ -195,6 +197,12 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
             </span>
           ))}
         </p>
+        {lexeme.etymology && (
+          <p className="word-etymology">
+            <span className="sense-field-label">{m.etymology}</span>
+            <span>{lexeme.etymology}</span>
+          </p>
+        )}
       </header>
       <div className={tabbed ? 'word-senses tabbed' : 'word-senses'}>
         {tabbed && (

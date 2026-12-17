@@ -63,6 +63,8 @@ const M = defineMessages({
     useTranslation: (f: string) => `翻譯用「${f}」`,
     usage: '用法說明',
     usageHint: (lang: string) => `用${lang}寫，選填：語感、搭配詞、正式程度、地區差異…`,
+    etymology: '詞根／詞源',
+    etymologyHint: '選填：詞根、詞綴拆解或漢字詞源',
     example: '例句',
     exampleHint: (own: string) => `${own}的句子，選填`.trim(),
     exampleTranslation: '例句翻譯',
@@ -114,6 +116,8 @@ const M = defineMessages({
     useTranslation: (f: string) => `Translate as “${f}”`,
     usage: 'Usage note',
     usageHint: (lang: string) => `In ${lang.trim()}, optional: nuance, collocations, formality, regional use…`,
+    etymology: 'Root / Etymology',
+    etymologyHint: 'Optional: root/affix breakdown or character origin',
     example: 'Example',
     exampleHint: (own: string) => `Sentence in ${own.trim()}, optional`,
     exampleTranslation: 'Example translation',
@@ -162,9 +166,13 @@ interface Props {
   onOpenWord: (lexemeId: string) => void
   /** 頁首右上角放「新增單字」按鈕的位置（App 的 page-actions）；沒有時按鈕放在原地 */
   actionsSlot?: HTMLElement | null
+  /** 不渲染觸發按鈕（供反白浮動工具列以彈窗呼叫） */
+  hideTrigger?: boolean
+  /** 外部開啟（例：反白文字後點「建立新卡」） */
+  external?: { form: string; nonce: number }
 }
 
-export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpenWord, actionsSlot }: Props) {
+export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpenWord, actionsSlot, hideTrigger, external }: Props) {
   const m = useMessages(M)
   const lang = useUiLang()
   const stateLabels = useMessages(CARD_STATE_LABELS)
@@ -175,9 +183,16 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   const system = langInText(systemLang)
   const own = langInText(cardLang)
   const [open, setOpen] = useState(false)
+  const [seenNonce, setSeenNonce] = useState<number>()
   // 右上角切到「AI 新增」：給主題或詞清單，請 LLM 一次產生幾張卡
   const [mode, setMode] = useState<'manual' | 'ai'>('manual')
   const [form, setForm] = useState('')
+  if (external && external.nonce !== seenNonce) {
+    setSeenNonce(external.nonce)
+    setForm(external.form)
+    setMode('manual')
+    setOpen(true)
+  }
   const [pronunciation, setPronunciation] = useState('')
   const [translation, setTranslation] = useState('')
   // 翻譯的語言（預設系統語言）：卡片上只顯示系統語言的翻譯，其他語言的存著，換系統語言時就會出現
@@ -187,6 +202,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   const [definition, setDefinition] = useState('')
   const [ownDefinition, setOwnDefinition] = useState('')
   const [note, setNote] = useState('')
+  const [etymology, setEtymology] = useState('')
   const [example, setExample] = useState('')
   const [exampleTranslation, setExampleTranslation] = useState('')
   const [relations, setRelations] = useState<RelationRow[]>([])
@@ -249,6 +265,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     setDefinition('')
     setOwnDefinition('')
     setNote('')
+    setEtymology('')
     setExample('')
     setExampleTranslation('')
     setRelations([])
@@ -265,6 +282,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     const draft = emptyDraft()
     const senseId = addSense(graph, draft, cardLang, form, {
       pronunciation,
+      etymology,
       definitions: mono ? { [systemLang]: definition } : { [systemLang]: definition, [cardLang]: ownDefinition },
       notes: { [systemLang]: note },
       example,
@@ -272,6 +290,12 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
       source: 'manual',
       tags: ['manual'],
     })!
+    // 舊詞條沒有詞源時，補上這次填的詞源（已有就保留舊的）
+    const resolutions: Record<string, 'incoming'> = {}
+    if (existing && !existing.etymology && etymology.trim()) {
+      draft.lexemes.push({ ...existing, etymology: etymology.trim() })
+      resolutions[`lexemes:${existing.id}`] = 'incoming'
+    }
     let placeholders = 0
     const link = (kind: RelationKind, target: Target) => {
       const other = resolveTarget(graph, draft, target)
@@ -288,7 +312,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     } else if (translationTarget.target) link('translation', translationTarget.target)
     for (const row of relations) if (row.target) link(row.kind, row.target)
     try {
-      await api.importContent(toExchangeFile(draft))
+      await api.importContent(toExchangeFile(draft), { resolutions })
       if (startNow) await api.setArchived({ itemType: 'sense', itemId: senseId }, false)
       setMessage(
         m.added(form.trim(), existing ? existingSenses.length + 1 : undefined, startNow, placeholders),
@@ -314,7 +338,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
 
   return (
     <>
-      {actionsSlot ? createPortal(trigger, actionsSlot) : trigger}
+      {!hideTrigger && (actionsSlot ? createPortal(trigger, actionsSlot) : trigger)}
       <Modal
         open={open}
         onClose={() => setOpen(false)}
@@ -334,7 +358,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
         }
       >
         {mode === 'ai' ? (
-          <AiAddCards graph={graph} settings={settings} onCardLang={onCardLang} onChange={onChange} />
+          <AiAddCards key={external?.nonce ?? 'ai'} graph={graph} settings={settings} onCardLang={onCardLang} onChange={onChange} initialTopic={form} />
         ) : (
         <form className="add-word-form" onSubmit={(e) => void submit(e)}>
           <div className="field wide-all">
@@ -469,6 +493,12 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
               onChange={(e) => setNote(e.target.value)}
             />
           </label>
+          {(!existing || !existing.etymology) && (
+            <label className="field wide-all">
+              <FieldLabel text={m.etymology} optional />
+              <input placeholder={m.etymologyHint} value={etymology} onChange={(e) => setEtymology(e.target.value)} />
+            </label>
+          )}
 
           <label className="field wide-all">
             <FieldLabel text={m.example} lang={cardLang} optional />

@@ -5917,3 +5917,56 @@ button.danger {
   padding: var(--space-4) var(--space-5);
   overflow-y: auto;
 }
+
+/* ---------- 全站反白選取浮動工具列（SelectionActions） ---------- */
+.selection-toolbar {
+  position: fixed;
+  z-index: 80;
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  padding: 4px;
+  transform: translate(-50%, -100%);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-popover);
+  box-shadow: var(--shadow-float);
+}
+
+.selection-toolbar button {
+  display: inline-flex;
+  gap: 5px;
+  align-items: center;
+  padding: 5px 11px;
+  border: none;
+  border-radius: var(--radius-pill);
+  background: transparent;
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 500;
+  white-space: nowrap;
+  cursor: pointer;
+}
+
+.selection-toolbar button:hover {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.selection-toolbar-sep {
+  width: 1px;
+  height: 16px;
+  background: var(--border-subtle);
+}
+
+/* 詞根／詞源（WordDetail 標題下方） */
+.word-etymology {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: baseline;
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.5;
+}

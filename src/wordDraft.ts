@@ -8,7 +8,7 @@ import { EXCHANGE_VERSION, normalizeRelation, type PartOfSpeech, type RelationTy
 type Source = (typeof SOURCES)[number]
 
 export interface Draft {
-  lexemes: { id: string; lang: string; form: string; pronunciation?: string; tags?: string[] }[]
+  lexemes: { id: string; lang: string; form: string; pronunciation?: string; etymology?: string; tags?: string[] }[]
   senses: {
     id: string
     lexemeId: string
@@ -42,6 +42,7 @@ export function addSense(
   form: string,
   extra: {
     pronunciation?: string
+    etymology?: string
     partOfSpeech?: PartOfSpeech
     definitions?: Record<string, string>
     notes?: Record<string, string>
@@ -64,6 +65,7 @@ export function addSense(
       lang,
       form: text,
       ...(extra.pronunciation?.trim() ? { pronunciation: extra.pronunciation.trim() } : {}),
+      ...(extra.etymology?.trim() ? { etymology: extra.etymology.trim() } : {}),
       ...(extra.tags?.length ? { tags: extra.tags } : {}),
     })
   }

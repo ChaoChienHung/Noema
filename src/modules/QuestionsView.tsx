@@ -152,6 +152,10 @@ interface Props {
   settings: Settings
   updateSettings: UpdateSettings
   onChange: () => Promise<void>
+  /** 反白文字出題時預帶的素材／要求 */
+  initialNotes?: string
+  /** 反白文字剛好對上卡庫詞義時預選的詞義 */
+  initialSenseIds?: string[]
 }
 
 type Mode = 'manual' | 'ai'
@@ -160,7 +164,7 @@ type Mode = 'manual' | 'ai'
  * 出題：手動輸入，或讓 AI 出題（LLM API／Prompt Bridge 兩種）。
  * 三種來源都先進「待匯入」清單預覽，確認後一次送進 /api/import。
  */
-export function QuestionsView({ graph, settings, updateSettings, onChange }: Props) {
+export function QuestionsView({ graph, settings, updateSettings, onChange, initialNotes, initialSenseIds }: Props) {
   const m = useMessages(M)
   // 題目的語言（只能一個，預設上次選的）
   const lang = settings.lastLang
@@ -203,7 +207,16 @@ export function QuestionsView({ graph, settings, updateSettings, onChange }: Pro
       </div>
 
       {mode === 'ai' ? (
-        <AiComposer key={lang} lang={lang} graph={graph} settings={settings} knownSenseIds={knownSenseIds} onAdd={add} />
+        <AiComposer
+          key={lang}
+          lang={lang}
+          graph={graph}
+          settings={settings}
+          knownSenseIds={knownSenseIds}
+          initialNotes={initialNotes}
+          initialSenseIds={initialSenseIds}
+          onAdd={add}
+        />
       ) : (
         <ManualComposer key={lang} lang={lang} graph={graph} settings={settings} knownSenseIds={knownSenseIds} onAdd={add} />
       )}
@@ -308,6 +321,8 @@ interface ComposerProps {
   graph: ContentGraph
   settings: Settings
   knownSenseIds: ReadonlySet<string>
+  initialNotes?: string
+  initialSenseIds?: string[]
   onAdd: (questions: Question[]) => void
 }
 
@@ -323,16 +338,16 @@ function useLearnSenses(graph: ContentGraph, settings: Settings, lang: string) {
   )
 }
 
-function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerProps) {
+function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initialSenseIds, onAdd }: ComposerProps) {
   const m = useMessages(M)
   const b = useMessages(BRIDGE)
   const typeLabels = useMessages(QUESTION_TYPE_LABELS)
   const uiLang = useUiLang()
   const senses = useLearnSenses(graph, settings, lang)
-  const [selected, setSelected] = useState<string[]>([])
+  const [selected, setSelected] = useState<string[]>(() => initialSenseIds ?? [])
   const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
   const [count, setCount] = useState(5)
-  const [notes, setNotes] = useState('')
+  const [notes, setNotes] = useState(() => initialNotes ?? '')
   const [tag, setTag] = useState('')
   const [ai, setAi] = useState<{ available: boolean; model?: string }>()
   const [prompt, setPrompt] = useState<string>()
@@ -346,7 +361,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerPro
     api.aiStatus().then(setAi, () => setAi({ available: false }))
   }, [])
 
-  const ready = selected.length > 0 && types.length > 0 && count >= 1
+  const ready = (selected.length > 0 || !!notes.trim()) && types.length > 0 && count >= 1
   const tags = tag.trim() ? [tag.trim()] : []
   const request = { senseIds: selected, types, count, learnLang: lang, systemLang: settings.systemLang, notes }
 
