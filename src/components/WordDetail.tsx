@@ -13,7 +13,7 @@ import { api, ApiError } from '../api.ts'
 import { RELATION_LABELS, senseGloss, senseMark } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
-import { FillMissing } from './FillMissing.tsx'
+import { FillMissing, MissingBadge } from './FillMissing.tsx'
 import { Icon } from './Icon.tsx'
 import { SenseEditor } from './SenseEditor.tsx'
 import { IssueList } from './IssueList.tsx'
@@ -47,6 +47,7 @@ const M = defineMessages({
     deleting: '刪除中…',
     delete: '刪除',
     notNow: '先不要',
+    fill: '補上',
     edit: '編輯這個意思',
     editTitle: '編輯',
     editForm: '修改拼寫',
@@ -91,6 +92,7 @@ const M = defineMessages({
     deleting: 'Deleting…',
     delete: 'Delete',
     notNow: 'Not now',
+    fill: 'Fill in',
     edit: 'Edit this meaning',
     editTitle: 'Edit',
     editForm: 'Edit spelling',
@@ -478,18 +480,18 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       )}
       {locked && onChange && opened && (
         <div className="locked-panel">
-            <FillMissing
-              key={sense.id}
-              graph={graph}
-              word={word}
-              settings={settings}
-              onChange={onChange}
-              onDone={() => setOpened(false)}
-              activate={!card?.state ? { checked: startAfterFill, set: setStartAfterFill } : undefined}
-            />
-          <button type="button" className="link small" onClick={() => setOpened(false)}>
-            {m.notNow}
-          </button>
+          <SenseEditor
+            key={sense.id}
+            graph={graph}
+            word={word}
+            settings={settings}
+            badge={<MissingBadge missing={missing} settings={settings} />}
+            activate={!card?.state ? { checked: startAfterFill, set: setStartAfterFill } : undefined}
+            cancelLabel={m.notNow}
+            submitLabel={m.fill}
+            onChange={onChange}
+            onDone={() => setOpened(false)}
+          />
         </div>
       )}
       <div className="sense-lockable">

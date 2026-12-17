@@ -16,6 +16,7 @@
 
 | 功能／工作範圍 | 主要資料夾 | 從這裡開始讀 |
 | --- | --- | --- |
+| 使用手冊與操作規則（In-App Info 視窗與 Help AI 唯一來源） | `shared/helpBridge.ts`、`src/components/HelpModal.tsx` | [guide/user-guide.md](guide/user-guide.md) |
 | 整體架構、API 與模組狀態 | `src/`、`server/`、`shared/` | [specs/architecture-spec.md](specs/architecture-spec.md) |
 | 資料模型、知識圖譜、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/graph.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md)；新增或整理詞義與關係前讀 [guide/sense-modeling-guide.md](guide/sense-modeling-guide.md) |
 | Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |

@@ -25,6 +25,7 @@ describe('AI 填寫', () => {
   it('詞和系統語言不同時要翻譯；同語言時不要', () => {
     const bi = buildSenseFillPrompt(graph, { senseId: 's.makan', systemLang: 'zh-Hant' })!
     expect(bi).toContain('translations 是這個意思在中文（繁體）裡的對應詞')
+    expect(bi).toContain('不加尾綴「的」')
     const mono = buildSenseFillPrompt(graph, { senseId: 's.aidao', systemLang: 'zh-Hant' })!
     expect(mono).not.toContain('translations')
     const reply = parseSenseFillReply(JSON.stringify({ definition: '吃', translations: ['吃', '用餐'] }))

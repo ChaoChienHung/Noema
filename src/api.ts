@@ -123,6 +123,12 @@ export const api = {
 
   aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
 
+  /** 讀取使用手冊（docs/guide/user-guide.md） */
+  helpDoc: () => request<{ title: string; path: string; content: string }>('/api/help/doc'),
+
+  /** 用 LLM API 依使用手冊回答問題 */
+  helpAsk: (question: string) => postJson<{ answer: string; model: string }>('/api/help/ask', { question }),
+
   /** 用 LLM API 補充用法與例句：只回傳解析好的補充，不寫入（寫入仍走 importContent） */
   aiEnrich: (body: { senseIds: string[]; learnLang: string; systemLang: string; notes?: string }) =>
     postJson<{ ok: true; items: SenseEnrichment[]; reply: string }>('/api/ai/enrich', body),

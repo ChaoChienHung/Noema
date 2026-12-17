@@ -8,6 +8,7 @@ import { IssueList } from './IssueList.tsx'
 import { TranslationChoices } from './SensePicker.tsx'
 import { useTranslationTarget } from '../useTranslationTarget.ts'
 import { FieldLabel } from './FieldLabel.tsx'
+import { Icon } from './Icon.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
@@ -16,7 +17,6 @@ const M = defineMessages({
     badgeTitle: '資料補齊後才會進複習',
     missingDef: (lang: string) => `缺${lang}定義`,
     ambiguous: (form: string) => `「${form}」有好幾個意思，請先選一個`,
-    hint: '補上後就能用；加入複習才會排程',
     definition: '定義',
     translation: '翻譯',
     startAfter: '補上後開始複習',
@@ -26,7 +26,6 @@ const M = defineMessages({
     badgeTitle: 'Reviewed once the missing data is filled in',
     missingDef: (lang: string) => `No ${lang} definition`,
     ambiguous: (form: string) => `“${form}” has several meanings. Pick one first.`,
-    hint: 'Usable once filled in; add it to review to schedule it',
     definition: 'Definition',
     translation: 'Translation',
     startAfter: 'Start reviewing after filling in',
@@ -40,7 +39,8 @@ export function MissingBadge({ missing, settings }: { missing: Missing[]; settin
   if (!missing.length) return null
   return (
     <span className="missing-badge" title={m.badgeTitle}>
-      🔒 {m.missingDef(languageName(settings.systemLang))}
+      <Icon name="lock" size={13} />
+      {m.missingDef(languageName(settings.systemLang))}
     </span>
   )
 }
@@ -118,10 +118,9 @@ export function FillMissing({ graph, word, settings, onChange, onDone, activate 
   return (
     <form className="fill-missing" onSubmit={(e) => void submit(e)}>
       {missing.length > 0 && (
-        <p className="small">
+        <div className="fill-missing-head">
           <MissingBadge missing={missing} settings={settings} />
-          <span className="muted"> · {m.hint}</span>
-        </p>
+        </div>
       )}
       <div className="fill-fields">
         {missing.length > 0 && (

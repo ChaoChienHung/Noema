@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, type ReactNode } from 'react'
 import { noteIn, withNoteIn, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { normalizeForm } from '../../shared/similarForms.ts'
 
@@ -43,6 +43,7 @@ const M = defineMessages({
     addExample: '加例句',
     cancel: '取消',
     save: '儲存',
+    startAfter: '補上後開始複習',
   },
   en: {
     aiFill: 'AI fill',
@@ -67,6 +68,7 @@ const M = defineMessages({
     addExample: 'Add example',
     cancel: 'Cancel',
     save: 'Save',
+    startAfter: 'Start reviewing after filling in',
   },
 })
 
@@ -76,6 +78,12 @@ interface Props {
   settings: Settings
   onChange: () => Promise<void>
   onDone: () => void
+  /** 放在表單最上方、AI 填寫旁的標記（例：缺中文定義） */
+  badge?: ReactNode
+  /** 鎖住且還沒進度的卡：補上後直接加入複習 */
+  activate?: { checked: boolean; set: (v: boolean) => void }
+  cancelLabel?: string
+  submitLabel?: string
 }
 
 /**
@@ -85,7 +93,7 @@ interface Props {
  * - 例句是原文，詞和系統語言不同語言時可附系統語言的翻譯。
  * 寫入走一般的匯入流程，以這份為準覆蓋原本的詞義。
  */
-export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) {
+export function SenseEditor({ graph, word, settings, onChange, onDone, badge, activate, cancelLabel, submitLabel }: Props) {
   const m = useMessages(M)
   const posLabels = useMessages(PART_OF_SPEECH_LABELS)
   const regLabels = useMessages(REGISTER_LABELS)
@@ -163,6 +171,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
       await api.importContent(toExchangeFile({ ...draft, senses: [build(), ...draft.senses] }), {
         resolutions: { [`senses:${sense.id}`]: 'incoming' },
       })
+      if (activate?.checked) await api.setArchived({ itemType: 'sense', itemId: sense.id }, false)
       onDone()
       await onChange()
     } catch (err) {
@@ -227,9 +236,12 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
           onClose={() => setAiOpen(false)}
         />
       ) : (
-        <button type="button" className="ghost-button small ai-fill-open" onClick={() => setAiOpen(true)}>
-          <Icon name="sparkle" size={14} /> {m.aiFill}
-        </button>
+        <div className="sense-editor-head">
+          {badge}
+          <button type="button" className="ghost-button small ai-fill-open" onClick={() => setAiOpen(true)}>
+            <Icon name="sparkle" size={14} /> {m.aiFill}
+          </button>
+        </div>
       )}
       <div className="sense-editor-row">
         <div className="field">
@@ -370,12 +382,18 @@ export function SenseEditor({ graph, word, settings, onChange, onDone }: Props) 
         </button>
       </div>
       <div className="form-actions">
+        {activate && (
+          <label className="mastered-toggle sense-editor-activate">
+            <input type="checkbox" checked={activate.checked} onChange={(e) => activate.set(e.target.checked)} />
+            {m.startAfter}
+          </label>
+        )}
         {message && <p className="error-text">{message}</p>}
         <button type="button" className="link" onClick={onDone}>
-          {m.cancel}
+          {cancelLabel ?? m.cancel}
         </button>
         <button className="primary" type="submit" disabled={busy || !definition.trim()}>
-          {m.save}
+          {submitLabel ?? m.save}
         </button>
       </div>
       <IssueList issues={issues} />

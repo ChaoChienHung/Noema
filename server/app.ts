@@ -1,7 +1,9 @@
 /**
  * 本機 API。前端只透過這些路由讀寫 Vault，不直接碰檔案。
  */
+import { readFile } from 'node:fs/promises'
 import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
+import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../shared/helpBridge.ts'
 import { buildSenseFillPrompt, parseSenseFillReply, senseFillCurrentSchema } from '../shared/senseFillBridge.ts'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
@@ -93,6 +95,17 @@ const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
 
 const senseDeleteBodySchema = z.object({ senseId: z.string().min(1), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
+const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
+
+const USER_GUIDE_URL = new URL('../docs/guide/user-guide.md', import.meta.url)
+async function loadUserGuide(): Promise<{ title: string; path: string; content: string }> {
+  const content = await readFile(USER_GUIDE_URL, 'utf8')
+  const firstHeading = content
+    .split(/\r?\n/)
+    .map((l) => l.trim())
+    .find((l) => l.startsWith('# '))
+  return { title: firstHeading ? firstHeading.slice(2).trim() : 'Noema User Guide', path: USER_GUIDE_REL_PATH, content }
+}
 /** 伺服器回給使用者的訊息：跟著請求的 X-Noema-Lang（系統語言，見 shared/i18n.ts） */
 const SM = defineMessages({
   'zh-Hant': {
@@ -644,6 +657,31 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       if (changed) await vault.saveProgress([...byKey.values()])
       return c.json({ changed })
     })
+  })
+
+  /** 讀取使用手冊（docs/guide/user-guide.md），供介面內說明視窗與 Help AI 助手共用。 */
+  app.get('/api/help/doc', async (c) => {
+    try {
+      return c.json(await loadUserGuide())
+    } catch (err) {
+      return c.json({ error: (err as Error).message }, 500)
+    }
+  })
+
+  /** 依使用手冊回答使用者問題（Mode B / C：Cloud API 或 Local LLM）；沒設 LLM 時回 409 請改用 Prompt Bridge。 */
+  app.post('/api/help/ask', async (c) => {
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
+    const body = helpAskBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    try {
+      const guide = await loadUserGuide()
+      const prompt = buildHelpPrompt(guide.content, body.data.question, lang(c))
+      const answer = await chatComplete(options.ai, prompt, options.fetch)
+      return c.json({ answer: answer.trim(), model: options.ai.model })
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      return c.json({ error: (err as Error).message }, 500)
+    }
   })
 
   return app

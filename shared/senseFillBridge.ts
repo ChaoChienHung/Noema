@@ -86,7 +86,8 @@ const P = defineMessages({
       '6. 只回傳一個 JSON（可以放在 ```json 區塊裡），不要其他文字。',
     ],
     pron: (style: string) => `pronunciation 是這個意思的讀音，用${style}；一詞多讀時寫這個意思的讀法。`,
-    trans: (system: string) => `translations 是這個意思在${system}裡的對應詞，1–3 個，只寫詞、不加說明；上面已經有的翻譯不要重複。`,
+    trans: (system: string) =>
+      `translations 是這個意思在${system}裡的對應詞，1–3 個，只寫辭典形的詞（中文形容詞不加尾綴「的」，例：寫「謹慎」「學術」而不是「謹慎的」「學術的」）、不加說明；上面已經有的翻譯不要重複。`,
     notesHead: '## 其他要求',
     formatHead: '## 回傳格式',
     sample: (lang: string) => `…（${lang}）`,
@@ -116,7 +117,8 @@ const P = defineMessages({
       '6. Reply with a single JSON object only (a ```json block is fine), nothing else.',
     ],
     pron: (style: string) => `pronunciation is this meaning's reading in ${style}; if the word has several readings, give the one for this meaning.`,
-    trans: (system: string) => `translations: 1–3 ${system} words for this meaning, words only, no notes; don't repeat translations listed above.`,
+    trans: (system: string) =>
+      `translations: 1–3 ${system} words for this meaning (dictionary form only, no notes; for Chinese, omit the adjective suffix 「的」, e.g. 「謹慎」 instead of 「謹慎的」); don't repeat translations listed above.`,
     notesHead: '## Other requests',
     formatHead: '## Reply format',
     sample: (lang: string) => `… (${lang})`,

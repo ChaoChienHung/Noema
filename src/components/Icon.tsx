@@ -33,6 +33,7 @@ const PATHS = {
   alert: 'M12 4 2.5 20h19L12 4zm0 6v4.5m0 2.5v.01',
   copy: 'M9 9h10v11H9zM5 15V4h10',
   sparkle: 'M12 3v4m0 10v4M3 12h4m10 0h4M6 6l2.5 2.5m7 7L18 18M6 18l2.5-2.5m7-7L18 6',
+  info: 'M12 3a9 9 0 1 0 0 18 9 9 0 0 0 0-18zm0 8v5m0-8.5h.01',
 } as const
 
 export type IconName = keyof typeof PATHS

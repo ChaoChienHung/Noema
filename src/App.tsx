@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useState } from 'react'
 import { vaultErrorHints } from './vaultHints.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { LANGUAGES, languageName } from '../shared/languages.ts'
@@ -24,8 +24,8 @@ import { QuarantineView } from './modules/QuarantineView.tsx'
 import { StatsView } from './modules/StatsView.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
+import { HelpModal } from './components/HelpModal.tsx'
 import { Select } from './components/Select.tsx'
-import { useDismiss } from './components/useDismiss.ts'
 
 /**
  * 學習路線（故事）先鎖住：目前專心做單字卡。選單上照樣列出，但顯示鎖頭、不能點（作者決定）。
@@ -66,6 +66,8 @@ const M = defineMessages({
     mainNav: '主選單',
     mobileNav: '主選單（行動版）',
     needsFixing: '待修正',
+    guide: '說明手冊',
+    close: '關閉',
     cause: '可能原因：',
     fix: '怎麼修：',
     reload: '重新載入',
@@ -117,6 +119,8 @@ const M = defineMessages({
     mainNav: 'Main menu',
     mobileNav: 'Main menu (mobile)',
     needsFixing: 'Needs fixing',
+    guide: 'User guide',
+    close: 'Close',
     cause: 'Likely cause: ',
     fix: 'How to fix: ',
     reload: 'Reload',
@@ -163,6 +167,7 @@ export function App() {
   const [tab, setTab] = useState<PageId>(HOME_TAB)
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [error, setError] = useState<ApiError>()
+  const [helpOpen, setHelpOpen] = useState(false)
   const [rawSettings, updateSettings] = useSettings()
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
   // 右邊的篩選欄：語言＋這一頁自己的篩選（頁面用 portal 放進 railSlot）
@@ -277,7 +282,15 @@ export function App() {
             </button>
           )}
         </nav>
-        <SettingsMenu settings={settings} updateSettings={updateSettings} vaultPath={snapshot?.vaultPath} />
+        <div className="sidebar-footer">
+          <button type="button" className="side-item side-info" onClick={() => setHelpOpen(true)}>
+            <span className="nav-icon">
+              <Icon name="info" size={18} />
+            </span>
+            <span className="nav-label">{m.guide}</span>
+          </button>
+          <SettingsMenu settings={settings} updateSettings={updateSettings} vaultPath={snapshot?.vaultPath} />
+        </div>
       </aside>
 
       <main className="main">
@@ -428,6 +441,7 @@ export function App() {
       <nav className="tabbar" aria-label={m.mobileNav}>
         {navItems('tabbar-item', 20)}
       </nav>
+      <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
     </div>
     </UiLangProvider>
   )
@@ -435,7 +449,7 @@ export function App() {
 
 type UpdateSettings = ReturnType<typeof useSettings>[1]
 
-/** 側欄底部的設定：按鈕顯示目前的學習語言，展開後選語言與外觀。 */
+/** 側欄底部的設定：與「說明手冊」對齊的圖示＋文字按鈕，點開為置中彈出視窗（語言、排程基準日、外觀）。 */
 function SettingsMenu({
   settings,
   updateSettings,
@@ -446,83 +460,112 @@ function SettingsMenu({
   vaultPath?: string
 }) {
   const [open, setOpen] = useState(false)
-  const ref = useRef<HTMLDivElement>(null)
-  const close = useCallback(() => setOpen(false), [])
-  useDismiss(ref, open, close)
   const languageOptions = LANGUAGES.map((l) => ({ value: l.code, label: l.name }))
   const m = useMessages(M)
 
+  useEffect(() => {
+    if (!open) return
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setOpen(false)
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [open])
+
   return (
-    <div className="settings-menu" ref={ref}>
+    <>
       <button
-        className={open ? 'settings-trigger open' : 'settings-trigger'}
+        type="button"
+        className={open ? 'side-item active' : 'side-item'}
         aria-haspopup="dialog"
         aria-expanded={open}
-        onClick={() => setOpen((o) => !o)}
+        onClick={() => setOpen(true)}
       >
-        <span className="settings-lang">{languageName(settings.systemLang)}</span>
-        <Icon name="settings" size={18} />
-        <span className="visually-hidden">{m.settings}</span>
+        <span className="nav-icon">
+          <Icon name="settings" size={18} />
+        </span>
+        <span className="nav-label">{m.settings}</span>
       </button>
       {open && (
-        <div className="settings-panel" role="dialog" aria-label={m.settings}>
-          <div className="field">
-            <span className="field-label" id="system-lang-label">
-              {m.systemLang}
-            </span>
-            <Select
-              value={settings.systemLang}
-              options={languageOptions}
-              labelId="system-lang-label"
-              onChange={(v) => updateSettings({ systemLang: v })}
-            />
-            <span className="field-hint">
-              {m.systemLangHint}
-            </span>
-          </div>
-          <div className="field">
-            <span className="field-label">{m.anchor}</span>
-            <div className="pills anchor-pills" role="radiogroup" aria-label={m.anchor}>
-              {REVIEW_ANCHORS.map((a) => (
-                <button
-                  key={a}
-                  role="radio"
-                  aria-checked={settings.reviewAnchor === a}
-                  className={settings.reviewAnchor === a ? 'pill active' : 'pill'}
-                  onClick={() => updateSettings({ reviewAnchor: a })}
-                >
-                  {m.anchors[a]}
-                </button>
-              ))}
+        <div className="modal-backdrop settings-backdrop" onClick={() => setOpen(false)}>
+          <div
+            className="modal settings-modal"
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="settings-modal-title"
+            onClick={(e) => e.stopPropagation()}
+          >
+            <header className="settings-modal-head">
+              <div className="settings-modal-title">
+                <span className="help-head-icon">
+                  <Icon name="settings" size={18} />
+                </span>
+                <h2 id="settings-modal-title">{m.settings}</h2>
+              </div>
+              <button type="button" className="icon-button" aria-label={m.close} onClick={() => setOpen(false)}>
+                <Icon name="close" size={18} />
+              </button>
+            </header>
+            <div className="settings-modal-body">
+              <div className="field">
+                <span className="field-label" id="system-lang-label">
+                  {m.systemLang}
+                </span>
+                <Select
+                  value={settings.systemLang}
+                  options={languageOptions}
+                  labelId="system-lang-label"
+                  onChange={(v) => updateSettings({ systemLang: v })}
+                />
+                <span className="field-hint">{m.systemLangHint}</span>
+              </div>
+              <div className="field">
+                <span className="field-label">{m.anchor}</span>
+                <div className="pills anchor-pills" role="radiogroup" aria-label={m.anchor}>
+                  {REVIEW_ANCHORS.map((a) => (
+                    <button
+                      key={a}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.reviewAnchor === a}
+                      className={settings.reviewAnchor === a ? 'pill active' : 'pill'}
+                      onClick={() => updateSettings({ reviewAnchor: a })}
+                    >
+                      {m.anchors[a]}
+                    </button>
+                  ))}
+                </div>
+                <span className="field-hint">
+                  {settings.reviewAnchor === 'scheduled' ? m.anchorScheduled : m.anchorActual}
+                </span>
+              </div>
+              <div className="field">
+                <span className="field-label">{m.theme}</span>
+                <div className="pills" role="radiogroup" aria-label={m.theme}>
+                  {THEMES.map((t) => (
+                    <button
+                      key={t}
+                      type="button"
+                      role="radio"
+                      aria-checked={settings.theme === t}
+                      className={settings.theme === t ? 'pill active' : 'pill'}
+                      onClick={() => updateSettings({ theme: t })}
+                    >
+                      <Icon name={THEME_ICONS[t]} size={15} />
+                      {m.themes[t]}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              {vaultPath && (
+                <p className="vault-path" title={vaultPath}>
+                  Vault · {vaultPath}
+                </p>
+              )}
             </div>
-            <span className="field-hint">
-              {settings.reviewAnchor === 'scheduled' ? m.anchorScheduled : m.anchorActual}
-            </span>
           </div>
-          <div className="field">
-            <span className="field-label">{m.theme}</span>
-            <div className="pills" role="radiogroup" aria-label={m.theme}>
-              {THEMES.map((t) => (
-                <button
-                  key={t}
-                  role="radio"
-                  aria-checked={settings.theme === t}
-                  className={settings.theme === t ? 'pill active' : 'pill'}
-                  onClick={() => updateSettings({ theme: t })}
-                >
-                  <Icon name={THEME_ICONS[t]} size={15} />
-                  {m.themes[t]}
-                </button>
-              ))}
-            </div>
-          </div>
-          {vaultPath && (
-            <p className="vault-path" title={vaultPath}>
-              Vault · {vaultPath}
-            </p>
-          )}
         </div>
       )}
-    </div>
+    </>
   )
 }
