@@ -1,5 +1,5 @@
 import { isPlaceholderId } from '../../shared/placeholders.ts'
-import { useMemo, useRef, useState } from 'react'
+import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { definitionIn, sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
@@ -191,6 +191,10 @@ interface WordRow {
   /** 這個詞所有意思的被連結總數（關係＋題目＋文章） */
   links: number
 }
+
+/** 估計詞的字寬（em）：全形字約 1em、其他約 0.6em，讓卡片標題依字長縮小 */
+const formEm = (form: string) =>
+  Math.max(1, [...form].reduce((sum, ch) => sum + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/u.test(ch) ? 1 : 0.6), 0))
 
 const matchesState = (card: CardRow, filter: StateFilter) =>
   filter === 'all' || (filter === 'due' ? card.due : card.status === filter)
@@ -535,10 +539,14 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                 />
                 <button type="button" className="library-open" onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id }))}>
                   <span className="library-title">
-                    <span className="library-form" lang={row.lexeme.lang}>
+                    <span className="library-form" lang={row.lexeme.lang} style={{ '--form-em': formEm(row.lexeme.form) } as CSSProperties}>
                       {row.lexeme.form}
                     </span>
-                    {commonPron && <span className="muted small">{commonPron}</span>}
+                    {commonPron && (
+                      <span className="muted small library-word-pron" style={{ '--form-em': formEm(commonPron) } as CSSProperties}>
+                        {commonPron}
+                      </span>
+                    )}
                     {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
                     {!single && <span className="muted small">{m.senses(row.total)}</span>}
                     {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}

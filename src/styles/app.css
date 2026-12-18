@@ -5184,9 +5184,18 @@ button.danger {
 }
 
 .library-list.grid .library-form {
-  /* 字多的詞跟著卡片寬度縮小，不從中間斷開 */
-  font-size: clamp(1rem, 14cqi, 1.5rem);
+  /* 字多的詞依估計字寬（--form-em）跟著卡片寬度縮小，太長才斷開 */
+  max-width: 100%;
+  font-size: clamp(0.75rem, min(14cqi, calc((100cqi - 2 * var(--space-3)) / var(--form-em, 1))), 1.5rem);
   line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+
+.library-list.grid .library-word-pron {
+  /* 讀音同樣依字寬縮小，保持一行，不把底部狀態擠出卡片 */
+  max-width: 100%;
+  font-size: clamp(0.6rem, calc((100cqi - 2 * var(--space-3)) / var(--form-em, 1)), 0.85em);
+  overflow-wrap: anywhere;
 }
 
 .library-list.grid .library-open > .library-gloss {
