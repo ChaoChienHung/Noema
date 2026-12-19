@@ -520,7 +520,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
     >
       {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || sense.source === 'ai') && (
         <div className="word-head">
-          {mark && <span className="sense-mark">{mark}</span>}
+          {mark && !compact && <span className="sense-mark">{mark}</span>}
           {compact && (
             <span className="form" lang={lexeme.lang}>
               {lexeme.form}

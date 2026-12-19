@@ -15,7 +15,6 @@ import { ExerciseCard } from '../components/ExerciseCard.tsx'
 import { matchesFilter, REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
 import { createPortal } from 'react-dom'
 import { FilterPicker } from '../components/FilterPicker.tsx'
-import { senseTitle } from '../senseLabel.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { defineMessages } from '../../shared/i18n.ts'
@@ -409,8 +408,9 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const front = (
     <>
       <p className="card-kicker">{languageName(word.lexeme.lang)} · {m.card}</p>
+      {/* 單字卡只寫詞，不加 ①②：要分辨是哪個意思時看下面的例句 */}
       <div className="card-front" lang={word.lexeme.lang}>
-        {senseTitle(graph, word)}
+        {word.lexeme.form}
       </div>
       {context && (
         <p className="card-context" lang={word.lexeme.lang}>

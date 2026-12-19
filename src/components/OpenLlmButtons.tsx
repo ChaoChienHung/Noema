@@ -29,16 +29,40 @@ export function OpenLlmButtons({ onCopy, disabled }: Props) {
         <button
           key={app.id}
           type="button"
-          className="link small"
+          className="icon-button open-llm-button"
           disabled={disabled}
+          aria-label={m.open(app.label)}
           title={m.title(app.label)}
           onClick={async () => {
             if (await onCopy()) window.open(app.url, '_blank', 'noopener,noreferrer')
           }}
         >
-          {m.open(app.label)}
+          <LlmMark id={app.id} />
         </button>
       ))}
     </span>
+  )
+}
+
+/** 三個 LLM 的單色簡化標誌（currentColor，跟著按鈕的顏色與滑過狀態） */
+function LlmMark({ id }: { id: (typeof LLM_WEB_APPS)[number]['id'] }) {
+  return (
+    <svg width={18} height={18} viewBox="0 0 24 24" aria-hidden="true">
+      {id === 'gemini' && <path fill="currentColor" d="M12 2c.6 5.4 4.6 9.4 10 10-5.4.6-9.4 4.6-10 10-.6-5.4-4.6-9.4-10-10 5.4-.6 9.4-4.6 10-10z" />}
+      {id === 'chatgpt' && (
+        <g fill="none" stroke="currentColor" strokeWidth={1.6}>
+          {[0, 60, 120].map((deg) => (
+            <rect key={deg} x={8.5} y={3} width={7} height={18} rx={3.5} transform={`rotate(${deg} 12 12)`} />
+          ))}
+        </g>
+      )}
+      {id === 'claude' && (
+        <g stroke="currentColor" strokeWidth={2.2} strokeLinecap="round">
+          {[0, 30, 60, 90, 120, 150, 180, 210, 240, 270, 300, 330].map((deg, i) => (
+            <line key={deg} x1={12} y1={12} x2={12} y2={i % 2 ? 4 : 2.5} transform={`rotate(${deg} 12 12)`} />
+          ))}
+        </g>
+      )}
+    </svg>
   )
 }

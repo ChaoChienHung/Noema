@@ -4509,11 +4509,26 @@ button.bookmark:hover {
   margin: 0.15rem 0;
 }
 
-/* Prompt Bridge：複製並開啟 LLM 網頁版 */
+/* Prompt Bridge：複製並開啟 LLM 網頁版（圖示按鈕，名字在 title／aria-label） */
 .open-llm {
   display: inline-flex;
+  gap: var(--space-1);
+}
+
+.open-llm-button {
+  width: 28px;
+  height: 28px;
+}
+
+/* 步驟標題帶複製按鈕時：放不下就整組換到下一行，不把按鈕文字擠成一字一行 */
+.field-label:has(> .open-llm) {
+  display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  row-gap: var(--space-1);
+}
+
+.field-label:has(> .open-llm) > .link {
+  white-space: nowrap;
 }
 
 /* 複習題型篩選：題型變多時在窄螢幕橫向捲動，不要把標籤擠成一字一行 */
