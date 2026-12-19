@@ -5,6 +5,7 @@ import {
   fillBlanks,
   questionExercise,
   questionSupportsSystemLang,
+  seededShuffle,
   SENTENCE_BUILDING_TAG,
   type Exercise,
   type Response,
@@ -60,6 +61,7 @@ const M = defineMessages({
     noQuestions: '這篇文章目前還沒有符合目前系統語言的題目。',
     nth: (n: number, instruction: string) => `第 ${n} 題 · ${instruction}`,
     multi: '可複選',
+    pool: '詞庫：點一個詞填進空格',
     blank: (q: number, b: number) => `第 ${q} 題第 ${b} 格`,
     write: '寫出答案',
     right: '答對了',
@@ -76,8 +78,11 @@ const M = defineMessages({
     savedNotice: '已存進題庫。',
     saving: '儲存中…',
     lang: '語言',
-    topic: '主題（選填）',
-    topicHint: '例：搬家、咖啡廳、科技新聞',
+    notes: '其他要求（選填）',
+    notesHint: '例：職場情境、一定要用到 negotiate、程度 B2',
+    material: '素材（選填）',
+    materialHint: '貼上一篇文章，就照它出題；留空由 AI 寫一篇。',
+    distractors: '誘餌詞數',
     count: (kind: ReadingKind): string => (kind === 'cloze' ? '空格數' : '題數'),
     types: '題型',
     typeLabels: { mcq: '選擇題', multi_select: '多選題', fill_in_blank: '填空題', transform: '簡答題' } as Record<QuestionType, string>,
@@ -119,6 +124,7 @@ const M = defineMessages({
     noQuestions: 'This passage has no questions for the current system language yet.',
     nth: (n: number, instruction: string) => `Question ${n} · ${instruction}`,
     multi: 'Choose all that apply',
+    pool: 'Word bank: tap a word to fill a blank',
     blank: (q: number, b: number) => `Question ${q}, blank ${b}`,
     write: 'Write your answer',
     right: 'Correct',
@@ -135,8 +141,11 @@ const M = defineMessages({
     savedNotice: 'Saved to the bank.',
     saving: 'Saving…',
     lang: 'Language',
-    topic: 'Topic (optional)',
-    topicHint: 'e.g. moving house, a café, tech news',
+    notes: 'Other requests (optional)',
+    notesHint: 'e.g. workplace setting, must use “negotiate”, B2 level',
+    material: 'Material (optional)',
+    materialHint: 'Paste a passage to get questions on it; leave empty and AI writes one.',
+    distractors: 'Distractors',
     count: (kind: ReadingKind): string => (kind === 'cloze' ? 'Blanks' : 'Questions'),
     types: 'Question types',
     typeLabels: { mcq: 'Multiple choice', multi_select: 'Select all', fill_in_blank: 'Fill in the blank', transform: 'Short answer' } as Record<QuestionType, string>,
@@ -400,6 +409,8 @@ function PassageRunner({
   const [saved, setSaved] = useState(!ephemeral)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  /** 克漏字：詞庫的詞填進哪一格（最後點到的格子，或下一個空格） */
+  const [focusBlank, setFocusBlank] = useState<Record<string, number>>({})
   /** 重做時換 key，讓詞塊清空 */
   const [round, setRound] = useState(0)
 
@@ -642,8 +653,37 @@ function PassageRunner({
                   </>
                 )}
 
+                {exercise.kind === 'blank' && question.options && question.options.length > 0 && (
+                  <div className="cloze-pool" role="group" aria-label={m.pool}>
+                    {seededShuffle(question.options, question.id).map((word, wi) => {
+                      const values = blanks[question.id] ?? []
+                      const used = values.filter((v) => v === word).length > 0
+                      return (
+                        <button
+                          key={`${word}-${wi}`}
+                          type="button"
+                          className={used ? 'chunk used' : 'chunk'}
+                          disabled={Boolean(outcome)}
+                          onClick={() => {
+                            const total = exercise.blanks.length
+                            const next = [...values]
+                            const focused = focusBlank[question.id]
+                            const target = focused !== undefined && !next[focused] ? focused : Array.from({ length: total }, (_, i) => i).find((i) => !next[i])
+                            if (target === undefined) return
+                            next[target] = word
+                            setBlanks((prev) => ({ ...prev, [question.id]: next }))
+                            setFocusBlank((prev) => ({ ...prev, [question.id]: target + 1 < total ? target + 1 : target }))
+                          }}
+                        >
+                          {word}
+                        </button>
+                      )
+                    })}
+                  </div>
+                )}
+
                 {exercise.kind === 'blank' && (
-                  <p className="exercise-sentence" lang={exercise.lang}>
+                  <p className={passage && isCloze(passage) ? 'exercise-sentence cloze-text' : 'exercise-sentence'} lang={exercise.lang}>
                     {exercise.segments.map((seg, si) =>
                       typeof seg === 'string' ? (
                         <span key={si}>{seg}</span>
@@ -655,6 +695,7 @@ function PassageRunner({
                           readOnly={Boolean(outcome)}
                           size={Math.max(4, exercise.blanks[seg.blank][0].length + 1)}
                           value={(blanks[question.id] ?? [])[seg.blank] ?? ''}
+                          onFocus={() => setFocusBlank((prev) => ({ ...prev, [question.id]: seg.blank }))}
                           onChange={(e) => {
                             const next = [...(blanks[question.id] ?? [])]
                             next[seg.blank] = e.target.value
@@ -764,7 +805,9 @@ function InstantForm({
   const uiLang = useUiLang()
   const { systemLang } = settings
   const [lang, setLang] = useState(settings.lastLang)
-  const [topic, setTopic] = useState('')
+  const [notes, setNotes] = useState('')
+  const [material, setMaterial] = useState('')
+  const [distractors, setDistractors] = useState(0)
   const [count, setCount] = useState(kind === 'cloze' ? 8 : kind === 'building' ? 6 : 4)
   const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
   const [copied, setCopied] = useState(false)
@@ -773,7 +816,19 @@ function InstantForm({
   const max = kind === 'cloze' ? 20 : kind === 'building' ? 15 : 10
 
   const copyPrompt = async () => {
-    const text = buildReadingPrompt({ kind, lang, systemLang, topic, count, types: kind === 'reading' ? types : undefined }, uiLang)
+    const text = buildReadingPrompt(
+      {
+        kind,
+        lang,
+        systemLang,
+        notes,
+        count,
+        types: kind === 'reading' ? types : undefined,
+        passage: kind !== 'building' && material.trim() ? { body: material } : undefined,
+        distractors: kind === 'cloze' ? distractors : undefined,
+      },
+      uiLang,
+    )
     if (!(await copyText(text))) {
       setError(m.noClipboard)
       return false
@@ -784,7 +839,10 @@ function InstantForm({
   }
 
   const begin = () => {
-    const r = kind === 'building' ? parseBuildingReply(reply, { lang, systemLang }) : parseReadingReply(reply, { kind, lang, systemLang })
+    const r =
+      kind === 'building'
+        ? parseBuildingReply(reply, { lang, systemLang })
+        : parseReadingReply(reply, { kind, lang, systemLang, passage: material.trim() ? { body: material } : undefined })
     if (!r.ok) {
       setError(r.issues.map((i) => m.issue(i.path, i.message)).join('\n'))
       return
@@ -803,15 +861,27 @@ function InstantForm({
           updateSettings({ lastLang: l })
         }}
       />
-      <div className="reading-ai-options">
+      {kind !== 'building' && (
         <label className="field">
-          <span className="field-label">{m.topic}</span>
-          <input value={topic} placeholder={m.topicHint} onChange={(e) => setTopic(e.target.value)} />
+          <span className="field-label">{m.material}</span>
+          <textarea rows={3} lang={lang} value={material} placeholder={m.materialHint} onChange={(e) => setMaterial(e.target.value)} />
         </label>
+      )}
+      <label className="field">
+        <span className="field-label">{m.notes}</span>
+        <textarea rows={2} value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
+      </label>
+      <div className="reading-ai-options">
         <label className="field">
           <span className="field-label">{m.count(kind)}</span>
           <input type="number" min={1} max={max} value={count} onChange={(e) => setCount(Math.max(1, Math.min(max, Number(e.target.value) || 1)))} />
         </label>
+        {kind === 'cloze' && (
+          <label className="field">
+            <span className="field-label">{m.distractors}</span>
+            <input type="number" min={0} max={10} value={distractors} onChange={(e) => setDistractors(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} />
+          </label>
+        )}
       </div>
       {kind === 'reading' && (
         <div className="field">

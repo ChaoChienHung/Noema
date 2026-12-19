@@ -482,6 +482,53 @@ input[type='checkbox']:focus-visible {
   outline-offset: 2px;
 }
 
+/* 單選圓鈕：和勾選框同一套（細框，選了是 accent 底＋白點） */
+input[type='radio'] {
+  flex: none;
+  display: grid;
+  place-content: center;
+  width: 18px;
+  height: 18px;
+  margin: 0;
+  border: 1.5px solid var(--border-strong);
+  border-radius: 50%;
+  background: var(--bg-surface);
+  appearance: none;
+  -webkit-appearance: none;
+  cursor: pointer;
+  transition:
+    background 0.15s var(--ease),
+    border-color 0.15s var(--ease);
+}
+
+input[type='radio']::after {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--accent-contrast);
+  transform: scale(0);
+  transition: transform 0.15s var(--ease);
+}
+
+input[type='radio']:checked {
+  border-color: var(--accent);
+  background: var(--accent);
+}
+
+input[type='radio']:checked::after {
+  transform: scale(1);
+}
+
+input[type='radio']:hover:not(:checked) {
+  border-color: var(--accent-border);
+}
+
+input[type='radio']:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
+
 .filter-picker-option-label {
   flex: 1;
   min-width: 0;
@@ -6686,6 +6733,46 @@ button.danger {
 .chunk.placed {
   border-color: var(--accent-border);
   background: var(--accent-soft);
+}
+
+.cloze-pool {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  padding: var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.cloze-pool .chunk.used {
+  opacity: 0.35;
+}
+
+.cloze-text {
+  line-height: 2.1;
+  white-space: pre-line;
+}
+
+.reading-create-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.reading-create-head .add-word-mode {
+  border-color: var(--accent-border);
+  color: var(--accent);
+}
+
+.reading-create-head .add-word-mode.active {
+  background: var(--accent-soft);
+}
+
+.reading-create-head p {
+  flex: 1 1 18rem;
+  margin: 0;
 }
 
 .chunk-bank .chunk:disabled {

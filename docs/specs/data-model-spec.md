@@ -120,7 +120,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   - **單題複習（`ReviewView`，零 AI）**：混合單字卡、選擇題、填空題、句子改寫與字母，支援題型篩選器（全部／單字卡／選擇題／填空題／句子改寫／字母），**一題一題**依 FSRS 記憶排程複習，不另建排程任務。掛在 `passageId` 底下的閱讀題不進入此單題流。
   - **閱讀（`ReadingView`）**：先選模式卡（閱讀測驗、克漏字、句子重組），再選題庫練習（零 AI）、即時練習（Prompt Bridge 出一組直接作答，交卷看報告再決定要不要存）或新增練習題（文章一組卡：新文章或既有文章；題目一組卡：每題自己選題型，可以一直加；也可以用 AI 填表單）。一組題目一起作答與離線判分，結果存成 `PracticeSession`（`mode: 'reading'`、`score`），不進複習排程。三種模式都不加新題型（`shared/readingBridge.ts`）：
     - **閱讀測驗**：`Passage` ＋ 掛在它底下的題目（選擇、多選、填空、簡答＝`transform`）。
-    - **克漏字**：標了 `cloze` 的 `Passage`（內文把空格顯示成＿＿）＋一題 `fill_in_blank`（題幹是含 `{{答案}}` 的全文）。
+    - **克漏字**：標了 `cloze` 的 `Passage`（內文把空格顯示成＿＿）＋一題 `fill_in_blank`（題幹是含 `{{答案}}` 的全文）。這題的 `options` 是詞庫：每格的標準答案加上選填的誘餌詞（`clozePool`），作答時顯示在文章上方，點詞就填進空格。
     - **句子重組**：標了 `sentence-building` 的 `transform` 題，不掛文章；`prompt` 是情境，`answer` 是用 `/` 切好詞塊的句子，其他排法用 `|`（`buildingChunks`）。作答是點詞塊排順序，複習頁也一樣。`cloze`、`sentence-building` 是系統標籤，不顯示成標籤。
   - **實戰練習（`PracticeView`）**：對話（`dialogue`，多輪）與翻譯（`translation`）練習，用外部 LLM 練完後貼回回饋，更新讀、說的熟練度並存成 `PracticeSession`（[ai-provider-spec.md](ai-provider-spec.md)〈實戰練習〉）。
   - **練習題規則**：字母是另一種單字卡，用同一套狀態（`symbolCardState`，沒有缺資料）：只有複習中的字母進複習，沒有進度的字母是封存，在「內容」的字母與題目卡加入複習（在學習路線的集裡練過也會有進度）。屬於某一集的題目要先在集練過才會進複習；題目沒有進度也會出（還沒學），手動封存的不出；填空題若有連回 `senseIds`，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 3」、答錯記「忘了 1」。

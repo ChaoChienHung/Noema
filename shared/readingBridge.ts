@@ -12,7 +12,7 @@ import { z } from 'zod'
 import { defineMessages, messagesFor, uiLangOf, type UiLang } from './i18n.ts'
 import { languageName } from './languages.ts'
 import { BLANK_PATTERN, type Passage, type Question } from './model.ts'
-import { buildingChunks, DEFAULT_INSTRUCTION, SENTENCE_BUILDING_TAG } from './exercise.ts'
+import { buildingChunks, DEFAULT_INSTRUCTION, SENTENCE_BUILDING_TAG, splitAlternatives } from './exercise.ts'
 import { questionSupportsSystemLang } from './questionText.ts'
 import { extractJson, parseQuestionReply, QUESTION_TYPE_LABELS, type QuestionType } from './questionBridge.ts'
 import type { ValidationIssue } from './exchange.ts'
@@ -28,16 +28,18 @@ export interface ReadingPromptOptions {
   kind: ReadingKind
   lang: string
   systemLang: string
-  topic?: string
-  level?: string
+  /** 其他要求：方向、要用到或避開的詞、程度等，原樣交給 LLM */
+  notes?: string
   /** 閱讀測驗是題數，克漏字是空格數 */
   count: number
   /** 閱讀測驗的題型 */
   types?: QuestionType[]
   /** 想用到的詞 */
   words?: string[]
-  /** 用既有的文章出題；沒有就請 LLM 寫一篇 */
-  passage?: Pick<Passage, 'title' | 'body'>
+  /** 素材：用這篇文章出題（標題可以沒有，請 LLM 取一個）；沒有就請 LLM 寫一篇 */
+  passage?: { title?: string; body: string }
+  /** 克漏字的誘餌詞數量：放進詞庫、但哪一格都不對的詞 */
+  distractors?: number
 }
 
 const P = defineMessages({
@@ -47,10 +49,12 @@ const P = defineMessages({
     clozeNew: (lang: string, system: string) => `你是 ${lang} 克漏字測驗的出題老師。請替母語是 ${system} 的學習者寫一篇短文並挖空。`,
     clozeOld: (lang: string, system: string) => `你是 ${lang} 克漏字測驗的出題老師。請替母語是 ${system} 的學習者把下面這篇文章挖空。`,
     needs: '## 要求',
-    topic: (t: string) => `- 主題：${t}`,
     anyTopic: '- 主題：不限，挑日常、有趣的題材。',
-    level: (l: string) => `- 程度：${l}`,
-    anyLevel: '- 程度：中級，句子自然、不要太艱澀。',
+    anyLevel: '- 程度：沒有特別要求時用中級，句子自然、不要太艱澀。',
+    needTitle: '- 文章沒有標題：取一個簡短的標題，放在 passage.title（body 照原文）。',
+    distractors: (n: number) => `- 誘餌詞：另外給 ${n} 個 distractors，和答案的詞性、程度相近、看起來可能，但放進任何一格都不對；不要和答案重複。`,
+    poolRule: '- 學習者會看到所有答案加上誘餌詞組成的詞庫，從裡面選詞填空；每格的標準答案彼此不要重複。',
+    notesHead: '## 其他要求',
     count: (n: number) => `- 題數：${n} 題`,
     blanks: (n: number) => `- 空格數：${n} 個`,
     types: (list: string) => `- 題型：${list}（可以混用）`,
@@ -91,10 +95,12 @@ const P = defineMessages({
     clozeNew: (lang: string, system: string) => `You write ${lang} cloze tests. Write a short passage for a learner whose native language is ${system} and blank out words.`,
     clozeOld: (lang: string, system: string) => `You write ${lang} cloze tests. Blank out words in the passage below for a learner whose native language is ${system}.`,
     needs: '## Requirements',
-    topic: (t: string) => `- Topic: ${t}`,
     anyTopic: '- Topic: anything; pick something everyday and interesting.',
-    level: (l: string) => `- Level: ${l}`,
-    anyLevel: '- Level: intermediate; natural sentences, not too hard.',
+    anyLevel: '- Level: intermediate unless asked otherwise; natural sentences, not too hard.',
+    needTitle: '- The passage has no title: give it a short one in passage.title (keep body as given).',
+    distractors: (n: number) => `- Distractors: also give ${n} distractors — words of similar part of speech and level that look plausible but fit no blank; never repeat an answer.`,
+    poolRule: '- The learner sees a word bank of all answers plus the distractors and fills the blanks from it; keep the model answers distinct.',
+    notesHead: '## Other requests',
     count: (n: number) => `- Questions: ${n}`,
     blanks: (n: number) => `- Blanks: ${n}`,
     types: (list: string) => `- Question types: ${list} (mix them)`,
@@ -139,15 +145,17 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
   const lang = nameOf(o.lang)
   const system = nameOf(o.systemLang)
   const explain = t.explain(o.lang === o.systemLang ? lang : system)
+  const notes = o.notes?.trim() ? ['', t.notesHead, o.notes.trim()] : []
   if (o.kind === 'building') {
     return [
       t.buildingIntro(lang, system),
       '',
       t.needs,
-      o.topic?.trim() ? t.topic(o.topic.trim()) : t.anyTopic,
-      o.level?.trim() ? t.level(o.level.trim()) : t.anyLevel,
+      t.anyTopic,
+      t.anyLevel,
       t.count(o.count),
       ...(o.words?.length ? [t.words(o.words.join('、'))] : []),
+      ...notes,
       '',
       t.rules,
       ...t.buildingRules(lang, explain),
@@ -160,21 +168,26 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
   }
   const cloze = o.kind === 'cloze'
   const intro = cloze ? (o.passage ? t.clozeOld : t.clozeNew) : o.passage ? t.readingOld : t.readingNew
+  const needTitle = Boolean(o.passage && !o.passage.title?.trim())
+  const distractors = cloze && o.distractors ? o.distractors : 0
   const example = cloze
-    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, explanation: '…' }
+    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, ...(distractors ? { distractors: ['…', '…'] } : {}), explanation: '…' }
     : {
-        ...(o.passage ? {} : { passage: { title: '…', body: `… (${t.paragraphs})` } }),
+        ...(o.passage && !needTitle ? {} : { passage: { title: '…', ...(o.passage ? {} : { body: `… (${t.paragraphs})` }) } }),
         questions: [{ type: 'mcq', instruction: '…', prompt: '…', options: ['…', '…', '…'], answer: '…', explanation: '…' }],
       }
   return [
     intro(lang, system),
     '',
     t.needs,
-    ...(o.passage ? [] : [o.topic?.trim() ? t.topic(o.topic.trim()) : t.anyTopic, o.level?.trim() ? t.level(o.level.trim()) : t.anyLevel]),
+    ...(o.passage ? (needTitle ? [t.needTitle] : []) : [t.anyTopic, t.anyLevel]),
     cloze ? t.blanks(o.count) : t.count(o.count),
+    ...(cloze ? [t.poolRule] : []),
+    ...(distractors ? [t.distractors(distractors)] : []),
     ...(!cloze && o.types?.length ? [t.types(o.types.map((ty) => `${ty}（${typeLabels[ty]}）`).join('、'))] : []),
     ...(o.words?.length && !o.passage ? [t.words(o.words.join('、'))] : []),
-    ...(o.passage ? ['', t.article, `# ${o.passage.title}`, o.passage.body] : []),
+    ...notes,
+    ...(o.passage ? ['', t.article, ...(o.passage.title?.trim() ? [`# ${o.passage.title.trim()}`] : []), o.passage.body] : []),
     '',
     t.rules,
     ...(cloze ? t.clozeRules(lang, explain) : t.readingRules(lang, explain)),
@@ -234,8 +247,28 @@ export function buildBuildingSet(input: { lang: string; systemLang: string; item
 
 export type ReadingSetResult = { ok: true; passage: Passage; questions: Question[] } | { ok: false; issues: ValidationIssue[] }
 
+/**
+ * 克漏字的詞庫（存在填空題的 options）：每格的標準答案＋誘餌詞，去掉重複；和任一格可接受寫法相同的誘餌詞不算。
+ * 作答時詞庫顯示在文章上方，點詞就填進下一個空格。
+ */
+export function clozePool(body: string, distractors: readonly string[] = []): string[] {
+  const blanks = [...body.matchAll(BLANK_PATTERN)].map((m) => splitAlternatives(m[1]))
+  const accepted = new Set(blanks.flat().map((a) => a.toLowerCase()))
+  const decoys = distractors.map((d) => d.trim()).filter((d) => d && !accepted.has(d.toLowerCase()))
+  return [...new Set([...blanks.map((b) => b[0]).filter(Boolean), ...decoys])]
+}
+
 /** 克漏字：含 {{答案}} 的全文 → 一篇文章（空格顯示成＿＿）＋一題填空 */
-export function buildClozeSet(input: { lang: string; systemLang: string; title: string; body: string; explanation?: string; source?: Question['source'] }): ReadingSetResult {
+export function buildClozeSet(input: {
+  lang: string
+  systemLang: string
+  title: string
+  body: string
+  explanation?: string
+  /** 誘餌詞：放進詞庫、但哪一格都不對 */
+  distractors?: string[]
+  source?: Question['source']
+}): ReadingSetResult {
   const body = input.body.trim()
   if (!input.title.trim()) return { ok: false, issues: [{ path: 'passage.title', message: '是空的' }] }
   if (!body.match(BLANK_PATTERN)) return { ok: false, issues: [{ path: 'passage.body', message: '沒有任何 {{空格}}' }] }
@@ -248,7 +281,18 @@ export function buildClozeSet(input: { lang: string; systemLang: string; title: 
     tags: [CLOZE_TAG],
   }
   const q = parseQuestionReply(
-    [withSystemInstruction({ type: 'fill_in_blank', prompt: body, passageId: passage.id, ...(input.explanation?.trim() ? { explanation: input.explanation.trim() } : {}) }, input.systemLang)],
+    [
+      withSystemInstruction(
+        {
+          type: 'fill_in_blank',
+          prompt: body,
+          passageId: passage.id,
+          options: clozePool(body, input.distractors),
+          ...(input.explanation?.trim() ? { explanation: input.explanation.trim() } : {}),
+        },
+        input.systemLang,
+      ),
+    ],
     { learnLang: input.lang, systemLang: input.systemLang, source: input.source ?? 'manual' },
   )
   return q.ok ? { ok: true, passage, questions: q.questions } : q
@@ -275,7 +319,8 @@ export function buildReadingSet(input: {
 }
 
 const replySchema = z.object({
-  passage: z.object({ title: z.string(), body: z.string() }).optional(),
+  passage: z.object({ title: z.string().optional(), body: z.string().optional() }).optional(),
+  distractors: z.array(z.string()).optional(),
   questions: z.array(z.unknown()).optional(),
   explanation: z.string().optional(),
 })
@@ -303,16 +348,32 @@ export function parseBuildingReply(reply: string, o: { lang: string; systemLang:
 /** 解析 AI 回的閱讀測驗或克漏字；用既有文章時沿用那篇 */
 export function parseReadingReply(
   reply: string,
-  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage },
+  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage | { title?: string; body: string } },
 ): ReadingSetResult {
   const raw = parseRaw(reply)
   if (!raw.ok) return raw
   const r = raw.value
   if (o.kind === 'cloze') {
-    if (!r.passage) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
-    return buildClozeSet({ lang: o.lang, systemLang: o.systemLang, title: r.passage.title || o.passage?.title || '', body: r.passage.body, explanation: r.explanation, source: 'ai' })
+    if (!r.passage?.body) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
+    return buildClozeSet({
+      lang: o.lang,
+      systemLang: o.systemLang,
+      title: o.passage?.title?.trim() || r.passage.title || '',
+      body: r.passage.body,
+      explanation: r.explanation,
+      distractors: r.distractors,
+      source: 'ai',
+    })
   }
-  const passage = o.passage ?? r.passage
+  // 既有文章沿用；素材沒有標題時用 AI 取的；沒有素材就用 AI 寫的文章
+  const passage =
+    o.passage && 'id' in o.passage
+      ? o.passage
+      : o.passage
+        ? { title: o.passage.title?.trim() || r.passage?.title || '', body: o.passage.body }
+        : r.passage?.body
+          ? { title: r.passage.title ?? '', body: r.passage.body }
+          : undefined
   if (!passage) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
   return buildReadingSet({ lang: o.lang, systemLang: o.systemLang, passage, questions: r.questions ?? [], source: 'ai' })
 }

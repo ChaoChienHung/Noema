@@ -4,7 +4,7 @@ import { languageName } from '../../shared/languages.ts'
 import { BLANK_PATTERN, type Passage, type Question } from '../../shared/model.ts'
 import type { QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
-import { buildBuildingSet, buildClozeSet, buildReadingPrompt, buildReadingSet, parseBuildingReply, parseReadingReply, type ReadingKind } from '../../shared/readingBridge.ts'
+import { buildBuildingSet, buildClozeSet, clozePool, buildReadingPrompt, buildReadingSet, parseBuildingReply, parseReadingReply, type ReadingKind } from '../../shared/readingBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import { copyText } from '../clipboard.ts'
 import { Icon } from '../components/Icon.tsx'
@@ -64,8 +64,15 @@ const M = defineMessages({
     chunksHint: 'I / went hiking / with / my friends',
     removeQuestion: (n: number) => `刪除第 ${n} 題`,
     ai: 'AI 生成',
-    aiHint: '複製 Prompt 給 LLM，把它回的 JSON 貼回來，會填進上面的表單，檢查後再作答或儲存。',
-    topic: '主題（選填）',
+    closeAi: '收起 AI 生成',
+    aiHint: '複製 Prompt 給 LLM，把回答的 JSON 貼回來，就會填進表單，檢查後再作答或儲存。',
+    aiMaterial: (cloze: boolean): string =>
+      cloze ? '有填文章就由 AI 挖空這篇；沒填就由 AI 寫一篇。標題可以留空。' : '有填文章就照它出題；沒填就由 AI 寫一篇。標題可以留空。',
+    notes: '其他要求（選填）',
+    notesHint: '例：職場情境、一定要用到 negotiate、程度 B2',
+    distractorCount: '誘餌詞數',
+    decoys: '誘餌詞（選填，以逗號分隔）',
+    decoysHint: '放進詞庫、但哪一格都不對的詞，例：walk, sold',
     count: (cloze: boolean): string => (cloze ? '空格數' : '題數'),
     copy: '複製 Prompt',
     copied: '已複製',
@@ -73,8 +80,8 @@ const M = defineMessages({
     paste: '貼回 LLM 的 JSON',
     fill: '填進表單',
     filled: '已填進表單，檢查一下再作答或儲存。',
-    tryFirst: '先作答（不存）',
-    save: '直接儲存',
+    tryFirst: '直接作答',
+    save: '存進題庫',
     saved: '已儲存。',
     issue: (path: string, msg: string) => `${path}：${msg}`,
   },
@@ -112,8 +119,15 @@ const M = defineMessages({
     chunksHint: 'I / went hiking / with / my friends',
     removeQuestion: (n: number) => `Remove question ${n}`,
     ai: 'Generate with AI',
-    aiHint: 'Copy the prompt to an LLM and paste its JSON back; it fills the form above so you can check it before answering or saving.',
-    topic: 'Topic (optional)',
+    closeAi: 'Close AI generation',
+    aiHint: 'Copy the prompt to an LLM and paste its JSON back; it fills the form so you can check it before answering or saving.',
+    aiMaterial: (cloze: boolean): string =>
+      cloze ? 'If you fill in a passage, AI blanks it out; otherwise AI writes one. The title is optional.' : 'If you fill in a passage, AI writes questions on it; otherwise AI writes one. The title is optional.',
+    notes: 'Other requests (optional)',
+    notesHint: 'e.g. workplace setting, must use “negotiate”, B2 level',
+    distractorCount: 'Distractors',
+    decoys: 'Distractors (optional, comma-separated)',
+    decoysHint: 'Words in the bank that fit no blank, e.g. walk, sold',
     count: (cloze: boolean) => (cloze ? 'Blanks' : 'Questions'),
     copy: 'Copy prompt',
     copied: 'Copied',
@@ -121,8 +135,8 @@ const M = defineMessages({
     paste: "Paste the LLM's JSON",
     fill: 'Fill the form',
     filled: 'Filled in. Check it before answering or saving.',
-    tryFirst: 'Answer first (not saved)',
-    save: 'Save',
+    tryFirst: 'Answer now',
+    save: 'Save to bank',
     saved: 'Saved.',
     issue: (path: string, msg: string) => `${path}: ${msg}`,
   },
@@ -185,7 +199,11 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
   const [body, setBody] = useState('')
   const [explanation, setExplanation] = useState('')
   const [drafts, setDrafts] = useState<Draft[]>([emptyDraft()])
-  const [topic, setTopic] = useState('')
+  const [notes, setNotes] = useState('')
+  const [aiOpen, setAiOpen] = useState(false)
+  /** 克漏字：AI 要多給幾個誘餌詞；手動輸入的誘餌詞 */
+  const [distractorCount, setDistractorCount] = useState(0)
+  const [decoys, setDecoys] = useState('')
   const [count, setCount] = useState(cloze ? 8 : building ? 6 : 4)
   const [copied, setCopied] = useState(false)
   const [reply, setReply] = useState('')
@@ -216,7 +234,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
         systemLang,
         items: items.map((d) => ({ prompt: d.prompt.trim(), answer: d.answer.trim(), ...(d.explanation.trim() ? { explanation: d.explanation.trim() } : {}) })),
       })
-    if (cloze) return buildClozeSet({ lang, systemLang, title, body, explanation })
+    if (cloze) return buildClozeSet({ lang, systemLang, title, body, explanation, distractors: decoys.split(/[,，、\n]/) })
     const passage = existing ?? { title, body }
     return buildReadingSet({ lang, systemLang, passage, questions: drafts.map(toQuestion) })
   }
@@ -236,13 +254,21 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
         kind,
         lang,
         systemLang,
-        topic,
+        notes,
         count,
         types: cloze || building ? undefined : [...new Set(drafts.map((d) => d.type))],
-        passage: source === 'old' && existing ? existing : undefined,
+        passage: material(),
+        distractors: cloze ? distractorCount : undefined,
       },
       uiLang,
     )
+
+  /** 出題的素材：既有文章，或表單裡已經填的文章（標題可以沒有） */
+  function material() {
+    if (building) return undefined
+    if (source === 'old' && existing) return existing
+    return body.trim() ? { title, body } : undefined
+  }
 
   const copyPrompt = async () => {
     if (!(await copyText(promptText()))) {
@@ -267,7 +293,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
       setNotice(m.filled)
       return
     }
-    const r = parseReadingReply(reply, { kind: cloze ? 'cloze' : 'reading', lang, systemLang, passage: source === 'old' ? existing : undefined })
+    const r = parseReadingReply(reply, { kind: cloze ? 'cloze' : 'reading', lang, systemLang, passage: material() })
     if (!r.ok) {
       report(r)
       return
@@ -277,6 +303,9 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
       setTitle(r.passage.title)
       setBody(r.questions[0]?.prompt ?? r.passage.body)
       setExplanation(r.questions[0] ? (questionTextIn(r.questions[0], 'explanation', systemLang) ?? '') : '')
+      // 詞庫裡不是答案的是誘餌詞
+      const answers = new Set(clozePool(r.questions[0]?.prompt ?? ''))
+      setDecoys((r.questions[0]?.options ?? []).filter((o) => !answers.has(o)).join(', '))
     } else {
       if (source === 'new') {
         setTitle(r.passage.title)
@@ -298,6 +327,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
       setTitle('')
       setBody('')
       setExplanation('')
+      setDecoys('')
       setDrafts([emptyDraft()])
       setItems([emptyBuild()])
     } catch (err) {
@@ -311,6 +341,56 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
 
   return (
     <div className="reading-create">
+      <div className="reading-create-head">
+        <p className="muted small">{m.aiHint}</p>
+        <button type="button" className={aiOpen ? 'add-word-mode active' : 'add-word-mode'} aria-expanded={aiOpen} onClick={() => setAiOpen((v) => !v)}>
+          <Icon name={aiOpen ? 'close' : 'sparkle'} size={15} />
+          {aiOpen ? m.closeAi : m.ai}
+        </button>
+      </div>
+
+      {aiOpen && (
+        <section className="panel reading-ai">
+          {!building && <p className="muted small">{m.aiMaterial(cloze)}</p>}
+          <label className="field">
+            <span className="field-label">{m.notes}</span>
+            <textarea rows={2} value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
+          </label>
+          <div className="reading-ai-options">
+            <label className="field">
+              <span className="field-label">{m.count(cloze)}</span>
+              <input
+                type="number"
+                min={1}
+                max={cloze ? 20 : building ? 15 : 10}
+                value={count}
+                onChange={(e) => setCount(Math.max(1, Math.min(cloze ? 20 : building ? 15 : 10, Number(e.target.value) || 1)))}
+              />
+            </label>
+            {cloze && (
+              <label className="field">
+                <span className="field-label">{m.distractorCount}</span>
+                <input type="number" min={0} max={10} value={distractorCount} onChange={(e) => setDistractorCount(Math.max(0, Math.min(10, Number(e.target.value) || 0)))} />
+              </label>
+            )}
+          </div>
+          <div className="row wrap">
+            <button type="button" className="primary" onClick={() => void copyPrompt()}>
+              <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? m.copied : m.copy}
+            </button>
+            <OpenLlmButtons onCopy={copyPrompt} />
+          </div>
+          <label className="field">
+            <span className="field-label">{m.paste}</span>
+            <textarea rows={3} value={reply} onChange={(e) => setReply(e.target.value)} />
+          </label>
+          <div className="row">
+            <button type="button" disabled={!reply.trim()} onClick={fillFromReply}>
+              {m.fill}
+            </button>
+          </div>
+        </section>
+      )}
       {building && (
         <section className="reading-group">
           <div className="panel reading-group-head">
@@ -402,10 +482,16 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
           </>
         )}
         {cloze && (
-          <label className="field">
-            <span className="field-label">{m.explanation}</span>
-            <input value={explanation} onChange={(e) => setExplanation(e.target.value)} />
-          </label>
+          <>
+            <label className="field">
+              <span className="field-label">{m.decoys}</span>
+              <input lang={lang} value={decoys} placeholder={m.decoysHint} onChange={(e) => setDecoys(e.target.value)} />
+            </label>
+            <label className="field">
+              <span className="field-label">{m.explanation}</span>
+              <input value={explanation} onChange={(e) => setExplanation(e.target.value)} />
+            </label>
+          </>
         )}
       </section>
       )}
@@ -493,39 +579,6 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
         </section>
       )}
 
-      <details className="panel reading-ai">
-        <summary>
-          <Icon name="sparkle" size={15} /> {m.ai}
-        </summary>
-        <p className="muted small">{m.aiHint}</p>
-        <div className="reading-ai-options">
-          {!(source === 'old' && existing && !building) && (
-            <label className="field">
-              <span className="field-label">{m.topic}</span>
-              <input value={topic} onChange={(e) => setTopic(e.target.value)} />
-            </label>
-          )}
-          <label className="field">
-            <span className="field-label">{m.count(cloze)}</span>
-            <input type="number" min={1} max={cloze ? 20 : building ? 15 : 10} value={count} onChange={(e) => setCount(Math.max(1, Math.min(cloze ? 20 : building ? 15 : 10, Number(e.target.value) || 1)))} />
-          </label>
-        </div>
-        <div className="row wrap">
-          <button type="button" onClick={() => void copyPrompt()}>
-            <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? m.copied : m.copy}
-          </button>
-          <OpenLlmButtons onCopy={copyPrompt} />
-        </div>
-        <label className="field">
-          <span className="field-label">{m.paste}</span>
-          <textarea rows={3} value={reply} onChange={(e) => setReply(e.target.value)} />
-        </label>
-        <div className="row">
-          <button type="button" disabled={!reply.trim()} onClick={fillFromReply}>
-            {m.fill}
-          </button>
-        </div>
-      </details>
 
       {error && <p className="error-text pre-line">{error}</p>}
       {notice && <p className="muted small">{notice}</p>}
