@@ -3,7 +3,7 @@ import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, type ReviewState } from '../shared/model.ts'
 import { buildDialoguePrompt, buildTranslationPrompt } from '../shared/practiceBridge.ts'
-import { applyPracticeChanges, nextSpeaking, parsePracticeFeedback, planFeedback } from '../shared/practiceFeedback.ts'
+import { applyPracticeChanges, nextSpeaking, parsePracticeFeedback, planFeedback, readingChanges } from '../shared/practiceFeedback.ts'
 import { masteryOf, review } from '../shared/srs.ts'
 
 function graph() {
@@ -107,5 +107,28 @@ describe('實戰回饋', () => {
   it('一般複習不會弄丟說的熟練度', () => {
     const prev: ReviewState = { ...review(undefined, { itemType: 'sense', itemId: 's' }, 3), speaking: 4 }
     expect(review(prev, { itemType: 'sense', itemId: 's' }, 1).speaking).toBe(4)
+  })
+})
+
+describe('閱讀題的作答結果回饋到卡', () => {
+  it('答對算記得、答錯算忘了；同一張卡在好幾題時取最差的那次', () => {
+    const changes = readingChanges([
+      { senseIds: ['s.a', 's.b'], correct: true },
+      { senseIds: ['s.b'], correct: false },
+    ])
+    expect(changes).toEqual([
+      { senseId: 's.a', skill: 'reading', verdict: 'mastered' },
+      { senseId: 's.b', skill: 'reading', verdict: 'mastered' },
+      { senseId: 's.b', skill: 'reading', verdict: 'misused' },
+    ])
+    const now = new Date('2026-12-19T10:00:00Z')
+    const changed = applyPracticeChanges([], changes, now)
+    const a = changed.find((s) => s.itemId === 's.a')!
+    const b = changed.find((s) => s.itemId === 's.b')!
+    // s.b 有一題答錯，用「忘了」評分，記憶穩定度比答對的 s.a 低
+    expect(b.stability!).toBeLessThan(a.stability!)
+    // 沒有進度的卡回饋後仍是封存（不會自己跑進複習）
+    expect(changed.every((s) => s.archived)).toBe(true)
+    expect(changed.map((s) => s.itemId).sort()).toEqual(['s.a', 's.b'])
   })
 })

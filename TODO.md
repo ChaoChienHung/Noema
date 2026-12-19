@@ -162,11 +162,6 @@
   - **Scope:** `server/vault.ts` 改成讀寫資料庫，`shared/model.ts` 的 zod schema 仍是唯一型別來源；現有 JSON Vault 一次性遷移（先備份）；匯出／匯入仍是 JSON 交換格式（`shared/exchange.ts`）；前端改成分頁向伺服器查詢，不再一次拿整份快照；資源包唯讀、用到才讀，只把挑進來的卡寫進使用者資料。會改 AGENTS.md 的「Vault 是 Git 友善的檔案」不退化條件、vault-spec 與 Git 同步方式，開工前和作者確認細節。
   - **Acceptance:** 現有 Noema-Vault 遷移後內容與進度一筆不少（有比對測試）；10 萬詞、100 萬題的合成資料下，啟動與卡庫翻頁都在 1 秒內；匯出檔格式不變。
 
-- [ ] P1 閱讀題要不要進題庫與複習
-  - **Context（2026-12-19）:** 閱讀測的是理解，不是記憶，所以建議放同一個題庫（可依文章篩選）、不進 FSRS 複習。作者指出：這樣每篇文章自己記熟練度就沒有意義。
-  - **Proposal:** 閱讀題不另外記熟練度；作答結果回饋到題目連到的詞義（`senseIds`），更新那些卡的「熟練度（閱讀）」，和實戰練習的回饋（`shared/practiceFeedback.ts`）同一套。文章只記作答紀錄與分數，看進步用，不排程。克漏字與句子重組可以選擇進複習。
-  - **Decision needed:** 是否採用這個做法。
-
 - [ ] P1 第一批種子內容
   - **Decision needed:** 先做哪個主題（例：食物、家庭、地點）與多少個詞。
   - **Acceptance:** `content/` 有一個可匯入的內容包，通過 `tests/content.test.ts`。

@@ -14,6 +14,7 @@ import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
 import { emptyContent, QUESTION_TYPES, type PracticeSession, type Question } from '../../shared/model.ts'
+import { readingChanges } from '../../shared/practiceFeedback.ts'
 import type { QuestionType } from '../../shared/questionBridge.ts'
 import { buildReadingPrompt, isCloze, parseBuildingReply, parseReadingReply, passageVisibleIn, type ReadingKind } from '../../shared/readingBridge.ts'
 import { api, ApiError } from '../api.ts'
@@ -71,6 +72,7 @@ const M = defineMessages({
     submit: (n: number) => `交卷（共 ${n} 題）`,
     again: '再做一次',
     report: '練習報告',
+    masteryUpdated: (n: number) => `已依作答結果更新 ${n} 張卡的熟練度（閱讀）`,
     reportLine: (c: number, t: number) => `答對 ${c} 題，共 ${t} 題（${t ? Math.round((c / t) * 100) : 0}%）`,
     reportMissed: '答錯的題目：',
     savePractice: '存進題庫',
@@ -134,6 +136,7 @@ const M = defineMessages({
     submit: (n: number) => `Submit (${n} question${n === 1 ? '' : 's'})`,
     again: 'Try again',
     report: 'Report',
+    masteryUpdated: (n: number) => `Updated reading mastery for ${n} card${n === 1 ? '' : 's'} from your answers`,
     reportLine: (c: number, t: number) => `${c} of ${t} correct (${t ? Math.round((c / t) * 100) : 0}%)`,
     reportMissed: 'Missed: ',
     savePractice: 'Save to bank',
@@ -413,6 +416,8 @@ function PassageRunner({
   const [focusBlank, setFocusBlank] = useState<Record<string, number>>({})
   /** 重做時換 key，讓詞塊清空 */
   const [round, setRound] = useState(0)
+  /** 這一組作答更新了幾張卡的熟練度（閱讀）；同一組重做不再算一次 */
+  const [masteryUpdated, setMasteryUpdated] = useState<number>()
 
   async function submitSet() {
     if (busy || exercises.length === 0) return
@@ -441,6 +446,21 @@ function PassageRunner({
     })
     const correctCount = results.filter((r) => r.correct).length
     setGraded(results)
+    // 作答結果回饋到題目連到的卡（只算第一次作答；題庫外的即時練習也算）
+    if (masteryUpdated === undefined) {
+      const changes = readingChanges(
+        results.map((r) => ({ senseIds: r.question.senseIds.filter((id) => graph.sense(id)), correct: r.correct })),
+      )
+      if (changes.length) {
+        try {
+          const { updated } = await api.applyPractice(changes)
+          setMasteryUpdated(updated)
+          if (!saved) await onSaved()
+        } catch (err) {
+          setError(err instanceof ApiError ? err.message : String(err))
+        }
+      } else setMasteryUpdated(0)
+    }
     if (!saved) return
     setBusy(true)
     setError(undefined)
@@ -543,6 +563,7 @@ function PassageRunner({
         <div className="panel reading-report" role="status">
           <h3>{m.report}</h3>
           <p className="reading-report-score tabular">{m.reportLine(score.correct, score.total)}</p>
+          {!!masteryUpdated && <p className="muted small">{m.masteryUpdated(masteryUpdated)}</p>}
           {score.correct < score.total && (
             <p className="muted small">
               {m.reportMissed}

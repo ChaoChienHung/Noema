@@ -153,3 +153,14 @@ export function applyPracticeChanges(progress: readonly ReviewState[], changes: 
   }
   return [...changed.values()]
 }
+
+/**
+ * 閱讀題（閱讀測驗、克漏字、句子重組）的作答結果回饋到題目連到的卡（作者 2026-12-19 決定）：
+ * 閱讀題本身不另外記熟練度，答對的題目連到的意思算「記得」、答錯算「忘了」，更新那些卡的熟練度（閱讀）。
+ * 同一個意思出現在好幾題時，由 applyPracticeChanges 取最差的那次。
+ */
+export function readingChanges(results: readonly { senseIds: readonly string[]; correct: boolean }[]): PracticeChange[] {
+  return results.flatMap((r) =>
+    r.senseIds.map((senseId): PracticeChange => ({ senseId, skill: 'reading', verdict: r.correct ? 'mastered' : 'misused' })),
+  )
+}
