@@ -2,6 +2,7 @@
 import type { SenseFill, SenseFillRequest } from '../shared/senseFillBridge.ts'
 import type { SenseDeletion, SensesDeletion } from '../shared/deleteSense.ts'
 import type { LexemeMerge } from '../shared/mergeLexemes.ts'
+import type { SenseMerge } from '../shared/mergeSenses.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
@@ -85,6 +86,8 @@ export const api = {
   /** 合併兩個詞：來源詞的意思搬到目標詞底下，來源詞刪除；dryRun 只回傳影響。 */
   /** 把連到同拼法未註冊詞的關係接到這個意思（新增的詞有好幾個意思時由使用者選） */
   adoptPlaceholder: (placeholderSenseId: string, senseId: string) => postJson<{ ok: true }>('/api/placeholders/adopt', { placeholderSenseId, senseId }),
+  mergeSenses: (sourceId: string, targetId: string, dryRun = false) =>
+    postJson<{ ok: true; dryRun: boolean; impact: SenseMerge }>('/api/senses/merge', { sourceId, targetId, dryRun }),
   mergeLexemes: (sourceId: string, targetId: string, dryRun = false) =>
     postJson<{ ok: true; dryRun: boolean; impact: LexemeMerge }>('/api/lexemes/merge', { sourceId, targetId, dryRun }),
 

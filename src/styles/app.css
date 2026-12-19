@@ -5000,8 +5000,19 @@ button.bookmark:hover {
   background: var(--bg-surface);
 }
 
-.sense-delete {
+.sense-delete,
+.sense-merge {
   color: var(--text-muted);
+}
+
+.sense-merge:hover:not(:disabled),
+.sense-merge.is-active {
+  color: var(--accent);
+}
+
+.merge-effects {
+  margin: 0;
+  padding-left: var(--space-4);
 }
 
 .sense-delete:hover:not(:disabled) {

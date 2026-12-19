@@ -29,6 +29,7 @@ import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
+import { mergeSenses } from '../shared/mergeSenses.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
@@ -106,6 +107,7 @@ const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
 const senseDeleteBodySchema = z.object({ senseId: z.string().min(1), dryRun: z.boolean().default(false) })
 const sensesDeleteBodySchema = z.object({ senseIds: z.array(z.string().min(1)).min(1), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
+const senseMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
 const placeholderAdoptBodySchema = z.object({ placeholderSenseId: z.string().min(1), senseId: z.string().min(1) })
 const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
 
@@ -141,6 +143,9 @@ const SM = defineMessages({
     mergeMissing: '找不到要合併的詞',
     mergeSame: '不能和自己合併',
     mergeLang: '只能合併同語言的詞',
+    mergeSenseMissing: '找不到要合併的意思',
+    mergeSenseSame: '不能和自己合併',
+    mergeSenseLexeme: '只能合併同一個詞的意思',
     listSep: '、',
   },
   en: {
@@ -164,6 +169,9 @@ const SM = defineMessages({
     mergeMissing: 'Word to merge not found',
     mergeSame: "A word can't be merged with itself",
     mergeLang: 'Only words in the same language can be merged',
+    mergeSenseMissing: 'Meaning to merge not found',
+    mergeSenseSame: "A meaning can't be merged with itself",
+    mergeSenseLexeme: 'Only meanings of the same word can be merged',
     listSep: ', ',
   },
 })
@@ -546,6 +554,36 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       await vault.saveContent(result.content)
       await vault.saveReviewReport(body.data.targetId, result.targetReport)
       await vault.saveReviewReport(body.data.sourceId, undefined)
+      return c.json({ ok: true, dryRun: false, impact: result.impact })
+    })
+  })
+
+  /**
+   * 合併同一個詞的兩個意思：拿掉的意思併進留下的意思（shared/mergeSenses.ts）。
+   * dryRun 只回傳影響，給確認畫面用；寫入前一樣做參照檢查，失敗就不寫入。
+   */
+  app.post('/api/senses/merge', async (c) => {
+    const body = senseMergeBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      const [content, progress, sessions, reviews] = await Promise.all([
+        vault.loadContent(),
+        vault.loadProgress(),
+        vault.loadPracticeSessions(),
+        vault.loadReviews(),
+      ])
+      const result = mergeSenses(content, progress, sessions, reviews, body.data.sourceId, body.data.targetId)
+      if (typeof result === 'string') {
+        const key = ({ missing: 'mergeSenseMissing', same: 'mergeSenseSame', lexeme: 'mergeSenseLexeme' } as const)[result]
+        return c.json({ error: t(c)[key] }, result === 'missing' ? 404 : 400)
+      }
+      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
+      const refIssues = checkReferences(result.content)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
+      await vault.saveContent(result.content)
+      await vault.saveProgress(result.progress)
+      await vault.savePracticeSessions(result.practiceSessions)
+      if (result.report !== undefined) await vault.saveReviewReport(result.impact.lexemeId, result.report ?? undefined)
       return c.json({ ok: true, dryRun: false, impact: result.impact })
     })
   })

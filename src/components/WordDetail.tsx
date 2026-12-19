@@ -6,6 +6,7 @@ import { LANGUAGES, languageName, LANG_DATA_LABELS } from '../../shared/language
 import { Select } from './Select.tsx'
 import { MergeWord } from './MergeWord.tsx'
 import type { SenseDeletion } from '../../shared/deleteSense.ts'
+import type { SenseMerge } from '../../shared/mergeSenses.ts'
 import type { Lexeme, ReviewState } from '../../shared/model.ts'
 import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { CardStatusControl } from './CardStatusControl.tsx'
@@ -34,6 +35,26 @@ const M = defineMessages({
     meanings: '意思',
     noDefinition: '（還沒有定義）',
     deleteSense: (form: string) => `刪除「${form}」這個意思`,
+    mergeSense: (form: string) => `把「${form}」的這個意思合併到另一個意思`,
+    mergeTitle: '合併到…',
+    mergeInto: (target: ReactNode) => <>把「{target}」合併到…</>,
+    mergeCancel: '取消合併',
+    mergeConfirm: '確認合併',
+    mergeBody: (source: ReactNode, target: ReactNode) => (
+      <>
+        把「{source}」併進「{target}」：「{target}」保留自己的 ID、進度與已填的欄位，「{source}」會拿掉。
+      </>
+    ),
+    mergeFilled: (n: number) => `補上 ${n} 個空欄位`,
+    mergeAdds: (parts: string[]) => `帶過去 ${parts.join('、')}（重複的只留一份）`,
+    mergeRefs: (refs: string[]) => `${refs.join('、')}改指向留下的意思`,
+    mergeDrops: (drops: string[]) => `刪掉 ${drops.join('、')}`,
+    collocationsN: (n: number) => `${n} 個搭配詞`,
+    examplesN: (n: number) => `${n} 個例句`,
+    tagsN: (n: number) => `${n} 個標籤`,
+    findingsN: (n: number) => `${n} 筆檢查建議`,
+    merging: '合併中…',
+    merge: '合併',
     deleteTitle: '刪除這個意思',
     relations: (n: number) => `${n} 條關係`,
     states: (n: number) => `${n} 筆複習進度`,
@@ -87,6 +108,26 @@ const M = defineMessages({
     meanings: 'Meanings',
     noDefinition: '(no definition yet)',
     deleteSense: (form: string) => `Delete this meaning of “${form}”`,
+    mergeSense: (form: string) => `Merge this meaning of “${form}” into another meaning`,
+    mergeTitle: 'Merge into…',
+    mergeInto: (target: ReactNode) => <>Merge “{target}” into…</>,
+    mergeCancel: 'Cancel merge',
+    mergeConfirm: 'Confirm merge',
+    mergeBody: (source: ReactNode, target: ReactNode) => (
+      <>
+        Merge “{source}” into “{target}”: “{target}” keeps its ID, progress and filled-in fields; “{source}” is removed.
+      </>
+    ),
+    mergeFilled: (n: number) => `fill ${n} empty field${n === 1 ? '' : 's'}`,
+    mergeAdds: (parts: string[]) => `bring over ${parts.join(', ')} (duplicates kept once)`,
+    mergeRefs: (refs: string[]) => `${refs.join(', ')} will point to the kept meaning`,
+    mergeDrops: (drops: string[]) => `delete ${drops.join(', ')}`,
+    collocationsN: (n: number) => `${n} collocation${n === 1 ? '' : 's'}`,
+    examplesN: (n: number) => `${n} example${n === 1 ? '' : 's'}`,
+    tagsN: (n: number) => `${n} tag${n === 1 ? '' : 's'}`,
+    findingsN: (n: number) => `${n} check suggestion${n === 1 ? '' : 's'}`,
+    merging: 'Merging…',
+    merge: 'Merge',
     deleteTitle: 'Delete this meaning',
     relations: (n: number) => `${n} relation${n === 1 ? '' : 's'}`,
     states: (n: number) => `${n} review record${n === 1 ? '' : 's'}`,
@@ -164,9 +205,11 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
   // 一詞多義時，意思上方一排分頁，一次只看一個意思（從連結跳過來時停在那個意思）
   const [editingLexeme, setEditingLexeme] = useState(false)
   const [tab, setTab] = useState(() => (allSenses.some((s) => s.id === focusSenseId) ? focusSenseId! : allSenses[0]?.id))
-  const tabbed = !onlySense && allSenses.length > 1
+  // 只看一個意思，但那個意思已經不在（例：剛併進另一個意思）時，改回整個詞
+  const only = onlySense && allSenses.some((s) => s.id === focusSenseId)
+  const tabbed = !only && allSenses.length > 1
   const active = allSenses.find((s) => s.id === tab) ?? allSenses[0]
-  const senses = onlySense && focusSenseId ? allSenses.filter((s) => s.id === focusSenseId) : tabbed && active ? [active] : allSenses
+  const senses = only ? allSenses.filter((s) => s.id === focusSenseId) : tabbed && active ? [active] : allSenses
   const states = useMemo(() => progressMap(progress ?? []), [progress])
   // 卡庫裡每個詞義都是一張卡（翻譯詞、AI 推薦的詞也是，沒有定義就是已鎖定）
   const isCard = !!progress && !!today
@@ -221,7 +264,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
                 ) : null,
               )}
               <span className="muted small">
-                {onlySense && allSenses.length > 1
+                {only && allSenses.length > 1
                   ? m.nth(allSenses.findIndex((s) => s.id === focusSenseId) + 1, allSenses.length)
                   : (summary ?? m.senses(allSenses.length))}
               </span>
@@ -269,10 +312,14 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
               graph={graph}
               word={{ lexeme, sense }}
               settings={settings}
-              focused={!onlySense && !tabbed && sense.id === focusSenseId}
+              focused={!only && !tabbed && sense.id === focusSenseId}
               onNavigate={onNavigate}
               onChange={onChange}
               card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
+              onSenseMerged={(id) => {
+                setTab(id)
+                if (only) onNavigate?.(id)
+              }}
             />
           ))}
         </ol>
@@ -465,6 +512,140 @@ function useSenseDelete(word: WordSense, mark: string, onChange?: () => Promise<
   return { button, panel }
 }
 
+/**
+ * 合併同一個詞的兩個意思：在要拿掉的意思上按「合併到…」，選要留下的意思 → 先看影響 → 確認（shared/mergeSenses.ts）。
+ * 詞只有一個意思時不顯示。回傳狀態列上的按鈕與下面的選擇／確認框；合併後 onMerged 收到留下的意思。
+ */
+function useSenseMerge(
+  graph: ContentGraph,
+  word: WordSense,
+  settings: Settings,
+  onChange?: () => Promise<void>,
+  onMerged?: (senseId: string) => void,
+): { button?: ReactNode; panel?: ReactNode } {
+  const m = useMessages(M)
+  const [open, setOpen] = useState(false)
+  const [impact, setImpact] = useState<SenseMerge>()
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState<string>()
+  const { lexeme, sense } = word
+  const others = graph.sensesOf(lexeme.id).filter((s) => s.id !== sense.id)
+  if (!onChange || !others.length) return {}
+
+  const close = () => {
+    setOpen(false)
+    setImpact(undefined)
+    setError(undefined)
+  }
+  async function run(targetId: string, dryRun: boolean) {
+    setBusy(true)
+    setError(undefined)
+    try {
+      const res = await api.mergeSenses(sense.id, targetId, dryRun)
+      if (dryRun) setImpact(res.impact)
+      else {
+        close()
+        await onChange!()
+        onMerged?.(targetId)
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  const label = (id: string) => (
+    <strong lang={lexeme.lang}>
+      {lexeme.form}
+      {senseMark(graph, id)}
+    </strong>
+  )
+  const button = (
+    <button
+      type="button"
+      className={`icon-button sense-merge${open ? ' is-active' : ''}`}
+      aria-label={m.mergeSense(lexeme.form)}
+      title={m.mergeTitle}
+      disabled={busy}
+      onClick={() => (open ? close() : setOpen(true))}
+    >
+      <Icon name="merge" size={15} />
+    </button>
+  )
+  if (!open) return { button }
+  if (impact) {
+    const adds = [
+      impact.relations > 0 && m.relations(impact.relations),
+      impact.collocations > 0 && m.collocationsN(impact.collocations),
+      impact.examples > 0 && m.examplesN(impact.examples),
+      impact.tags > 0 && m.tagsN(impact.tags),
+    ].filter((x): x is string => !!x)
+    const refs = [
+      impact.questions > 0 && m.questions(impact.questions),
+      impact.passages > 0 && m.passages(impact.passages),
+      impact.practiceSessions > 0 && m.sessions(impact.practiceSessions),
+    ].filter((x): x is string => !!x)
+    const drops = [
+      impact.reviewStates > 0 && m.states(impact.reviewStates),
+      impact.findings > 0 && m.findingsN(impact.findings),
+    ].filter((x): x is string => !!x)
+    const effects = [
+      impact.filled.length > 0 && m.mergeFilled(impact.filled.length),
+      adds.length > 0 && m.mergeAdds(adds),
+      refs.length > 0 && m.mergeRefs(refs),
+      drops.length > 0 && m.mergeDrops(drops),
+    ].filter((x): x is string => !!x)
+    const panel = (
+      <div className="word-merge-panel" role="alertdialog" aria-label={m.mergeConfirm}>
+        <p>{m.mergeBody(label(impact.sourceId), label(impact.targetId))}</p>
+        {effects.length > 0 && (
+          <ul className="merge-effects muted small">
+            {effects.map((e) => (
+              <li key={e}>{e}</li>
+            ))}
+          </ul>
+        )}
+        {error && <p className="error-text small">{error}</p>}
+        <div className="form-actions">
+          <button type="button" className="ghost-button" disabled={busy} onClick={close}>
+            {m.cancel}
+          </button>
+          <button type="button" className="primary" disabled={busy} onClick={() => void run(impact.targetId, false)}>
+            {busy ? m.merging : m.merge}
+          </button>
+        </div>
+      </div>
+    )
+    return { button, panel }
+  }
+  const panel = (
+    <div className="word-merge-panel">
+      <div className="word-merge-head">
+        <span>{m.mergeInto(label(sense.id))}</span>
+        <button type="button" className="icon-button" aria-label={m.mergeCancel} onClick={close}>
+          <Icon name="close" size={16} />
+        </button>
+      </div>
+      <ul className="merge-results">
+        {others.map((s) => (
+          <li key={s.id}>
+            <button type="button" disabled={busy} onClick={() => void run(s.id, true)}>
+              <span lang={lexeme.lang} className="word-title">
+                {lexeme.form}
+                {senseMark(graph, s.id)}
+              </span>
+              <span className="muted small">{senseGloss(graph, { lexeme, sense: s }, settings) || m.noDefinition}</span>
+            </button>
+          </li>
+        ))}
+      </ul>
+      {error && <p className="error-text small">{error}</p>}
+    </div>
+  )
+  return { button, panel }
+}
+
 interface GroupProps {
   graph: ContentGraph
   word: WordSense
@@ -476,10 +657,12 @@ interface GroupProps {
   compact?: boolean
   /** 這個意思是一張單字卡時：它的進度，用來顯示狀態與熟練度 */
   card?: { state?: ReviewState; today: string }
+  /** 這個意思併進同一個詞的另一個意思之後（切到留下的意思） */
+  onSenseMerged?: (senseId: string) => void
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
-export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, card }: GroupProps) {
+export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, card, onSenseMerged }: GroupProps) {
   const m = useMessages(M)
   const pos = useMessages(PART_OF_SPEECH_LABELS)
   const reg = useMessages(REGISTER_LABELS)
@@ -499,6 +682,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
   const del = useSenseDelete(word, mark, editable ? onChange : undefined)
+  const merge = useSenseMerge(graph, word, settings, editable ? onChange : undefined, onSenseMerged)
   // 標籤標在這個意思（這張卡）上
   const knownTags = useMemo(() => tagCounts(graph.content.senses.map((s) => s.tags)).map((t) => t.tag), [graph])
   const saveTags = async (tags: string[]) => {
@@ -518,6 +702,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const actions = (
     <>
       {editButton}
+      {merge.button}
       {del.button}
     </>
   )
@@ -551,7 +736,12 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           locked={missing.length > 0}
           onChange={onChange}
           extra={actions}
-          below={del.panel}
+          below={
+            <>
+              {merge.panel}
+              {del.panel}
+            </>
+          }
         />
       )}
       {!card && editable && (
@@ -559,6 +749,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           <div className="card-status-row">
             <div className="card-status-actions">{actions}</div>
           </div>
+          {merge.panel}
           {del.panel}
         </div>
       )}
