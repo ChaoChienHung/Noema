@@ -1,7 +1,7 @@
 /**
  * 本機 API。前端只透過這些路由讀寫 Vault，不直接碰檔案。
  */
-import { adoptPlaceholder, isPlaceholderId } from '../shared/placeholders.ts'
+import { adoptPlaceholder, unregisteredIds } from '../shared/placeholders.ts'
 import { readFile } from 'node:fs/promises'
 import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
 import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../shared/helpBridge.ts'
@@ -551,7 +551,8 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const content = await vault.loadContent()
       const placeholder = content.senses.find((s) => s.id === body.data.placeholderSenseId)
       const target = content.senses.find((s) => s.id === body.data.senseId)
-      if (!placeholder || !target || !isPlaceholderId(placeholder.lexemeId) || isPlaceholderId(target.lexemeId)) {
+      const unregistered = unregisteredIds(content)
+      if (!placeholder || !target || !unregistered.has(placeholder.lexemeId) || unregistered.has(target.lexemeId)) {
         return c.json({ error: t(c).noSenses([body.data.placeholderSenseId, body.data.senseId].join(', ')) }, 404)
       }
       const next = adoptPlaceholder(content, placeholder.id, target.id)

@@ -1,4 +1,3 @@
-import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useMemo, useRef, useState, type CSSProperties } from 'react'
 import { definitionIn, sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
@@ -236,7 +235,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   }
 
   // 卡庫只列已註冊的詞：新增別的詞時順帶出現的詞（未註冊）從連結點了再新增（shared/placeholders.ts）
-  const lexemes = useMemo(() => graph.content.lexemes.filter((l) => !isPlaceholderId(l.id)), [graph])
+  const lexemes = useMemo(() => graph.content.lexemes.filter((l) => !graph.isUnregistered(l.id)), [graph])
 
   // 每個詞的所有意思（單字卡）與狀態
   const words = useMemo(() => {

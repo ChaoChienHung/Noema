@@ -1,4 +1,4 @@
-import { isPlaceholderId, pendingPlaceholdersFor } from '../../shared/placeholders.ts'
+import { pendingPlaceholdersFor } from '../../shared/placeholders.ts'
 import { useMemo, useState, type ReactNode } from 'react'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
@@ -733,7 +733,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
               <dd>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n) => (
-                  <span key={n.sense.id} className={`chip relation-${kind}${isPlaceholderId(n.lexeme.id) ? ' unregistered' : ''}`} title={hint(n, kind)}>
+                  <span key={n.sense.id} className={`chip relation-${kind}${graph.isUnregistered(n.lexeme.id) ? ' unregistered' : ''}`} title={hint(n, kind)}>
                     {link(n)}
                     {onChange && (
                       <button

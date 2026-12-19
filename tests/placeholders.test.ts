@@ -4,7 +4,9 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
-import { placeholderIds } from '../shared/placeholders.ts'
+import { ContentGraph } from '../shared/graph.ts'
+import { emptyContent } from '../shared/model.ts'
+import { pendingPlaceholdersFor, placeholderIds } from '../shared/placeholders.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string) => ({ id, lang, form, createdAt: TS, updatedAt: TS })
@@ -153,5 +155,24 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
     } finally {
       await rm(future, { recursive: true, force: true })
     }
+  })
+})
+
+describe('未註冊＝推出來的 id 而且沒有內容', () => {
+  it('舊版補了內容的佔位卡（保留 p- id）算已註冊：卡庫列它、膠囊不標未新增、不等著被接上', () => {
+    const filled = placeholderIds('en', 'libel')
+    const empty = placeholderIds('en', 'slander')
+    const graph = new ContentGraph({
+      ...emptyContent(),
+      lexemes: [lex(filled.lexemeId, 'en', 'libel'), lex(empty.lexemeId, 'en', 'slander'), lex('l.en.libel', 'en', 'libel')].map((l) => ({ ...l, tags: [] })),
+      senses: [
+        { id: filled.senseId, lexemeId: filled.lexemeId, definition: 'a published false statement', examples: [], source: 'ai' },
+        { id: empty.senseId, lexemeId: empty.lexemeId, examples: [], source: 'ai' },
+        { id: 's.libel', lexemeId: 'l.en.libel', definition: 'a false statement', examples: [], source: 'manual' },
+      ],
+    })
+    expect(graph.isUnregistered(filled.lexemeId)).toBe(false)
+    expect(graph.isUnregistered(empty.lexemeId)).toBe(true)
+    expect(pendingPlaceholdersFor(graph.content, graph.lexeme('l.en.libel')!)).toEqual([])
   })
 })

@@ -1,4 +1,3 @@
-import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useMemo, useState } from 'react'
 import { definitionIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import { searchForms } from '../../shared/similarForms.ts'
@@ -53,7 +52,7 @@ export function SenseOption({
   return (
     <span className="sense-option">
       <span lang={word.lexeme.lang}>{senseTitle(graph, word)}</span>
-      {isPlaceholderId(word.lexeme.id) ? (
+      {graph.isUnregistered(word.lexeme.id) ? (
         <span className="chip-pending">{m.unregistered}</span>
       ) : (
         !bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">{m.locked}</span>)

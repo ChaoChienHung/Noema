@@ -1,4 +1,3 @@
-import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind } from '../../shared/graph.ts'
@@ -215,15 +214,15 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
 
   // 同一個詞已經有的意思：新增的會是另一個意思
   // 同拼法的未註冊詞（新增別的詞時順帶出現的）不算已經有的詞：這次新增就是註冊它，連到它的關係存檔時自動接上
-  const existing = graph.lexemesByForm(cardLang, form).find((l) => !isPlaceholderId(l.id))
-  const waiting = graph.lexemesByForm(cardLang, form).find((l) => isPlaceholderId(l.id))
+  const existing = graph.lexemesByForm(cardLang, form).find((l) => !graph.isUnregistered(l.id))
+  const waiting = graph.lexemesByForm(cardLang, form).find((l) => graph.isUnregistered(l.id))
   const waitingLinks = waiting ? graph.sensesOf(waiting.id).flatMap((s) => graph.neighbors(s.id)) : []
   const existingSenses = existing ? graph.sensesOf(existing.id).map((sense) => ({ lexeme: existing, sense })) : []
 
   // 推薦卡庫裡寫法相近的詞（同一個詞另有「已經有 N 個意思」的說明）
   const similar = useMemo(() => {
     const same = new Set(graph.lexemesByForm(cardLang, form).map((l) => l.id))
-    const candidates = graph.content.lexemes.filter((l) => l.lang === cardLang && !same.has(l.id) && !isPlaceholderId(l.id))
+    const candidates = graph.content.lexemes.filter((l) => l.lang === cardLang && !same.has(l.id) && !graph.isUnregistered(l.id))
     return searchForms(form, candidates, (l) => l.form, undefined, 5).map((s) => s.item)
   }, [graph, cardLang, form])
 

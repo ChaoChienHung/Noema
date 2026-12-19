@@ -7,6 +7,7 @@
  * 關係都是雙向、不遞移：同義詞的同義詞不會自動成立，只當推薦（見 recommend）。
  */
 import { type ContentData, type Lexeme, type RelationType, type Sense, type SenseRelation } from './model.ts'
+import { unregisteredIds } from './placeholders.ts'
 
 export interface WordSense {
   lexeme: Lexeme
@@ -121,6 +122,7 @@ export class ContentGraph {
   private readonly sensesByLexeme = new Map<string, Sense[]>()
   private readonly relationsBySense = new Map<string, SenseRelation[]>()
   private readonly refCountBySense = new Map<string, number>()
+  private unregisteredCache?: Set<string>
 
   constructor(content: ContentData) {
     this.content = content
@@ -139,6 +141,12 @@ export class ContentGraph {
     for (const p of content.passages) {
       for (const sid of p.senseIds) this.refCountBySense.set(sid, (this.refCountBySense.get(sid) ?? 0) + 1)
     }
+  }
+
+  /** 未註冊的詞（新增別的詞時順帶出現、還沒新增過的；規則見 shared/placeholders.ts 的 isUnregistered） */
+  isUnregistered(lexemeId: string): boolean {
+    this.unregisteredCache ??= unregisteredIds(this.content)
+    return this.unregisteredCache.has(lexemeId)
   }
 
   lexeme(id: string): Lexeme | undefined {

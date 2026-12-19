@@ -1,4 +1,3 @@
-import { isPlaceholderId } from '../../shared/placeholders.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import type { Lexeme } from '../../shared/model.ts'
@@ -62,7 +61,7 @@ export function WordSensePicker({
   const words = useMemo(
     () =>
       graph.content.lexemes
-        .filter((l) => l.lang === lang && !isPlaceholderId(l.id))
+        .filter((l) => l.lang === lang && !graph.isUnregistered(l.id))
         .map((lexeme) => ({ lexeme, senses: graph.sensesOf(lexeme.id).map((sense): WordSense => ({ lexeme, sense })) }))
         .filter((w) => w.senses.length > 0)
         .sort((a, b) => a.lexeme.form.localeCompare(b.lexeme.form)),

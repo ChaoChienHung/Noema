@@ -1,6 +1,7 @@
 /**
  * 未註冊的詞（佔位）：新增別的詞時順帶出現的詞（翻譯、AI 帶出來的同義／反義），使用者還沒新增過它。
- * - 用語言＋拼法推出的 id 建立（`placeholderIds`），所以從 id 就認得出來（`isPlaceholderId`）；
+ * - 用語言＋拼法推出的 id 建立（`placeholderIds`）。未註冊＝推出來的 id **而且沒有內容**（`isUnregistered`）：
+ *   舊版補了內容的佔位卡保留推出來的 id，但它已經是一張卡（卡庫列它、關係膠囊不標「未新增」）。
  *   使用者自己新增的詞（已註冊）一律是隨機 id，沒有內容也是卡庫裡的鎖定卡。
  * - 記憶體裡它和一般的詞一樣（ContentData 裡有詞、意思、關係），圖與推薦照常用；卡庫不列它。
  * - Vault 不替它建詞檔：存在連到它的那個詞的檔裡（`links`：意思、關係、語言、拼法），讀 Vault 時再還原。
@@ -39,6 +40,18 @@ export function placeholderIds(lang: string, form: string): { lexemeId: string; 
 
 export function isPlaceholderId(lexemeId: string): boolean {
   return /^lex\.[^.]+\.p-[0-9a-f]{16}$/.test(lexemeId)
+}
+
+/** 未註冊的詞：推出來的 id，而且只有一個空的意思、詞本身沒有內容（補了內容就是一張卡） */
+export function isUnregistered(lexeme: Lexeme, senses: readonly Sense[]): boolean {
+  return isPlaceholderId(lexeme.id) && senses.length === 1 && emptySense(senses[0]) && emptyLexeme(lexeme)
+}
+
+/** 內容裡所有未註冊的詞 id */
+export function unregisteredIds(content: ContentData): Set<string> {
+  const sensesOf = new Map<string, Sense[]>()
+  for (const s of content.senses) sensesOf.set(s.lexemeId, [...(sensesOf.get(s.lexemeId) ?? []), s])
+  return new Set(content.lexemes.filter((l) => isUnregistered(l, sensesOf.get(l.id) ?? [])).map((l) => l.id))
 }
 
 /** 系統自動加上的標籤；有其他標籤就是使用者整理過，不算空的 */
@@ -227,7 +240,7 @@ export function adoptPlaceholders(content: ContentData): { content: ContentData;
   }
   const registered = new Map<string, Lexeme[]>()
   for (const l of content.lexemes) {
-    if (isPlaceholderId(l.id)) continue
+    if (isUnregistered(l, sensesOf.get(l.id) ?? [])) continue
     const key = `${l.lang}\u0000${formKey(l.form)}`
     const list = registered.get(key)
     if (list) list.push(l)
@@ -277,7 +290,8 @@ function repoint(content: ContentData, moves: ReadonlyMap<string, string>): Cont
 
 /** 某個已註冊的詞同拼法、還沒接上的未註冊詞（畫面用：多義詞時讓使用者選要接到哪個意思） */
 export function pendingPlaceholdersFor(content: ContentData, lexeme: Lexeme): Lexeme[] {
-  if (isPlaceholderId(lexeme.id)) return []
+  const unregistered = unregisteredIds(content)
+  if (unregistered.has(lexeme.id)) return []
   const key = formKey(lexeme.form)
-  return content.lexemes.filter((l) => isPlaceholderId(l.id) && l.lang === lexeme.lang && formKey(l.form) === key)
+  return content.lexemes.filter((l) => unregistered.has(l.id) && l.lang === lexeme.lang && formKey(l.form) === key)
 }

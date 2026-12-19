@@ -64,7 +64,7 @@ export function addSense(
   if (!text) return undefined
   // 同拼法的未註冊詞不算：新增它就是註冊一個新詞，存檔時連到未註冊詞的關係會接過來（shared/placeholders.ts）
   const existing =
-    graph.lexemesByForm(lang, text).find((l) => !isPlaceholderId(l.id)) ??
+    graph.lexemesByForm(lang, text).find((l) => !graph.isUnregistered(l.id)) ??
     draft.lexemes.find((l) => l.lang === lang && l.form.toLowerCase() === text.toLowerCase() && !isPlaceholderId(l.id))
   const lexemeId = existing?.id ?? `lex.${lang}.${crypto.randomUUID()}`
   if (!existing) {

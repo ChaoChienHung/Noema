@@ -39,7 +39,7 @@ Vault 是存放內容與進度的資料夾，設計成可以直接放進 Git rep
 - 首次啟動時若資料夾不存在，建立資料夾與 `vault.json`；已存在但 `vault.json` 格式或版本不符時拒絕啟動。
 - **版本**：Vault 版本（`VAULT_VERSION`，目前 3）和交換格式版本（`EXCHANGE_VERSION`，2）分開。version 2 的 Vault 啟動時自動升到 3（見下方〈未註冊的詞〉；升級時不看 id，所有沒內容的詞都當未註冊，先存 `placeholder-backup.json`）；其他版本（version 1、或比 3 新）拒絕啟動、不動任何檔案。
 - **未註冊的詞**（2026-12-17，`shared/placeholders.ts`）：新增別的詞時順帶出現的詞（翻譯、AI 帶出來的同義／反義）是**未註冊**的，使用者自己新增的詞（新增單字、AI 新增的那個詞、匯入）是**已註冊**的。
-  - 未註冊的詞用語言＋拼法推出的 id（`lex.<lang>.p-<hash>`、`sense.<lang>.p-<hash>`；拼法去前後空白、NFC、不分大小寫），從 id 就認得出來。已註冊的詞是隨機 id，沒有內容也是卡庫裡的鎖定卡，照樣有詞檔。
+  - 未註冊的詞用語言＋拼法推出的 id（`lex.<lang>.p-<hash>`、`sense.<lang>.p-<hash>`；拼法去前後空白、NFC、不分大小寫），判斷未註冊看 id **也看內容**：推出來的 id、只有一個空的意思、詞本身沒有內容（`isUnregistered`、`ContentGraph.isUnregistered`）。舊版在原地補了內容的佔位卡保留推出來的 id，但已經是一張卡（卡庫列它、關係膠囊不標「未新增」）。已註冊的詞是隨機 id，沒有內容也是卡庫裡的鎖定卡，照樣有詞檔。
   - 未註冊的詞不建詞檔，存在連到它的詞檔的 `links`（`{ sense, type, lang, form }`，依這四個欄位排序）；讀 Vault 時依語言＋拼法聚合，還原成一個詞與一個意思，時間用連到它的詞裡最早的。條件（存檔時 `packPlaceholders`）：id 是推出來的、只有一個意思且除 id 與來源外沒有任何欄位、詞沒有詞源與語言特有欄位、標籤只有 `ai-made`／`manual`；沒有進度、題目、文章、練習、檢查回報或隱藏參照指到它；至少一條關係，而且另一端都不是未註冊的空詞（兩個空詞互連時都寫詞檔）。最後一條關係刪掉時，它跟著消失。
   - **註冊**：匯入或新增同語言、同拼法的詞時，匯入不把新詞併進未註冊的詞（`shared/exchange.ts`）。存檔時（`adoptPlaceholders`）新詞只有一個意思就把連到未註冊詞的關係全部接過去、未註冊的詞拿掉；有好幾個意思時不動，由使用者在詞的詳情選意思（`POST /api/placeholders/adopt { placeholderSenseId, senseId }`）。
   - 交換格式與匯出不變：匯出時未註冊的詞仍是完整的詞與意思。設計由來見 [placeholder-card-storage-design.md](../design/placeholder-card-storage-design.md)。

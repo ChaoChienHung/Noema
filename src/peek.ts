@@ -1,6 +1,5 @@
 import { useCallback, useState } from 'react'
 import type { ContentGraph } from '../shared/graph.ts'
-import { isPlaceholderId } from '../shared/placeholders.ts'
 import type { Trail } from './bookmarks.ts'
 
 export interface AddRequest {
@@ -20,7 +19,7 @@ export function usePeek(graph: ContentGraph) {
     (next: Trail) => {
       const last = next[next.length - 1]
       const target = last && graph.lexeme(last.lexemeId)
-      if (target && isPlaceholderId(target.id)) setAddRequest({ lang: target.lang, form: target.form, nonce: Date.now() })
+      if (target && graph.isUnregistered(target.id)) setAddRequest({ lang: target.lang, form: target.form, nonce: Date.now() })
       else setRaw(next)
     },
     [graph],
