@@ -26,7 +26,7 @@ import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, p
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
-import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges } from '../shared/practiceFeedback.ts'
+import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
@@ -54,6 +54,7 @@ const reviewBodySchema = z.object({
 const itemRefSchema = z.object({ itemType: z.enum(REVIEW_ITEM_TYPES), itemId: z.string() })
 const archivedBodySchema = itemRefSchema.extend({ archived: z.boolean() })
 const masteryBodySchema = itemRefSchema.extend({ level: z.number().int().min(0).max(MAX_MASTERY_LEVEL) })
+const speakingBodySchema = z.object({ senseId: z.string(), level: z.number().int().min(0).max(MAX_MASTERY_LEVEL) })
 const practiceApplyBodySchema = z.object({
   changes: z.array(z.object({ senseId: z.string().min(1), skill: z.enum(PRACTICE_SKILLS), verdict: z.enum(VERDICTS) })).min(1).max(200),
 })
@@ -662,6 +663,21 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const item = { itemType, itemId }
       const key = reviewKey(item)
       const next = setMasteryLevel(progress.find((s) => reviewKey(s) === key), item, level)
+      await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
+      return c.json(next)
+    })
+  })
+
+  /** 手動設定說的熟練度（0–6，只有單字卡）：讀的熟練度與排程不動。回傳新的進度。 */
+  app.post('/api/progress/speaking', async (c) => {
+    const body = speakingBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const { senseId, level } = body.data
+    return vault.exclusive(async () => {
+      if (!(await itemExists(vault, 'sense', senseId))) return c.json({ error: t(c).noItem('sense', senseId) }, 404)
+      const progress = await vault.loadProgress()
+      const key = reviewKey({ itemType: 'sense', itemId: senseId })
+      const next = setSpeakingLevel(progress.find((s) => reviewKey(s) === key), senseId, level)
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
       return c.json(next)
     })

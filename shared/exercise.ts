@@ -73,6 +73,8 @@ export type Exercise =
       hint?: string
       prompt: string
       accepted: string[]
+      /** 句子重組：要排的詞塊（已洗牌）；有它就點詞塊作答，不打字 */
+      chunks?: string[]
       explanation?: string
     }
 
@@ -213,9 +215,28 @@ export function maskAnswers(text: string, answers: readonly string[]): string {
  * 題型的作答說明。選擇、多選、填空一律用這裡的（格式統一）；只有改寫用題目自己的 instruction（說要怎麼改）。
  */
 export const DEFAULT_INSTRUCTION = defineMessages({
-  'zh-Hant': { mcq: '選出最適合的答案', multi_select: '選出所有正確的答案（可複選）', fill_in_blank: '填入空格', transform: '改寫句子' },
-  en: { mcq: 'Choose the best answer', multi_select: 'Choose all correct answers', fill_in_blank: 'Fill in the blank', transform: 'Rewrite the sentence' },
+  'zh-Hant': { mcq: '選出最適合的答案', multi_select: '選出所有正確的答案（可複選）', fill_in_blank: '填入空格', transform: '改寫句子', building: '把詞塊排成正確的句子' },
+  en: { mcq: 'Choose the best answer', multi_select: 'Choose all correct answers', fill_in_blank: 'Fill in the blank', transform: 'Rewrite the sentence', building: 'Put the chunks in order' },
 })
+
+/**
+ * 句子重組（sentence building）：不另加題型，是標了這個標籤的改寫題。
+ * prompt 是情境（例：對方說的話），answer 是用 / 切好詞塊的句子，可接受的其他排法用 | 分隔，例：`I / went to / the market | ...`。
+ */
+export const SENTENCE_BUILDING_TAG = 'sentence-building'
+
+/** 詞塊接成句子：中文、日文不加空格，其他語言用空格 */
+export function joinChunks(chunks: readonly string[]): string {
+  const cjk = chunks.some((c) => /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}]/u.test(c))
+  return chunks.map((c) => c.trim()).join(cjk ? '' : ' ')
+}
+
+/** 句子重組的詞塊（照標準答案的順序） */
+export const buildingChunks = (answer: string): string[] =>
+  (splitAlternatives(answer)[0] ?? '')
+    .split('/')
+    .map((c) => c.trim())
+    .filter(Boolean)
 
 /** 字母卡的作答說明 */
 const SYMBOL_INSTRUCTION = defineMessages({
@@ -276,6 +297,17 @@ export function questionExercise(q: Question, context?: { graph: ContentGraph; s
     const answers = context?.graph ? cueAnswers(q, context.graph) : parsed.blanks.flat()
     const hint = base.hint ? maskAnswers(base.hint, answers) : undefined
     return { ...base, hint, kind: 'blank', ...(cue ? { cue } : {}), ...parsed }
+  }
+  if (q.tags.includes(SENTENCE_BUILDING_TAG)) {
+    const chunks = buildingChunks(q.answer ?? '')
+    return {
+      ...base,
+      instruction: messagesFor(DEFAULT_INSTRUCTION, uiLangOf(systemLang)).building,
+      kind: 'write',
+      prompt: q.prompt,
+      chunks: seededShuffle(chunks, q.id),
+      accepted: splitAlternatives(q.answer ?? '').map((alt) => joinChunks(alt.split('/'))),
+    }
   }
   return { ...base, kind: 'write', prompt: q.prompt, accepted: splitAlternatives(q.answer ?? '') }
 }

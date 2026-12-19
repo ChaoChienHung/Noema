@@ -58,7 +58,8 @@ const M = defineMessages({
     search: '搜尋詞、定義或標籤',
     lang: '語言',
     stateLabel: '狀態',
-    masteryLabel: '熟練度',
+    masteryLabel: '讀的熟練度',
+    speakingLabel: '說的熟練度',
     sortLabel: '排序',
     selectAll: (cards: number, words: number) => `全選目前結果（${cards} 張卡、${words} 個詞）`,
     clearFilters: '清除篩選',
@@ -118,7 +119,8 @@ const M = defineMessages({
     search: 'Search words, definitions or tags',
     lang: 'Language',
     stateLabel: 'Status',
-    masteryLabel: 'Mastery',
+    masteryLabel: 'Reading mastery',
+    speakingLabel: 'Speaking mastery',
     sortLabel: 'Sort',
     selectAll: (cards: number, words: number) => `Select all results (${cards} card${cards === 1 ? '' : 's'}, ${words} word${words === 1 ? '' : 's'})`,
     clearFilters: 'Clear filters',
@@ -177,8 +179,10 @@ type Sort = (typeof SORTS)[number]
 interface CardRow {
   sense: Sense
   status: CardState
-  /** 熟練度 0–6（6 = 已熟練）；只是標記 */
+  /** 讀的熟練度 0–6（6 = 已熟練，FSRS 推得）；只是標記 */
   level: number
+  /** 說的熟練度 0–6（實戰練習的回饋或手動設定） */
+  speaking: number
   due: boolean
   dueDate?: string
 }
@@ -200,8 +204,9 @@ const formEm = (form: string) =>
 const matchesState = (card: CardRow, filter: StateFilter) =>
   filter === 'all' || (filter === 'due' ? card.due : card.status === filter)
 
-const matchesMastery = (card: CardRow, filter: MasteryFilter) =>
-  filter === 'all' || card.level === Number(filter)
+/** 讀、說兩個熟練度篩選都要符合 */
+const matchesMastery = (card: CardRow, read: MasteryFilter, speak: MasteryFilter) =>
+  (read === 'all' || card.level === Number(read)) && (speak === 'all' || card.speaking === Number(speak))
 
 /**
  * 卡庫（參考 Mentorion 的題庫）：上面是搜尋與篩選（語言、狀態、排序），下面是一整欄的清單。
@@ -218,6 +223,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const [tagFilter, setTagFilter] = useState<string[]>()
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
+  const [speakingFilter, setSpeakingFilter] = useState<MasteryFilter>('all')
   const [sort, setSort] = useState<Sort>('recent')
   const view: LibraryView = settings.libraryView ?? 'grid'
   // 頁碼跟著篩選：篩選一變就回到第一頁
@@ -253,6 +259,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
           sense,
           status,
           level: masteryOf(state),
+          speaking: state?.speaking ?? 0,
           due: reviewing && dueOf(state, today),
           dueDate: reviewing ? state?.dueDate : undefined,
         }
@@ -264,28 +271,41 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const tagOptions = useMemo(() => tagCounts(langWords.map((w) => w.lexeme.tags)), [langWords])
   const untagged = useMemo(() => langWords.filter((w) => !userTags(w.lexeme.tags).length).length, [langWords])
   const inLang = useMemo(() => langWords.filter((w) => matchesTags(w.lexeme.tags, tagFilter)), [langWords, tagFilter])
+  // 卡片右上角只放一個標籤（排序後）：有標籤篩選時放符合篩選的第一個，否則放第一個（全部標籤在滑鼠提示與詳情裡）
+  const cornerTag = (tags: readonly string[]) => {
+    const own = [...userTags(tags)].sort((a, b) => a.localeCompare(b))
+    return (tagFilter && own.find((t) => tagFilter.includes(t))) || own[0]
+  }
 
   const stateCounts = useMemo(
     () =>
       Object.fromEntries(
-        STATE_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, f) && matchesMastery(c, masteryFilter)).length, 0)]),
+        STATE_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, f) && matchesMastery(c, masteryFilter, speakingFilter)).length, 0)]),
       ) as Record<StateFilter, number>,
-    [inLang, masteryFilter],
+    [inLang, masteryFilter, speakingFilter],
   )
 
   const masteryCounts = useMemo(
     () =>
       Object.fromEntries(
-        MASTERY_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, f)).length, 0)]),
+        MASTERY_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, f, speakingFilter)).length, 0)]),
       ) as Record<MasteryFilter, number>,
-    [inLang, stateFilter],
+    [inLang, stateFilter, speakingFilter],
+  )
+
+  const speakingCounts = useMemo(
+    () =>
+      Object.fromEntries(
+        MASTERY_FILTERS.map((f) => [f, inLang.reduce((n, w) => n + w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, masteryFilter, f)).length, 0)]),
+      ) as Record<MasteryFilter, number>,
+    [inLang, stateFilter, masteryFilter],
   )
 
   const rows = useMemo(() => {
     const q = query.trim().toLowerCase()
     const list: WordRow[] = []
     for (const w of inLang) {
-      const cards = w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, masteryFilter))
+      const cards = w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, masteryFilter, speakingFilter))
       if (!cards.length) continue
       if (
         q &&
@@ -303,10 +323,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
     else if (sort === 'linksDesc') list.sort((a, b) => b.links - a.links || a.lexeme.form.localeCompare(b.lexeme.form))
     else list.sort((a, b) => b.lexeme.createdAt.localeCompare(a.lexeme.createdAt))
     return list
-  }, [inLang, query, stateFilter, masteryFilter, sort, systemLang, graph])
+  }, [inLang, query, stateFilter, masteryFilter, speakingFilter, sort, systemLang, graph])
 
   const pages = useMemo(() => paginate(rows), [rows])
-  const filterKey = JSON.stringify([query, stateFilter, masteryFilter, sort, langs, tagFilter])
+  const filterKey = JSON.stringify([query, stateFilter, masteryFilter, speakingFilter, sort, langs, tagFilter])
   const setPage = (n: number) => setPageState({ key: filterKey, n })
   const pageIndex = Math.min(page.key === filterKey ? page.n : 0, Math.max(0, pages.length - 1))
   const pageRows = pages[pageIndex] ?? []
@@ -461,16 +481,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
             />
           </div>
           <div className="filter-picker">
-            <span className="filter-picker-label">{m.masteryLabel}</span>
-            <Select
-              className="library-select"
-              ariaLabel={m.masteryLabel}
-              value={masteryFilter}
-              options={MASTERY_FILTERS.map((f) => ({ value: f, label: m.masteries[f], hint: String(masteryCounts[f]) }))}
-              onChange={(v) => setMasteryFilter(v as MasteryFilter)}
-            />
-          </div>
-          <div className="filter-picker">
             <span className="filter-picker-label">{m.sortLabel}</span>
             <Select
               className="library-select"
@@ -497,12 +507,34 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
             ))}
           </div>
         </div>
+        <div className="library-filter-row">
+          <div className="filter-picker">
+            <span className="filter-picker-label">{m.masteryLabel}</span>
+            <Select
+              className="library-select"
+              ariaLabel={m.masteryLabel}
+              value={masteryFilter}
+              options={MASTERY_FILTERS.map((f) => ({ value: f, label: m.masteries[f], hint: String(masteryCounts[f]) }))}
+              onChange={(v) => setMasteryFilter(v as MasteryFilter)}
+            />
+          </div>
+          <div className="filter-picker">
+            <span className="filter-picker-label">{m.speakingLabel}</span>
+            <Select
+              className="library-select"
+              ariaLabel={m.speakingLabel}
+              value={speakingFilter}
+              options={MASTERY_FILTERS.map((f) => ({ value: f, label: m.masteries[f], hint: String(speakingCounts[f]) }))}
+              onChange={(v) => setSpeakingFilter(v as MasteryFilter)}
+            />
+          </div>
+        </div>
         <div className="library-meta">
           <label className="mastered-toggle">
             <input type="checkbox" checked={allSelected} disabled={!resultIds.length} onChange={() => toggle(resultIds, !allSelected)} />
             {m.selectAll(resultIds.length, rows.length)}
           </label>
-          {(query || stateFilter !== 'all' || masteryFilter !== 'all') && (
+          {(query || stateFilter !== 'all' || masteryFilter !== 'all' || speakingFilter !== 'all') && (
             <button
               type="button"
               className="link small"
@@ -510,6 +542,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                 setQuery('')
                 setStateFilter('all')
                 setMasteryFilter('all')
+                setSpeakingFilter('all')
               }}
             >
               {m.clearFilters}
@@ -543,6 +576,11 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                   }}
                   onChange={() => toggle(ids, picked < ids.length)}
                 />
+                {cornerTag(row.lexeme.tags) && (
+                  <span className="tag user-tag library-corner-tag" title={userTags(row.lexeme.tags).join('、')}>
+                    {cornerTag(row.lexeme.tags)}
+                  </span>
+                )}
                 <button type="button" className="library-open" onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id }))}>
                   <span className="library-title">
                     <span className="library-form" lang={row.lexeme.lang} style={{ '--form-em': formEm(row.lexeme.form) } as CSSProperties}>
@@ -553,14 +591,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                         {commonPron}
                       </span>
                     )}
-                    {(showLang || userTags(row.lexeme.tags).length > 0) && (
+                    {(showLang || only?.sense.partOfSpeech) && (
                       <span className="library-badges">
                         {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
-                        {userTags(row.lexeme.tags).map((t) => (
-                          <span key={t} className="tag user-tag">
-                            {t}
-                          </span>
-                        ))}
+                        {only && <PosTag sense={only.sense} />}
                       </span>
                     )}
                     {!single && <span className="muted small">{m.senses(row.total)}</span>}
@@ -568,7 +602,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                   </span>
                   {only && (
                     <span className="library-gloss">
-                      <PosTag sense={only.sense} />
                       {gloss(row.lexeme, only.sense) || m.noDefinition}
                     </span>
                   )}
@@ -591,9 +624,9 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                         onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id, senseId: card.sense.id, only: true }))}
                       >
                         <span className="sense-mark">{senseMark(graph, card.sense.id)}</span>
+                        <PosTag sense={card.sense} />
                         {card.sense.pronunciation && <span className="muted small library-pron">{card.sense.pronunciation}</span>}
                         <span className="library-gloss">
-                          <PosTag sense={card.sense} />
                           {gloss(row.lexeme, card.sense) || m.noDefinition}
                         </span>
                       </button>
@@ -676,10 +709,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   )
 }
 
-/** 詞性小標籤（有填才顯示） */
+/** 詞性小標籤（有填才顯示）：放在語言旁邊或意思編號後面，不放進定義裡 */
 function PosTag({ sense }: { sense: Sense }) {
   const pos = useMessages(PART_OF_SPEECH_LABELS)
-  return sense.partOfSpeech ? <span className="pos-tag">{pos[sense.partOfSpeech]}</span> : null
+  return sense.partOfSpeech ? <span className="badge pos-badge">{pos[sense.partOfSpeech]}</span> : null
 }
 
 /** 一張卡的熟練度與狀態小標籤 */

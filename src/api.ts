@@ -118,6 +118,8 @@ export const api = {
   /** 手動設定熟練度（0–6）：設定該階預設穩定度與下次到期日，並進入複習中。 */
   setMastery: (item: { itemType: ReviewState['itemType']; itemId: string }, level: number) =>
     postJson<ReviewState>('/api/progress/mastery', { ...item, level }),
+  /** 說的熟練度（0–6，只有單字卡） */
+  setSpeaking: (senseId: string, level: number) => postJson<ReviewState>('/api/progress/speaking', { senseId, level }),
 
   /** 把封存的卡加入複習（一次很多張；沒有進度的從今天開始，手動封存的接著原本的進度） */
   startReview: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>

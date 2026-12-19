@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
+import { ChunkBuilder } from './ChunkBuilder.tsx'
 import { Icon } from './Icon.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
@@ -253,18 +254,22 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
         <div className="exercise-prompt sentence" lang={exercise.lang}>
           {exercise.prompt}
         </div>
-        <input
-          ref={firstInput}
-          className="write-input"
-          lang={exercise.lang}
-          placeholder={m.rewrite}
-          autoComplete="off"
-          autoCapitalize="off"
-          spellCheck={false}
-          readOnly={checked}
-          value={text}
-          onChange={(e) => setText(e.target.value)}
-        />
+        {exercise.chunks ? (
+          <ChunkBuilder key={exercise.itemId} chunks={exercise.chunks} lang={exercise.lang} disabled={checked} onChange={setText} />
+        ) : (
+          <input
+            ref={firstInput}
+            className="write-input"
+            lang={exercise.lang}
+            placeholder={m.rewrite}
+            autoComplete="off"
+            autoCapitalize="off"
+            spellCheck={false}
+            readOnly={checked}
+            value={text}
+            onChange={(e) => setText(e.target.value)}
+          />
+        )}
       </form>
     )
   }

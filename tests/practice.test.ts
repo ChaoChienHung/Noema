@@ -150,6 +150,23 @@ describe('Vault 與 API：practiceSessions 儲存、匯出匯入與 AI 審核', 
     expect(state).toMatchObject({ itemId: 'sense.latte', speaking: 1, archived: true, reps: 1 })
   })
 
+  it('POST /api/progress/speaking：手動設說的熟練度，讀的進度不動；0 拿掉', async () => {
+    const post = (url: string, body: unknown) =>
+      app.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    await post('/api/import', {
+      file: { format: 'noema', version: 2, lexemes: [{ id: 'lex.en.mocha', lang: 'en', form: 'mocha' }], senses: [{ id: 'sense.mocha', lexemeId: 'lex.en.mocha', definitionTranslations: { 'zh-Hant': '摩卡' } }] },
+    })
+    expect((await post('/api/progress/speaking', { senseId: 'sense.nope', level: 2 })).status).toBe(404)
+    const first = await (await post('/api/progress/speaking', { senseId: 'sense.mocha', level: 3 })).json()
+    expect(first).toMatchObject({ itemId: 'sense.mocha', speaking: 3, archived: true, reps: 0 })
+    await post('/api/progress/mastery', { itemType: 'sense', itemId: 'sense.mocha', level: 2 })
+    const cleared = (await (await post('/api/progress/speaking', { senseId: 'sense.mocha', level: 0 })).json()) as ReviewState
+    expect(cleared.speaking).toBeUndefined()
+    const [state] = (await vault.loadProgress()) as ReviewState[]
+    expect(state.speaking).toBeUndefined()
+    expect(state.stability).toBeGreaterThan(0)
+  })
+
   it('POST /api/practice-sessions 寫入檔案，DELETE 移除並支援進度匯出匯入與舊版相容', async () => {
     const createRes = await app.request('/api/practice-sessions', {
       method: 'POST',

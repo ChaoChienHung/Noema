@@ -20,6 +20,11 @@ const M = defineMessages({
     start: '加入複習',
     archive: '封存',
     masteryLabel: '熟練度',
+    readingLabel: '讀的熟練度',
+    speakingLabel: '說的熟練度',
+    read: '讀',
+    speak: '說',
+    speakingHint: '實戰練習的回饋會更新',
     level0Hint: '未複習 · 今天',
     levelDaysHint: (days: number) => `${days} 天後`,
     levelMaxHint: (days: number) => `已熟練 · ${days} 天後`,
@@ -34,6 +39,11 @@ const M = defineMessages({
     start: 'Add to review',
     archive: 'Archive',
     masteryLabel: 'Mastery level',
+    readingLabel: 'Reading mastery',
+    speakingLabel: 'Speaking mastery',
+    read: 'Read',
+    speak: 'Speak',
+    speakingHint: 'Updated by practice feedback',
     level0Hint: 'Unreviewed · today',
     levelDaysHint: (days: number) => `in ${days}d`,
     levelMaxHint: (days: number) => `Mastered · in ${days}d`,
@@ -79,13 +89,18 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
   const next = sense ? sense.next : nextReviewLabel(state, today, locked, lang)
   const level = masteryOf(state)
 
+  // 單字卡有讀、說兩個熟練度：原本的（FSRS）是讀的，說的另外記（實戰練習會更新）
+  const isSense = item.itemType === 'sense'
+  const prefix = isSense ? `${m.read} ` : ''
+  const speaking = state?.speaking ?? 0
+  const speakingOptions = Array.from({ length: MAX_MASTERY_LEVEL + 1 }, (_, lv) => ({ value: String(lv), label: `${m.speak} Lv.${lv}`, hint: lv === 0 ? undefined : m.speakingHint }))
   const masteryOptions = [
-    { value: '0', label: 'Lv.0', hint: m.level0Hint },
+    { value: '0', label: `${prefix}Lv.0`, hint: m.level0Hint },
     ...MASTERY_DEFAULT_STABILITY.map((days, i) => {
       const lv = i + 1
       return {
         value: String(lv),
-        label: `Lv.${lv}`,
+        label: `${prefix}Lv.${lv}`,
         hint: lv >= MAX_MASTERY_LEVEL ? m.levelMaxHint(days) : m.levelDaysHint(days),
       }
     }),
@@ -111,11 +126,22 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
         {status !== 'locked' && (
           <Select
             className={level >= MAX_MASTERY_LEVEL ? 'mastery-select mastered' : 'mastery-select'}
-            ariaLabel={m.masteryLabel}
+            ariaLabel={isSense ? m.readingLabel : m.masteryLabel}
             value={String(level)}
             options={masteryOptions}
             onChange={(v) => {
               if (!busy) void run(() => api.setMastery(item, Number(v)))
+            }}
+          />
+        )}
+        {status !== 'locked' && isSense && (
+          <Select
+            className={speaking >= MAX_MASTERY_LEVEL ? 'mastery-select mastered' : 'mastery-select'}
+            ariaLabel={m.speakingLabel}
+            value={String(speaking)}
+            options={speakingOptions}
+            onChange={(v) => {
+              if (!busy) void run(() => api.setSpeaking(item.itemId, Number(v)))
             }}
           />
         )}

@@ -93,7 +93,7 @@ interface LearningTaskRequest {
 - Prompt 放這個詞、讀音、已連上的翻譯與同義／反義／容易混淆、表單目前寫的內容（當參考，沿著同一個意思改寫）與同一個詞的其他意思（不要寫成那些意思）。
 - 共用 `shared/senseFillBridge.ts`（`buildSenseFillPrompt`、`senseFillSchema`、`parseSenseFillReply`）：`POST /api/ai/fill`（Mode B／C，只回傳解析好的欄位，不寫入），或 Prompt Bridge（前端用同一個 Prompt 與解析器）。`definition` 必填；詞性、語體寫錯的值當成沒寫，不讓整份失敗。
 - **讀音**依卡片語言的標音方式（`shared/languages.ts` 的 `PRONUNCIATION_STYLES`：繁體中文注音（2026-12-19 起；漢語拼音留給簡體中文，`shared/zhuyin.ts` 可把舊的拼音轉成注音）、英文 IPA、韓文羅馬拼音；沒列出的語言照拼寫就讀得出來，Prompt 不要讀音）。AI 新增單字（`shared/cardBridge.ts`）用同一份標音方式。
-- **建議關係（翻譯、同義、同詞族、反義、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在關係列選。勾選的關係和詞義在同一次匯入寫入。
+- **建議關係（翻譯、同義、反義、同詞族、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在關係列選。勾選的關係和詞義在同一次匯入寫入。
 - 結果填進表單，不直接寫入：預設只填空的欄位，勾選後才取代已經寫的；使用者檢查後按儲存，寫入走 `/api/import`。
 
 ## 實戰練習（對話／翻譯，已實作）
@@ -105,3 +105,10 @@ interface LearningTaskRequest {
 - **結束時的回饋**：使用者說「結束」時，LLM 只輸出 JSON：`summary`、`corrections[]`（`original`、`better`、`why`）、`words[]`（`form`、`lang`、`senseId?`、`skill`：`reading`／`speaking`、`verdict`：`mastered`／`shaky`／`misused`／`unknown`、`note`、`better`）。對話裡自己說出來的是說、看懂對方的是讀；翻譯時目標語言的詞是說、來源語言的是讀。
 - **貼回與套用**：解析（格式不對的詞略過並回報）→ 對到卡庫（照抄的 senseId 優先，否則同語言同拼法的所有意思，可選）→ 預覽、勾選 → `POST /api/practice/apply`。讀＝一次複習評分（熟練＝記得、不穩＝困難、用錯／不知道＝忘了），說＝說的熟練度（+1／不變／−1／歸 0）；同一張卡取最差的判斷；封存或沒開始的卡照樣更新但維持封存。卡庫沒有的詞可以一鍵送進「AI 新增卡片」（預先填好這些詞）。回饋原文存成 `PracticeSession`。
 - `POST /api/ai/practice-review`（舊的單次審核）保留給之後的 LLM API 軌，畫面目前不用。
+
+## 閱讀出題（閱讀測驗／克漏字／句子重組，已實作）
+
+閱讀頁的即時練習與新增練習題共用 `shared/readingBridge.ts`：`buildReadingPrompt`（模式、語言、主題、題數或空格數、題型；用既有文章時附上原文、不問主題）→ 貼回 `parseReadingReply`／`parseBuildingReply` → `buildReadingSet`／`buildClozeSet`／`buildBuildingSet` 組成文章＋題目，寫入仍走交換格式匯入。即時練習先作答、交卷後才決定要不要存；新增練習題把 AI 的回答填進表單，使用者檢查後再作答或儲存。LLM API 與 Local LLM 兩軌之後接同一組 Prompt 與解析。
+
+單字卡的 Prompt（`cardBridge`、`senseFillBridge`）要求一張卡只放一個意思：不要用「或」「；」把兩個意思併進同一個定義，有幾個意思就做幾張（作者決定，2026-12-19）。
+

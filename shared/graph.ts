@@ -18,10 +18,10 @@ export interface WordSense {
 export type RelationKind = 'synonym' | 'translation' | 'antonym' | 'contrast' | 'family'
 
 /**
- * 畫面上的順序：翻譯、同義、同詞族、反義、容易混淆
- * （作者決定，2026-12-17：先看母語意思，再看同語言的近義與對立；2026-12-19：同詞族放在同義與反義之間）
+ * 畫面上的順序：翻譯、同義、反義、同詞族、容易混淆
+ * （作者決定，2026-12-17：先看母語意思，再看同語言的近義與對立；2026-12-19：同詞族放在反義下面）
  */
-export const RELATION_KINDS: readonly RelationKind[] = ['translation', 'synonym', 'family', 'antonym', 'contrast']
+export const RELATION_KINDS: readonly RelationKind[] = ['translation', 'synonym', 'antonym', 'family', 'contrast']
 
 export interface Neighbor extends WordSense {
   kind: RelationKind

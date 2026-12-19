@@ -1273,13 +1273,6 @@ button.ghost-button.small {
   font-size: 0.75rem;
 }
 
-.library-badges {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: center;
-  gap: 4px;
-}
-
 .qbank-tags {
   display: flex;
   flex-wrap: wrap;
@@ -3342,7 +3335,7 @@ button.card-front-text {
 /* 卡片狀態列裡的熟練度下拉（手動調整 Lv.0–Lv.6） */
 .mastery-select {
   flex: none;
-  width: 4.5rem;
+  width: auto;
   min-width: 4.5rem;
 }
 
@@ -3630,7 +3623,8 @@ button.bookmark:hover {
 .add-word-form input:not([type='checkbox']),
 .ai-batch-body input:not([type='checkbox']),
 .enrich-body input:not([type='checkbox']),
-.practice-form input:not([type='checkbox']) {
+.practice-form input:not([type='checkbox']),
+.reading-create input:not([type='checkbox']):not([type='radio']) {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -4497,30 +4491,116 @@ button.bookmark:hover {
   line-height: 1.6;
 }
 
-.practice-modes {
+.mode-cards {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
-  gap: var(--space-4);
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-5);
 }
 
-.practice-mode-card {
+.mode-card {
+  --tone: var(--accent);
+  --tone-soft: var(--accent-soft);
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  min-height: 15rem;
+  padding: var(--space-5) var(--space-5) var(--space-4);
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-xl);
+  background: linear-gradient(160deg, var(--bg-surface) 55%, var(--tone-soft));
+  box-shadow: var(--shadow-sm);
+  color: var(--text-primary);
+  text-align: left;
+  cursor: pointer;
+  transition:
+    transform 0.18s var(--ease),
+    box-shadow 0.18s var(--ease),
+    border-color 0.18s var(--ease);
+}
+
+.mode-card.tone-blue {
+  --tone: var(--translation);
+  --tone-soft: color-mix(in srgb, var(--translation) 14%, transparent);
+}
+
+.mode-card.tone-green {
+  --tone: var(--family);
+  --tone-soft: color-mix(in srgb, var(--family) 14%, transparent);
+}
+
+.mode-card.tone-gold {
+  --tone: var(--antonym);
+  --tone-soft: color-mix(in srgb, var(--antonym) 14%, transparent);
+}
+
+.mode-card.tone-violet {
+  --tone: var(--contrast);
+  --tone-soft: color-mix(in srgb, var(--contrast) 14%, transparent);
+}
+
+.mode-card:hover:not(:disabled) {
+  transform: translateY(-2px);
+  border-color: color-mix(in srgb, var(--tone) 40%, transparent);
+  box-shadow: var(--shadow-card);
+}
+
+.mode-card:disabled {
+  cursor: not-allowed;
+  opacity: 0.55;
+}
+
+.mode-card-icon {
   display: grid;
   place-items: center;
-  min-height: 6.5rem;
-  padding: var(--space-4);
-  border: 1px solid var(--border-strong);
-  border-radius: var(--radius-md);
-  background: var(--bg-surface);
-  color: var(--text-primary);
-  font-size: 1rem;
-  font-weight: 600;
-  cursor: pointer;
-  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+  width: 52px;
+  height: 52px;
+  margin-bottom: var(--space-3);
+  border-radius: var(--radius-lg);
+  background: var(--tone-soft);
+  color: var(--tone);
 }
 
-.practice-mode-card:hover {
-  border-color: var(--accent-border);
-  background: var(--accent-soft);
+.mode-card-title {
+  font-family: var(--font-display);
+  font-size: 1.35rem;
+  font-weight: 650;
+  letter-spacing: 0.01em;
+}
+
+.mode-card-hint {
+  max-width: 30em;
+  color: var(--text-secondary);
+  font-size: 0.88rem;
+  line-height: 1.6;
+}
+
+.mode-card-go {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: var(--space-3);
+  color: var(--text-muted);
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: color 0.18s var(--ease), gap 0.18s var(--ease);
+}
+
+.mode-card:hover:not(:disabled) .mode-card-go {
+  gap: 10px;
+  color: var(--tone);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mode-card,
+  .mode-card-go {
+    transition: none;
+  }
+  .mode-card:hover:not(:disabled) {
+    transform: none;
+  }
 }
 
 .practice-form {
@@ -5404,6 +5484,23 @@ button.danger {
   margin: 0;
 }
 
+.library-corner-tag {
+  max-width: 45%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.library-list.grid .library-corner-tag {
+  position: absolute;
+  top: var(--space-2);
+  right: var(--space-2);
+}
+
+.library-list:not(.grid) .library-corner-tag {
+  order: 9;
+  margin-left: auto;
+}
+
 .library-list.grid .library-word > .library-row > .library-open {
   align-items: center;
   gap: var(--space-2);
@@ -5688,10 +5785,17 @@ button.danger {
 }
 
 /* 詞性：卡庫清單裡定義前的小字 */
-.pos-tag {
-  margin-right: var(--space-2);
+.library-badges {
+  display: inline-flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.pos-badge {
+  background: transparent;
+  border: 1px solid var(--border-subtle);
   color: var(--text-muted);
-  font-size: 0.78rem;
 }
 
 /* 一詞多義：左邊是意思的清單（一次只看一個意思），手機上變成一排可以左右捲的格子 */
@@ -6435,4 +6539,175 @@ button.danger {
   align-items: center;
   gap: var(--space-2);
   margin: var(--space-2) 0 0;
+}
+
+/* 閱讀：模式內的標頭、新增練習題的兩組卡、即時練習、句子重組 */
+.practice-mode-name {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 650;
+}
+
+.reading-create {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.reading-group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.reading-group-title {
+  margin: var(--space-2) 0 0;
+}
+
+.reading-question {
+  gap: var(--space-3);
+  border-left: 3px solid var(--accent-border);
+}
+
+.reading-question .row {
+  gap: var(--space-2);
+}
+
+.reading-type {
+  min-width: 9rem;
+}
+
+.reading-option {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.reading-option input:not([type='radio']):not([type='checkbox']) {
+  flex: 1;
+  min-width: 0;
+}
+
+.reading-add-option {
+  align-self: flex-start;
+}
+
+.reading-add-question {
+  align-self: flex-start;
+  border-style: dashed;
+}
+
+.reading-existing {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--bg-subtle);
+}
+
+.reading-existing p {
+  margin: var(--space-2) 0 0;
+  color: var(--text-secondary);
+  font-size: 0.9rem;
+  white-space: pre-line;
+}
+
+.reading-ai summary {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-2);
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.reading-ai[open] {
+  gap: var(--space-3);
+}
+
+.reading-ai-options {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 8rem;
+  gap: var(--space-3);
+}
+
+.check-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: 0.88rem;
+  cursor: pointer;
+}
+
+.check-pill:has(input:checked) {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.pre-line {
+  white-space: pre-line;
+}
+
+.reading-report-score {
+  font-size: 1.25rem;
+  font-weight: 650;
+}
+
+.chunk-builder {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.chunk-answer,
+.chunk-bank {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.chunk-answer {
+  min-height: 3rem;
+  padding: var(--space-2) var(--space-3);
+  border: 1px dashed var(--border-strong);
+  border-radius: var(--radius-md);
+}
+
+.chunk {
+  padding: 6px 14px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  font-size: 1rem;
+  font-weight: 550;
+}
+
+.chunk.placed {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.chunk-bank .chunk:disabled {
+  opacity: 0.3;
+}
+
+@media (max-width: 640px) {
+  .reading-ai-options {
+    grid-template-columns: 1fr;
+  }
+
+  /* 手機上分頁排成一列、等寬 */
+  .practice-tracks {
+    display: grid;
+    grid-auto-columns: minmax(0, 1fr);
+    grid-auto-flow: column;
+    gap: 2px;
+  }
+
+  .practice-tracks button {
+    padding-inline: var(--space-2);
+    font-size: 0.85rem;
+    white-space: nowrap;
+  }
 }

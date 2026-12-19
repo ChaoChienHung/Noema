@@ -5,35 +5,58 @@ import {
   fillBlanks,
   questionExercise,
   questionSupportsSystemLang,
+  SENTENCE_BUILDING_TAG,
   type Exercise,
   type Response,
 } from '../../shared/exercise.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
-import { languageName } from '../../shared/languages.ts'
-import { emptyContent, type Passage, type PracticeSession, type Question } from '../../shared/model.ts'
-import { api, ApiError } from '../api.ts'
-import { Icon } from '../components/Icon.tsx'
-import type { Settings, UpdateSettings } from '../settings.ts'
-import { LangPicker } from '../components/LangPicker.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
-import { useMessages } from '../i18n.ts'
+import { languageName } from '../../shared/languages.ts'
+import { emptyContent, QUESTION_TYPES, type PracticeSession, type Question } from '../../shared/model.ts'
+import type { QuestionType } from '../../shared/questionBridge.ts'
+import { buildReadingPrompt, isCloze, parseBuildingReply, parseReadingReply, passageVisibleIn, type ReadingKind } from '../../shared/readingBridge.ts'
+import { api, ApiError } from '../api.ts'
+import { copyText } from '../clipboard.ts'
+import { ChunkBuilder } from '../components/ChunkBuilder.tsx'
+import { Icon, type IconName } from '../components/Icon.tsx'
+import { LangPicker } from '../components/LangPicker.tsx'
+import { ModeCards } from '../components/ModeCards.tsx'
+import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
+import { useMessages, useUiLang } from '../i18n.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
+import { ReadingCreate, type ReadingSet } from './ReadingCreate.tsx'
+
+type Tab = 'bank' | 'instant' | 'create'
 
 const M = defineMessages({
   'zh-Hant': {
-    intro: '閱讀測驗：以文章題組為單位作答與記分，不拆進單題複習。',
-    hideForm: '收起表單',
-    add: '新增練習題',
-    empty: (lang?: string) => `還沒有${lang ? ` ${lang} ` : ''}的閱讀文章`,
-    emptyHint: '點上方「新增練習題」開始快閃閱讀（做完再決定要不要儲存），或到「內容」匯入帶 Passage 的內容包。',
+    chooseMode: '選一種閱讀練習',
+    modes: { reading: '閱讀測驗', cloze: '克漏字', building: '句子重組' } as Record<ReadingKind, string>,
+    modeHints: {
+      reading: '讀一篇短文，回答選擇、多選、填空或簡答題，一篇一起計分。',
+      cloze: '整篇文章挖空，從上下文填回每一格：詞彙、搭配、文法一起練。',
+      building: '看一個情境，把打散的詞塊排成一句自然的回應，練語序與句型。',
+    } as Record<ReadingKind, string>,
+    allModes: '所有模式',
+    tabs: { bank: '題庫練習', instant: '即時練習', create: '新增練習題' } as Record<Tab, string>,
+    tabHints: {
+      bank: '從存好的文章與題目裡挑一組來做，成績會留下紀錄。',
+      instant: '讓 LLM 當場出一組，直接作答；做完看報告，再決定要不要存起來。',
+      create: '自己出題（或用 AI 幫忙填），先作答或直接存進題庫。',
+    } as Record<Tab, string>,
+    empty: (mode: string, lang?: string) => `還沒有${lang ? ` ${lang} ` : ''}的${mode}`,
+    emptyHint: '用「即時練習」讓 AI 出一組，或到「新增練習題」自己出；也可以到「內容」匯入內容包。',
     goPacks: '前往內容頁',
     stats: (q: number, runs: number) => `${q} 題 · 已練習 ${runs} 次`,
     latest: (c: number, t: number) => ` · 最近成績 ${c}/${t}`,
-    start: '開始閱讀測驗',
-    recent: '最近閱讀紀錄',
-    back: '返回文章列表',
+    start: '開始',
+    buildingBank: (n: number) => `題庫裡有 ${n} 題句子重組。`,
+    buildingStart: (n: number) => `隨機練 ${n} 題`,
+    buildingTitle: '句子重組',
+    recent: '最近紀錄',
+    back: '返回',
     score: (c: number, t: number) => `本次成績：${c} / ${t}`,
-    passage: '閱讀文章',
-    ephemeralTag: '快閃練習（尚未儲存）',
+    ephemeralTag: '即時練習（尚未儲存）',
     noQuestions: '這篇文章目前還沒有符合目前系統語言的題目。',
     nth: (n: number, instruction: string) => `第 ${n} 題 · ${instruction}`,
     multi: '可複選',
@@ -43,41 +66,56 @@ const M = defineMessages({
     wrong: '再看看文章細節',
     answer: '正確答案：',
     grading: '批改並記錄中…',
-    submit: (n: number) => `提交題組（共 ${n} 題）`,
-    again: '重新練習這篇文章',
-    savePractice: '儲存素材與題目',
-    discardBack: '不儲存，返回',
-    savedNotice: '已儲存這篇閱讀素材與題目。',
-    invalid: '請填寫標題、文章、第一題題幹與至少兩個選項，且正解必須完全符合其中一個選項。',
-    formTitle: '新增閱讀練習題（MCQ）',
-    formHint: '先直接作答，交卷後再決定要不要連同閱讀素材與題目一起儲存。',
-    lang: '文章的語言',
-    title: '文章標題',
-    titleHint: '例：At the Café',
-    body: '文章內容',
-    bodyHint: (lang: string) => `貼上${lang}短文…`,
-    q1: '第 1 題題目',
-    q1Hint: '根據文章，主角點了什麼？',
-    options: '選項（每行一個，至少 2 個）',
-    correct: '正確答案（須與上方某一行完全相同）',
+    submit: (n: number) => `交卷（共 ${n} 題）`,
+    again: '再做一次',
+    report: '練習報告',
+    reportLine: (c: number, t: number) => `答對 ${c} 題，共 ${t} 題（${t ? Math.round((c / t) * 100) : 0}%）`,
+    reportMissed: '答錯的題目：',
+    savePractice: '存進題庫',
+    discardBack: '不存，返回',
+    savedNotice: '已存進題庫。',
     saving: '儲存中…',
-    create: '開始快閃練習',
+    lang: '語言',
+    topic: '主題（選填）',
+    topicHint: '例：搬家、咖啡廳、科技新聞',
+    count: (kind: ReadingKind): string => (kind === 'cloze' ? '空格數' : '題數'),
+    types: '題型',
+    typeLabels: { mcq: '選擇題', multi_select: '多選題', fill_in_blank: '填空題', transform: '簡答題' } as Record<QuestionType, string>,
+    copy: '複製 Prompt',
+    copied: '已複製',
+    noClipboard: '無法存取剪貼簿，請稍後再試。',
+    paste: '貼回 LLM 的 JSON',
+    begin: '開始作答',
+    issue: (path: string, msg: string) => `${path}：${msg}`,
   },
   en: {
-    intro: 'Reading tests are answered and scored per passage, not split into the review queue.',
-    hideForm: 'Hide form',
-    add: 'New practice',
-    empty: (lang?: string) => `No ${lang ? `${lang} ` : ''}reading passages yet`,
-    emptyHint: 'Click “New practice” above for a quick reading test (save it afterwards if you want to keep it), or import a content pack in Content.',
+    chooseMode: 'Choose a reading practice',
+    modes: { reading: 'Reading comprehension', cloze: 'Cloze', building: 'Sentence building' } as Record<ReadingKind, string>,
+    modeHints: {
+      reading: 'Read a short passage and answer multiple-choice, select-all, fill-in or short-answer questions, scored together.',
+      cloze: 'A whole passage with blanks: fill each from context to practise vocabulary, collocations and grammar.',
+      building: 'Given a situation, put scrambled chunks in order to form a natural reply: word order and sentence patterns.',
+    } as Record<ReadingKind, string>,
+    allModes: 'All modes',
+    tabs: { bank: 'Saved sets', instant: 'Instant practice', create: 'New practice' } as Record<Tab, string>,
+    tabHints: {
+      bank: 'Pick a saved passage and questions; your score is recorded.',
+      instant: 'Have an LLM write a set on the spot and answer it; see the report, then decide whether to save it.',
+      create: 'Write your own (or let AI fill the form), then answer it first or save it.',
+    } as Record<Tab, string>,
+    empty: (mode: string, lang?: string) => `No ${lang ? `${lang} ` : ''}${mode} yet`,
+    emptyHint: 'Use “Instant practice” to have AI write one, or write your own in “New practice”; you can also import a content pack in Content.',
     goPacks: 'Go to Content',
     stats: (q: number, runs: number) => `${q} question${q === 1 ? '' : 's'} · practiced ${runs} time${runs === 1 ? '' : 's'}`,
     latest: (c: number, t: number) => ` · last score ${c}/${t}`,
-    start: 'Start reading test',
-    recent: 'Recent reading',
-    back: 'Back to passages',
+    start: 'Start',
+    buildingBank: (n: number) => `${n} sentence-building item${n === 1 ? '' : 's'} saved.`,
+    buildingStart: (n: number) => `Practise ${n} at random`,
+    buildingTitle: 'Sentence building',
+    recent: 'Recent',
+    back: 'Back',
     score: (c: number, t: number) => `Score: ${c} / ${t}`,
-    passage: 'Passage',
-    ephemeralTag: 'Quick practice (unsaved)',
+    ephemeralTag: 'Instant practice (unsaved)',
     noQuestions: 'This passage has no questions for the current system language yet.',
     nth: (n: number, instruction: string) => `Question ${n} · ${instruction}`,
     multi: 'Choose all that apply',
@@ -88,26 +126,32 @@ const M = defineMessages({
     answer: 'Answer: ',
     grading: 'Grading and saving…',
     submit: (n: number) => `Submit (${n} question${n === 1 ? '' : 's'})`,
-    again: 'Practice this passage again',
-    savePractice: 'Save passage & questions',
+    again: 'Try again',
+    report: 'Report',
+    reportLine: (c: number, t: number) => `${c} of ${t} correct (${t ? Math.round((c / t) * 100) : 0}%)`,
+    reportMissed: 'Missed: ',
+    savePractice: 'Save to bank',
     discardBack: 'Discard & go back',
-    savedNotice: 'Saved passage and questions to Vault.',
-    invalid: 'Fill in the title, passage, first question and at least two options; the answer must match one option exactly.',
-    formTitle: 'New reading practice (multiple choice)',
-    formHint: 'Take the quiz first, then decide whether to save the passage and questions.',
-    lang: 'Passage language',
-    title: 'Title',
-    titleHint: 'e.g. At the Café',
-    body: 'Passage',
-    bodyHint: (lang: string) => `Paste a short text in ${lang}…`,
-    q1: 'Question 1',
-    q1Hint: 'According to the passage, what did they order?',
-    options: 'Options (one per line, at least 2)',
-    correct: 'Answer (must match one line above exactly)',
+    savedNotice: 'Saved to the bank.',
     saving: 'Saving…',
-    create: 'Start quick practice',
+    lang: 'Language',
+    topic: 'Topic (optional)',
+    topicHint: 'e.g. moving house, a café, tech news',
+    count: (kind: ReadingKind): string => (kind === 'cloze' ? 'Blanks' : 'Questions'),
+    types: 'Question types',
+    typeLabels: { mcq: 'Multiple choice', multi_select: 'Select all', fill_in_blank: 'Fill in the blank', transform: 'Short answer' } as Record<QuestionType, string>,
+    copy: 'Copy prompt',
+    copied: 'Copied',
+    noClipboard: "Can't access the clipboard. Try again later.",
+    paste: "Paste the LLM's JSON",
+    begin: 'Start answering',
+    issue: (path: string, msg: string) => `${path}: ${msg}`,
   },
 })
+
+const MODE_ICONS: Record<ReadingKind, IconName> = { reading: 'book', cloze: 'edit', building: 'grid' }
+const MODE_TONES = { reading: 'accent', cloze: 'green', building: 'violet' } as const
+const BUILDING_RUN = 10
 
 interface Props {
   graph: ContentGraph
@@ -125,141 +169,166 @@ interface GradedQuestion {
   correctAnswer: string
 }
 
+const isBuilding = (q: Question) => q.tags.includes(SENTENCE_BUILDING_TAG)
+
 /**
- * 閱讀測驗（題組模式，零 AI 依賴）：
- * 以「文章（Passage）+ 題組」為單位一次作答與計分，紀錄存於 practiceSessions（不進複習排程）。
+ * 閱讀（零 AI 依賴的題庫練習＋用 Prompt Bridge 的即時練習與出題）。
+ * 先選模式（閱讀測驗、克漏字、句子重組），再選題庫練習、即時練習或新增練習題。
+ * 一組題目一起作答與計分，紀錄存在 practiceSessions（不進複習排程）。
+ * 系統語言：只顯示這個系統語言看得到的題目；文章有看得到的題目才顯示（passageVisibleIn）。
  */
 export function ReadingView({ graph, practiceSessions, settings, updateSettings, onChange, onOpenPacks }: Props) {
   const m = useMessages(M)
   const { langs, systemLang } = settings
-  const [activeId, setActiveId] = useState<string>()
-  const [ephemeral, setEphemeral] = useState<{ passage: Passage; questions: Question[] }>()
-  const [creating, setCreating] = useState(false)
+  const [mode, setMode] = useState<ReadingKind>()
+  const [tab, setTab] = useState<Tab>('bank')
+  const [run, setRun] = useState<{ set: ReadingSet; ephemeral: boolean }>()
 
+  const visibleQuestions = useMemo(
+    () => graph.content.questions.filter((q) => langs.includes(q.lang) && questionSupportsSystemLang(q, systemLang)),
+    [graph, langs, systemLang],
+  )
   const passages = useMemo(
-    () => graph.content.passages.filter((p) => langs.includes(p.lang)),
-    [graph, langs],
+    () => graph.content.passages.filter((p) => langs.includes(p.lang) && passageVisibleIn(p, visibleQuestions, systemLang)),
+    [graph, langs, visibleQuestions, systemLang],
   )
   const questionsByPassage = useMemo(() => {
     const map = new Map<string, Question[]>()
-    for (const q of graph.content.questions) {
-      if (!q.passageId || !langs.includes(q.lang) || !questionSupportsSystemLang(q, systemLang)) continue
-      const list = map.get(q.passageId) ?? []
-      list.push(q)
-      map.set(q.passageId, list)
+    for (const q of visibleQuestions) {
+      if (!q.passageId) continue
+      map.set(q.passageId, [...(map.get(q.passageId) ?? []), q])
     }
     return map
-  }, [graph, langs, systemLang])
+  }, [visibleQuestions])
+  const buildingQuestions = useMemo(() => visibleQuestions.filter((q) => isBuilding(q) && !q.passageId), [visibleQuestions])
+  const history = useMemo(() => practiceSessions.filter((s) => s.mode === 'reading' && langs.includes(s.lang)), [practiceSessions, langs])
 
-  const readingHistory = useMemo(
-    () => practiceSessions.filter((s) => s.mode === 'reading' && langs.includes(s.lang)),
-    [practiceSessions, langs],
-  )
-
-  const activePassage = passages.find((p) => p.id === activeId)
-  if (ephemeral) {
-    return (
-      <PassageRunner
-        passage={ephemeral.passage}
-        questions={ephemeral.questions}
-        graph={graph}
-        settings={settings}
-        ephemeral
-        onBack={() => setEphemeral(undefined)}
-        onSaved={async () => {
-          await onChange()
-        }}
-      />
-    )
+  const save = async (set: ReadingSet) => {
+    await api.importContent(toExchangeFile({ ...emptyContent(), passages: set.passage ? [set.passage] : [], questions: set.questions }))
+    await onChange()
   }
-  if (activePassage) {
+
+  if (run) {
     return (
       <PassageRunner
-        passage={activePassage}
-        questions={questionsByPassage.get(activePassage.id) ?? []}
+        set={run.set}
         graph={graph}
         settings={settings}
-        onBack={() => setActiveId(undefined)}
+        ephemeral={run.ephemeral}
+        onBack={() => setRun(undefined)}
+        onSaveSet={save}
         onSaved={onChange}
       />
     )
   }
 
+  if (!mode)
+    return (
+      <ModeCards
+        label={m.chooseMode}
+        cards={(['reading', 'cloze', 'building'] as const).map((k) => ({ id: k, title: m.modes[k], hint: m.modeHints[k], icon: MODE_ICONS[k], tone: MODE_TONES[k] }))}
+        onPick={(k) => {
+          setMode(k)
+          setTab('bank')
+        }}
+      />
+    )
+
+  const modePassages = passages.filter((p) => (mode === 'cloze' ? isCloze(p) : !isCloze(p)))
+  const modeIds = new Set(modePassages.map((p) => p.id))
+  const modeHistory = history.filter((s) => (mode === 'building' ? !s.passageId : s.passageId && modeIds.has(s.passageId)))
+
   return (
     <section className="reading">
-      <div className="row spread">
-        <div>
-          <p className="muted small">
-            {m.intro}
-          </p>
+      <div className="practice-intro panel">
+        <div className="row spread wrap">
+          <button type="button" className="link" onClick={() => setMode(undefined)}>
+            <Icon name="back" size={15} /> {m.allModes}
+          </button>
+          <span className="practice-mode-name">
+            <Icon name={MODE_ICONS[mode]} size={16} /> {m.modes[mode]}
+          </span>
         </div>
-        <button className={creating ? '' : 'primary'} onClick={() => setCreating((v) => !v)}>
-          {creating ? m.hideForm : m.add}
-        </button>
+        <div className="segmented practice-tracks" role="tablist">
+          {(['bank', 'instant', 'create'] as const).map((t) => (
+            <button key={t} type="button" role="tab" aria-selected={tab === t} className={tab === t ? 'active' : ''} onClick={() => setTab(t)}>
+              {m.tabs[t]}
+            </button>
+          ))}
+        </div>
+        <p className="muted small">{m.tabHints[tab]}</p>
       </div>
 
-      {creating && (
-        <QuickPassageForm
-          initialLang={settings.lastLang}
-          onLang={(lastLang) => updateSettings({ lastLang })}
-          systemLang={systemLang}
-          onStart={(draft) => {
-            setCreating(false)
-            setEphemeral(draft)
-          }}
+      {tab === 'instant' && (
+        <InstantForm kind={mode} settings={settings} updateSettings={updateSettings} onStart={(set) => setRun({ set, ephemeral: true })} />
+      )}
+
+      {tab === 'create' && (
+        <ReadingCreate
+          key={mode}
+          kind={mode}
+          passages={passages.filter((p) => !isCloze(p))}
+          settings={settings}
+          updateSettings={updateSettings}
+          onTry={(set) => setRun({ set, ephemeral: true })}
+          onSave={save}
         />
       )}
 
-      {passages.length === 0 ? (
-        <div className="empty-state">
-          <span className="empty-icon">
-            <Icon name="package" size={28} />
-          </span>
-          <h2>{m.empty(langs.length === 1 ? languageName(langs[0]) : undefined)}</h2>
-          <p className="muted">{m.emptyHint}</p>
-          <div className="row">
-            {!creating && (
-              <button className="primary" onClick={() => setCreating(true)}>
-                {m.add}
+      {tab === 'bank' &&
+        (mode === 'building' ? (
+          buildingQuestions.length === 0 ? (
+            <EmptyBank mode={m.modes[mode]} langs={langs} onPacks={onOpenPacks} onInstant={() => setTab('instant')} />
+          ) : (
+            <div className="panel row spread wrap">
+              <p>{m.buildingBank(buildingQuestions.length)}</p>
+              <button
+                className="primary"
+                onClick={() => {
+                  const picked = [...buildingQuestions].sort(() => Math.random() - 0.5).slice(0, BUILDING_RUN)
+                  setRun({ set: { questions: picked }, ephemeral: false })
+                }}
+              >
+                {m.buildingStart(Math.min(BUILDING_RUN, buildingQuestions.length))}
               </button>
-            )}
-            <button onClick={onOpenPacks}>{m.goPacks}</button>
-          </div>
-        </div>
-      ) : (
-        <div className="passage-list">
-          {passages.map((p) => {
-            const qs = questionsByPassage.get(p.id) ?? []
-            const runs = readingHistory.filter((s) => s.passageId === p.id)
-            const latest = runs[0]
-            return (
-              <article key={p.id} className="panel passage-card">
-                <div className="row spread">
-                  <div>
-                    <h3>{p.title}</h3>
-                    <p className="muted small">
-                      {m.stats(qs.length, runs.length)}
-                      {latest?.score ? m.latest(latest.score.correct, latest.score.total) : ''}
-                    </p>
+            </div>
+          )
+        ) : modePassages.length === 0 ? (
+          <EmptyBank mode={m.modes[mode]} langs={langs} onPacks={onOpenPacks} onInstant={() => setTab('instant')} />
+        ) : (
+          <div className="passage-list">
+            {modePassages.map((p) => {
+              const qs = questionsByPassage.get(p.id) ?? []
+              const runs = history.filter((s) => s.passageId === p.id)
+              const latest = runs[0]
+              return (
+                <article key={p.id} className="panel passage-card">
+                  <div className="row spread">
+                    <div>
+                      <h3 lang={p.lang}>{p.title}</h3>
+                      <p className="muted small">
+                        {languageName(p.lang)} · {m.stats(mode === 'cloze' ? (qs[0]?.prompt.match(/\{\{/g)?.length ?? 0) : qs.length, runs.length)}
+                        {latest?.score ? m.latest(latest.score.correct, latest.score.total) : ''}
+                      </p>
+                    </div>
+                    <button className="primary" onClick={() => setRun({ set: { passage: p, questions: qs }, ephemeral: false })}>
+                      {m.start}
+                    </button>
                   </div>
-                  <button className="primary" onClick={() => setActiveId(p.id)}>
-                    {m.start}
-                  </button>
-                </div>
-                <p className="passage-snippet" lang={p.lang}>
-                  {p.body.length > 140 ? `${p.body.slice(0, 140)}…` : p.body}
-                </p>
-              </article>
-            )
-          })}
-        </div>
-      )}
+                  <p className="passage-snippet" lang={p.lang}>
+                    {p.body.length > 140 ? `${p.body.slice(0, 140)}…` : p.body}
+                  </p>
+                </article>
+              )
+            })}
+          </div>
+        ))}
 
-      {readingHistory.length > 0 && (
+      {tab === 'bank' && modeHistory.length > 0 && (
         <div className="panel">
           <h3>{m.recent}</h3>
           <ul className="session-list">
-            {readingHistory.slice(0, 8).map((s) => (
+            {modeHistory.slice(0, 8).map((s) => (
               <li key={s.id} className="session-row">
                 <div>
                   <strong>{s.title}</strong>
@@ -279,25 +348,46 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
   )
 }
 
+function EmptyBank({ mode, langs, onPacks, onInstant }: { mode: string; langs: string[]; onPacks: () => void; onInstant: () => void }) {
+  const m = useMessages(M)
+  return (
+    <div className="empty-state">
+      <span className="empty-icon">
+        <Icon name="package" size={28} />
+      </span>
+      <h2>{m.empty(mode, langs.length === 1 ? languageName(langs[0]) : undefined)}</h2>
+      <p className="muted">{m.emptyHint}</p>
+      <div className="row">
+        <button className="primary" onClick={onInstant}>
+          {m.tabs.instant}
+        </button>
+        <button onClick={onPacks}>{m.goPacks}</button>
+      </div>
+    </div>
+  )
+}
+
 function PassageRunner({
-  passage,
-  questions,
+  set,
   graph,
   settings,
   ephemeral = false,
   onBack,
+  onSaveSet,
   onSaved,
 }: {
-  passage: Passage
-  questions: Question[]
+  set: ReadingSet
   graph: ContentGraph
   settings: Settings
-  /** 快閃練習：尚未存進 Vault，交卷後才由使用者決定是否連同素材與題目一起儲存 */
+  /** 即時練習：尚未存進 Vault，交卷後才由使用者決定是否連同文章與題目一起儲存 */
   ephemeral?: boolean
   onBack: () => void
+  onSaveSet: (set: ReadingSet) => Promise<void>
   onSaved: () => Promise<void>
 }) {
   const m = useMessages(M)
+  const { passage, questions } = set
+  const title = passage?.title ?? m.buildingTitle
   const exercises = useMemo(
     () => questions.map((q) => ({ question: q, exercise: questionExercise(q, { graph, systemLang: settings.systemLang }) })),
     [questions, graph, settings.systemLang],
@@ -310,6 +400,8 @@ function PassageRunner({
   const [saved, setSaved] = useState(!ephemeral)
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
+  /** 重做時換 key，讓詞塊清空 */
+  const [round, setRound] = useState(0)
 
   async function submitSet() {
     if (busy || exercises.length === 0) return
@@ -344,11 +436,11 @@ function PassageRunner({
     try {
       await api.savePracticeSession({
         mode: 'reading',
-        lang: passage.lang,
+        lang: passage?.lang ?? questions[0].lang,
         systemLang: settings.systemLang,
-        title: passage.title,
-        passageId: passage.id,
-        senseIds: passage.senseIds,
+        title,
+        ...(passage ? { passageId: passage.id } : {}),
+        senseIds: passage?.senseIds ?? [...new Set(questions.flatMap((q) => q.senseIds))],
         score: { correct: correctCount, total: results.length },
         reviewSource: 'static',
       })
@@ -365,21 +457,15 @@ function PassageRunner({
     setBusy(true)
     setError(undefined)
     try {
-      await api.importContent(
-        toExchangeFile({
-          ...emptyContent(),
-          passages: [passage],
-          questions,
-        }),
-      )
+      await onSaveSet(set)
       if (graded) {
         await api.savePracticeSession({
           mode: 'reading',
-          lang: passage.lang,
+          lang: passage?.lang ?? questions[0].lang,
           systemLang: settings.systemLang,
-          title: passage.title,
-          passageId: passage.id,
-          senseIds: passage.senseIds,
+          title,
+          ...(passage ? { passageId: passage.id } : {}),
+          senseIds: passage?.senseIds ?? [...new Set(questions.flatMap((q) => q.senseIds))],
           score: { correct: graded.filter((r) => r.correct).length, total: graded.length },
           reviewSource: 'static',
         })
@@ -400,6 +486,7 @@ function PassageRunner({
     setWrites({})
     setGraded(undefined)
     setError(undefined)
+    setRound((r) => r + 1)
   }
 
   const score = graded ? { correct: graded.filter((r) => r.correct).length, total: graded.length } : undefined
@@ -418,18 +505,41 @@ function PassageRunner({
         )}
       </div>
 
-      <article className="panel passage-article">
-        <p className="card-kicker">
-          {languageName(passage.lang)} · {m.passage}
-          {!saved ? ` · ${m.ephemeralTag}` : ''}
-        </p>
-        <h2 lang={passage.lang}>{passage.title}</h2>
-        <div className="passage-body" lang={passage.lang}>
-          {passage.body.split(/\n+/).map((para, i) => (
-            <p key={i}>{para}</p>
-          ))}
+      {passage && !isCloze(passage) ? (
+        <article className="panel passage-article">
+          <p className="card-kicker">
+            {languageName(passage.lang)}
+            {!saved ? ` · ${m.ephemeralTag}` : ''}
+          </p>
+          <h2 lang={passage.lang}>{passage.title}</h2>
+          <div className="passage-body" lang={passage.lang}>
+            {passage.body.split(/\n+/).map((para, i) => (
+              <p key={i}>{para}</p>
+            ))}
+          </div>
+        </article>
+      ) : (
+        <div>
+          <p className="card-kicker">
+            {languageName(passage?.lang ?? questions[0]?.lang ?? '')}
+            {!saved ? ` · ${m.ephemeralTag}` : ''}
+          </p>
+          <h2 lang={passage?.lang}>{title}</h2>
         </div>
-      </article>
+      )}
+
+      {graded && score && (
+        <div className="panel reading-report" role="status">
+          <h3>{m.report}</h3>
+          <p className="reading-report-score tabular">{m.reportLine(score.correct, score.total)}</p>
+          {score.correct < score.total && (
+            <p className="muted small">
+              {m.reportMissed}
+              {graded.flatMap((g, i) => (g.correct ? [] : [`#${i + 1}`])).join('、')}
+            </p>
+          )}
+        </div>
+      )}
 
       {exercises.length === 0 ? (
         <div className="panel">
@@ -556,7 +666,22 @@ function PassageRunner({
                   </p>
                 )}
 
-                {exercise.kind === 'write' && (
+                {exercise.kind === 'write' && exercise.chunks && (
+                  <>
+                    <div className="exercise-prompt sentence" lang={exercise.lang}>
+                      {exercise.prompt}
+                    </div>
+                    <ChunkBuilder
+                      key={`${question.id}-${round}`}
+                      chunks={exercise.chunks}
+                      lang={exercise.lang}
+                      disabled={Boolean(outcome)}
+                      onChange={(v) => setWrites((prev) => ({ ...prev, [question.id]: v }))}
+                    />
+                  </>
+                )}
+
+                {exercise.kind === 'write' && !exercise.chunks && (
                   <>
                     <div className="exercise-prompt sentence" lang={exercise.lang}>
                       {exercise.prompt}
@@ -623,98 +748,104 @@ function PassageRunner({
   )
 }
 
-function QuickPassageForm({
-  initialLang,
-  onLang,
-  systemLang,
+/** 即時練習：讓 LLM 當場出一組（Prompt Bridge），貼回就直接作答；做完再決定要不要存。 */
+function InstantForm({
+  kind,
+  settings,
+  updateSettings,
   onStart,
 }: {
-  initialLang: string
-  onLang: (lang: string) => void
-  systemLang: string
-  onStart: (draft: { passage: Passage; questions: Question[] }) => void
+  kind: ReadingKind
+  settings: Settings
+  updateSettings: UpdateSettings
+  onStart: (set: ReadingSet) => void
 }) {
   const m = useMessages(M)
-  const [learnLang, setLearnLang] = useState(initialLang)
-  const [title, setTitle] = useState('')
-  const [body, setBody] = useState('')
-  const [prompt, setPrompt] = useState('')
-  const [optionsText, setOptionsText] = useState('')
-  const [answer, setAnswer] = useState('')
+  const uiLang = useUiLang()
+  const { systemLang } = settings
+  const [lang, setLang] = useState(settings.lastLang)
+  const [topic, setTopic] = useState('')
+  const [count, setCount] = useState(kind === 'cloze' ? 8 : kind === 'building' ? 6 : 4)
+  const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
+  const [copied, setCopied] = useState(false)
+  const [reply, setReply] = useState('')
   const [error, setError] = useState<string>()
+  const max = kind === 'cloze' ? 20 : kind === 'building' ? 15 : 10
 
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
-    const options = optionsText
-      .split('\n')
-      .map((s) => s.trim())
-      .filter(Boolean)
-    if (!title.trim() || !body.trim() || !prompt.trim() || options.length < 2 || !options.includes(answer.trim())) {
-      setError(m.invalid)
+  const copyPrompt = async () => {
+    const text = buildReadingPrompt({ kind, lang, systemLang, topic, count, types: kind === 'reading' ? types : undefined }, uiLang)
+    if (!(await copyText(text))) {
+      setError(m.noClipboard)
+      return false
+    }
+    setCopied(true)
+    window.setTimeout(() => setCopied(false), 2000)
+    return true
+  }
+
+  const begin = () => {
+    const r = kind === 'building' ? parseBuildingReply(reply, { lang, systemLang }) : parseReadingReply(reply, { kind, lang, systemLang })
+    if (!r.ok) {
+      setError(r.issues.map((i) => m.issue(i.path, i.message)).join('\n'))
       return
     }
-    const slug = `${Date.now().toString(36)}`
-    const passageId = `pas.${learnLang}.${slug}`
-    const questionId = `q.${learnLang}.manual.${slug}`
     setError(undefined)
-    onStart({
-      passage: { id: passageId, lang: learnLang, title: title.trim(), body: body.trim(), senseIds: [], tags: [] },
-      questions: [
-        {
-          id: questionId,
-          type: 'mcq',
-          lang: learnLang,
-          systemLang,
-          prompt: prompt.trim(),
-          options,
-          answer: answer.trim(),
-          passageId,
-          senseIds: [],
-          source: 'manual',
-          tags: [],
-        },
-      ],
-    })
+    onStart({ passage: 'passage' in r ? (r.passage as ReadingSet['passage']) : undefined, questions: r.questions })
   }
 
   return (
-    <form className="panel" onSubmit={submit}>
-      <h3>{m.formTitle}</h3>
-      <p className="muted small">{m.formHint}</p>
+    <div className="panel practice-form">
       <LangPicker
         label={m.lang}
-        value={learnLang}
-        onChange={(lang) => {
-          setLearnLang(lang)
-          onLang(lang)
+        value={lang}
+        onChange={(l) => {
+          setLang(l)
+          updateSettings({ lastLang: l })
         }}
       />
+      <div className="reading-ai-options">
+        <label className="field">
+          <span className="field-label">{m.topic}</span>
+          <input value={topic} placeholder={m.topicHint} onChange={(e) => setTopic(e.target.value)} />
+        </label>
+        <label className="field">
+          <span className="field-label">{m.count(kind)}</span>
+          <input type="number" min={1} max={max} value={count} onChange={(e) => setCount(Math.max(1, Math.min(max, Number(e.target.value) || 1)))} />
+        </label>
+      </div>
+      {kind === 'reading' && (
+        <div className="field">
+          <span className="field-label">{m.types}</span>
+          <div className="row wrap">
+            {QUESTION_TYPES.map((t) => (
+              <label key={t} className="check-pill">
+                <input
+                  type="checkbox"
+                  checked={types.includes(t)}
+                  onChange={(e) => setTypes(e.target.checked ? [...types, t] : types.length > 1 ? types.filter((x) => x !== t) : types)}
+                />
+                {m.typeLabels[t]}
+              </label>
+            ))}
+          </div>
+        </div>
+      )}
+      <div className="row wrap">
+        <button type="button" className="primary" onClick={() => void copyPrompt()}>
+          <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? m.copied : m.copy}
+        </button>
+        <OpenLlmButtons onCopy={copyPrompt} />
+      </div>
       <label className="field">
-        <span>{m.title}</span>
-        <input value={title} onChange={(e) => setTitle(e.target.value)} placeholder={m.titleHint} />
+        <span className="field-label">{m.paste}</span>
+        <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
       </label>
-      <label className="field">
-        <span>{m.body}</span>
-        <textarea rows={4} value={body} onChange={(e) => setBody(e.target.value)} placeholder={m.bodyHint(languageName(learnLang))} />
-      </label>
-      <label className="field">
-        <span>{m.q1}</span>
-        <input value={prompt} onChange={(e) => setPrompt(e.target.value)} placeholder={m.q1Hint} />
-      </label>
-      <label className="field">
-        <span>{m.options}</span>
-        <textarea rows={3} value={optionsText} onChange={(e) => setOptionsText(e.target.value)} placeholder={'Coffee\nTea\nJuice'} />
-      </label>
-      <label className="field">
-        <span>{m.correct}</span>
-        <input value={answer} onChange={(e) => setAnswer(e.target.value)} placeholder="Coffee" />
-      </label>
-      {error && <p className="error-text">{error}</p>}
+      {error && <p className="error-text pre-line">{error}</p>}
       <div className="row">
-        <button className="primary" type="submit">
-          {m.create}
+        <button type="button" className="primary" disabled={!reply.trim()} onClick={begin}>
+          {m.begin}
         </button>
       </div>
-    </form>
+    </div>
   )
 }

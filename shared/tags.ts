@@ -2,9 +2,9 @@ import { LANGUAGES } from './languages.ts'
 
 /**
  * 標籤（tag）：使用者自己建立的群組（例：GRE、旅遊、國文），一張卡可以有好幾個。
- * 系統自動加的標籤（新增方式、語言名稱）只是紀錄，不顯示成標籤、也不出現在篩選裡。
+ * 系統自動加的標籤（新增方式、語言名稱、閱讀的模式：cloze、sentence-building）只是紀錄，不顯示成標籤、也不出現在篩選裡。
  */
-export const AUTO_TAGS: ReadonlySet<string> = new Set(['ai-made', 'manual'])
+export const AUTO_TAGS: ReadonlySet<string> = new Set(['ai-made', 'manual', 'cloze', 'sentence-building'])
 
 const LANGUAGE_NAMES: ReadonlySet<string> = new Set(LANGUAGES.map((l) => l.name))
 

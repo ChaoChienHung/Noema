@@ -13,6 +13,7 @@ import { AddWord } from '../components/AddWord.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { LangPicker } from '../components/LangPicker.tsx'
+import { ModeCards } from '../components/ModeCards.tsx'
 import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import { Select } from '../components/Select.tsx'
 import { useMessages, useUiLang } from '../i18n.ts'
@@ -183,13 +184,11 @@ export function PracticeView({ graph, progress, practiceSessions, settings, upda
 
   if (!mode)
     return (
-      <section className="practice-modes" aria-label={m.chooseMode}>
-        {(['dialogue', 'translation'] as const).map((k) => (
-          <button key={k} type="button" className="practice-mode-card" title={m.modeHints[k]} onClick={() => setMode(k)}>
-            {m.modes[k]}
-          </button>
-        ))}
-      </section>
+      <ModeCards
+        label={m.chooseMode}
+        cards={(['dialogue', 'translation'] as const).map((k) => ({ id: k, title: m.modes[k], hint: m.modeHints[k], icon: MODE_ICONS[k], tone: k === 'translation' ? 'blue' : 'accent' }))}
+        onPick={setMode}
+      />
     )
 
   const history = sessions.filter((s) => s.mode === mode)
@@ -326,7 +325,7 @@ function PracticeSessionForm({ mode, graph, progress, settings, updateSettings, 
         const state = states.get(senseKey(w.sense.id))
         return { w, speaking: state?.speaking ?? 0, reading: masteryOf(state) }
       })
-    rows.sort((a, b) => a.speaking - b.speaking || a.reading - b.reading || a.w.lexeme.form.localeCompare(b.w.lexeme.form))
+    rows.sort((a, b) => a.speaking - b.speaking || a.w.lexeme.form.localeCompare(b.w.lexeme.form))
     return rows
   }, [graph, targetLang, states])
 

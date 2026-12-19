@@ -1,0 +1,318 @@
+/**
+ * 閱讀練習的出題 Prompt 與解析：閱讀測驗（文章＋題組）與克漏字（文章本身挖空）。
+ * 即時練習與「新增練習題」的 AI 生成共用；手動新增也用同一個組裝方式（buildReadingSet），寫入仍走交換格式。
+ *
+ * 克漏字不另外加題型：存成一篇標了 `cloze` 的文章（內文把空格顯示成＿＿，給列表預覽）＋一題 fill_in_blank（題幹是含 {{答案}} 的全文）。
+ * 句子重組也不另外加題型：標了 `sentence-building` 的改寫題（見 shared/exercise.ts 的 SENTENCE_BUILDING_TAG），不掛文章。
+ *
+ * 系統語言：每一題都帶著目前系統語言的 instruction（以語言為鍵），決定哪些系統語言看得到它；畫面上不顯示這個語言。
+ * 文章本身沒有系統語言欄位，有這個系統語言看得到的題目才顯示（passageVisibleIn）。
+ */
+import { z } from 'zod'
+import { defineMessages, messagesFor, uiLangOf, type UiLang } from './i18n.ts'
+import { languageName } from './languages.ts'
+import { BLANK_PATTERN, type Passage, type Question } from './model.ts'
+import { buildingChunks, DEFAULT_INSTRUCTION, SENTENCE_BUILDING_TAG } from './exercise.ts'
+import { questionSupportsSystemLang } from './questionText.ts'
+import { extractJson, parseQuestionReply, QUESTION_TYPE_LABELS, type QuestionType } from './questionBridge.ts'
+import type { ValidationIssue } from './exchange.ts'
+
+/** 克漏字文章的標籤 */
+export const CLOZE_TAG = 'cloze'
+
+export const isCloze = (passage: Pick<Passage, 'tags'>) => passage.tags.includes(CLOZE_TAG)
+
+export type ReadingKind = 'reading' | 'cloze' | 'building'
+
+export interface ReadingPromptOptions {
+  kind: ReadingKind
+  lang: string
+  systemLang: string
+  topic?: string
+  level?: string
+  /** 閱讀測驗是題數，克漏字是空格數 */
+  count: number
+  /** 閱讀測驗的題型 */
+  types?: QuestionType[]
+  /** 想用到的詞 */
+  words?: string[]
+  /** 用既有的文章出題；沒有就請 LLM 寫一篇 */
+  passage?: Pick<Passage, 'title' | 'body'>
+}
+
+const P = defineMessages({
+  'zh-Hant': {
+    readingNew: (lang: string, system: string) => `你是 ${lang} 閱讀測驗的出題老師。請替母語是 ${system} 的學習者寫一篇短文，並依文章出題。`,
+    readingOld: (lang: string, system: string) => `你是 ${lang} 閱讀測驗的出題老師。請替母語是 ${system} 的學習者依下面這篇文章出題。`,
+    clozeNew: (lang: string, system: string) => `你是 ${lang} 克漏字測驗的出題老師。請替母語是 ${system} 的學習者寫一篇短文並挖空。`,
+    clozeOld: (lang: string, system: string) => `你是 ${lang} 克漏字測驗的出題老師。請替母語是 ${system} 的學習者把下面這篇文章挖空。`,
+    needs: '## 要求',
+    topic: (t: string) => `- 主題：${t}`,
+    anyTopic: '- 主題：不限，挑日常、有趣的題材。',
+    level: (l: string) => `- 程度：${l}`,
+    anyLevel: '- 程度：中級，句子自然、不要太艱澀。',
+    count: (n: number) => `- 題數：${n} 題`,
+    blanks: (n: number) => `- 空格數：${n} 個`,
+    types: (list: string) => `- 題型：${list}（可以混用）`,
+    words: (list: string) => `- 文章裡盡量自然地用到這些詞：${list}`,
+    article: '## 文章',
+    rules: '## 規則',
+    readingRules: (lang: string, explain: string) => [
+      `1. 文章、題目的句子、選項與答案用 ${lang}；instruction 與 explanation 用${explain}。`,
+      '2. 每一題都要讀懂文章才答得出來，答案在文章裡找得到根據；不要出常識就能答的題。',
+      '3. 題型格式：',
+      '   - mcq：prompt、options（3–4 個，長度相近、都說得通）、answer（等於其中一個選項）',
+      '   - multi_select：prompt、options、answers（一個以上，都等於選項）',
+      '   - fill_in_blank：prompt 是一句話，用 {{答案}} 挖空；可接受的寫法用 | 分隔',
+      '   - transform（簡答）：prompt 是問題，answer 是標準答案；可接受的寫法用 | 分隔',
+      '   - 每題都寫 explanation：一句話說明答案在文章哪裡。',
+    ],
+    clozeRules: (lang: string, explain: string) => [
+      `1. 文章用 ${lang}；空格用 {{答案}}，可接受的寫法用 | 分隔（第一個是標準答案）。`,
+      '2. 只挖考得出能力的地方（詞彙、搭配、文法、連接詞），答案要能從上下文唯一判斷；不要挖專有名詞或數字。',
+      '3. 空格平均分布在全文，不要連著挖。',
+      `4. explanation 用${explain}寫 1–3 句：這篇考了哪些重點。`,
+    ],
+    buildingIntro: (lang: string, system: string) => `你是 ${lang} 句子重組（sentence building）的出題老師。請替母語是 ${system} 的學習者出題：每題給一個情境（例如對方說的一句話），學習者要把打散的詞塊排成一句自然的回應。`,
+    buildingRules: (lang: string, explain: string) => [
+      `1. prompt（情境）與 answer 用 ${lang}；explanation 用${explain}。`,
+      '2. answer 是正確的完整句子，用 / 切成 4–8 個詞塊（片語可以放同一塊），例：I / went to / the market / yesterday。',
+      '3. 只有一種排法自然時只寫一個；真的有其他自然排法才用 | 接著寫（同樣的詞塊）。',
+      '4. 練的是語序、文法與搭配；每題的句型不要重複。',
+      '5. explanation 用一句話說明語序重點。',
+    ],
+    output: '只輸出 JSON（放在 ```json 區塊裡），不要其他文字：',
+    explain: (lang: string) => ` ${lang} `,
+    paragraphs: '段落之間用 \\n 分隔',
+  },
+  en: {
+    readingNew: (lang: string, system: string) => `You write ${lang} reading-comprehension tests. Write a short passage for a learner whose native language is ${system}, then write questions on it.`,
+    readingOld: (lang: string, system: string) => `You write ${lang} reading-comprehension tests. Write questions on the passage below for a learner whose native language is ${system}.`,
+    clozeNew: (lang: string, system: string) => `You write ${lang} cloze tests. Write a short passage for a learner whose native language is ${system} and blank out words.`,
+    clozeOld: (lang: string, system: string) => `You write ${lang} cloze tests. Blank out words in the passage below for a learner whose native language is ${system}.`,
+    needs: '## Requirements',
+    topic: (t: string) => `- Topic: ${t}`,
+    anyTopic: '- Topic: anything; pick something everyday and interesting.',
+    level: (l: string) => `- Level: ${l}`,
+    anyLevel: '- Level: intermediate; natural sentences, not too hard.',
+    count: (n: number) => `- Questions: ${n}`,
+    blanks: (n: number) => `- Blanks: ${n}`,
+    types: (list: string) => `- Question types: ${list} (mix them)`,
+    words: (list: string) => `- Use these words naturally in the passage: ${list}`,
+    article: '## Passage',
+    rules: '## Rules',
+    readingRules: (lang: string, explain: string) => [
+      `1. Write the passage, question sentences, options and answers in ${lang}; write instruction and explanation in${explain}.`,
+      '2. Every question must need the passage to answer, with the answer grounded in the text; no general-knowledge questions.',
+      '3. Formats:',
+      '   - mcq: prompt, options (3–4, similar length, all plausible), answer (equal to one option)',
+      '   - multi_select: prompt, options, answers (one or more, each equal to an option)',
+      '   - fill_in_blank: prompt is a sentence with the answer marked {{answer}}; separate accepted alternatives with |',
+      '   - transform (short answer): prompt is the question, answer is the model answer; separate alternatives with |',
+      '   - Give every question an explanation: one sentence on where the answer is in the passage.',
+    ],
+    clozeRules: (lang: string, explain: string) => [
+      `1. Write the passage in ${lang}; mark blanks as {{answer}}, alternatives separated by | (the first is the model answer).`,
+      '2. Only blank what tests skill (vocabulary, collocations, grammar, connectives); each answer must follow from context alone. Never blank names or numbers.',
+      '3. Spread blanks through the text; never two in a row.',
+      `4. Write explanation in${explain}: 1–3 sentences on what this cloze tests.`,
+    ],
+    buildingIntro: (lang: string, system: string) => `You write ${lang} sentence-building exercises for a learner whose native language is ${system}. Each item gives a situation (such as something the other person says); the learner puts scrambled chunks in order to form a natural reply.`,
+    buildingRules: (lang: string, explain: string) => [
+      `1. Write prompt (the situation) and answer in ${lang}; write explanation in${explain}.`,
+      '2. answer is the correct full sentence split by / into 4–8 chunks (a phrase may stay together), e.g. I / went to / the market / yesterday.',
+      '3. Give one order unless another is truly natural; then add it after | (same chunks).',
+      '4. Practise word order, grammar and collocations; vary the sentence patterns.',
+      '5. explanation: one sentence on the word-order point.',
+    ],
+    output: 'Output only JSON (inside a ```json block), with no other text:',
+    explain: (lang: string) => ` ${lang}`,
+    paragraphs: 'separate paragraphs with \\n',
+  },
+})
+
+const nameOf = (code: string) => `${languageName(code)} (${code})`
+
+export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh-Hant'): string {
+  const t = messagesFor(P, uiLang)
+  const typeLabels = QUESTION_TYPE_LABELS[uiLang] ?? QUESTION_TYPE_LABELS['zh-Hant']
+  const lang = nameOf(o.lang)
+  const system = nameOf(o.systemLang)
+  const explain = t.explain(o.lang === o.systemLang ? lang : system)
+  if (o.kind === 'building') {
+    return [
+      t.buildingIntro(lang, system),
+      '',
+      t.needs,
+      o.topic?.trim() ? t.topic(o.topic.trim()) : t.anyTopic,
+      o.level?.trim() ? t.level(o.level.trim()) : t.anyLevel,
+      t.count(o.count),
+      ...(o.words?.length ? [t.words(o.words.join('、'))] : []),
+      '',
+      t.rules,
+      ...t.buildingRules(lang, explain),
+      '',
+      t.output,
+      '```json',
+      JSON.stringify({ questions: [{ prompt: '…', answer: '… / … / … / …', explanation: '…' }] }, null, 2),
+      '```',
+    ].join('\n')
+  }
+  const cloze = o.kind === 'cloze'
+  const intro = cloze ? (o.passage ? t.clozeOld : t.clozeNew) : o.passage ? t.readingOld : t.readingNew
+  const example = cloze
+    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, explanation: '…' }
+    : {
+        ...(o.passage ? {} : { passage: { title: '…', body: `… (${t.paragraphs})` } }),
+        questions: [{ type: 'mcq', instruction: '…', prompt: '…', options: ['…', '…', '…'], answer: '…', explanation: '…' }],
+      }
+  return [
+    intro(lang, system),
+    '',
+    t.needs,
+    ...(o.passage ? [] : [o.topic?.trim() ? t.topic(o.topic.trim()) : t.anyTopic, o.level?.trim() ? t.level(o.level.trim()) : t.anyLevel]),
+    cloze ? t.blanks(o.count) : t.count(o.count),
+    ...(!cloze && o.types?.length ? [t.types(o.types.map((ty) => `${ty}（${typeLabels[ty]}）`).join('、'))] : []),
+    ...(o.words?.length && !o.passage ? [t.words(o.words.join('、'))] : []),
+    ...(o.passage ? ['', t.article, `# ${o.passage.title}`, o.passage.body] : []),
+    '',
+    t.rules,
+    ...(cloze ? t.clozeRules(lang, explain) : t.readingRules(lang, explain)),
+    '',
+    t.output,
+    '```json',
+    JSON.stringify(example, null, 2),
+    '```',
+  ].join('\n')
+}
+
+const shortId = () => globalThis.crypto.randomUUID().slice(0, 8)
+
+const READING_INSTRUCTION = defineMessages({
+  'zh-Hant': { transform: '依文章回答' },
+  en: { transform: 'Answer from the passage' },
+})
+
+/**
+ * 沒有作答說明的題目補上系統語言的作答說明（字串，parseQuestionReply 會存成以這個系統語言為鍵）：
+ * 這樣題目就標記了它屬於哪個系統語言，別的系統語言看不到。選擇、多選、填空畫面上仍顯示統一的說明。
+ */
+function withSystemInstruction(item: unknown, systemLang: string, building = false): unknown {
+  if (!item || typeof item !== 'object' || Array.isArray(item)) return item
+  const q = item as Record<string, unknown>
+  if (q.instruction !== undefined && q.instruction !== '') return item
+  const ui = uiLangOf(systemLang)
+  const type = typeof q.type === 'string' ? q.type : ''
+  const text = building
+    ? messagesFor(DEFAULT_INSTRUCTION, ui).building
+    : type === 'transform'
+      ? messagesFor(READING_INSTRUCTION, ui).transform
+      : (messagesFor(DEFAULT_INSTRUCTION, ui) as Record<string, string>)[type]
+  return text ? { ...q, instruction: text } : item
+}
+
+/** 文章沒有系統語言欄位：有這個系統語言看得到的題目才顯示 */
+export function passageVisibleIn(passage: Pick<Passage, 'id'>, questions: readonly Question[], systemLang: string): boolean {
+  return questions.some((q) => q.passageId === passage.id && questionSupportsSystemLang(q, systemLang))
+}
+
+/** 句子重組：每題是情境＋用 / 切好詞塊的答案 */
+export function buildBuildingSet(input: { lang: string; systemLang: string; items: unknown[]; source?: Question['source'] }): { ok: true; questions: Question[] } | { ok: false; issues: ValidationIssue[] } {
+  if (!input.items.length) return { ok: false, issues: [{ path: 'questions', message: '沒有任何題目' }] }
+  const issues: ValidationIssue[] = []
+  const items = input.items.map((item, i) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item
+    const q = item as Record<string, unknown>
+    if (buildingChunks(String(q.answer ?? '')).length < 2) issues.push({ path: `第 ${i + 1} 題.answer`, message: '至少要用 / 切成兩個詞塊' })
+    const tags = Array.isArray(q.tags) ? (q.tags as string[]) : []
+    return withSystemInstruction({ ...q, type: 'transform', tags: [...new Set([...tags, SENTENCE_BUILDING_TAG])] }, input.systemLang, true)
+  })
+  if (issues.length) return { ok: false, issues }
+  const q = parseQuestionReply(items, { learnLang: input.lang, systemLang: input.systemLang, source: input.source ?? 'manual' })
+  return q.ok ? { ok: true, questions: q.questions } : q
+}
+
+export type ReadingSetResult = { ok: true; passage: Passage; questions: Question[] } | { ok: false; issues: ValidationIssue[] }
+
+/** 克漏字：含 {{答案}} 的全文 → 一篇文章（空格顯示成＿＿）＋一題填空 */
+export function buildClozeSet(input: { lang: string; systemLang: string; title: string; body: string; explanation?: string; source?: Question['source'] }): ReadingSetResult {
+  const body = input.body.trim()
+  if (!input.title.trim()) return { ok: false, issues: [{ path: 'passage.title', message: '是空的' }] }
+  if (!body.match(BLANK_PATTERN)) return { ok: false, issues: [{ path: 'passage.body', message: '沒有任何 {{空格}}' }] }
+  const passage: Passage = {
+    id: `pas.${input.lang}.${shortId()}`,
+    lang: input.lang,
+    title: input.title.trim(),
+    body: body.replace(BLANK_PATTERN, '＿＿'),
+    senseIds: [],
+    tags: [CLOZE_TAG],
+  }
+  const q = parseQuestionReply(
+    [withSystemInstruction({ type: 'fill_in_blank', prompt: body, passageId: passage.id, ...(input.explanation?.trim() ? { explanation: input.explanation.trim() } : {}) }, input.systemLang)],
+    { learnLang: input.lang, systemLang: input.systemLang, source: input.source ?? 'manual' },
+  )
+  return q.ok ? { ok: true, passage, questions: q.questions } : q
+}
+
+/** 閱讀測驗：文章（新的或既有的）＋題目（AI 回的或手動表單組的物件），題目都掛到這篇文章 */
+export function buildReadingSet(input: {
+  lang: string
+  systemLang: string
+  passage: Passage | { title: string; body: string }
+  questions: unknown[]
+  source?: Question['source']
+}): ReadingSetResult {
+  const p = input.passage
+  const passage: Passage =
+    'id' in p ? p : { id: `pas.${input.lang}.${shortId()}`, lang: input.lang, title: p.title.trim(), body: p.body.trim(), senseIds: [], tags: [] }
+  if (!passage.title || !passage.body) return { ok: false, issues: [{ path: 'passage', message: '標題或內容是空的' }] }
+  if (!input.questions.length) return { ok: false, issues: [{ path: 'questions', message: '沒有任何題目' }] }
+  const q = parseQuestionReply(
+    input.questions.map((item) => withSystemInstruction(item && typeof item === 'object' && !Array.isArray(item) ? { ...item, passageId: passage.id } : item, input.systemLang)),
+    { learnLang: input.lang, systemLang: input.systemLang, source: input.source ?? 'manual' },
+  )
+  return q.ok ? { ok: true, passage, questions: q.questions } : q
+}
+
+const replySchema = z.object({
+  passage: z.object({ title: z.string(), body: z.string() }).optional(),
+  questions: z.array(z.unknown()).optional(),
+  explanation: z.string().optional(),
+})
+
+function parseRaw(reply: string): { ok: true; value: z.infer<typeof replySchema> } | { ok: false; issues: ValidationIssue[] } {
+  if (!reply.trim()) return { ok: false, issues: [{ path: '(回答)', message: '是空的' }] }
+  let raw: unknown
+  try {
+    raw = JSON.parse(extractJson(reply))
+  } catch (err) {
+    return { ok: false, issues: [{ path: '(回答)', message: `不是合法的 JSON：${(err as Error).message}` }] }
+  }
+  // 只回一個陣列也接受（當作 questions）
+  const parsed = replySchema.safeParse(Array.isArray(raw) ? { questions: raw } : raw)
+  return parsed.success ? { ok: true, value: parsed.data } : { ok: false, issues: [{ path: '(回答)', message: '格式不對' }] }
+}
+
+/** 解析 AI 回的句子重組題 */
+export function parseBuildingReply(reply: string, o: { lang: string; systemLang: string }) {
+  const raw = parseRaw(reply)
+  if (!raw.ok) return raw
+  return buildBuildingSet({ ...o, items: raw.value.questions ?? [], source: 'ai' })
+}
+
+/** 解析 AI 回的閱讀測驗或克漏字；用既有文章時沿用那篇 */
+export function parseReadingReply(
+  reply: string,
+  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage },
+): ReadingSetResult {
+  const raw = parseRaw(reply)
+  if (!raw.ok) return raw
+  const r = raw.value
+  if (o.kind === 'cloze') {
+    if (!r.passage) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
+    return buildClozeSet({ lang: o.lang, systemLang: o.systemLang, title: r.passage.title || o.passage?.title || '', body: r.passage.body, explanation: r.explanation, source: 'ai' })
+  }
+  const passage = o.passage ?? r.passage
+  if (!passage) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
+  return buildReadingSet({ lang: o.lang, systemLang: o.systemLang, passage, questions: r.questions ?? [], source: 'ai' })
+}

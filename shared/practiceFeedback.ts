@@ -107,6 +107,14 @@ export function nextSpeaking(current: number, verdict: Verdict): number {
   return current
 }
 
+/**
+ * 手動設定說的熟練度（0–6，0 = 拿掉）：讀的進度與排程不動；還沒有進度的卡新增一筆封存的進度，不會因此開始複習。
+ */
+export function setSpeakingLevel(previous: ReviewState | undefined, senseId: string, level: number, now: Date = new Date()): ReviewState {
+  const { speaking: _s, ...base } = previous ?? { ...startState({ itemType: 'sense', itemId: senseId }, now), archived: true }
+  return level > 0 ? { ...base, speaking: Math.min(6, level) } : base
+}
+
 export interface PracticeChange {
   senseId: string
   skill: PracticeSkill
