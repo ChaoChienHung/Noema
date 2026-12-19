@@ -9,11 +9,12 @@ describe('AI 批次新增卡片', () => {
     expect(p).not.toContain('senseId')
   })
 
-  it('分批：Prompt 列出前幾批做過的詞，這批不要再做', () => {
-    const prompt = buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'animals', count: 20, avoid: ['deer', 'fox'] })
-    expect(prompt).toContain('已經做過的詞')
-    expect(prompt).toContain('deer, fox')
-    expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'animals', count: 20 })).not.toContain('已經做過的詞')
+  it('張數是上限：素材只有一個詞時不湊數', () => {
+    const zh = buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'cherish', count: 10 })
+    expect(zh).toContain('最多 10 張')
+    expect(zh).toContain('不要為了湊數')
+    expect(zh).not.toContain('做 10 張')
+    expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'cherish', count: 10 }, 'en')).toContain('at most 10')
   })
 
   it('讀音依卡片語言的標音方式：中文拼音、英文 IPA，印尼文不用寫', () => {

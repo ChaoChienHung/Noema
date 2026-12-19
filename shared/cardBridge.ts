@@ -18,10 +18,8 @@ import { normalizeForm, searchForms } from './similarForms.ts'
 import { extractJson } from './questionBridge.ts'
 import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 
-/** 一次最多要幾張（分批送出，見 CARD_REQUEST_SIZE） */
-export const CARD_BATCH_LIMIT = 50
-/** 一個 Prompt／一次 API 請求最多幾張：太多時 LLM 容易漏寫、格式出錯或被輸出長度截斷 */
-export const CARD_REQUEST_SIZE = 20
+/** 一次最多幾張（上限，不是目標）：太多時 LLM 容易漏寫、格式出錯或被輸出長度截斷 */
+export const CARD_BATCH_LIMIT = 20
 /** 素材（主題或詞清單）的長度上限 */
 export const CARD_TOPIC_LIMIT = 2000
 
@@ -64,10 +62,8 @@ export interface CardBatchRequest {
   systemLang: string
   /** 主題、素材或詞清單（一行一個詞） */
   topic: string
-  /** 這一批要幾張（1–CARD_REQUEST_SIZE；超過時前端分批） */
+  /** 最多幾張（1–CARD_BATCH_LIMIT；上限，素材不夠時可以少做） */
   count: number
-  /** 前幾批已經做過的詞：這批不要再做（分批時用） */
-  avoid?: string[]
   /** 其他要求，例：「偏商務」「附上反義詞」 */
   notes?: string
 }
@@ -76,12 +72,12 @@ export interface CardBatchRequest {
 const P = defineMessages({
   'zh-Hant': {
     sample: (lang: string, optional = false) => `…（${lang}${optional ? '，選填' : ''}）`,
-    intro: (card: string, system: string, n: number) => `你是${card}老師。請替母語是${system}的學習者做 ${n} 張${card}單字卡（一個意思一張）。`,
+    intro: (card: string, system: string, n: number) =>
+      `你是${card}老師。請替母語是${system}的學習者做${card}單字卡（一個意思一張），最多 ${n} 張：素材只值得做幾張就做幾張，不要為了湊數加不相關、太冷僻或重複的詞。`,
     material: '## 素材',
-    avoidHead: '## 已經做過的詞（這次不要再做）',
     rulesHead: '## 規則',
     rules: (card: string, system: string, mono: boolean, pos: string, sys: string, style?: string) => [
-      '1. 素材是詞清單時，照清單做（一個詞有幾個常用意思就做幾張，總數不超過要求）；是主題或文章時，挑最值得學的詞。',
+      '1. 素材是詞清單時，只做清單上的詞（一個詞有幾個常用意思就做幾張，總數不超過上限）；是主題或文章時，挑最值得學的詞。',
       `2. form 是${card}的詞（辭典形，不要加冠詞或詞綴說明）；${style ? `pronunciation 用${style}；一詞多讀時寫這個意思的讀法。` : `${card}照拼寫就讀得出來，不用寫 pronunciation。`}`,
       `3. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。definition 用${system}寫，一句話講清楚這個意思，不要在定義裡寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫（選填）。`}`,
       `4. note 用${system}寫 1–2 句：語感、正式程度或和近義詞的差別（選填，不要重複定義）。etymology 是詞根、詞綴拆解或漢字詞源（選填，沒有明確詞源就不寫，不要硬湊）。`,
@@ -96,12 +92,12 @@ const P = defineMessages({
   },
   en: {
     sample: (lang: string, optional = false) => `… (${lang}${optional ? ', optional' : ''})`,
-    intro: (card: string, system: string, n: number) => `You teach ${card}. Make ${n} ${card} flashcards (one per meaning) for a learner whose native language is ${system}.`,
+    intro: (card: string, system: string, n: number) =>
+      `You teach ${card}. Make ${card} flashcards (one per meaning) for a learner whose native language is ${system}, at most ${n}: make only as many as the material is worth, and never pad with unrelated, obscure or repeated words.`,
     material: '## Material',
-    avoidHead: '## Words already done (skip these this time)',
     rulesHead: '## Rules',
     rules: (card: string, system: string, mono: boolean, pos: string, sys: string, style?: string) => [
-      '1. If the material is a word list, follow it (one card per common meaning, within the requested total); if it is a topic or passage, pick the words most worth learning.',
+      '1. If the material is a word list, make cards only for the words on it (one card per common meaning, within the limit); if it is a topic or passage, pick the words most worth learning.',
       `2. form is the ${card} word (dictionary form, no articles or affix notes); ${style ? `pronunciation is the reading in ${style}; if the word has several readings, give the one for this meaning.` : `${card} is read as spelled, so leave out pronunciation.`}`,
       `3. partOfSpeech is this meaning's part of speech, one of ${pos} (idiom for idioms and set phrases, classifier for measure words). definition is one sentence in ${system} that makes the meaning clear, without the part of speech.${mono ? '' : ` originalDefinition is the same definition in ${card} (optional).`}`,
       `4. note is 1–2 sentences in ${system}: nuance, formality or how it differs from near-synonyms (optional; don't repeat the definition). etymology is a short root/affix breakdown or character origin (optional; omit if none — don't force it).`,
@@ -142,7 +138,6 @@ export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant
     t.material,
     req.topic.trim().slice(0, CARD_TOPIC_LIMIT),
     '',
-    ...(req.avoid?.length ? [t.avoidHead, req.avoid.join(', '), ''] : []),
     t.rulesHead,
     ...t.rules(card, system, mono, PARTS_OF_SPEECH.join(t.posSep), req.systemLang, style),
     ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),

@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { CARD_BATCH_LIMIT, CARD_REQUEST_SIZE, CARD_TOPIC_LIMIT, buildCardPrompt, matchForm, parseCardReply, type AiCard } from '../../shared/cardBridge.ts'
+import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, matchForm, parseCardReply, type AiCard } from '../../shared/cardBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { LANGUAGES, languageName } from '../../shared/languages.ts'
@@ -32,10 +32,7 @@ const M = defineMessages({
     newLocked: '新增一張（鎖定）',
     skip: '不連',
     cardLang: '卡片語言',
-    count: (max: number) => `幾張（最多 ${max}）`,
-    batchProgress: (done: number, total: number) => `產生中：已有 ${done} / ${total} 張…`,
-    batches: (size: number) => `超過 ${size} 張時分批產生，每批最多 ${size} 張。`,
-    nextPart: (left: number, part: number, parts: number) => `還差 ${left} 張：複製第 ${part} / ${parts} 段 Prompt`,
+    count: (max: number) => `最多幾張（上限 ${max}）`,
     topic: '主題、素材或詞清單（一行一個詞）',
     topicHint: '例：在市場買菜\n或貼上一段文章、一串詞',
     notesHint: '例：偏口語、每張都附反義詞',
@@ -65,10 +62,7 @@ const M = defineMessages({
     newLocked: 'New card (locked)',
     skip: "Don't link",
     cardLang: 'Card language',
-    count: (max: number) => `How many (up to ${max})`,
-    batchProgress: (done: number, total: number) => `Generating: ${done} / ${total} cards so far…`,
-    batches: (size: number) => `More than ${size} cards are generated in batches of up to ${size}.`,
-    nextPart: (left: number, part: number, parts: number) => `${left} more to go: copy prompt part ${part} / ${parts}`,
+    count: (max: number) => `At most how many (limit ${max})`,
     topic: 'Topic, material or word list (one word per line)',
     topicHint: 'e.g. Grocery shopping at the market\nor paste a passage or a list of words',
     notesHint: 'e.g. casual style, an antonym on every card',
@@ -135,44 +129,19 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     setIssues(list)
   }
   const ready = topic.trim().length > 0 && count >= 1 && count <= CARD_BATCH_LIMIT
-  /** 一批（一個 Prompt／一次 API 請求）的請求：最多 CARD_REQUEST_SIZE 張，前幾批做過的詞不要再做 */
-  const batchRequest = (done: AiCard[]) => ({
-    cardLang,
-    systemLang,
-    topic,
-    notes,
-    count: Math.min(CARD_REQUEST_SIZE, Math.max(1, count - done.length)),
-    ...(done.length ? { avoid: [...new Set(done.map((c) => c.form))] } : {}),
-  })
-  const parts = Math.ceil(count / CARD_REQUEST_SIZE)
-  const cardsSoFar = items.map((item) => item.card)
+  const request = { cardLang, systemLang, topic, count, notes }
 
-  /** 把新的一批接在已有的卡後面（同寫法同定義的不重複）；已有的卡保留使用者改過的選擇 */
-  const appendCards = (previous: BatchItem[], cards: AiCard[]): BatchItem[] => {
-    const seen = new Set(previous.map((item) => `${item.card.form.toLowerCase()}\u0000${item.card.definition}`))
-    const fresh = cards.filter((c) => !seen.has(`${c.form.toLowerCase()}\u0000${c.definition}`))
-    const planned = planBatch(graph, [...previous.map((item) => item.card), ...fresh], cardLang)
-    return planned.map((item, i) => previous[i] ?? item)
-  }
-
-  const preview = (next: BatchItem[]) => {
-    setItems(next)
-    report(m.preview(next.length))
+  const preview = (cards: AiCard[]) => {
+    setItems(planBatch(graph, cards, cardLang))
+    report(m.preview(cards.length))
   }
 
   async function generateWithApi() {
     setBusy(true)
     report(b.working)
     try {
-      let all: BatchItem[] = []
-      while (all.length < count) {
-        if (all.length) report(m.batchProgress(all.length, count))
-        const { cards } = await api.aiCards(batchRequest(all.map((item) => item.card)))
-        const next = appendCards(all, cards)
-        if (next.length === all.length) break
-        all = next
-      }
-      preview(all)
+      const { cards } = await api.aiCards(request)
+      preview(cards)
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
     } finally {
@@ -180,18 +149,17 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     }
   }
 
-  // Prompt Bridge 分段時，貼回的每一段都接在前面的卡後面
   function parseReply() {
     const result = parseCardReply(reply, { cardLang })
     if (!result.ok) return report(b.parseFailed, result.issues)
     setReply('')
-    preview(appendCards(items, result.cards))
+    preview(result.cards)
   }
 
   async function parseAndAdd() {
     const result = parseCardReply(reply, { cardLang })
     if (!result.ok) return report(b.parseFailed, result.issues)
-    const built = appendCards(items, result.cards)
+    const built = planBatch(graph, result.cards, cardLang)
     setReply('')
     await saveItems(built)
   }
@@ -306,16 +274,9 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
           {busy ? b.busy : m.useApi}
         </button>
-        <button
-          disabled={!ready}
-          onClick={() => {
-            setItems([])
-            void copyPrompt(buildCardPrompt(batchRequest([]), uiLang))
-          }}
-        >
+        <button disabled={!ready} onClick={() => void copyPrompt(buildCardPrompt(request, uiLang))}>
           <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
-        {count > CARD_REQUEST_SIZE && <p className="muted small">{m.batches(CARD_REQUEST_SIZE)}</p>}
         {ai && !ai.available && <p className="muted small">{b.noApi}</p>}
         <p className="muted small">{m.private}</p>
       </div>
@@ -344,11 +305,6 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
               {b.parseAndAdd}
             </button>
           </div>
-          {items.length > 0 && items.length < count && (
-            <button type="button" className="ghost-button" disabled={busy} onClick={() => void copyPrompt(buildCardPrompt(batchRequest(cardsSoFar), uiLang))}>
-              <Icon name="copy" size={15} /> {m.nextPart(count - items.length, Math.min(parts, Math.ceil(items.length / CARD_REQUEST_SIZE) + 1), parts)}
-            </button>
-          )}
         </div>
       )}
 

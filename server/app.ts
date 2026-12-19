@@ -29,7 +29,7 @@ import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
-import { CARD_BATCH_LIMIT, CARD_REQUEST_SIZE, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
+import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
@@ -79,8 +79,7 @@ const aiCardsBodySchema = z.object({
   cardLang: knownLang,
   systemLang: knownLang,
   topic: z.string().trim().min(1).max(CARD_TOPIC_LIMIT),
-  count: z.number().int().min(1).max(CARD_REQUEST_SIZE),
-  avoid: z.array(z.string().trim().min(1)).max(CARD_BATCH_LIMIT * 2).optional(),
+  count: z.number().int().min(1).max(CARD_BATCH_LIMIT),
   notes: z.string().optional(),
 })
 
