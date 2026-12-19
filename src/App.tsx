@@ -215,10 +215,13 @@ export function App() {
 
   const current = TABS.find((t) => t.id === tab) ?? m.quarantine
   /** 有右邊篩選欄的頁（卡庫自己有兩欄，語言篩選放在詞清單上面） */
-  const hasRail = tab === 'review' || tab === 'reading' || tab === 'practice' || tab === 'content'
+  // 內容包打開成整頁時，只留內容包頁（它有自己的側欄）
+  const [openPack, setOpenPack] = useState<string>()
+  const hasRail = tab === 'review' || tab === 'reading' || tab === 'practice' || (tab === 'content' && !openPack)
   const quarantined = (snapshot?.quarantine.length ?? 0) + (snapshot?.reviews.reduce((n, r) => n + r.findings.length, 0) ?? 0)
   const openTab = useCallback((id: PageId) => {
     setTab(id)
+    setOpenPack(undefined)
     window.scrollTo({ top: 0 })
   }, [])
 
@@ -404,14 +407,14 @@ export function App() {
             {snapshot && tab === 'stats' && <StatsView progress={snapshot.progress} today={today} />}
             {snapshot && graph && tab === 'content' && (
               <div className="content-page">
-                <PacksView snapshot={snapshot} settings={settings} onChange={reload} />
-                <section className="pack-section">
+                <PacksView snapshot={snapshot} settings={settings} onChange={reload} open={openPack} onOpen={setOpenPack} />
+                {!openPack && <section className="pack-section">
                   <div className="section-head">
                     <h2>{m.exchange}</h2>
                     <p className="muted small">{m.exchangeHint}</p>
                   </div>
                   <ExchangeView snapshot={snapshot} onChange={reload} />
-                </section>
+                </section>}
               </div>
             )}
           </div>

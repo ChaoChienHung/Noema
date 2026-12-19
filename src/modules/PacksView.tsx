@@ -1,12 +1,14 @@
-import { useState } from 'react'
+import { useMemo, useState } from 'react'
 import { ENTITY_KINDS } from '../../shared/model.ts'
 import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ImportResult } from '../components/ImportResult.tsx'
-import { KIND_LABELS, useImporter } from '../importer.ts'
+import { useImporter } from '../importer.ts'
 import { CONTENT_PACKS, packLabel, type ContentPack } from '../contentPacks.ts'
 import { defineMessages, messagesFor, type UiLang } from '../../shared/i18n.ts'
 import type { Settings } from '../settings.ts'
+import { PackDetail } from './PackDetail.tsx'
+import { existingIdsOf, remainingCounts, type ExistingIds } from '../../shared/packSelect.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
 
 const M = defineMessages({
@@ -17,7 +19,10 @@ const M = defineMessages({
     learning: '正在學',
     importing: '匯入中…',
     recheck: '重新檢查',
-    add: '加入',
+    add: '全部加入',
+    open: '瀏覽與挑選',
+    left: (words: number, senses: number, symbols: number, questions: number): string =>
+      [words && `詞 ${words}`, senses && `詞義 ${senses}`, symbols && `字母／音標 ${symbols}`, questions && `題目 ${questions}`].filter(Boolean).join(' · '),
     langPacks: '語言包',
     langPacksHint: '跟著故事學：同一個故事換個語言就能用。每個語言有自己的發音、文法課與練習題。',
     topicPacks: '主題內容',
@@ -30,7 +35,10 @@ const M = defineMessages({
     learning: 'Learning',
     importing: 'Importing…',
     recheck: 'Check again',
-    add: 'Add',
+    add: 'Add all',
+    open: 'Browse and pick',
+    left: (words: number, senses: number, symbols: number, questions: number): string =>
+      [words && `${words} words`, senses && `${senses} meanings`, symbols && `${symbols} letters/sounds`, questions && `${questions} questions`].filter(Boolean).join(' · '),
     langPacks: 'Language packs',
     langPacksHint: 'Learn through a story: the same story works in every language, each with its own pronunciation, grammar lessons and exercises.',
     topicPacks: 'Topic content',
@@ -40,13 +48,13 @@ const M = defineMessages({
 
 type PackFile = Partial<Record<(typeof ENTITY_KINDS)[number], { id?: string }[]>>
 
-function packSummary(data: unknown, uiLang: UiLang, lang?: string): string {
+/** 內容包摘要：還沒加入的詞、詞義、字母與題目（加入的會扣掉） */
+function packSummary(data: unknown, uiLang: UiLang, existing: ExistingIds, lang?: string): string {
   const m = messagesFor(M, uiLang)
-  const kinds = messagesFor(KIND_LABELS, uiLang)
   const file = data as PackFile
-  const parts = ENTITY_KINDS.filter((k) => ['lexemes', 'senses', 'symbols', 'questions'].includes(k) && file[k]?.length).map(
-    (k) => `${kinds[k]} ${file[k]!.length}`,
-  )
+  const { left, words } = remainingCounts(data as Record<string, unknown>, existing)
+  const rest = m.left(words, left.senses.length, left.symbols.length, left.questions.length)
+  const parts = rest ? [rest] : []
   const lessons = (file.stories as { chapters?: { episodes?: { lessons?: Record<string, unknown> }[] }[] }[] | undefined)
     ?.flatMap((st) => st.chapters ?? [])
     .flatMap((c) => c.episodes ?? [])
@@ -83,15 +91,22 @@ export function PacksView({
   snapshot,
   settings,
   onChange,
+  open,
+  onOpen,
 }: {
   snapshot: VaultSnapshot
   settings: Settings
   onChange: () => Promise<void>
+  /** 打開成整頁的內容包（path）；狀態放在 App，打開時 App 收起右邊篩選欄 */
+  open?: string
+  onOpen: (path?: string) => void
 }) {
   const m = useMessages(M)
   const uiLang = useUiLang()
   const importer = useImporter(onChange)
   const [busy, setBusy] = useState<string>()
+  const existing = useMemo(() => existingIdsOf(snapshot.content), [snapshot])
+  const opened = CONTENT_PACKS.find((p) => p.path === open)
 
   const languagePacks = CONTENT_PACKS.filter((p) => p.lang).sort(
     (a, b) => Number(settings.langs.includes(b.lang ?? '')) - Number(settings.langs.includes(a.lang ?? '')),
@@ -121,8 +136,14 @@ export function PacksView({
               </span>
             )}
           </p>
-          <p className="muted small">{packSummary(pack.data, uiLang, pack.lang)}</p>
+          <p className="muted small">{packSummary(pack.data, uiLang, existing, pack.lang)}</p>
         </div>
+        <button type="button" className="pack-action" onClick={() => {
+            onOpen(pack.path)
+            window.scrollTo({ top: 0 })
+          }}>
+          {m.open}
+        </button>
         <button
           className={status === 'added' ? 'pack-action' : 'pack-action primary'}
           disabled={busy !== undefined}
@@ -132,6 +153,10 @@ export function PacksView({
         </button>
       </li>
     )
+  }
+
+  if (opened) {
+    return <PackDetail pack={opened} snapshot={snapshot} settings={settings} onBack={() => onOpen(undefined)} onChange={onChange} />
   }
 
   return (
