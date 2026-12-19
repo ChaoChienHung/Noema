@@ -366,6 +366,7 @@ export function App() {
             {snapshot && graph && tab === 'reading' && (
               <ReadingView
                 graph={graph}
+                progress={snapshot.progress}
                 practiceSessions={snapshot.practiceSessions}
                 settings={settings}
                 updateSettings={updateSettings}

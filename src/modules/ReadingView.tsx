@@ -4,11 +4,13 @@ import { questionSupportsSystemLang, SENTENCE_BUILDING_TAG } from '../../shared/
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
-import { emptyContent, QUESTION_TYPES, type PracticeSession, type Question } from '../../shared/model.ts'
+import { emptyContent, QUESTION_TYPES, type PracticeSession, type Question, type ReviewState } from '../../shared/model.ts'
 import type { QuestionType } from '../../shared/questionBridge.ts'
 import { buildReadingPrompt, isCloze, parseBuildingReply, parseReadingReply, passageVisibleIn, type ReadingKind } from '../../shared/readingBridge.ts'
 import { api } from '../api.ts'
 import { copyText } from '../clipboard.ts'
+import { WordTargetPicker } from '../components/WordTargetPicker.tsx'
+import { targetText, type WordTarget } from '../wordTargets.ts'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { LangPicker } from '../components/LangPicker.tsx'
 import { ModeCards } from '../components/ModeCards.tsx'
@@ -111,6 +113,7 @@ const BUILDING_RUN = 10
 
 interface Props {
   graph: ContentGraph
+  progress: ReviewState[]
   practiceSessions: PracticeSession[]
   settings: Settings
   updateSettings: UpdateSettings
@@ -127,7 +130,7 @@ const isBuilding = (q: Question) => q.tags.includes(SENTENCE_BUILDING_TAG)
  * 一組題目一起作答與計分，紀錄存在 practiceSessions（不進複習排程）。
  * 系統語言：只顯示這個系統語言看得到的題目；文章有看得到的題目才顯示（passageVisibleIn）。
  */
-export function ReadingView({ graph, practiceSessions, settings, updateSettings, onChange, onOpenPacks }: Props) {
+export function ReadingView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenPacks }: Props) {
   const m = useMessages(M)
   const { langs, systemLang } = settings
   const [mode, setMode] = useState<ReadingKind>()
@@ -226,7 +229,7 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
       </div>
 
       {tab === 'instant' && (
-        <InstantForm kind={mode} settings={settings} updateSettings={updateSettings} onStart={(set) => setRun({ set, ephemeral: true })} />
+        <InstantForm kind={mode} graph={graph} progress={progress} settings={settings} updateSettings={updateSettings} onStart={(set) => setRun({ set, ephemeral: true })} />
       )}
 
       {tab === 'create' && (
@@ -234,6 +237,8 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
           key={mode}
           kind={mode}
           passages={passages.filter((p) => !isCloze(p))}
+          graph={graph}
+          progress={progress}
           settings={settings}
           updateSettings={updateSettings}
           onTry={(set) => setRun({ set, ephemeral: true })}
@@ -336,11 +341,15 @@ function EmptyBank({ mode, langs, onPacks, onInstant }: { mode: string; langs: s
 /** 即時練習：讓 LLM 當場出一組（Prompt Bridge），貼回就直接作答；做完再決定要不要存。 */
 function InstantForm({
   kind,
+  graph,
+  progress,
   settings,
   updateSettings,
   onStart,
 }: {
   kind: ReadingKind
+  graph: ContentGraph
+  progress: ReviewState[]
   settings: Settings
   updateSettings: UpdateSettings
   onStart: (set: ReadingSet) => void
@@ -351,6 +360,7 @@ function InstantForm({
   const [lang, setLang] = useState(settings.lastLang)
   const [notes, setNotes] = useState('')
   const [material, setMaterial] = useState('')
+  const [targets, setTargets] = useState<WordTarget[]>([])
   const [distractors, setDistractors] = useState(0)
   const [count, setCount] = useState(kind === 'cloze' ? 8 : kind === 'building' ? 6 : 4)
   const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
@@ -370,6 +380,7 @@ function InstantForm({
         types: kind === 'reading' ? types : undefined,
         passage: kind !== 'building' && material.trim() ? { body: material } : undefined,
         distractors: kind === 'cloze' ? distractors : undefined,
+        words: targets.map(targetText),
       },
       uiLang,
     )
@@ -402,6 +413,7 @@ function InstantForm({
         value={lang}
         onChange={(l) => {
           setLang(l)
+          setTargets([])
           updateSettings({ lastLang: l })
         }}
       />
@@ -410,6 +422,16 @@ function InstantForm({
           <span className="field-label">{m.material}</span>
           <textarea rows={3} lang={lang} value={material} placeholder={m.materialHint} onChange={(e) => setMaterial(e.target.value)} />
         </label>
+      )}
+      {(kind === 'building' || !material.trim()) && (
+        <WordTargetPicker
+          graph={graph}
+          progress={progress}
+          lang={lang}
+          settings={settings}
+          selected={targets.map((t) => t.senseId)}
+          onChange={setTargets}
+        />
       )}
       <label className="field">
         <span className="field-label">{m.notes}</span>

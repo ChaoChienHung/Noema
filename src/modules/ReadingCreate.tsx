@@ -1,11 +1,14 @@
 import { useState } from 'react'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
-import { BLANK_PATTERN, type Passage, type Question } from '../../shared/model.ts'
+import { BLANK_PATTERN, type Passage, type Question, type ReviewState } from '../../shared/model.ts'
 import type { QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
 import { buildBuildingSet, buildClozeSet, clozePool, buildReadingPrompt, buildReadingSet, parseBuildingReply, parseReadingReply, type ReadingKind } from '../../shared/readingBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
+import type { ContentGraph } from '../../shared/graph.ts'
+import { WordTargetPicker } from '../components/WordTargetPicker.tsx'
+import { targetText, type WordTarget } from '../wordTargets.ts'
 import { copyText } from '../clipboard.ts'
 import { Icon } from '../components/Icon.tsx'
 import { LangPicker } from '../components/LangPicker.tsx'
@@ -174,6 +177,8 @@ interface Props {
   kind: ReadingKind
   /** 可以拿來出題的既有文章（克漏字：所有不是克漏字的文章；閱讀測驗：閱讀測驗的文章） */
   passages: Passage[]
+  graph: ContentGraph
+  progress: ReviewState[]
   settings: Settings
   updateSettings: UpdateSettings
   /** 先作答：不存，交卷後再決定 */
@@ -185,7 +190,7 @@ interface Props {
  * 新增練習題：上面一組是文章（新文章或既有文章），下面一組是題目（每題自己選題型，可以一直加）；克漏字是一篇挖空的文章。
  * AI 生成把 LLM 回的 JSON 填進表單，再由使用者檢查。
  */
-export function ReadingCreate({ kind, passages, settings, updateSettings, onTry, onSave }: Props) {
+export function ReadingCreate({ kind, passages, graph, progress, settings, updateSettings, onTry, onSave }: Props) {
   const m = useMessages(M)
   const uiLang = useUiLang()
   const { systemLang } = settings
@@ -200,6 +205,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
   const [explanation, setExplanation] = useState('')
   const [drafts, setDrafts] = useState<Draft[]>([emptyDraft()])
   const [notes, setNotes] = useState('')
+  const [targets, setTargets] = useState<WordTarget[]>([])
   const [aiOpen, setAiOpen] = useState(false)
   /** 克漏字：AI 要多給幾個誘餌詞；手動輸入的誘餌詞 */
   const [distractorCount, setDistractorCount] = useState(0)
@@ -259,6 +265,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
         types: cloze || building ? undefined : [...new Set(drafts.map((d) => d.type))],
         passage: material(),
         distractors: cloze ? distractorCount : undefined,
+        words: targets.map(targetText),
       },
       uiLang,
     )
@@ -356,6 +363,16 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
             <span className="field-label">{m.notes}</span>
             <textarea rows={2} value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
           </label>
+          {(building || !material()) && (
+            <WordTargetPicker
+              graph={graph}
+              progress={progress}
+              lang={lang}
+              settings={settings}
+              selected={targets.map((t) => t.senseId)}
+              onChange={setTargets}
+            />
+          )}
           <div className="reading-ai-options">
             <label className="field">
               <span className="field-label">{m.count(cloze)}</span>
@@ -399,6 +416,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
               value={lang}
               onChange={(l) => {
                 setLang(l)
+                setTargets([])
                 updateSettings({ lastLang: l })
               }}
             />
@@ -451,6 +469,7 @@ export function ReadingCreate({ kind, passages, settings, updateSettings, onTry,
           onChange={(l) => {
             setLang(l)
             setPassageId(undefined)
+            setTargets([])
             updateSettings({ lastLang: l })
           }}
         />
