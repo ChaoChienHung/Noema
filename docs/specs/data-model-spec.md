@@ -118,7 +118,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 
 - 複習與練習分成三個模式，各是側欄的一個分頁（複習、閱讀、實戰）：
   - **單題複習（`ReviewView`，零 AI）**：混合單字卡、選擇題、填空題、句子改寫與字母，支援題型篩選器（全部／單字卡／選擇題／填空題／句子改寫／字母），**一題一題**依 FSRS 記憶排程複習，不另建排程任務。掛在 `passageId` 底下的閱讀題不進入此單題流。
-  - **閱讀（`ReadingView`）**：先選模式卡（閱讀測驗、克漏字、句子重組），再選題庫練習（零 AI）、即時練習（Prompt Bridge 出一組直接作答，交卷看報告再決定要不要存）或新增練習題（文章一組卡：新文章或既有文章；題目一組卡：每題自己選題型，可以一直加；也可以用 AI 填表單）。一組題目一起作答與離線判分，結果存成 `PracticeSession`（`mode: 'reading'`、`score`），不進複習排程。三種模式都不加新題型（`shared/readingBridge.ts`）：
+  - **閱讀（`ReadingView`）**：先選模式卡（閱讀測驗、克漏字、句子重組），再選題庫練習（零 AI）、即時練習（Prompt Bridge 出一組直接作答，交卷看報告再勾選要存哪些題）或新增練習題（文章一組卡：新文章或既有文章；題目一組卡：每題自己選題型，可以一直加；也可以用 AI 填表單）。一組題目一起作答與離線判分，結果存成 `PracticeSession`（`mode: 'reading'`、`score`），不進複習排程。三種模式都不加新題型（`shared/readingBridge.ts`）：
     - **閱讀測驗**：`Passage` ＋ 掛在它底下的題目（選擇、多選、填空、簡答＝`transform`）。
     - **克漏字**：標了 `cloze` 的 `Passage`（內文把空格顯示成＿＿）＋一題 `fill_in_blank`（題幹是含 `{{答案}}` 的全文）。這題的 `options` 是詞庫：每格的標準答案加上選填的誘餌詞（`clozePool`），作答時顯示在文章上方，點詞就填進空格。
     - **句子重組**：標了 `sentence-building` 的 `transform` 題，不掛文章；`prompt` 是情境，`answer` 是用 `/` 切好詞塊的句子，其他排法用 `|`（`buildingChunks`）。作答是點詞塊排順序，複習頁也一樣。`cloze`、`sentence-building` 是系統標籤，不顯示成標籤。

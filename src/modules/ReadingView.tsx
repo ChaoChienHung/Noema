@@ -1,24 +1,14 @@
 import { useMemo, useState } from 'react'
 import { toExchangeFile } from '../../shared/exchange.ts'
-import {
-  checkExercise,
-  fillBlanks,
-  questionExercise,
-  questionSupportsSystemLang,
-  seededShuffle,
-  SENTENCE_BUILDING_TAG,
-  type Exercise,
-  type Response,
-} from '../../shared/exercise.ts'
+import { questionSupportsSystemLang, SENTENCE_BUILDING_TAG } from '../../shared/exercise.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
 import { emptyContent, QUESTION_TYPES, type PracticeSession, type Question } from '../../shared/model.ts'
 import type { QuestionType } from '../../shared/questionBridge.ts'
 import { buildReadingPrompt, isCloze, parseBuildingReply, parseReadingReply, passageVisibleIn, type ReadingKind } from '../../shared/readingBridge.ts'
-import { api, ApiError } from '../api.ts'
+import { api } from '../api.ts'
 import { copyText } from '../clipboard.ts'
-import { ChunkBuilder } from '../components/ChunkBuilder.tsx'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { LangPicker } from '../components/LangPicker.tsx'
 import { ModeCards } from '../components/ModeCards.tsx'
@@ -26,6 +16,7 @@ import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import { useMessages, useUiLang } from '../i18n.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { ReadingCreate, type ReadingSet } from './ReadingCreate.tsx'
+import { QuestionSetRunner } from '../components/QuestionSetRunner.tsx'
 
 type Tab = 'bank' | 'instant' | 'create'
 
@@ -42,7 +33,7 @@ const M = defineMessages({
     tabs: { bank: '題庫練習', instant: '即時練習', create: '新增練習題' } as Record<Tab, string>,
     tabHints: {
       bank: '從存好的文章與題目裡挑一組來做，成績會留下紀錄。',
-      instant: '讓 LLM 當場出一組，直接作答；做完看報告，再決定要不要存起來。',
+      instant: '讓 LLM 當場出一組，直接作答；做完看報告，再勾選要存哪些題。',
       create: '自己出題（或用 AI 幫忙填），先作答或直接存進題庫。',
     } as Record<Tab, string>,
     empty: (mode: string, lang?: string) => `還沒有${lang ? ` ${lang} ` : ''}的${mode}`,
@@ -55,28 +46,6 @@ const M = defineMessages({
     buildingStart: (n: number) => `隨機練 ${n} 題`,
     buildingTitle: '句子重組',
     recent: '最近紀錄',
-    back: '返回',
-    score: (c: number, t: number) => `本次成績：${c} / ${t}`,
-    ephemeralTag: '即時練習（尚未儲存）',
-    noQuestions: '這篇文章目前還沒有符合目前系統語言的題目。',
-    nth: (n: number, instruction: string) => `第 ${n} 題 · ${instruction}`,
-    multi: '可複選',
-    pool: '詞庫：點一個詞填進空格',
-    blank: (q: number, b: number) => `第 ${q} 題第 ${b} 格`,
-    write: '寫出答案',
-    right: '答對了',
-    wrong: '再看看文章細節',
-    answer: '正確答案：',
-    grading: '批改並記錄中…',
-    submit: (n: number) => `交卷（共 ${n} 題）`,
-    again: '再做一次',
-    report: '練習報告',
-    reportLine: (c: number, t: number) => `答對 ${c} 題，共 ${t} 題（${t ? Math.round((c / t) * 100) : 0}%）`,
-    reportMissed: '答錯的題目：',
-    savePractice: '存進題庫',
-    discardBack: '不存，返回',
-    savedNotice: '已存進題庫。',
-    saving: '儲存中…',
     lang: '語言',
     notes: '其他要求（選填）',
     notesHint: '例：職場情境、一定要用到 negotiate、程度 B2',
@@ -105,7 +74,7 @@ const M = defineMessages({
     tabs: { bank: 'Saved sets', instant: 'Instant practice', create: 'New practice' } as Record<Tab, string>,
     tabHints: {
       bank: 'Pick a saved passage and questions; your score is recorded.',
-      instant: 'Have an LLM write a set on the spot and answer it; see the report, then decide whether to save it.',
+      instant: 'Have an LLM write a set on the spot and answer it; see the report, then tick which questions to save.',
       create: 'Write your own (or let AI fill the form), then answer it first or save it.',
     } as Record<Tab, string>,
     empty: (mode: string, lang?: string) => `No ${lang ? `${lang} ` : ''}${mode} yet`,
@@ -118,28 +87,6 @@ const M = defineMessages({
     buildingStart: (n: number) => `Practise ${n} at random`,
     buildingTitle: 'Sentence building',
     recent: 'Recent',
-    back: 'Back',
-    score: (c: number, t: number) => `Score: ${c} / ${t}`,
-    ephemeralTag: 'Instant practice (unsaved)',
-    noQuestions: 'This passage has no questions for the current system language yet.',
-    nth: (n: number, instruction: string) => `Question ${n} · ${instruction}`,
-    multi: 'Choose all that apply',
-    pool: 'Word bank: tap a word to fill a blank',
-    blank: (q: number, b: number) => `Question ${q}, blank ${b}`,
-    write: 'Write your answer',
-    right: 'Correct',
-    wrong: 'Check the passage again',
-    answer: 'Answer: ',
-    grading: 'Grading and saving…',
-    submit: (n: number) => `Submit (${n} question${n === 1 ? '' : 's'})`,
-    again: 'Try again',
-    report: 'Report',
-    reportLine: (c: number, t: number) => `${c} of ${t} correct (${t ? Math.round((c / t) * 100) : 0}%)`,
-    reportMissed: 'Missed: ',
-    savePractice: 'Save to bank',
-    discardBack: 'Discard & go back',
-    savedNotice: 'Saved to the bank.',
-    saving: 'Saving…',
     lang: 'Language',
     notes: 'Other requests (optional)',
     notesHint: 'e.g. workplace setting, must use “negotiate”, B2 level',
@@ -171,12 +118,6 @@ interface Props {
   onOpenPacks: () => void
 }
 
-interface GradedQuestion {
-  question: Question
-  exercise: Exercise
-  correct: boolean
-  correctAnswer: string
-}
 
 const isBuilding = (q: Question) => q.tags.includes(SENTENCE_BUILDING_TAG)
 
@@ -218,14 +159,30 @@ export function ReadingView({ graph, practiceSessions, settings, updateSettings,
   }
 
   if (run) {
+    const { passage, questions } = run.set
+    const title = passage?.title ?? m.buildingTitle
     return (
-      <PassageRunner
+      <QuestionSetRunner
         set={run.set}
         graph={graph}
         settings={settings}
+        title={title}
         ephemeral={run.ephemeral}
         onBack={() => setRun(undefined)}
-        onSaveSet={save}
+        onSaveSelected={save}
+        onRecord={async (score) => {
+          await api.savePracticeSession({
+            mode: 'reading',
+            lang: passage?.lang ?? questions[0].lang,
+            systemLang: settings.systemLang,
+            title,
+            ...(passage ? { passageId: passage.id } : {}),
+            senseIds: passage?.senseIds ?? [...new Set(questions.flatMap((q) => q.senseIds))],
+            score,
+            reviewSource: 'static',
+          })
+          await onChange()
+        }}
         onSaved={onChange}
       />
     )
@@ -373,419 +330,6 @@ function EmptyBank({ mode, langs, onPacks, onInstant }: { mode: string; langs: s
         <button onClick={onPacks}>{m.goPacks}</button>
       </div>
     </div>
-  )
-}
-
-function PassageRunner({
-  set,
-  graph,
-  settings,
-  ephemeral = false,
-  onBack,
-  onSaveSet,
-  onSaved,
-}: {
-  set: ReadingSet
-  graph: ContentGraph
-  settings: Settings
-  /** 即時練習：尚未存進 Vault，交卷後才由使用者決定是否連同文章與題目一起儲存 */
-  ephemeral?: boolean
-  onBack: () => void
-  onSaveSet: (set: ReadingSet) => Promise<void>
-  onSaved: () => Promise<void>
-}) {
-  const m = useMessages(M)
-  const { passage, questions } = set
-  const title = passage?.title ?? m.buildingTitle
-  const exercises = useMemo(
-    () => questions.map((q) => ({ question: q, exercise: questionExercise(q, { graph, systemLang: settings.systemLang }) })),
-    [questions, graph, settings.systemLang],
-  )
-  const [choices, setChoices] = useState<Record<string, string>>({})
-  const [blanks, setBlanks] = useState<Record<string, string[]>>({})
-  const [multis, setMultis] = useState<Record<string, string[]>>({})
-  const [writes, setWrites] = useState<Record<string, string>>({})
-  const [graded, setGraded] = useState<GradedQuestion[]>()
-  const [saved, setSaved] = useState(!ephemeral)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string>()
-  /** 克漏字：詞庫的詞填進哪一格（最後點到的格子，或下一個空格） */
-  const [focusBlank, setFocusBlank] = useState<Record<string, number>>({})
-  /** 重做時換 key，讓詞塊清空 */
-  const [round, setRound] = useState(0)
-
-  async function submitSet() {
-    if (busy || exercises.length === 0) return
-    const results: GradedQuestion[] = exercises.map(({ question, exercise }) => {
-      let response: Response
-      let correctAnswer: string
-      if (exercise.kind === 'choice') {
-        response = { kind: 'choice', value: choices[question.id] ?? '' }
-        correctAnswer = exercise.answer
-      } else if (exercise.kind === 'multi') {
-        response = { kind: 'multi', values: multis[question.id] ?? [] }
-        correctAnswer = exercise.answers.join('、')
-      } else if (exercise.kind === 'blank') {
-        response = { kind: 'blank', values: blanks[question.id] ?? [] }
-        correctAnswer = fillBlanks(exercise.segments, exercise.blanks)
-      } else {
-        response = { kind: 'write', value: writes[question.id] ?? '' }
-        correctAnswer = exercise.accepted[0] ?? ''
-      }
-      return {
-        question,
-        exercise,
-        correct: checkExercise(exercise, response),
-        correctAnswer,
-      }
-    })
-    const correctCount = results.filter((r) => r.correct).length
-    setGraded(results)
-    if (!saved) return
-    setBusy(true)
-    setError(undefined)
-    try {
-      await api.savePracticeSession({
-        mode: 'reading',
-        lang: passage?.lang ?? questions[0].lang,
-        systemLang: settings.systemLang,
-        title,
-        ...(passage ? { passageId: passage.id } : {}),
-        senseIds: passage?.senseIds ?? [...new Set(questions.flatMap((q) => q.senseIds))],
-        score: { correct: correctCount, total: results.length },
-        reviewSource: 'static',
-      })
-      await onSaved()
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  async function saveEphemeral() {
-    if (busy || saved) return
-    setBusy(true)
-    setError(undefined)
-    try {
-      await onSaveSet(set)
-      if (graded) {
-        await api.savePracticeSession({
-          mode: 'reading',
-          lang: passage?.lang ?? questions[0].lang,
-          systemLang: settings.systemLang,
-          title,
-          ...(passage ? { passageId: passage.id } : {}),
-          senseIds: passage?.senseIds ?? [...new Set(questions.flatMap((q) => q.senseIds))],
-          score: { correct: graded.filter((r) => r.correct).length, total: graded.length },
-          reviewSource: 'static',
-        })
-      }
-      setSaved(true)
-      await onSaved()
-    } catch (err) {
-      setError(err instanceof ApiError ? err.message : String(err))
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function reset() {
-    setChoices({})
-    setBlanks({})
-    setMultis({})
-    setWrites({})
-    setGraded(undefined)
-    setError(undefined)
-    setRound((r) => r + 1)
-  }
-
-  const score = graded ? { correct: graded.filter((r) => r.correct).length, total: graded.length } : undefined
-
-  return (
-    <section className="reading-runner">
-      <div className="row spread">
-        <button onClick={onBack}>
-          <Icon name="back" size={16} />
-          {m.back}
-        </button>
-        {score && (
-          <span className="pill tabular">
-            {m.score(score.correct, score.total)}
-          </span>
-        )}
-      </div>
-
-      {passage && !isCloze(passage) ? (
-        <article className="panel passage-article">
-          <p className="card-kicker">
-            {languageName(passage.lang)}
-            {!saved ? ` · ${m.ephemeralTag}` : ''}
-          </p>
-          <h2 lang={passage.lang}>{passage.title}</h2>
-          <div className="passage-body" lang={passage.lang}>
-            {passage.body.split(/\n+/).map((para, i) => (
-              <p key={i}>{para}</p>
-            ))}
-          </div>
-        </article>
-      ) : (
-        <div>
-          <p className="card-kicker">
-            {languageName(passage?.lang ?? questions[0]?.lang ?? '')}
-            {!saved ? ` · ${m.ephemeralTag}` : ''}
-          </p>
-          <h2 lang={passage?.lang}>{title}</h2>
-        </div>
-      )}
-
-      {graded && score && (
-        <div className="panel reading-report" role="status">
-          <h3>{m.report}</h3>
-          <p className="reading-report-score tabular">{m.reportLine(score.correct, score.total)}</p>
-          {score.correct < score.total && (
-            <p className="muted small">
-              {m.reportMissed}
-              {graded.flatMap((g, i) => (g.correct ? [] : [`#${i + 1}`])).join('、')}
-            </p>
-          )}
-        </div>
-      )}
-
-      {exercises.length === 0 ? (
-        <div className="panel">
-          <p className="muted">{m.noQuestions}</p>
-        </div>
-      ) : (
-        <div className="passage-questions">
-          {exercises.map(({ question, exercise }, idx) => {
-            const outcome = graded?.[idx]
-            return (
-              <article
-                key={question.id}
-                className={
-                  outcome
-                    ? `panel exercise checked ${outcome.correct ? 'is-correct' : 'is-wrong'}`
-                    : 'panel exercise'
-                }
-              >
-                <p className="exercise-instruction">
-                  {m.nth(idx + 1, exercise.instruction)}
-                </p>
-
-                {exercise.kind === 'choice' && (
-                  <>
-                    <div className="exercise-prompt" lang={exercise.lang}>
-                      {exercise.prompt}
-                    </div>
-                    <div className="options">
-                      {exercise.options.map((opt, oi) => {
-                        const selected = choices[question.id] === opt
-                        const state = !outcome
-                          ? selected
-                            ? 'selected'
-                            : ''
-                          : opt === exercise.answer
-                            ? 'correct'
-                            : selected
-                              ? 'wrong'
-                              : 'dim'
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            disabled={Boolean(outcome)}
-                            className={`option ${state}`}
-                            lang={exercise.optionsInLang ? exercise.lang : undefined}
-                            onClick={() => setChoices((prev) => ({ ...prev, [question.id]: opt }))}
-                          >
-                            <kbd>{oi + 1}</kbd>
-                            {opt}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </>
-                )}
-
-                {exercise.kind === 'multi' && (
-                  <>
-                    <div className="exercise-prompt" lang={exercise.lang}>
-                      {exercise.prompt}
-                    </div>
-                    <div className="options" role="group" aria-label={m.multi}>
-                      {exercise.options.map((opt, oi) => {
-                        const selected = (multis[question.id] ?? []).includes(opt)
-                        const isAnswer = exercise.answers.includes(opt)
-                        const state = !outcome
-                          ? selected
-                            ? 'selected'
-                            : ''
-                          : isAnswer
-                            ? selected
-                              ? 'correct'
-                              : 'missed'
-                            : selected
-                              ? 'wrong'
-                              : 'dim'
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            role="checkbox"
-                            aria-checked={selected}
-                            disabled={Boolean(outcome)}
-                            className={`option ${state}`}
-                            lang={exercise.optionsInLang ? exercise.lang : undefined}
-                            onClick={() =>
-                              setMultis((prev) => {
-                                const cur = prev[question.id] ?? []
-                                return { ...prev, [question.id]: cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt] }
-                              })
-                            }
-                          >
-                            <kbd>{oi + 1}</kbd>
-                            {opt}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </>
-                )}
-
-                {exercise.kind === 'blank' && question.options && question.options.length > 0 && (
-                  <div className="cloze-pool" role="group" aria-label={m.pool}>
-                    {seededShuffle(question.options, question.id).map((word, wi) => {
-                      const values = blanks[question.id] ?? []
-                      const used = values.filter((v) => v === word).length > 0
-                      return (
-                        <button
-                          key={`${word}-${wi}`}
-                          type="button"
-                          className={used ? 'chunk used' : 'chunk'}
-                          disabled={Boolean(outcome)}
-                          onClick={() => {
-                            const total = exercise.blanks.length
-                            const next = [...values]
-                            const focused = focusBlank[question.id]
-                            const target = focused !== undefined && !next[focused] ? focused : Array.from({ length: total }, (_, i) => i).find((i) => !next[i])
-                            if (target === undefined) return
-                            next[target] = word
-                            setBlanks((prev) => ({ ...prev, [question.id]: next }))
-                            setFocusBlank((prev) => ({ ...prev, [question.id]: target + 1 < total ? target + 1 : target }))
-                          }}
-                        >
-                          {word}
-                        </button>
-                      )
-                    })}
-                  </div>
-                )}
-
-                {exercise.kind === 'blank' && (
-                  <p className={passage && isCloze(passage) ? 'exercise-sentence cloze-text' : 'exercise-sentence'} lang={exercise.lang}>
-                    {exercise.segments.map((seg, si) =>
-                      typeof seg === 'string' ? (
-                        <span key={si}>{seg}</span>
-                      ) : (
-                        <input
-                          key={si}
-                          className="blank-input"
-                          aria-label={m.blank(idx + 1, seg.blank + 1)}
-                          readOnly={Boolean(outcome)}
-                          size={Math.max(4, exercise.blanks[seg.blank][0].length + 1)}
-                          value={(blanks[question.id] ?? [])[seg.blank] ?? ''}
-                          onFocus={() => setFocusBlank((prev) => ({ ...prev, [question.id]: seg.blank }))}
-                          onChange={(e) => {
-                            const next = [...(blanks[question.id] ?? [])]
-                            next[seg.blank] = e.target.value
-                            setBlanks((prev) => ({ ...prev, [question.id]: next }))
-                          }}
-                        />
-                      ),
-                    )}
-                  </p>
-                )}
-
-                {exercise.kind === 'write' && exercise.chunks && (
-                  <>
-                    <div className="exercise-prompt sentence" lang={exercise.lang}>
-                      {exercise.prompt}
-                    </div>
-                    <ChunkBuilder
-                      key={`${question.id}-${round}`}
-                      chunks={exercise.chunks}
-                      lang={exercise.lang}
-                      disabled={Boolean(outcome)}
-                      onChange={(v) => setWrites((prev) => ({ ...prev, [question.id]: v }))}
-                    />
-                  </>
-                )}
-
-                {exercise.kind === 'write' && !exercise.chunks && (
-                  <>
-                    <div className="exercise-prompt sentence" lang={exercise.lang}>
-                      {exercise.prompt}
-                    </div>
-                    <input
-                      className="write-input"
-                      lang={exercise.lang}
-                      readOnly={Boolean(outcome)}
-                      placeholder={m.write}
-                      value={writes[question.id] ?? ''}
-                      onChange={(e) => setWrites((prev) => ({ ...prev, [question.id]: e.target.value }))}
-                    />
-                  </>
-                )}
-
-                {outcome && (
-                  <div className="feedback" role="status">
-                    <p className="feedback-title">
-                      <Icon name={outcome.correct ? 'check' : 'close'} size={16} />
-                      {outcome.correct ? m.right : m.wrong}
-                    </p>
-                    {!outcome.correct && (
-                      <p>
-                        {m.answer}<strong lang={exercise.lang}>{outcome.correctAnswer}</strong>
-                      </p>
-                    )}
-                    {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
-                  </div>
-                )}
-              </article>
-            )
-          })}
-
-          <div className="row">
-            {!graded ? (
-              <button className="primary" disabled={busy} onClick={() => void submitSet()}>
-                {busy ? m.grading : m.submit(exercises.length)}
-              </button>
-            ) : !saved ? (
-              <>
-                <button className="primary" disabled={busy} onClick={() => void saveEphemeral()}>
-                  {busy ? m.saving : m.savePractice}
-                </button>
-                <button disabled={busy} onClick={onBack}>
-                  {m.discardBack}
-                </button>
-                <button disabled={busy} onClick={reset}>
-                  {m.again}
-                </button>
-              </>
-            ) : (
-              <>
-                <button className="primary" onClick={reset}>
-                  {m.again}
-                </button>
-                {ephemeral && <span className="muted small">{m.savedNotice}</span>}
-              </>
-            )}
-          </div>
-        </div>
-      )}
-      {error && <p className="error-text">{error}</p>}
-    </section>
   )
 }
 

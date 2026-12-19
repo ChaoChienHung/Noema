@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, type Exercise, type Response } from '../../shared/exercise.ts'
+import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, responseText, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
 import { Icon } from './Icon.tsx'
@@ -42,6 +42,8 @@ interface Props {
   /** 看完回饋，按「繼續」 */
   onNext: () => void
   busy?: boolean
+  /** 對完答案後放在回饋裡的東西（例：AI 解析、出類似題的按鈕）；userAnswer 是作答寫成一行 */
+  coach?: (outcome: { correct: boolean; userAnswer: string }) => React.ReactNode
 }
 
 /** 正在打字時不攔截快捷鍵。 */
@@ -53,7 +55,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 一題練習：選擇（點了就對答案，1–4 鍵可選）、填空與改寫（Enter 檢查）。
  * 對答案後顯示回饋與解析，再按 Enter 或「繼續」。
  */
-export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
+export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach }: Props) {
   const m = useMessages(M)
   const [chosen, setChosen] = useState<string>()
   const [values, setValues] = useState<string[]>([])
@@ -66,6 +68,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
   /** 要按「檢查」的題型（填空、改寫、多選）；選擇題點選項就對答案 */
   let needsCheck = false
   const [result, setResult] = useState<boolean>()
+  const [userAnswer, setUserAnswer] = useState('')
   const firstInput = useRef<HTMLInputElement>(null)
   const nextButton = useRef<HTMLButtonElement>(null)
   const checked = result !== undefined
@@ -81,6 +84,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
   function submit(response: Response) {
     if (checked) return
     const correct = checkExercise(exercise, response)
+    setUserAnswer(responseText(exercise, response))
     setResult(correct)
     onAnswered(correct)
   }
@@ -94,6 +98,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           e.preventDefault()
           setChosen(option)
           const correct = checkExercise(exercise, { kind: 'choice', value: option })
+          setUserAnswer(option)
           setResult(correct)
           onAnswered(correct)
         }
@@ -289,6 +294,17 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy }: Props) {
           </p>
         )}
         {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
+        {coach &&
+          (live ? (
+            coach({ correct, userAnswer })
+          ) : (
+            // 佔位：和真的按鈕列一樣高，對完答案時卡片不會變大
+            <div className="coach-actions">
+              <button type="button" className="small" tabIndex={-1}>
+                &nbsp;
+              </button>
+            </div>
+          ))}
         <button ref={live ? nextButton : undefined} className="primary next" disabled={busy || !live} onClick={onNext} tabIndex={live ? 0 : -1}>
           {m.next} <kbd>Enter</kbd>
         </button>

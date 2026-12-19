@@ -7167,3 +7167,90 @@ button.danger {
   font-weight: 600;
   letter-spacing: 0.04em;
 }
+
+/* ---------- 作答後的 AI 解析與類似題（QuestionCoach） ---------- */
+.coach-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.coach-actions button {
+  gap: 6px;
+  padding: 4px 10px;
+  font-size: 0.85rem;
+}
+
+.modal.coach-modal.wide {
+  width: min(860px, calc(100vw - 2 * var(--space-4)));
+}
+
+.coach-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.coach-explanation {
+  overflow-wrap: anywhere;
+}
+
+/* 類似題在視窗裡作答：視窗本身已有底色，題目卡不再加陰影 */
+.coach-modal .reading-runner .panel {
+  box-shadow: none;
+}
+
+/* ---------- 即時練習交卷後：勾選要存的題目 ---------- */
+.save-picker {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+}
+
+.save-picker-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.save-picker-row {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+  padding: var(--space-2);
+  border-radius: var(--radius-md);
+  cursor: pointer;
+}
+
+.save-picker-row:hover {
+  background: var(--bg-hover);
+}
+
+.save-picker-row.saved {
+  cursor: default;
+  opacity: 0.7;
+}
+
+.save-picker-mark {
+  display: inline-flex;
+  flex: none;
+}
+
+.save-picker-mark.ok {
+  color: var(--rate-good);
+}
+
+.save-picker-mark.bad {
+  color: var(--danger);
+}
+
+.save-picker-text {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}

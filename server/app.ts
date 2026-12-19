@@ -26,6 +26,7 @@ import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, p
 import { isKnownLanguage } from '../shared/languages.ts'
 import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
+import { buildExplainPrompt, buildSimilarPrompt, explainRequestSchema, parseExplainReply, parseSimilarReply, similarRequestSchema } from '../shared/questionCoach.ts'
 import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
@@ -260,6 +261,47 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       knownSenseIds: new Set(graph.content.senses.map((x) => x.id)),
       tags: body.data.tags,
     })
+    if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
+    return c.json({ ok: true, file: parsed.file, reply })
+  })
+
+  /**
+   * 作答後的 AI 解析：和 Prompt Bridge 同一份 Prompt（shared/questionCoach.ts）。回傳 Markdown，不寫入。
+   * 題目可能還沒存（即時練習），所以請求帶整題內容。
+   */
+  app.post('/api/ai/explain', async (c) => {
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
+    const body = explainRequestSchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    let reply: string
+    try {
+      reply = await chatComplete(options.ai, buildExplainPrompt(new ContentGraph(await vault.loadContent()), body.data, lang(c)), options.fetch)
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
+    const parsed = parseExplainReply(reply)
+    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
+    return c.json({ ok: true, explanation: parsed.text, reply })
+  })
+
+  /**
+   * 出類似題鞏固：沿用出題的規則與解析（shared/questionCoach.ts）。只回傳題目，不寫入；
+   * 使用者作答後勾選要存的題目，再由前端送 /api/import。
+   */
+  app.post('/api/ai/similar', async (c) => {
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
+    const body = similarRequestSchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const graph = new ContentGraph(await vault.loadContent())
+    let reply: string
+    try {
+      reply = await chatComplete(options.ai, buildSimilarPrompt(graph, body.data, lang(c)), options.fetch)
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
+    const parsed = parseSimilarReply(reply, body.data, new Set(graph.content.senses.map((x) => x.id)))
     if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, file: parsed.file, reply })
   })

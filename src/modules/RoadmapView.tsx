@@ -7,6 +7,7 @@ import { buildRoadmap, localize, storiesFor, type RoadmapEpisode } from '../../s
 import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { PracticeSession } from '../components/PracticeSession.tsx'
+import { QuestionCoach } from '../components/QuestionCoach.tsx'
 import { Select } from '../components/Select.tsx'
 import type { Settings } from '../settings.ts'
 
@@ -218,6 +219,20 @@ export function RoadmapView({ snapshot, settings, onChange, onOpenPacks, onOpenR
               exercises={episodeExercises(selected, snapshot.content.symbols, graph, systemLang)}
               anchor={settings.reviewAnchor}
               onFinish={onChange}
+              coach={(ex, outcome) => {
+                const question = graph.content.questions.find((q) => q.id === ex.itemId)
+                return question ? (
+                  <QuestionCoach
+                    graph={graph}
+                    settings={settings}
+                    question={question}
+                    passage={graph.content.passages.find((p) => p.id === question.passageId)}
+                    userAnswer={outcome.userAnswer}
+                    correct={outcome.correct}
+                    onSaved={onChange}
+                  />
+                ) : null
+              }}
               onQuit={() => {
                 // 中途離開也要重新載入：已作答的題目已經寫進進度
                 setPracticing(false)

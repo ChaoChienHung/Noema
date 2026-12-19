@@ -34,6 +34,11 @@ export interface QuestionPromptOptions {
   notes?: string
   /** 填空與改寫題可以有多個可接受的答案（用 | 列出）；預設只要一個標準答案 */
   multipleAnswers?: boolean
+  /**
+   * 針對一題出類似題（shared/questionCoach.ts）：取代開頭的說明，在規則最後加幾條、在 Prompt 最後加段落（原題、原題的文章）。
+   * 出題規則、題型與輸出格式仍是這一份，不另外寫。
+   */
+  focus?: { intro: string; rules: string[]; sections: string[] }
 }
 
 /** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則、題型與輸出格式兩種語言一樣 */
@@ -171,7 +176,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
   const hasWords = words.length > 0
   const material = opts.material?.trim()
   return [
-    hasWords ? t.intro(learn, opts.count) : t.introFree(learn, opts.count),
+    opts.focus?.intro ?? (hasWords ? t.intro(learn, opts.count) : t.introFree(learn, opts.count)),
     '',
     t.typesHead,
     ...types.map((type) => t.type(type, typeLabels[type])),
@@ -185,6 +190,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     t.rule7,
     ...(opts.notes?.trim() ? [`8. ${opts.notes.trim()}`] : []),
     ...(material ? [t.materialRule] : []),
+    ...(opts.focus?.rules ?? []),
     '',
     t.formatHead,
     t.format,
@@ -194,6 +200,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     '```',
     ...(hasWords ? ['', t.wordsHead, ...words] : []),
     ...(material ? ['', t.materialHead, material] : []),
+    ...(opts.focus?.sections ?? []).flatMap((section) => ['', section]),
   ].join('\n')
 }
 

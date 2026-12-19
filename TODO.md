@@ -38,7 +38,7 @@
   - **Scope:** 統計頁一張圖：每個詞義被題目（與文章）連結的次數排行，可依語言篩選；看出哪些卡沒有題目、哪些被考太多次。
   - **Acceptance:** 從 `questions[].senseIds` 推導，不另存；點了可跳到卡。
 
-- [ ] P1 AI 題目解析與鞏固題（參考 ../Mentorion）
+- [x] P1 AI 題目解析與鞏固題（參考 ../Mentorion）（2026-12-19：`shared/questionCoach.ts`、`QuestionCoach`、`QuestionSetRunner`）
   - **Scope:** 答錯或想看時，AI 解析這一題；可以「出幾題類似題鞏固」，走即時練習的流程：先出題、作答，答完再選哪些存進題庫。現在的即時練習也改成同樣的「答完再選要存哪些」。Mode A／B／C 共用同一套 Prompt 與 schema。
   - **Acceptance:** 沒有 Key 時能用 Prompt Bridge；存題走 `/api/import`；有解析測試。
 
