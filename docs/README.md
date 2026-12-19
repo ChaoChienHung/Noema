@@ -25,6 +25,7 @@
 | AI 模式（Prompt Bridge、Cloud API、Local LLM）、新增題目（手動與 AI 出題）、補充用法與例句 | `server/ai.ts`、`shared/questionBridge.ts`、`shared/enrichBridge.ts`、`src/modules/QuestionsView.tsx`、`src/components/EnrichPanel.tsx` | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) 的〈AI 出題〉〈補充用法與例句〉 |
 | 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |
 | 畫面與樣式、介面語言（中文／英文） | `src/modules/`、`src/components/`、`src/styles/`、`shared/i18n.ts`、`src/i18n.ts`、`shared/issueText.ts` | [specs/ui-design-spec.md](specs/ui-design-spec.md)（tokens、版面、介面語言、複習互動）；驗收見 [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |
+| 本機 API 安全（擋跨站寫入、DNS rebinding） | `server/localGuard.ts` | [tech/local-api-security.md](tech/local-api-security.md) |
 | 建置、測試與交付 | `tests/`、`package.json` | [tech/tech-stack.md](tech/tech-stack.md)、[rules/verification-rules.md](rules/verification-rules.md) |
 | 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |
 | 為什麼移除 Concept、改以詞義為核心（v1 → v2 轉換規則只留作紀錄，程式已移除） | `shared/model.ts`、`shared/graph.ts`、`server/vault.ts` | [design/sense-centric-model-design.md](design/sense-centric-model-design.md)（背景與決定）；現行規則以 [specs/data-model-spec.md](specs/data-model-spec.md) 為準 |

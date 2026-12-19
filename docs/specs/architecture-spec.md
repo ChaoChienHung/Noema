@@ -23,7 +23,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 - `shared/` 前後端共用，不得 import `node:*` 或瀏覽器專屬 API。
 - 開發時 Vite（:5173）把 `/api` 轉到本機伺服器；`npm start` 時伺服器同時提供 `dist/` 與 `/api`。
 - 伺服器只綁 `127.0.0.1`，不對外開放。
-- 沒有登入，所以 `/api` 有守門（`server/localGuard.ts`）：POST 一定要 `Content-Type: application/json`（別的網站不能免預檢送出寫入請求）；Host 與 Origin 只能是 localhost、`*.localhost`、IP 位址或 `NOEMA_ALLOWED_HOSTS` 列出的名稱（擋 DNS rebinding）；`Sec-Fetch-Site: cross-site` 一律拒絕。
+- 沒有登入，所以 `/api` 有守門（`server/localGuard.ts`）：POST 一定要 `Content-Type: application/json`（別的網站不能免預檢送出寫入請求）；Host 與 Origin 只能是 localhost、`*.localhost`、IP 位址或 `NOEMA_ALLOWED_HOSTS` 列出的名稱（擋 DNS rebinding）；`Sec-Fetch-Site: cross-site` 一律拒絕。原理見 [local-api-security.md](../tech/local-api-security.md)。
 - 每次 API 請求都從磁碟重新載入 Vault，所以在外部 `git pull` 或手改 Vault 後，重新整理頁面就會反映。寫入操作由 `Vault.exclusive` 排隊執行。
 
 ## API
