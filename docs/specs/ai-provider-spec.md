@@ -96,10 +96,12 @@ interface LearningTaskRequest {
 - **建議關係（翻譯、同義、同詞族、反義、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在關係列選。勾選的關係和詞義在同一次匯入寫入。
 - 結果填進表單，不直接寫入：預設只填空的欄位，勾選後才取代已經寫的；使用者檢查後按儲存，寫入走 `/api/import`。
 
-## 實戰練習審核（對話／翻譯，已實作）
+## 實戰練習（對話／翻譯，已實作）
 
-「複習」頁內的「實戰練習（`PracticeView`）」提供對話與翻譯練習，Prompt 組裝在 `shared/practiceBridge.ts`（`buildPracticeReviewPrompt`）：
+「實戰」頁（`PracticeView`）先選練習方式（三軌：複製 Prompt、LLM API、Local LLM；作者決定 2026-12-19，目前只開複製 Prompt，另兩軌鎖住），再從模式卡片選對話或翻譯。Prompt 在 `shared/practiceBridge.ts`，回饋在 `shared/practiceFeedback.ts`。
 
-- **Mode A（Prompt Bridge）**：點「複製審核 Prompt」複製包含學習語言、系統語言、主題、原文／情境與作答的提示詞，貼到任意 Web LLM 後把評語貼回並儲存為 `PracticeSession`。
-- **Mode B / C（LLM API）**：呼叫 `POST /api/ai/practice-review`（未設定 LLM 時回傳 `409` 並提示改用 Prompt Bridge），由伺服器呼叫 `chatComplete` 取得評語後填入欄位，經使用者確認後寫入 `progress/practice-sessions.json`。
-
+- **對話（`buildDialoguePrompt`，多輪）**：Prompt 一開始就講好主題（選填，預設自由對話）、情境（選填）與想練的詞（卡庫裡的詞依說的熟練度由低到高排、可多選，附 senseId 與釋義；也可以自己輸入卡庫沒有的詞），要 LLM 一次只說一輪、等使用者回覆。
+- **翻譯（`buildTranslationPrompt`）**：來源與目標語言自己選（可對調，不限系統語言翻學習語言）；給原文就一句一句翻，沒給就由 LLM 依主題出題。
+- **結束時的回饋**：使用者說「結束」時，LLM 只輸出 JSON：`summary`、`corrections[]`（`original`、`better`、`why`）、`words[]`（`form`、`lang`、`senseId?`、`skill`：`reading`／`speaking`、`verdict`：`mastered`／`shaky`／`misused`／`unknown`、`note`、`better`）。對話裡自己說出來的是說、看懂對方的是讀；翻譯時目標語言的詞是說、來源語言的是讀。
+- **貼回與套用**：解析（格式不對的詞略過並回報）→ 對到卡庫（照抄的 senseId 優先，否則同語言同拼法的所有意思，可選）→ 預覽、勾選 → `POST /api/practice/apply`。讀＝一次複習評分（熟練＝記得、不穩＝困難、用錯／不知道＝忘了），說＝說的熟練度（+1／不變／−1／歸 0）；同一張卡取最差的判斷；封存或沒開始的卡照樣更新但維持封存。卡庫沒有的詞可以一鍵送進「AI 新增卡片」（預先填好這些詞）。回饋原文存成 `PracticeSession`。
+- `POST /api/ai/practice-review`（舊的單次審核）保留給之後的 LLM API 軌，畫面目前不用。

@@ -1,0 +1,111 @@
+import { describe, expect, it } from 'vitest'
+import { parseExchangeFile } from '../shared/exchange.ts'
+import { ContentGraph } from '../shared/graph.ts'
+import { emptyContent, type ReviewState } from '../shared/model.ts'
+import { buildDialoguePrompt, buildTranslationPrompt } from '../shared/practiceBridge.ts'
+import { applyPracticeChanges, nextSpeaking, parsePracticeFeedback, planFeedback } from '../shared/practiceFeedback.ts'
+import { masteryOf, review } from '../shared/srs.ts'
+
+function graph() {
+  const parsed = parseExchangeFile({
+    format: 'noema',
+    version: 2,
+    lexemes: [
+      { id: 'lex.en.order', lang: 'en', form: 'order' },
+      { id: 'lex.en.latte', lang: 'en', form: 'latte' },
+    ],
+    senses: [
+      { id: 'sense.order.1', lexemeId: 'lex.en.order', definitionTranslations: { 'zh-Hant': '點餐' } },
+      { id: 'sense.order.2', lexemeId: 'lex.en.order', definitionTranslations: { 'zh-Hant': '命令' } },
+      { id: 'sense.latte', lexemeId: 'lex.en.latte', definitionTranslations: { 'zh-Hant': '拿鐵' } },
+    ],
+  })
+  if (!parsed.ok) throw new Error('fixture')
+  return new ContentGraph({ ...emptyContent(), ...parsed.value })
+}
+
+const reply = (words: unknown[]) => '好的，以下是回饋：\n```json\n' + JSON.stringify({ summary: '不錯', corrections: [{ original: 'I want latte', better: "I'd like a latte", why: '較禮貌' }], words }) + '\n```'
+
+describe('實戰回饋', () => {
+  it('對話 Prompt：主題與情境選填、列出想練的詞與 senseId、結束時要 JSON', () => {
+    const free = buildDialoguePrompt({ learnLang: 'en', systemLang: 'zh-Hant', targets: [] })
+    expect(free).toContain('自由對話')
+    expect(free).toContain('```json')
+    const p = buildDialoguePrompt({ learnLang: 'en', systemLang: 'zh-Hant', topic: '咖啡店', scenario: '店員很忙', targets: [{ form: 'latte', gloss: '拿鐵', senseId: 'sense.latte' }, { form: 'to go' }] })
+    expect(p).toContain('主題：咖啡店')
+    expect(p).toContain('情境：店員很忙')
+    expect(p).toContain('latte（拿鐵） [sense.latte]')
+    expect(p).toContain('  - to go')
+    expect(p).toContain('一次只說一輪')
+  })
+
+  it('翻譯 Prompt：方向自選，沒給原文就由 LLM 出題；說／讀依方向分', () => {
+    const p = buildTranslationPrompt({ from: 'zh-Hant', to: 'en', systemLang: 'zh-Hant', topic: '旅遊', targets: [] })
+    expect(p).toContain('把 中文（繁體） (zh-Hant) 翻成 English (en)')
+    expect(p).toContain('由你出題，主題「旅遊」')
+    expect(p).toContain('English (en) 的詞是 speaking')
+    const withSource = buildTranslationPrompt({ from: 'en', to: 'zh-Hant', systemLang: 'zh-Hant', source: 'Hello there.', targets: [] })
+    expect(withSource).toContain('Hello there.')
+    expect(withSource).not.toContain('由你出題')
+  })
+
+  it('解析：從回答取出 JSON，格式不對的詞略過', () => {
+    const r = parsePracticeFeedback(reply([{ form: 'latte', lang: 'en', skill: 'speaking', verdict: 'shaky' }, { form: 'x', skill: 'writing', verdict: 'ok' }]))
+    expect(r.ok && r.feedback.words.map((w) => w.form)).toEqual(['latte'])
+    expect(r.ok && r.skipped).toBe(1)
+    expect(r.ok && r.feedback.corrections[0].better).toBe("I'd like a latte")
+    expect(parsePracticeFeedback('no json here').ok).toBe(false)
+  })
+
+  it('對到卡庫：照抄的 senseId 優先、同拼法列所有意思、卡庫沒有的是新詞', () => {
+    const r = parsePracticeFeedback(
+      reply([
+        { form: 'order', lang: 'en', senseId: 'sense.order.1', skill: 'speaking', verdict: 'mastered' },
+        { form: 'Order', lang: 'en', skill: 'reading', verdict: 'shaky' },
+        { form: 'barista', lang: 'en', skill: 'reading', verdict: 'unknown' },
+        { form: 'barista', skill: 'speaking', verdict: 'unknown' },
+      ]),
+    )
+    if (!r.ok) throw new Error('parse')
+    const plan = planFeedback(graph(), r.feedback, 'en')
+    expect(plan.items.map((i) => i.candidates)).toEqual([['sense.order.1'], ['sense.order.1', 'sense.order.2'], [], []])
+    expect(plan.newWords).toEqual([{ lang: 'en', form: 'barista' }])
+  })
+
+  it('說的熟練度：熟練 +1、不穩不變、用錯 −1、不知道歸 0', () => {
+    expect([nextSpeaking(6, 'mastered'), nextSpeaking(2, 'shaky'), nextSpeaking(0, 'misused'), nextSpeaking(4, 'unknown')]).toEqual([6, 2, 0, 0])
+  })
+
+  it('套用：讀是一次複習評分、說是標記；同一張卡取最差；封存或沒開始的卡維持封存', () => {
+    const now = new Date('2026-12-19T10:00:00Z')
+    const active = review(undefined, { itemType: 'sense', itemId: 'sense.latte' }, 3, new Date('2026-12-10T10:00:00Z'))
+    const archived: ReviewState = { ...review(undefined, { itemType: 'sense', itemId: 'sense.order.1' }, 4, new Date('2026-12-01T10:00:00Z')), archived: true, speaking: 3 }
+    const changed = applyPracticeChanges(
+      [active, archived],
+      [
+        { senseId: 'sense.latte', skill: 'reading', verdict: 'mastered' },
+        { senseId: 'sense.latte', skill: 'reading', verdict: 'unknown' },
+        { senseId: 'sense.latte', skill: 'speaking', verdict: 'mastered' },
+        { senseId: 'sense.order.1', skill: 'speaking', verdict: 'misused' },
+        { senseId: 'sense.order.2', skill: 'speaking', verdict: 'mastered' },
+      ],
+      now,
+    )
+    const by = new Map(changed.map((s) => [s.itemId, s]))
+    const latte = by.get('sense.latte')!
+    expect(latte.archived).toBeUndefined()
+    expect(latte.speaking).toBe(1)
+    expect(latte.lastReviewedAt).toBe(now.toISOString())
+    expect(masteryOf(latte)).toBeLessThanOrEqual(masteryOf(active))
+    const order = by.get('sense.order.1')!
+    expect(order.archived).toBe(true)
+    expect(order.speaking).toBe(2)
+    expect(order.stability).toBe(archived.stability)
+    expect(by.get('sense.order.2')).toMatchObject({ archived: true, speaking: 1, reps: 0 })
+  })
+
+  it('一般複習不會弄丟說的熟練度', () => {
+    const prev: ReviewState = { ...review(undefined, { itemType: 'sense', itemId: 's' }, 3), speaking: 4 }
+    expect(review(prev, { itemType: 'sense', itemId: 's' }, 1).speaking).toBe(4)
+  })
+})

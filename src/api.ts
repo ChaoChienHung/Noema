@@ -7,6 +7,7 @@ import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
 import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Grade, ReviewAnchor } from '../shared/srs.ts'
+import type { PracticeChange } from '../shared/practiceFeedback.ts'
 import { defineMessages, messagesFor } from '../shared/i18n.ts'
 import { localizeIssues, localizeText } from '../shared/issueText.ts'
 
@@ -126,6 +127,7 @@ export const api = {
   archiveMany: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
     postJson<{ changed: number }>('/api/progress/archive', { items }),
 
+  applyPractice: (changes: PracticeChange[]) => postJson<{ updated: number }>('/api/practice/apply', { changes }),
   aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
 
   /** 讀取使用手冊（docs/guide/user-guide.md） */

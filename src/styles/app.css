@@ -3629,7 +3629,8 @@ button.bookmark:hover {
 
 .add-word-form input:not([type='checkbox']),
 .ai-batch-body input:not([type='checkbox']),
-.enrich-body input:not([type='checkbox']) {
+.enrich-body input:not([type='checkbox']),
+.practice-form input:not([type='checkbox']) {
   padding: var(--space-2) var(--space-3);
   border: 1px solid var(--border-strong);
   border-radius: var(--radius-sm);
@@ -4461,6 +4462,147 @@ button.bookmark:hover {
   display: flex;
   flex-direction: column;
   gap: var(--space-4);
+}
+
+.practice-intro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+}
+
+.practice-tracks {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.practice-tracks button:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.practice-howto summary {
+  cursor: pointer;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+}
+
+.practice-howto ol {
+  margin: var(--space-2) 0 0;
+  padding-left: 1.3em;
+  color: var(--text-secondary);
+  font-size: 0.85rem;
+  line-height: 1.6;
+}
+
+.practice-modes {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13rem, 1fr));
+  gap: var(--space-4);
+}
+
+.practice-mode-card {
+  display: grid;
+  place-items: center;
+  min-height: 6.5rem;
+  padding: var(--space-4);
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: 1rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: border-color 0.15s var(--ease), background 0.15s var(--ease);
+}
+
+.practice-mode-card:hover {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.practice-form {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+}
+
+.practice-form h2 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+
+.translation-langs {
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: end;
+  gap: var(--space-2);
+}
+
+.translation-swap {
+  margin-bottom: 4px;
+}
+
+.practice-preview {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding-top: var(--space-3);
+  border-top: 1px solid var(--border-subtle);
+}
+
+.practice-preview h3 {
+  margin: 0 0 var(--space-2);
+  font-size: 0.9rem;
+}
+
+.practice-corrections,
+.practice-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.practice-word-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+}
+
+.practice-words p {
+  margin: 2px 0 0 26px;
+}
+
+.practice-word-sense {
+  margin: 4px 0 0 26px;
+  max-width: 28rem;
+}
+
+.badge.verdict-mastered {
+  color: var(--rate-good);
+}
+
+.badge.verdict-shaky {
+  color: var(--rate-hard);
+}
+
+.badge.verdict-misused,
+.badge.verdict-unknown {
+  color: var(--rate-again);
+}
+
+.practice-new-words {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin: 0 0 var(--space-2);
 }
 
 .passage-list,

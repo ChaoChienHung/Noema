@@ -26,6 +26,7 @@ import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, p
 import { isKnownLanguage } from '../shared/languages.ts'
 import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
+import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
@@ -53,6 +54,9 @@ const reviewBodySchema = z.object({
 const itemRefSchema = z.object({ itemType: z.enum(REVIEW_ITEM_TYPES), itemId: z.string() })
 const archivedBodySchema = itemRefSchema.extend({ archived: z.boolean() })
 const masteryBodySchema = itemRefSchema.extend({ level: z.number().int().min(0).max(MAX_MASTERY_LEVEL) })
+const practiceApplyBodySchema = z.object({
+  changes: z.array(z.object({ senseId: z.string().min(1), skill: z.enum(PRACTICE_SKILLS), verdict: z.enum(VERDICTS) })).min(1).max(200),
+})
 
 const knownLang = z.string().refine(isKnownLanguage)
 
@@ -660,6 +664,23 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const next = setMasteryLevel(progress.find((s) => reviewKey(s) === key), item, level)
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
       return c.json(next)
+    })
+  })
+
+  /** 實戰練習的回饋：讀＝一次複習評分、說＝說的熟練度；封存或還沒開始的卡維持封存（shared/practiceFeedback.ts）。 */
+  app.post('/api/practice/apply', async (c) => {
+    const body = practiceApplyBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      for (const change of body.data.changes)
+        if (!(await itemExists(vault, 'sense', change.senseId))) return c.json({ error: t(c).noItem('sense', change.senseId) }, 404)
+      const progress = await vault.loadProgress()
+      const changed = applyPracticeChanges(progress, body.data.changes)
+      if (changed.length) {
+        const keys = new Set(changed.map(reviewKey))
+        await vault.saveProgress([...progress.filter((s) => !keys.has(reviewKey(s))), ...changed])
+      }
+      return c.json({ updated: changed.length })
     })
   })
 

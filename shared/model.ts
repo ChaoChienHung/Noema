@@ -361,6 +361,11 @@ export const reviewStateSchema = z.preprocess(
     lastReviewedAt: timestamp.optional(),
     /** 封存：不進複習，排程保留；取消封存時接著原本的進度 */
     archived: z.literal(true).optional(),
+    /**
+     * 說的熟練度 1–6（2026-12-19）：實戰練習的回饋調整，只是標記、不影響排程；沒有＝0。
+     * 原本的熟練度（由 FSRS 推出）是讀的熟練度。
+     */
+    speaking: z.number().int().min(1).max(6).optional(),
   }),
 )
 

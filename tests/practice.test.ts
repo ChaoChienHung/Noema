@@ -131,6 +131,25 @@ describe('Vault 與 API：practiceSessions 儲存、匯出匯入與 AI 審核', 
     await rm(dir, { recursive: true, force: true })
   })
 
+  it('POST /api/practice/apply：更新讀與說的熟練度，沒開始的卡維持封存；不存在的意思整批拒絕', async () => {
+    const post = (url: string, body: unknown) =>
+      app.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+    await post('/api/import', {
+      file: { format: 'noema', version: 2, lexemes: [{ id: 'lex.en.latte', lang: 'en', form: 'latte' }], senses: [{ id: 'sense.latte', lexemeId: 'lex.en.latte', definitionTranslations: { 'zh-Hant': '拿鐵' } }] },
+    })
+    const bad = await post('/api/practice/apply', { changes: [{ senseId: 'sense.nope', skill: 'speaking', verdict: 'mastered' }] })
+    expect(bad.status).toBe(404)
+    const res = await post('/api/practice/apply', {
+      changes: [
+        { senseId: 'sense.latte', skill: 'speaking', verdict: 'mastered' },
+        { senseId: 'sense.latte', skill: 'reading', verdict: 'shaky' },
+      ],
+    })
+    expect(await res.json()).toEqual({ updated: 1 })
+    const [state] = (await vault.loadProgress()) as ReviewState[]
+    expect(state).toMatchObject({ itemId: 'sense.latte', speaking: 1, archived: true, reps: 1 })
+  })
+
   it('POST /api/practice-sessions 寫入檔案，DELETE 移除並支援進度匯出匯入與舊版相容', async () => {
     const createRes = await app.request('/api/practice-sessions', {
       method: 'POST',

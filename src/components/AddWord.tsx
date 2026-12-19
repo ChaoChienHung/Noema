@@ -167,7 +167,7 @@ interface Props {
   /** 不渲染觸發按鈕（供反白浮動工具列以彈窗呼叫） */
   hideTrigger?: boolean
   /** 外部開啟（例：反白文字後點「建立新卡」） */
-  external?: { form: string; nonce: number; lang?: string }
+  external?: { form: string; nonce: number; lang?: string; ai?: boolean }
 }
 
 export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpenWord, actionsSlot, hideTrigger, external }: Props) {
@@ -189,7 +189,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
     setSeenNonce(external.nonce)
     setForm(external.form)
     if (external.lang && external.lang !== cardLang) onCardLang(external.lang)
-    setMode('manual')
+    setMode(external.ai ? 'ai' : 'manual')
     setOpen(true)
   }
   const [meta, setMeta] = useState<SenseMeta>({ partOfSpeech: '', register: '', pronunciation: '' })

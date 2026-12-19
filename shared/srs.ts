@@ -53,6 +53,11 @@ export const REVIEW_ANCHORS = ['scheduled', 'actual'] as const
 export type ReviewAnchor = (typeof REVIEW_ANCHORS)[number]
 
 /** 新加入複習的卡：還沒有記憶狀態，今天到期 */
+/** 讀的進度重算時，說的熟練度照留 */
+function keepSpeaking(previous: ReviewState | undefined): Pick<ReviewState, 'speaking'> {
+  return previous?.speaking ? { speaking: previous.speaking } : {}
+}
+
 export function startState(item: Pick<ReviewState, 'itemType' | 'itemId'>, now: Date = new Date()): ReviewState {
   return { itemType: item.itemType, itemId: item.itemId, intervalDays: 0, reps: 0, dueDate: toDateString(now) }
 }
@@ -83,6 +88,7 @@ export function review(
     reps: (previous?.reps ?? 0) + 1,
     dueDate: nextDueDate(previous, interval, today, anchor),
     lastReviewedAt: now.toISOString(),
+    ...keepSpeaking(previous),
   }
 }
 
@@ -132,7 +138,7 @@ export function setMasteryLevel(
   now: Date = new Date(),
 ): ReviewState {
   const clamped = Math.max(0, Math.min(MAX_MASTERY_LEVEL, Math.round(level)))
-  if (clamped === 0) return startState(item, now)
+  if (clamped === 0) return { ...startState(item, now), ...keepSpeaking(previous) }
   const stability = MASTERY_DEFAULT_STABILITY[clamped - 1]
   const difficulty = previous?.difficulty ?? 5
   const interval = intervalDays(stability)
@@ -146,5 +152,6 @@ export function setMasteryLevel(
     reps: Math.max(previous?.reps ?? 0, 1),
     dueDate: addDays(today, interval),
     lastReviewedAt: now.toISOString(),
+    ...keepSpeaking(previous),
   }
 }
