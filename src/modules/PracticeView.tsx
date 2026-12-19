@@ -65,6 +65,7 @@ const M = defineMessages({
     parseError: (msg: string) => `看不懂這段回答：${msg}`,
     skipped: (n: number) => `有 ${n} 個詞的格式不對，已略過。`,
     summary: '整體評語',
+    level: '程度估計（CEFR，粗估）',
     corrections: '修正',
     words: '熟練度變化',
     skills: { reading: '閱讀', speaking: '口說' } as Record<PracticeSkill, string>,
@@ -128,6 +129,7 @@ const M = defineMessages({
     parseError: (msg: string) => `Couldn't read this reply: ${msg}`,
     skipped: (n: number) => `${n} words were malformed and skipped.`,
     summary: 'Overall',
+    level: 'Estimated level (CEFR, rough)',
     corrections: 'Corrections',
     words: 'Mastery changes',
     skills: { reading: 'Read', speaking: 'Speak' } as Record<PracticeSkill, string>,
@@ -505,6 +507,15 @@ function PracticeSessionForm({ mode, graph, progress, settings, updateSettings, 
             <section>
               <h3>{m.summary}</h3>
               <p>{preview.feedback.summary}</p>
+            </section>
+          )}
+          {preview.feedback.level && (
+            <section className="practice-level">
+              <h3>{m.level}</h3>
+              <p>
+                <span className="pill tabular">{preview.feedback.level.cefr}</span>
+                {preview.feedback.level.why && <span className="muted small">　{preview.feedback.level.why}</span>}
+              </p>
             </section>
           )}
           {preview.feedback.corrections.length > 0 && (

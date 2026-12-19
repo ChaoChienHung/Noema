@@ -132,3 +132,18 @@ describe('閱讀題的作答結果回饋到卡', () => {
     expect(changed.map((s) => s.itemId).sort()).toEqual(['s.a', 's.b'])
   })
 })
+
+describe('CEFR 程度估計', () => {
+  it('解析 level；大小寫與 +／- 都接受，格式不對就略過不影響其他欄位', () => {
+    const ok = parsePracticeFeedback('```json\n{"summary":"好","level":{"cefr":"b1+","why":"用詞夠但時態常錯"},"words":[]}\n```')
+    expect(ok.ok && ok.feedback.level).toEqual({ cefr: 'B1+', why: '用詞夠但時態常錯' })
+    const bad = parsePracticeFeedback('{"summary":"好","level":{"cefr":"intermediate"},"words":[]}')
+    expect(bad.ok && bad.feedback.level).toBeUndefined()
+    expect(bad.ok && bad.feedback.summary).toBe('好')
+  })
+
+  it('對話與翻譯的 Prompt 都要求估計 CEFR', () => {
+    expect(buildDialoguePrompt({ learnLang: 'en', systemLang: 'zh-Hant', topic: '', scenario: '', targets: [] })).toContain('CEFR')
+    expect(buildTranslationPrompt({ from: 'zh-Hant', to: 'en', systemLang: 'zh-Hant', topic: '', source: '', targets: [] }, 'en')).toContain('CEFR')
+  })
+})

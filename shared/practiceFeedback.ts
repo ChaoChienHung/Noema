@@ -34,8 +34,20 @@ export const feedbackWordSchema = z.object({
 })
 export type FeedbackWord = z.infer<typeof feedbackWordSchema>
 
+/** CEFR 程度：LLM 依這次練習的表現粗估（作者 2026-12-19），只顯示、不存成欄位 */
+export const cefrSchema = z.object({
+  cefr: z
+    .string()
+    .trim()
+    .transform((s) => s.toUpperCase())
+    .pipe(z.string().regex(/^(A1|A2|B1|B2|C1|C2)[+-]?$/)),
+  why: optionalText,
+})
+export type CefrEstimate = z.infer<typeof cefrSchema>
+
 export const practiceFeedbackSchema = z.object({
   summary: z.string().trim().catch('').default(''),
+  level: cefrSchema.optional().catch(undefined),
   corrections: z
     .array(z.object({ original: text, better: text, why: optionalText }))
     .catch([])
@@ -45,6 +57,7 @@ export const practiceFeedbackSchema = z.object({
 
 export interface PracticeFeedback {
   summary: string
+  level?: CefrEstimate
   corrections: { original: string; better: string; why?: string }[]
   words: FeedbackWord[]
 }
@@ -69,7 +82,7 @@ export function parsePracticeFeedback(reply: string): FeedbackParseResult {
     if (ok.success) words.push(ok.data)
     else skipped++
   }
-  return { ok: true, feedback: { summary: parsed.data.summary, corrections: parsed.data.corrections, words }, skipped }
+  return { ok: true, feedback: { summary: parsed.data.summary, ...(parsed.data.level ? { level: parsed.data.level } : {}), corrections: parsed.data.corrections, words }, skipped }
 }
 
 export interface FeedbackItem extends FeedbackWord {

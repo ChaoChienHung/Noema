@@ -118,6 +118,7 @@ export interface TranslationPromptParams {
 const FEEDBACK_EXAMPLE = JSON.stringify(
   {
     summary: '…',
+    level: { cefr: 'B1', why: '…' },
     corrections: [{ original: '…', better: '…', why: '…' }],
     words: [{ form: '…', lang: 'en', senseId: 'sense.…', skill: 'speaking', verdict: 'shaky', note: '…', better: '…' }],
   },
@@ -160,6 +161,7 @@ const S = defineMessages({
       '  - note：一句說明；better：更好的說法（選填）。',
       '- corrections：我寫的句子裡最重要的修正（最多 5 個）：original、better、why。',
       '- summary：整體評語 2–3 句。',
+      '- level：依這次的表現粗估我在這個語言的 CEFR 程度：cefr 填 A1、A2、B1、B2、C1、C2（介於兩級之間可加 + 或 -）；why 一句理由（看用詞、文法、流暢度；樣本少就說明只是粗估）。',
     ],
     dialogueSkill: 'speaking＝我自己說出來的（或該說卻說不出來的）；reading＝你說、我需要看懂的。',
     translationSkill: (from: string, to: string) => `我是看 ${from} 寫 ${to}：${to} 的詞是 speaking（我要寫出來），${from} 的詞是 reading（我要看懂）。`,
@@ -200,6 +202,7 @@ const S = defineMessages({
       '  - note: one sentence; better: a better way to say it (optional).',
       '- corrections: the most important fixes to my sentences (up to 5): original, better, why.',
       '- summary: 2–3 sentences of overall feedback.',
+      '- level: a rough estimate of my CEFR level in this language from this session: cefr is A1, A2, B1, B2, C1 or C2 (add + or - when between levels); why is one sentence (vocabulary, grammar, fluency; say it is rough if there was little to go on).',
     ],
     dialogueSkill: "speaking = what I said myself (or should have said but couldn't); reading = what you said and I had to understand.",
     translationSkill: (from: string, to: string) => `I read ${from} and write ${to}: ${to} words are speaking (I have to produce them), ${from} words are reading (I have to understand them).`,

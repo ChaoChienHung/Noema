@@ -102,7 +102,7 @@ interface LearningTaskRequest {
 
 - **對話（`buildDialoguePrompt`，多輪）**：Prompt 一開始就講好主題（選填，預設自由對話）、情境（選填）與想練的詞（卡庫裡的詞依說的熟練度由低到高排、可多選，附 senseId 與釋義；也可以自己輸入卡庫沒有的詞），要 LLM 一次只說一輪、等使用者回覆。
 - **翻譯（`buildTranslationPrompt`）**：來源與目標語言自己選（可對調，不限系統語言翻學習語言）；給原文就一句一句翻，沒給就由 LLM 依主題出題。
-- **結束時的回饋**：使用者說「結束」時，LLM 只輸出 JSON：`summary`、`corrections[]`（`original`、`better`、`why`）、`words[]`（`form`、`lang`、`senseId?`、`skill`：`reading`／`speaking`、`verdict`：`mastered`／`shaky`／`misused`／`unknown`、`note`、`better`）。對話裡自己說出來的是說、看懂對方的是讀；翻譯時目標語言的詞是說、來源語言的是讀。
+- **結束時的回饋**：使用者說「結束」時，LLM 只輸出 JSON：`summary`、`level?`（`cefr`：A1–C2，可加 +／-；`why`：一句理由。依這次表現粗估的 CEFR 程度，只在預覽顯示、不寫進進度，格式不對就略過）、`corrections[]`（`original`、`better`、`why`）、`words[]`（`form`、`lang`、`senseId?`、`skill`：`reading`／`speaking`、`verdict`：`mastered`／`shaky`／`misused`／`unknown`、`note`、`better`）。對話裡自己說出來的是說、看懂對方的是讀；翻譯時目標語言的詞是說、來源語言的是讀。
 - **貼回與套用**：解析（格式不對的詞略過並回報）→ 對到卡庫（照抄的 senseId 優先，否則同語言同拼法的所有意思，可選）→ 預覽、勾選 → `POST /api/practice/apply`。讀＝一次複習評分（熟練＝記得、不穩＝困難、用錯／不知道＝忘了），說＝說的熟練度（+1／不變／−1／歸 0）；同一張卡取最差的判斷；封存或沒開始的卡照樣更新但維持封存。卡庫沒有的詞可以一鍵送進「AI 新增卡片」（預先填好這些詞）。回饋原文存成 `PracticeSession`。
 - `POST /api/ai/practice-review`（舊的單次審核）保留給之後的 LLM API 軌，畫面目前不用。
 
