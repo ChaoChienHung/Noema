@@ -2,10 +2,12 @@ import type { ReviewLogEntry, ReviewState } from '../shared/model.ts'
 import { addDays } from '../shared/srs.ts'
 
 export function reviewStats(entries: readonly ReviewLogEntry[], today: string) {
-  const daily = new Map<string, { reviews: number; newCards: number }>()
+  // correct：當天評分記得（困難以上）的次數，長條圖的提示框算記得比例
+  const daily = new Map<string, { reviews: number; newCards: number; correct: number }>()
   for (const entry of entries) {
-    const day = daily.get(entry.date) ?? { reviews: 0, newCards: 0 }
+    const day = daily.get(entry.date) ?? { reviews: 0, newCards: 0, correct: 0 }
     day.reviews++
+    if (entry.grade >= 2) day.correct++
     if (entry.firstReview) day.newCards++
     daily.set(entry.date, day)
   }

@@ -28,7 +28,7 @@ const opts = { learnLang: 'id', knownSenseIds: new Set(['s1']) }
 describe('buildQuestionPrompt', () => {
   it('列出詞義、詞、系統語言的翻譯與定義，並要求交換格式', () => {
     const prompt = buildQuestionPrompt(graph(), { senseIds: ['s1'], types: ['mcq', 'fill_in_blank'], count: 5, learnLang: 'id', systemLang: 'zh-Hant', notes: '難度 2' })
-    expect(prompt).toContain('出 5 題')
+    expect(prompt).toContain('最多 5 題')
     expect(prompt).toContain('senseId: s1')
     expect(prompt).toContain('makan')
     expect(prompt).toContain('吃')
@@ -194,5 +194,18 @@ describe('多選題（multi_select）', () => {
 
     const none = parseQuestionReply([{ type: 'multi_select', prompt: 'p', options: ['a', 'b'] }], base)
     expect(none.ok).toBe(false)
+  })
+})
+
+describe('出題 Prompt 的原始素材與題數上限', () => {
+  it('素材放在 Prompt 最後，題目只考素材的規則；題數是上限', async () => {
+    const { buildQuestionPrompt } = await import('../shared/questionBridge.ts')
+    const { ContentGraph } = await import('../shared/graph.ts')
+    const graph = new ContentGraph({ lexemes: [], senses: [], relations: [], symbols: [], stories: [], passages: [], questions: [] })
+    const prompt = buildQuestionPrompt(graph, { senseIds: [], types: ['mcq'], count: 5, learnLang: 'en', systemLang: 'zh-Hant', material: 'The cat sat on the mat.' })
+    expect(prompt).toContain('最多 5 題')
+    expect(prompt).toContain('## 素材\nThe cat sat on the mat.')
+    expect(prompt).toContain('只考「素材」')
+    expect(buildQuestionPrompt(graph, { senseIds: [], types: ['mcq'], count: 5, learnLang: 'en', systemLang: 'zh-Hant', notes: 'x' })).not.toContain('## 素材')
   })
 })

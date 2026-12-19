@@ -9,6 +9,7 @@ import { languageName } from '../../shared/languages.ts'
 import { BLANK_PATTERN, QUESTION_TYPES, type Question } from '../../shared/model.ts'
 import {
   QUESTION_TYPE_LABELS,
+  QUESTION_MATERIAL_LIMIT,
   buildQuestionPrompt,
   parseQuestionReply,
   questionsFile,
@@ -49,10 +50,10 @@ const M = defineMessages({
     parsed: (n: number) => `已解析 ${n} 題，加入待匯入清單`,
     noWords: (lang: string) => `${lang}還沒有任何詞，先到「卡庫」新增單字或加入內容包。`,
     types: '題型',
-    count: '題數',
-    tag: '標籤（選填）',
+    count: '最多幾題',
+    material: '原始素材（選填）',
+    materialHint: (n: number) => `貼上文章、對話、筆記…，題目只考素材裡有的內容（最多 ${n} 字）`,
     multipleAnswers: '允許多個答案（填空、改寫題列出所有自然的寫法）',
-    tagHint: '例：week-3',
     notesHint: '例：偏向日常對話、難度 2',
     withModel: (model?: string) => `用 ${model} 產生`,
     generating: '產生中…',
@@ -110,10 +111,10 @@ const M = defineMessages({
     parsed: (n: number) => `Parsed ${n} question${n === 1 ? '' : 's'}, added to the import list`,
     noWords: (lang: string) => `No ${lang} words yet. Add words in Library or add a content pack first.`,
     types: 'Question types',
-    count: 'How many',
-    tag: 'Tag (optional)',
+    count: 'At most',
+    material: 'Source material (optional)',
+    materialHint: (n: number) => `Paste an article, dialogue or notes; questions only test what it contains (up to ${n} characters)`,
     multipleAnswers: 'Allow multiple answers (fill-in and rewrite list every natural form)',
-    tagHint: 'e.g. week-3',
     notesHint: 'e.g. everyday conversation, difficulty 2',
     withModel: (model?: string) => `Generate with ${model}`,
     generating: 'Generating…',
@@ -354,7 +355,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
   const [types, setTypes] = useState<QuestionType[]>(['mcq', 'fill_in_blank'])
   const [count, setCount] = useState(5)
   const [notes, setNotes] = useState(() => initialNotes ?? '')
-  const [tag, setTag] = useState('')
+  const [material, setMaterial] = useState('')
   const [multipleAnswers, setMultipleAnswers] = useState(false)
   const [ai, setAi] = useState<{ available: boolean; model?: string }>()
   const [prompt, setPrompt] = useState<string>()
@@ -368,9 +369,10 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
     api.aiStatus().then(setAi, () => setAi({ available: false }))
   }, [])
 
-  const ready = (selected.length > 0 || !!notes.trim()) && types.length > 0 && count >= 1
-  const tags = tag.trim() ? [tag.trim()] : []
-  const request = { senseIds: selected, types, count, learnLang: lang, systemLang: settings.systemLang, notes, multipleAnswers }
+  const ready = (selected.length > 0 || !!notes.trim() || !!material.trim()) && types.length > 0 && count >= 1
+  // 標籤先不在出題時給（作者 2026-12-19）；之後在題庫加
+  const tags: string[] = []
+  const request = { senseIds: selected, types, count, learnLang: lang, systemLang: settings.systemLang, notes, material, multipleAnswers }
 
   const report = (text: string | undefined, list: ValidationIssue[] = [], raw?: string) => {
     setMessage(text)
@@ -441,13 +443,19 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
           <span className="field-label">{m.count}</span>
           <input type="number" min={1} max={50} value={count} onChange={(e) => setCount(Math.max(1, Math.min(50, Number(e.target.value) || 1)))} />
         </label>
-        <label className="field">
-          <span className="field-label">{m.tag}</span>
-          <input value={tag} placeholder={m.tagHint} onChange={(e) => setTag(e.target.value)} />
-        </label>
         <label className="field wide">
           <span className="field-label">{b.notes}</span>
           <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
+        </label>
+        <label className="field wide">
+          <span className="field-label">{m.material}</span>
+          <textarea
+            rows={4}
+            maxLength={QUESTION_MATERIAL_LIMIT}
+            value={material}
+            placeholder={m.materialHint(QUESTION_MATERIAL_LIMIT)}
+            onChange={(e) => setMaterial(e.target.value)}
+          />
         </label>
         {(types.includes('fill_in_blank') || types.includes('transform')) && (
           <label className="mastered-toggle wide">

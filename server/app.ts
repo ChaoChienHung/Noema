@@ -24,7 +24,7 @@ import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, review, setArchived, setMasteryLevel
 import { ContentGraph } from '../shared/graph.ts'
 import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
-import { buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
+import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
@@ -34,6 +34,7 @@ import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } f
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
+import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
 
 const importBodySchema = z.object({
   file: z.unknown(),
@@ -69,9 +70,10 @@ const aiQuestionsBodySchema = z
     learnLang: knownLang,
     systemLang: knownLang,
     notes: z.string().optional(),
+    material: z.string().max(QUESTION_MATERIAL_LIMIT).optional(),
     tags: z.array(z.string().min(1)).default([]),
   })
-  .refine((d) => d.senseIds.length > 0 || !!d.notes?.trim(), { message: '需要至少選一個詞義，或提供出題素材' })
+  .refine((d) => d.senseIds.length > 0 || !!d.notes?.trim() || !!d.material?.trim(), { message: '需要至少選一個詞義，或提供出題素材' })
 
 const aiEnrichBodySchema = z.object({
   senseIds: z.array(z.string()).min(1).max(ENRICH_BATCH_LIMIT),
@@ -210,6 +212,8 @@ export interface AppOptions {
   ai?: AiConfig
   /** 測試用：取代全域 fetch */
   fetch?: FetchLike
+  /** 除了 localhost 與 IP 之外允許的 Host（預設讀 NOEMA_ALLOWED_HOSTS），見 localGuard.ts */
+  allowedHosts?: readonly string[]
 }
 
 /** 這個請求的介面語言的訊息 */
@@ -219,6 +223,7 @@ const lang = (c: Context) => uiLangOf(c.req.header('x-noema-lang'))
 
 export function createApp(vault: Vault, options: AppOptions = {}) {
   const app = new Hono()
+  app.use('/api/*', localGuard(options.allowedHosts ?? allowedHostsFromEnv()))
 
   app.onError((err, c) => {
     if (err instanceof VaultError) return c.json({ error: err.message, issues: err.issues }, 500)

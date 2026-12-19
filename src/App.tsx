@@ -26,6 +26,7 @@ import { IssueList } from './components/IssueList.tsx'
 import { HelpModal } from './components/HelpModal.tsx'
 import { SelectionActions } from './components/SelectionActions.tsx'
 import { Select } from './components/Select.tsx'
+import { ToastHost } from './components/ToastHost.tsx'
 
 /**
  * 學習路線（故事）先鎖住：目前專心做單字卡。選單上照樣列出，但顯示鎖頭、不能點（作者決定）。
@@ -434,6 +435,7 @@ export function App() {
           )}
         </div>
       </main>
+      <ToastHost />
 
       <nav className="tabbar" aria-label={m.mobileNav}>
         {navItems('tabbar-item', 20)}

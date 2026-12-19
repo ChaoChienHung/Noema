@@ -5565,9 +5565,8 @@ button.danger {
 }
 
 .library-list.grid .library-form {
-  /* 字多的詞依估計字寬（--form-em）跟著卡片寬度縮小，太長才斷開 */
-  max-width: 100%;
-  font-size: clamp(0.75rem, min(14cqi, calc((100cqi - 2 * var(--space-3)) / var(--form-em, 1))), 1.5rem);
+  /* 一般都是同一個字級；塞不下卡片內寬 78% 時由 FitTitle（WordsView.tsx）量實際寬度縮小（2026-12-19） */
+  font-size: 1.5rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
 }
@@ -6993,4 +6992,178 @@ button.danger {
   .pack-side-tab {
     flex: 1 0 auto;
   }
+}
+
+/* 統計長條圖滑過的提示框 */
+.stats-tip {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 150px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+  font-size: 0.8rem;
+  text-align: left;
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+.stats-tip.align-center {
+  left: 50%;
+  transform: translateX(-50%);
+}
+
+.stats-tip.align-left {
+  left: 0;
+}
+
+.stats-tip.align-right {
+  right: 0;
+}
+
+.stats-tip-head {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 2px;
+}
+
+.stats-tip-row {
+  display: grid;
+  grid-template-columns: 12px 1fr auto;
+  align-items: center;
+  gap: 8px;
+}
+
+.stats-tip-row strong {
+  font-variant-numeric: tabular-nums;
+}
+
+.stats-tip-total {
+  padding-top: 4px;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.stats-tip-note {
+  font-size: 0.75rem;
+}
+
+/* 固定在畫面底部的通知（src/toast.ts） */
+.toast-host {
+  position: fixed;
+  left: 50%;
+  bottom: calc(var(--space-6) + env(safe-area-inset-bottom));
+  z-index: 1000;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: var(--space-2);
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  transform: translateX(-50%);
+}
+
+.toast {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 18px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+  font-size: 0.9rem;
+  text-align: left;
+  animation: toast-in 0.18s var(--ease);
+}
+
+.toast.done svg {
+  color: var(--rate-good);
+}
+
+.toast.error svg {
+  color: var(--danger, var(--accent));
+}
+
+@keyframes toast-in {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (max-width: 760px) {
+  .toast-host {
+    bottom: calc(76px + env(safe-area-inset-bottom));
+  }
+}
+
+/* 關係膠囊滑過的小卡：詞與定義（WordDetail 的 card()） */
+.chip.has-card {
+  position: relative;
+}
+
+.chip-card {
+  position: absolute;
+  top: calc(100% + 6px);
+  left: 0;
+  z-index: 30;
+  display: none;
+  flex-direction: column;
+  gap: 4px;
+  width: max-content;
+  max-width: 260px;
+  padding: 10px 12px;
+  border: 1px solid var(--border-strong);
+  border-radius: var(--radius-md);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-float);
+  color: var(--text-primary);
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+  pointer-events: none;
+}
+
+.chip.has-card:hover > .chip-card,
+.chip.has-card:focus-within > .chip-card {
+  display: flex;
+}
+
+.chip-card-word {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  font-family: var(--font-word);
+  font-size: 1.05rem;
+  font-weight: 600;
+}
+
+.chip-card-gloss {
+  font-size: 0.85rem;
+  line-height: 1.45;
+}
+
+/* 推薦單字自成一組，前面標「推薦」，和已連上的關係分開 */
+.recommend-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--space-1);
+  padding-left: var(--space-2);
+  border-left: 1px solid var(--border-subtle);
+}
+
+.recommend-label {
+  color: var(--text-muted);
+  font-size: 0.72rem;
+  font-weight: 600;
+  letter-spacing: 0.04em;
 }

@@ -17,12 +17,17 @@ export const QUESTION_TYPE_LABELS = defineMessages<Record<QuestionType, string>>
   en: { mcq: 'Multiple choice', multi_select: 'Select all', fill_in_blank: 'Fill in the blank', transform: 'Rewrite' },
 })
 
+/** 原始素材的字數上限（太長的素材 LLM 也消化不好，畫面上會說明） */
+export const QUESTION_MATERIAL_LIMIT = 8000
+
 export interface QuestionPromptOptions {
   /** 要考的詞義（一個詞義是一個意思） */
   senseIds: string[]
   types: QuestionType[]
-  /** 總題數 */
+  /** 最多幾題（素材或詞不夠時可以少出，不湊數） */
   count: number
+  /** 原始素材（文章、對話、筆記…）：直接放進 Prompt，題目只考素材裡有的內容 */
+  material?: string
   learnLang: string
   systemLang: string
   /** 使用者另外的要求，例：「偏向文學語境」「難度 3」 */
@@ -43,8 +48,10 @@ const P = defineMessages({
     hintNoAnswer: '…（選填，不包含答案）',
     blank: '…{{答案}}…',
     word: '詞', definition: '定義', collocations: '搭配詞', synonyms: '同義詞', sep: '：',
-    intro: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的詞語，出 ${n} 題練習題給學${learn}的人。`,
-    introFree: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的規則與素材，出 ${n} 題練習題給學${learn}的人。`,
+    intro: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的詞語，出最多 ${n} 題練習題給學${learn}的人（題目品質優先，不夠好的不要湊數）。`,
+    introFree: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的規則與素材，出最多 ${n} 題練習題給學${learn}的人（素材不夠時少出，不要湊數）。`,
+    materialHead: '## 素材',
+    materialRule: '9. 題目只考「素材」裡出現的內容（詞、片語、句型、事實），不要另外加素材沒有的東西；素材裡有拼字或文法錯誤時不要照抄，在 explanation 指出正確寫法。',
     typesHead: '## 題型',
     type: (t: string, label: string) => `- ${t}（${label}）`,
     rulesHead: '## 規則',
@@ -83,8 +90,10 @@ const P = defineMessages({
     hintNoAnswer: '… (optional, must not contain the answer)',
     blank: '…{{answer}}…',
     word: 'Word', definition: 'Definition', collocations: 'Collocations', synonyms: 'Synonyms', sep: ': ',
-    intro: (learn: string, n: number) => `You write ${learn} language tests. Using the words below, write ${n} practice questions for ${learn} learners.`,
-    introFree: (learn: string, n: number) => `You write ${learn} language tests. Using the rules and material below, write ${n} practice questions for ${learn} learners.`,
+    intro: (learn: string, n: number) => `You write ${learn} language tests. Using the words below, write at most ${n} practice questions for ${learn} learners (quality first; don't pad with weak questions).`,
+    introFree: (learn: string, n: number) => `You write ${learn} language tests. Using the rules and material below, write at most ${n} practice questions for ${learn} learners (write fewer if the material runs out; don't pad).`,
+    materialHead: '## Material',
+    materialRule: "9. Only test what appears in the Material (words, phrases, patterns, facts); don't add anything it doesn't contain. If the material has spelling or grammar mistakes, don't copy them: point out the correct form in explanation.",
     typesHead: '## Question types',
     type: (t: string, label: string) => `- ${t} (${label})`,
     rulesHead: '## Rules',
@@ -160,6 +169,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
   }
 
   const hasWords = words.length > 0
+  const material = opts.material?.trim()
   return [
     hasWords ? t.intro(learn, opts.count) : t.introFree(learn, opts.count),
     '',
@@ -174,6 +184,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     hasWords ? t.rule6Words : t.rule6Free,
     t.rule7,
     ...(opts.notes?.trim() ? [`8. ${opts.notes.trim()}`] : []),
+    ...(material ? [t.materialRule] : []),
     '',
     t.formatHead,
     t.format,
@@ -182,6 +193,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     JSON.stringify(example, null, 2),
     '```',
     ...(hasWords ? ['', t.wordsHead, ...words] : []),
+    ...(material ? ['', t.materialHead, material] : []),
   ].join('\n')
 }
 

@@ -1,4 +1,4 @@
-import { useMemo, useRef, useState, type CSSProperties } from 'react'
+import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
 import { definitionIn, sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
@@ -221,7 +221,7 @@ const matchesMastery = (card: CardRow, read: MasteryFilter, speak: MasteryFilter
  * 卡庫（參考 Mentorion 的題庫）：上面是搜尋與篩選（語言、狀態、排序），下面是一整欄的清單。
  * 一列是一個詞；有好幾個意思的詞底下每個意思一列。點詞打開它所有的意思，點一個意思只看那一個，都是彈出視窗。
  * 詞與意思都可以勾選（勾詞＝勾它列出的所有意思），選了之後下方出現動作列：加入複習、封存。
- * 一頁大約 15–20 個意思。狀態規則見 shared/cardState.ts 與 docs/design/card-library-design.md。
+ * 一頁固定 20 張卡。狀態規則見 shared/cardState.ts 與 docs/design/card-library-design.md。
  */
 export function WordsView({ graph, progress, settings, updateSettings, focus, onOpenPacks, onChange, actionsSlot }: Props) {
   const m = useMessages(M)
@@ -622,9 +622,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                 )}
                 <button type="button" className="library-open" onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id }))}>
                   <span className="library-title">
-                    <span className="library-form" lang={row.lexeme.lang} style={{ '--form-em': formEm(row.lexeme.form) } as CSSProperties}>
-                      {row.lexeme.form}
-                    </span>
+                    <FitTitle text={row.lexeme.form} lang={row.lexeme.lang} />
                     {commonPron && (
                       <span className="muted small library-word-pron" style={{ '--form-em': formEm(commonPron) } as CSSProperties}>
                         {commonPron}
@@ -777,6 +775,43 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
       )}
       {peek}
     </div>
+  )
+}
+
+/** 卡片標題佔卡片內寬的比例：一般同一個字級，量到塞不下這個寬度才縮小 */
+const TITLE_BOX = 0.78
+const TITLE_MIN_PX = 12
+
+/**
+ * 詞的標題：先用 CSS 的字級（卡片模式 1.5rem）一行排出來量實際寬度，超過固定框才把字級縮到剛好塞得下；
+ * 縮到 12px 還塞不下才允許斷行。卡片寬度變了（ResizeObserver）會重算。
+ */
+function FitTitle({ text, lang }: { text: string; lang: string }) {
+  const ref = useRef<HTMLSpanElement>(null)
+  useLayoutEffect(() => {
+    const el = ref.current
+    const card = el?.closest<HTMLElement>('.library-list.grid .library-word')
+    if (!el || !card) return
+    const fit = () => {
+      el.style.fontSize = ''
+      el.style.whiteSpace = 'nowrap'
+      const base = parseFloat(getComputedStyle(el).fontSize)
+      const box = card.clientWidth * TITLE_BOX
+      const natural = el.scrollWidth
+      if (natural <= box) return
+      const size = (base * box) / natural
+      el.style.fontSize = `${Math.max(TITLE_MIN_PX, size)}px`
+      if (size < TITLE_MIN_PX) el.style.whiteSpace = 'normal'
+    }
+    fit()
+    const observer = new ResizeObserver(fit)
+    observer.observe(card)
+    return () => observer.disconnect()
+  }, [text])
+  return (
+    <span ref={ref} className="library-form" lang={lang}>
+      {text}
+    </span>
   )
 }
 

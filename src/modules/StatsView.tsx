@@ -34,6 +34,11 @@ const M = defineMessages({
     segNew: (n: number) => `新學 ${n} 張`,
     segExpectedReview: (n: number) => `預期複習 ${n} 張`,
     segExpectedNew: (n: number) => `預期新學 ${n} 張`,
+    tipTotal: '合計',
+    tipRecall: (pct: number) => `記得 ${pct}%`,
+    tipFuture: '預測',
+    weekdays: ['日', '一', '二', '三', '四', '五', '六'],
+    weekday: (w: string) => `星期${w}`,
     footer: (n: number) => `目前有 ${n} 張卡記有最後複習時間；啟用紀錄前的完整歷史無法還原，未計入上方次數與連續天數。評分「困難」「記得」「簡單」算作記得。`,
   },
   en: {
@@ -63,6 +68,11 @@ const M = defineMessages({
     segNew: (n: number) => `${n} new`,
     segExpectedReview: (n: number) => `${n} expected review${n === 1 ? '' : 's'}`,
     segExpectedNew: (n: number) => `${n} expected new`,
+    tipTotal: 'Total',
+    tipRecall: (pct: number) => `${pct}% recalled`,
+    tipFuture: 'Forecast',
+    weekdays: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
+    weekday: (w: string) => w,
     footer: (n: number) => `${n} card${n === 1 ? ' has' : 's have'} a last-review time. History from before logging started can't be recovered and isn't counted above. Hard, Good and Easy count as recalled.`,
   },
 })
@@ -86,6 +96,63 @@ function describeDay(point: DailyBarPoint, m: (typeof M)['zh-Hant']): string {
   if (point.expectedNew > 0) parts.push(m.segExpectedNew(point.expectedNew))
   if (parts.length === 0) return point.isFuture ? m.noExpected : m.noActivity
   return parts.join(' · ')
+}
+
+/** 滑過長條時浮在上面的提示框：日期與星期、每一段的數量（和圖例同色）、合計，過去的日子加上記得比例 */
+function BarTip({
+  point,
+  recall,
+  top,
+  m,
+  align,
+}: {
+  point: DailyBarPoint
+  /** 當天所有評分裡記得的比例（0–1）；沒有評分時 undefined */
+  recall?: number
+  /** 長條頂端的高度（佔圖高的百分比），提示框浮在它正上方 */
+  top: number
+  m: (typeof M)['zh-Hant']
+  align: 'left' | 'center' | 'right'
+}) {
+  const weekday = m.weekday(m.weekdays[new Date(`${point.date}T00:00:00`).getDay()])
+  const rows = [
+    { cls: 'stats-swatch-review', label: m.legendReview, value: point.reviews },
+    { cls: 'stats-swatch-new', label: m.legendNew, value: point.newCards },
+    { cls: 'stats-swatch-expected-review', label: m.legendExpectedReview, value: point.expectedReviews },
+    { cls: 'stats-swatch-expected-new', label: m.legendExpectedNew, value: point.expectedNew },
+  ].filter((r) => r.value > 0)
+  const total = rows.reduce((n, r) => n + r.value, 0)
+  return (
+    <span className={`stats-tip align-${align}`} role="tooltip" style={{ bottom: `calc(${top}% + 10px)` }}>
+      <span className="stats-tip-head">
+        <strong>{formatShortDate(point.date)}</strong>
+        <span className="muted">{weekday}</span>
+        {point.isToday && <span className="tag accent">{m.todayTag}</span>}
+        {point.isFuture && <span className="tag">{m.tipFuture}</span>}
+      </span>
+      {rows.length ? (
+        <>
+          {rows.map((r) => (
+            <span key={r.cls} className="stats-tip-row">
+              <span className={`stats-swatch ${r.cls}`} />
+              <span>{r.label}</span>
+              <strong>{r.value}</strong>
+            </span>
+          ))}
+          {rows.length > 1 && (
+            <span className="stats-tip-row stats-tip-total">
+              <span />
+              <span>{m.tipTotal}</span>
+              <strong>{total}</strong>
+            </span>
+          )}
+          {recall !== undefined && <span className="stats-tip-note muted">{m.tipRecall(Math.round(recall * 100))}</span>}
+        </>
+      ) : (
+        <span className="muted">{point.isFuture ? m.noExpected : m.noActivity}</span>
+      )}
+    </span>
+  )
 }
 
 export function StatsView({ progress, today }: { progress: ReviewState[]; today: string }) {
@@ -154,7 +221,7 @@ export function StatsView({ progress, today }: { progress: ReviewState[]; today:
                 {yTicks.map((tick) => <span key={tick} />)}
               </div>
               <div className="stats-chart-bars" onMouseLeave={() => setHoveredDate(null)}>
-                {bars.map((point) => {
+                {bars.map((point, index) => {
                   const segments = [
                     { key: 'review', value: point.reviews, cls: 'seg-review' },
                     { key: 'expected-review', value: point.expectedReviews, cls: 'seg-expected-review' },
@@ -168,13 +235,24 @@ export function StatsView({ progress, today }: { progress: ReviewState[]; today:
                       key={point.date}
                       type="button"
                       className={`stats-bar-col${point.isToday ? ' is-today' : ''}${point.date === firstFutureDate ? ' is-future-start' : ''}${isActive ? ' is-active' : ''}`}
-                      title={summary}
                       aria-label={summary}
                       onMouseEnter={() => setHoveredDate(point.date)}
                       onFocus={() => setHoveredDate(point.date)}
                       onBlur={() => setHoveredDate(null)}
                       onClick={() => setSelectedDate(point.date)}
                     >
+                      {hoveredDate === point.date && (
+                        <BarTip
+                          point={point}
+                          recall={(() => {
+                            const day = daily.get(point.date)
+                            return day?.reviews ? day.correct / day.reviews : undefined
+                          })()}
+                          top={Math.min(100, ((point.reviews + point.expectedReviews + point.newCards + point.expectedNew) / yMax) * 100)}
+                          m={m}
+                          align={index < 3 ? 'left' : index > bars.length - 4 ? 'right' : 'center'}
+                        />
+                      )}
                       <span className="stats-bar-stack">
                         {segments.map((seg, idx) => (
                           <span

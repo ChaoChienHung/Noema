@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react'
+import { showToast } from '../toast.ts'
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, matchForm, parseCardReply, type AiCard } from '../../shared/cardBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
@@ -198,11 +199,14 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
       const { draft, senseIds, placeholders, skipped } = buildBatchDraft(graph, list, cardLang, systemLang)
       await api.importContent(toExchangeFile(draft))
       if (startNow) for (const id of senseIds) if (id) await api.setArchived({ itemType: 'sense', itemId: id }, false)
+      // 新增完清空主題、補充要求與貼回的回覆，結果用固定在畫面底部的通知告知（不在面板底下一行，容易漏看）
       setItems([])
       setPrompt(undefined)
-      report(
-        m.added(count, startNow, placeholders, skipped),
-      )
+      setTopic('')
+      setNotes('')
+      setReply('')
+      report(undefined)
+      showToast(m.added(count, startNow, placeholders, skipped))
       await onChange()
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])

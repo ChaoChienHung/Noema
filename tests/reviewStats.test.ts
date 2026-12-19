@@ -11,7 +11,7 @@ describe('複習統計', () => {
       { ...base, date: '2026-12-15', grade: 2, firstReview: false },
     ]
     const stats = reviewStats(entries, '2026-12-16')
-    expect(stats.daily.get('2026-12-15')).toEqual({ reviews: 2, newCards: 0 })
+    expect(stats.daily.get('2026-12-15')).toEqual({ reviews: 2, newCards: 0, correct: 1 })
     expect([stats.total, stats.newCards, stats.correct, stats.streak]).toEqual([3, 1, 2, 2])
     expect(reviewStats(entries, '2026-12-17').streak).toBe(0)
     expect(reviewStats([], '2026-12-16').streak).toBe(0)

@@ -73,6 +73,8 @@ const M = defineMessages({
     none: '尚未新增',
     remove: (kind: string, form: string) => `移除${kind}：${form}`,
     recommended: '推薦單字：點了才會連上',
+    suggest: '推薦',
+    notAddedHint: '還沒有這張卡：點了新增',
     add: (kind: string) => `新增${kind}`,
     addTranslation: (lang: string) => `加${lang}的翻譯`,
     translationLang: '翻譯的語言',
@@ -124,6 +126,8 @@ const M = defineMessages({
     none: 'None yet',
     remove: (kind: string, form: string) => `Remove ${kind.toLowerCase()}: ${form}`,
     recommended: 'Suggested word: tap to link it',
+    suggest: 'Suggested',
+    notAddedHint: 'Not in your library yet: tap to add it',
     add: (kind: string) => `Add ${kind.toLowerCase()}`,
     addTranslation: (lang: string) => `Add a translation in ${lang}`,
     translationLang: 'Translation language',
@@ -721,6 +725,20 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
   // 膠囊只寫詞（同字多義時帶 ①②），釋義放在滑過的提示裡：關係多了也不會撐爆版面；點開看整張卡
   const label = (w: WordSense) => <SenseOption graph={graph} word={w} settings={settings} bare />
   const hint = (w: WordSense, kind: RelationKind) => (kind === 'translation' ? undefined : senseGloss(graph, w, settings) || undefined)
+  // 滑過膠囊時的小卡：詞（含讀音）與系統語言的定義；推薦與未新增的另外說明點了會怎樣
+  const card = (w: WordSense, note?: string) => {
+    const gloss = senseGloss(graph, w, settings)
+    return (
+      <span className="chip-card" role="tooltip">
+        <span className="chip-card-word" lang={w.lexeme.lang}>
+          {w.lexeme.form}
+          {w.sense.pronunciation && <span className="muted small">{w.sense.pronunciation}</span>}
+        </span>
+        {gloss && <span className="chip-card-gloss">{gloss}</span>}
+        {note && <span className="chip-card-note muted small">{note}</span>}
+      </span>
+    )
+  }
   const link = (w: WordSense) =>
     onNavigate ? (
       <button type="button" className="link" onClick={() => onNavigate(w.sense.id)}>
@@ -740,8 +758,9 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
               <dd>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n) => (
-                  <span key={n.sense.id} className={`chip relation-${kind}${graph.isUnregistered(n.lexeme.id) ? ' unregistered' : ''}`} title={hint(n, kind)}>
+                  <span key={n.sense.id} className={`chip has-card relation-${kind}${graph.isUnregistered(n.lexeme.id) ? ' unregistered' : ''}`}>
                     {link(n)}
+                    {card(n, graph.isUnregistered(n.lexeme.id) ? m.notAddedHint : undefined)}
                     {onChange && (
                       <button
                         type="button"
@@ -755,18 +774,24 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
                     )}
                   </span>
                 ))}
-                {recommended.map((w) => (
-                  <button
-                    key={w.sense.id}
-                    type="button"
-                    className={`chip recommend relation-${kind}`}
-                    title={[m.recommended, hint(w, kind)].filter(Boolean).join(' — ')}
-                    disabled={busy}
-                    onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
-                  >
-                    <Icon name="plus" size={12} /> {label(w)}
-                  </button>
-                ))}
+                {recommended.length > 0 && (
+                  <span className="recommend-group">
+                    <span className="recommend-label">{m.suggest}</span>
+                    {recommended.map((w) => (
+                      <button
+                        key={w.sense.id}
+                        type="button"
+                        className={`chip has-card recommend relation-${kind}`}
+                        aria-label={[m.recommended, w.lexeme.form, hint(w, kind)].filter(Boolean).join(' — ')}
+                        disabled={busy}
+                        onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
+                      >
+                        <Icon name="plus" size={12} /> {label(w)}
+                        {card(w, m.recommended)}
+                      </button>
+                    ))}
+                  </span>
+                )}
                 {onChange && adding !== kind && (
                   <button
                     type="button"
