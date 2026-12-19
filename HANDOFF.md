@@ -14,13 +14,14 @@
   - **本機 API 守門**（`server/localGuard.ts`，原理見 docs/tech/local-api-security.md）。閱讀交卷的對錯回饋到連到的卡的熟練度（閱讀）。統計長條圖提示框、AI 新增完清空＋底部通知（`src/toast.ts`）、出題可貼原始素材且題數是上限、卡庫一頁 20 張卡、標題固定框量寬縮字（`FitTitle`）、關係膠囊滑過小卡、推薦自成一組。
   - **合併同一個詞的兩個意思**（`shared/mergeSenses.ts`、`/api/senses/merge`，意思狀態列的合併圖示，先列影響再寫入）：規則見 data-model-spec。
   - **題目解析與類似題**（`shared/questionCoach.ts`、`QuestionCoach`）：閱讀交卷、複習與學習路線對完答案後，每題可「AI 解析」或「出類似題鞏固」（三軌共用，沿用出題規則）；類似題與閱讀即時練習都用 `QuestionSetRunner`：先作答，交卷後勾選要存哪些（`/api/import`）。
+  - **卡片格可只勾一個意思**：編號 ①②③ 就是勾選框（`SensePick`）；釋義移到詞性下一行。
   - **下一步**：作者 2026-12-19 的 19 點清單已整理進 `TODO.md`（改用資料庫的選型、獨立 App 在 Discussion）。
 - 2026-12-17：
   - **補充用法補關係、AI 新增張數是上限**：補充用法也要同義／反義／容易混淆／翻譯（`src/enrichDraft.ts`，沒有的詞建成未註冊的詞）；AI 新增「最多 20 張」是上限不是目標（Prompt 要求不湊數），一次一個 Prompt、不分批。關係膠囊只寫詞（釋義在提示）；點未註冊的詞從任何入口都開同一個「新增單字」（`src/peek.ts`）。卡庫多選動作列加「刪除」（先確認影響，`/api/senses/delete-many`）。新增單字加詞性、語體（與編輯共用 `SenseMetaFields`）；手機動作列改一行。
   - **已註冊／未註冊**：新增別的詞時順帶出現的詞（未註冊，id 由語言＋拼法推出）不放卡庫、不建詞檔，存成連到它的詞檔的 `links`；新增同拼法的詞時自動接上（多義時在詞詳情選意思）。`shared/placeholders.ts`，Vault 版本 3，vault-spec〈未註冊的詞〉。真實 Vault 已由開發伺服器自動升級（備份 `placeholder-backup.json`，Noema-Vault 已 commit 並 push）。
   - **規模**：Vault 逐檔快取（`server/vault.ts`），5 萬詞存檔 23 秒 → 0.5 秒（vault-spec〈寫入規則〉）；推薦單字按證據排序、每組最多 5 個、不推薦容易混淆（`ContentGraph.recommend`）。
   - **搭配詞（`collocations`）與 Prompt Bridge 雙按鈕**：`senseSchema` 選填 `collocations`（短片語、不另建字卡）；AI 新增與補充用法有「解析並預覽」＋「解析並新增／寫入」。
-  - **讀音收斂至 `senseSchema` 與 Lexeme／Sense 介面分離**：`lexemeSchema` 移除 `pronunciation`（`lexemeFileSchema` 與 `exchangeFileSchema` 讀入時自動將舊檔的 `lexeme.pronunciation` 下放到未標讀音的 senses，向後相容）；`shared/graph.ts` 新增 `sharedPronunciation` 供列表精簡顯示；`WordDetail` 詞條編輯（與合併並排）只管拼寫與詞根／詞源，`SenseEditor` 與 `AddWord` 的「意思」區管理讀音；`content/sample-food.json` 已同步遷移。
+  - **讀音收斂至 `senseSchema`**（舊檔的 `lexeme.pronunciation` 讀入時下放到各意思）；`WordDetail` 詞條編輯只管拼寫與詞根，讀音在意思裡編。
   - `.env.local` 指向 `../Noema-Vault`；手動測試用暫存 Vault（`NOEMA_VAULT=<暫存路徑> npm run dev`），避免影響使用者資料。
 
 ## 等作者決定（會寫真的 Vault，都只在複本上跑過）

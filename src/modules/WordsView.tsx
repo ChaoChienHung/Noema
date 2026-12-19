@@ -12,6 +12,7 @@ import { AddWord } from '../components/AddWord.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
 import { Icon } from '../components/Icon.tsx'
+import { SensePick } from '../components/SensePick.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
@@ -19,7 +20,7 @@ import { addTag, matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { toExchangeFile } from '../wordDraft.ts'
 import { startTrail } from '../bookmarks.ts'
 import { contentLangs } from '../langs.ts'
-import { paginate } from '../library.ts'
+import { paginate, togglePick, wordPick } from '../library.ts'
 import { PART_OF_SPEECH_LABELS } from '../partOfSpeech.ts'
 import { senseGloss, senseMark } from '../senseLabel.ts'
 import { LIBRARY_VIEWS, type LibraryView, type Settings, type UpdateSettings } from '../settings.ts'
@@ -355,15 +356,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const selectedIds = resultIds.filter((id) => selected.has(id))
   const cardOf = useMemo(() => new Map(words.flatMap((w) => w.cards.map((c) => [c.sense.id, c] as const))), [words])
 
-  const toggle = (ids: string[], on: boolean) =>
-    setSelected((prev) => {
-      const next = new Set(prev)
-      for (const id of ids) {
-        if (on) next.add(id)
-        else next.delete(id)
-      }
-      return next
-    })
+  const toggle = (ids: string[], on: boolean) => setSelected((prev) => togglePick(prev, ids, on))
   const allSelected = resultIds.length > 0 && selectedIds.length === resultIds.length
 
   const goTo = (n: number) => {
@@ -597,23 +590,23 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
       <ul className={`library-list ${view}`}>
         {pageRows.map((row) => {
           const ids = row.cards.map((c) => c.sense.id)
-          const picked = ids.filter((id) => selected.has(id)).length
+          const picked = wordPick(ids, selected)
           // 卡片右上角的標籤：這張卡列出的所有意思的標籤合起來，照同一個規則只放一個
           const rowTags = [...new Set(row.cards.flatMap((c) => c.sense.tags))]
           const single = row.total === 1
           const only = single ? row.cards[0] : undefined
           const commonPron = sharedPronunciation(row.cards.map((c) => c.sense))
           return (
-            <li key={row.lexeme.id} className={picked ? 'library-word picked' : 'library-word'}>
+            <li key={row.lexeme.id} className={picked === 'none' ? 'library-word' : 'library-word picked'}>
               <div className="library-row">
                 <input
                   type="checkbox"
                   aria-label={m.select(row.lexeme.form)}
-                  checked={picked === ids.length}
+                  checked={picked === 'all'}
                   ref={(el) => {
-                    if (el) el.indeterminate = picked > 0 && picked < ids.length
+                    if (el) el.indeterminate = picked === 'some'
                   }}
-                  onChange={() => toggle(ids, picked < ids.length)}
+                  onChange={() => toggle(ids, picked !== 'all')}
                 />
                 {cornerTag(rowTags) && (
                   <span className="tag user-tag library-corner-tag" title={userTags(rowTags).join('、')}>
@@ -649,18 +642,17 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                 <ul className="library-senses">
                   {row.cards.map((card) => (
                     <li key={card.sense.id} className={selected.has(card.sense.id) ? 'library-row sense picked' : 'library-row sense'}>
-                      <input
-                        type="checkbox"
-                        aria-label={m.select(`${row.lexeme.form}${senseMark(graph, card.sense.id)}`)}
+                      <SensePick
+                        mark={senseMark(graph, card.sense.id)}
+                        label={m.select(`${row.lexeme.form}${senseMark(graph, card.sense.id)}`)}
                         checked={selected.has(card.sense.id)}
-                        onChange={(e) => toggle([card.sense.id], e.target.checked)}
+                        onChange={(on) => toggle([card.sense.id], on)}
                       />
                       <button
                         type="button"
                         className="library-open"
                         onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id, senseId: card.sense.id, only: true }))}
                       >
-                        <span className="sense-mark">{senseMark(graph, card.sense.id)}</span>
                         <PosTag sense={card.sense} />
                         {card.sense.pronunciation && <span className="muted small library-pron">{card.sense.pronunciation}</span>}
                         <span className="library-gloss">
