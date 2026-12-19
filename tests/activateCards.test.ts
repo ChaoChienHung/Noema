@@ -7,10 +7,10 @@ const lex = (id: string, lang: string) => ({ id, lang, form: id, tags: [], creat
 const content: ContentData = {
   lexemes: [lex('l.id', 'id'), lex('l.zh', 'zh-Hant'), lex('l.en', 'en')],
   senses: [
-    { id: 's.id', lexemeId: 'l.id', definitionTranslations: { 'zh-Hant': '鹿' }, examples: [], source: 'manual' },
-    { id: 's.id2', lexemeId: 'l.id', definition: 'tanpa terjemahan', examples: [], source: 'manual' },
-    { id: 's.zh', lexemeId: 'l.zh', definition: '有定義的中文詞', examples: [], source: 'manual' },
-    { id: 's.en', lexemeId: 'l.en', definitionTranslations: { 'zh-Hant': '已經在學' }, examples: [], source: 'manual' },
+    { id: 's.id', lexemeId: 'l.id', tags: [], definitionTranslations: { 'zh-Hant': '鹿' }, examples: [], source: 'manual' },
+    { id: 's.id2', lexemeId: 'l.id', tags: [], definition: 'tanpa terjemahan', examples: [], source: 'manual' },
+    { id: 's.zh', lexemeId: 'l.zh', tags: [], definition: '有定義的中文詞', examples: [], source: 'manual' },
+    { id: 's.en', lexemeId: 'l.en', tags: [], definitionTranslations: { 'zh-Hant': '已經在學' }, examples: [], source: 'manual' },
   ],
   relations: [],
   symbols: [],

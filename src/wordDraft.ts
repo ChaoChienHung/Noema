@@ -24,6 +24,7 @@ export interface Draft {
     pronunciation?: string
     collocations?: string[]
     examples: { text: string; translations?: Record<string, string> }[]
+    tags?: string[]
     source: Source
   }[]
   relations: { from: string; type: RelationType; to: string }[]

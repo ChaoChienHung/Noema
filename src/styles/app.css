@@ -5832,10 +5832,11 @@ button.danger {
 }
 
 /* 詞性：卡庫清單裡定義前的小字 */
+/* 語言在上、詞性固定在下一行，不會有時在旁邊、有時被擠到下面 */
 .library-badges {
   display: inline-flex;
-  flex-wrap: wrap;
-  justify-content: center;
+  flex-direction: column;
+  align-items: center;
   gap: 4px;
 }
 
@@ -6797,4 +6798,18 @@ button.danger {
     font-size: 0.85rem;
     white-space: nowrap;
   }
+}
+
+/* 意思標頭最右邊的標籤（標在詞義上） */
+.word-head .sense-tags {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin-left: auto;
+}
+
+.library-bulk-tag input {
+  width: 12em;
+  padding: 5px 12px;
+  font-size: 0.85rem;
 }

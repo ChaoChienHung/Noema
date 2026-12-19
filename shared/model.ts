@@ -13,6 +13,7 @@
  */
 import { z } from 'zod'
 import { isKnownLanguage } from './languages.ts'
+import { isUserTag } from './tags.ts'
 import { MAX_INTERVAL_DAYS, memoryFromSm2 } from './fsrs.ts'
 
 /** ID 也會被當成 Vault 的檔名，只允許安全字元，避免路徑穿越。 */
@@ -118,6 +119,8 @@ export const senseSchema = z
       .array(z.union([z.string().min(1), z.object({ text: z.string().min(1) }).transform((c) => c.text)]))
       .optional(),
     examples: z.array(example).default([]),
+    /** 使用者的標籤（例：GRE、旅遊）：標在詞義（一張卡）上，同一個詞的不同意思可以有不同標籤（2026-12-19） */
+    tags,
     source: z.enum(SOURCES).default('import'),
   })
 
@@ -496,8 +499,53 @@ function migrateLexemeFilePronunciation(raw: unknown): unknown {
   return { ...obj, lexeme: restLex, senses }
 }
 
+/**
+ * 舊版把使用者的標籤寫在 lexeme 上；讀入時下放到該詞的每個詞義（2026-12-19 改成標在詞義上）。
+ * 系統標籤（manual、ai-made、語言名稱）留在詞上。
+ */
+function pushDownTags(lexeme: Record<string, unknown>, senses: unknown[]): { lexeme: Record<string, unknown>; senses: unknown[] } | undefined {
+  const tags = Array.isArray(lexeme.tags) ? (lexeme.tags as unknown[]).filter((t): t is string => typeof t === 'string') : []
+  const moving = tags.filter(isUserTag)
+  if (!moving.length) return undefined
+  return {
+    lexeme: { ...lexeme, tags: tags.filter((t) => !isUserTag(t)) },
+    senses: senses.map((item) => {
+      if (!item || typeof item !== 'object') return item
+      const rec = item as Record<string, unknown>
+      if (rec.lexemeId !== lexeme.id) return item
+      const own = Array.isArray(rec.tags) ? (rec.tags as string[]) : []
+      return { ...rec, tags: [...new Set([...own, ...moving])] }
+    }),
+  }
+}
+
+function migrateExchangeLexemeTags(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw
+  const obj = raw as Record<string, unknown>
+  if (!Array.isArray(obj.lexemes) || !Array.isArray(obj.senses)) return raw
+  let senses = obj.senses as unknown[]
+  let changed = false
+  const lexemes = obj.lexemes.map((item) => {
+    if (!item || typeof item !== 'object') return item
+    const moved = pushDownTags(item as Record<string, unknown>, senses)
+    if (!moved) return item
+    changed = true
+    senses = moved.senses
+    return moved.lexeme
+  })
+  return changed ? { ...obj, lexemes, senses } : raw
+}
+
+function migrateLexemeFileTags(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object') return raw
+  const obj = raw as Record<string, unknown>
+  if (!obj.lexeme || typeof obj.lexeme !== 'object' || !Array.isArray(obj.senses)) return raw
+  const moved = pushDownTags(obj.lexeme as Record<string, unknown>, obj.senses)
+  return moved ? { ...obj, lexeme: moved.lexeme, senses: moved.senses } : raw
+}
+
 export const exchangeFileSchema = z.preprocess(
-  migrateExchangeLexemePronunciation,
+  (raw) => migrateExchangeLexemeTags(migrateExchangeLexemePronunciation(raw)),
   z.object({
     format: z.literal('noema'),
     version: z.literal(EXCHANGE_VERSION),
@@ -566,7 +614,7 @@ export const placeholderLinkSchema = z.object({
 export type PlaceholderLink = z.infer<typeof placeholderLinkSchema>
 
 export const lexemeFileSchema = z.preprocess(
-  migrateLexemeFilePronunciation,
+  (raw) => migrateLexemeFileTags(migrateLexemeFilePronunciation(raw)),
   z.object({
     lexeme: lexemeSchema,
     senses: z.array(senseSchema).default([]),

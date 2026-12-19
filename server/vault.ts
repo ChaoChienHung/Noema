@@ -636,7 +636,16 @@ export class Vault {
       f.relations.push(relation)
     }
     const fileOf = (f: { lexeme: unknown; senses: unknown[]; relations: unknown[]; links: unknown[] }) =>
-      toJson({ lexeme: f.lexeme, senses: f.senses, ...(f.relations.length ? { relations: f.relations } : {}), ...(f.links.length ? { links: f.links } : {}) })
+      toJson({
+        lexeme: f.lexeme,
+        // 詞義沒有標籤時不寫 tags，舊檔不會因為多了空欄位而整批重寫
+        senses: f.senses.map((sense) => {
+          const { tags, ...rest } = sense as { tags?: string[] }
+          return tags?.length ? sense : rest
+        }),
+        ...(f.relations.length ? { relations: f.relations } : {}),
+        ...(f.links.length ? { links: f.links } : {}),
+      })
     const langs = new Set([...(await listDirs(this.lexemesDir)), ...content.lexemes.map((l) => l.lang)])
     for (const lang of langs) {
       if (!isKnownLanguage(lang)) continue

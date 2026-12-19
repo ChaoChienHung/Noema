@@ -70,7 +70,10 @@ describe('合併兩個詞', () => {
     expect((await readdir(path.join(dir, 'lexemes', 'id'))).sort()).toEqual(['l.id.bisa.json', 'l.id.dapat.json'])
     const content = await vault.loadContent()
     const target = content.lexemes.find((l) => l.id === 'l.id.bisa')!
-    expect(target.tags).toEqual(['a', 'b'])
+    // 標籤標在詞義上：舊檔寫在詞上的標籤讀進來時下放到各自的意思，合併後跟著意思走
+    expect(target.tags).toEqual([])
+    expect(content.senses.find((s) => s.id === 's.bisa.can')?.tags).toEqual(['a'])
+    expect(content.senses.find((s) => s.id === 's.bisa.venom')?.tags).toEqual(['b', 'a'])
     expect(content.senses.find((s) => s.id === 's.bisa.venom')?.pronunciation).toBe('bi-sa')
     expect(content.senses.filter((s) => s.lexemeId === 'l.id.bisa').map((s) => s.id)).toEqual(['s.bisa.can', 's.bisa.venom'])
     expect(content.relations).toHaveLength(2)

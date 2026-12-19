@@ -50,7 +50,7 @@ describe('ContentGraph（以詞義為中心的局部視圖）', () => {
         updatedAt: '2026-12-15T00:00:00.000Z',
       })),
     )
-    const sense = (id: string, lexemeId: string) => ({ id, lexemeId, examples: [], source: 'manual' as const })
+    const sense = (id: string, lexemeId: string) => ({ id, lexemeId, examples: [], tags: [], source: 'manual' as const })
     content.senses.push(
       sense('s.light.weight', 'lex.en.light'),
       sense('s.light.bright', 'lex.en.light'),
@@ -83,7 +83,7 @@ describe('ContentGraph（以詞義為中心的局部視圖）', () => {
     content.lexemes.push(
       ...words.map((form) => ({ id: `lex.en.${form}`, lang: 'en', form, tags: [], createdAt: '2026-12-15T00:00:00.000Z', updatedAt: '2026-12-15T00:00:00.000Z' })),
     )
-    content.senses.push(...words.map((form) => ({ id: `s.${form}`, lexemeId: `lex.en.${form}`, examples: [], source: 'manual' as const })))
+    content.senses.push(...words.map((form) => ({ id: `s.${form}`, lexemeId: `lex.en.${form}`, examples: [], tags: [], source: 'manual' as const })))
     const syn = (a: string, b: string) => ({ from: `s.${a}`, type: 'synonym' as const, to: `s.${b}` })
     content.relations.push(
       syn('prevent', 'avert'),
@@ -156,7 +156,7 @@ describe('ContentGraph（以詞義為中心的局部視圖）', () => {
 describe('用法說明分語言', () => {
   const now = '2026-12-16T00:00:00.000Z'
   const lexeme = { id: 'l.id', lang: 'id', form: 'rusa', tags: [], createdAt: now, updatedAt: now }
-  const sense = { id: 's.id', lexemeId: 'l.id', note: 'Kata umum.', noteTranslations: { 'zh-Hant': '常用詞' }, examples: [], source: 'manual' as const }
+  const sense = { id: 's.id', lexemeId: 'l.id', note: 'Kata umum.', noteTranslations: { 'zh-Hant': '常用詞' }, examples: [], tags: [], source: 'manual' as const }
 
   it('只取系統語言那一份；和詞同語言時是 note', () => {
     expect(noteIn({ lexeme, sense }, 'zh-Hant')).toBe('常用詞')
@@ -185,7 +185,7 @@ describe('用法說明分語言', () => {
     const fake = (kind: Neighbor['kind'], id: string): Neighbor => ({
       kind,
       lexeme: { id: `l.${id}`, lang: 'en', form: id, tags: [], createdAt: '', updatedAt: '' },
-      sense: { id: `s.${id}`, lexemeId: `l.${id}`, examples: [], source: 'manual' },
+      sense: { id: `s.${id}`, lexemeId: `l.${id}`, examples: [], tags: [], source: 'manual' },
       relation: { from: 'center', to: `s.${id}`, type: kind === 'translation' ? 'synonym' : kind },
     })
     const all: Neighbor[] = [
@@ -212,7 +212,7 @@ describe('用法說明分語言', () => {
       createdAt: '2026-12-17T00:00:00.000Z',
       updatedAt: '2026-12-17T00:00:00.000Z',
     })
-    content.senses.push({ id: 'sense.en.orphan', lexemeId: 'lex.en.orphan', examples: [], source: 'manual' })
+    content.senses.push({ id: 'sense.en.orphan', lexemeId: 'lex.en.orphan', tags: [], examples: [], source: 'manual' })
     const g = new ContentGraph(content)
     expect(g.lexemeLinkCount('lex.en.orphan')).toBe(0)
     expect(g.lexemeLinkCount('lex.en.big')).toBeGreaterThan(0)

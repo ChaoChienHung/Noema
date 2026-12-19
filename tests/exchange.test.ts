@@ -155,7 +155,7 @@ describe('checkReferences', () => {
 
   it('找出懸空參照與沒有詞義的詞', () => {
     const content = sample()
-    content.senses.push({ id: 's9', lexemeId: 'l.none', examples: [], source: 'manual' })
+    content.senses.push({ id: 's9', lexemeId: 'l.none', tags: [], examples: [], source: 'manual' })
     content.lexemes.push({ ...content.lexemes[0], id: 'l.orphan' })
     content.relations.push({ from: 's1', type: 'synonym', to: 's.none' })
     const paths = checkReferences(content).map((i) => i.path)
@@ -252,7 +252,7 @@ describe('mergeContent', () => {
       lexemes: [
         { id: 'l.en.big.other', lang: 'en', form: 'Big', etymology: 'Middle English bigge', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' },
       ],
-      senses: [{ id: 's.big.2', lexemeId: 'l.en.big.other', definition: 'important or serious', examples: [], source: 'import' }],
+      senses: [{ id: 's.big.2', lexemeId: 'l.en.big.other', tags: [], definition: 'important or serious', examples: [], source: 'import' }],
     }
     const { result, report } = mergeContent(existing, incoming)
     expect(result.lexemes.filter((l) => l.lang === 'en' && l.form.toLowerCase() === 'big')).toHaveLength(1)
@@ -282,8 +282,8 @@ describe('mergeContent', () => {
         { id: 'l.en.large', lang: 'en', form: 'large', tags: [], createdAt: '2026-12-17T00:00:00.000Z', updatedAt: '2026-12-17T00:00:00.000Z' },
       ],
       senses: [
-        { id: 's.big.dup', lexemeId: 'l.en.big.dup', definition: 'of considerable size', examples: [], source: 'import' },
-        { id: 's.large', lexemeId: 'l.en.large', definition: 'of great size', examples: [], source: 'import' },
+        { id: 's.big.dup', lexemeId: 'l.en.big.dup', tags: [], definition: 'of considerable size', examples: [], source: 'import' },
+        { id: 's.large', lexemeId: 'l.en.large', tags: [], definition: 'of great size', examples: [], source: 'import' },
       ],
       relations: [{ from: 's.big.dup', type: 'synonym', to: 's.large' }],
       questions: [{ id: 'q.big', type: 'fill_in_blank', lang: 'en', prompt: 'a {{big}} house', senseIds: ['s.big.dup'], source: 'import', tags: [] }],
@@ -320,5 +320,25 @@ describe('filterContent', () => {
     const filtered = filterContent(content, { tag: 'quiz' })
     expect(filtered.lexemes.map((l) => l.id)).toEqual(['l.en.big'])
     expect(checkReferences(filtered)).toEqual([])
+  })
+})
+
+describe('標籤標在詞義上', () => {
+  it('舊檔寫在詞上的使用者標籤，讀入時下放到該詞的每個意思；系統標籤留在詞上', async () => {
+    const { exchangeFileSchema, lexemeFileSchema } = await import('../shared/model.ts')
+    const file = exchangeFileSchema.parse({
+      format: 'noema',
+      version: 2,
+      lexemes: [{ id: 'l.a', lang: 'en', form: 'a', tags: ['GRE', 'manual'], createdAt: '2026-12-19T00:00:00.000Z', updatedAt: '2026-12-19T00:00:00.000Z' }],
+      senses: [
+        { id: 's.a1', lexemeId: 'l.a', tags: ['旅遊'] },
+        { id: 's.a2', lexemeId: 'l.a' },
+      ],
+    })
+    expect(file.lexemes[0].tags).toEqual(['manual'])
+    expect(file.senses.map((s) => s.tags)).toEqual([['旅遊', 'GRE'], ['GRE']])
+    const one = lexemeFileSchema.parse({ lexeme: { id: 'l.b', lang: 'en', form: 'b', tags: ['TOEFL'], createdAt: '2026-12-19T00:00:00.000Z', updatedAt: '2026-12-19T00:00:00.000Z' }, senses: [{ id: 's.b', lexemeId: 'l.b' }] })
+    expect(one.lexeme.tags).toEqual([])
+    expect(one.senses[0].tags).toEqual(['TOEFL'])
   })
 })

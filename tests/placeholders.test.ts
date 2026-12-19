@@ -178,9 +178,9 @@ describe('未註冊＝推出來的 id 而且沒有內容', () => {
       ...emptyContent(),
       lexemes: [lex(filled.lexemeId, 'en', 'libel'), lex(empty.lexemeId, 'en', 'slander'), lex('l.en.libel', 'en', 'libel')].map((l) => ({ ...l, tags: [] })),
       senses: [
-        { id: filled.senseId, lexemeId: filled.lexemeId, definition: 'a published false statement', examples: [], source: 'ai' },
-        { id: empty.senseId, lexemeId: empty.lexemeId, examples: [], source: 'ai' },
-        { id: 's.libel', lexemeId: 'l.en.libel', definition: 'a false statement', examples: [], source: 'manual' },
+        { id: filled.senseId, lexemeId: filled.lexemeId, tags: [], definition: 'a published false statement', examples: [], source: 'ai' },
+        { id: empty.senseId, lexemeId: empty.lexemeId, tags: [], examples: [], source: 'ai' },
+        { id: 's.libel', lexemeId: 'l.en.libel', tags: [], definition: 'a false statement', examples: [], source: 'manual' },
       ],
     })
     expect(graph.isUnregistered(filled.lexemeId)).toBe(false)

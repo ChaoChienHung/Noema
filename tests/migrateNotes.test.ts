@@ -4,7 +4,7 @@ import type { ContentData } from '../shared/model.ts'
 
 const now = '2026-12-16T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string) => ({ id, lang, form, tags: [], createdAt: now, updatedAt: now })
-const sense = (id: string, lexemeId: string, extra: object) => ({ id, lexemeId, examples: [], source: 'manual' as const, ...extra })
+const sense = (id: string, lexemeId: string, extra: object) => ({ id, lexemeId, examples: [], tags: [], source: 'manual' as const, ...extra })
 const content = (): ContentData => ({
   lexemes: [lex('l.en', 'en', 'acclimate'), lex('l.id', 'id', 'rusa'), lex('l.zh', 'zh-Hant', '鹿')],
   senses: [

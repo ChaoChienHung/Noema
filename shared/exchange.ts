@@ -403,15 +403,19 @@ export interface ExportFilter {
 
 /**
  * 依標籤與語言篩選要匯出的內容。
- * 詞依自己的 tags 與 lang 篩選，帶上它所有的詞義；被選中的文章與題目參照到的詞義（連同詞）也一併帶上。
+ * 詞依它的詞義的 tags（或詞自己的 tags）與 lang 篩選，帶上它所有的詞義；被選中的文章與題目參照到的詞義（連同詞）也一併帶上。
  * 關係只保留兩端都在匯出檔裡的，讓匯出檔自足；所以只匯出一個語言時，跨語言的翻譯不會帶出去。
  */
 export function filterContent(content: ContentData, filter: ExportFilter = {}): ContentData {
   const { tag, lang } = filter
   if (!tag && !lang) return content
 
+  // 標籤標在詞義上：有詞義帶這個標籤的詞就選進來（連同它所有的詞義）；詞本身的標籤（舊資料、系統標籤）也算
+  const taggedLexemes = new Set(content.senses.filter((s) => tag && s.tags.includes(tag)).map((s) => s.lexemeId))
   const lexemeIds = new Set(
-    content.lexemes.filter((l) => (!tag || l.tags.includes(tag)) && (!lang || l.lang === lang)).map((l) => l.id),
+    content.lexemes
+      .filter((l) => (!tag || l.tags.includes(tag) || taggedLexemes.has(l.id)) && (!lang || l.lang === lang))
+      .map((l) => l.id),
   )
   const passages = content.passages.filter((p) => (!tag || p.tags.includes(tag)) && (!lang || p.lang === lang))
   const passageIds = new Set(passages.map((p) => p.id))

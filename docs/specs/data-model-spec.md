@@ -54,7 +54,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - **ID**：字串，符合 `ID_PATTERN`（英數字開頭，只含英數字、`.`、`_`、`-`，最多 128 字元）。ID 也是 Vault 的檔名。內容包建議用可讀的 slug（例：`lex.id.nasi`、`sense.id.nasi.meal`）；未提供時匯入會產生 UUID。
 - **語言代碼**：BCP 47，必須在 `shared/languages.ts` 的語言註冊表中。目前為 `zh-Hant`、`en`、`id`、`ko`。
 - **時間**：ISO 8601（`createdAt`、`updatedAt`、`lastReviewedAt`）；日期為 `YYYY-MM-DD`（`dueDate`）。
-- **tags**：字串陣列，預設為空。使用者自己建立的群組（例：GRE、國文），一個項目可以有好幾個；`manual`、`ai-made` 與語言名稱是系統記錄用的標籤，畫面與篩選不顯示（`shared/tags.ts`）。
+- **tags**：字串陣列，預設為空。使用者自己建立的群組（例：GRE、國文），一個項目可以有好幾個；`manual`、`ai-made` 與語言名稱是系統記錄用的標籤，畫面與篩選不顯示（`shared/tags.ts`）。詞的使用者標籤標在**詞義**（一張卡）上，詞只留系統標籤；舊檔寫在詞上的使用者標籤，讀入時下放到該詞的每個詞義（`exchangeFileSchema`、`lexemeFileSchema` 的 preprocess）。詞檔裡沒有標籤的詞義不寫 `tags`。
 
 ## 實體
 
@@ -191,7 +191,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   5. 寫入 Vault。
 
 - 附帶的內容包：`content/*.json` 是主題內容包；`content/stories/<storyId>.json` 是故事；`content/languages/<lang>/course.json` 是該語言的字母與題目（指向故事的集）。「內容」分頁列出主題內容包與各語言的學習路線，加入學習路線時連同所有故事一起匯入；使用者按下才匯入，不自動寫進 Vault。
-- 匯出可依標籤與語言篩選（詞依自己的 `tags` 與 `lang`，Symbol 依自己的 `lang` 與 `tags`）：選中的詞帶上它所有的詞義；被選中的題目與文章參照到的詞義連同它的詞一併帶上；關係只帶兩端都在匯出檔裡的（所以依語言匯出時不含翻譯）；被選中的字母與題目所屬的故事也帶上，讓匯出檔自足。
+- 匯出可依標籤與語言篩選（詞依它的詞義的 `tags`（或詞自己的）與 `lang`，Symbol 依自己的 `lang` 與 `tags`）：選中的詞帶上它所有的詞義；被選中的題目與文章參照到的詞義連同它的詞一併帶上；關係只帶兩端都在匯出檔裡的（所以依語言匯出時不含翻譯）；被選中的字母與題目所屬的故事也帶上，讓匯出檔自足。
 - `version` 改變時，匯入器要能讀舊版本，或明確拒絕並說明原因（目前明確拒絕，見下方〈舊版本〉）。
 
 ### 舊版本

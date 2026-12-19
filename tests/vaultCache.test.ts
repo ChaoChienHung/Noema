@@ -45,7 +45,7 @@ describe('Vault 記憶體快取', () => {
     const content = await vault.loadContent()
     expect(content.lexemes).toHaveLength(0)
     content.lexemes.push({ id: 'l.apple', lang: 'en', form: 'apple', tags: [], createdAt: TS, updatedAt: TS })
-    content.senses.push({ id: 's.apple', lexemeId: 'l.apple', examples: [], source: 'manual' })
+    content.senses.push({ id: 's.apple', lexemeId: 'l.apple', tags: [], examples: [], source: 'manual' })
     expect((await vault.loadContent()).lexemes).toHaveLength(0)
 
     await vault.saveContent(content)
@@ -76,7 +76,7 @@ describe('Vault 記憶體快取', () => {
     const content = await vault.loadContent()
     for (const id of ['l.a', 'l.b']) {
       content.lexemes.push({ id, lang: 'en', form: id, tags: [], createdAt: TS, updatedAt: TS })
-      content.senses.push({ id: `${id}.s`, lexemeId: id, examples: [], source: 'manual' })
+      content.senses.push({ id: `${id}.s`, lexemeId: id, tags: [], examples: [], source: 'manual' })
     }
     await vault.saveContent(content)
     const loaded = await vault.loadContent()

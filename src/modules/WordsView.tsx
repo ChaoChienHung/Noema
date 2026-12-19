@@ -15,7 +15,8 @@ import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
-import { matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
+import { addTag, matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
+import { toExchangeFile } from '../wordDraft.ts'
 import { startTrail } from '../bookmarks.ts'
 import { contentLangs } from '../langs.ts'
 import { paginate } from '../library.ts'
@@ -75,6 +76,10 @@ const M = defineMessages({
     next: '下一頁 ›',
     selection: '選取的卡',
     selected: (n: number) => `已選 ${n} 張`,
+    addTag: '加標籤',
+    addTagTitle: '把同一個標籤加到選取的每張卡',
+    tagPlaceholder: '輸入或選一個標籤…',
+    tagged: '已加標籤',
     startTitle: '封存的卡加入複習：新卡今天開始，手動封存的接著原本的進度',
     started: '已加入複習',
     start: '加入複習',
@@ -136,6 +141,10 @@ const M = defineMessages({
     next: 'Next ›',
     selection: 'Selected cards',
     selected: (n: number) => `${n} selected`,
+    addTag: 'Add tag',
+    addTagTitle: 'Add one tag to every selected card',
+    tagPlaceholder: 'Type or pick a tag…',
+    tagged: 'Tagged',
     startTitle: 'Add archived cards to review: new cards start today, archived ones pick up their progress',
     started: 'Added to review',
     start: 'Add to review',
@@ -268,9 +277,19 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   }, [lexemes, graph, progress, systemLang, today])
 
   const langWords = useMemo(() => words.filter((w) => langs.includes(w.lexeme.lang)), [words, langs])
-  const tagOptions = useMemo(() => tagCounts(langWords.map((w) => w.lexeme.tags)), [langWords])
-  const untagged = useMemo(() => langWords.filter((w) => !userTags(w.lexeme.tags).length).length, [langWords])
-  const inLang = useMemo(() => langWords.filter((w) => matchesTags(w.lexeme.tags, tagFilter)), [langWords, tagFilter])
+  // 標籤標在詞義（一張卡）上；篩選、數量都以卡計算，詞只留下符合的意思
+  const tagOptions = useMemo(() => tagCounts(langWords.flatMap((w) => w.cards.map((c) => c.sense.tags))), [langWords])
+  const untagged = useMemo(
+    () => langWords.reduce((n, w) => n + w.cards.filter((c) => !userTags(c.sense.tags).length).length, 0),
+    [langWords],
+  )
+  const inLang = useMemo(
+    () =>
+      langWords
+        .map((w) => ({ ...w, cards: w.cards.filter((c) => matchesTags(c.sense.tags, tagFilter)) }))
+        .filter((w) => w.cards.length),
+    [langWords, tagFilter],
+  )
   // 卡片右上角只放一個標籤（排序後）：有標籤篩選時放符合篩選的第一個，否則放第一個（全部標籤在滑鼠提示與詳情裡）
   const cornerTag = (tags: readonly string[]) => {
     const own = [...userTags(tags)].sort((a, b) => a.localeCompare(b))
@@ -310,7 +329,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
       if (
         q &&
         !w.lexeme.form.toLowerCase().includes(q) &&
-        !w.lexeme.tags.some((t) => t.toLowerCase().includes(q)) &&
+        !w.cards.some((c) => c.sense.tags.some((t) => t.toLowerCase().includes(q))) &&
         !w.cards.some((c) => definitionIn({ lexeme: w.lexeme, sense: c.sense }, systemLang)?.toLowerCase().includes(q))
       )
         continue
@@ -392,6 +411,24 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
     }
   }
   const items = (ids: string[]) => ids.map((itemId) => ({ itemType: 'sense' as const, itemId }))
+
+  // 批次加標籤：選取的卡都加上同一個標籤（已經有的不動），一次經匯入寫回
+  const [tagging, setTagging] = useState<string>()
+  const knownTags = useMemo(() => tagCounts(graph.content.senses.map((s) => s.tags)).map((t) => t.tag), [graph])
+  const applyTag = (tag: string) =>
+    bulk(m.tagged, async () => {
+      const senses = selectedIds
+        .map((id) => graph.sense(id))
+        .filter((s): s is Sense => !!s)
+        .filter((s) => addTag(s.tags, tag).length !== s.tags.length)
+        .map((s) => ({ ...s, tags: addTag(s.tags, tag) }))
+      setTagging(undefined)
+      if (!senses.length) return 0
+      await api.importContent(toExchangeFile({ lexemes: [], senses, relations: [] }), {
+        resolutions: Object.fromEntries(senses.map((s) => [`senses:${s.id}`, 'incoming' as const])),
+      })
+      return senses.length
+    })
 
   const headerActions = (
     <>
@@ -561,6 +598,8 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         {pageRows.map((row) => {
           const ids = row.cards.map((c) => c.sense.id)
           const picked = ids.filter((id) => selected.has(id)).length
+          // 卡片右上角的標籤：這張卡列出的所有意思的標籤合起來，照同一個規則只放一個
+          const rowTags = [...new Set(row.cards.flatMap((c) => c.sense.tags))]
           const single = row.total === 1
           const only = single ? row.cards[0] : undefined
           const commonPron = sharedPronunciation(row.cards.map((c) => c.sense))
@@ -576,9 +615,9 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                   }}
                   onChange={() => toggle(ids, picked < ids.length)}
                 />
-                {cornerTag(row.lexeme.tags) && (
-                  <span className="tag user-tag library-corner-tag" title={userTags(row.lexeme.tags).join('、')}>
-                    {cornerTag(row.lexeme.tags)}
+                {cornerTag(rowTags) && (
+                  <span className="tag user-tag library-corner-tag" title={userTags(rowTags).join('、')}>
+                    {cornerTag(rowTags)}
                   </span>
                 )}
                 <button type="button" className="library-open" onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id }))}>
@@ -696,6 +735,38 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
           >
             {m.archive}{m.count(reviewingPicked.length)}
           </button>
+          {tagging === undefined ? (
+            <button type="button" disabled={busy} title={m.addTagTitle} onClick={() => setTagging('')}>
+              <Icon name="plus" size={13} /> {m.addTag}
+            </button>
+          ) : (
+            <form
+              className="tag-add-form library-bulk-tag"
+              onSubmit={(e) => {
+                e.preventDefault()
+                if (tagging.trim()) void applyTag(tagging)
+              }}
+            >
+              <input
+                autoFocus
+                list="library-known-tags"
+                value={tagging}
+                placeholder={m.tagPlaceholder}
+                onChange={(e) => setTagging(e.target.value)}
+                onKeyDown={(e) => {
+                  if (e.key === 'Escape') setTagging(undefined)
+                }}
+                onBlur={() => {
+                  if (!tagging.trim()) setTagging(undefined)
+                }}
+              />
+              <datalist id="library-known-tags">
+                {knownTags.map((t) => (
+                  <option key={t} value={t} />
+                ))}
+              </datalist>
+            </form>
+          )}
           <button type="button" className="library-bulk-delete" disabled={busy} title={m.deleteTitle} onClick={() => void askDelete()}>
             <Icon name="trash" size={14} /> {m.del}{m.count(selectedIds.length)}
           </button>

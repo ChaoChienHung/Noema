@@ -1,3 +1,4 @@
+import { isUserTag } from '../../shared/tags.ts'
 import { useState } from 'react'
 import { LANGUAGES } from '../../shared/languages.ts'
 import { api, type VaultSnapshot } from '../api.ts'
@@ -64,7 +65,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
   const [lang, setLang] = useState('')
   const [dragging, setDragging] = useState(false)
 
-  const tags = [...new Set(snapshot.content.lexemes.flatMap((l) => l.tags))].sort()
+  const tags = [...new Set(snapshot.content.senses.flatMap((s) => s.tags))].filter(isUserTag).sort()
   const m = useMessages(M)
 
   async function preview(file: unknown) {

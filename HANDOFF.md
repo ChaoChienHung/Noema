@@ -5,10 +5,10 @@
 - 2026-12-19：
   - **同詞族（`family`）**：第四種詞義關係（同語言、選填、不推薦），Vault 4（3 啟動時只改版本號）；所有 AI Prompt 都會填。填空題要標明詞形；出題與手動新增題目有「允許多個答案」。
   - **繁中讀音改注音**（`shared/zhuyin.ts`，拼音留給簡中）：真實 Vault 83 個讀音已轉（良久的讀音是「…」，待作者補）。內容頁拿掉題目與字母／題目卡。
-  - **標籤**（`shared/tags.ts`）：詞與題目可加自己的標籤（`TagEditor`）、卡庫與題庫多選篩選（`TagFilter`）；`manual`、`ai-made`、語言名稱不顯示。
+  - **標籤**（`shared/tags.ts`）：詞義（卡）與題目可加自己的標籤（意思標頭的 `TagEditor`、卡庫多選後「加標籤」），卡庫與題庫多選篩選（`TagFilter`）；`manual`、`ai-made`、語言名稱不顯示。
   - **實戰改版**：三軌（只開複製 Prompt）＋對話／翻譯模式卡；Prompt 先講好設定，結束時回 feedback JSON，貼回後更新讀（一次評分）與說（`ReviewState.speaking`）的熟練度（`shared/practiceFeedback.ts`、`/api/practice/apply`）。
   - **閱讀改版**：模式卡（閱讀測驗、克漏字、句子重組，共用 `ModeCards`）→ 題庫練習／即時練習／新增練習題；不加題型（克漏字＝`cloze` 文章＋一題填空，句子重組＝`sentence-building` 改寫題＋`ChunkBuilder`），`shared/readingBridge.ts`。新題目帶系統語言的作答說明（不顯示）。
-  - **說的熟練度**可在卡片手動改（`/api/progress/speaking`）；卡庫讀、說兩個篩選（第二列）；標籤只在卡片右上角放一個；詞性移到語言旁。
+  - **說的熟練度**可在卡片手動改（`/api/progress/speaking`）；卡庫讀、說兩個篩選（第二列）；標籤只在卡片右上角放一個（各意思的標籤合起來）；詞性固定在語言下一行。
   - 閱讀出題：AI 生成是膠囊按鈕、主題改成其他要求、標題與文章選填（有就當素材）；克漏字有詞庫與誘餌詞（題目的 `options`）。真實 Vault 已把 43 張一個定義塞多個意思的卡拆成 89 張。
   - **下一步**：內容頁擴充包（GRE、IELTS、TOEFL）。
 - 2026-12-17：

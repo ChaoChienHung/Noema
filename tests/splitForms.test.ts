@@ -5,7 +5,7 @@ import { remapReviewStates, splitForm, splitMultiWordLexemes } from '../shared/s
 
 const TS = '2026-12-10T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string) => ({ id, lang, form, tags: [], createdAt: TS, updatedAt: TS })
-const sense = (id: string, lexemeId: string, extra = {}) => ({ id, lexemeId, examples: [], source: 'import' as const, ...extra })
+const sense = (id: string, lexemeId: string, extra = {}) => ({ id, lexemeId, examples: [], tags: [], source: 'import' as const, ...extra })
 
 describe('splitForm', () => {
   it('在最外層的分隔符切開，去掉括號說明', () => {

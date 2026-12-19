@@ -56,9 +56,16 @@ export function unregisteredIds(content: ContentData): Set<string> {
 }
 
 
-/** 意思除了 id、lexemeId、source 與空的 examples 之外，沒有任何欄位 */
+/** 意思除了 id、lexemeId、source 與空的 examples、只有系統標籤的 tags 之外，沒有任何欄位 */
 function emptySense(s: Sense): boolean {
-  return Object.entries(s).every(([k, v]) => k === 'id' || k === 'lexemeId' || k === 'source' || (k === 'examples' && Array.isArray(v) && !v.length))
+  return Object.entries(s).every(
+    ([k, v]) =>
+      k === 'id' ||
+      k === 'lexemeId' ||
+      k === 'source' ||
+      (k === 'examples' && Array.isArray(v) && !v.length) ||
+      (k === 'tags' && Array.isArray(v) && v.every((t) => typeof t === 'string' && AUTO_TAGS.has(t))),
+  )
 }
 
 function emptyLexeme(l: Lexeme): boolean {
@@ -201,7 +208,7 @@ export function unpackPlaceholders(content: ContentData, owned: readonly OwnedLi
           }
         } else if (!lexemeIds.has(lexemeId)) {
           const lexeme: Lexeme = { id: lexemeId, lang: link.lang, form: link.form.trim(), tags: [], createdAt: owner.createdAt, updatedAt: owner.createdAt }
-          const sense: Sense = { id: senseId, lexemeId, examples: [], source: sourceOf.get(owner.id) ?? 'manual' }
+          const sense: Sense = { id: senseId, lexemeId, examples: [], tags: [], source: sourceOf.get(owner.id) ?? 'manual' }
           made.set(senseId, { lexeme, sense })
         } else {
           // 推出來的詞 id 被一個沒有同 id 意思的詞佔走（不該發生）：跳過，不連到別的意思
