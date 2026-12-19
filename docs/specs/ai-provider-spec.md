@@ -1,6 +1,6 @@
 # AI Provider 規格（AI Provider Spec）
 
-> 狀態：只有「AI 出題」已實作（見下方〈AI 出題〉），Mode A 與 Mode B 都可用；`LearningTaskRequest` 的通用版本與其他 task 尚未實作。Mode C 列在 `TODO.md` 的 Discussion（設定方式與 Mode B 相同，已可接本地端點，但沒有測過真的本地 LLM）。
+> 狀態：AI 出題、補充用法、AI 新增單字、AI 填寫、題目解析與類似題等已實作（見下方各節），Mode A 與 Mode B 都可用；`LearningTaskRequest` 的通用版本與其他 task 尚未實作。Mode C 列在 `TODO.md` 的 Discussion（設定方式與 Mode B 相同，已可接本地端點，但沒有測過真的本地 LLM）。
 
 動態模組只送出 `LearningTaskRequest`，並以 **Strategy Pattern（三軌並存：Mode A Prompt Bridge ／ Mode B Cloud API ／ Mode C Local LLM）** 統一執行介面：三條策略共用同一套 `shared/` 的 Prompt 範本、規則與 zod 驗證器 SSOT，僅依執行通道微調輸出格式指令（例如原生 JSON／tool calling vs. 貼回網頁版回覆），不得分叉業務邏輯。Mode B 與 Mode C 共用本機伺服器 client（切換只改 `baseUrl` 與 `model`，本地 LLM 可省略 API Key），金鑰僅存在伺服器讀取的 `.env.local`，前端拿不到。
 
@@ -108,7 +108,17 @@ interface LearningTaskRequest {
 
 ## 閱讀出題（閱讀測驗／克漏字／句子重組，已實作）
 
-閱讀頁的即時練習與新增練習題共用 `shared/readingBridge.ts`：`buildReadingPrompt`（模式、語言、其他要求、題數或空格數、題型、克漏字的誘餌詞數；有素材時照素材出題，素材沒有標題就請 LLM 取一個）→ 貼回 `parseReadingReply`／`parseBuildingReply` → `buildReadingSet`／`buildClozeSet`／`buildBuildingSet` 組成文章＋題目，寫入仍走交換格式匯入。即時練習先作答、交卷後才決定要不要存；新增練習題的「AI 生成」是表單上方的膠囊按鈕，把 AI 的回答填進表單，使用者檢查後再作答或儲存；標題與文章都可以留空。LLM API 與 Local LLM 兩軌之後接同一組 Prompt 與解析。
+閱讀頁的即時練習與新增練習題共用 `shared/readingBridge.ts`：`buildReadingPrompt`（模式、語言、其他要求、題數或空格數、題型、克漏字的誘餌詞數；有素材時照素材出題，素材沒有標題就請 LLM 取一個）→ 貼回 `parseReadingReply`／`parseBuildingReply` → `buildReadingSet`／`buildClozeSet`／`buildBuildingSet` 組成文章＋題目，寫入仍走交換格式匯入。即時練習先作答、交卷後列出題目，使用者勾選要存哪些（預設全選；文章跟著第一次存的題目一起存，之後還可以再存其他題；不存就直接離開，成績也不記），見下一節的「答完再選要存哪些」；新增練習題的「AI 生成」是表單上方的膠囊按鈕，把 AI 的回答填進表單，使用者檢查後再作答或儲存；標題與文章都可以留空。LLM API 與 Local LLM 兩軌之後接同一組 Prompt 與解析。
 
 單字卡的 Prompt（`cardBridge`、`senseFillBridge`）要求一張卡只放一個意思：不要用「或」「；」把兩個意思併進同一個定義，有幾個意思就做幾張（作者決定，2026-12-19）。
+
+## 題目解析與類似題（已實作）
+
+作答後（閱讀的一組題目交卷後、複習與學習路線的每一題對完答案後）每題有兩個按鈕：「AI 解析」與「出類似題鞏固」（`src/components/QuestionCoach.tsx`）。參考 Mentorion 的錯題解析與弱點補強題（作者 2026-12-19）。Prompt 與 schema 在 `shared/questionCoach.ts`，Mode A／B／C 共用：
+
+- **請求帶整題**：題目可能還沒存（即時練習），所以送的是題目本身（`questionSchema`）、所屬文章（選填）、學習者的作答（寫成一行，`responseText`：選擇題是選的選項、填空題把作答填回句子）、對錯與系統語言（`answeredQuestionSchema`）。Prompt 列出題型、說明、題目（填空題保留 `{{答案}}` 並說明它是答案）、選項、正確答案、作答與對錯、題庫裡的解析、這題連到的詞與定義；有文章時附上文章（最多 4000 字）。
+- **AI 解析**（`buildExplainPrompt`／`parseExplainReply`）：用系統語言、Markdown，先說正確答案為什麼對，答錯時指出作答錯在哪、可能混淆了什麼，有選項時逐一說明其他選項，補用法與 1–2 個例句。可以附一個追問（最多 1000 字，Prompt 要求先回答追問）。回答容許整段包在 ```` ```markdown ```` 裡或回 `{ "explanation": … }`，空的就報錯。解析只顯示，不寫入 Vault。`POST /api/ai/explain`（Mode B／C）回傳 `{ explanation, reply }`。
+- **出類似題鞏固**（`buildSimilarPrompt`／`parseSimilarReply`）：沿用〈AI 出題〉的同一份規則與輸出格式（`buildQuestionPrompt` 的 `focus`：換開頭、加三條規則與「原題」段落），不另寫一套。考和原題相同的考點但換新句子與語境；答錯時針對作答透露的混淆設計、由淺入深，答對時稍微提高難度；每題自帶語境，不依賴原題的文章。題數是上限（1–10，`SIMILAR_LIMIT`），題型預設和原題一樣、可改；句子重組固定是改寫題、答案用 `/` 切詞塊，解析後加上 `sentence-building` 標籤並檢查至少兩塊。解析用出題的 `parseQuestionReply`，再拿掉 `passageId`、`episodeId`，語言必須和原題一樣。`POST /api/ai/similar`（Mode B／C）只回傳題目，不寫入。
+- **答完再選要存哪些**：類似題在同一個視窗裡用即時練習的流程（`QuestionSetRunner`，和閱讀共用）作答：先作答、交卷看結果，再勾選要存的題目（預設全選、可以分次存），存檔一律走 `/api/import`。類似題也有自己的「AI 解析」與「出類似題鞏固」。
+- 沒有設定 LLM API 時「用 LLM API」鎖住，「複製 Prompt」照樣能用（零 Key）。
 

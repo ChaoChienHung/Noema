@@ -46,6 +46,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, grade, anchor? }`（`itemType` 為 `sense`、`symbol` 或 `question`；`grade` 1 忘了、2 困難、3 記得、4 簡單），回傳新的 Review State |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
 | POST | `/api/ai/questions` | 用 LLM API 出題：`{ senseIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |
+| POST | `/api/ai/explain` | 作答後的 AI 解析：`{ question, passage?, userAnswer?, correct?, systemLang, followup? }`（題目可以還沒存），回傳 Markdown `{ explanation, reply }`，**不寫入**；錯誤碼同上（[ai-provider-spec.md](ai-provider-spec.md)〈題目解析與類似題〉） |
+| POST | `/api/ai/similar` | 出類似題鞏固：同上的原題欄位加 `{ count, types?, notes? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**（作答後由前端勾選再送 `/api/import`） |
 | POST | `/api/progress/archived` | 封存或取消封存一張卡：`{ itemType, itemId, archived }`（`shared/srs.ts` 的 `setArchived`）。封存加上 `archived`、排程保留（沒有進度的也存一筆）；取消封存拿掉旗標接著原本的排程，沒有進度的建立今天到期的進度 |
 | POST | `/api/progress/start` | 一次把很多張封存的卡加入複習：`{ items }`；複習中的不動，回傳 `{ started }` |
 | POST | `/api/progress/archive` | 一次封存很多張複習中的卡：`{ items }`；排程保留，回傳 `{ changed }` |

@@ -141,4 +141,40 @@ describe('/api/ai', () => {
     const bad = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('{"note":"x"}').fetch })
     expect((await post(bad, '/api/ai/fill', { senseId: 'sense.id.beras', systemLang: 'zh-Hant' })).json.issues[0].path).toBe('definition')
   })
+  it('解析一題與出類似題：沒設定回 409；請求帶整題（可以還沒存），回傳解析好的結果但不寫入', async () => {
+    const question = {
+      id: 'q.id.ai.tmp1',
+      type: 'mcq',
+      lang: 'id',
+      prompt: 'Saya beli ___ di pasar.',
+      options: ['beras', 'air'],
+      answer: 'beras',
+      senseIds: ['sense.id.beras'],
+      source: 'ai',
+      tags: [],
+    }
+    const explainBody = { question, userAnswer: 'air', correct: false, systemLang: 'zh-Hant' }
+    expect((await post(createApp(vault), '/api/ai/explain', explainBody)).status).toBe(409)
+    expect((await post(createApp(vault), '/api/ai/similar', { ...explainBody, count: 2 })).status).toBe(409)
+
+    const explainLlm = fakeLlm('```markdown\n**beras** 是米。\n```')
+    const app = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: explainLlm.fetch })
+    const explained = await post(app, '/api/ai/explain', explainBody)
+    expect(explained.status).toBe(200)
+    expect(explained.json.explanation).toBe('**beras** 是米。')
+    const sent = JSON.parse(explainLlm.calls[0].init.body as string).messages[0].content as string
+    expect(sent).toContain('學習者的作答：air（答錯）')
+    expect((await post(app, '/api/ai/explain', { ...explainBody, question: { ...question, answer: 'x' } })).status).toBe(400)
+
+    const before = (await vault.loadContent()).questions.length
+    const reply = '{"questions":[{"type":"mcq","prompt":"Ibu masak ___.","options":["beras","air"],"answer":"beras","senseIds":["sense.id.beras"]}]}'
+    const similar = await post(createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm(reply).fetch }), '/api/ai/similar', { ...explainBody, count: 2 })
+    expect(similar.status).toBe(200)
+    expect(similar.json.file.questions[0]).toMatchObject({ lang: 'id', source: 'ai', senseIds: ['sense.id.beras'] })
+    expect((await vault.loadContent()).questions).toHaveLength(before)
+    const bad = await post(createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('[{"type":"mcq","prompt":"x","options":["a","b"],"answer":"c"}]').fetch }), '/api/ai/similar', { ...explainBody, count: 2 })
+    expect(bad.status).toBe(422)
+    expect(bad.json.issues[0].path).toBe('第 1 題 · answer')
+    expect((await post(app, '/api/ai/similar', { ...explainBody, count: 99 })).status).toBe(400)
+  })
 })

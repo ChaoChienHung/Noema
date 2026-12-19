@@ -29,13 +29,15 @@ interface Props {
   /** 結束畫面的按鈕 */
   finishActions: React.ReactNode
   onQuit: () => void
+  /** 題目對完答案後的 AI 解析／類似題按鈕（字母題不給） */
+  coach?: (exercise: Exercise, outcome: { correct: boolean; userAnswer: string }) => React.ReactNode
 }
 
 /**
  * 每集的練習：每題第一次作答的結果寫進 SRS（對 = 記得、錯 = 忘了），
  * 答錯的題目排到最後再出一次，直到全部答對。
  */
-export function PracticeSession({ exercises, anchor, onFinish, finishActions, onQuit }: Props) {
+export function PracticeSession({ exercises, anchor, onFinish, finishActions, onQuit, coach }: Props) {
   const m = useMessages(M)
   const [queue, setQueue] = useState(exercises)
   const [attempt, setAttempt] = useState(0)
@@ -95,7 +97,7 @@ export function PracticeSession({ exercises, anchor, onFinish, finishActions, on
           {cleared} / {exercises.length}
         </span>
       </div>
-      <PracticeItem key={`${current.itemId}:${attempt}`} exercise={current} onAnswered={answered} onNext={next} />
+      <PracticeItem key={`${current.itemId}:${attempt}`} exercise={current} onAnswered={answered} onNext={next} coach={coach} />
       {error && <p className="error-text">{error}</p>}
     </div>
   )
@@ -105,10 +107,12 @@ function PracticeItem({
   exercise,
   onAnswered,
   onNext,
+  coach,
 }: {
   exercise: Exercise
   onAnswered: (ex: Exercise, correct: boolean) => void
   onNext: (ex: Exercise, correct: boolean) => void
+  coach?: Props['coach']
 }) {
   const [correct, setCorrect] = useState(false)
   return (
@@ -119,6 +123,7 @@ function PracticeItem({
         onAnswered(exercise, c)
       }}
       onNext={() => onNext(exercise, correct)}
+      coach={coach && exercise.itemType === 'question' ? (outcome) => coach(exercise, outcome) : undefined}
     />
   )
 }

@@ -432,6 +432,19 @@ export function checkExercise(ex: Exercise, response: Response): boolean {
   return false
 }
 
+/**
+ * 學習者的作答寫成一行文字（給 AI 解析與類似題看）：選擇題是選的選項，多選用 / 接起來，
+ * 填空題把作答填回句子（沒填的格子是 ＿＿），改寫題是寫的句子。
+ */
+export function responseText(ex: Exercise, response: Response): string {
+  if (response.kind === 'choice') return response.value
+  if (response.kind === 'multi') return response.values.join(' / ')
+  if (response.kind === 'blank' && ex.kind === 'blank') {
+    return fillBlanks(ex.segments, ex.blanks.map((_, i) => [response.values[i]?.trim() || '＿＿']))
+  }
+  return response.kind === 'write' ? response.value : ''
+}
+
 /** 作答正確記「記得」，答錯記「忘了」，接到同一套 FSRS 排程。 */
 export const CORRECT_GRADE = 3
 export const WRONG_GRADE = 1

@@ -9,6 +9,7 @@ import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchang
 import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Grade, ReviewAnchor } from '../shared/srs.ts'
 import type { PracticeChange } from '../shared/practiceFeedback.ts'
+import type { ExplainRequest, SimilarRequest } from '../shared/questionCoach.ts'
 import { defineMessages, messagesFor } from '../shared/i18n.ts'
 import { localizeIssues, localizeText } from '../shared/issueText.ts'
 
@@ -161,6 +162,12 @@ export const api = {
     notes?: string
     tags?: string[]
   }) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/questions', body),
+
+  /** 作答後的 AI 解析（Mode B／C）：回傳 Markdown，不寫入 */
+  aiExplain: (body: ExplainRequest) => postJson<{ ok: true; explanation: string; reply: string }>('/api/ai/explain', body),
+
+  /** 出類似題鞏固（Mode B／C）：只回傳題目，作答後勾選要存的再走 importContent */
+  aiSimilar: (body: SimilarRequest) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/similar', body),
 
   review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor) =>
     postJson<ReviewState>('/api/review', { itemType, itemId, grade, anchor }),

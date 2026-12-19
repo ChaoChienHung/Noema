@@ -12,6 +12,7 @@ import { usePeek } from '../peek.ts'
 import { startTrail } from '../bookmarks.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
+import { QuestionCoach } from '../components/QuestionCoach.tsx'
 import { matchesFilter, REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
 import { createPortal } from 'react-dom'
 import { FilterPicker } from '../components/FilterPicker.tsx'
@@ -391,6 +392,21 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
                 .finally(() => setBusy(false))
             }}
             onNext={() => setPinned(undefined)}
+            coach={
+              current.kind === 'question'
+                ? ({ correct, userAnswer }) => (
+                    <QuestionCoach
+                      graph={graph}
+                      settings={settings}
+                      question={current.question}
+                      passage={graph.content.passages.find((p) => p.id === current.question.passageId)}
+                      userAnswer={userAnswer}
+                      correct={correct}
+                      onSaved={onChange}
+                    />
+                  )
+                : undefined
+            }
           />
         ) : (
           <p className="muted">{m.noExercise}</p>
