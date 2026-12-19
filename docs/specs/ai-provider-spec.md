@@ -65,7 +65,7 @@ interface LearningTaskRequest {
 
 兩條路的 Prompt 與解析都在 `shared/questionBridge.ts`（`buildQuestionPrompt`、`parseQuestionReply`）：
 
-- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`hint`、`explanation` 用系統語言（單語模式全用學習語言）。填空題以 `{{完整答案}}` 挖空，只把符合語境、詞性與自然用法的替代答案用 `|` 列出；題幹與提示不洩漏答案並提供足夠線索，字首字尾由程式產生。`senseIds` 只能用列出的詞義。
+- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`hint`、`explanation` 用系統語言（單語模式全用學習語言）。填空題以 `{{完整答案}}` 挖空，只把符合語境、詞性與自然用法的替代答案用 `|` 列出；題幹與提示不洩漏答案並提供足夠線索，字首字尾由程式產生。答案有詞形變化（過去式、複數等）時，題幹要用時間詞或語境讓詞形確定，否則在 `hint` 寫明要的詞形（2026-12-19）。出題選項「允許多個答案」（`multipleAnswers`，預設關）：關時每題只要一個標準答案，不用 `|`；勾了才把所有自然、同義的寫法用 `|` 列出。手動新增題目也有同一個勾選，勾了出現「其他可接受的答案」，存檔時接成 `{{答案|其他}}`。`senseIds` 只能用列出的詞義。
 - 解析容許回答包在 ```` ```json ```` 區塊或前後有說明文字；接受完整交換格式、只有 `{ questions }`、或直接一個題目陣列。缺的 `lang`、`source`（`ai`；手動輸入為 `manual`）、`id`（`q.<lang>.<source>.<8 碼>`）會補上，標籤合併進每一題。
 - 題目以外的內容（詞、詞義、關係…）一律拒絕，請改用「匯入」。
 - 錯誤用「第 N 題 · 欄位」標示（例：`第 2 題 · answer 選擇題的答案必須是選項之一`），包括找不到的詞義與重複的 ID；有任何錯誤就整批不收，使用者可直接改貼上的文字再解析。
@@ -75,7 +75,7 @@ interface LearningTaskRequest {
 ## 補充用法、例句與關係（已實作）
 
 - 對象：要學的語言裡，已有系統語言定義（沒鎖住）、但缺用法說明（`note`）、例句或一條關係都沒有的詞義（`needsEnrichment`、`missingRelations`）。沒有定義的卡要先補定義，不在這裡。
-- 一次最多 15 個詞義（`ENRICH_BATCH_LIMIT`）。Prompt 列出詞、定義、翻譯與已有的用法和例句，請 LLM 只補缺的：`note` 用系統語言寫 1–2 句（語感、搭配、近義差別、構詞），1–2 句例句附系統語言翻譯；同語言的 `synonyms`／`antonyms`／`contrasts` 與系統語言的 `translations`（只寫詞，沒有就留空，不硬湊）。Prompt 也列出已有的關係，請它不要重複。
+- 一次最多 15 個詞義（`ENRICH_BATCH_LIMIT`）。Prompt 列出詞、定義、翻譯與已有的用法和例句，請 LLM 只補缺的：`note` 用系統語言寫 1–2 句（語感、搭配、近義差別、構詞），1–2 句例句附系統語言翻譯；同語言的 `synonyms`／`antonyms`／`contrasts`／`family`（同詞族，選填）與系統語言的 `translations`（只寫詞，沒有就留空，不硬湊）。Prompt 也列出已有的關係，請它不要重複。
 - 兩種用法共用同一個 Prompt（`shared/enrichBridge.ts`）：`POST /api/ai/enrich`（Mode B／C，只回傳解析好的補充，不寫入），或 Prompt Bridge（複製 Prompt、貼回回答，前端用同一個解析器）。
 - 回答只接受這次送出的 senseId。合併規則：已有的用法說明不覆蓋，例句去掉重複後接在原本的後面。使用者在預覽裡逐個確認，寫入走 `/api/import`，以合併後的詞義覆蓋原本的。只有新關係、沒有新用法或例句的詞義也算一筆。
 - 關係在前端組成 Draft（`src/enrichDraft.ts`，和手動新增同一套 `resolveTarget`／`relate`）：已經連上的、連到自己的略過；卡庫完全同字且只有一個意思時連過去；沒有就建成未註冊的詞（不放卡庫，見 [vault-spec.md](vault-spec.md)〈未註冊的詞〉）；同字有好幾個意思時不接，預覽標「?」讓使用者自己連。新詞、它們的意思與新關係和覆蓋的詞義一起送 `/api/import`。
@@ -83,7 +83,7 @@ interface LearningTaskRequest {
 ## AI 新增單字（已實作）
 
 - 給卡片語言、主題或詞清單（最多 2000 字，`CARD_TOPIC_LIMIT`）、張數上限（最多 20，`CARD_BATCH_LIMIT`）與其他要求。張數是**上限不是目標**（作者決定，2026-12-19）：Prompt 寫「最多 N 張，素材只值得做幾張就做幾張，不要湊數」，給一個詞就只做那個詞的卡。一次就是一個 Prompt／一次 API 請求，不分批：再多 LLM 容易漏寫、格式出錯或被輸出長度截斷，要更多就換個主題再做一次。**卡庫不放進 Prompt**，Prompt 長度只看素材。
-- 每張卡：`form`、讀音、詞性 `partOfSpeech`（選填，值不在清單裡就當沒寫）、系統語言的 `definition`（必填，不寫詞性）、卡片語言的 `originalDefinition`、系統語言的 `note`、最多 3 個例句（附系統語言翻譯）、`translations`（`{ lang, form }`）、同語言的 `synonyms`／`antonyms`／`contrasts`（只寫詞）。不寫 ID。
+- 每張卡：`form`、讀音、詞性 `partOfSpeech`（選填，值不在清單裡就當沒寫）、系統語言的 `definition`（必填，不寫詞性）、卡片語言的 `originalDefinition`、系統語言的 `note`、最多 3 個例句（附系統語言翻譯）、`translations`（`{ lang, form }`）、同語言的 `synonyms`／`antonyms`／`contrasts`／`family`（只寫詞；同詞族選填）。不寫 ID。
 - 共用 `shared/cardBridge.ts`（`buildCardPrompt`、`aiCardSchema`、`parseCardReply`）：`POST /api/ai/cards`（Mode B／C，只回傳解析好的卡，不寫入），或 Prompt Bridge。壞掉的卡回報「第 N 張 · 欄位」，整批不寫；連到自己、重複的關係與和卡片同語言的翻譯直接拿掉。
 - 回來後在本機比對（`matchForm`，和手動新增同一套 `searchForms`），預覽與組成 Draft 在 `src/cardBatch.ts`：同一批有的詞連到這批的卡；卡庫完全同字且只有一個意思時連過去，好幾個意思要使用者選；寫法相近或沒有時新增沒有定義、已鎖定的卡（同一個寫法只建一張）。新卡 `source: ai`、標籤 `ai-made`，寫入走 `/api/import`。
 
@@ -93,7 +93,7 @@ interface LearningTaskRequest {
 - Prompt 放這個詞、讀音、已連上的翻譯與同義／反義／容易混淆、表單目前寫的內容（當參考，沿著同一個意思改寫）與同一個詞的其他意思（不要寫成那些意思）。
 - 共用 `shared/senseFillBridge.ts`（`buildSenseFillPrompt`、`senseFillSchema`、`parseSenseFillReply`）：`POST /api/ai/fill`（Mode B／C，只回傳解析好的欄位，不寫入），或 Prompt Bridge（前端用同一個 Prompt 與解析器）。`definition` 必填；詞性、語體寫錯的值當成沒寫，不讓整份失敗。
 - **讀音**依卡片語言的標音方式（`shared/languages.ts` 的 `PRONUNCIATION_STYLES`：中文漢語拼音、英文 IPA、韓文羅馬拼音；沒列出的語言照拼寫就讀得出來，Prompt 不要讀音）。AI 新增單字（`shared/cardBridge.ts`）用同一份標音方式。
-- **建議關係（翻譯、同義、反義、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在關係列選。勾選的關係和詞義在同一次匯入寫入。
+- **建議關係（翻譯、同義、同詞族、反義、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在關係列選。勾選的關係和詞義在同一次匯入寫入。
 - 結果填進表單，不直接寫入：預設只填空的欄位，勾選後才取代已經寫的；使用者檢查後按儲存，寫入走 `/api/import`。
 
 ## 實戰練習審核（對話／翻譯，已實作）

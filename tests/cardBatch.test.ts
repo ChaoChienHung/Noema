@@ -20,6 +20,7 @@ const card = (form: string, extra: Partial<AiCard> = {}): AiCard => ({
   synonyms: [],
   antonyms: [],
   contrasts: [],
+  family: [],
   ...extra,
 })
 

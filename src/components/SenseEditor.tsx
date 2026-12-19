@@ -1,5 +1,5 @@
 import { useState, type ReactNode } from 'react'
-import { noteIn, withNoteIn, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
+import { noteIn, RELATION_KINDS, withNoteIn, type ContentGraph, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { normalizeForm } from '../../shared/similarForms.ts'
 
 import type { PartOfSpeech, Sense } from '../../shared/model.ts'
@@ -226,6 +226,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
     const nextSuggested = [
       ...(mono ? [] : collect('translation', systemLang, f.translations, false)),
       ...collect('synonym', lexeme.lang, f.synonyms, true),
+      ...collect('family', lexeme.lang, f.family, true),
       ...collect('antonym', lexeme.lang, f.antonyms, true),
       ...collect('contrast', lexeme.lang, f.contrasts, true),
     ]
@@ -295,7 +296,7 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       {suggested.length > 0 && (
         <div className="field">
           <p className="muted small">{m.relationsHint}</p>
-          {(['translation', 'synonym', 'antonym', 'contrast'] as const).map((kind) => {
+          {RELATION_KINDS.map((kind) => {
             const items = suggested.map((item, idx) => ({ item, idx })).filter(({ item }) => item.kind === kind)
             if (!items.length) return null
             const lang = items[0].item.lang

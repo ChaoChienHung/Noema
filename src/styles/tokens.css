@@ -47,6 +47,7 @@
   --antonym: #8a6a12;
   --translation: #2f6690;
   --contrast: #6d4c9a;
+  --family: #3d7a5a;
 
   /* 統計圖表：複習沿用 --accent，新學用溫和藍灰 */
   --chart-new: #2f6690;
@@ -109,6 +110,7 @@
     --antonym: #d9b45a;
     --translation: #7fb0d8;
     --contrast: #b79be0;
+    --family: #7cc4a0;
     --chart-new: #7fb0d8;
     --chart-new-soft: rgba(127, 176, 216, 0.18);
     --rate-again: #f08a8a;
@@ -147,6 +149,7 @@
   --antonym: #d9b45a;
   --translation: #7fb0d8;
   --contrast: #b79be0;
+  --family: #7cc4a0;
   --chart-new: #7fb0d8;
   --chart-new-soft: rgba(127, 176, 216, 0.18);
   --rate-again: #f08a8a;

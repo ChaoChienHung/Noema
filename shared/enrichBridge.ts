@@ -40,13 +40,13 @@ const P = defineMessages({
     word: '詞', definition: '定義', ownDef: (l: string) => `${l}定義`, translations: (l: string) => `${l}翻譯`,
     hasNote: '已有補充說明（不用再寫）', hasExamples: '已有例句（不要重複）', sep: '：',
     hasRelations: '已有關係（不要重複）',
-    rel: { synonym: '同義', antonym: '反義', contrast: '容易混淆', translation: '翻譯' } as Record<string, string>,
+    rel: { synonym: '同義', antonym: '反義', contrast: '容易混淆', family: '同詞族', translation: '翻譯' } as Record<string, string>,
     intro: (learn: string, system: string) => `你是${learn}老師。下面每個詞義都已經有定義，請替它補上「補充說明」、例句與相關的詞，給母語是${system}的學習者。`,
     rulesHead: '## 規則',
     rules: (learn: string, system: string, mono: boolean) => [
       `1. note（補充說明）用${system}寫，1–2 句：語感、正式程度、常見搭配、和近義詞的差別、地區差異或詞根構詞，挑對學習者最有用的。不要重複定義。已有補充說明的詞義不用寫 note。`,
       `2. examples 給 1–2 句${learn}例句，自然、有語境，看得出這個意思（不是這個詞的其他意思）。${mono ? '' : `每句附 translation（${system}翻譯）。`}不要和已有的例句重複。`,
-      `3. synonyms、antonyms、contrasts 只寫${learn}裡真的常用、而且是這個意思的詞（只寫詞，不加說明）；有的話寫，沒有就留空陣列，不要硬湊。contrasts 是容易和它搞混的詞（拼法、讀音或意思相近），已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。已有的關係不要重複。`,
+      `3. synonyms、antonyms、contrasts 只寫${learn}裡真的常用、而且是這個意思的詞（只寫詞，不加說明）；有的話寫，沒有就留空陣列，不要硬湊。contrasts 是容易和它搞混的詞（拼法、讀音或意思相近），已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。family（同詞族，選填）是這個意思派生出來或同詞根的${learn}詞（例：liable → liability、悲 → 悲傷）；拼寫變體與詞形變化（過去式、複數）不算。已有的關係不要重複。`,
       mono ? '4. 這次不需要 translations（留空陣列）。' : `4. translations 是這個意思的${system}對應詞，只寫辭典形的詞（中文形容詞不加尾綴「的」），多個對應詞各寫一筆；已有的翻譯不要重複。`,
       '5. 只針對下面列出的 senseId，每個都要回；senseId 照抄。',
     ],
@@ -58,13 +58,13 @@ const P = defineMessages({
     word: 'Word', definition: 'Definition', ownDef: (l: string) => `${l} definition`, translations: (l: string) => `${l} translations`,
     hasNote: 'Existing usage note (no need to write one)', hasExamples: "Existing examples (don't repeat)", sep: ': ',
     hasRelations: "Existing related words (don't repeat)",
-    rel: { synonym: 'synonym', antonym: 'antonym', contrast: 'easily confused', translation: 'translation' } as Record<string, string>,
+    rel: { synonym: 'synonym', antonym: 'antonym', contrast: 'easily confused', family: 'word family', translation: 'translation' } as Record<string, string>,
     intro: (learn: string, system: string) => `You teach ${learn}. Each meaning below already has a definition. Add a usage note, examples and related words for a learner whose native language is ${system}.`,
     rulesHead: '## Rules',
     rules: (learn: string, system: string, mono: boolean) => [
       `1. note (usage note) is 1–2 sentences in ${system}: nuance, formality, common collocations, how it differs from near-synonyms, regional use or word formation, whichever helps the learner most. Don't repeat the definition. Skip note for meanings that already have one.`,
       `2. examples: 1–2 natural ${learn} sentences with context that show this meaning (not the word's other meanings).${mono ? '' : ` Give each a translation in ${system}.`} Don't repeat existing examples.`,
-      `3. synonyms, antonyms and contrasts list only words really used in ${learn} for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. contrasts are words easily confused with it (similar spelling, pronunciation, or meaning); do not put words already in synonyms or antonyms into contrasts. Don't repeat existing related words.`,
+      `3. synonyms, antonyms and contrasts list only words really used in ${learn} for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. contrasts are words easily confused with it (similar spelling, pronunciation, or meaning); do not put words already in synonyms or antonyms into contrasts. family (word family, optional) lists ${learn} words derived from or sharing the root of this meaning (e.g. liable → liability); spelling variants and inflections (past tense, plurals) don't count. Don't repeat existing related words.`,
       mono ? '4. translations are not needed this time (empty array).' : `4. translations are ${system} equivalents of this meaning, dictionary-form words only (for Chinese, omit the adjective suffix 「的」), one entry per equivalent; don't repeat existing translations.`,
       '5. Answer every senseId listed below and only those; copy each senseId exactly.',
     ],
@@ -108,6 +108,7 @@ export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions
         synonyms: ['…'],
         antonyms: [],
         contrasts: [],
+        family: [],
         translations: mono ? [] : ['…'],
       },
     ],
@@ -140,6 +141,8 @@ export interface SenseEnrichment {
   synonyms?: string[]
   antonyms?: string[]
   contrasts?: string[]
+  /** 同詞族（選填） */
+  family?: string[]
   translations?: string[]
 }
 
@@ -195,7 +198,8 @@ export function parseEnrichReply(input: string, allowed: ReadonlySet<string>): E
     const stronger = new Set([...synonyms, ...antonyms].map((w) => w.toLowerCase()))
     const contrasts = words(e.contrasts).filter((w) => !stronger.has(w.toLowerCase()))
     const translations = words(e.translations)
-    const relations = { synonyms, antonyms, contrasts, translations }
+    const family = words(e.family)
+    const relations = { synonyms, antonyms, contrasts, family, translations }
     const anyRelation = Object.values(relations).some((list) => list.length)
     if (!note && !examples.length && !anyRelation) return
     items.push({ senseId, ...(note ? { note } : {}), examples, ...(anyRelation ? relations : {}) })

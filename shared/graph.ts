@@ -3,7 +3,7 @@
  *
  * - 一詞多義：同一個詞（Lexeme）底下的其他詞義，不另外存。
  * - 同義詞：同語言的 synonym；翻譯：跨語言的 synonym。
- * - 反義詞（antonym）、容易混淆（contrast）：只連同語言。
+ * - 反義詞（antonym）、容易混淆（contrast）、同詞族（family）：只連同語言。
  * 關係都是雙向、不遞移：同義詞的同義詞不會自動成立，只當推薦（見 recommend）。
  */
 import { type ContentData, type Lexeme, type RelationType, type Sense, type SenseRelation } from './model.ts'
@@ -15,10 +15,13 @@ export interface WordSense {
 }
 
 /** 畫面上的關係分組：synonym 依兩端語言是否相同分成同義詞與翻譯。 */
-export type RelationKind = 'synonym' | 'translation' | 'antonym' | 'contrast'
+export type RelationKind = 'synonym' | 'translation' | 'antonym' | 'contrast' | 'family'
 
-/** 畫面上的順序：翻譯、同義、反義、容易混淆（作者決定，2026-12-17：先看母語意思，再看同語言的近義與對立） */
-export const RELATION_KINDS: readonly RelationKind[] = ['translation', 'synonym', 'antonym', 'contrast']
+/**
+ * 畫面上的順序：翻譯、同義、同詞族、反義、容易混淆
+ * （作者決定，2026-12-17：先看母語意思，再看同語言的近義與對立；2026-12-19：同詞族放在同義與反義之間）
+ */
+export const RELATION_KINDS: readonly RelationKind[] = ['translation', 'synonym', 'family', 'antonym', 'contrast']
 
 export interface Neighbor extends WordSense {
   kind: RelationKind
@@ -259,12 +262,13 @@ export class ContentGraph {
    * - antonym：反義詞的同義詞、同義詞的反義詞
    * - translation：同義詞的翻譯、翻譯的同義詞（可限定語言）
    * - contrast：不推薦。容易混淆是兩個詞之間的事（多半是拼法像），不會跟著同義詞傳下去。
+   * - family：不推薦。同詞族看詞形，同義詞的派生詞不一定是這個詞的派生詞。
    * 按證據排序（作者決定，2026-12-17）：一個候選有幾條路走得到（經過幾個不同的中間詞）就是幾分。
    * 中間詞有兩個以上時，只列至少兩條路走得到的；只有一個中間詞時，一條路也列。
    * 同分照寫法排，每組最多 RECOMMEND_LIMIT 個。已經連上的與自己不推薦。
    */
   recommend(senseId: string, kind: RelationKind, lang?: string): WordSense[] {
-    if (kind === 'contrast') return []
+    if (kind === 'contrast' || kind === 'family') return []
     const via: [RelationKind, RelationKind][] =
       kind === 'synonym'
         ? [['synonym', 'synonym']]

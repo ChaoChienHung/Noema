@@ -4,7 +4,7 @@
  *
  * 知識圖譜（詞義為核心）：
  *   Lexeme（某語言的詞）──▶ Sense（詞義：一個定義、一張單字卡）
- *   Sense ──SenseRelation（synonym、antonym、contrast）── Sense
+ *   Sense ──SenseRelation（synonym、antonym、contrast、family）── Sense
  * 一詞多義是同一個詞底下的多個詞義；同義、反義、容易混淆都連在詞義上，雙向、不遞移。
  * 兩端語言不同的 synonym 就是翻譯。
  *
@@ -33,11 +33,13 @@ const example = z.object({
  *   synonym   同義；兩端語言不同時就是翻譯
  *   antonym   反義，只連同一個語言
  *   contrast  容易混淆、值得並排比較，只連同一個語言
+ *   family    同詞族：派生出來的詞（liable ↔ liability、悲 ↔ 悲傷），連在對應的意思上，只連同一個語言；
+ *             拼寫變體（color／colour）與屈折變化（run／ran）不算
  */
-export const RELATION_TYPES = ['synonym', 'antonym', 'contrast'] as const
+export const RELATION_TYPES = ['synonym', 'antonym', 'contrast', 'family'] as const
 export type RelationType = (typeof RELATION_TYPES)[number]
 /** 只能連同一個語言的關係 */
-export const SAME_LANG_RELATIONS: readonly RelationType[] = ['antonym', 'contrast']
+export const SAME_LANG_RELATIONS: readonly RelationType[] = ['antonym', 'contrast', 'family']
 
 export const senseRelationSchema = z
   .object({
@@ -571,8 +573,9 @@ export const lexemeFileSchema = z.preprocess(
 /**
  * Vault 檔案結構的版本（vault.json）：和交換格式的版本分開。
  * 3：佔位卡存成詞檔裡的 `links`（2026-12-17）。舊版程式不認得 `links`，存檔時會弄丟，所以要拒絕開啟新版 Vault。
+ * 4：關係多了 `family`（同詞族，2026-12-19）。資料不用轉換；舊版程式讀不懂這種關係，所以同樣拒絕開啟。
  */
-export const VAULT_VERSION = 3
+export const VAULT_VERSION = 4
 export const symbolsFileSchema = z.object({ symbols: z.array(symbolSchema) })
 export const storyFileSchema = z.object({ story: storySchema })
 export const passageFileSchema = z.object({ passage: passageSchema })

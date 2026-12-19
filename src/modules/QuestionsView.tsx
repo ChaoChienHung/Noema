@@ -51,6 +51,7 @@ const M = defineMessages({
     types: '題型',
     count: '題數',
     tag: '標籤（選填）',
+    multipleAnswers: '允許多個答案（填空、改寫題列出所有自然的寫法）',
     tagHint: '例：week-3',
     notesHint: '例：偏向日常對話、難度 2',
     withModel: (model?: string) => `用 ${model} 產生`,
@@ -73,14 +74,16 @@ const M = defineMessages({
     promptField: (transform: boolean, lang: string) => `${transform ? '原句' : '題目'}（${lang}）`,
     blank: '把選取的文字挖空',
     prompt: '題目',
-    blankHint: '例：Saya {{makan}} nasi.（多種寫法用 | 分隔：{{is not|isn\'t}}）',
+    blankHint: '例：Saya {{makan}} nasi.',
+    multiToggle: '允許多個答案',
+    alternatives: '其他可接受的答案（一行一個）',
     optionsMulti: '選項（勾選所有正確答案，可複選）',
     optionsOne: '選項（點圓圈標出正確答案）',
     isCorrect: (n: number) => `第 ${n} 個選項是正確答案`,
     option: (n: number) => `選項 ${n}`,
     removeOption: (n: number) => `刪除選項 ${n}`,
     addOption: '＋ 新增選項',
-    answerField: '答案（多種寫法用 | 分隔）',
+    answerField: '答案',
     explanationField: '解析（選填）',
     sense: '考的詞（選填）',
     senseLabel: '考的詞',
@@ -109,6 +112,7 @@ const M = defineMessages({
     types: 'Question types',
     count: 'How many',
     tag: 'Tag (optional)',
+    multipleAnswers: 'Allow multiple answers (fill-in and rewrite list every natural form)',
     tagHint: 'e.g. week-3',
     notesHint: 'e.g. everyday conversation, difficulty 2',
     withModel: (model?: string) => `Generate with ${model}`,
@@ -131,14 +135,16 @@ const M = defineMessages({
     promptField: (transform: boolean, lang: string) => `${transform ? 'Original sentence' : 'Question'} (${lang})`,
     blank: 'Blank out the selection',
     prompt: 'Question',
-    blankHint: "e.g. Saya {{makan}} nasi. (separate alternatives with |: {{is not|isn't}})",
+    blankHint: 'e.g. Saya {{makan}} nasi.',
+    multiToggle: 'Allow multiple answers',
+    alternatives: 'Other accepted answers (one per line)',
     optionsMulti: 'Options (tick every correct answer)',
     optionsOne: 'Options (click the circle of the correct answer)',
     isCorrect: (n: number) => `Option ${n} is correct`,
     option: (n: number) => `Option ${n}`,
     removeOption: (n: number) => `Remove option ${n}`,
     addOption: '+ Add option',
-    answerField: 'Answer (separate alternatives with |)',
+    answerField: 'Answer',
     explanationField: 'Explanation (optional)',
     sense: 'Word tested (optional)',
     senseLabel: 'Word tested',
@@ -349,6 +355,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
   const [count, setCount] = useState(5)
   const [notes, setNotes] = useState(() => initialNotes ?? '')
   const [tag, setTag] = useState('')
+  const [multipleAnswers, setMultipleAnswers] = useState(false)
   const [ai, setAi] = useState<{ available: boolean; model?: string }>()
   const [prompt, setPrompt] = useState<string>()
   const [reply, setReply] = useState('')
@@ -363,7 +370,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
 
   const ready = (selected.length > 0 || !!notes.trim()) && types.length > 0 && count >= 1
   const tags = tag.trim() ? [tag.trim()] : []
-  const request = { senseIds: selected, types, count, learnLang: lang, systemLang: settings.systemLang, notes }
+  const request = { senseIds: selected, types, count, learnLang: lang, systemLang: settings.systemLang, notes, multipleAnswers }
 
   const report = (text: string | undefined, list: ValidationIssue[] = [], raw?: string) => {
     setMessage(text)
@@ -442,6 +449,12 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
           <span className="field-label">{b.notes}</span>
           <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
         </label>
+        {(types.includes('fill_in_blank') || types.includes('transform')) && (
+          <label className="mastered-toggle wide">
+            <input type="checkbox" checked={multipleAnswers} onChange={(e) => setMultipleAnswers(e.target.checked)} />
+            {m.multipleAnswers}
+          </label>
+        )}
       </div>
 
       <div className="ai-actions">
@@ -517,6 +530,9 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
   /** 多選題：所有正確選項的位置 */
   const [corrects, setCorrects] = useState<number[]>([])
   const [answer, setAnswer] = useState('')
+  /** 允許多個答案：填空與改寫題的其他可接受寫法（一行一個），存檔時用 | 接在標準答案後面 */
+  const [multi, setMulti] = useState(false)
+  const [alternatives, setAlternatives] = useState('')
   const [explanation, setExplanation] = useState('')
   const [senseId, setSenseId] = useState(NO_SENSE)
   const [issues, setIssues] = useState<ValidationIssue[]>([])
@@ -540,9 +556,13 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
   function submit(e: React.FormEvent) {
     e.preventDefault()
     const cleaned = options.map((o) => o.trim())
+    const extra = multi ? alternatives.split('\n').map((a) => a.trim()).filter(Boolean) : []
+    const withAlternatives = (main: string) => [main, ...extra.filter((a) => a !== main)].join('|')
+    // 填空：其他寫法接在第一個空格的答案後面（{{threw off|put off}}）
+    const blankPrompt = extra.length ? prompt.trim().replace(/\{\{([^}]*)\}\}/, (_, inner: string) => `{{${withAlternatives(inner.trim())}}}`) : prompt.trim()
     const question = {
       type,
-      prompt: prompt.trim(),
+      prompt: type === 'fill_in_blank' ? blankPrompt : prompt.trim(),
       // 改寫題寫作答說明；其他題型的作答說明由題型統一，這一欄是提示
       ...(instruction.trim() ? (type === 'transform' ? { instruction: instruction.trim() } : { hint: instruction.trim() }) : {}),
       ...(explanation.trim() ? { explanation: explanation.trim() } : {}),
@@ -550,7 +570,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
       ...(type === 'multi_select'
         ? { options: cleaned.filter(Boolean), answers: corrects.map((i) => cleaned[i]).filter(Boolean) }
         : {}),
-      ...(type === 'transform' ? { answer: answer.trim() } : {}),
+      ...(type === 'transform' ? { answer: extra.length ? withAlternatives(answer.trim()) : answer.trim() } : {}),
       senseIds: senseId ? [senseId] : [],
     }
     const result = parseQuestionReply([question], { learnLang: learn, systemLang: settings.systemLang, knownSenseIds, source: 'manual' })
@@ -567,6 +587,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
     setCorrect(0)
     setCorrects([])
     setAnswer('')
+    setAlternatives('')
     setExplanation('')
   }
 
@@ -661,6 +682,19 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
         <label className="field">
           <span className="field-label">{m.answerField}</span>
           <input lang={learn} required value={answer} onChange={(e) => setAnswer(e.target.value)} />
+        </label>
+      )}
+
+      {(type === 'fill_in_blank' || type === 'transform') && (
+        <label className="mastered-toggle">
+          <input type="checkbox" checked={multi} onChange={(e) => setMulti(e.target.checked)} />
+          {m.multiToggle}
+        </label>
+      )}
+      {multi && (type === 'fill_in_blank' || type === 'transform') && (
+        <label className="field">
+          <span className="field-label">{m.alternatives}</span>
+          <textarea rows={2} lang={learn} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />
         </label>
       )}
 

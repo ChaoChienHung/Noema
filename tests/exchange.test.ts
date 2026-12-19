@@ -162,10 +162,15 @@ describe('checkReferences', () => {
     expect(paths).toEqual(['senses[4].lexemeId', 'lexemes[4]', 'relations[2].to'])
   })
 
-  it('反義與容易混淆只能連同一個語言；同義（翻譯）可以跨語言', () => {
+  it('反義、容易混淆與同詞族只能連同一個語言；同義（翻譯）可以跨語言', () => {
     const content = sample()
-    content.relations.push({ from: 's1', type: 'antonym', to: 's3' }, { from: 's1', type: 'contrast', to: 's3' }, { from: 's1', type: 'synonym', to: 's3' })
-    expect(checkReferences(content).map((i) => i.path)).toEqual(['relations[2]', 'relations[3]'])
+    content.relations.push(
+      { from: 's1', type: 'antonym', to: 's3' },
+      { from: 's1', type: 'contrast', to: 's3' },
+      { from: 's1', type: 'synonym', to: 's3' },
+      { from: 's1', type: 'family', to: 's3' },
+    )
+    expect(checkReferences(content).map((i) => i.path)).toEqual(['relations[2]', 'relations[3]', 'relations[5]'])
   })
 
   it('同一個語言的字母不能重複', () => {

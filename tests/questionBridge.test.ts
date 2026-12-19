@@ -40,7 +40,15 @@ describe('buildQuestionPrompt', () => {
     expect(prompt).toContain('不同詞性或不自然的形式')
     expect(prompt).toContain('不可直接寫答案')
     expect(prompt).toContain('程式會根據 {{完整答案}} 自動產生字首字尾線索')
+    // 詞形（時態、單複數）要從題幹或提示看得出來
+    expect(prompt).toContain('題幹要讓詞形一看就確定')
     expect(prompt).not.toContain('"instruction": "…",')
+  })
+
+  it('允許多個答案：預設只要一個標準答案，勾了才列出所有自然寫法', () => {
+    const base = { senseIds: ['s1'], types: ['fill_in_blank' as const], count: 3, learnLang: 'id', systemLang: 'zh-Hant' }
+    expect(buildQuestionPrompt(graph(), base)).toContain('這次每題只要一個標準答案')
+    expect(buildQuestionPrompt(graph(), { ...base, multipleAnswers: true })).toContain('這次允許多個答案')
   })
 
   it('未指定詞義（反白片語／句子）時改用片語與句型規則，且 senseIds 留空陣列', () => {

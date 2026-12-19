@@ -26,6 +26,7 @@ export function enrichLinks(graph: ContentGraph, item: SenseEnrichment, systemLa
   const groups: [RelationKind, string[] | undefined, string][] = [
     ['translation', lang === systemLang ? [] : item.translations, systemLang],
     ['synonym', item.synonyms, lang],
+    ['family', item.family, lang],
     ['antonym', item.antonyms, lang],
     ['contrast', item.contrasts, lang],
   ]

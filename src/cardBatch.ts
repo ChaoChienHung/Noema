@@ -54,6 +54,7 @@ export function planBatch(graph: ContentGraph, cards: AiCard[], cardLang: string
     const raw = [
       ...card.translations.map((t) => ({ kind: 'translation' as const, lang: t.lang, form: t.form })),
       ...same('synonym', card.synonyms),
+      ...same('family', card.family),
       ...same('antonym', card.antonyms),
       ...same('contrast', card.contrasts),
     ]

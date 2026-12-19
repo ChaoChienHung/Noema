@@ -1303,6 +1303,10 @@ button.ghost-button.small {
   --relation: var(--contrast);
 }
 
+.chip.relation-family {
+  --relation: var(--family);
+}
+
 .chip[class*='relation-'] {
   border-color: color-mix(in srgb, var(--relation) 30%, transparent);
   background: color-mix(in srgb, var(--relation) 7%, transparent);
@@ -2824,6 +2828,10 @@ button.chip.recommend:hover:not(:disabled) {
   --relation: var(--contrast);
 }
 
+.neighbor-row.relation-family {
+  --relation: var(--family);
+}
+
 .neighbor-row .sense-empty,
 .neighbor-row .chip,
 button.ghost-button.relation-add-button {
@@ -3029,6 +3037,12 @@ button.ghost-button.relation-add-button {
 .lg-node.contrast,
 .lg-key.contrast {
   --relation: var(--contrast);
+}
+
+.lg-edge.family,
+.lg-node.family,
+.lg-key.family {
+  --relation: var(--family);
 }
 
 .local-graph text {

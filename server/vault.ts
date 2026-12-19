@@ -46,7 +46,7 @@ import { remapPracticeSessions, remapReviewStates, splitMultiWordLexemes } from 
 import { adoptPlaceholders, packPlaceholders, unpackPlaceholders, type OwnedLinks } from '../shared/placeholders.ts'
 
 /** 2：佔位卡還是一個詞一個檔（啟動時自動升到 3）；3：佔位卡存成 `links`（見 shared/placeholders.ts） */
-const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.union([z.literal(2), z.literal(VAULT_VERSION)]) })
+const vaultHeaderSchema = z.object({ format: z.literal('noema-vault'), version: z.union([z.literal(2), z.literal(3), z.literal(VAULT_VERSION)]) })
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -407,7 +407,7 @@ export class Vault {
     return run
   }
 
-  /** Vault 不存在就建立；已存在就檢查格式版本（只支援目前的版本）。 */
+  /** Vault 不存在就建立；已存在就檢查格式版本（2、3 會升到目前的版本，更新的版本不能開）。 */
   async init(): Promise<void> {
     const headerFile = path.join(this.root, 'vault.json')
     const header = await readJson(headerFile)
@@ -425,7 +425,9 @@ export class Vault {
     // 先開始監看：拆詞時讀的檔就進逐檔快取，啟動不用整份讀兩次
     this.startWatching()
     await this.splitMultiWordForms()
-    if (version < VAULT_VERSION) await this.upgradeToPlaceholderLinks(headerFile)
+    if (version < 3) await this.upgradeToPlaceholderLinks(headerFile)
+    // 3 → 4（多了同詞族關係）不用轉換資料，只更新版本號
+    if (version < VAULT_VERSION) await writeIfChanged(headerFile, toJson({ format: 'noema-vault', version: VAULT_VERSION }))
   }
 
   /** 最近一次 init 時把佔位卡收成連結的報告；沒有升級時是 undefined。 */

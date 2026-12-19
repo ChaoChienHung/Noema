@@ -114,7 +114,7 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
     expect(again.lexemes.map((l) => l.id).sort()).toEqual(['l.en.formidable', 'l.en.powerful'])
   })
 
-  it('Vault 2 升到 3：啟動時先備份，再把舊的空殼詞檔收成連結', async () => {
+  it('Vault 2 升到最新：啟動時先備份，再把舊的空殼詞檔收成連結', async () => {
     const old = await mkdtemp(path.join(tmpdir(), 'noema-ph-old-'))
     try {
       await writeFile(path.join(old, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 2 }))
@@ -135,7 +135,7 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
       const v = new Vault(old)
       await v.init()
       expect(v.placeholderUpgrade).toEqual({ lexemes: 1, backup: 'placeholder-backup.json' })
-      expect(JSON.parse(await readFile(path.join(old, 'vault.json'), 'utf8')).version).toBe(3)
+      expect(JSON.parse(await readFile(path.join(old, 'vault.json'), 'utf8')).version).toBe(4)
       expect(await readdir(path.join(old, 'lexemes', 'zh-Hant'))).toEqual([])
       const backup = JSON.parse(await readFile(path.join(old, 'placeholder-backup.json'), 'utf8'))
       expect(backup.lexemes).toHaveLength(2)
@@ -147,10 +147,22 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
     }
   })
 
-  it('新版 Vault（3）以後的版本不能開', async () => {
+  it('Vault 3 升到 4（多了同詞族）：資料不動，只更新版本號', async () => {
+    const v3 = await mkdtemp(path.join(tmpdir(), 'noema-ph-v3-'))
+    try {
+      await writeFile(path.join(v3, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 3 }))
+      await new Vault(v3).init()
+      expect(JSON.parse(await readFile(path.join(v3, 'vault.json'), 'utf8')).version).toBe(4)
+      expect((await readdir(v3)).sort()).toEqual(['vault.json'])
+    } finally {
+      await rm(v3, { recursive: true, force: true })
+    }
+  })
+
+  it('新版 Vault（4）以後的版本不能開', async () => {
     const future = await mkdtemp(path.join(tmpdir(), 'noema-ph-future-'))
     try {
-      await writeFile(path.join(future, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 4 }))
+      await writeFile(path.join(future, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 5 }))
       await expect(new Vault(future).init()).rejects.toThrow('不是支援的 Noema Vault 版本')
     } finally {
       await rm(future, { recursive: true, force: true })

@@ -27,6 +27,8 @@ export interface QuestionPromptOptions {
   systemLang: string
   /** 使用者另外的要求，例：「偏向文學語境」「難度 3」 */
   notes?: string
+  /** 填空與改寫題可以有多個可接受的答案（用 | 列出）；預設只要一個標準答案 */
+  multipleAnswers?: boolean
 }
 
 /** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則、題型與輸出格式兩種語言一樣 */
@@ -58,8 +60,12 @@ const P = defineMessages({
       '3-1. multi_select：options 給 3–6 個，answers 列出所有正確選項（至少一個，可多個，例如某詞的所有同義詞），每個都要和選項一字不差。',
       '4. fill_in_blank：prompt 裡用 {{完整答案}} 標出空格，空格外的題幹不能出現答案或直接洩漏答案。只有確實符合句意、文法、詞性與自然用法的替代寫法才用 | 列出，第一個是標準答案；不要把不同詞性或不自然的形式當成等價答案。不要給 options 與 answer。',
       '4-1. 題幹和 hint 應提供足以推理的語境與意義線索，但不能包含答案的完整拼字；詞組和複合詞尤其要提供清楚語境。不要在題幹或 hint 手寫字首、字尾或底線：程式會根據 {{完整答案}} 自動產生字首字尾線索（例如 swimming → s__ming、down-to-earth → d__n-to-e__h），有多個可接受寫法時分別顯示。答案在 {{ }} 裡仍須完整拼寫。',
+      '4-2. 答案有詞形變化（過去式、完成式、第三人稱單數、複數、比較級等）時，題幹要讓詞形一看就確定：加時間詞或語境（yesterday、last week、already、every day），或在 hint 寫明要的詞形（例：「用過去式」）。只有時態不同的句子（The noise ___ my focus.）不合格。',
       '5. transform：prompt 是原句，instruction 說要怎麼改，answer 是改好的句子，多種寫法用 | 分隔。',
     ],
+    multiOn:
+      '4-3. 這次允許多個答案：fill_in_blank 的 {{ }} 與 transform 的 answer 把所有自然、意思相同的可接受寫法都用 | 列出（第一個是標準答案），例如縮寫與完整寫法、同樣自然的介系詞或詞序；不自然、意思不同或少見的寫法不要列。',
+    multiOff: '4-3. 這次每題只要一個標準答案：fill_in_blank 的 {{ }} 與 transform 的 answer 都不要用 | 列替代寫法。',
     rule6Words: '6. senseIds 只能填下面列出的 senseId。',
     rule6Free: '6. senseIds 請保持空陣列 []。',
     rule7: '7. 題型盡量平均分配，題目不要重複。',
@@ -94,8 +100,12 @@ const P = defineMessages({
       '3-1. multi_select: 3–6 options; answers lists every correct option (at least one, possibly several, e.g. all synonyms of a word), each matching an option exactly.',
       '4. fill_in_blank: mark the blank in prompt with {{full answer}}; the rest of the prompt must not contain or give away the answer. List alternatives with | only if they truly fit the meaning, grammar, part of speech and natural usage; the first is the standard answer. Don\'t treat other parts of speech or unnatural forms as equivalent. No options or answer field.',
       "4-1. The prompt and hint should give enough context and meaning to reason it out, but never the answer's full spelling; give clear context especially for phrases and compounds. Don't write first/last letters or underscores yourself: the app derives letter clues from {{full answer}} (e.g. swimming → s__ming, down-to-earth → d__n-to-e__h), separately for each accepted form. Still spell the answer in full inside {{ }}.",
+      "4-2. When the answer is inflected (past tense, perfect, third-person -s, plural, comparative, etc.), the prompt must pin down the form: add a time word or context (yesterday, last week, already, every day), or state the form in hint (e.g. 'past tense'). A sentence that fits several tenses (The noise ___ my focus.) is not acceptable.",
       '5. transform: prompt is the original sentence, instruction says how to change it, answer is the rewritten sentence; separate alternatives with |.',
     ],
+    multiOn:
+      '4-3. Multiple answers are allowed this time: in fill_in_blank {{ }} and the transform answer, list every natural accepted form with the same meaning, separated by | (the first is the standard answer), e.g. contraction and full form, equally natural prepositions or word order; leave out unnatural, different-meaning or rare forms.',
+    multiOff: "4-3. One standard answer per question this time: don't list alternatives with | in fill_in_blank {{ }} or the transform answer.",
     rule6Words: '6. senseIds may only contain the senseIds listed below.',
     rule6Free: '6. Keep senseIds as an empty array [].',
     rule7: "7. Spread the question types evenly; don't repeat questions.",
@@ -160,6 +170,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     opts.learnLang === opts.systemLang ? t.monoRule(learn) : t.biRule(learn, system),
     hasWords ? t.rule2Words : t.rule2Free,
     ...t.rulesMid,
+    opts.multipleAnswers ? t.multiOn : t.multiOff,
     hasWords ? t.rule6Words : t.rule6Free,
     t.rule7,
     ...(opts.notes?.trim() ? [`8. ${opts.notes.trim()}`] : []),

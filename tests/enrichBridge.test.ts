@@ -117,5 +117,16 @@ describe('補充用法與例句', () => {
     ])
     expect(draft.relations).toHaveLength(3)
   })
+
+  it('同詞族（選填）：解析成 family 關係，沒寫也照樣收', () => {
+    const g = graph()
+    const reply = JSON.stringify({ senses: [{ senseId: 's.rusa', family: ['perusaan', 'perusaan'] }] })
+    const result = parseEnrichReply(reply, new Set(['s.rusa']))
+    expect(result.ok).toBe(true)
+    if (!result.ok) return
+    expect(result.items[0].family).toEqual(['perusaan'])
+    expect(enrichLinks(g, result.items[0], 'zh-Hant').map((l) => [l.kind, l.form])).toEqual([['family', 'perusaan']])
+    expect(buildEnrichPrompt(g, { senseIds: ['s.rusa'], learnLang: 'id', systemLang: 'zh-Hant' })).toContain('family（同詞族，選填）')
+  })
 })
 

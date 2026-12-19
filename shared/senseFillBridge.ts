@@ -44,6 +44,8 @@ export const senseFillSchema = z.object({
   synonyms: z.array(text).max(5).catch([]).default([]),
   antonyms: z.array(text).max(5).catch([]).default([]),
   contrasts: z.array(text).max(5).catch([]).default([]),
+  /** 同詞族：這個意思派生出來或同源的同語言詞（選填，沒有就空陣列） */
+  family: z.array(text).max(5).catch([]).default([]),
 })
 export type SenseFill = z.infer<typeof senseFillSchema>
 
@@ -77,6 +79,7 @@ const P = defineMessages({
     synonyms: '同義詞',
     antonyms: '反義詞',
     contrasts: '容易混淆',
+    family: '同詞族',
     current: (what: string) => `目前的${what}`,
     pos: '詞性',
     register: '語體',
@@ -96,7 +99,7 @@ const P = defineMessages({
       `2. definition 用${system}寫，一句話講清楚這個意思，不要寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫。`}已經有定義時，沿著它的意思寫（可以改得更清楚），不要換成別的意思。`,
       `3. note 用${system}寫 1–2 句：語感、正式程度或和近義詞的差別，不要重複定義。etymology 是詞根、詞綴拆解或漢字詞源（用${system}寫 1 句，選填；沒有明確詞源就不寫，不要硬湊）。`,
       `4. collocations 0–4 個這個意思常見的固定搭配詞，用${card}寫（只寫搭配短語、不加翻譯或說明）；沒有就留空陣列，不要硬湊。examples 1–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；自然、有語境，看得出是這個意思。不要和目前的例句重複。`,
-      `5. synonyms（同義詞）、antonyms（反義詞）、contrasts（容易混淆，拼法、讀音或意思相近）只寫${card}裡這個意思真的對應得到的常用詞（各 0–3 個，只寫詞、不加說明）；有的話寫，沒有就留空陣列，不要硬湊。上面已經有的不要重複；已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。`,
+      `5. synonyms（同義詞）、antonyms（反義詞）、contrasts（容易混淆，拼法、讀音或意思相近）只寫${card}裡這個意思真的對應得到的常用詞（各 0–3 個，只寫詞、不加說明）；有的話寫，沒有就留空陣列，不要硬湊。上面已經有的不要重複；已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。family（同詞族，選填）是這個意思派生出來或同詞根的${card}詞（例：liable → liability、悲 → 悲傷，0–3 個）；拼寫變體與詞形變化（過去式、複數）不算，沒有就留空陣列。`,
       '6. 只回傳一個 JSON（可以放在 ```json 區塊裡），不要其他文字。',
     ],
     pron: (style: string) => `pronunciation 是這個意思的讀音，用${style}；一詞多讀時寫這個意思的讀法。`,
@@ -112,6 +115,7 @@ const P = defineMessages({
     synonyms: 'Synonyms',
     antonyms: 'Antonyms',
     contrasts: 'Easily confused',
+    family: 'Word family',
     current: (what: string) => `Current ${what}`,
     pos: 'part of speech',
     register: 'register',
@@ -131,7 +135,7 @@ const P = defineMessages({
       `2. definition is one sentence in ${system} that makes this meaning clear, without the part of speech. ${mono ? '' : `originalDefinition is the same definition in ${card}. `}If there is already a definition, keep its meaning (you may make it clearer); don't switch to another meaning.`,
       `3. note is 1–2 sentences in ${system}: nuance, formality or how it differs from near-synonyms. Don't repeat the definition. etymology is a short root/affix breakdown or character origin in ${system} (optional; omit if none — don't force it).`,
       `4. collocations: 0–4 common collocations for this meaning in ${card} (short phrases only, no translations or notes); leave empty if none — don't force it. examples: 1–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`}, with enough context to show this meaning. Don't repeat current examples.`,
-      `5. synonyms, antonyms, and contrasts (words easily confused in spelling, pronunciation, or meaning): 0–3 commonly used ${card} words for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. Don't repeat ones already listed above, and do not put words already in synonyms or antonyms into contrasts.`,
+      `5. synonyms, antonyms, and contrasts (words easily confused in spelling, pronunciation, or meaning): 0–3 commonly used ${card} words for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. Don't repeat ones already listed above, and do not put words already in synonyms or antonyms into contrasts. family (word family, optional): 0–3 ${card} words derived from or sharing the root of this meaning (e.g. liable → liability); spelling variants and inflections (past tense, plurals) don't count — leave empty if none.`,
       '6. Reply with a single JSON object only (a ```json block is fine), nothing else.',
     ],
     pron: (style: string) => `pronunciation is this meaning's reading in ${style}; if the word has several readings, give the one for this meaning.`,
@@ -156,6 +160,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
   const synonyms = graph.related(req.senseId, 'synonym').map((w) => w.lexeme.form)
   const antonyms = graph.related(req.senseId, 'antonym').map((w) => w.lexeme.form)
   const contrasts = graph.related(req.senseId, 'contrast').map((w) => w.lexeme.form)
+  const family = graph.related(req.senseId, 'family').map((w) => w.lexeme.form)
   const cur = req.current ?? {}
   const has = (v?: string) => !!v?.trim()
   const pron = cur.pronunciation?.trim() || pronunciationOf(word)
@@ -172,6 +177,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     ...(synonyms.length ? [line(t.synonyms, synonyms.join(' / '))] : []),
     ...(antonyms.length ? [line(t.antonyms, antonyms.join(' / '))] : []),
     ...(contrasts.length ? [line(t.contrasts, contrasts.join(' / '))] : []),
+    ...(family.length ? [line(t.family, family.join(' / '))] : []),
     ...(has(cur.definition) ? [line(t.current(t.def(system)), cur.definition!.trim())] : []),
     ...(!mono && has(cur.originalDefinition) ? [line(t.current(t.def(card)), cur.originalDefinition!.trim())] : []),
     ...(has(cur.note) ? [line(t.current(t.note), cur.note!.trim())] : []),
@@ -204,6 +210,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     synonyms: [t.sample(card)],
     antonyms: [],
     contrasts: [],
+    family: [],
   }
   // 單語卡沒有翻譯，回傳格式裡也不列
   if (mono) delete (example as Partial<SenseFill>).translations
@@ -256,5 +263,5 @@ export function parseSenseFillReply(input: string): SenseFillResult {
   const antonyms = dedupe(result.data.antonyms)
   const stronger = new Set([...synonyms, ...antonyms].map(normalizeForm))
   const contrasts = dedupe(result.data.contrasts).filter((f) => !stronger.has(normalizeForm(f)))
-  return { ok: true, fill: { ...result.data, synonyms, antonyms, contrasts } }
+  return { ok: true, fill: { ...result.data, synonyms, antonyms, contrasts, family: dedupe(result.data.family) } }
 }
