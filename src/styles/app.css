@@ -1227,6 +1227,67 @@ button.ghost-button.small {
   white-space: nowrap;
 }
 
+.tag.user-tag {
+  gap: 4px;
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
+.tag-remove {
+  display: inline-grid;
+  place-items: center;
+  width: 14px;
+  height: 14px;
+  margin-right: -4px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: transparent;
+  color: inherit;
+  cursor: pointer;
+  opacity: 0.7;
+}
+
+.tag-remove:hover {
+  opacity: 1;
+  background: var(--bg-hover);
+}
+
+.tag.tag-add {
+  gap: 3px;
+  border: 1px dashed var(--border-strong);
+  background: transparent;
+  color: var(--text-muted);
+  cursor: pointer;
+}
+
+.tag.tag-add:hover {
+  color: var(--text-secondary);
+  border-color: var(--text-muted);
+}
+
+.tag-add-form input {
+  width: 11em;
+  padding: 1px 9px;
+  border-radius: var(--radius-pill);
+  font-size: 0.75rem;
+}
+
+.library-badges {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 4px;
+}
+
+.qbank-tags {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 6px;
+  margin: 0 0 var(--space-2);
+}
+
 .badge.danger {
   background: var(--danger-soft);
   color: var(--danger);

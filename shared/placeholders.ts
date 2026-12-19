@@ -9,6 +9,7 @@
  *   有好幾個意思時由使用者選，見 adoptPlaceholder）。
  * 設計見 docs/design/placeholder-card-storage-design.md；規則在 docs/specs/vault-spec.md。
  */
+import { AUTO_TAGS } from './tags.ts'
 import type { ContentData, Lexeme, PlaceholderLink, RelationType, Sense, SenseRelation } from './model.ts'
 
 /** 佔位卡的 id 前綴（詞與意思的 id 都由語言＋拼法推出：`lex.<lang>.p-<hash>`、`sense.<lang>.p-<hash>`） */
@@ -54,8 +55,6 @@ export function unregisteredIds(content: ContentData): Set<string> {
   return new Set(content.lexemes.filter((l) => isUnregistered(l, sensesOf.get(l.id) ?? [])).map((l) => l.id))
 }
 
-/** 系統自動加上的標籤；有其他標籤就是使用者整理過，不算空的 */
-const AUTO_TAGS = new Set(['ai-made', 'manual'])
 
 /** 意思除了 id、lexemeId、source 與空的 examples 之外，沒有任何欄位 */
 function emptySense(s: Sense): boolean {

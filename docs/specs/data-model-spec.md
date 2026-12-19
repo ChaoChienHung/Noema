@@ -54,7 +54,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - **ID**：字串，符合 `ID_PATTERN`（英數字開頭，只含英數字、`.`、`_`、`-`，最多 128 字元）。ID 也是 Vault 的檔名。內容包建議用可讀的 slug（例：`lex.id.nasi`、`sense.id.nasi.meal`）；未提供時匯入會產生 UUID。
 - **語言代碼**：BCP 47，必須在 `shared/languages.ts` 的語言註冊表中。目前為 `zh-Hant`、`en`、`id`、`ko`。
 - **時間**：ISO 8601（`createdAt`、`updatedAt`、`lastReviewedAt`）；日期為 `YYYY-MM-DD`（`dueDate`）。
-- **tags**：字串陣列，預設為空。
+- **tags**：字串陣列，預設為空。使用者自己建立的群組（例：GRE、國文），一個項目可以有好幾個；`manual`、`ai-made` 與語言名稱是系統記錄用的標籤，畫面與篩選不顯示（`shared/tags.ts`）。
 
 ## 實體
 

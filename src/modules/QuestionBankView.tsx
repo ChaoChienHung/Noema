@@ -4,13 +4,17 @@ import { questionHint, questionSupportsSystemLang } from '../../shared/exercise.
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
-import { QUESTION_TYPES, type Question, type ReviewState } from '../../shared/model.ts'
+import { EXCHANGE_VERSION, QUESTION_TYPES, type Question, type ReviewState } from '../../shared/model.ts'
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
 import { masteryOf, toDateString } from '../../shared/srs.ts'
 import { dueOf, progressMap, statusOf, type CardStatus } from '../cardStatus.ts'
 import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
+import { TagFilter } from '../components/TagFilter.tsx'
+import { TagEditor } from '../components/TagEditor.tsx'
+import { api } from '../api.ts'
+import { matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { useMessages } from '../i18n.ts'
@@ -157,6 +161,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
   const [today] = useState(() => toDateString(new Date()))
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
+  const [tagFilter, setTagFilter] = useState<string[]>()
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
   const [sort, setSort] = useState<Sort>('default')
@@ -193,7 +198,17 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
     })
   }, [graph, progress, systemLang, today, m])
 
-  const inLang = useMemo(() => allRows.filter((r) => langs.includes(r.question.lang)), [allRows, langs])
+  const langRows = useMemo(() => allRows.filter((r) => langs.includes(r.question.lang)), [allRows, langs])
+  const tagOptions = useMemo(() => tagCounts(langRows.map((r) => r.question.tags)), [langRows])
+  const untagged = useMemo(() => langRows.filter((r) => !userTags(r.question.tags).length).length, [langRows])
+  const inLang = useMemo(() => langRows.filter((r) => matchesTags(r.question.tags, tagFilter)), [langRows, tagFilter])
+  const knownTags = useMemo(() => tagCounts(graph.content.questions.map((q) => q.tags)).map((t) => t.tag), [graph])
+  const saveTags = async (question: Question, tags: string[]) => {
+    await api.importContent({ format: 'noema', version: EXCHANGE_VERSION, questions: [{ ...question, tags }] }, {
+      resolutions: { [`questions:${question.id}`]: 'incoming' },
+    })
+    await onChange()
+  }
 
   const matchesType = (r: QuestionRow, f: TypeFilter) => f === 'all' || r.question.type === f
   const matchesState = (r: QuestionRow, f: StateFilter) => (f === 'all' ? true : f === 'due' ? r.due : r.status === f)
@@ -253,7 +268,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
   }, [inLang, query, typeFilter, stateFilter, masteryFilter, sort])
 
   const totalPages = Math.max(1, Math.ceil(rows.length / PAGE_SIZE))
-  const filterKey = JSON.stringify([query, typeFilter, stateFilter, masteryFilter, sort, langs])
+  const filterKey = JSON.stringify([query, typeFilter, stateFilter, masteryFilter, sort, langs, tagFilter])
   const pageIndex = Math.min(page.key === filterKey ? page.n : 0, totalPages - 1)
   const pageRows = rows.slice(pageIndex * PAGE_SIZE, (pageIndex + 1) * PAGE_SIZE)
   const goTo = (n: number) => {
@@ -328,6 +343,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                   onSelectAll={() => updateSettings({ langs: undefined })}
                 />
               )}
+              <TagFilter tags={tagOptions} untagged={untagged} selected={tagFilter} onChange={setTagFilter} />
               <div className="filter-picker">
                 <span className="filter-picker-label">{m.typeLabel}</span>
                 <Select
@@ -408,13 +424,11 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                             {form}
                           </span>
                         ))}
-                        {q.tags
-                          .filter((tag) => tag !== languageName(q.lang))
-                          .map((tag) => (
-                            <span key={tag} className="tag">
-                              {tag}
-                            </span>
-                          ))}
+                        {userTags(q.tags).map((tag) => (
+                          <span key={tag} className="tag user-tag">
+                            {tag}
+                          </span>
+                        ))}
                         {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}
                       </div>
                       <p className="qbank-prompt" lang={q.lang}>
@@ -432,6 +446,9 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                   </div>
                   {isOpen && (
                     <div className="qbank-detail">
+                      <p className="qbank-tags">
+                        <TagEditor tags={q.tags} known={knownTags} onSave={(tags) => saveTags(q, tags)} />
+                      </p>
                       {(q.type === 'mcq' || q.type === 'multi_select') && q.options && (
                         <ul className="qbank-options">
                           {q.options.map((opt, idx) => {

@@ -21,6 +21,8 @@ import { IssueList } from './IssueList.tsx'
 import { LocalGraph } from './LocalGraph.tsx'
 import { SenseOption, SensePicker } from './SensePicker.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
+import { tagCounts } from '../../shared/tags.ts'
+import { TagEditor } from './TagEditor.tsx'
 import { useMessages, useUiLang } from '../i18n.ts'
 
 const M = defineMessages({
@@ -162,6 +164,13 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
   const active = allSenses.find((s) => s.id === tab) ?? allSenses[0]
   const senses = onlySense && focusSenseId ? allSenses.filter((s) => s.id === focusSenseId) : tabbed && active ? [active] : allSenses
   const states = useMemo(() => progressMap(progress ?? []), [progress])
+  const knownTags = useMemo(() => tagCounts(graph.content.lexemes.map((l) => l.tags)).map((t) => t.tag), [graph])
+  const saveTags = async (tags: string[]) => {
+    await api.importContent(toExchangeFile({ lexemes: [{ ...lexeme, tags }], senses: [], relations: [] }), {
+      resolutions: { [`lexemes:${lexeme.id}`]: 'incoming' },
+    })
+    await onChange?.()
+  }
   // 卡庫裡每個詞義都是一張卡（翻譯詞、AI 推薦的詞也是，沒有定義就是已鎖定）
   const isCard = !!progress && !!today
   const showLanguage = settings.langs.length !== 1 || lexeme.lang !== settings.langs[0]
@@ -214,11 +223,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
                   </span>
                 ) : null,
               )}
-              {lexeme.tags.filter((t) => !showLanguage || t !== languageName(lexeme.lang)).map((t) => (
-                <span key={t} className="tag">
-                  {t}
-                </span>
-              ))}
+              <TagEditor tags={lexeme.tags} known={knownTags} onSave={onChange ? saveTags : undefined} />
               <span className="muted small">
                 {onlySense && allSenses.length > 1
                   ? m.nth(allSenses.findIndex((s) => s.id === focusSenseId) + 1, allSenses.length)

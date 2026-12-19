@@ -14,6 +14,8 @@ import { usePeek } from '../peek.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
+import { TagFilter } from '../components/TagFilter.tsx'
+import { matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { startTrail } from '../bookmarks.ts'
 import { contentLangs } from '../langs.ts'
 import { paginate } from '../library.ts'
@@ -214,6 +216,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const [today] = useState(() => toDateString(new Date()))
   const [query, setQuery] = useState('')
   const [stateFilter, setStateFilter] = useState<StateFilter>('all')
+  const [tagFilter, setTagFilter] = useState<string[]>()
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
   const [sort, setSort] = useState<Sort>('recent')
   const view: LibraryView = settings.libraryView ?? 'grid'
@@ -257,7 +260,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
     }))
   }, [lexemes, graph, progress, systemLang, today])
 
-  const inLang = useMemo(() => words.filter((w) => langs.includes(w.lexeme.lang)), [words, langs])
+  const langWords = useMemo(() => words.filter((w) => langs.includes(w.lexeme.lang)), [words, langs])
+  const tagOptions = useMemo(() => tagCounts(langWords.map((w) => w.lexeme.tags)), [langWords])
+  const untagged = useMemo(() => langWords.filter((w) => !userTags(w.lexeme.tags).length).length, [langWords])
+  const inLang = useMemo(() => langWords.filter((w) => matchesTags(w.lexeme.tags, tagFilter)), [langWords, tagFilter])
 
   const stateCounts = useMemo(
     () =>
@@ -300,7 +306,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   }, [inLang, query, stateFilter, masteryFilter, sort, systemLang, graph])
 
   const pages = useMemo(() => paginate(rows), [rows])
-  const filterKey = JSON.stringify([query, stateFilter, masteryFilter, sort, langs])
+  const filterKey = JSON.stringify([query, stateFilter, masteryFilter, sort, langs, tagFilter])
   const setPage = (n: number) => setPageState({ key: filterKey, n })
   const pageIndex = Math.min(page.key === filterKey ? page.n : 0, Math.max(0, pages.length - 1))
   const pageRows = pages[pageIndex] ?? []
@@ -443,6 +449,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
               onSelectAll={() => updateSettings({ langs: undefined })}
             />
           )}
+          <TagFilter tags={tagOptions} untagged={untagged} selected={tagFilter} onChange={setTagFilter} />
           <div className="filter-picker">
             <span className="filter-picker-label">{m.stateLabel}</span>
             <Select
@@ -546,7 +553,16 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                         {commonPron}
                       </span>
                     )}
-                    {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
+                    {(showLang || userTags(row.lexeme.tags).length > 0) && (
+                      <span className="library-badges">
+                        {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
+                        {userTags(row.lexeme.tags).map((t) => (
+                          <span key={t} className="tag user-tag">
+                            {t}
+                          </span>
+                        ))}
+                      </span>
+                    )}
                     {!single && <span className="muted small">{m.senses(row.total)}</span>}
                     {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}
                   </span>
