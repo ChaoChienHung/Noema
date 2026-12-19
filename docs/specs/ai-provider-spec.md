@@ -92,7 +92,7 @@ interface LearningTaskRequest {
 - 編輯單字卡（`SenseEditor`）的「AI 填寫」：替**一個**詞義填詞性、語體、讀音、系統語言的定義、原文定義（詞和系統語言不同時）、用法說明、1–2 句例句與同語言的 `synonyms`／`antonyms`／`contrasts`（各 0–3 個，有的話寫、沒有留空不硬湊）；詞和系統語言不同時另外建議 1–3 個系統語言的翻譯。
 - Prompt 放這個詞、讀音、已連上的翻譯與同義／反義／容易混淆、表單目前寫的內容（當參考，沿著同一個意思改寫）與同一個詞的其他意思（不要寫成那些意思）。
 - 共用 `shared/senseFillBridge.ts`（`buildSenseFillPrompt`、`senseFillSchema`、`parseSenseFillReply`）：`POST /api/ai/fill`（Mode B／C，只回傳解析好的欄位，不寫入），或 Prompt Bridge（前端用同一個 Prompt 與解析器）。`definition` 必填；詞性、語體寫錯的值當成沒寫，不讓整份失敗。
-- **讀音**依卡片語言的標音方式（`shared/languages.ts` 的 `PRONUNCIATION_STYLES`：中文漢語拼音、英文 IPA、韓文羅馬拼音；沒列出的語言照拼寫就讀得出來，Prompt 不要讀音）。AI 新增單字（`shared/cardBridge.ts`）用同一份標音方式。
+- **讀音**依卡片語言的標音方式（`shared/languages.ts` 的 `PRONUNCIATION_STYLES`：繁體中文注音（2026-12-19 起；漢語拼音留給簡體中文，`shared/zhuyin.ts` 可把舊的拼音轉成注音）、英文 IPA、韓文羅馬拼音；沒列出的語言照拼寫就讀得出來，Prompt 不要讀音）。AI 新增單字（`shared/cardBridge.ts`）用同一份標音方式。
 - **建議關係（翻譯、同義、同詞族、反義、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時不自動連，請使用者存檔後在關係列選。勾選的關係和詞義在同一次匯入寫入。
 - 結果填進表單，不直接寫入：預設只填空的欄位，勾選後才取代已經寫的；使用者檢查後按儲存，寫入走 `/api/import`。
 

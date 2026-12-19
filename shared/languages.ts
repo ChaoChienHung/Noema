@@ -39,16 +39,16 @@ export const READING_LABELS = defineMessages<Readonly<Record<string, string>>>({
 
 /**
  * AI 寫讀音（pronunciation）時用的標音方式，給 Prompt 用；沒列出的語言照拼寫就讀得出來，不用標。
- * 例：中文用漢語拼音（作者決定，2026-12-17），英文用 IPA。
+ * 例：繁體中文用注音（作者決定，2026-12-19；漢語拼音留給簡體中文，轉換見 shared/zhuyin.ts），英文用 IPA。
  */
 export const PRONUNCIATION_STYLES = defineMessages<Readonly<Record<string, string>>>({
   'zh-Hant': {
-    'zh-Hant': '漢語拼音，標聲調、字間空一格（例：āi dào）',
+    'zh-Hant': '注音符號，標聲調（一聲不標、輕聲 ˙ 在前）、字間空一格（例：ㄞ ㄉㄠˋ）',
     en: 'IPA，前後加斜線（例：/ˈtʃerɪʃ/）',
     ko: '韓文羅馬拼音（例：saranghada）',
   },
   en: {
-    'zh-Hant': 'Hanyu Pinyin with tone marks, one space between syllables (e.g. āi dào)',
+    'zh-Hant': 'Zhuyin (Bopomofo) with tone marks (first tone unmarked, neutral ˙ in front), one space between syllables (e.g. ㄞ ㄉㄠˋ)',
     en: 'IPA between slashes (e.g. /ˈtʃerɪʃ/)',
     ko: 'Revised Romanization (e.g. saranghada)',
   },

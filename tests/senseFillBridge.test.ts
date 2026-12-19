@@ -16,9 +16,9 @@ const graph = new ContentGraph({
 } as never)
 
 describe('AI 填寫', () => {
-  it('中文卡請 LLM 用漢語拼音寫這個意思的讀音', () => {
+  it('中文卡請 LLM 用注音寫這個意思的讀音', () => {
     const p = buildSenseFillPrompt(graph, { senseId: 's.aidao', systemLang: 'zh-Hant' })!
-    expect(p).toContain('漢語拼音')
+    expect(p).toContain('注音符號')
     expect(p).toContain('"pronunciation"')
   })
 
@@ -35,7 +35,7 @@ describe('AI 填寫', () => {
   it('照拼寫就讀得出來的語言不要讀音', () => {
     const p = buildSenseFillPrompt(graph, { senseId: 's.makan', systemLang: 'zh-Hant' })!
     expect(p).not.toContain('pronunciation')
-    expect(p).not.toContain('漢語拼音')
+    expect(p).not.toContain('注音符號')
   })
 
   it('解析讀音；空字串當成沒寫', () => {

@@ -18,9 +18,7 @@ import { ReadingView } from './modules/ReadingView.tsx'
 import { PracticeView } from './modules/PracticeView.tsx'
 import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
-import { CardsView } from './modules/CardsView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
-import { QuestionsView } from './modules/QuestionsView.tsx'
 import { QuarantineView } from './modules/QuarantineView.tsx'
 import { StatsView } from './modules/StatsView.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
@@ -58,7 +56,7 @@ const M = defineMessages({
       words: { label: '卡庫', title: '卡庫', subtitle: '一個意思就是一張單字卡，管理詞條、關係與局部圖。' },
       questions: { label: '題庫', title: '題庫', subtitle: '你的練習題目：支援搜尋、依語言／題型／狀態／熟練度篩選，與手動或 AI 新增題目。' },
       stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
-      content: { label: '內容', title: '內容', subtitle: '內容包、題目、字母與題目卡，以及匯入、匯出你自己的 JSON 檔。' },
+      content: { label: '內容', title: '內容', subtitle: '內容包，以及匯入、匯出你自己的 JSON 檔。' },
     } satisfies Record<TabId, TabMeta>,
     quarantine: { title: '待修正', subtitle: '讀不進來的檔，以及檢查卡片後的建議。' },
     anchors: { scheduled: '原訂排程日', actual: '實際複習日' } satisfies Record<ReviewAnchor, string>,
@@ -87,10 +85,6 @@ const M = defineMessages({
       </>
     ),
     goFix: '前往修正',
-    questions: '題目',
-    questionsHint: '自己出題，或讓 AI 出題（LLM API 或複製 Prompt 再貼回）。',
-    cards: '字母與題目卡',
-    cardsHint: '複習狀態與熟練度；封存的不會出現在複習裡。單字卡在「卡庫」。',
     exchange: '匯入 / 匯出',
     exchangeHint: '內容與進度都是你自己的 JSON 檔。',
     filters: '篩選',
@@ -112,7 +106,7 @@ const M = defineMessages({
       words: { label: 'Cards', title: 'Card library', subtitle: 'One card per meaning — manage words, relations and local graphs.' },
       questions: { label: 'Questions', title: 'Question bank', subtitle: 'Your practice questions: search, filter by language, type, status and mastery, and add questions manually or with AI.' },
       stats: { label: 'Stats', title: 'Stats', subtitle: 'Your review rhythm and progress.' },
-      content: { label: 'Content', title: 'Content', subtitle: 'Content packs, questions, letter and question cards, and importing or exporting your own JSON files.' },
+      content: { label: 'Content', title: 'Content', subtitle: 'Content packs, and importing or exporting your own JSON files.' },
     },
     quarantine: { title: 'Needs fixing', subtitle: "Files that couldn't be read, and suggestions from card checks." },
     anchors: { scheduled: 'Scheduled date', actual: 'Actual review date' },
@@ -141,10 +135,6 @@ const M = defineMessages({
       </>
     ),
     goFix: 'Fix them',
-    questions: 'Questions',
-    questionsHint: 'Write your own questions, or let AI write them (LLM API, or copy the prompt and paste back).',
-    cards: 'Letter and question cards',
-    cardsHint: 'Review status. Marking a card mastered keeps it out of review. Word cards live in the Card library.',
     exchange: 'Import / Export',
     exchangeHint: 'Your content and progress are your own JSON files.',
     filters: 'Filters',
@@ -412,20 +402,6 @@ export function App() {
             {snapshot && graph && tab === 'content' && (
               <div className="content-page">
                 <PacksView snapshot={snapshot} settings={settings} onChange={reload} />
-                <section className="pack-section">
-                  <div className="section-head">
-                    <h2>{m.questions}</h2>
-                    <p className="muted small">{m.questionsHint}</p>
-                  </div>
-                  <QuestionsView graph={graph} settings={settings} updateSettings={updateSettings} onChange={reload} />
-                </section>
-                <section className="pack-section">
-                  <div className="section-head">
-                    <h2>{m.cards}</h2>
-                    <p className="muted small">{m.cardsHint}</p>
-                  </div>
-                  <CardsView graph={graph} progress={snapshot.progress} settings={settings} onChange={reload} />
-                </section>
                 <section className="pack-section">
                   <div className="section-head">
                     <h2>{m.exchange}</h2>
