@@ -114,6 +114,16 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - Passage 與 Question 的 `senseIds` 必須存在；Question 的 `passageId` 必須存在。
 - Symbol 與 Question 的 `episodeId` 必須指到存在的集，而且那一集要有該項目語言的 `lessons`。集 ID 在所有故事之間也不能重複。
 
+## 合併同一個詞的兩個意思
+
+作者 2026-12-19 定案；`shared/mergeSenses.ts`、`POST /api/senses/merge`（畫面見 [ui-design-spec.md](ui-design-spec.md)〈卡庫〉）。在要拿掉的意思上選要留下的意思（只能是同一個詞的其他意思）：
+
+- **留下的意思**保留自己的 ID、複習進度與單值欄位（`definition`、`note`、`pronunciation`、`partOfSpeech`、`register`）；留下那邊是空的欄位才用拿掉那邊的值。`definitionTranslations`、`noteTranslations` 以語言為單位補：留下那邊沒有的語言才補上。
+- **合併並去重**：`collocations`、`tags`（字串相同算重複）、`examples`（`text` 相同算同一句，只補上留下那邊沒有的翻譯語言）；留下那邊的排在前面。
+- **關係**改指向留下的意思，兩端排序後去重，變成自己連自己的拿掉。
+- **參照**：題目、文章、練習紀錄的 `senseIds` 改指向留下的意思（同一筆裡不重複）。拿掉的意思的 ReviewState 刪掉；這個詞的檢查回報裡指向拿掉的意思的建議刪掉（欄位與例句位置已對不上），回報刪光就刪檔。
+- 先 `dryRun` 回傳影響（補了哪些欄位、帶過去幾條關係／搭配詞／例句／標籤、改指幾題題目與文章、刪掉幾筆進度與檢查建議），確認後才寫入；寫入前一樣做參照檢查，失敗就不寫入。跨詞合併（意思原封不動搬到另一個詞）見 `shared/mergeLexemes.ts`。
+
 ## 字卡與複習排程
 
 - 複習與練習分成三個模式，各是側欄的一個分頁（複習、閱讀、實戰）：
