@@ -219,7 +219,7 @@ describe('題目格式統一：作答說明與提示', () => {
   const base = { id: 'q.x', lang: 'en', prompt: 'p', senseIds: [], source: 'manual' as const, tags: [] }
   it('選擇、多選、填空用題型的作答說明，題目自己的細節變成提示', () => {
     expect(questionHint({ type: 'mcq', instruction: '選出最自然搭配「idea sounds ___」的形容詞' })).toBe('選出最自然搭配「idea sounds ___」的形容詞')
-    expect(questionHint({ type: 'fill_in_blank', instruction: '填入名詞（不可知論者）' })).toBe('填入名詞（不可知論者）')
+    expect(questionHint({ type: 'fill_in_blank', instruction: '填入名詞（不可知論者）' })).toBeUndefined()
     expect(questionHint({ type: 'fill_in_blank', instruction: '填入適當的詞' })).toBeUndefined()
     expect(questionHint({ type: 'mcq', instruction: '選出「x」', hint: '提示' })).toBe('提示')
     const ex = questionExercise({ ...base, type: 'mcq', instruction: '選出「x」', options: ['a', 'b', 'c'], answer: 'a' })
@@ -233,7 +233,11 @@ describe('題目格式統一：作答說明與提示', () => {
 
   it('填空題的提示把答案遮掉', () => {
     const exercise = questionExercise({ ...base, type: 'fill_in_blank', prompt: 'a {{holdout|held-out}} critic', instruction: '填入名詞（接受 holdout 或 held-out）' })
-    expect(exercise.hint).toBe('填入名詞（接受 ＿＿ 或 ＿＿）')
+    expect(exercise.kind === 'blank' && exercise.cue).toBe('填入名詞（接受 ＿＿ 或 ＿＿）')
+    expect(exercise.hint).toBeUndefined()
+    const withHint = questionExercise({ ...base, type: 'fill_in_blank', prompt: 'a {{holdout}}', instruction: '拒絕合作的人', hint: '名詞' })
+    expect(withHint.kind === 'blank' && withHint.cue).toBe('拒絕合作的人')
+    expect(withHint.hint).toBe('名詞')
     expect(maskAnswers('料理、菜系（如 local / regional Cuisine）', ['cuisine'])).toBe('料理、菜系（如 local / regional ＿＿）')
     expect(maskAnswers('regional cuisines', ['cuisine'])).toBe('regional ＿＿s')
     expect(maskAnswers('a haute-cuisine x', ['cuisine'])).toBe('a haute-＿＿ x')

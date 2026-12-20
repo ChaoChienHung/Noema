@@ -33,6 +33,7 @@ const M = defineMessages({
     noQuestions: '這篇文章目前還沒有符合目前系統語言的題目。',
     nth: (n: number, instruction: string) => `第 ${n} 題 · ${instruction}`,
     multi: '可複選',
+    hint: '額外提示',
     pool: '詞庫：點一個詞填進空格',
     blank: (q: number, b: number) => `第 ${q} 題第 ${b} 格`,
     write: '寫出答案',
@@ -67,6 +68,7 @@ const M = defineMessages({
     noQuestions: 'This passage has no questions for the current system language yet.',
     nth: (n: number, instruction: string) => `Question ${n} · ${instruction}`,
     multi: 'Choose all that apply',
+    hint: 'Extra hint',
     pool: 'Word bank: tap a word to fill a blank',
     blank: (q: number, b: number) => `Question ${q}, blank ${b}`,
     write: 'Write your answer',
@@ -136,6 +138,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
     () => questions.map((q) => ({ question: q, exercise: questionExercise(q, { graph, systemLang: settings.systemLang }) })),
     [questions, graph, settings.systemLang],
   )
+  const [shownHints, setShownHints] = useState<ReadonlySet<string>>(() => new Set())
   const [choices, setChoices] = useState<Record<string, string>>({})
   const [blanks, setBlanks] = useState<Record<string, string[]>>({})
   const [multis, setMultis] = useState<Record<string, string[]>>({})
@@ -231,6 +234,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
   }
 
   function reset() {
+    setShownHints(new Set())
     setChoices({})
     setBlanks({})
     setMultis({})
@@ -308,6 +312,19 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
             return (
               <article key={question.id} className={outcome ? `panel exercise checked ${outcome.correct ? 'is-correct' : 'is-wrong'}` : 'panel exercise'}>
                 <p className="exercise-instruction">{m.nth(idx + 1, exercise.instruction)}</p>
+
+                {exercise.kind === 'blank' && exercise.cue && <p className="exercise-cue">{exercise.cue}</p>}
+                {exercise.hint && !outcome && (
+                  <div>
+                    <button type="button" className="link small exercise-hint-toggle" aria-expanded={shownHints.has(question.id)} onClick={() => setShownHints((prev) => {
+                      const next = new Set(prev)
+                      if (next.has(question.id)) next.delete(question.id)
+                      else next.add(question.id)
+                      return next
+                    })}>{m.hint}</button>
+                    {shownHints.has(question.id) && <p className="exercise-hint">{exercise.hint}</p>}
+                  </div>
+                )}
 
                 {(exercise.kind === 'choice' || exercise.kind === 'multi') && (
                   <>

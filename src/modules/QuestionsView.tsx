@@ -70,6 +70,9 @@ const M = defineMessages({
     selectFirst: '先在句子裡選取要挖空的文字',
     added: '已加入待匯入清單',
     textField: (transform: boolean, lang: string) => `${transform ? '作答說明' : '提示'}（${lang}，選填）`,
+    blankClue: (lang: string) => `必要線索（${lang}，直接顯示）`,
+    blankClueHint: '例：詞根 gerak，表示帶動人們採取行動',
+    extraHint: (lang: string) => `額外提示（${lang}，選填）`,
     instructionHint: '例：改成否定句',
     hintHint: '例：考「名詞」、和 skills 的搭配；作答時按「提示」才顯示',
     promptField: (transform: boolean, lang: string) => `${transform ? '原句' : '題目'}（${lang}）`,
@@ -131,6 +134,9 @@ const M = defineMessages({
     selectFirst: 'Select the text to blank out first',
     added: 'Added to the import list',
     textField: (transform: boolean, lang: string) => `${transform ? 'Instructions' : 'Hint'} (${lang}, optional)`,
+    blankClue: (lang: string) => `Required clue (${lang}, shown immediately)`,
+    blankClueHint: 'e.g. root gerak; to mobilize people to act',
+    extraHint: (lang: string) => `Extra hint (${lang}, optional)`,
     instructionHint: 'e.g. Make it negative',
     hintHint: 'e.g. tests the noun and its collocation with skills; shown only when “Hint” is pressed',
     promptField: (transform: boolean, lang: string) => `${transform ? 'Original sentence' : 'Question'} (${lang})`,
@@ -532,6 +538,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
   const senses = useLearnSenses(graph, settings, lang)
   const [type, setType] = useState<QuestionType>('fill_in_blank')
   const [instruction, setInstruction] = useState('')
+  const [extraHint, setExtraHint] = useState('')
   const [prompt, setPrompt] = useState('')
   const [options, setOptions] = useState(['', '', '', ''])
   const [correct, setCorrect] = useState(0)
@@ -572,7 +579,8 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
       type,
       prompt: type === 'fill_in_blank' ? blankPrompt : prompt.trim(),
       // 改寫題寫作答說明；其他題型的作答說明由題型統一，這一欄是提示
-      ...(instruction.trim() ? (type === 'transform' ? { instruction: instruction.trim() } : { hint: instruction.trim() }) : {}),
+      ...(instruction.trim() ? (type === 'transform' || type === 'fill_in_blank' ? { instruction: instruction.trim() } : { hint: instruction.trim() }) : {}),
+      ...(type === 'fill_in_blank' && extraHint.trim() ? { hint: extraHint.trim() } : {}),
       ...(explanation.trim() ? { explanation: explanation.trim() } : {}),
       ...(type === 'mcq' ? { options: cleaned.filter(Boolean), answer: cleaned[correct] } : {}),
       ...(type === 'multi_select'
@@ -591,6 +599,8 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
     setIssues([])
     setMessage(m.added)
     setPrompt('')
+    setInstruction('')
+    setExtraHint('')
     setOptions(['', '', '', ''])
     setCorrect(0)
     setCorrects([])
@@ -611,14 +621,22 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
 
       <label className="field">
         <span className="field-label">
-          {m.textField(type === 'transform', languageName(settings.systemLang))}
+          {type === 'fill_in_blank' ? m.blankClue(languageName(settings.systemLang)) : m.textField(type === 'transform', languageName(settings.systemLang))}
         </span>
         <input
           value={instruction}
-          placeholder={type === 'transform' ? m.instructionHint : m.hintHint}
+          placeholder={type === 'fill_in_blank' ? m.blankClueHint : type === 'transform' ? m.instructionHint : m.hintHint}
+          required={type === 'fill_in_blank'}
           onChange={(e) => setInstruction(e.target.value)}
         />
       </label>
+
+      {type === 'fill_in_blank' && (
+        <label className="field">
+          <span className="field-label">{m.extraHint(languageName(settings.systemLang))}</span>
+          <input value={extraHint} placeholder={m.hintHint} onChange={(e) => setExtraHint(e.target.value)} />
+        </label>
+      )}
 
       <div className="field">
         <span className="field-label">

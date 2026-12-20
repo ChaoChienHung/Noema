@@ -253,7 +253,7 @@ export function questionHint(q: Pick<Question, 'type' | 'instruction' | 'hint' |
   const hint = questionTextIn(q, 'hint', systemLang)
   if (hint) return hint
   const instruction = questionTextIn(q, 'instruction', systemLang)
-  if (q.type === 'transform' || !instruction) return undefined
+  if (q.type === 'transform' || q.type === 'fill_in_blank' || !instruction) return undefined
   return /[「」（）()]/.test(instruction) ? instruction : undefined
 }
 
@@ -292,9 +292,11 @@ export function questionExercise(q: Question, context?: { graph: ContentGraph; s
     }
   }
   if (q.type === 'fill_in_blank') {
-    const cue = fillInBlankCue(q, context)
     const parsed = parseBlanks(q.prompt)
     const answers = context?.graph ? cueAnswers(q, context.graph) : parsed.blanks.flat()
+    const requiredClue = questionTextIn(q, 'instruction', systemLang)
+    const cues = [requiredClue && maskAnswers(requiredClue, answers), fillInBlankCue(q, context)].filter((value): value is string => Boolean(value))
+    const cue = [...new Set(cues)].join('；')
     const hint = base.hint ? maskAnswers(base.hint, answers) : undefined
     return { ...base, hint, kind: 'blank', ...(cue ? { cue } : {}), ...parsed }
   }

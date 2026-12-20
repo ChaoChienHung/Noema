@@ -42,6 +42,9 @@ describe('buildQuestionPrompt', () => {
     expect(prompt).toContain('程式會根據 {{完整答案}} 自動產生字首字尾線索')
     // 詞形（時態、單複數）要從題幹或提示看得出來
     expect(prompt).toContain('題幹要讓詞形一看就確定')
+    expect(prompt).toContain('題幹和 instruction 必須提供')
+    expect(prompt).toContain('檢查是否存在其他符合語境')
+    expect(prompt).toContain('必要線索（直接顯示')
     expect(prompt).not.toContain('"instruction": "…",')
   })
 
