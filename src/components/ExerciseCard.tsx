@@ -1,6 +1,7 @@
 import { useEffect, useId, useRef, useState } from 'react'
 import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, responseText, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
+import { ChoiceOptions } from './ChoiceOptions.tsx'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
 import { Icon } from './Icon.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
@@ -118,46 +119,36 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach }: Prop
   const audio = exercise.kind === 'choice' ? exercise.audio : undefined
   let body: React.ReactNode
   let correctAnswer: string
-  if (exercise.kind === 'choice') {
-    correctAnswer = exercise.answer
-    body = (
+  if (exercise.kind === 'choice' || exercise.kind === 'multi') {
+    const isMulti = exercise.kind === 'multi'
+    correctAnswer = isMulti ? exercise.answers.join('、') : exercise.answer
+    needsCheck = isMulti
+    const content = (
       <>
         <div className={promptClass(exercise.prompt)} lang={exercise.lang}>
           {exercise.prompt}
         </div>
-        {exercise.cue && <p className="exercise-cue">{exercise.cue}</p>}
-        <div className="options">
-          {exercise.options.map((option, i) => {
-            const state = !checked
-              ? ''
-              : option === exercise.answer
-                ? 'correct'
-                : option === chosen
-                  ? 'wrong'
-                  : 'dim'
-            return (
-              <button
-                key={option}
-                className={`option ${state}`}
-                disabled={checked}
-                lang={exercise.optionsInLang ? exercise.lang : undefined}
-                onClick={() => {
-                  setChosen(option)
-                  submit({ kind: 'choice', value: option })
-                }}
-              >
-                <kbd>{i + 1}</kbd>
-                {option}
-              </button>
-            )
-          })}
-        </div>
+        {exercise.kind === 'choice' && exercise.cue && <p className="exercise-cue">{exercise.cue}</p>}
+        <ChoiceOptions
+          options={exercise.options}
+          selected={isMulti ? picked : chosen ? [chosen] : []}
+          answers={isMulti ? exercise.answers : [exercise.answer]}
+          checked={checked}
+          multi={isMulti}
+          groupLabel={m.multi}
+          lang={exercise.optionsInLang ? exercise.lang : undefined}
+          onSelect={(option) => {
+            if (isMulti) {
+              setPicked((prev) => (prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]))
+            } else {
+              setChosen(option)
+              submit({ kind: 'choice', value: option })
+            }
+          }}
+        />
       </>
     )
-  } else if (exercise.kind === 'multi') {
-    correctAnswer = exercise.answers.join('、')
-    needsCheck = true
-    body = (
+    body = isMulti ? (
       <form
         id={formId}
         className="exercise-form"
@@ -166,42 +157,10 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach }: Prop
           if (picked.length) submit({ kind: 'multi', values: picked })
         }}
       >
-        <div className={promptClass(exercise.prompt)} lang={exercise.lang}>
-          {exercise.prompt}
-        </div>
-        <div className="options" role="group" aria-label={m.multi}>
-          {exercise.options.map((option, i) => {
-            const isPicked = picked.includes(option)
-            const isAnswer = exercise.answers.includes(option)
-            const state = !checked
-              ? isPicked
-                ? 'selected'
-                : ''
-              : isAnswer
-                ? isPicked
-                  ? 'correct'
-                  : 'missed'
-                : isPicked
-                  ? 'wrong'
-                  : 'dim'
-            return (
-              <button
-                key={option}
-                type="button"
-                role="checkbox"
-                aria-checked={isPicked}
-                className={`option ${state}`}
-                disabled={checked}
-                lang={exercise.optionsInLang ? exercise.lang : undefined}
-                onClick={() => setPicked((prev) => (prev.includes(option) ? prev.filter((o) => o !== option) : [...prev, option]))}
-              >
-                <kbd>{i + 1}</kbd>
-                {option}
-              </button>
-            )
-          })}
-        </div>
+        {content}
       </form>
+    ) : (
+      content
     )
   } else if (exercise.kind === 'blank') {
     correctAnswer = fillBlanks(exercise.segments, exercise.blanks)

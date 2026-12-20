@@ -9,6 +9,7 @@ import { readingChanges } from '../../shared/practiceFeedback.ts'
 import { api, ApiError } from '../api.ts'
 import { useMessages } from '../i18n.ts'
 import type { Settings } from '../settings.ts'
+import { ChoiceOptions } from './ChoiceOptions.tsx'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
 import { Icon } from './Icon.tsx'
 import { QuestionCoach } from './QuestionCoach.tsx'
@@ -308,75 +309,30 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
               <article key={question.id} className={outcome ? `panel exercise checked ${outcome.correct ? 'is-correct' : 'is-wrong'}` : 'panel exercise'}>
                 <p className="exercise-instruction">{m.nth(idx + 1, exercise.instruction)}</p>
 
-                {exercise.kind === 'choice' && (
+                {(exercise.kind === 'choice' || exercise.kind === 'multi') && (
                   <>
                     <div className="exercise-prompt" lang={exercise.lang}>
                       {exercise.prompt}
                     </div>
-                    <div className="options">
-                      {exercise.options.map((opt, oi) => {
-                        const isChosen = choices[question.id] === opt
-                        const state = !outcome ? (isChosen ? 'selected' : '') : opt === exercise.answer ? 'correct' : isChosen ? 'wrong' : 'dim'
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            disabled={Boolean(outcome)}
-                            className={`option ${state}`}
-                            lang={exercise.optionsInLang ? exercise.lang : undefined}
-                            onClick={() => setChoices((prev) => ({ ...prev, [question.id]: opt }))}
-                          >
-                            <kbd>{oi + 1}</kbd>
-                            {opt}
-                          </button>
-                        )
-                      })}
-                    </div>
-                  </>
-                )}
-
-                {exercise.kind === 'multi' && (
-                  <>
-                    <div className="exercise-prompt" lang={exercise.lang}>
-                      {exercise.prompt}
-                    </div>
-                    <div className="options" role="group" aria-label={m.multi}>
-                      {exercise.options.map((opt, oi) => {
-                        const isPicked = (multis[question.id] ?? []).includes(opt)
-                        const isAnswer = exercise.answers.includes(opt)
-                        const state = !outcome
-                          ? isPicked
-                            ? 'selected'
-                            : ''
-                          : isAnswer
-                            ? isPicked
-                              ? 'correct'
-                              : 'missed'
-                            : isPicked
-                              ? 'wrong'
-                              : 'dim'
-                        return (
-                          <button
-                            key={opt}
-                            type="button"
-                            role="checkbox"
-                            aria-checked={isPicked}
-                            disabled={Boolean(outcome)}
-                            className={`option ${state}`}
-                            lang={exercise.optionsInLang ? exercise.lang : undefined}
-                            onClick={() =>
-                              setMultis((prev) => {
-                                const cur = prev[question.id] ?? []
-                                return { ...prev, [question.id]: cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt] }
-                              })
-                            }
-                          >
-                            <kbd>{oi + 1}</kbd>
-                            {opt}
-                          </button>
-                        )
-                      })}
-                    </div>
+                    <ChoiceOptions
+                      options={exercise.options}
+                      selected={exercise.kind === 'multi' ? (multis[question.id] ?? []) : choices[question.id] ? [choices[question.id]] : []}
+                      answers={exercise.kind === 'multi' ? exercise.answers : [exercise.answer]}
+                      checked={Boolean(outcome)}
+                      multi={exercise.kind === 'multi'}
+                      groupLabel={m.multi}
+                      lang={exercise.optionsInLang ? exercise.lang : undefined}
+                      onSelect={(opt) => {
+                        if (exercise.kind === 'multi') {
+                          setMultis((prev) => {
+                            const cur = prev[question.id] ?? []
+                            return { ...prev, [question.id]: cur.includes(opt) ? cur.filter((o) => o !== opt) : [...cur, opt] }
+                          })
+                        } else {
+                          setChoices((prev) => ({ ...prev, [question.id]: opt }))
+                        }
+                      }}
+                    />
                   </>
                 )}
 
