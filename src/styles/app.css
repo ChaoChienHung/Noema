@@ -2595,6 +2595,31 @@ button.chip.recommend:hover:not(:disabled) {
   background: var(--bg-subtle);
 }
 
+/* 詞義卡上排放狀態與操作，下排放熟練度和下次複習時間。 */
+.sense-group > .card-status .card-status-row::before {
+  content: '';
+  flex-basis: 100%;
+  order: 2;
+  border-top: 1px solid var(--border-subtle);
+}
+
+.sense-group > .card-status .card-status-actions {
+  order: 1;
+}
+
+.sense-group > .card-status .mastery-select,
+.sense-group > .card-status .card-status-next {
+  order: 3;
+}
+
+.sense-group > .card-status .mastery-select .select-trigger {
+  background: var(--bg-surface);
+}
+
+.sense-group > .card-status .mastery-select.mastered .select-trigger {
+  background: color-mix(in srgb, var(--rate-good) 14%, transparent);
+}
+
 .lang-switch {
   display: grid;
   grid-template-columns: 1fr 1fr;
@@ -3055,6 +3080,12 @@ button.ghost-button.relation-add-button {
 .sense-group.focused {
   border-color: var(--accent-border);
   box-shadow: 0 0 0 3px var(--accent-soft);
+}
+
+/* 預覽超出詞義卡時，讓整張卡高於後面的詞義卡。 */
+.sense-group:has(.chip.has-card:hover),
+.sense-group:has(.chip.has-card:focus-within) {
+  z-index: 1;
 }
 
 .sense-groups.compact .sense-group {
@@ -5950,6 +5981,7 @@ button.danger {
 }
 
 .sense-nav-item {
+  position: relative;
   display: flex;
   flex-direction: column;
   gap: 2px;
@@ -5980,6 +6012,7 @@ button.danger {
   align-items: center;
   font-size: 0.8rem;
   font-weight: 600;
+  padding-right: var(--space-3);
 }
 
 .sense-nav-pron {
@@ -5990,7 +6023,9 @@ button.danger {
 }
 
 .sense-nav-head .status-dot {
-  margin-left: auto;
+  position: absolute;
+  top: var(--space-3);
+  right: var(--space-3);
 }
 
 .sense-nav-head .status-dot::before {
