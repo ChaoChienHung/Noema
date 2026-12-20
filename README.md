@@ -108,6 +108,10 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 - **內容品質審核**：各語言的閱讀文章、同義/反義詞關係、題目，即使由 AI 預先產生，也需要母語者審過。這會是主要成本。
 - **官方內容包**：提供經過審核的詞彙與題庫內容包，使用者自建內容則作為補充。
 
+## License
+
+Noema 的專案程式碼採用 [PolyForm Noncommercial License 1.0.0](LICENSE)，允許授權條款所列的非商業用途；商業用途請另洽權利人。這是 source-available（原始碼公開）授權，不符合開源授權定義。第三方套件及其他第三方素材仍適用各自的授權；內容包與其他非程式碼內容的授權範圍待確認。
+
 ## Documentation ownership
 
 這是唯一完整的檔案責任表；其他檔案用一行連結過來，不複製。`docs/` 內部分類見 [docs/README.md](docs/README.md)。
