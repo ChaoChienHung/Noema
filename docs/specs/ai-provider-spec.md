@@ -114,11 +114,11 @@ interface LearningTaskRequest {
 
 ## 題目解析與類似題（已實作）
 
-作答後（閱讀的一組題目交卷後、複習與學習路線的每一題對完答案後）每題有兩個按鈕：「AI 解析」與「出類似題鞏固」（`src/components/QuestionCoach.tsx`）。參考 Mentorion 的錯題解析與弱點補強題（作者 2026-12-19）。Prompt 與 schema 在 `shared/questionCoach.ts`，Mode A／B／C 共用：
+作答後（閱讀的一組題目交卷後、複習與學習路線的每一題對完答案後）每題有兩個按鈕：「AI 解析」與「延伸練習」（`src/components/QuestionCoach.tsx`）。參考 Mentorion 的錯題解析與弱點補強題（作者 2026-12-19）。Prompt 與 schema 在 `shared/questionCoach.ts`，Mode A／B／C 共用：
 
 - **請求帶整題**：題目可能還沒存（即時練習），所以送的是題目本身（`questionSchema`）、所屬文章（選填）、學習者的作答（寫成一行，`responseText`：選擇題是選的選項、填空題把作答填回句子）、對錯與系統語言（`answeredQuestionSchema`）。Prompt 列出題型、說明、題目（填空題保留 `{{答案}}` 並說明它是答案）、選項、正確答案、作答與對錯、題庫裡的解析、這題連到的詞與定義；有文章時附上文章（最多 4000 字）。
 - **AI 解析**（`buildExplainPrompt`／`parseExplainReply`）：用系統語言、Markdown，先說正確答案為什麼對，答錯時指出作答錯在哪、可能混淆了什麼，有選項時逐一說明其他選項，補用法與 1–2 個例句。可以附一個追問（最多 1000 字，Prompt 要求先回答追問）。回答容許整段包在 ```` ```markdown ```` 裡或回 `{ "explanation": … }`，空的就報錯。解析只顯示，不寫入 Vault。`POST /api/ai/explain`（Mode B／C）回傳 `{ explanation, reply }`。
-- **出類似題鞏固**（`buildSimilarPrompt`／`parseSimilarReply`）：沿用〈AI 出題〉的同一份規則與輸出格式（`buildQuestionPrompt` 的 `focus`：換開頭、加三條規則與「原題」段落），不另寫一套。考和原題相同的考點但換新句子與語境；答錯時針對作答透露的混淆設計、由淺入深，答對時稍微提高難度；每題自帶語境，不依賴原題的文章。題數是上限（1–10，`SIMILAR_LIMIT`），題型預設和原題一樣、可改；句子重組固定是改寫題、答案用 `/` 切詞塊，解析後加上 `sentence-building` 標籤並檢查至少兩塊。解析用出題的 `parseQuestionReply`，再拿掉 `passageId`、`episodeId`，語言必須和原題一樣。`POST /api/ai/similar`（Mode B／C）只回傳題目，不寫入。
-- **答完再選要存哪些**：類似題在同一個視窗裡用即時練習的流程（`QuestionSetRunner`，和閱讀共用）作答：先作答、交卷看結果，再勾選要存的題目（預設全選、可以分次存），存檔一律走 `/api/import`。類似題也有自己的「AI 解析」與「出類似題鞏固」。
+- **延伸練習**（`buildSimilarPrompt`／`parseSimilarReply`）：沿用〈AI 出題〉的同一份規則與輸出格式（`buildQuestionPrompt` 的 `focus`：換開頭、加三條規則與「原題」段落），不另寫一套。考和原題相同的考點但換新句子與語境；答錯時針對作答透露的混淆設計、由淺入深，答對時稍微提高難度；每題自帶語境，不依賴原題的文章。題數是上限（1–10，`SIMILAR_LIMIT`），題型預設和原題一樣、可改；句子重組固定是改寫題、答案用 `/` 切詞塊，解析後加上 `sentence-building` 標籤並檢查至少兩塊。解析用出題的 `parseQuestionReply`，再拿掉 `passageId`、`episodeId`，語言必須和原題一樣。`POST /api/ai/similar`（Mode B／C）只回傳題目，不寫入。
+- **答完再選要存哪些**：類似題在同一個視窗裡用即時練習的流程（`QuestionSetRunner`，和閱讀共用）作答：先作答、交卷看結果，再勾選要存的題目（預設全選、可以分次存），存檔一律走 `/api/import`。類似題也有自己的「AI 解析」與「延伸練習」。
 - 沒有設定 LLM API 時「用 LLM API」鎖住，「複製 Prompt」照樣能用（零 Key）。
 

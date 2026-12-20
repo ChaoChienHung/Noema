@@ -166,7 +166,7 @@ export const api = {
   /** 作答後的 AI 解析（Mode B／C）：回傳 Markdown，不寫入 */
   aiExplain: (body: ExplainRequest) => postJson<{ ok: true; explanation: string; reply: string }>('/api/ai/explain', body),
 
-  /** 出類似題鞏固（Mode B／C）：只回傳題目，作答後勾選要存的再走 importContent */
+  /** 延伸練習（Mode B／C）：只回傳題目，作答後勾選要存的再走 importContent */
   aiSimilar: (body: SimilarRequest) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/similar', body),
 
   review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor) =>

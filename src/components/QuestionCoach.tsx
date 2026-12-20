@@ -30,9 +30,9 @@ import { QuestionSetRunner, type QuestionSet } from './QuestionSetRunner.tsx'
 const M = defineMessages({
   'zh-Hant': {
     explain: 'AI 解析',
-    similar: '出類似題鞏固',
+    similar: '延伸練習',
     explainTitle: 'AI 解析這一題',
-    similarTitle: '出類似題鞏固',
+    similarTitle: '同考點延伸練習',
     similarSubtitle: '先作答，答完再勾選要存哪些進題庫。',
     followup: '想問的（選填）',
     followupHint: '例：為什麼不能用 lend？',
@@ -45,14 +45,14 @@ const M = defineMessages({
     types: '題型',
     typesFixed: '句子重組固定出同一種題型。',
     begin: '開始作答',
-    runTitle: '類似題',
+    runTitle: '延伸練習',
     generated: (n: number) => `出了 ${n} 題，開始作答吧。`,
   },
   en: {
     explain: 'AI explanation',
-    similar: 'Practise similar ones',
+    similar: 'Follow-up practice',
     explainTitle: 'AI explanation',
-    similarTitle: 'Practise similar questions',
+    similarTitle: 'Follow-up practice on this point',
     similarSubtitle: 'Answer them first, then tick which ones to save to your bank.',
     followup: 'Your question (optional)',
     followupHint: "e.g. Why can't I use “lend”?",
@@ -65,7 +65,7 @@ const M = defineMessages({
     types: 'Question types',
     typesFixed: 'Sentence building always uses the same type.',
     begin: 'Start answering',
-    runTitle: 'Similar questions',
+    runTitle: 'Follow-up practice',
     generated: (n: number) => `Got ${n} question${n === 1 ? '' : 's'}. Start answering.`,
   },
 })
@@ -85,7 +85,7 @@ interface Props {
 }
 
 /**
- * 作答後的兩個 AI 按鈕：解析這一題、出類似題鞏固。
+ * 作答後的兩個 AI 按鈕：解析這一題、延伸練習。
  * 三軌共用 shared/questionCoach.ts：LLM API（雲端或本機，沒設定時鎖住）或複製 Prompt 貼回（Prompt Bridge，零 Key）。
  */
 export function QuestionCoach(props: Props) {

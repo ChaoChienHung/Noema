@@ -1,5 +1,5 @@
 /**
- * 作答後的 AI 助教：解析一題（buildExplainPrompt／parseExplainReply）與出類似題鞏固（buildSimilarPrompt／parseSimilarReply）。
+ * 作答後的 AI 助教：解析一題（buildExplainPrompt／parseExplainReply）與延伸練習（buildSimilarPrompt／parseSimilarReply）。
  * Mode A（複製 Prompt、貼回）、Mode B（雲端 API）、Mode C（本機 LLM）共用這裡的 Prompt 與解析；契約見 docs/specs/ai-provider-spec.md〈題目解析與類似題〉。
  *
  * - 解析是給人看的 Markdown，不寫入 Vault。
