@@ -70,5 +70,6 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 
 ## Engineering discipline & tracking
 
+- **收斂重複流程**：類似流程做到第二次時先找既有 workflow 或 skill，優先重用或改善；沒有合適的，repo 專屬流程放 `docs/workflows/`，可攜且可獨立觸發的放 `skills/`。記錄觸發條件、輸入、步驟、驗證與邊界，並更新相應入口；全 repo 護欄與權限邊界仍留在 `AGENTS.md`，可確定檢查的盡量自動化。
 - **把重複錯誤變成可執行檢查**：重現反覆出現的 bug 或 review 發現，盡可能收緊 schema 或模組邊界，並加上針對性的自動測試。只有無法可靠檢查的判斷才寫成文字規則。踩坑紀錄寫進 `docs/agents/provenance.md`。
 - **文件分工**：`README.md`（文件分工）是唯一完整的檔案責任表；其他地方用一行連結過去。不複製逐檔清單或待辦；導覽改變時更新 `docs/README.md`，資料夾責任改變時才更新 `README.md` 的 Repository Map。
