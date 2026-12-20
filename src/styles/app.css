@@ -4182,6 +4182,24 @@ button.bookmark:hover {
   gap: var(--space-3);
 }
 
+.question-studio .ai-options {
+  grid-template-columns: 100px minmax(0, 1fr);
+}
+
+.question-studio .ai-options .mastered-toggle {
+  grid-column: 1 / -1;
+  white-space: normal;
+}
+
+.question-studio .ai-options .mastered-toggle input {
+  flex: none;
+}
+
+.question-material textarea {
+  width: 100%;
+  min-height: 11rem;
+}
+
 .ai-actions {
   display: flex;
   flex-wrap: wrap;
@@ -4506,6 +4524,10 @@ button.bookmark:hover {
 
   .ai-options .wide {
     grid-column: 1 / -1;
+  }
+
+  .question-studio .ai-options .wide:not(.mastered-toggle) {
+    grid-column: auto;
   }
 
   .study-mode-tabs {

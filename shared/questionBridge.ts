@@ -21,7 +21,7 @@ export const QUESTION_TYPE_LABELS = defineMessages<Record<QuestionType, string>>
 export const QUESTION_MATERIAL_LIMIT = 8000
 
 export interface QuestionPromptOptions {
-  /** 要考的詞義（一個詞義是一個意思） */
+  /** 目標詞義（一個詞義是一個意思） */
   senseIds: string[]
   types: QuestionType[]
   /** 最多幾題（素材或詞不夠時可以少出，不湊數） */

@@ -50,7 +50,7 @@ const M = defineMessages({
     parsed: (n: number) => `已解析 ${n} 題，加入待匯入清單`,
     noWords: (lang: string) => `${lang}還沒有任何詞，先到「卡庫」新增單字或加入內容包。`,
     types: '題型',
-    count: '最多幾題',
+    count: '題目數量上限',
     material: '原始素材（選填）',
     materialHint: (n: number) => `貼上文章、對話、筆記…，題目只考素材裡有的內容（最多 ${n} 字）`,
     multipleAnswers: '允許多個答案（填空、改寫題列出所有自然的寫法）',
@@ -86,8 +86,8 @@ const M = defineMessages({
     addOption: '＋ 新增選項',
     answerField: '答案',
     explanationField: '解析（選填）',
-    sense: '考的詞（選填）',
-    senseLabel: '考的詞',
+    sense: '目標詞彙（選填）',
+    senseLabel: '目標詞彙',
     unset: '不指定',
     addToBatch: '加入待匯入清單',
   },
@@ -111,7 +111,7 @@ const M = defineMessages({
     parsed: (n: number) => `Parsed ${n} question${n === 1 ? '' : 's'}, added to the import list`,
     noWords: (lang: string) => `No ${lang} words yet. Add words in Library or add a content pack first.`,
     types: 'Question types',
-    count: 'At most',
+    count: 'Question limit',
     material: 'Source material (optional)',
     materialHint: (n: number) => `Paste an article, dialogue or notes; questions only test what it contains (up to ${n} characters)`,
     multipleAnswers: 'Allow multiple answers (fill-in and rewrite list every natural form)',
@@ -147,8 +147,8 @@ const M = defineMessages({
     addOption: '+ Add option',
     answerField: 'Answer',
     explanationField: 'Explanation (optional)',
-    sense: 'Word tested (optional)',
-    senseLabel: 'Word tested',
+    sense: 'Target vocabulary (optional)',
+    senseLabel: 'Target vocabulary',
     unset: 'Not set',
     addToBatch: 'Add to import list',
   },
@@ -416,6 +416,16 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
 
   return (
     <div className="ai-composer">
+      <label className="field question-material">
+        <span className="field-label">{m.material}</span>
+        <textarea
+          rows={7}
+          maxLength={QUESTION_MATERIAL_LIMIT}
+          value={material}
+          placeholder={m.materialHint(QUESTION_MATERIAL_LIMIT)}
+          onChange={(e) => setMaterial(e.target.value)}
+        />
+      </label>
       {senses.length === 0 ? (
         <p className="muted small">{m.noWords(languageName(lang))}</p>
       ) : (
@@ -446,16 +456,6 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
         <label className="field wide">
           <span className="field-label">{b.notes}</span>
           <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
-        </label>
-        <label className="field wide">
-          <span className="field-label">{m.material}</span>
-          <textarea
-            rows={4}
-            maxLength={QUESTION_MATERIAL_LIMIT}
-            value={material}
-            placeholder={m.materialHint(QUESTION_MATERIAL_LIMIT)}
-            onChange={(e) => setMaterial(e.target.value)}
-          />
         </label>
         {(types.includes('fill_in_blank') || types.includes('transform')) && (
           <label className="mastered-toggle wide">

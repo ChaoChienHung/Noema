@@ -73,7 +73,7 @@ const A = defineMessages({
     explanation: '題庫裡的簡短解析',
     passageHead: (title: string) => `## 原題的文章：${title}`,
     passageCut: '（以下省略）',
-    wordsHead: '## 這題考的詞',
+    wordsHead: '## 本題目標詞彙',
     word: (form: string, def?: string) => (def ? `- ${form}：${def}` : `- ${form}`),
     // 解析
     explainIntro: (learn: string) => `你是${learn}老師。學習者剛做完下面這題，請用好讀的方式解析。`,
@@ -118,7 +118,7 @@ const A = defineMessages({
     explanation: 'Brief explanation from the question bank',
     passageHead: (title: string) => `## Passage of the original question: ${title}`,
     passageCut: '(truncated)',
-    wordsHead: '## Words tested',
+    wordsHead: '## Target vocabulary',
     word: (form: string, def?: string) => (def ? `- ${form}: ${def}` : `- ${form}`),
     explainIntro: (learn: string) => `You are a ${learn} teacher. The learner just answered the question below; explain it clearly.`,
     explainHead: '## Instructions',
@@ -182,7 +182,7 @@ function passageSection(passage: Passage | undefined, uiLang: UiLang): string[] 
   return [t.passageHead(passage.title), body]
 }
 
-/** 這題考的詞（卡庫裡找得到的詞義）：詞與系統語言的定義 */
+/** 本題目標詞彙（卡庫裡找得到的詞義）：詞與系統語言的定義 */
 function wordsSection(graph: ContentGraph, q: Question, systemLang: string, uiLang: UiLang): string[] {
   const t = messagesFor(A, uiLang)
   const words = q.senseIds.flatMap((sid) => {

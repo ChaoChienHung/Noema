@@ -9,12 +9,12 @@ import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    title: (words: number, senses: number) => `要考的詞（已選 ${words} 個詞、${senses} 個意思）`,
+    title: (words: number, senses: number) => `目標詞彙（已選 ${words} 個詞、${senses} 個意思）`,
     clear: '清除',
     search: '搜尋詞或意思',
     searchLabel: '搜尋詞',
     selectShown: (n: number) => `全選列出的 ${n} 個詞`,
-    list: '要考的詞',
+    list: '目標詞彙',
     none: '沒有符合的詞',
     partial: (k: number, n: number) => `${k}／${n} 個意思`,
     senses: (n: number) => `${n} 個意思`,
@@ -22,12 +22,12 @@ const M = defineMessages({
     locked: '鎖定',
   },
   en: {
-    title: (words: number, senses: number) => `Words to test (${words} word${words === 1 ? '' : 's'}, ${senses} meaning${senses === 1 ? '' : 's'} selected)`,
+    title: (words: number, senses: number) => `Target vocabulary (${words} word${words === 1 ? '' : 's'}, ${senses} meaning${senses === 1 ? '' : 's'} selected)`,
     clear: 'Clear',
     search: 'Search words or meanings',
     searchLabel: 'Search words',
     selectShown: (n: number) => `Select all ${n} shown`,
-    list: 'Words to test',
+    list: 'Target vocabulary',
     none: 'No matching words',
     partial: (k: number, n: number) => `${k}/${n} meanings`,
     senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
