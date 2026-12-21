@@ -29,6 +29,7 @@ import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { buildExplainPrompt, buildSimilarPrompt, explainRequestSchema, parseExplainReply, parseSimilarReply, similarRequestSchema } from '../shared/questionCoach.ts'
 import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
+import { deleteQuestions } from '../shared/deleteQuestion.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { mergeSenses } from '../shared/mergeSenses.ts'
 import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
@@ -107,6 +108,7 @@ const quarantineDiscardBodySchema = z.object({ path: z.string().min(1) })
 
 const senseDeleteBodySchema = z.object({ senseId: z.string().min(1), dryRun: z.boolean().default(false) })
 const sensesDeleteBodySchema = z.object({ senseIds: z.array(z.string().min(1)).min(1), dryRun: z.boolean().default(false) })
+const questionsDeleteBodySchema = z.object({ questionIds: z.array(z.string().min(1)).min(1).max(5000), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
 const senseMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
 const placeholderAdoptBodySchema = z.object({ placeholderSenseId: z.string().min(1), senseId: z.string().min(1) })
@@ -557,6 +559,23 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       await vault.saveContent(result.content)
       await vault.saveProgress(result.progress)
       await vault.savePracticeSessions(result.practiceSessions)
+      return c.json({ ok: true, dryRun: false, impact: result.impact })
+    })
+  })
+
+  /** 刪除題目（連同複習進度，見 shared/deleteQuestion.ts）；dryRun 只回傳影響。有一個找不到就整批不刪。 */
+  app.post('/api/questions/delete', async (c) => {
+    const body = questionsDeleteBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      const [content, progress] = await Promise.all([vault.loadContent(), vault.loadProgress()])
+      const result = deleteQuestions(content, progress, body.data.questionIds)
+      if (!result) return c.json({ error: t(c).noItem('question', body.data.questionIds.join(', ')) }, 404)
+      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
+      const refIssues = checkReferences(result.content)
+      if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
+      await vault.saveContent(result.content)
+      await vault.saveProgress(result.progress)
       return c.json({ ok: true, dryRun: false, impact: result.impact })
     })
   })

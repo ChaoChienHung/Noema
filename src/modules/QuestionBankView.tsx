@@ -13,9 +13,11 @@ import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
 import { TagEditor } from '../components/TagEditor.tsx'
-import { api } from '../api.ts'
+import { api, ApiError } from '../api.ts'
 import { matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { Icon } from '../components/Icon.tsx'
+import { QuestionEditor } from '../components/QuestionEditor.tsx'
+import { QuestionPreview } from '../components/QuestionPreview.tsx'
 import { Select } from '../components/Select.tsx'
 import { useMessages } from '../i18n.ts'
 import { contentLangs } from '../langs.ts'
@@ -53,6 +55,15 @@ const M = defineMessages({
     emptyHint: '按右上角的「新增題目」手動出題或讓 AI 出題。',
     noMatch: '沒有符合條件的題目。',
     missing: (lang: string) => `缺${lang}的說明`,
+    edit: '編輯題目',
+    preview: '預覽',
+    delete: '刪除',
+    deleteConfirm: (n: number): string => (n ? '確定刪除這題？會一起刪掉它的複習進度，無法復原。' : '確定刪除這題？無法復原。'),
+    deleteYes: '刪除',
+    deleting: '刪除中…',
+    cancel: '取消',
+    clue: '必要線索',
+    instruction: '作答說明',
     answer: '答案',
     hint: '提示',
     explanation: '解析',
@@ -91,6 +102,15 @@ const M = defineMessages({
     emptyHint: 'Click “Add questions” at the top right to write or generate questions with AI.',
     noMatch: 'No matching questions.',
     missing: (lang: string) => `Missing ${lang} text`,
+    edit: 'Edit question',
+    preview: 'Preview',
+    delete: 'Delete',
+    deleteConfirm: (n: number) => (n ? 'Delete this question? Its review progress is deleted too. This cannot be undone.' : 'Delete this question? This cannot be undone.'),
+    deleteYes: 'Delete',
+    deleting: 'Deleting…',
+    cancel: 'Cancel',
+    clue: 'Clue',
+    instruction: 'Instructions',
     answer: 'Answer',
     hint: 'Hint',
     explanation: 'Explanation',
@@ -121,7 +141,9 @@ interface QuestionRow {
   dueDate?: string
   missing: boolean
   promptText: string
+  instructionText: string
   hintText: string
+  subtitleText: string
   answerText: string
   explanationText: string
   linkedForms: string[]
@@ -167,6 +189,12 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
   const [sort, setSort] = useState<Sort>('default')
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [addOpen, setAddOpen] = useState(false)
+  const [editing, setEditing] = useState<Question | null>(null)
+  const [previewing, setPreviewing] = useState<Question | null>(null)
+  /** 確認刪除中的題目（先 dryRun 取得影響） */
+  const [deleting, setDeleting] = useState<{ id: string; reviewStates: number }>()
+  const [deleteBusy, setDeleteBusy] = useState(false)
+  const [deleteError, setDeleteError] = useState<string>()
   const [page, setPageState] = useState({ key: '', n: 0 })
   const listTop = useRef<HTMLDivElement>(null)
 
@@ -180,6 +208,8 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         const w = graph.word(sid)
         return w ? [w.lexeme.form] : []
       })
+      const instructionText = q.type === 'fill_in_blank' || q.type === 'transform' ? (questionTextIn(q, 'instruction', systemLang) ?? '') : ''
+      const hintText = questionHint(q, systemLang) ?? ''
       return {
         question: q,
         state,
@@ -189,7 +219,9 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         dueDate: status === 'reviewing' ? state?.dueDate : undefined,
         missing,
         promptText: q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'),
-        hintText: missing ? m.missing(languageName(systemLang)) : (questionHint(q, systemLang) ?? ''),
+        instructionText,
+        hintText,
+        subtitleText: missing ? m.missing(languageName(systemLang)) : instructionText || hintText,
         answerText: answerSummary(q),
         explanationText: questionTextIn(q, 'explanation', systemLang) ?? '',
         linkedForms: [...new Set(linkedForms)],
@@ -254,6 +286,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
       if (!q) return true
       return (
         r.promptText.toLowerCase().includes(q) ||
+        r.instructionText.toLowerCase().includes(q) ||
         r.hintText.toLowerCase().includes(q) ||
         r.answerText.toLowerCase().includes(q) ||
         r.explanationText.toLowerCase().includes(q) ||
@@ -283,6 +316,36 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
       else next.add(id)
       return next
     })
+
+  const errorText = (err: unknown) => (err instanceof ApiError ? err.message : String(err))
+
+  async function askDelete(id: string) {
+    setDeleteError(undefined)
+    setDeleteBusy(true)
+    try {
+      const { impact } = await api.deleteQuestions([id], true)
+      setDeleting({ id, reviewStates: impact.reviewStates })
+    } catch (err) {
+      setDeleteError(errorText(err))
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
+
+  async function confirmDelete() {
+    if (!deleting) return
+    setDeleteBusy(true)
+    setDeleteError(undefined)
+    try {
+      await api.deleteQuestions([deleting.id])
+      setDeleting(undefined)
+      await onChange()
+    } catch (err) {
+      setDeleteError(errorText(err))
+    } finally {
+      setDeleteBusy(false)
+    }
+  }
 
   const addButton = (
     <button type="button" className="primary" onClick={() => setAddOpen(true)}>
@@ -434,7 +497,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                       <p className="qbank-prompt" lang={q.lang}>
                         {row.promptText}
                       </p>
-                      {row.hintText && <p className="muted small qbank-hint">{row.hintText}</p>}
+                      {row.subtitleText && <p className="muted small qbank-hint">{row.subtitleText}</p>}
                     </button>
                     <CardStatusControl
                       item={{ itemType: 'question', itemId: q.id }}
@@ -446,9 +509,52 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                   </div>
                   {isOpen && (
                     <div className="qbank-detail">
-                      <p className="qbank-tags">
-                        <TagEditor tags={q.tags} known={knownTags} onSave={(tags) => saveTags(q, tags)} />
-                      </p>
+                      <div className="qbank-detail-head">
+                        <p className="qbank-tags">
+                          <TagEditor tags={q.tags} known={knownTags} onSave={(tags) => saveTags(q, tags)} />
+                        </p>
+                        <div className="qbank-detail-actions">
+                          <button type="button" className="ghost-button small" onClick={() => setPreviewing(q)}>
+                            <Icon name="eye" size={14} /> {m.preview}
+                          </button>
+                          <button type="button" className="ghost-button small" onClick={() => setEditing(q)}>
+                            <Icon name="edit" size={14} /> {m.edit}
+                          </button>
+                          <button
+                            type="button"
+                            className="ghost-button small"
+                            disabled={deleteBusy}
+                            aria-label={m.delete}
+                            onClick={() => void askDelete(q.id)}
+                          >
+                            <Icon name="trash" size={14} /> {m.delete}
+                          </button>
+                        </div>
+                      </div>
+                      {deleting?.id === q.id && (
+                        <div className="qbank-delete-confirm" role="alertdialog" aria-label={m.delete}>
+                          <p className="small">{m.deleteConfirm(deleting.reviewStates)}</p>
+                          <button type="button" className="danger small" disabled={deleteBusy} onClick={() => void confirmDelete()}>
+                            {deleteBusy ? m.deleting : m.deleteYes}
+                          </button>
+                          <button type="button" className="ghost-button small" disabled={deleteBusy} onClick={() => setDeleting(undefined)}>
+                            {m.cancel}
+                          </button>
+                        </div>
+                      )}
+                      {deleteError && (deleting?.id === q.id || !deleting) && <p className="error-text small">{deleteError}</p>}
+                      {row.instructionText && (
+                        <p className="small muted">
+                          <strong>{q.type === 'fill_in_blank' ? m.clue : m.instruction}：</strong>
+                          {row.instructionText}
+                        </p>
+                      )}
+                      {row.hintText && (
+                        <p className="small muted">
+                          <strong>{m.hint}：</strong>
+                          {row.hintText}
+                        </p>
+                      )}
                       {(q.type === 'mcq' || q.type === 'multi_select') && q.options && (
                         <ul className="qbank-options">
                           {q.options.map((opt, idx) => {
@@ -495,6 +601,19 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         </>
       )}
       {addModal}
+      {editing && (
+        <QuestionEditor
+          key={editing.id}
+          question={editing}
+          graph={graph}
+          settings={settings}
+          onClose={() => setEditing(null)}
+          onSaved={onChange}
+        />
+      )}
+      {previewing && (
+        <QuestionPreview question={previewing} graph={graph} systemLang={systemLang} onClose={() => setPreviewing(null)} />
+      )}
     </div>
   )
 }

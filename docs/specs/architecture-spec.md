@@ -42,6 +42,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/relations/delete` | 移除一條詞義關係：`{ from, type, to }`（兩個方向都算同一條）；找不到回 404。新增關係走 `/api/import` |
 | POST | `/api/senses/delete` | 刪除一個意思：`{ senseId, dryRun? }`（卡庫所有操作的單位都是意思）。連同兩端連到它的關係、它的複習進度一起刪；是詞的最後一個意思時詞也刪；題目、文章、練習紀錄只拿掉 `senseIds` 參照、本身保留（`shared/deleteSense.ts`）。`dryRun` 只回傳影響（`impact`，含 `lexemeDeleted`）給確認畫面；找不到回 404 |
 | POST | `/api/senses/delete-many` | 一次刪好幾個意思（卡庫批次刪除）：`{ senseIds, dryRun? }`，規則同上，整批一次寫入（`deleteSenses`）；`impact` 的關係、題目只算一次，`lexemesDeleted` 是整個詞一起刪的數目；有一個 ID 找不到就整批不刪、回 404 |
+| POST | `/api/questions/delete` | 刪除題目：`{ questionIds, dryRun? }`，題目檔與它的複習進度一起刪；文章、集數與複習紀錄不動（題目自己記 `passageId`／`episodeId`，沒有別的內容以 ID 參照題目；`shared/deleteQuestion.ts`）。`dryRun` 只回傳影響（`impact.reviewStates`）；有一個 ID 找不到就整批不刪、回 404。編輯題目不另開入口，走 `/api/import`（`resolutions: incoming`） |
 | POST | `/api/senses/merge` | 合併同一個詞的兩個意思：`{ sourceId, targetId, dryRun? }`，`sourceId` 拿掉、併進 `targetId`（規則見 data-model-spec〈合併同一個詞的兩個意思〉，`shared/mergeSenses.ts`）。`dryRun` 只回傳影響；不同詞或同一個意思回 400、找不到回 404 |
 | POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, grade, anchor? }`（`itemType` 為 `sense`、`symbol` 或 `question`；`grade` 1 忘了、2 困難、3 記得、4 簡單），回傳新的 Review State |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |

@@ -1,7 +1,7 @@
 import { QUESTION_TEXT_LABELS, questionMissing, questionTextIn } from '../../shared/questionText.ts'
 import { BRIDGE } from '../bridgeMessages.ts'
 import { copyText } from '../clipboard.ts'
-import { useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
+import { useEffect, useMemo, useState, type ReactNode } from 'react'
 import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
@@ -19,8 +19,10 @@ import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ImportResult } from '../components/ImportResult.tsx'
 import { IssueList } from '../components/IssueList.tsx'
-import { Select } from '../components/Select.tsx'
+import { QuestionForm } from '../components/QuestionForm.tsx'
+import { QuestionPreview } from '../components/QuestionPreview.tsx'
 import { WordSensePicker } from '../components/WordSensePicker.tsx'
+import { draftToNewQuestionInput, emptyQuestionDraft, type QuestionEditDraft, type QuestionEditResult } from '../../shared/questionEdit.ts'
 import { senseGloss, senseTitle } from '../senseLabel.ts'
 import { useImporter } from '../importer.ts'
 import { questionHint } from '../../shared/exercise.ts'
@@ -67,32 +69,10 @@ const M = defineMessages({
     promptLabel: '出題 Prompt',
     parse: '解析成題目',
     raw: 'LLM 的原始回答',
-    selectFirst: '先在句子裡選取要挖空的文字',
     added: '已加入待匯入清單',
-    textField: (transform: boolean, lang: string) => `${transform ? '作答說明' : '提示'}（${lang}，選填）`,
-    blankClue: (lang: string) => `必要線索（${lang}，直接顯示）`,
-    blankClueHint: '例：詞根 gerak，表示帶動人們採取行動',
-    extraHint: (lang: string) => `額外提示（${lang}，選填）`,
-    instructionHint: '例：改成否定句',
-    hintHint: '例：考「名詞」、和 skills 的搭配；作答時按「提示」才顯示',
-    promptField: (transform: boolean, lang: string) => `${transform ? '原句' : '題目'}（${lang}）`,
-    blank: '把選取的文字挖空',
-    prompt: '題目',
-    blankHint: '例：Saya {{makan}} nasi.',
-    multiToggle: '允許多個答案',
-    alternatives: '其他可接受的答案（一行一個）',
-    optionsMulti: '選項（勾選所有正確答案，可複選）',
-    optionsOne: '選項（點圓圈標出正確答案）',
-    isCorrect: (n: number) => `第 ${n} 個選項是正確答案`,
-    option: (n: number) => `選項 ${n}`,
-    removeOption: (n: number) => `刪除選項 ${n}`,
-    addOption: '＋ 新增選項',
-    answerField: '答案',
-    explanationField: '解析（選填）',
-    sense: '目標詞彙（選填）',
-    senseLabel: '目標詞彙',
-    unset: '不指定',
     addToBatch: '加入待匯入清單',
+    preview: '預覽',
+    previewNth: (n: number) => `預覽第 ${n} 題`,
   },
   en: {
     title: 'Add questions',
@@ -131,32 +111,10 @@ const M = defineMessages({
     promptLabel: 'Question prompt',
     parse: 'Parse into questions',
     raw: "LLM's raw reply",
-    selectFirst: 'Select the text to blank out first',
     added: 'Added to the import list',
-    textField: (transform: boolean, lang: string) => `${transform ? 'Instructions' : 'Hint'} (${lang}, optional)`,
-    blankClue: (lang: string) => `Required clue (${lang}, shown immediately)`,
-    blankClueHint: 'e.g. root gerak; to mobilize people to act',
-    extraHint: (lang: string) => `Extra hint (${lang}, optional)`,
-    instructionHint: 'e.g. Make it negative',
-    hintHint: 'e.g. tests the noun and its collocation with skills; shown only when “Hint” is pressed',
-    promptField: (transform: boolean, lang: string) => `${transform ? 'Original sentence' : 'Question'} (${lang})`,
-    blank: 'Blank out the selection',
-    prompt: 'Question',
-    blankHint: 'e.g. Saya {{makan}} nasi.',
-    multiToggle: 'Allow multiple answers',
-    alternatives: 'Other accepted answers (one per line)',
-    optionsMulti: 'Options (tick every correct answer)',
-    optionsOne: 'Options (click the circle of the correct answer)',
-    isCorrect: (n: number) => `Option ${n} is correct`,
-    option: (n: number) => `Option ${n}`,
-    removeOption: (n: number) => `Remove option ${n}`,
-    addOption: '+ Add option',
-    answerField: 'Answer',
-    explanationField: 'Explanation (optional)',
-    sense: 'Target vocabulary (optional)',
-    senseLabel: 'Target vocabulary',
-    unset: 'Not set',
     addToBatch: 'Add to import list',
+    preview: 'Preview',
+    previewNth: (n: number) => `Preview question ${n}`,
   },
 })
 
@@ -183,6 +141,7 @@ export function QuestionsView({ graph, settings, updateSettings, onChange, initi
   const lang = settings.lastLang
   const [mode, setMode] = useState<Mode>('ai')
   const [batch, setBatch] = useState<Question[]>([])
+  const [previewing, setPreviewing] = useState<Question>()
   const importer = useImporter(onChange, () => setBatch([]))
   const knownSenseIds = useMemo(() => new Set(graph.content.senses.map((s) => s.id)), [graph])
 
@@ -245,7 +204,10 @@ export function QuestionsView({ graph, settings, updateSettings, onChange, initi
           <ol className="question-list">
             {batch.map((q, i) => (
               <li key={`${q.id}-${i}`} className="question-preview">
-                <QuestionPreview question={q} graph={graph} settings={settings} />
+                <PendingQuestionSummary question={q} graph={graph} settings={settings} />
+                <button type="button" className="icon-button" aria-label={m.previewNth(i + 1)} title={m.preview} onClick={() => setPreviewing(q)}>
+                  <Icon name="eye" size={16} />
+                </button>
                 <button
                   className="icon-button"
                   aria-label={m.remove(i + 1)}
@@ -264,12 +226,13 @@ export function QuestionsView({ graph, settings, updateSettings, onChange, initi
         </div>
       )}
       <ImportResult importer={importer} />
+      {previewing && <QuestionPreview question={previewing} graph={graph} systemLang={settings.systemLang} onClose={() => setPreviewing(undefined)} />}
     </section>
   )
 }
 
-/** 題目預覽：填空題的空格顯示標準答案，選擇題標出正解。 */
-function QuestionPreview({ question: q, graph, settings }: { question: Question; graph: ContentGraph; settings: Settings }) {
+/** 待匯入清單裡的題目摘要：填空題的空格顯示標準答案，選擇題標出正解。 */
+function PendingQuestionSummary({ question: q, graph, settings }: { question: Question; graph: ContentGraph; settings: Settings }) {
   const m = useMessages(M)
   const typeLabels = useMessages(QUESTION_TYPE_LABELS)
   const textLabels = useMessages(QUESTION_TEXT_LABELS)
@@ -530,226 +493,36 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
   )
 }
 
-const NO_SENSE = ''
-
 function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerProps) {
   const m = useMessages(M)
-  const typeLabels = useMessages(QUESTION_TYPE_LABELS)
-  const senses = useLearnSenses(graph, settings, lang)
-  const [type, setType] = useState<QuestionType>('fill_in_blank')
-  const [instruction, setInstruction] = useState('')
-  const [extraHint, setExtraHint] = useState('')
-  const [prompt, setPrompt] = useState('')
-  const [options, setOptions] = useState(['', '', '', ''])
-  const [correct, setCorrect] = useState(0)
-  /** 多選題：所有正確選項的位置 */
-  const [corrects, setCorrects] = useState<number[]>([])
-  const [answer, setAnswer] = useState('')
-  /** 允許多個答案：填空與改寫題的其他可接受寫法（一行一個），存檔時用 | 接在標準答案後面 */
-  const [multi, setMulti] = useState(false)
-  const [alternatives, setAlternatives] = useState('')
-  const [explanation, setExplanation] = useState('')
-  const [senseId, setSenseId] = useState(NO_SENSE)
-  const [issues, setIssues] = useState<ValidationIssue[]>([])
-  const [message, setMessage] = useState<string>()
-  const promptRef = useRef<HTMLTextAreaElement>(null)
-  const learn = lang
 
-  /** 把選取的文字包成 {{答案}} */
-  function blankSelection() {
-    const el = promptRef.current
-    if (!el || el.selectionStart === el.selectionEnd) {
-      setMessage(m.selectFirst)
-      return
-    }
-    const selected = prompt.slice(el.selectionStart, el.selectionEnd)
-    if (selected.includes('{{') || selected.includes('}}')) return
-    setPrompt(prompt.slice(0, el.selectionStart) + `{{${selected.trim()}}}` + prompt.slice(el.selectionEnd))
-    setMessage(undefined)
-  }
-
-  function submit(e: React.FormEvent) {
-    e.preventDefault()
-    const cleaned = options.map((o) => o.trim())
-    const extra = multi ? alternatives.split('\n').map((a) => a.trim()).filter(Boolean) : []
-    const withAlternatives = (main: string) => [main, ...extra.filter((a) => a !== main)].join('|')
-    // 填空：其他寫法接在第一個空格的答案後面（{{threw off|put off}}）
-    const blankPrompt = extra.length ? prompt.trim().replace(/\{\{([^}]*)\}\}/, (_, inner: string) => `{{${withAlternatives(inner.trim())}}}`) : prompt.trim()
-    const question = {
-      type,
-      prompt: type === 'fill_in_blank' ? blankPrompt : prompt.trim(),
-      // 改寫題寫作答說明；其他題型的作答說明由題型統一，這一欄是提示
-      ...(instruction.trim() ? (type === 'transform' || type === 'fill_in_blank' ? { instruction: instruction.trim() } : { hint: instruction.trim() }) : {}),
-      ...(type === 'fill_in_blank' && extraHint.trim() ? { hint: extraHint.trim() } : {}),
-      ...(explanation.trim() ? { explanation: explanation.trim() } : {}),
-      ...(type === 'mcq' ? { options: cleaned.filter(Boolean), answer: cleaned[correct] } : {}),
-      ...(type === 'multi_select'
-        ? { options: cleaned.filter(Boolean), answers: corrects.map((i) => cleaned[i]).filter(Boolean) }
-        : {}),
-      ...(type === 'transform' ? { answer: extra.length ? withAlternatives(answer.trim()) : answer.trim() } : {}),
-      senseIds: senseId ? [senseId] : [],
-    }
-    const result = parseQuestionReply([question], { learnLang: learn, systemLang: settings.systemLang, knownSenseIds, source: 'manual' })
+  function build(draft: QuestionEditDraft): QuestionEditResult {
+    const result = parseQuestionReply([draftToNewQuestionInput(draft)], {
+      learnLang: lang,
+      systemLang: settings.systemLang,
+      knownSenseIds,
+      source: 'manual',
+    })
     if (!result.ok) {
-      setIssues(result.issues.map((i) => ({ ...i, path: i.path.replace(/^第 1 題 · /, '') })))
-      setMessage(undefined)
-      return
+      return {
+        ok: false,
+        issues: result.issues.map((i) => ({ ...i, path: i.path.replace(/^第 1 題 · /, '') })),
+      }
     }
-    onAdd(result.questions)
-    setIssues([])
-    setMessage(m.added)
-    setPrompt('')
-    setInstruction('')
-    setExtraHint('')
-    setOptions(['', '', '', ''])
-    setCorrect(0)
-    setCorrects([])
-    setAnswer('')
-    setAlternatives('')
-    setExplanation('')
+    return { ok: true, question: result.questions[0] }
   }
 
   return (
-    <form className="manual-composer" onSubmit={submit}>
-      <div className="pills" role="radiogroup" aria-label={m.types}>
-        {QUESTION_TYPES.map((t) => (
-          <button key={t} type="button" role="radio" aria-checked={type === t} className={type === t ? 'pill active' : 'pill'} onClick={() => setType(t)}>
-            {typeLabels[t]}
-          </button>
-        ))}
-      </div>
-
-      <label className="field">
-        <span className="field-label">
-          {type === 'fill_in_blank' ? m.blankClue(languageName(settings.systemLang)) : m.textField(type === 'transform', languageName(settings.systemLang))}
-        </span>
-        <input
-          value={instruction}
-          placeholder={type === 'fill_in_blank' ? m.blankClueHint : type === 'transform' ? m.instructionHint : m.hintHint}
-          required={type === 'fill_in_blank'}
-          onChange={(e) => setInstruction(e.target.value)}
-        />
-      </label>
-
-      {type === 'fill_in_blank' && (
-        <label className="field">
-          <span className="field-label">{m.extraHint(languageName(settings.systemLang))}</span>
-          <input value={extraHint} placeholder={m.hintHint} onChange={(e) => setExtraHint(e.target.value)} />
-        </label>
-      )}
-
-      <div className="field">
-        <span className="field-label">
-          {m.promptField(type === 'transform', languageName(learn))}
-          {type === 'fill_in_blank' && (
-            <button type="button" className="link small" onMouseDown={(e) => e.preventDefault()} onClick={blankSelection}>
-              {m.blank}
-            </button>
-          )}
-        </span>
-        <textarea
-          ref={promptRef}
-          rows={3}
-          lang={learn}
-          required
-          value={prompt}
-          aria-label={m.prompt}
-          placeholder={type === 'fill_in_blank' ? m.blankHint : ''}
-          onChange={(e) => setPrompt(e.target.value)}
-        />
-      </div>
-
-      {(type === 'mcq' || type === 'multi_select') && (
-        <fieldset className="field mcq-options">
-          <legend className="field-label">{type === 'multi_select' ? m.optionsMulti : m.optionsOne}</legend>
-          {options.map((o, i) => (
-            <div key={i} className="mcq-option">
-              {type === 'multi_select' ? (
-                <input
-                  type="checkbox"
-                  checked={corrects.includes(i)}
-                  onChange={() => setCorrects((cur) => (cur.includes(i) ? cur.filter((x) => x !== i) : [...cur, i].sort((a, b) => a - b)))}
-                  aria-label={m.isCorrect(i + 1)}
-                />
-              ) : (
-                <input type="radio" name="correct" checked={correct === i} onChange={() => setCorrect(i)} aria-label={m.isCorrect(i + 1)} />
-              )}
-              <input
-                lang={learn}
-                value={o}
-                aria-label={m.option(i + 1)}
-                onChange={(e) => setOptions(options.map((x, j) => (j === i ? e.target.value : x)))}
-              />
-              {options.length > 2 && (
-                <button
-                  type="button"
-                  className="icon-button"
-                  aria-label={m.removeOption(i + 1)}
-                  onClick={() => {
-                    setOptions(options.filter((_, j) => j !== i))
-                    setCorrect((c) => (c === i ? 0 : c > i ? c - 1 : c))
-                    setCorrects((cur) => cur.filter((x) => x !== i).map((x) => (x > i ? x - 1 : x)))
-                  }}
-                >
-                  <Icon name="close" size={14} />
-                </button>
-              )}
-            </div>
-          ))}
-          {options.length < 6 && (
-            <button type="button" className="link small" onClick={() => setOptions([...options, ''])}>
-              {m.addOption}
-            </button>
-          )}
-        </fieldset>
-      )}
-
-      {type === 'transform' && (
-        <label className="field">
-          <span className="field-label">{m.answerField}</span>
-          <input lang={learn} required value={answer} onChange={(e) => setAnswer(e.target.value)} />
-        </label>
-      )}
-
-      {(type === 'fill_in_blank' || type === 'transform') && (
-        <label className="mastered-toggle">
-          <input type="checkbox" checked={multi} onChange={(e) => setMulti(e.target.checked)} />
-          {m.multiToggle}
-        </label>
-      )}
-      {multi && (type === 'fill_in_blank' || type === 'transform') && (
-        <label className="field">
-          <span className="field-label">{m.alternatives}</span>
-          <textarea rows={2} lang={learn} value={alternatives} onChange={(e) => setAlternatives(e.target.value)} />
-        </label>
-      )}
-
-      <label className="field">
-        <span className="field-label">{m.explanationField}</span>
-        <input value={explanation} onChange={(e) => setExplanation(e.target.value)} />
-      </label>
-
-      <div className="field">
-        <span className="field-label">{m.sense}</span>
-        <Select
-          value={senseId}
-          onChange={setSenseId}
-          ariaLabel={m.senseLabel}
-          options={[{ value: NO_SENSE, label: m.unset }, ...senses.map((c) => ({ value: c.id, label: c.label, hint: c.subtitle }))]}
-        />
-      </div>
-
-      <div className="row">
-        <button className="primary" type="submit">
-          {m.addToBatch}
-        </button>
-      </div>
-      {message && (
-        <p className="message" role="status">
-          {message}
-        </p>
-      )}
-      <IssueList issues={issues} />
-    </form>
+    <QuestionForm
+      lang={lang}
+      graph={graph}
+      settings={settings}
+      initialDraft={emptyQuestionDraft()}
+      build={build}
+      onSubmit={(q) => onAdd([q])}
+      submitLabel={m.addToBatch}
+      resetOnSubmit
+      submittedMessage={m.added}
+    />
   )
 }

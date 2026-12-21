@@ -6503,6 +6503,7 @@ button.danger {
 }
 
 .qbank-row {
+  overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   background: var(--bg-surface);
@@ -6523,18 +6524,40 @@ button.danger {
   gap: var(--space-3);
   align-items: center;
   justify-content: space-between;
+  min-height: 4.75rem;
   padding: var(--space-3) var(--space-4);
+  transition: background 0.15s var(--ease);
+}
+
+.qbank-row-main:hover {
+  background: var(--bg-hover);
 }
 
 .qbank-row-trigger {
   flex: 1 1 20rem;
   min-width: 0;
+  display: grid;
+  grid-template-columns: 10.5rem minmax(0, 1.35fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+  justify-items: start;
   padding: 0;
   border: none;
+  border-radius: var(--radius-sm);
   background: transparent;
   color: inherit;
+  font-weight: 400;
   text-align: left;
   cursor: pointer;
+}
+
+.qbank-row-trigger:hover:not(:disabled) {
+  background: transparent;
+  border-color: transparent;
+}
+
+.qbank-row-trigger:active:not(:disabled) {
+  transform: none;
 }
 
 .qbank-row-badges {
@@ -6542,17 +6565,50 @@ button.danger {
   flex-wrap: wrap;
   gap: 6px;
   align-items: center;
-  margin-bottom: 4px;
+  max-height: 3.1rem;
+  overflow: hidden;
+}
+
+.qbank-prompt,
+.qbank-hint {
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
 }
 
 .qbank-prompt {
   margin: 0;
   font-size: 0.96rem;
+  font-weight: 500;
   line-height: 1.5;
 }
 
 .qbank-hint {
-  margin: 3px 0 0;
+  margin: 0;
+  line-height: 1.45;
+}
+
+.qbank-row-trigger[aria-expanded='true'] .qbank-row-badges {
+  max-height: none;
+  overflow: visible;
+}
+
+.qbank-row-trigger[aria-expanded='true'] .qbank-prompt,
+.qbank-row-trigger[aria-expanded='true'] .qbank-hint {
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+
+@media (max-width: 760px) {
+  .qbank-row-main {
+    min-height: 0;
+  }
+
+  .qbank-row-trigger {
+    grid-template-columns: 1fr;
+    gap: var(--space-1);
+  }
 }
 
 .qbank-detail {
@@ -6562,6 +6618,14 @@ button.danger {
   padding: var(--space-3) var(--space-4);
   border-top: 1px solid var(--border-subtle);
   background: var(--bg-subtle);
+}
+
+.qbank-detail-head {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  justify-content: space-between;
 }
 
 .qbank-detail p {
@@ -6609,6 +6673,35 @@ button.danger {
   min-height: 0;
   padding: var(--space-4) var(--space-5);
   overflow-y: auto;
+}
+
+/* 預覽疊在新增／編輯視窗上面 */
+.question-preview-backdrop {
+  z-index: 70;
+}
+
+.question-preview-backdrop .qbank-add-modal {
+  width: min(44rem, 100%);
+}
+
+.qbank-delete-confirm {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+  align-items: center;
+  padding: var(--space-2) var(--space-3);
+  border: 1px solid color-mix(in srgb, var(--danger) 45%, transparent);
+  border-radius: var(--radius-md);
+  background: color-mix(in srgb, var(--danger) 10%, transparent);
+}
+
+.qbank-delete-confirm p {
+  flex: 1 1 14rem;
+}
+
+.qbank-detail-actions {
+  display: flex;
+  gap: var(--space-2);
 }
 
 /* ---------- 全站反白選取浮動工具列（SelectionActions） ---------- */

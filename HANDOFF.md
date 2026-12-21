@@ -2,6 +2,9 @@
 
 ## Snapshot
 
+- 2026-12-21：英文筆記新增 2,515 詞，114 詞待確認關係後匯入 vault/English-Note-114.json。
+
+- 2026-12-21：題庫可以**編輯、刪除、預覽**題目，列表改為桌面固定三欄 Grid＋收合固定兩行 `...` 等高（展開完整顯示）、移除膠囊形 hover 底色。手動新增與編輯視窗已抽成共用表單 `QuestionForm`（`shared/questionEdit.ts`，統一用 `WordSensePicker` 多選詞彙與預覽）；編輯走 `/api/import` 覆蓋同 ID，刪除是 `POST /api/questions/delete`（`shared/deleteQuestion.ts`，題目與進度一起刪，先 dryRun 確認）；預覽（`QuestionPreview`，用 `ExerciseCard`，不記錄）放在題庫展開區、共用表單與待匯入清單。lint、build、`npm test`（46 檔 / 326 測試）通過；**瀏覽器實機與 375px 尚未驗證**（本機 Chrome 未開 remote debugging）。真實 Vault 的 `q.id.ai.7f09d0ce`（menggerakkan）已補必要線索。
 - 2026-12-20：AI 出題的原始素材改放目標詞彙上方並加大；「要考的詞」統一為「目標詞彙」，題目／卡片的數量欄改稱數量上限。暫存 Vault 驗證桌面與手機版素材欄，以及僅填素材時的 Prompt；手機上的多答案說明另調整為可換行。
 - 2026-12-20：調整詞義卡的關係預覽堆疊順序與多義導覽狀態圓點；狀態與操作放上排（操作靠右），熟練度與下次複習時間放下排，中間加細分隔線。暫存 Vault 的範例卡已開啟，但因範例詞義鎖定，尚未實際驗證關係預覽及桌面／375px 版面；完整測試預設並行時 `vaultCache.test.ts` 快取啟用測試失敗，單獨及完整測試單 worker 執行均通過。
 - 2026-12-19：盤點相鄰 repo 的 Agent 指引及 Ludwigia Toolkit 的 AGENTS 範本；Noema、Ludwigia 與範本加入第二次執行類似流程時重用或建立 workflow／skill 的規則。跨 repo 文件同步 workflow 與 Slurm skill 存在多份，尚未逐份比對或整合；既有權限與專案護欄應保留。
@@ -29,4 +32,4 @@
 
 - `.env.local` 指向 `../Noema-Vault`；手動測試用暫存 Vault（`NOEMA_VAULT=<暫存路徑> npm run dev`），避免影響使用者資料。
 
-- 作者提過、還沒排的：題目的編輯與刪除、光譜型詞的排列、對話裡的單字一鍵加成字卡、中韓印的台詞與文法課程、第二個故事。
+- 作者提過、還沒排的：光譜型詞的排列、對話裡的單字一鍵加成字卡、中韓印的台詞與文法課程、第二個故事。
