@@ -24,7 +24,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 - 開發時 Vite（:5173）把 `/api` 轉到本機伺服器；`npm start` 時伺服器同時提供 `dist/` 與 `/api`。
 - 伺服器只綁 `127.0.0.1`，不對外開放。
 - 沒有登入，所以 `/api` 有守門（`server/localGuard.ts`）：POST 一定要 `Content-Type: application/json`（別的網站不能免預檢送出寫入請求）；Host 與 Origin 只能是 localhost、`*.localhost`、IP 位址或 `NOEMA_ALLOWED_HOSTS` 列出的名稱（擋 DNS rebinding）；`Sec-Fetch-Site: cross-site` 一律拒絕。原理見 [local-api-security.md](../tech/local-api-security.md)。
-- 每次 API 請求都從磁碟重新載入 Vault，所以在外部 `git pull` 或手改 Vault 後，重新整理頁面就會反映。寫入操作由 `Vault.exclusive` 排隊執行。
+- 本機伺服器預設快取 Vault 並監看檔案變更，`NOEMA_CACHE=0` 可停用快取。伺服器的寫入操作由 `Vault.exclusive` 排隊執行。複習頁另以[前端佇列](../tech/optimistic-update.md)依序送出評分。
 
 ## API
 
@@ -44,7 +44,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/senses/delete-many` | 一次刪好幾個意思（卡庫批次刪除）：`{ senseIds, dryRun? }`，規則同上，整批一次寫入（`deleteSenses`）；`impact` 的關係、題目只算一次，`lexemesDeleted` 是整個詞一起刪的數目；有一個 ID 找不到就整批不刪、回 404 |
 | POST | `/api/questions/delete` | 刪除題目：`{ questionIds, dryRun? }`，題目檔與它的複習進度一起刪；文章、集數與複習紀錄不動（題目自己記 `passageId`／`episodeId`，沒有別的內容以 ID 參照題目；`shared/deleteQuestion.ts`）。`dryRun` 只回傳影響（`impact.reviewStates`）；有一個 ID 找不到就整批不刪、回 404。編輯題目不另開入口，走 `/api/import`（`resolutions: incoming`） |
 | POST | `/api/senses/merge` | 合併同一個詞的兩個意思：`{ sourceId, targetId, dryRun? }`，`sourceId` 拿掉、併進 `targetId`（規則見 data-model-spec〈合併同一個詞的兩個意思〉，`shared/mergeSenses.ts`）。`dryRun` 只回傳影響；不同詞或同一個意思回 400、找不到回 404 |
-| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, grade, anchor? }`（`itemType` 為 `sense`、`symbol` 或 `question`；`grade` 1 忘了、2 困難、3 記得、4 簡單），回傳新的 Review State |
+| POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, grade, anchor?, guard? }`（`itemType` 為 `sense`、`symbol` 或 `question`；`grade` 1 忘了、2 困難、3 記得、4 簡單），回傳新的 Review State。選填 `guard: { at, previous }` 供[背景評分](../tech/optimistic-update.md)重送去重，前次時間不符回 409 |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
 | POST | `/api/ai/questions` | 用 LLM API 出題：`{ senseIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |
 | POST | `/api/ai/explain` | 作答後的 AI 解析：`{ question, passage?, userAnswer?, correct?, systemLang, followup? }`（題目可以還沒存），回傳 Markdown `{ explanation, reply }`，**不寫入**；錯誤碼同上（[ai-provider-spec.md](ai-provider-spec.md)〈題目解析與類似題〉） |

@@ -44,6 +44,18 @@ afterEach(async () => {
 })
 
 describe('Vault 匯入/匯出', () => {
+  it('背景評分重送只寫一次，過期的另一筆回 409', async () => {
+    await post('/api/import', { file: await sampleFile() })
+    const body = { itemType: 'sense', itemId: 'sense.id.nasi.cooked', grade: 3,
+      guard: { at: '2026-12-20T12:30:00.000Z', previous: null } }
+    const first = await post('/api/review', body)
+    expect(first.json.lastReviewedAt).toBe(body.guard.at)
+    expect(await post('/api/review', body)).toEqual(first)
+    body.guard.at = '2026-12-21T12:30:00.000Z'
+    expect((await post('/api/review', body)).status).toBe(409)
+    expect(await vault.loadReviewLog()).toHaveLength(1)
+  })
+
   it('複習逐筆記錄日期、評分與首次學習，且不進內容匯出', async () => {
     await post('/api/import', { file: await sampleFile() })
     const item = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }

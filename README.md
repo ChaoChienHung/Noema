@@ -52,6 +52,7 @@ noema/
 ├── server/                    # 本機 API 伺服器（Hono）與 Vault 檔案存取
 ├── shared/                    # 前後端共用：schema、交換格式、SRS、語言註冊表
 ├── content/                   # 內容包（交換格式 JSON），可直接匯入；stories/ 是故事，languages/<lang>/ 是各語言的課程
+├── tools/                     # Noema CLI 與資料遷移工具
 ├── tests/                     # 自動化測試（`npm test`）
 ├── vault/                     # 預設 Vault（個人資料，不提交；首次執行時建立）
 │
@@ -86,6 +87,27 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 ```
 
 用手機連（同一個網路，例如手機開熱點、電腦連上）：跑 `npm run dev:lan`，手機瀏覽器開 Vite 印出的 `Network: http://<電腦區網 IP>:5173/`。API 伺服器仍只聽 `127.0.0.1`，手機的 `/api` 由 Vite 轉發，不需要 CORS。沒有登入機制，同一網路上的人都能讀寫 Vault，只在自己的熱點或信任的網路使用；外出連線（Tailscale）見 `TODO.md` 的 Discussion。
+
+### Noema CLI
+
+在專案根目錄執行。CLI 讀取已初始化的 Vault，依序採用 `--vault PATH`、`NOEMA_VAULT`（含 `.env.local`、`.env`）、`./vault`。結果為 JSON，錯誤寫入 stderr 並以非零狀態結束。寫入前先停止其他寫入操作，CLI 與伺服器不共用寫入佇列。
+
+```bash
+npm run -s noema -- help
+npm run -s noema -- stats
+npm run -s noema -- validate
+npm run -s noema -- search calm --lang en
+npm run -s noema -- add calm --lang en --definition peaceful --example "Stay calm."
+npm run -s noema -- import notes.json --dry-run
+npm run -s noema -- import notes.json --write
+npm run -s noema -- enrich --missing translation --lang en --system zh-Hant --limit 10
+npm run -s noema -- enrich --sense "$SENSE_ID" --system zh-Hant
+npm run -s noema -- enrich --sense "$SENSE_ID" --system zh-Hant --definition 平靜的 --write
+```
+
+- `add`、`import`、補定義預設只預覽，加 `--write` 才儲存。`add` 的定義用學習語言，省略會建立待補卡。已有同名詞時可用交換檔新增詞義。
+- `import` 接受 Noema 交換格式 JSON。預覽檢查 `report.conflicts` 和 `adoptedForms`（會改接關係的佔位詞）。同 ID 有衝突會拒絕整批寫入。
+- `enrich` 預設系統語言為繁中。從查詢結果取詞義 ID 作為 `SENSE_ID`，只給 ID 可取得填寫提示詞，提供定義可補缺，不會覆蓋已有定義。CLI 不會呼叫外部 AI。
 
 ## AI 模式
 

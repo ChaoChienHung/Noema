@@ -5,7 +5,7 @@ import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { GRADE_BUTTONS, GRADE_LABELS, MAX_MASTERY_LEVEL, masteryOf, review, toDateString, type Grade } from '../../shared/srs.ts'
 import { CORRECT_GRADE, WRONG_GRADE, questionExercise, symbolExercise } from '../../shared/exercise.ts'
-import { api, ApiError } from '../api.ts'
+import type { SubmitReview } from '../reviewWrites.ts'
 import { SenseGroup } from '../components/WordDetail.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
@@ -100,6 +100,7 @@ interface Props {
   updateSettings: UpdateSettings
   /** 右邊篩選欄的位置：題型篩選、統計與今天的進度放這裡 */
   railSlot?: HTMLElement | null
+  submitReview: SubmitReview
   onChange: () => Promise<void>
   onOpenPacks: () => void
   onOpenWords: () => void
@@ -126,7 +127,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 複習模式（單題流）：一題一題依記憶排程（FSRS）複習單字卡、選擇題、填空題、句子改寫與字母。
  * 卡片剛升到已熟練（熟練度 6）時提示一下；已熟練只是標記，照樣排程。
  */
-export function ReviewView({ graph, queue, progress, settings, updateSettings, railSlot, onChange, onOpenPacks, onOpenWords }: Props) {
+export function ReviewView({ graph, queue, progress, settings, updateSettings, railSlot, submitReview, onChange, onOpenPacks, onOpenWords }: Props) {
   const m = useMessages(M)
   const FILTER_LABELS = m.filters
   const gradeLabels = useMessages(GRADE_LABELS)
@@ -137,11 +138,11 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   /** 評分後這張卡正在滑出去（動畫播完才換下一張） */
   const [leaving, setLeaving] = useState(false)
   const [busy, setBusy] = useState(false)
-  const [error, setError] = useState<string>()
   /** 剛升到已熟練的項目：提示一下 */
   const [ask, setAsk] = useState<{ label: string }>()
   /** 練習題按「檢查」後鎖定在畫面上看解析，同時立刻同步進度；按繼續才解除 */
   const [pinned, setPinned] = useState<ReviewItem>()
+  const [pinnedVariant, setPinnedVariant] = useState(0)
 
   const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords } = queue
   // 題型篩選（多選）：只列有題目的題型；沒存是全部題型
@@ -193,28 +194,18 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
 
   const rate = useCallback(
     async (grade: Grade) => {
-      if (!item || busy) return
+      if (!item || busy || current?.kind !== 'sense') return
       setBusy(true)
-      try {
-        // 送出評分的同時讓卡片滑出去；兩個都完成才換下一張（新卡用 key 重新掛上，從右邊滑進來）
-        const isCard = currentType === 'sense'
-        setLeaving(isCard)
-        const [next] = await Promise.all([
-          api.review(item.itemType, item.itemId, grade, settings.reviewAnchor),
-          isCard ? wait(LEAVE_MS) : undefined,
-        ])
-        noteMastered(next)
-        setError(undefined)
-        await onChange()
-        setRevealed(false)
-      } catch (err) {
-        setError(err instanceof ApiError ? err.message : String(err))
-      } finally {
-        setBusy(false)
-        setLeaving(false)
-      }
+      setPinned(current)
+      setLeaving(true)
+      noteMastered(submitReview(item, previous, grade, settings.reviewAnchor))
+      await wait(LEAVE_MS)
+      setRevealed(false)
+      setPinned(undefined)
+      setBusy(false)
+      setLeaving(false)
     },
-    [item, busy, onChange, noteMastered, settings.reviewAnchor, currentType],
+    [item, busy, current, previous, submitReview, noteMastered, settings.reviewAnchor],
   )
 
   useEffect(() => {
@@ -363,7 +354,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   }
 
   if (current.kind === 'symbol' || current.kind === 'question') {
-    const previousReps = previous?.reps ?? 0
+    const previousReps = pinned ? pinnedVariant : previous?.reps ?? 0
     const exercise =
       current.kind === 'symbol'
         ? symbolExercise(current.symbol, graph.content.symbols, previousReps, settings.systemLang)
@@ -375,21 +366,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           <ExerciseCard
             key={`${current.kind}-${currentId}`}
             exercise={exercise}
-            busy={busy}
             onAnswered={(correct) => {
-              // 鎖定目前這題讓回饋留在畫面上，同時立即寫入並刷新 App 進度，
-              // 避免沒按繼續就切去其他分頁、回來後又重新問同一題。
+              setPinnedVariant(previousReps)
               setPinned(current)
-              setBusy(true)
-              api
-                .review(item.itemType, item.itemId, correct ? CORRECT_GRADE : WRONG_GRADE, settings.reviewAnchor)
-                .then(async (next) => {
-                  setError(undefined)
-                  noteMastered(next)
-                  await onChange()
-                })
-                .catch((err) => setError(err instanceof ApiError ? err.message : String(err)))
-                .finally(() => setBusy(false))
+              noteMastered(submitReview(item, previous, correct ? CORRECT_GRADE : WRONG_GRADE, settings.reviewAnchor))
             }}
             onNext={() => setPinned(undefined)}
             coach={
@@ -411,7 +391,6 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         ) : (
           <p className="muted">{m.noExercise}</p>
         )}
-        {error && <p className="error-text">{error}</p>}
       </section>
     )
   }
@@ -522,7 +501,6 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           {m.reveal} <kbd>Space</kbd>
         </button>
       )}
-      {error && <p className="error-text">{error}</p>}
     </section>
   )
 }

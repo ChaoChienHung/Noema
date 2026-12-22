@@ -407,6 +407,12 @@ export class Vault {
     return run
   }
 
+  /** 唯讀開啟前檢查，避免 CLI 預覽建立或遷移 Vault。 */
+  async requireCurrentVersion(): Promise<void> {
+    const header = vaultHeaderSchema.safeParse(await readJson(path.join(this.root, 'vault.json')))
+    if (!header.success || header.data.version !== VAULT_VERSION) throw new Error('請先用 Noema 初始化或升級 Vault')
+  }
+
   /** Vault 不存在就建立；已存在就檢查格式版本（2、3 會升到目前的版本，更新的版本不能開）。 */
   async init(): Promise<void> {
     const headerFile = path.join(this.root, 'vault.json')

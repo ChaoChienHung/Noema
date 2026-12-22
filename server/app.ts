@@ -47,6 +47,7 @@ const importBodySchema = z.object({
 })
 
 const reviewBodySchema = z.object({
+  guard: z.object({ at: z.iso.datetime(), previous: z.string().nullable() }).optional(),
   itemType: z.enum(REVIEW_ITEM_TYPES),
   itemId: z.string(),
   /** 1 忘了、2 困難、3 記得、4 簡單 */
@@ -142,6 +143,7 @@ const SM = defineMessages({
     noRelation: '找不到這條關係',
     badPractice: '練習紀錄格式錯誤',
     noPractice: (id: string) => `找不到練習紀錄 ${id}`,
+    staleReview: '此項目的進度已變更，請重新同步。',
     noItem: (type: string, id: string) => `找不到 ${type} ${id}`,
     mergeMissing: '找不到要合併的詞',
     mergeSame: '不能和自己合併',
@@ -168,6 +170,7 @@ const SM = defineMessages({
     noRelation: 'Relation not found',
     badPractice: 'Malformed practice session',
     noPractice: (id: string) => `Practice session not found: ${id}`,
+    staleReview: 'This review has changed. Please resync.',
     noItem: (type: string, id: string) => `Not found: ${type} ${id}`,
     mergeMissing: 'Word to merge not found',
     mergeSame: "A word can't be merged with itself",
@@ -726,7 +729,13 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const item = { itemType, itemId }
       const key = reviewKey(item)
       const previous = progress.find((s) => reviewKey(s) === key)
-      const now = new Date()
+      const { guard } = body.data
+      // 同一筆已寫入但回應遺失時，重送只回傳已存結果。
+      if (guard && previous?.lastReviewedAt === guard.at) return c.json(previous)
+      if (guard && (previous?.lastReviewedAt ?? null) !== guard.previous) {
+        return c.json({ error: t(c).staleReview }, 409)
+      }
+      const now = guard ? new Date(guard.at) : new Date()
       const history = await vault.loadReviewLog()
       const next = review(previous, item, grade, now, anchor)
       await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])

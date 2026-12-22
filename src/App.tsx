@@ -10,6 +10,7 @@ import { UiLangProvider } from './components/UiLangProvider.tsx'
 import { THEMES, useSettings, type Settings, type Theme } from './settings.ts'
 import { activeLangs, contentLangs, defaultLang } from './langs.ts'
 import { FilterPicker } from './components/FilterPicker.tsx'
+import { ReviewWrites, overlay } from './reviewWrites.ts'
 import { buildQueue } from './reviewQueue.ts'
 import { WordsView } from './modules/WordsView.tsx'
 import { QuestionBankView } from './modules/QuestionBankView.tsx'
@@ -73,6 +74,7 @@ const M = defineMessages({
     close: '關閉',
     cause: '可能原因：',
     fix: '怎麼修：',
+    savingReviews: '複習進度尚未同步', retryReview: '重試', skipReview: '放棄這一筆並重新同步',
     reload: '重新載入',
     loading: '載入中…',
     unreadable: (n: number) => (
@@ -123,6 +125,7 @@ const M = defineMessages({
     close: 'Close',
     cause: 'Likely cause: ',
     fix: 'How to fix: ',
+    savingReviews: 'Review changes pending', retryReview: 'Retry', skipReview: 'Discard this rating and resync',
     reload: 'Reload',
     loading: 'Loading…',
     unreadable: (n: number) => (
@@ -162,6 +165,20 @@ const THEME_ICONS: Record<Theme, IconName> = { system: 'monitor', light: 'sun', 
 export function App() {
   const [tab, setTab] = useState<PageId>(HOME_TAB)
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
+  const [sync, setSync] = useState<{ pending: number; error?: string }>({ pending: 0 })
+  const [writes] = useState(() => new ReviewWrites(
+    state => setSnapshot(old => old && { ...old, progress: overlay(old.progress, [state]) }),
+    (pending, error) => setSync({ pending, error }),
+  ))
+  useEffect(() => {
+    if (!sync.pending) return
+    const warn = (event: BeforeUnloadEvent) => {
+      event.preventDefault()
+      event.returnValue = true
+    }
+    window.addEventListener('beforeunload', warn)
+    return () => window.removeEventListener('beforeunload', warn)
+  }, [sync.pending])
   const [error, setError] = useState<ApiError>()
   const [helpOpen, setHelpOpen] = useState(false)
   const [rawSettings, updateSettings] = useSettings()
@@ -169,9 +186,10 @@ export function App() {
   // 右邊的篩選欄：語言＋這一頁自己的篩選（頁面用 portal 放進 railSlot）
   const [railSlot, setRailSlot] = useState<HTMLDivElement | null>(null)
   const [today] = useState(() => toDateString(new Date()))
-  const graph = useMemo(() => (snapshot ? new ContentGraph(snapshot.content) : undefined), [snapshot])
+  const content = snapshot?.content
+  const graph = useMemo(() => content && new ContentGraph(content), [content])
   // 同時學好幾個語言：語言篩選（複習、卡庫、內容共用）與只能選一個語言時的預設
-  const available = useMemo(() => (snapshot ? contentLangs(snapshot.content) : []), [snapshot])
+  const available = useMemo(() => (content ? contentLangs(content) : []), [content])
   const settings: Settings = useMemo(
     () => ({ ...rawSettings, langs: activeLangs(rawSettings, available), lastLang: defaultLang(rawSettings, available) }),
     [rawSettings, available],
@@ -196,12 +214,19 @@ export function App() {
 
   const reload = useCallback(async () => {
     try {
-      setSnapshot(await api.loadVault())
+      // 讀取期間若已有評分落盤，舊快照可能缺那一筆。
+      let revision = writes.revision
+      let fresh = await api.loadVault()
+      while (revision !== writes.revision) {
+        revision = writes.revision
+        fresh = await api.loadVault()
+      }
+      setSnapshot({ ...fresh, progress: overlay(fresh.progress, writes.pending()) })
       setError(undefined)
     } catch (err) {
       setError(err instanceof ApiError ? err : new ApiError(String(err)))
     }
-  }, [])
+  }, [writes])
 
   useEffect(() => {
     let cancelled = false
@@ -302,6 +327,13 @@ export function App() {
           <div className="page-actions" ref={setActionsSlot} />
         </header>
 
+        {sync.error && (
+          <section role="alert" className="panel error">
+            <p>{m.savingReviews} ({sync.pending}) · {writes.pending()[0]?.itemId} · {sync.error}</p>
+            <button onClick={writes.retry}>{m.retryReview}</button>
+            <button onClick={() => { writes.skipFailed(); void reload() }}>{m.skipReview}</button>
+          </section>
+        )}
         {error && (
           <section className="panel error">
             <p>{error.message}</p>
@@ -352,6 +384,7 @@ export function App() {
             )}
             {snapshot && graph && queue && tab === 'review' && (
               <ReviewView
+                submitReview={writes.submit}
                 railSlot={railSlot}
                 updateSettings={updateSettings}
                 graph={graph}

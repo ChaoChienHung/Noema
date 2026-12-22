@@ -45,7 +45,7 @@ async function request<T>(url: string, init?: RequestInit): Promise<T> {
   } catch {
     throw new ApiError(messagesFor(M, apiLang).offline)
   }
-  const body = await res.json().catch(() => ({}))
+  const body = await res.json().catch(() => ({})) as { error?: string; issues?: ValidationIssue[]; report?: MergeReport; reply?: string }
   // 伺服器的錯誤訊息只寫中文一份；英文介面在這裡翻（shared/issueText.ts）
   if (!res.ok) throw new ApiError(localizeText(body.error ?? `HTTP ${res.status}`, apiLang), localizeIssues(body.issues ?? [], apiLang), body.report, body.reply)
   return body as T
@@ -174,8 +174,13 @@ export const api = {
   /** 延伸練習（Mode B／C）：只回傳題目，作答後勾選要存的再走 importContent */
   aiSimilar: (body: SimilarRequest) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/similar', body),
 
-  review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor) =>
-    postJson<ReviewState>('/api/review', { itemType, itemId, grade, anchor }),
+  review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor,
+    guard?: { at: string; previous: string | null }) =>
+    request<ReviewState>('/api/review', {
+      method: 'POST', headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ itemType, itemId, grade, anchor, guard }),
+      signal: guard ? AbortSignal.timeout(15000) : undefined,
+    }),
 
   savePracticeSession: (session: {
     mode: PracticeMode
