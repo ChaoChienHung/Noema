@@ -2,7 +2,9 @@
 
 ## Snapshot
 
-- 2026-12-22：複習改樂觀更新與背景佇列（docs/tech/optimistic-update.md），桌面與 375px 延遲 9 秒仍能立即換題。lint、build 通過，完整測試單 worker 331 項通過；並行時 vaultCache 快取啟用測試曾失敗。
+- 2026-12-22：卡庫與題庫統一顯示「已鎖定」，保留缺漏提示。
+
+- 2026-12-22：複習改樂觀更新與背景佇列（docs/tech/optimistic-update.md），桌面與 375px 延遲 9 秒仍能立即換題。lint、build 通過，單 worker 331 項通過；並行時 vaultCache 快取啟用測試曾失敗。
 
 - 2026-12-21：CLI 見 README。英文筆記新增 2,629 詞、3,515 卡，改接 81 詞，本批僅保留 GRE（181 卡）。
 

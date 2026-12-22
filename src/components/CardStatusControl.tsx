@@ -5,16 +5,14 @@ import { senseCardState, type CardState } from '../../shared/cardState.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { MASTERY_DEFAULT_STABILITY, masteryOf, MAX_MASTERY_LEVEL } from '../../shared/srs.ts'
 import { api, ApiError } from '../api.ts'
-import { nextReviewLabel, STATUS_LABELS, statusOf, type CardStatus } from '../cardStatus.ts'
+import { CARD_STATE_LABELS, nextReviewLabel, STATUS_LABELS, questionStatus, type CardStatus } from '../cardStatus.ts'
 import { Select } from './Select.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    reviewing: '複習中',
-    archived: '封存',
+    ...CARD_STATE_LABELS['zh-Hant'],
     resumeHint: '加入複習後接著原本的進度',
-    lockedMissing: '鎖定 · 缺資料',
     afterFillResume: '補齊後接著原本的排程',
     afterFillArchived: '補齊後可以加入複習',
     start: '加入複習',
@@ -30,10 +28,8 @@ const M = defineMessages({
     levelMaxHint: (days: number) => `已熟練 · ${days} 天後`,
   },
   en: {
-    reviewing: 'Reviewing',
-    archived: 'Archived',
+    ...CARD_STATE_LABELS.en,
     resumeHint: 'Picks up its progress when added back',
-    lockedMissing: 'Locked · missing data',
     afterFillResume: 'Resumes its schedule once filled in',
     afterFillArchived: 'Can be added to review once filled in',
     start: 'Add to review',
@@ -54,7 +50,7 @@ interface Props {
   item: { itemType: ReviewState['itemType']; itemId: string }
   state?: ReviewState
   today: string
-  /** 缺系統語言定義（單字卡才有） */
+  /** 缺系統語言的定義或題目說明 */
   locked?: boolean
   onChange: () => Promise<void>
   /** 放在動作列最右邊的其他動作（例：單字卡的刪除這個意思） */
@@ -67,9 +63,9 @@ interface Props {
 function senseLabels(state: ReviewState | undefined, missing: boolean, today: string, lang: UiLang) {
   const m = messagesFor(M, lang)
   const status = senseCardState(state, missing)
-  if (status === 'reviewing') return { status, label: m.reviewing, next: nextReviewLabel(state, today, false, lang) }
-  if (status === 'archived') return { status, label: m.archived, next: state ? m.resumeHint : undefined }
-  return { status, label: m.lockedMissing, next: state && !state.archived ? m.afterFillResume : m.afterFillArchived }
+  if (status === 'reviewing') return { status, next: nextReviewLabel(state, today, false, lang) }
+  if (status === 'archived') return { status, next: state ? m.resumeHint : undefined }
+  return { status, next: state && !state.archived ? m.afterFillResume : m.afterFillArchived }
 }
 
 /**
@@ -84,8 +80,8 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   const sense = item.itemType !== 'question' ? senseLabels(state, !!locked, today, lang) : undefined
-  const status: CardState | CardStatus = sense ? sense.status : statusOf(state)
-  const label = sense ? sense.label : messagesFor(STATUS_LABELS, lang)[statusOf(state)]
+  const status: CardState | CardStatus = sense?.status ?? questionStatus(state, !!locked)
+  const label = status === 'locked' ? m.locked : messagesFor(STATUS_LABELS, lang)[status]
   const next = sense ? sense.next : nextReviewLabel(state, today, locked, lang)
   const level = masteryOf(state)
 

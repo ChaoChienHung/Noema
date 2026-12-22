@@ -29,7 +29,7 @@ import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    states: { all: '全部', locked: '鎖定', archived: '封存', reviewing: '複習中', due: '今天到期' } as Record<StateFilter, string>,
+    states: { all: '全部', ...CARD_STATE_LABELS['zh-Hant'], due: '今天到期' } as Record<StateFilter, string>,
     masteries: {
       all: '全部',
       '0': 'Lv.0（未複習）',
@@ -90,11 +90,10 @@ const M = defineMessages({
     masteredChip: '已熟練',
     count: (n: number) => (n ? `（${n}）` : ''),
     deselect: '取消選取',
-    missing: '缺資料',
     due: '今天到期',
   },
   en: {
-    states: { all: 'All', locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today' } as Record<StateFilter, string>,
+    states: { all: 'All', ...CARD_STATE_LABELS.en, due: 'Due today' } as Record<StateFilter, string>,
     masteries: {
       all: 'All',
       '0': 'Lv.0 (Unreviewed)',
@@ -155,7 +154,6 @@ const M = defineMessages({
     masteredChip: 'Mastered',
     count: (n: number) => (n ? ` (${n})` : ''),
     deselect: 'Clear selection',
-    missing: 'Missing data',
     due: 'Due today',
   },
 })
@@ -819,7 +817,7 @@ function CardBadges({ card }: { card: CardRow }) {
   const states = useMessages(CARD_STATE_LABELS)
   const [label, kind] =
     card.status === 'locked'
-      ? [m.missing, 'locked']
+      ? [states.locked, 'locked']
       : card.due
         ? [m.due, 'due']
         : [states[card.status], card.status]

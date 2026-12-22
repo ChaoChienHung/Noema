@@ -1,3 +1,4 @@
+import { CARD_STATE_LABELS } from '../cardStatus.ts'
 import { QUESTION_TEXT_LABELS, questionMissing, questionTextIn } from '../../shared/questionText.ts'
 import { BRIDGE } from '../bridgeMessages.ts'
 import { copyText } from '../clipboard.ts'
@@ -43,7 +44,7 @@ const M = defineMessages({
     clearAll: '清空',
     remove: (n: number) => `移除第 ${n} 題`,
     import: (n: number) => `匯入 ${n} 題`,
-    missingBadge: '缺資料',
+    missingBadge: CARD_STATE_LABELS['zh-Hant'].locked,
     missing: (lang: string, fields: string[]) => `缺${lang}的${fields.join('、')}，補上之前不會出題`,
     hint: (text: string) => `提示：${text}`,
     answer: (text: string) => `答案：${text}`,
@@ -85,7 +86,7 @@ const M = defineMessages({
     clearAll: 'Clear all',
     remove: (n: number) => `Remove question ${n}`,
     import: (n: number) => `Import ${n} question${n === 1 ? '' : 's'}`,
-    missingBadge: 'Missing',
+    missingBadge: CARD_STATE_LABELS.en.locked,
     missing: (lang: string, fields: string[]) => `Missing ${lang} ${fields.join(', ')}; not used until filled in`,
     hint: (text: string) => `Hint: ${text}`,
     answer: (text: string) => `Answer: ${text}`,
@@ -238,7 +239,7 @@ function PendingQuestionSummary({ question: q, graph, settings }: { question: Qu
   const textLabels = useMessages(QUESTION_TEXT_LABELS)
   const parts = q.type === 'fill_in_blank' ? q.prompt.split(BLANK_PATTERN) : [q.prompt]
   const words = q.senseIds.map((id) => graph.word(id)).filter((w) => w !== undefined)
-  // 說明文字顯示目前系統語言的版本；沒有就標缺資料
+  // 說明文字顯示目前系統語言的版本；沒有就標已鎖定並說明缺漏
   const lang = settings.systemLang
   const missing = questionMissing(q, lang)
   const instruction = questionTextIn(q, 'instruction', lang)

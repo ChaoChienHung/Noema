@@ -89,8 +89,9 @@ const M = defineMessages({
     noDef: '尚未新增定義',
     noUsage: '尚未新增補充說明',
     noExamples: '尚未新增例句',
-    locked: '鎖定',
-    missingTap: (lang: string) => `還缺${lang}的定義，點一下補上`,
+    completeCard: '補充資料',
+    locked: CARD_STATE_LABELS['zh-Hant'].locked,
+    missingDefinition: (lang: string) => `尚缺${lang}定義`,
     none: '尚未新增',
     remove: (kind: string, form: string) => `移除${kind}：${form}`,
     recommended: '推薦單字：點了才會連上',
@@ -162,8 +163,9 @@ const M = defineMessages({
     noDef: 'No definition yet',
     noUsage: 'No usage note yet',
     noExamples: 'No examples yet',
-    locked: 'Locked',
-    missingTap: (lang: string) => `No definition in ${lang} yet. Tap to add one`,
+    completeCard: 'Complete card',
+    locked: CARD_STATE_LABELS.en.locked,
+    missingDefinition: (lang: string) => `Missing ${lang} definition`,
     none: 'None yet',
     remove: (kind: string, form: string) => `Remove ${kind.toLowerCase()}: ${form}`,
     recommended: 'Suggested word: tap to link it',
@@ -840,7 +842,8 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
             <Icon name="lock" size={20} />
           </span>
           <strong>{m.locked}</strong>
-          <span className="small">{m.missingTap(languageName(settings.systemLang))}</span>
+          <span className="small">{m.missingDefinition(languageName(settings.systemLang))}</span>
+          <span className="small">{m.completeCard}</span>
         </button>
       )}
       </div>

@@ -8,7 +8,7 @@ import { EXCHANGE_VERSION, QUESTION_TYPES, type Question, type ReviewState } fro
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
 import { masteryOf, toDateString } from '../../shared/srs.ts'
-import { dueOf, progressMap, statusOf, type CardStatus } from '../cardStatus.ts'
+import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, type CardStatus } from '../cardStatus.ts'
 import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
@@ -38,7 +38,7 @@ const M = defineMessages({
     sorts: { default: '預設順序', due: '到期日', linksAsc: '連結最少', linksDesc: '連結最多' } as Record<Sort, string>,
     links: (n: number) => `${n} 連結`,
     all: '全部',
-    states: { all: '全部', locked: '鎖定', new: '還沒學', archived: '封存', reviewing: '複習中', due: '今天到期' } as Record<StateFilter, string>,
+    states: { all: '全部', ...CARD_STATE_LABELS['zh-Hant'], new: '還沒學', due: '今天到期' } as Record<StateFilter, string>,
     masteries: {
       all: '全部',
       '0': 'Lv.0（未複習）',
@@ -85,7 +85,7 @@ const M = defineMessages({
     sorts: { default: 'Default', due: 'Due date', linksAsc: 'Fewest links', linksDesc: 'Most links' } as Record<Sort, string>,
     links: (n: number) => `${n} link${n === 1 ? '' : 's'}`,
     all: 'All',
-    states: { all: 'All', locked: 'Locked', new: 'Not started', archived: 'Archived', reviewing: 'Reviewing', due: 'Due today' } as Record<StateFilter, string>,
+    states: { all: 'All', ...CARD_STATE_LABELS.en, new: 'Not started', due: 'Due today' } as Record<StateFilter, string>,
     masteries: {
       all: 'All',
       '0': 'Lv.0 (Unreviewed)',
@@ -203,7 +203,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
     return graph.content.questions.map((q): QuestionRow => {
       const state = states.get(`question:${q.id}`)
       const missing = !questionSupportsSystemLang(q, systemLang)
-      const status: CardStatus | 'locked' = missing ? 'locked' : statusOf(state)
+      const status = questionStatus(state, missing)
       const linkedForms = q.senseIds.flatMap((sid) => {
         const w = graph.word(sid)
         return w ? [w.lexeme.form] : []

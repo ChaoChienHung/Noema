@@ -12,7 +12,7 @@ import { defineMessages, messagesFor, type UiLang } from '../shared/i18n.ts'
 export type CardStatus = 'new' | 'reviewing' | 'archived'
 
 export const STATUS_LABELS = defineMessages<Record<CardStatus, string>>({
-  'zh-Hant': { new: '還沒學', reviewing: '複習中', archived: '封存' },
+  'zh-Hant': { new: '還沒學', reviewing: '複習中', archived: '已封存' },
   en: { new: 'Not started', reviewing: 'Reviewing', archived: 'Archived' },
 })
 
@@ -26,7 +26,7 @@ export const isMastered = (state: ReviewState | undefined) => masteryOf(state) >
 
 /** 單字卡（卡庫）的三個狀態，見 shared/cardState.ts */
 export const CARD_STATE_LABELS = defineMessages<Record<CardState, string>>({
-  'zh-Hant': { locked: '鎖定', archived: '封存', reviewing: '複習中' },
+  'zh-Hant': { locked: '已鎖定', archived: '已封存', reviewing: '複習中' },
   en: { locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing' },
 })
 
@@ -41,8 +41,8 @@ const M = defineMessages({
     dueOn: (md: string) => `${md} 到期`,
     reviewing: (n: number, due: string) => `${n} 張複習中（${due}）`,
     mastered: (n: number) => `其中 ${n} 張已熟練`,
-    archived: (n: number) => `${n} 張封存`,
-    locked: (n: number) => `${n} 張鎖定`,
+    archived: (n: number) => `${n} 張已封存`,
+    locked: (n: number) => `${n} 張已鎖定`,
     summary: (n: number, parts: string[]) => `${n} 張卡：${parts.join('、')}`,
   },
   en: {
@@ -63,6 +63,10 @@ const M = defineMessages({
 
 export function statusOf(state: ReviewState | undefined): CardStatus {
   return !state ? 'new' : state.archived ? 'archived' : 'reviewing'
+}
+
+export function questionStatus(state: ReviewState | undefined, locked: boolean): CardStatus | 'locked' {
+  return locked ? 'locked' : statusOf(state)
 }
 
 /** 鎖住（缺資料）的卡不算到期 */
@@ -98,7 +102,7 @@ function dueShort(dueDate: string, today: string, m: (typeof M)['en']): string {
 }
 
 /**
- * 一個詞所有單字卡的摘要，例：「3 張卡：2 張複習中（明天到期）、其中 1 張已熟練、1 張封存」。
+ * 一個詞所有單字卡的摘要，例：「3 張卡：2 張複習中（明天到期）、其中 1 張已熟練、1 張已封存」。
  * 每張卡給它的進度與是否缺資料（缺系統語言的定義）；狀態依 shared/cardState.ts。
  */
 export function wordCardSummary(cards: { state?: ReviewState; locked: boolean }[], today: string, lang: UiLang = 'zh-Hant'): string {

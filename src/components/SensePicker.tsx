@@ -1,3 +1,4 @@
+import { CARD_STATE_LABELS } from '../cardStatus.ts'
 import { useMemo, useState } from 'react'
 import { definitionIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import { searchForms } from '../../shared/similarForms.ts'
@@ -11,18 +12,18 @@ import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    locked: '鎖定',
+    locked: CARD_STATE_LABELS['zh-Hant'].locked,
     unregistered: '未新增',
     search: (lang: string) => `搜尋或新增${lang}的詞…`,
-    newSense: (form: string) => `「${form}」的新意思（鎖定）`,
+    newSense: (form: string) => `「${form}」的新意思（已鎖定）`,
     newWord: (lang: string, form: string) => `連到${lang}的「${form}」（還沒新增的詞，不放卡庫）`,
     cancel: '取消',
     attach: '翻譯接到哪個意思',
     which: (form: string) => `「${form}」有好幾個意思，翻譯要接到哪一個？`,
-    newMeaning: '新的意思（鎖定）',
+    newMeaning: '新的意思（已鎖定）',
   },
   en: {
-    locked: 'Locked',
+    locked: CARD_STATE_LABELS.en.locked,
     unregistered: 'Not added',
     search: (lang: string) => `Search or add a word (${lang})…`,
     newSense: (form: string) => `New meaning of “${form}” (locked)`,

@@ -1,3 +1,4 @@
+import { CARD_STATE_LABELS } from '../cardStatus.ts'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import type { Lexeme } from '../../shared/model.ts'
@@ -19,7 +20,7 @@ const M = defineMessages({
     partial: (k: number, n: number) => `${k}／${n} 個意思`,
     senses: (n: number) => `${n} 個意思`,
     sensesOf: (form: string) => `${form} 的意思`,
-    locked: '鎖定',
+    locked: CARD_STATE_LABELS['zh-Hant'].locked,
   },
   en: {
     title: (words: number, senses: number) => `Target vocabulary (${words} word${words === 1 ? '' : 's'}, ${senses} meaning${senses === 1 ? '' : 's'} selected)`,
@@ -32,7 +33,7 @@ const M = defineMessages({
     partial: (k: number, n: number) => `${k}/${n} meanings`,
     senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`,
     sensesOf: (form: string) => `Meanings of ${form}`,
-    locked: 'Locked',
+    locked: CARD_STATE_LABELS.en.locked,
   },
 })
 
