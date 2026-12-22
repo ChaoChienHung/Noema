@@ -1,0 +1,4021 @@
+{
+  "format": "noema",
+  "version": 2,
+  "exportedAt": "2026-12-22T02:31:05.802Z",
+  "lexemes": [
+    {
+      "id": "en.notes.0367cabcb3380e",
+      "lang": "en",
+      "form": "ingenuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.071fe2138700ef",
+      "lang": "en",
+      "form": "jingoism",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.0abbf4fb6768da",
+      "lang": "en",
+      "form": "rudimentary",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.0cb0410811d6cf",
+      "lang": "en",
+      "form": "antithetical",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.153ff679b647fb",
+      "lang": "en",
+      "form": "decorous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.17b5ff5d1a8135",
+      "lang": "en",
+      "form": "eminent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.17c2e7f8e741ee",
+      "lang": "en",
+      "form": "jubilant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.17d2c607d6b429",
+      "lang": "en",
+      "form": "incongruous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.19121217d02d34",
+      "lang": "en",
+      "form": "haphazard",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.1ae6870a8bad5a",
+      "lang": "en",
+      "form": "magnanimous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.1b7933d4d7febf",
+      "lang": "en",
+      "form": "petulant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.1b8d4aa083095b",
+      "lang": "en",
+      "form": "exalt",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2144dd6d274368",
+      "lang": "en",
+      "form": "provincial",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.217bce07b1c5ce",
+      "lang": "en",
+      "form": "ingratiate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.218a50ed2bfb1e",
+      "lang": "en",
+      "form": "sanction",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2247ba99a2ffdb",
+      "lang": "en",
+      "form": "superfluous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.238bdbf8444354",
+      "lang": "en",
+      "form": "delineate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.252fbd07111abc",
+      "lang": "en",
+      "form": "espouse",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.275b35853ca199",
+      "lang": "en",
+      "form": "foment",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2a006932051392",
+      "lang": "en",
+      "form": "eschew",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2ace9a03fe9b72",
+      "lang": "en",
+      "form": "prevaricate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2bc031147f75a9",
+      "lang": "en",
+      "form": "idiosyncrasy",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2eee1690cfec5f",
+      "lang": "en",
+      "form": "spurious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.2fb2610ebacaf5",
+      "lang": "en",
+      "form": "gall",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.306bf327033c80",
+      "lang": "en",
+      "form": "commensurate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.3111838a257096",
+      "lang": "en",
+      "form": "blatant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.317089329ce7e1",
+      "lang": "en",
+      "form": "denigrate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.32202e9f9fb627",
+      "lang": "en",
+      "form": "castigate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.3254ec63fde17d",
+      "lang": "en",
+      "form": "demur",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.325fb36971ddb1",
+      "lang": "en",
+      "form": "forlorn",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:19.416Z",
+      "updatedAt": "2026-12-21T15:54:19.416Z"
+    },
+    {
+      "id": "en.notes.336f234eb7f9e6",
+      "lang": "en",
+      "form": "profligate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.34c67b2d19217d",
+      "lang": "en",
+      "form": "elucidate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.37491584d54c6a",
+      "lang": "en",
+      "form": "taciturn",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.39d84882e63ccc",
+      "lang": "en",
+      "form": "volubility",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.3fff1513949cbf",
+      "lang": "en",
+      "form": "betray",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.4007dbc20a2df1",
+      "lang": "en",
+      "form": "amenable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.412d4e9a47579a",
+      "lang": "en",
+      "form": "construe",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.44e970f9d2b960",
+      "lang": "en",
+      "form": "bucolic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.472fc88641b3d4",
+      "lang": "en",
+      "form": "enervate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.4778a7c9d98e28",
+      "lang": "en",
+      "form": "insolent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.4862e28f4944be",
+      "lang": "en",
+      "form": "ameliorate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.486bf169d5e09a",
+      "lang": "en",
+      "form": "perfidy",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.48cc42dbaf50fe",
+      "lang": "en",
+      "form": "haughty",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.49306762f5e955",
+      "lang": "en",
+      "form": "extant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.4cc03e587a40ee",
+      "lang": "en",
+      "form": "itinerant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.4d84a65ffc715b",
+      "lang": "en",
+      "form": "quotidian",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.518f713855ef39",
+      "lang": "en",
+      "form": "pedantic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.562b1ce4c56d32",
+      "lang": "en",
+      "form": "brazen",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.5a6e8c3572f806",
+      "lang": "en",
+      "form": "abstain",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.5a98246229ed79",
+      "lang": "en",
+      "form": "apocryphal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.5ae0240e728c63",
+      "lang": "en",
+      "form": "panache",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.5ef21a7db8ab27",
+      "lang": "en",
+      "form": "galvanize",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.5f6b4b5b741b42",
+      "lang": "en",
+      "form": "parsimonious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.5f7b1e71f5ecf5",
+      "lang": "en",
+      "form": "eradicate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.61a04afa229b6d",
+      "lang": "en",
+      "form": "chastise",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6309483dac1911",
+      "lang": "en",
+      "form": "querulous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.631b0d50a032cf",
+      "lang": "en",
+      "form": "upbraid",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.63ecb0ebfd1a73",
+      "lang": "en",
+      "form": "meticulous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6815addd957fb4",
+      "lang": "en",
+      "form": "impudent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6a839466e8a378",
+      "lang": "en",
+      "form": "chortle",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6cb3e7f6b445d5",
+      "lang": "en",
+      "form": "hegemony",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6d0b27514ad5e4",
+      "lang": "en",
+      "form": "mercurial",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6d164bc9617305",
+      "lang": "en",
+      "form": "iconoclastic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6e0e6c8f020c09",
+      "lang": "en",
+      "form": "treacherous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6e75c8bb40b2f8",
+      "lang": "en",
+      "form": "venality",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.6ebe945cbda2b2",
+      "lang": "en",
+      "form": "egregious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.750cfe5c94c6b2",
+      "lang": "en",
+      "form": "pedestrian",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.762052d10492ea",
+      "lang": "en",
+      "form": "platitude",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.789f10157df65f",
+      "lang": "en",
+      "form": "intransigent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.78f8a6ac061109",
+      "lang": "en",
+      "form": "soporific",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.7cb67be52537e5",
+      "lang": "en",
+      "form": "expound",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.7cf25c9de9d42a",
+      "lang": "en",
+      "form": "equivocal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.84bda50016714e",
+      "lang": "en",
+      "form": "largess",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.84c8b26fab8e94",
+      "lang": "en",
+      "form": "laconic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.850aee9e61f29d",
+      "lang": "en",
+      "form": "supplant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.87e87ad1820bfc",
+      "lang": "en",
+      "form": "incorrigible",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.885f94e35ab18d",
+      "lang": "en",
+      "form": "heretic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.8edc7b58b7e80c",
+      "lang": "en",
+      "form": "hackneyed",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.8f92a46a2f4bab",
+      "lang": "en",
+      "form": "mollify",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.90e8905f4951ac",
+      "lang": "en",
+      "form": "inexorable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9207e62ddd73f7",
+      "lang": "en",
+      "form": "iconoclast",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9483b5dcd574d4",
+      "lang": "en",
+      "form": "predilection",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.969bb52748a454",
+      "lang": "en",
+      "form": "ostentatious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9b6942633ee6b6",
+      "lang": "en",
+      "form": "conspicuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9c27dadbc7d8f4",
+      "lang": "en",
+      "form": "bumbling",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9ce387e90c3c72",
+      "lang": "en",
+      "form": "tortuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9d3f6afb5d86b6",
+      "lang": "en",
+      "form": "mawkish",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9da8b26576615f",
+      "lang": "en",
+      "form": "laudable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9e64cb981a8aa6",
+      "lang": "en",
+      "form": "resurgent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.9fda82939b1ca2",
+      "lang": "en",
+      "form": "avaricious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.a18c144ec62286",
+      "lang": "en",
+      "form": "prodigal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.a2d2493ab37475",
+      "lang": "en",
+      "form": "belligerent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.a3a748111699ed",
+      "lang": "en",
+      "form": "implacable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.a5ff2bcf640cfa",
+      "lang": "en",
+      "form": "contrive",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.aa7b74b7ac24c7",
+      "lang": "en",
+      "form": "germane",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.af3f0c6a9ce914",
+      "lang": "en",
+      "form": "calumny",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b1736ccda6aa8e",
+      "lang": "en",
+      "form": "reticent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b1fde5ced3ab19",
+      "lang": "en",
+      "form": "prodigious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b35853d1d73424",
+      "lang": "en",
+      "form": "recondite",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b4777d6413ab22",
+      "lang": "en",
+      "form": "torpor",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b50e693e84ffad",
+      "lang": "en",
+      "form": "venerate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b5619163b4e32c",
+      "lang": "en",
+      "form": "aberration",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b805c837914e7a",
+      "lang": "en",
+      "form": "circumvent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b82795824ccf54",
+      "lang": "en",
+      "form": "ascetic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b838d9497a90f5",
+      "lang": "en",
+      "form": "copious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b84895f94b67ba",
+      "lang": "en",
+      "form": "decorum",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.b9a4d975112ab8",
+      "lang": "en",
+      "form": "deferential",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.bbc5fc5373622f",
+      "lang": "en",
+      "form": "entrenched",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.c0136982524cb7",
+      "lang": "en",
+      "form": "veracious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.c02aadcb59e738",
+      "lang": "en",
+      "form": "diffident",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.c370f4e5287e29",
+      "lang": "en",
+      "form": "intimate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.c4e64f20b53926",
+      "lang": "en",
+      "form": "amalgam",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.cab6a9f2a6d3a6",
+      "lang": "en",
+      "form": "languid",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.ccfb81db758cb4",
+      "lang": "en",
+      "form": "precocious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.cd0f0e6603f094",
+      "lang": "en",
+      "form": "unscrupulous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.ce63c4d57098fa",
+      "lang": "en",
+      "form": "gainsay",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d01ca88f22948e",
+      "lang": "en",
+      "form": "abstruse",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d13c0dfe520c5f",
+      "lang": "en",
+      "form": "culminate in/with something",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d54a66c5a5c6b7",
+      "lang": "en",
+      "form": "vociferous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d63a12086f7157",
+      "lang": "en",
+      "form": "belie",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d6a8837c2a7cce",
+      "lang": "en",
+      "form": "poignant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d6cc2c9c88bec2",
+      "lang": "en",
+      "form": "frugal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.d8308e7cd00b2d",
+      "lang": "en",
+      "form": "culpability",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.dd63c701c8458d",
+      "lang": "en",
+      "form": "didactic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e06906f406e485",
+      "lang": "en",
+      "form": "auspicious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e1e59c14294010",
+      "lang": "en",
+      "form": "gossamer",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e281f391a06a27",
+      "lang": "en",
+      "form": "ignoble",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e3bf64fc4559cf",
+      "lang": "en",
+      "form": "disaffected",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e4fb6a2906889e",
+      "lang": "en",
+      "form": "subsume",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e5b8bc49ba369d",
+      "lang": "en",
+      "form": "lambaste",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e613f005cb5fc3",
+      "lang": "en",
+      "form": "apathetic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e67e4a1b8eb6f9",
+      "lang": "en",
+      "form": "dilettante",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.e7651a21115d69",
+      "lang": "en",
+      "form": "myopic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.ea95765f4997e5",
+      "lang": "en",
+      "form": "confound",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:19.416Z",
+      "updatedAt": "2026-12-21T15:54:19.416Z"
+    },
+    {
+      "id": "en.notes.ee7e7bc46a066e",
+      "lang": "en",
+      "form": "staunch",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.f0982bb9c896e8",
+      "lang": "en",
+      "form": "engender",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.f0fce54488e68f",
+      "lang": "en",
+      "form": "innocuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.f27d550877f533",
+      "lang": "en",
+      "form": "gregarious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.f5ebcf683f844a",
+      "lang": "en",
+      "form": "ecletic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.f783eb4f874c0c",
+      "lang": "en",
+      "form": "pundit",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.f7f1b4ddb55788",
+      "lang": "en",
+      "form": "guileless",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.fa4d813638ceb1",
+      "lang": "en",
+      "form": "dogmatic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.fafc53924a741d",
+      "lang": "en",
+      "form": "repudiate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.feb760b414238f",
+      "lang": "en",
+      "form": "incisive",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    },
+    {
+      "id": "en.notes.ff9592d1c519e1",
+      "lang": "en",
+      "form": "preclude",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-21T15:54:12.727Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.0367cabcb3380e.0",
+      "lexemeId": "en.notes.0367cabcb3380e",
+      "definition": "honest, sincere, and trusting, sometimes in a way that seems silly",
+      "examples": [
+        {
+          "text": "It has to be said it was rather ingenuous of him to ask a complete stranger to take care of his luggage."
+        },
+        {
+          "text": "Two-years in Manhattan had changed Jenna from an ingenuous girl from the suburbs to a jaded urbanite, unlikely to fall for any ruse, regardless of how elaborate."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.071fe2138700ef.0",
+      "lexemeId": "en.notes.071fe2138700ef",
+      "definition": "the extreme belief that your own country is always best, often shown in enthusiastic support for a war against another country",
+      "examples": [
+        {
+          "text": "North Korea maintains intense control over its population through a combination of jingoism and cult of personality."
+        },
+        {
+          "text": "Patriotism can turn into jingoism and intolerance very quickly."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.0abbf4fb6768da.0",
+      "lexemeId": "en.notes.0abbf4fb6768da",
+      "definition": "basic",
+      "examples": [
+        {
+          "text": "Her knowledge is still only rudimentary."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.0abbf4fb6768da.1",
+      "lexemeId": "en.notes.0abbf4fb6768da",
+      "definition": "Rudimentary methods, equipment, systems, or body parts are simple and not very well developed.",
+      "examples": [
+        {
+          "text": "Some unusual fish have rudimentary legs."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.0cb0410811d6cf.0",
+      "lexemeId": "en.notes.0cb0410811d6cf",
+      "definition": "very different from and in opposition to someone or something or each other",
+      "examples": [
+        {
+          "text": "They don't support the idea that religion and democracy are antithetical."
+        },
+        {
+          "text": "His deep emotional involvement with these ideas is, in fact, antithetical to the detachment Buddhism preaches."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.153ff679b647fb.0",
+      "lexemeId": "en.notes.153ff679b647fb",
+      "definition": "behaving politely and in a controlled way",
+      "examples": [
+        {
+          "text": "His manner, as ever, was decorous."
+        },
+        {
+          "text": "Sally's parties are decorous affairs, and instead of the usual beer and music, there is tea and intellectual conversation."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.17b5ff5d1a8135.0",
+      "lexemeId": "en.notes.17b5ff5d1a8135",
+      "definition": "famous, respected, or important",
+      "examples": [
+        {
+          "text": "Shakespeare is an eminent author in the English language, but I find his writing uninteresting and melodramatic."
+        },
+        {
+          "text": "The university invited an eminent historian to speak at its commencement ceremony."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.17c2e7f8e741ee.0",
+      "lexemeId": "en.notes.17c2e7f8e741ee",
+      "definition": "feeling or expressing great happiness, especially because of a success",
+      "examples": [
+        {
+          "text": "The fans were jubilant at/about/over their team's victory."
+        },
+        {
+          "text": "My hardwork paid off, and I was jubilant to receive a perfect score on the GRE."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.17d2c607d6b429.0",
+      "lexemeId": "en.notes.17d2c607d6b429",
+      "definition": "unusual or different from what is around or from what is generally happening",
+      "examples": [
+        {
+          "text": "The new computer looked incongruous in the dark book-filled library."
+        },
+        {
+          "text": "It seems incongruous to have a woman as the editor of a men's magazine."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.19121217d02d34.0",
+      "lexemeId": "en.notes.19121217d02d34",
+      "definition": "not having an obvious order or plan",
+      "examples": [
+        {
+          "text": "He tackled the problem in a typically haphazard manner."
+        },
+        {
+          "text": "The children played in a haphazard manner, running around without any specific plan."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.1ae6870a8bad5a.0",
+      "lexemeId": "en.notes.1ae6870a8bad5a",
+      "definition": "very kind and generous towards an enemy or someone you have defeated",
+      "examples": [
+        {
+          "text": "The team's manager was magnanimous in victory, and praised the losing team."
+        },
+        {
+          "text": "He was a great sportsman: in defeat he was complimentary and in victory he was magnanimous."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.1b7933d4d7febf.0",
+      "lexemeId": "en.notes.1b7933d4d7febf",
+      "definition": "easily annoyed and complaining in a rude way like a child",
+      "examples": [
+        {
+          "text": "Although the three year old was often described as mature for his age, he was petulant and whiny whenever his father forgot to remove the crust from his sandwiches."
+        },
+        {
+          "text": "It was an arrogant and petulant display of contempt for the ratepayers."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.1b8d4aa083095b.0",
+      "lexemeId": "en.notes.1b8d4aa083095b",
+      "definition": "to raise someone to a higher rank or more powerful position",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The president's speech exalted the bravery and sacrifice of the nation's heroes, inspiring a sense of patriotism among the citizens."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.1b8d4aa083095b.1",
+      "lexemeId": "en.notes.1b8d4aa083095b",
+      "definition": "to praise someone a lot",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The artist's masterpiece was exalted by art critics for its innovative style and profound emotional impact."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2144dd6d274368.0",
+      "lexemeId": "en.notes.2144dd6d274368",
+      "definition": "characteristic of a limited perspective; not fashionable or sophisticated.",
+      "examples": [
+        {
+          "text": "Maggie's enthusiasm about her high school teams seemed provincial to her college classmates, all of whom were following a nationally ranked college team."
+        },
+        {
+          "text": "Despite the fact that he is widely travelled, he has very provincial attitudes(狹隘的想法)."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.217bce07b1c5ce.0",
+      "lexemeId": "en.notes.217bce07b1c5ce",
+      "definition": "to make someone like you by praising or trying to please them",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "He's always trying to ingratiate himself with his boss."
+        },
+        {
+          "text": "Even though Tom didn't like his new boss, he decided to ingratiate himself to her in order to advance his career."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.0",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "an official order, such as the stopping of trade, that is taken against a country in order to make it obey international law",
+      "examples": [
+        {
+          "text": "Many nations have imposed sanctions on the country because of its attacks on its own people."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.1",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "a strong action taken in order to make people obey a law or rule, or a punishment given when they do not obey",
+      "examples": [
+        {
+          "text": "Without realistic sanctions, some teachers have difficulty keeping order in the classroom."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.2",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "approval or permission, especially formal or legal",
+      "examples": [
+        {
+          "text": "They tried to get official sanction for the plans."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.3",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "to formally give permission for something",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The government was reluctant to sanction intervention in the crisis."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2247ba99a2ffdb.0",
+      "lexemeId": "en.notes.2247ba99a2ffdb",
+      "definition": "more than is needed or wanted",
+      "examples": [
+        {
+          "text": "The report was marred by a mass of superfluous detail."
+        },
+        {
+          "text": "He had already been told, so our comments were superfluous."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.238bdbf8444354.0",
+      "lexemeId": "en.notes.238bdbf8444354",
+      "definition": "to describe or mark the edge of something",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The main characters are clearly delineated in the first chapter."
+        },
+        {
+          "text": "The boundary of the car park is delineated by a low brick wall."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.252fbd07111abc.0",
+      "lexemeId": "en.notes.252fbd07111abc",
+      "definition": "to become involved with or support an activity or opinion",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Vegetarianism is one cause she does not espouse."
+        },
+        {
+          "text": "As a college student, Charlie espoused Marxism, growing his beard out and railing against the evils of the free-market."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.275b35853ca199.0",
+      "lexemeId": "en.notes.275b35853ca199",
+      "definition": "to cause trouble to develop",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The song was banned on the grounds that it might foment racial tension."
+        },
+        {
+          "text": "The leaders of the rebellion fomented unrest among the population."
+        },
+        {
+          "text": "The dictator used propaganda to foment hatred towards the minority group."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2a006932051392.0",
+      "lexemeId": "en.notes.2a006932051392",
+      "definition": "to avoid something intentionally, or to give something up",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "We won't have discussions with this group unless they eschew violence."
+        },
+        {
+          "text": "John decided to eschew fast food and opt for healthier meal choices."
+        },
+        {
+          "text": "The artist chose to eschew traditional painting techniques in favor of experimental methods."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2ace9a03fe9b72.0",
+      "lexemeId": "en.notes.2ace9a03fe9b72",
+      "definition": "to avoid telling the truth or saying exactly what you think",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "He accused the minister of prevaricating."
+        },
+        {
+          "text": "The cynic quipped, “There is not much variance in politicians; they all seem to prevaricate”."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2bc031147f75a9.0",
+      "lexemeId": "en.notes.2bc031147f75a9",
+      "definition": "a strange or unusual habit, way of behaving, or feature that someone or something has",
+      "examples": [
+        {
+          "text": "She often cracks her knuckles when she's speaking - it's one of her little idiosyncrasies."
+        },
+        {
+          "text": "One of the idiosyncrasies of this printer is that you can't stop it once it has started."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2eee1690cfec5f.0",
+      "lexemeId": "en.notes.2eee1690cfec5f",
+      "definition": "false and not what it appears to be, or (of reasons and judgments) based on something that has not been correctly understood and therefore false",
+      "examples": [
+        {
+          "text": "Some of the arguments in favour of shutting the factory are questionable and others downright spurious."
+        },
+        {
+          "text": "The online article contained spurious claims about a miracle cure for a common illness."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2fb2610ebacaf5.0",
+      "lexemeId": "en.notes.2fb2610ebacaf5",
+      "definition": "rudeness and the quality of being unable to understand that your behaviour or what you say is not acceptable to other people",
+      "examples": [
+        {
+          "text": "Considering that he never even bothers to visit my parents, I'm amazed that Tim has the gall to ask them for money!"
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2fb2610ebacaf5.1",
+      "lexemeId": "en.notes.2fb2610ebacaf5",
+      "definition": "to make someone feel annoyed",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "I think it galls him to take orders from a younger and less experienced colleague."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.306bf327033c80.0",
+      "lexemeId": "en.notes.306bf327033c80",
+      "definition": "in a correct and suitable amount compared to something else",
+      "examples": [
+        {
+          "text": "The convicted felon’s life sentence was commensurate with the heinousness of his crime."
+        },
+        {
+          "text": "a salary that is commensurate with skills and experience"
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3111838a257096.0",
+      "lexemeId": "en.notes.3111838a257096",
+      "definition": "very obvious and intentional, when this is a bad thing",
+      "examples": [
+        {
+          "text": "The whole episode was a blatant attempt to gain publicity."
+        },
+        {
+          "text": "Allen was often punished in school for blatantly disrespecting teachers."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.317089329ce7e1.0",
+      "lexemeId": "en.notes.317089329ce7e1",
+      "definition": "to say that someone or something is not good or important",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "You shouldn't denigrate people just because they have different beliefs from you."
+        },
+        {
+          "text": "It is inappropriate and unfair to denigrate someone based on their appearance or physical characteristics."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.32202e9f9fb627.0",
+      "lexemeId": "en.notes.32202e9f9fb627",
+      "definition": "to criticize someone or something severely",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Drill sergeants are known to castigate new recruits so mercilessly that the latter often break down during their first week in training."
+        },
+        {
+          "text": "Health inspectors castigated the kitchen staff for poor standards of cleanliness."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3254ec63fde17d.0",
+      "lexemeId": "en.notes.3254ec63fde17d",
+      "definition": "to express disagreement or refuse to do something",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Wallace disliked the cold, so he demurred when his friends suggested they go skiing in the Alps."
+        },
+        {
+          "text": "The lawyer requested a break in the court case, but the judge demurred."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.325fb36971ddb1.0",
+      "lexemeId": "en.notes.325fb36971ddb1",
+      "definition": "alone and unhappy; left alone and not cared for",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.325fb36971ddb1.1",
+      "lexemeId": "en.notes.325fb36971ddb1",
+      "definition": "A forlorn place feels empty and sad.",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.325fb36971ddb1.2",
+      "lexemeId": "en.notes.325fb36971ddb1",
+      "definition": "very unlikely to be achieved or to succeed",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.336f234eb7f9e6.0",
+      "lexemeId": "en.notes.336f234eb7f9e6",
+      "definition": "spending money in a way that wastes it and is not wise",
+      "examples": [
+        {
+          "text": "She is well-known for her profligate spending habits."
+        },
+        {
+          "text": "The composer Wagner, while living on a limited salary, was so profligate as to line all the walls of his apartment with pure silk."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.34c67b2d19217d.0",
+      "lexemeId": "en.notes.34c67b2d19217d",
+      "definition": "to explain something or make something clear",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Youtube is great place to learn just about anything--an expert elucidates finer points so that even a complete novice can learn."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.37491584d54c6a.0",
+      "lexemeId": "en.notes.37491584d54c6a",
+      "definition": "tending not to speak much",
+      "examples": [
+        {
+          "text": "He's a reserved, taciturn person."
+        },
+        {
+          "text": "While the CEO enthusiastically shares his plans and agenda with all who will listen, the CFO is far more taciturn, rarely revealing his perspective."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.39d84882e63ccc.0",
+      "lexemeId": "en.notes.39d84882e63ccc",
+      "definition": "the quality of talking or writing easily and continuously",
+      "examples": [
+        {
+          "text": "The professor's volubility knows no bounds; he could talk through a hurricane and elaborate a point from one St. Patrick's Day to the next."
+        },
+        {
+          "text": "He has a reputation for his volubility."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3fff1513949cbf.0",
+      "lexemeId": "en.notes.3fff1513949cbf",
+      "definition": "to not be loyal to your country or a person, often by doing something harmful such as helping their enemies",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3fff1513949cbf.1",
+      "lexemeId": "en.notes.3fff1513949cbf",
+      "definition": "If someone betrays something such as a promise, they do not do what they promised.",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3fff1513949cbf.2",
+      "lexemeId": "en.notes.3fff1513949cbf",
+      "definition": "to show feelings, thoughts, or a particular characteristic without intending to",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4007dbc20a2df1.0",
+      "lexemeId": "en.notes.4007dbc20a2df1",
+      "definition": "willing to accept or be influenced by a suggestion",
+      "examples": [
+        {
+          "text": "Even though she did not like the outdoors, Shirley was generally amenable and so her brother was able to persuade her to go camping."
+        },
+        {
+          "text": "She might be more amenable to the idea if you explained how much money it would save."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.412d4e9a47579a.0",
+      "lexemeId": "en.notes.412d4e9a47579a",
+      "definition": "to understand the meaning, especially of other people's actions and statements, in a particular way",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The author's inability to take a side on the issue was construed by both his opponents and supporters as a sign of weakness."
+        },
+        {
+          "text": "Any changes to the plan would be construed as indecision."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.44e970f9d2b960.0",
+      "lexemeId": "en.notes.44e970f9d2b960",
+      "definition": "relating to the countryside",
+      "examples": [
+        {
+          "text": "The noble families of England once owned vast expanses of beautiful, bucolic land."
+        },
+        {
+          "text": "The painting shows a typically bucolic scene with peasants."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.472fc88641b3d4.0",
+      "lexemeId": "en.notes.472fc88641b3d4",
+      "definition": "to make someone feel weak and without energy",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "John preferred to avoid equatorial countries; the intense sun would always leave him enervated after he’d spent the day sightseeing."
+        },
+        {
+          "text": "It is not only discouraging but enervating."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4778a7c9d98e28.0",
+      "lexemeId": "en.notes.4778a7c9d98e28",
+      "definition": "rude and not showing respect",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4862e28f4944be.0",
+      "lexemeId": "en.notes.4862e28f4944be",
+      "definition": "to make a bad or unpleasant situation better",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.486bf169d5e09a.0",
+      "lexemeId": "en.notes.486bf169d5e09a",
+      "definition": "behaviour that is not loyal",
+      "examples": [
+        {
+          "text": "Sure, he was the best salesman in the company; but Michael had abused the trust of the firm, sharing product secrets with a competitor, and for such perfidy he was terminated."
+        },
+        {
+          "text": "The betrayal of their closest allies was considered the ultimate perfidy by the spy agency."
+        },
+        {
+          "text": "The king was furious when he discovered the perfidy of his advisor, who had been secretly plotting against him and planning to overthrow the kingdom."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.48cc42dbaf50fe.0",
+      "lexemeId": "en.notes.48cc42dbaf50fe",
+      "definition": "unfriendly and seeming to consider yourself better than other people",
+      "examples": [
+        {
+          "text": "She has a rather haughty manner."
+        },
+        {
+          "text": "The princess walked through the ballroom with a haughty expression, as if she was above everyone else."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.49306762f5e955.0",
+      "lexemeId": "en.notes.49306762f5e955",
+      "definition": "used to refer to something very old that is still existing",
+      "examples": [
+        {
+          "text": "We have some extant parish records from the 16th century."
+        },
+        {
+          "text": "Despite many bookstores closing, experts predict that some form of book dealing will still be extant generations from now."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4cc03e587a40ee.0",
+      "lexemeId": "en.notes.4cc03e587a40ee",
+      "definition": "travelling from one place to another, usually to work for a short period",
+      "examples": [
+        {
+          "text": "The itinerant musician traveled from town to town, performing his music on the streets."
+        },
+        {
+          "text": "The itinerant preacher delivered inspiring sermons at various churches across the country."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4d84a65ffc715b.0",
+      "lexemeId": "en.notes.4d84a65ffc715b",
+      "definition": "ordinary",
+      "examples": [
+        {
+          "text": "Television has become part of our quotidian existence."
+        },
+        {
+          "text": "Phil gets so involved thinking about Aristotle's arguments that he totally forgets quotidian concerns, such as exercising and eating regularly."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.518f713855ef39.0",
+      "lexemeId": "en.notes.518f713855ef39",
+      "definition": "giving too much attention to formal rules or small details",
+      "examples": [
+        {
+          "text": "Professor Thompson was regarded as an expert in his field, but his lectures were utterly pedantic, focused on rigorous details of the most trivial conventions in the field."
+        },
+        {
+          "text": "They were being unnecessarily pedantic by insisting that Berry himself, and not his wife, should have made the announcement."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.562b1ce4c56d32.0",
+      "lexemeId": "en.notes.562b1ce4c56d32",
+      "definition": "obvious, without any attempt to be hidden",
+      "examples": [
+        {
+          "text": "He told me a brazen lie."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.562b1ce4c56d32.1",
+      "lexemeId": "en.notes.562b1ce4c56d32",
+      "definition": "made of or covered in brass (= a bright yellow metal)",
+      "examples": [
+        {
+          "text": "He has almost been brazen about the way in which he has taken it."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.562b1ce4c56d32.2",
+      "lexemeId": "en.notes.562b1ce4c56d32",
+      "definition": "unrestrained by convention or propriety",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a6e8c3572f806.0",
+      "lexemeId": "en.notes.5a6e8c3572f806",
+      "definition": "to not do something, especially something enjoyable that you think might be bad",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a6e8c3572f806.1",
+      "lexemeId": "en.notes.5a6e8c3572f806",
+      "definition": "to decide not to use your vote",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a6e8c3572f806.2",
+      "lexemeId": "en.notes.5a6e8c3572f806",
+      "definition": "to stay away from work",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a98246229ed79.0",
+      "lexemeId": "en.notes.5a98246229ed79",
+      "definition": "an apocryphal story is probably not true although it is often told and believed by some people to have happened.",
+      "examples": [
+        {
+          "text": "It's a good story but I dare say it's apocryphal."
+        },
+        {
+          "text": "Although probably apocryphal, the story was given wide currency at the time."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5ae0240e728c63.0",
+      "lexemeId": "en.notes.5ae0240e728c63",
+      "definition": "a stylish, original, and very confident way of doing things that makes people admire you",
+      "examples": [
+        {
+          "text": "The orchestra played with great panache."
+        },
+        {
+          "text": "He dressed with panache."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5ef21a7db8ab27.0",
+      "lexemeId": "en.notes.5ef21a7db8ab27",
+      "definition": "to cause someone to suddenly take action, especially by shocking or exciting them in some way",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "At mile 23 of his first marathon, Kyle had all but given up, until he noticed his friends and family holding a banner that read, “Go Kyle”; galvanized, he broke into a gallop, finishing the last three miles in less than 20 minutes."
+        },
+        {
+          "text": "The prospect of his mother coming to stay galvanized him into action and he started cleaning the house."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5f6b4b5b741b42.0",
+      "lexemeId": "en.notes.5f6b4b5b741b42",
+      "definition": "not willing to spend money or give something",
+      "examples": [
+        {
+          "text": "She's too parsimonious to heat the house properly."
+        },
+        {
+          "text": "Katie is so parsimonious that she only buys a pair of socks if all of her other socks have holes in them."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5f7b1e71f5ecf5.0",
+      "lexemeId": "en.notes.5f7b1e71f5ecf5",
+      "definition": "to completely destroy.",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "I tried eradicating the mosquitos in my apartment with a rolled up newspaper, but there were too many of them."
+        },
+        {
+          "text": "The disease that once claimed millions of lives has now been eradicated."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.61a04afa229b6d.0",
+      "lexemeId": "en.notes.61a04afa229b6d",
+      "definition": "to criticize someone severely",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Though chastised for eating the snacks for the party, Lawrence shrugged off his mother’s harsh words, and continued to plow through jars of cookies and boxes of donuts."
+        },
+        {
+          "text": "Charity organizations have chastised the government for not doing enough to prevent the latest famine in Africa."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6309483dac1911.0",
+      "lexemeId": "en.notes.6309483dac1911",
+      "definition": "often complaining, especially in a weak high voice",
+      "examples": [
+        {
+          "text": "He became increasingly dissatisfied and querulous in his old age."
+        },
+        {
+          "text": "Despite the beautiful weather, Susan maintained a querulous tone, complaining about the slightest inconveniences during the picnic."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.631b0d50a032cf.0",
+      "lexemeId": "en.notes.631b0d50a032cf",
+      "definition": "to forcefully or angrily tell someone they should not have done a particular thing and criticize them for having done it",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Bob took a risk walking into the \"Students Barbershop\"—in the end he had to upbraid the apparently drunk barber for giving him an uneven bowl cut."
+        },
+        {
+          "text": "In newspaper articles she consistently upbraided those in authority who overstepped their limits."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.63ecb0ebfd1a73.0",
+      "lexemeId": "en.notes.63ecb0ebfd1a73",
+      "definition": "very careful and with great attention to every detail",
+      "examples": [
+        {
+          "text": "The artist's meticulous attention to detail is evident in every brushstroke of his masterpiece."
+        },
+        {
+          "text": "The architect's meticulous planning ensured that every aspect of the building was flawlessly executed."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6815addd957fb4.0",
+      "lexemeId": "en.notes.6815addd957fb4",
+      "definition": "rude and not showing respect, especially towards someone who is older or in a more important position",
+      "examples": [
+        {
+          "text": "In an impudent move, the defendant spoke out of order to say terribly insulting things to the judge."
+        },
+        {
+          "text": "The impudent child talked back to his teacher and was sent to the principal's office."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6a839466e8a378.0",
+      "lexemeId": "en.notes.6a839466e8a378",
+      "definition": "to laugh, showing pleasure and satisfaction, often at someone else's bad luck",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Walking into the cafe, I could hear happy, chortling people and smell the rich aroma of roasted coffee beans."
+        },
+        {
+          "text": "She chortled with glee at the news."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6cb3e7f6b445d5.0",
+      "lexemeId": "en.notes.6cb3e7f6b445d5",
+      "definition": "(especially of countries) the position of being the strongest and most powerful and therefore able to control others",
+      "examples": [
+        {
+          "text": "Until the Spanish Armada was defeated in 1587, Spain had hegemony over the seas, controlling waters stretching as far as the Americas."
+        },
+        {
+          "text": "The three nations competed for regional hegemony."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d0b27514ad5e4.0",
+      "lexemeId": "en.notes.6d0b27514ad5e4",
+      "definition": "changing suddenly and often",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d0b27514ad5e4.1",
+      "lexemeId": "en.notes.6d0b27514ad5e4",
+      "definition": "intelligent, enthusiastic, and quick",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d0b27514ad5e4.2",
+      "lexemeId": "en.notes.6d0b27514ad5e4",
+      "definition": "containing or caused by mercury",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d164bc9617305.0",
+      "lexemeId": "en.notes.6d164bc9617305",
+      "definition": "strongly opposing generally accepted beliefs and traditions",
+      "examples": [
+        {
+          "text": "Jackson Pollock was an iconoclastic artist, totally breaking with tradition by splashing paint on a blank canvas."
+        },
+        {
+          "text": "His plays were fairly iconoclastic in their day."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6e0e6c8f020c09.0",
+      "lexemeId": "en.notes.6e0e6c8f020c09",
+      "definition": "If the ground or sea is treacherous, it is extremely dangerous, especially because of bad weather conditions.",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6e0e6c8f020c09.1",
+      "lexemeId": "en.notes.6e0e6c8f020c09",
+      "definition": "A person who is treacherous deceives someone who trusts them, or has no loyalty.",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6e75c8bb40b2f8.0",
+      "lexemeId": "en.notes.6e75c8bb40b2f8",
+      "definition": "the state or quality of being venal (= willing to behave dishonestly in exchange for money)",
+      "examples": [
+        {
+          "text": "Even some of the most sacred sporting events are not immune to venality, as many of the officials have received substantial bribes to make biased calls."
+        },
+        {
+          "text": "His reputation has been defined by allegations of corruption and venality."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6ebe945cbda2b2.0",
+      "lexemeId": "en.notes.6ebe945cbda2b2",
+      "definition": "extremely bad in a way that is very noticeable",
+      "examples": [
+        {
+          "text": "It was an egregious error for a statesman to show such ignorance."
+        },
+        {
+          "text": "The politician's egregious misuse of public funds sparked outrage among the citizens, leading to demands for accountability and transparency."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.750cfe5c94c6b2.0",
+      "lexemeId": "en.notes.750cfe5c94c6b2",
+      "definition": "a person who is walking, especially in an area where vehicles go",
+      "examples": [
+        {
+          "text": "Her books, with few exceptions, are workmanlike but pedestrian."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.750cfe5c94c6b2.1",
+      "lexemeId": "en.notes.750cfe5c94c6b2",
+      "definition": "not interesting; showing very little imagination",
+      "examples": [
+        {
+          "text": "While Nan was always engaged in philosophical speculation, her brother was occupied with far more pedestrian concerns: how to earn a salary and run a household."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.762052d10492ea.0",
+      "lexemeId": "en.notes.762052d10492ea",
+      "definition": "a remark or statement that may be true but is boring and has no meaning because it has been said so many times before",
+      "examples": [
+        {
+          "text": "He doesn't mouth platitudes about it not mattering who scores as long as the team wins."
+        },
+        {
+          "text": "During the meeting, Sarah was frustrated by the CEO's reliance on vague platitudes instead of providing concrete strategies to address the company's challenges."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.789f10157df65f.0",
+      "lexemeId": "en.notes.789f10157df65f",
+      "definition": "unwilling to change one's beliefs or course of action",
+      "examples": [
+        {
+          "text": "Despite many calls for mercy, the judge remained intransigent, citing strict legal precedence."
+        },
+        {
+          "text": "Unions claim that the management continues to maintain an intransigent position."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.78f8a6ac061109.0",
+      "lexemeId": "en.notes.78f8a6ac061109",
+      "definition": "causing sleep or making a person want to sleep",
+      "examples": [
+        {
+          "text": "I think it will improve our image to the public, for long speeches really are very soporific."
+        },
+        {
+          "text": "Although the professor is brilliant, his bland monotone gives his lectures a soporific effect."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.7cb67be52537e5.0",
+      "lexemeId": "en.notes.7cb67be52537e5",
+      "definition": "to give a detailed explanation of something",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "He's always expounding on what's wrong with the world."
+        },
+        {
+          "text": "She uses her newspaper column to expound her views on environmental issues."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.7cf25c9de9d42a.0",
+      "lexemeId": "en.notes.7cf25c9de9d42a",
+      "definition": "not clear and seeming to have two opposing meanings, or confusing and able to be understood in two different ways",
+      "examples": [
+        {
+          "text": "His words to the press were deliberately equivocal - he didn't deny the reports but neither did he confirm them."
+        },
+        {
+          "text": "The findings of the study were equivocal—the two researchers had different opinions on what the results signified."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.84bda50016714e.0",
+      "lexemeId": "en.notes.84bda50016714e",
+      "definition": "willingness to give money, or money given to poor people by rich people",
+      "examples": [
+        {
+          "text": "The medical foundation will be the main beneficiary of the millionaire's largesse."
+        },
+        {
+          "text": "Uncle Frank was known for his largess, so his nephew was sad when he did not receive a present for his birthday."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.84c8b26fab8e94.0",
+      "lexemeId": "en.notes.84c8b26fab8e94",
+      "definition": "using very few words to express what you mean",
+      "examples": [
+        {
+          "text": "She had a laconic wit."
+        },
+        {
+          "text": "While Martha always swooned over the hunky, laconic types in romantic comedies, her boyfriends inevitably were very talkative—and not very hunky."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.850aee9e61f29d.0",
+      "lexemeId": "en.notes.850aee9e61f29d",
+      "definition": "to replace",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "For many, a cell phone has supplanted a traditional phone; in fact, most 20-somethings don't even have a traditional phone anymore."
+        },
+        {
+          "text": "Small children can often feel supplanted in their parents' affections (= that their parents no longer like them as much) when a new brother or sister is born."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.87e87ad1820bfc.0",
+      "lexemeId": "en.notes.87e87ad1820bfc",
+      "definition": "an incorrigible person or incorrigible behaviour is bad and impossible to change or improve.",
+      "examples": [
+        {
+          "text": "Tom Sawyer seems like an incorrigible youth until Huck Finn enters the novel; even Sawyer can't match his fierce individual spirit."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.87e87ad1820bfc.1",
+      "lexemeId": "en.notes.87e87ad1820bfc",
+      "definition": "impervious to correction by punishment",
+      "examples": [
+        {
+          "text": "Those prisoners regarded as ' incorrigible ' often faced the harsh conditions on stage one during their entire sentence."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.885f94e35ab18d.0",
+      "lexemeId": "en.notes.885f94e35ab18d",
+      "definition": "a person who is guilty of heresy",
+      "examples": [
+        {
+          "text": "Though everybody at the gym told Mikey to do cardio before weights, Mikey was a heretic and always did the reverse."
+        },
+        {
+          "text": "Galileo Galilei was considered a heretic by the Catholic Church for advocating the Copernican theory that the Earth revolves around the Sun."
+        },
+        {
+          "text": "The prophet Muhammad faced opposition from the Meccan elites who saw him as a heretic for preaching monotheism and social justice."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.8edc7b58b7e80c.0",
+      "lexemeId": "en.notes.8edc7b58b7e80c",
+      "definition": "A hackneyed phrase or idea has been said or used so often that it has become boring and has no meaning.",
+      "examples": [
+        {
+          "text": "The speech was filled with hackneyed phrases and lacked any fresh or original insights."
+        },
+        {
+          "text": "The love story in the movie was so hackneyed that it felt predictable and uninteresting."
+        },
+        {
+          "text": "The plot of the film is just a hackneyed boy-meets-girl scenario."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.8edc7b58b7e80c.1",
+      "lexemeId": "en.notes.8edc7b58b7e80c",
+      "definition": "lacking significance through having been overused",
+      "examples": [
+        {
+          "text": "The plot of the film is just a hackneyed boy-meets-girl scenario."
+        },
+        {
+          "text": "Politicians tend to repeat the same hackneyed expressions over and over again."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.8f92a46a2f4bab.0",
+      "lexemeId": "en.notes.8f92a46a2f4bab",
+      "definition": "to make someone less angry or upset",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "I tried to mollify her by giving her flowers."
+        },
+        {
+          "text": "In the morning, Janine was unable to mollify Harry, if he happened to become angry, unless he'd had his cup of coffee."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.90e8905f4951ac.0",
+      "lexemeId": "en.notes.90e8905f4951ac",
+      "definition": "continuing without any possibility of being stopped",
+      "examples": [
+        {
+          "text": "The rise of the computer was an inexorable shift in technology and culture."
+        },
+        {
+          "text": "The march of time is inexorable, and we cannot stop it."
+        },
+        {
+          "text": "The rise of the internet and social media seems to be an inexorable trend in modern society."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9207e62ddd73f7.0",
+      "lexemeId": "en.notes.9207e62ddd73f7",
+      "definition": "a person who strongly opposes generally accepted beliefs and traditions",
+      "examples": [
+        {
+          "text": "Rogers, an iconoclast in architecture, is sometimes described as putting the insides of buildings on the outside."
+        },
+        {
+          "text": "Lady Gaga, in challenging what it means to be clothed, is an iconoclast for wearing a \"meat dress\" to a prominent awards show."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9483b5dcd574d4.0",
+      "lexemeId": "en.notes.9483b5dcd574d4",
+      "definition": "If someone has a predilection for something, they like it a lot.",
+      "examples": [
+        {
+          "text": "She has a predilection for classical music and attends every orchestra performance in town."
+        },
+        {
+          "text": "His predilection for spicy food is evident in his choice of cuisine at every meal."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.969bb52748a454.0",
+      "lexemeId": "en.notes.969bb52748a454",
+      "definition": "too obviously showing your money, possessions, or power, in an attempt to make other people notice and admire you",
+      "examples": [
+        {
+          "text": "Matt wanted to buy stone lions for front of the house, but Cynthia convinced him that such a display would be too ostentatious for a modest house in an unassuming neighborhood."
+        },
+        {
+          "text": "They criticized the ostentatious lifestyle of their leaders."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9b6942633ee6b6.0",
+      "lexemeId": "en.notes.9b6942633ee6b6",
+      "definition": "very noticeable or attracting attention, often in a way that is not wanted",
+      "examples": [
+        {
+          "text": "In China, her blonde hair was conspicuous."
+        },
+        {
+          "text": "Among the tall trees and flower fields, the building seemed out of place with its conspicuous, cold concrete and angular steel exterior."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9c27dadbc7d8f4.0",
+      "lexemeId": "en.notes.9c27dadbc7d8f4",
+      "definition": "confused and showing no skill",
+      "examples": [
+        {
+          "text": "I've never seen such bumbling incompetence!"
+        },
+        {
+          "text": "He may seem like a bumbling fool, but not much gets past him."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9ce387e90c3c72.0",
+      "lexemeId": "en.notes.9ce387e90c3c72",
+      "definition": "with many turns and changes of direction; not direct or simple",
+      "examples": [
+        {
+          "text": "Because the logic behind McMahon's side of the debate was so tortuous, his audience came out either completely confused or, worse, feeling they'd been tricked."
+        },
+        {
+          "text": "He took a tortuous route through back streets."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9d3f6afb5d86b6.0",
+      "lexemeId": "en.notes.9d3f6afb5d86b6",
+      "definition": "showing emotion or love in an awkward or silly way",
+      "examples": [
+        {
+          "text": "The film lapses into mawkish sentimentality near the end."
+        },
+        {
+          "text": "The film was incredibly mawkish, introducing highly likeable characters only to have them succumb to a devastating illness by the end of the movie."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9da8b26576615f.0",
+      "lexemeId": "en.notes.9da8b26576615f",
+      "definition": "(of actions and behaviour) deserving praise, even if there is little or no success",
+      "examples": [
+        {
+          "text": "The recycling programme is laudable, but does it save much money?"
+        },
+        {
+          "text": "To say that Gandhi's actions were laudable is the greatest understatement; he overthrew an empire without violence."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9e64cb981a8aa6.0",
+      "lexemeId": "en.notes.9e64cb981a8aa6",
+      "definition": "increasing again, or becoming popular again",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9fda82939b1ca2.0",
+      "lexemeId": "en.notes.9fda82939b1ca2",
+      "definition": "showing an extremely strong wish to get or keep money or possessions",
+      "examples": [
+        {
+          "text": "She turned out to be a crafty and avaricious politician."
+        },
+        {
+          "text": "The idea is to shift the bad debts of the avaricious and the greedy onto the shoulders of middle-class people."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a18c144ec62286.0",
+      "lexemeId": "en.notes.a18c144ec62286",
+      "definition": "spending large amounts of money without thinking of the future, in a way that is not wise",
+      "examples": [
+        {
+          "text": "Successful professional athletes who do not fall prey to prodigality seem to be the exception—most live decadent lives."
+        },
+        {
+          "text": "There have been rumours that he has been prodigal with company funds."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a2d2493ab37475.0",
+      "lexemeId": "en.notes.a2d2493ab37475",
+      "definition": "wishing to fight or argue",
+      "examples": [
+        {
+          "text": "Tom said that he was arguing the matter purely for philosophical reasons, but his belligerent tone indicated an underlying anger about the issue."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a2d2493ab37475.1",
+      "lexemeId": "en.notes.a2d2493ab37475",
+      "definition": "fighting a war",
+      "examples": [
+        {
+          "text": "The belligerent countries are having difficulties funding the war."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a3a748111699ed.0",
+      "lexemeId": "en.notes.a3a748111699ed",
+      "definition": "used to describe (someone who has) strong opinions or feelings that are impossible to change",
+      "examples": [
+        {
+          "text": "Despite numerous attempts at negotiation, the two parties remained implacable in their opposing views."
+        },
+        {
+          "text": "The prosecutor displayed an implacable determination to secure a conviction for the accused."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a5ff2bcf640cfa.0",
+      "lexemeId": "en.notes.a5ff2bcf640cfa",
+      "definition": "to arrange a situation or event, or arrange for something to happen, using clever planning",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Despite a low GPA, he contrived to get into college, going so far as to write his own glowing letters of recommendation."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a5ff2bcf640cfa.1",
+      "lexemeId": "en.notes.a5ff2bcf640cfa",
+      "definition": "to invent and/or make a device or other object in a clever and possibly unusual way",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Couldn't you contrive a meeting between them? I think they'd really like each other."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.aa7b74b7ac24c7.0",
+      "lexemeId": "en.notes.aa7b74b7ac24c7",
+      "definition": "Ideas or information that is germane to a particular subject or situation is connected with and important to it.",
+      "examples": [
+        {
+          "text": "Her remarks could not have been more germane to the discussion."
+        },
+        {
+          "text": "The professor wanted to tell the jury in detail about his new book, but the lawyer said it wasn't germane to the charges in the cases."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.af3f0c6a9ce914.0",
+      "lexemeId": "en.notes.af3f0c6a9ce914",
+      "definition": "(the act of making) a statement about someone that is not true and is intended to damage the reputation of that person",
+      "examples": [
+        {
+          "text": "He was subjected to the most vicious calumny, but he never complained and never sued."
+        },
+        {
+          "text": "With the presidential primaries well under way, the air is thick with calumny, and the mud already waist-high."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b1736ccda6aa8e.0",
+      "lexemeId": "en.notes.b1736ccda6aa8e",
+      "definition": "unwilling to speak about your thoughts or feelings",
+      "examples": [
+        {
+          "text": "He is very reticent about his past."
+        },
+        {
+          "text": "When asked about her father, Helen lost her outward enthusiasm and became rather reticent."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b1fde5ced3ab19.0",
+      "lexemeId": "en.notes.b1fde5ced3ab19",
+      "definition": "extremely great in ability, amount, or strength",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b35853d1d73424.0",
+      "lexemeId": "en.notes.b35853d1d73424",
+      "definition": "not known about by many people and difficult to understand",
+      "examples": [
+        {
+          "text": "We had to work from material that was both complex and recondite."
+        },
+        {
+          "text": "The professor's lectures were often challenging, delving into recondite topics that expanded students' knowledge."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b4777d6413ab22.0",
+      "lexemeId": "en.notes.b4777d6413ab22",
+      "definition": "the state of not being active and having no energy or enthusiasm",
+      "examples": [
+        {
+          "text": "After a heavy meal, a feeling of torpor often sets in, making it difficult to stay awake."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b4777d6413ab22.1",
+      "lexemeId": "en.notes.b4777d6413ab22",
+      "definition": "the state of reduced activity that some animals experience during the winter",
+      "examples": [
+        {
+          "text": "The long, cold winter months can induce a state of torpor in some animals, causing them to conserve energy."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b50e693e84ffad.0",
+      "lexemeId": "en.notes.b50e693e84ffad",
+      "definition": "to honour or very much respect a person or thing",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The professor, despite his sleep-inducing lectures, was venerated amongst his colleagues, publishing more papers yearly than all of his peers combined."
+        },
+        {
+          "text": "Robert Burns is Scotland's most venerated poet."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b5619163b4e32c.0",
+      "lexemeId": "en.notes.b5619163b4e32c",
+      "definition": "a temporary change from the typical or usual way of behaving",
+      "examples": [
+        {
+          "text": "In a moment of aberration, she agreed to go with him."
+        },
+        {
+          "text": "Aberrations in climate have become the norm: rarely a week goes by without some meteorological phenomenon making headlines."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b805c837914e7a.0",
+      "lexemeId": "en.notes.b805c837914e7a",
+      "definition": "to avoid something, especially cleverly or illegally",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Ships were registered abroad to circumvent employment and safety regulations."
+        },
+        {
+          "text": "The company found a way to circumvent the import taxes by establishing offshore manufacturing facilities."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b82795824ccf54.0",
+      "lexemeId": "en.notes.b82795824ccf54",
+      "definition": "avoiding physical pleasures and living a simple life, often for religious reasons",
+      "examples": [
+        {
+          "text": "Historically, ascetics like Gandhi are often considered wise men partially because of their restraint."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b82795824ccf54.1",
+      "lexemeId": "en.notes.b82795824ccf54",
+      "definition": "someone who lives an ascetic life, often for religious reasons",
+      "examples": [
+        {
+          "text": "His ascetic life is the main reason he inspired so many followers, especially since he gave up wealth and power to live in poverty."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b838d9497a90f5.0",
+      "lexemeId": "en.notes.b838d9497a90f5",
+      "definition": "in large amounts, or more than enough",
+      "examples": [
+        {
+          "text": "They drank copious amounts of wine."
+        },
+        {
+          "text": "In midsummer, there are copious popsicle stands at the beach; in the winter, there are none."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b84895f94b67ba.0",
+      "lexemeId": "en.notes.b84895f94b67ba",
+      "definition": "behaviour that is controlled, calm, and polite",
+      "examples": [
+        {
+          "text": "As young ladies we were expected to act/behave with proper decorum."
+        },
+        {
+          "text": "\"You will obey the rules of decorum for this courtroom or spend the night in a jail cell,\" said the judge to the prosecutor."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b9a4d975112ab8.0",
+      "lexemeId": "en.notes.b9a4d975112ab8",
+      "definition": "polite and showing respect",
+      "examples": [
+        {
+          "text": "If you ever have the chance to meet the president, stand up straight and be deferential."
+        },
+        {
+          "text": "She is always extremely deferential towards anyone in authority."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.bbc5fc5373622f.0",
+      "lexemeId": "en.notes.bbc5fc5373622f",
+      "definition": "Entrenched ideas are so fixed or have existed for so long that they cannot be changed.",
+      "examples": [
+        {
+          "text": "By the time we reach 60-years old, most of our habits are so entrenched that it is difficult for us to change."
+        },
+        {
+          "text": "It's very difficult to change attitudes that have become so deeply entrenched over the years."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c0136982524cb7.0",
+      "lexemeId": "en.notes.c0136982524cb7",
+      "definition": "honest and not telling or containing any lies",
+      "examples": [
+        {
+          "text": "While we elect our leaders in the hope that every word they speak will be veracious, history has shown that such a hope is naive."
+        },
+        {
+          "text": "His works generally received high acclaim from critics for their thoughtful description and veracious reflection of the society in the 1945 era."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c02aadcb59e738.0",
+      "lexemeId": "en.notes.c02aadcb59e738",
+      "definition": "shy and not confident of your abilities",
+      "examples": [
+        {
+          "text": "You shouldn't be so diffident about your achievements - you've done really well!"
+        },
+        {
+          "text": "Sarah's diffident nature prevented her from speaking up in meetings, even when she had valuable insights to contribute."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.0",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "having, or being likely to cause, a very close friendship or personal or sexual relationship",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.1",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "(of knowledge or understanding) detailed, and obtained from a lot of studying or experience",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.2",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "a friend you know very well",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.3",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "to make clear what you think or want without saying it directly",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c4e64f20b53926.0",
+      "lexemeId": "en.notes.c4e64f20b53926",
+      "definition": "a mixture of mercury and another metal, especially one used by dentists to repair teeth",
+      "examples": [
+        {
+          "text": "The show was a wonderful amalgam of dance, music, and drama."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c4e64f20b53926.1",
+      "lexemeId": "en.notes.c4e64f20b53926",
+      "definition": "a combination of parts that create a complete whole",
+      "examples": [
+        {
+          "text": "The band’s music was an amalgam of hip-hop, flamenco and jazz, blending the three styles with surprising results."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.cab6a9f2a6d3a6.0",
+      "lexemeId": "en.notes.cab6a9f2a6d3a6",
+      "definition": "moving or speaking slowly with little energy, often in an attractive way",
+      "examples": [
+        {
+          "text": "The hot weather made everyone feel languid and sluggish."
+        },
+        {
+          "text": "Her languid movements and sleepy expression indicated that she was still half-asleep."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ccfb81db758cb4.0",
+      "lexemeId": "en.notes.ccfb81db758cb4",
+      "definition": "(especially of children) showing mental development or achievement much earlier than usual",
+      "examples": [
+        {
+          "text": "A precocious child, she went to university at the age of 15."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ccfb81db758cb4.1",
+      "lexemeId": "en.notes.ccfb81db758cb4",
+      "definition": "A precocious child behaves as if they are much older than they are.",
+      "examples": [
+        {
+          "text": "She recorded her first CD at the precocious age of twelve."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ccfb81db758cb4.2",
+      "lexemeId": "en.notes.ccfb81db758cb4",
+      "definition": "A precocious child behaves as if they are much older than they are",
+      "examples": [
+        {
+          "text": "She recorded her first CD at the precocious age of twelve."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.cd0f0e6603f094.0",
+      "lexemeId": "en.notes.cd0f0e6603f094",
+      "definition": "behaving in a way that is dishonest or unfair in order to get what you want",
+      "examples": [
+        {
+          "text": "In the courtroom, the lawyer was unscrupulous, using every manner of deceit and manipulation to secure a victory for himself."
+        },
+        {
+          "text": "Many unscrupulous companies haven't hesitated to imitate the shape of the bottle and the label."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ce63c4d57098fa.0",
+      "lexemeId": "en.notes.ce63c4d57098fa",
+      "definition": "to refuse to accept something as the truth",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Certainly there's no gainsaying (= it is not possible to doubt) the technical brilliance of his performance."
+        },
+        {
+          "text": "His expertise was so respected that no one dared to gainsay his opinions in the scientific community."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d01ca88f22948e.0",
+      "lexemeId": "en.notes.d01ca88f22948e",
+      "definition": "difficult to understand",
+      "examples": [
+        {
+          "text": "Physics textbooks can seem so abstruse to the uninitiated that readers feel as though they are looking at hieroglyphics."
+        },
+        {
+          "text": "Schloss's arguments, at times, become difficult to follow, and even abstruse."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d13c0dfe520c5f.0",
+      "lexemeId": "en.notes.d13c0dfe520c5f",
+      "definition": "If an event or series of events culminates in something, it ends with it, having developed until it reaches this point.",
+      "examples": [
+        {
+          "text": "My arguments with the boss got worse and worse, and finally culminated in my resignation."
+        },
+        {
+          "text": "Their many years of research have finally culminated in a cure for the disease."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d54a66c5a5c6b7.0",
+      "lexemeId": "en.notes.d54a66c5a5c6b7",
+      "definition": "Vociferous people express their opinions and complaints loudly and repeatedly in speech, and vociferous demands, etc. are made repeatedly and loudly.",
+      "examples": [
+        {
+          "text": "Local activist groups have become increasingly vociferous as the volume of traffic passing through the village has increased."
+        },
+        {
+          "text": "A vociferous opponent of gay rights, he is well-known for his right-wing views."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d63a12086f7157.0",
+      "lexemeId": "en.notes.d63a12086f7157",
+      "definition": "to show something to be false, or to hide something such as an emotion",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The smile on her face belies the pain she must feel after the death of her husband."
+        },
+        {
+          "text": "Her calm face belied the terror she was feeling."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d6a8837c2a7cce.0",
+      "lexemeId": "en.notes.d6a8837c2a7cce",
+      "definition": "causing or having a very sharp feeling of sadness",
+      "examples": [
+        {
+          "text": "The photograph awakens poignant memories of happier days."
+        },
+        {
+          "text": "It is especially poignant that he died on the day before the wedding."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d6cc2c9c88bec2.0",
+      "lexemeId": "en.notes.d6cc2c9c88bec2",
+      "definition": "careful when using money or food, or (of a meal) cheap or small in amount",
+      "examples": [
+        {
+          "text": "Despite his wealth, he maintained a frugal lifestyle, choosing simple meals and modest clothing."
+        },
+        {
+          "text": "The frugal shopper carefully compares prices and looks for discounts to save money on groceries."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d8308e7cd00b2d.0",
+      "lexemeId": "en.notes.d8308e7cd00b2d",
+      "definition": "the fact that someone deserves to be blamed or considered responsible for something bad",
+      "examples": [
+        {
+          "text": "After the accident, the company refused to accept culpability."
+        },
+        {
+          "text": "Since John had left his banana peel at the top of the stairwell, he accepted culpability for Martha's broken leg."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.dd63c701c8458d.0",
+      "lexemeId": "en.notes.dd63c701c8458d",
+      "definition": "intended to teach, especially in a way that is too determined or eager, and often fixed and unwilling to change",
+      "examples": [
+        {
+          "text": "Tolstoy's The Death of Ivan Ilyich is a didactic novel, instructing the reader on how to live a good life."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.dd63c701c8458d.1",
+      "lexemeId": "en.notes.dd63c701c8458d",
+      "definition": "intended to teach people a moral lesson",
+      "examples": [
+        {
+          "text": "He is more didactic in his approach to the learning process."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e06906f406e485.0",
+      "lexemeId": "en.notes.e06906f406e485",
+      "definition": "suggesting a positive and successful future",
+      "examples": [
+        {
+          "text": "They won their first match of the season 5–1 which was an auspicious start/beginning."
+        },
+        {
+          "text": "Despite an auspicious beginning, Mike’s road trip became a series of mishaps, and he was soon stranded and penniless, leaning against his wrecked automobile."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e1e59c14294010.0",
+      "lexemeId": "en.notes.e1e59c14294010",
+      "definition": "the very thin thread that spiders produce to make webs",
+      "examples": [
+        {
+          "text": "The answer, of course, is under a very thin gossamer veil."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e1e59c14294010.1",
+      "lexemeId": "en.notes.e1e59c14294010",
+      "definition": "very delicate and light",
+      "examples": [
+        {
+          "text": "The gossamer wings of a butterfly, which allow it to fly, are also a curse, so delicate that they are often damaged."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e281f391a06a27.0",
+      "lexemeId": "en.notes.e281f391a06a27",
+      "definition": "morally bad and making you feel ashamed",
+      "examples": [
+        {
+          "text": "In 1919, the World Series was rigged--an ignoble act which baseball took decades to recover from."
+        },
+        {
+          "text": "It is not an ignoble and inglorious thing that we are discussing."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e3bf64fc4559cf.0",
+      "lexemeId": "en.notes.e3bf64fc4559cf",
+      "definition": "no longer supporting or being satisfied with an organization or idea",
+      "examples": [
+        {
+          "text": "The party needs to take steps to attract disaffected voters."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e3bf64fc4559cf.1",
+      "lexemeId": "en.notes.e3bf64fc4559cf",
+      "definition": "Young people who are disaffected are no longer satisfied with society's values.",
+      "examples": [
+        {
+          "text": "After watching his superior take rations from the soldiers, he quickly became disaffected and rebelled."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e4fb6a2906889e.0",
+      "lexemeId": "en.notes.e4fb6a2906889e",
+      "definition": "to include something or someone as part of a larger group",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "Soldiers from many different countries have been subsumed into the United Nations peace-keeping force."
+        },
+        {
+          "text": "All the statistics have been subsumed under the general heading \"Facts and Figures\"."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e5b8bc49ba369d.0",
+      "lexemeId": "en.notes.e5b8bc49ba369d",
+      "definition": "to criticize someone or something severely",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "His first novel was well and truly lambasted by the critics."
+        },
+        {
+          "text": "We are not trying to lambaste them for doing it."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e613f005cb5fc3.0",
+      "lexemeId": "en.notes.e613f005cb5fc3",
+      "definition": "showing no interest or energy and unwilling to take action, especially over something important",
+      "examples": [
+        {
+          "text": "Young people today are so apathetic about politics."
+        },
+        {
+          "text": "Mr. Thompson was so talented at teaching math that even normally apathetic students took interest."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e67e4a1b8eb6f9.0",
+      "lexemeId": "en.notes.e67e4a1b8eb6f9",
+      "definition": "a person who is or seems to be interested in a subject, but whose understanding of it is not very deep or serious",
+      "examples": [
+        {
+          "text": "He's a bit of a dilettante as far as wine is concerned."
+        },
+        {
+          "text": "Although he claimed to be knowledgeable in many areas, John was often dismissed as a dilettante due to his lack of substantial expertise in any particular field."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e7651a21115d69.0",
+      "lexemeId": "en.notes.e7651a21115d69",
+      "definition": "not able to see clearly things that are far away. (Medical Specialized)",
+      "examples": [
+        {
+          "text": "Their myopic refusal to act now will undoubtedly cause problems in the future."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e7651a21115d69.1",
+      "lexemeId": "en.notes.e7651a21115d69",
+      "definition": "unable to understand a situation or the way actions will affect it in the future.",
+      "examples": [
+        {
+          "text": "Employees have suffered for management's myopic concentration on short-term goals."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ea95765f4997e5.0",
+      "lexemeId": "en.notes.ea95765f4997e5",
+      "definition": "to confuse and very much surprise someone, so that they are unable to explain or deal with a situation",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "An elderly man from Hull has confounded doctors by recovering after he was officially declared dead."
+        },
+        {
+          "text": "The singer confounded her critics with a remarkable follow-up album."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ee7e7bc46a066e.0",
+      "lexemeId": "en.notes.ee7e7bc46a066e",
+      "definition": "always loyal in supporting a person, organization, or set of beliefs or opinions",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ee7e7bc46a066e.1",
+      "lexemeId": "en.notes.ee7e7bc46a066e",
+      "definition": "to stop something happening, or to stop liquid, especially blood, from flowing out",
+      "partOfSpeech": "verb",
+      "examples": [],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f0982bb9c896e8.0",
+      "lexemeId": "en.notes.f0982bb9c896e8",
+      "definition": "to make people have a particular feeling or make a situation start to exist",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "The restrictions of the Treaty of Versailles were so severe that they engendered deep hatred and resentment in the German people."
+        },
+        {
+          "text": "Her latest book has engendered a lot of controversy."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f0fce54488e68f.0",
+      "lexemeId": "en.notes.f0fce54488e68f",
+      "definition": "completely harmless (= causing no harm)",
+      "examples": [
+        {
+          "text": "Everyone found Nancy’s banter innocuous—except for Mike, who felt like she was intentionally picking on him."
+        },
+        {
+          "text": "Some mushrooms look innocuous but are in fact poisonous"
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f27d550877f533.0",
+      "lexemeId": "en.notes.f27d550877f533",
+      "definition": "(of people) liking to be with other people",
+      "examples": [
+        {
+          "text": "Often we think that great leaders are those who are gregarious, always in the middle of a large group of people; yet, as Mahatma Gandhi and many others have shown us, leaders can also be introverted."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f27d550877f533.1",
+      "lexemeId": "en.notes.f27d550877f533",
+      "definition": "(especially of animals) living in groups",
+      "examples": [
+        {
+          "text": "Emma's a gregarious, outgoing sort of person."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f5ebcf683f844a.0",
+      "lexemeId": "en.notes.f5ebcf683f844a",
+      "definition": "Methods, beliefs, ideas, etc. that are eclectic combine whatever seem the best or most useful things from many different areas or systems, rather than following a single system.",
+      "examples": [
+        {
+          "text": "Malala was known for her eclectic tastes in music, one moment dancing to disco the next \"air conducting\" along to Beethoven's 9th symphony."
+        },
+        {
+          "text": "The restaurant's menu is eclectic, featuring dishes from all over the world."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f783eb4f874c0c.0",
+      "lexemeId": "en.notes.f783eb4f874c0c",
+      "definition": "a person who knows a lot about a particular subject and is therefore often asked to give an opinion about it",
+      "examples": [
+        {
+          "text": "Steven Pinker's credentials are unquestioned as a pundit; he has taught at MIT and Stanford, teaches at Harvard, and has published a number of influential books on cognition, language, and psychology."
+        },
+        {
+          "text": "I find that pundits strategically adopt their language to satisfy audience demands."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f7f1b4ddb55788.0",
+      "lexemeId": "en.notes.f7f1b4ddb55788",
+      "definition": "honest, not able to deceive",
+      "examples": [
+        {
+          "text": "She regarded him with wide, guileless blue eyes."
+        },
+        {
+          "text": "At first I thought my niece was guileless, but I then found myself buying her ice cream every time we passed a shop."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.fa4d813638ceb1.0",
+      "lexemeId": "en.notes.fa4d813638ceb1",
+      "definition": "If you are dogmatic, you are certain that you are right and that everyone else is wrong.",
+      "examples": [
+        {
+          "text": "Bryan is dogmatic in his belief that the earth is flat, claiming that all pictures of a spherical earth are computer generated."
+        },
+        {
+          "text": "The professor's dogmatic approach to teaching left little room for discussion or debate in the classroom."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.fafc53924a741d.0",
+      "lexemeId": "en.notes.fafc53924a741d",
+      "definition": "to refuse to accept something or someone as true, good, or reasonable",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "He repudiated the allegation/charge/claim that he had tried to deceive them."
+        },
+        {
+          "text": "I utterly repudiate those remarks."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.feb760b414238f.0",
+      "lexemeId": "en.notes.feb760b414238f",
+      "definition": "expressing an idea or opinion in a clear and direct way that shows good understanding of what is important",
+      "examples": [
+        {
+          "text": "We have all been the beneficiaries of his incisive, profound, original thinking."
+        },
+        {
+          "text": "The lawyer had an incisive mind, able in a flash to dissect a hopelessly tangled issue and isolate the essential laws at play."
+        },
+        {
+          "text": "The surgeon's incisive precision ensured that the operation was successful and the patient recovered quickly."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ff9592d1c519e1.0",
+      "lexemeId": "en.notes.ff9592d1c519e1",
+      "definition": "to prevent something or make it impossible, or prevent someone from doing something",
+      "partOfSpeech": "verb",
+      "examples": [
+        {
+          "text": "His contract precludes him from discussing his work with anyone outside the company."
+        },
+        {
+          "text": "The fact that your application was not successful this time does not preclude the possibility of you applying again next time."
+        }
+      ],
+      "tags": [
+        "GRE"
+      ],
+      "source": "import"
+    }
+  ],
+  "relations": [],
+  "symbols": [],
+  "stories": [],
+  "passages": [],
+  "questions": []
+}

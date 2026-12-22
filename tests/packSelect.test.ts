@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import sample from '../content/sample-food.json' with { type: 'json' }
+import sample from './fixtures/sample-food.json' with { type: 'json' }
 import { existingIdsOf, pickFromPack, remainingCounts } from '../shared/packSelect.ts'
 import { checkReferences, parseExchangeFile } from '../shared/exchange.ts'
 

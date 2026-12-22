@@ -13,7 +13,7 @@ beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), 'noema-ai-'))
   vault = new Vault(dir)
   await vault.init()
-  const sample = JSON.parse(await readFile(path.resolve('content/sample-food.json'), 'utf8'))
+  const sample = JSON.parse(await readFile(path.resolve('tests/fixtures/sample-food.json'), 'utf8'))
   const res = await createApp(vault).request('/api/import', {
     method: 'POST',
     headers: { 'Content-Type': 'application/json' },

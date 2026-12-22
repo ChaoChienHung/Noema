@@ -26,7 +26,7 @@ const M = defineMessages({
     langPacks: '語言包',
     langPacksHint: '跟著故事學：同一個故事換個語言就能用。每個語言有自己的發音、文法課與練習題。',
     topicPacks: '主題內容',
-    topicPacksHint: '概念、詞與題目，會進到概念圖譜。',
+    topicPacksHint: '依主題擴充詞彙與練習題。',
   },
   en: {
     episodes: (n: number) => `${n} episode${n === 1 ? '' : 's'}`,
@@ -42,7 +42,7 @@ const M = defineMessages({
     langPacks: 'Language packs',
     langPacksHint: 'Learn through a story: the same story works in every language, each with its own pronunciation, grammar lessons and exercises.',
     topicPacks: 'Topic content',
-    topicPacksHint: 'Words and questions that go into your word graph.',
+    topicPacksHint: 'Expand your vocabulary and practice by topic.',
   },
 })
 

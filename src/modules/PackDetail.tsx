@@ -1,6 +1,13 @@
 import { useMemo, useState } from 'react'
 import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
+import { LibraryWordCard } from '../components/LibraryWordCard.tsx'
+import { Modal } from '../components/Modal.tsx'
+import { WordDetail } from '../components/WordDetail.tsx'
+import { BookmarkTrail } from '../components/BookmarkTrail.tsx'
+import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
+import { ContentGraph } from '../../shared/graph.ts'
+import { parseExchangeFile } from '../../shared/exchange.ts'
 import { ImportResult } from '../components/ImportResult.tsx'
 import { useImporter } from '../importer.ts'
 import { packLabel, type ContentPack } from '../contentPacks.ts'
@@ -15,6 +22,11 @@ const M = defineMessages({
     back: '‹ 內容包',
     kinds: { senses: '卡片', symbols: '字母／音標', questions: '題目' } as Record<PackPickKind, string>,
     view: '檢視',
+    layout: '清單樣式',
+    layouts: { list: '列表', grid: '卡片' },
+    selectWord: (word: string) => `選取 ${word}`,
+    previewTitle: (word: string) => `卡片：${word}`,
+    previewNote: '內容包預覽；加入卡庫後才能編輯。',
     summary: (words: number, senses: number, symbols: number, questions: number): string =>
       [words && `詞 ${words}`, senses && `詞義 ${senses}`, symbols && `字母／音標 ${symbols}`, questions && `題目 ${questions}`]
         .filter(Boolean)
@@ -31,6 +43,11 @@ const M = defineMessages({
     back: '‹ Content packs',
     kinds: { senses: 'Cards', symbols: 'Letters/sounds', questions: 'Questions' } as Record<PackPickKind, string>,
     view: 'View',
+    layout: 'List style',
+    layouts: { list: 'List', grid: 'Cards' },
+    selectWord: (word: string) => `Select ${word}`,
+    previewTitle: (word: string) => `Card: ${word}`,
+    previewNote: 'Content pack preview; add it to your library to edit.',
     summary: (words: number, senses: number, symbols: number, questions: number): string =>
       [words && `${words} words`, senses && `${senses} meanings`, symbols && `${symbols} letters/sounds`, questions && `${questions} questions`]
         .filter(Boolean)
@@ -65,6 +82,14 @@ export function PackDetail({
   const uiLang = useUiLang()
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
+  const [layout, setLayout] = useState<'list' | 'grid'>('list')
+  const [trail, setTrail] = useState<Trail>([])
+  const packGraph = useMemo(() => {
+    const parsed = parseExchangeFile(pack.data)
+    return parsed.ok ? new ContentGraph(parsed.value) : undefined
+  }, [pack])
+  const current = trail.at(-1)
+  const previewLexeme = current && packGraph?.lexeme(current.lexemeId)
   const importer = useImporter(onChange, () => setPicked(new Set()))
 
   const existing = useMemo(() => existingIdsOf(snapshot.content), [snapshot])
@@ -143,6 +168,26 @@ export function PackDetail({
     )
   }
 
+  const cardGroups = new Map<string, Item[]>()
+  if (kind === 'senses') {
+    for (const item of items) {
+      const id = String(item.lexemeId)
+      const group = cardGroups.get(id) ?? []
+      group.push(item)
+      cardGroups.set(id, group)
+    }
+  }
+
+  const selectedSenses = new Set((left.senses as Item[]).filter((sense) => picked.has(key('senses', sense.id))).map((sense) => sense.id))
+  const cards = packGraph && [...cardGroups].map(([lexemeId, remaining]) => {
+    const lexeme = packGraph.lexeme(lexemeId)
+    const senses = remaining.map((item) => packGraph.sense(item.id)).filter((sense) => sense !== undefined)
+    if (!lexeme || !senses.length) return null
+    return <LibraryWordCard key={lexemeId} graph={packGraph} lexeme={lexeme} senses={senses} total={packGraph.sensesOf(lexemeId).length}
+      selected={selectedSenses} onSelect={setMany} onOpen={(senseId) => setTrail(startTrail({ lexemeId, ...(senseId ? { senseId, only: true } : {}) }))}
+      showLang={settings.langs.length > 1} settings={settings} />
+  })
+
   return (
     <div className="pack-page">
       <div className="pack-page-head">
@@ -154,6 +199,15 @@ export function PackDetail({
         <p className="muted small">{m.hint}</p>
       </div>
       <ImportResult importer={importer} />
+      <Modal open={!!previewLexeme} onClose={() => setTrail([])} title={m.previewTitle(previewLexeme?.form ?? '')} className="card-peek"
+        head={trail.length > 1 && packGraph ? <BookmarkTrail graph={packGraph} trail={trail} onJump={(i) => setTrail(jumpTo(trail, i))} /> : <p className="muted small">{m.previewNote}</p>}>
+        {previewLexeme && packGraph && current && <WordDetail key={`${previewLexeme.id}:${current.senseId ?? ''}`} graph={packGraph} lexeme={previewLexeme}
+          settings={settings} focusSenseId={current.senseId} onlySense={current.only}
+          onNavigate={(senseId) => {
+            const sense = packGraph.sense(senseId)
+            if (sense) setTrail((previous) => follow(previous, { lexemeId: sense.lexemeId, senseId }))
+          }} />}
+      </Modal>
       <div className="pack-page-body">
         <section className="pack-page-main">
           <div className="pack-toolbar">
@@ -164,6 +218,12 @@ export function PackDetail({
               {m.clearAll}
             </button>
             <span className="muted small">{m.picked(pickedNow.length)}</span>
+            {kind === 'senses' && <div className="segmented small library-view" role="radiogroup" aria-label={m.layout}>
+              {(['list', 'grid'] as const).map((v) => <button key={v} type="button" role="radio" aria-checked={layout === v}
+                aria-label={m.layouts[v]} title={m.layouts[v]} className={layout === v ? 'active' : ''} onClick={() => setLayout(v)}>
+                <Icon name={v} size={16} />
+              </button>)}
+            </div>}
             <button type="button" className="primary pack-toolbar-add" disabled={busy || !pickedNow.length} onClick={() => void add()}>
               {busy ? m.adding : (
                 <>
@@ -172,7 +232,7 @@ export function PackDetail({
               )}
             </button>
           </div>
-          {items.length ? <ul className="pack-items">{items.map(row)}</ul> : <p className="muted pack-empty">{m.empty}</p>}
+          {items.length ? (kind === 'senses' && layout === 'grid' ? <ul className="library-list grid pack-card-grid">{cards}</ul> : <ul className="pack-items">{items.map(row)}</ul>) : <p className="muted pack-empty">{m.empty}</p>}
         </section>
         <aside className="pack-side" aria-label={m.view}>
           {kinds.map((k) => (

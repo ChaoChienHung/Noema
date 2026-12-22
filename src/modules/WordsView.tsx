@@ -1,5 +1,5 @@
-import { useLayoutEffect, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { definitionIn, sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
+import { useMemo, useRef, useState } from 'react'
+import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
 import { masteryOf, MAX_MASTERY_LEVEL, toDateString } from '../../shared/srs.ts'
@@ -12,7 +12,7 @@ import { AddWord } from '../components/AddWord.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
 import { Icon } from '../components/Icon.tsx'
-import { SensePick } from '../components/SensePick.tsx'
+import { LibraryWordCard } from '../components/LibraryWordCard.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
@@ -21,9 +21,7 @@ import { addTag, matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { toExchangeFile } from '../wordDraft.ts'
 import { startTrail } from '../bookmarks.ts'
 import { contentLangs } from '../langs.ts'
-import { paginate, togglePick, wordPick } from '../library.ts'
-import { PART_OF_SPEECH_LABELS } from '../partOfSpeech.ts'
-import { senseGloss, senseMark } from '../senseLabel.ts'
+import { paginate, togglePick } from '../library.ts'
 import { LIBRARY_VIEWS, type LibraryView, type Settings, type UpdateSettings } from '../settings.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
@@ -56,7 +54,7 @@ const M = defineMessages({
     deletedDone: '已刪除',
     peekNote: '點卡片裡的同義、翻譯等連結，可以一路看下去。',
     empty: '還沒有任何詞',
-    emptyHint: '用右上角的「新增單字」加第一個詞，或載入範例內容包。',
+    emptyHint: '用右上角的「新增單字」加第一個詞，或載入內容包。',
     pickPack: '挑選內容包',
     search: '搜尋詞、定義或標籤',
     lang: '語言',
@@ -120,7 +118,7 @@ const M = defineMessages({
     deletedDone: 'Deleted',
     peekNote: 'Follow synonym, translation and other links in the card to keep exploring.',
     empty: 'No words yet',
-    emptyHint: 'Add your first word with “Add word” at the top right, or load a sample content pack.',
+    emptyHint: 'Add your first word with “Add word” at the top right, or load a content pack.',
     pickPack: 'Choose a content pack',
     search: 'Search words, definitions or tags',
     lang: 'Language',
@@ -206,10 +204,6 @@ interface WordRow {
   links: number
 }
 
-/** 估計詞的字寬（em）：全形字約 1em、其他約 0.6em，讓卡片標題依字長縮小 */
-const formEm = (form: string) =>
-  Math.max(1, [...form].reduce((sum, ch) => sum + (/[\u1100-\u115f\u2e80-\ua4cf\uac00-\ud7a3\uf900-\ufaff\uff00-\uff60]/u.test(ch) ? 1 : 0.6), 0))
-
 const matchesState = (card: CardRow, filter: StateFilter) =>
   filter === 'all' || (filter === 'due' ? card.due : card.status === filter)
 
@@ -290,12 +284,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
         .filter((w) => w.cards.length),
     [langWords, tagFilter],
   )
-  // 卡片右上角只放一個標籤（排序後）：有標籤篩選時放符合篩選的第一個，否則放第一個（全部標籤在滑鼠提示與詳情裡）
-  const cornerTag = (tags: readonly string[]) => {
-    const own = [...userTags(tags)].sort((a, b) => a.localeCompare(b))
-    return (tagFilter && own.find((t) => tagFilter.includes(t))) || own[0]
-  }
-
   const stateCounts = useMemo(
     () =>
       Object.fromEntries(
@@ -471,13 +459,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
     )
   }
 
-  const gloss = (lexeme: Lexeme, sense: Sense) =>
-    senseGloss(graph, { lexeme, sense }, settings) ||
-    // 系統語言的翻譯詞沒有定義：列出它是哪些詞的翻譯
-    graph
-      .translations(sense.id)
-      .map((t) => t.lexeme.form)
-      .join('、')
   const showLang = langs.length > 1
 
   return (
@@ -588,83 +569,12 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
 
       <ul className={`library-list ${view}`}>
         {pageRows.map((row) => {
-          const ids = row.cards.map((c) => c.sense.id)
-          const picked = wordPick(ids, selected)
-          // 卡片右上角的標籤：這張卡列出的所有意思的標籤合起來，照同一個規則只放一個
-          const rowTags = [...new Set(row.cards.flatMap((c) => c.sense.tags))]
-          const single = row.total === 1
-          const only = single ? row.cards[0] : undefined
-          const commonPron = sharedPronunciation(row.cards.map((c) => c.sense))
-          return (
-            <li key={row.lexeme.id} className={picked === 'none' ? 'library-word' : 'library-word picked'}>
-              <div className="library-row">
-                <input
-                  type="checkbox"
-                  aria-label={m.select(row.lexeme.form)}
-                  checked={picked === 'all'}
-                  ref={(el) => {
-                    if (el) el.indeterminate = picked === 'some'
-                  }}
-                  onChange={() => toggle(ids, picked !== 'all')}
-                />
-                {cornerTag(rowTags) && (
-                  <span className="tag user-tag library-corner-tag" title={userTags(rowTags).join('、')}>
-                    {cornerTag(rowTags)}
-                  </span>
-                )}
-                <button type="button" className="library-open" onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id }))}>
-                  <span className="library-title">
-                    <FitTitle text={row.lexeme.form} lang={row.lexeme.lang} />
-                    {commonPron && (
-                      <span className="muted small library-word-pron" style={{ '--form-em': formEm(commonPron) } as CSSProperties}>
-                        {commonPron}
-                      </span>
-                    )}
-                    {(showLang || only?.sense.partOfSpeech) && (
-                      <span className="library-badges">
-                        {showLang && <span className="badge">{languageName(row.lexeme.lang)}</span>}
-                        {only && <PosTag sense={only.sense} />}
-                      </span>
-                    )}
-                    {!single && <span className="muted small">{m.senses(row.total)}</span>}
-                    {(sort === 'linksAsc' || sort === 'linksDesc') && <span className="muted small">{m.links(row.links)}</span>}
-                  </span>
-                  {only && (
-                    <span className="library-gloss">
-                      {gloss(row.lexeme, only.sense) || m.noDefinition}
-                    </span>
-                  )}
-                </button>
-                {only && <CardBadges card={only} />}
-              </div>
-              {!single && (
-                <ul className="library-senses">
-                  {row.cards.map((card) => (
-                    <li key={card.sense.id} className={selected.has(card.sense.id) ? 'library-row sense picked' : 'library-row sense'}>
-                      <SensePick
-                        mark={senseMark(graph, card.sense.id)}
-                        label={m.select(`${row.lexeme.form}${senseMark(graph, card.sense.id)}`)}
-                        checked={selected.has(card.sense.id)}
-                        onChange={(on) => toggle([card.sense.id], on)}
-                      />
-                      <button
-                        type="button"
-                        className="library-open"
-                        onClick={() => setTrail(startTrail({ lexemeId: row.lexeme.id, senseId: card.sense.id, only: true }))}
-                      >
-                        <PosTag sense={card.sense} />
-                        {card.sense.pronunciation && <span className="muted small library-pron">{card.sense.pronunciation}</span>}
-                        <span className="library-gloss">
-                          {gloss(row.lexeme, card.sense) || m.noDefinition}
-                        </span>
-                      </button>
-                      <CardBadges card={card} />
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </li>
-          )
+          const byId = new Map(row.cards.map((card) => [card.sense.id, card]))
+          return <LibraryWordCard key={row.lexeme.id} graph={graph} lexeme={row.lexeme} senses={row.cards.map((card) => card.sense)}
+            total={row.total} selected={selected} onSelect={toggle} onOpen={(senseId) => setTrail(startTrail({ lexemeId: row.lexeme.id, ...(senseId ? { senseId, only: true } : {}) }))}
+            showLang={showLang} settings={settings} tagFilter={tagFilter}
+            extra={(sort === 'linksAsc' || sort === 'linksDesc') ? m.links(row.links) : undefined}
+            badge={(sense) => <CardBadges card={byId.get(sense.id)!} />} />
         })}
         {rows.length === 0 && <li className="muted small library-empty">{m.noMatch}</li>}
       </ul>
@@ -753,49 +663,6 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
       {peek}
     </div>
   )
-}
-
-/** 卡片標題佔卡片內寬的比例：一般同一個字級，量到塞不下這個寬度才縮小 */
-const TITLE_BOX = 0.78
-const TITLE_MIN_PX = 12
-
-/**
- * 詞的標題：先用 CSS 的字級（卡片模式 1.5rem）一行排出來量實際寬度，超過固定框才把字級縮到剛好塞得下；
- * 縮到 12px 還塞不下才允許斷行。卡片寬度變了（ResizeObserver）會重算。
- */
-function FitTitle({ text, lang }: { text: string; lang: string }) {
-  const ref = useRef<HTMLSpanElement>(null)
-  useLayoutEffect(() => {
-    const el = ref.current
-    const card = el?.closest<HTMLElement>('.library-list.grid .library-word')
-    if (!el || !card) return
-    const fit = () => {
-      el.style.fontSize = ''
-      el.style.whiteSpace = 'nowrap'
-      const base = parseFloat(getComputedStyle(el).fontSize)
-      const box = card.clientWidth * TITLE_BOX
-      const natural = el.scrollWidth
-      if (natural <= box) return
-      const size = (base * box) / natural
-      el.style.fontSize = `${Math.max(TITLE_MIN_PX, size)}px`
-      if (size < TITLE_MIN_PX) el.style.whiteSpace = 'normal'
-    }
-    fit()
-    const observer = new ResizeObserver(fit)
-    observer.observe(card)
-    return () => observer.disconnect()
-  }, [text])
-  return (
-    <span ref={ref} className="library-form" lang={lang}>
-      {text}
-    </span>
-  )
-}
-
-/** 詞性小標籤（有填才顯示）：放在語言旁邊或意思編號後面，不放進定義裡 */
-function PosTag({ sense }: { sense: Sense }) {
-  const pos = useMessages(PART_OF_SPEECH_LABELS)
-  return sense.partOfSpeech ? <span className="badge pos-badge">{pos[sense.partOfSpeech]}</span> : null
 }
 
 /** 一張卡的熟練度與狀態小標籤 */

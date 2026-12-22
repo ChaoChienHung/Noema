@@ -7,7 +7,7 @@ import { ContentGraph } from '../shared/graph.ts'
 import { buildBatchDraft, planBatch } from '../src/cardBatch.ts'
 import { toExchangeFile } from '../src/wordDraft.ts'
 
-const parsed = parseExchangeFile(JSON.parse(await readFile('content/sample-food.json', 'utf8')))
+const parsed = parseExchangeFile(JSON.parse(await readFile('tests/fixtures/sample-food.json', 'utf8')))
 if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
 const graph = new ContentGraph(parsed.value)
 

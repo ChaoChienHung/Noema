@@ -3,7 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph, noteIn, pickBalancedNeighbors, relationAllowed, withNoteIn, type Neighbor, type WordSense } from '../shared/graph.ts'
 
-const parsed = parseExchangeFile(JSON.parse(await readFile('content/sample-food.json', 'utf8')))
+const parsed = parseExchangeFile(JSON.parse(await readFile('tests/fixtures/sample-food.json', 'utf8')))
 if (!parsed.ok) throw new Error(JSON.stringify(parsed.issues))
 const graph = new ContentGraph(parsed.value)
 const ids = (xs: WordSense[]) => xs.map((x) => x.sense.id).sort()

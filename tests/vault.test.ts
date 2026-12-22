@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
 
-const samplePath = path.resolve('content/sample-food.json')
+const samplePath = path.resolve('tests/fixtures/sample-food.json')
 const koCoursePath = path.resolve('content/languages/ko/course.json')
 const storyPath = path.resolve('content/stories/semester.json')
 

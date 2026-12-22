@@ -18,8 +18,8 @@ export interface ContentPack {
 }
 
 const PACK_LABELS = defineMessages<Readonly<Record<string, string>>>({
-  'zh-Hant': { 'sample-food.json': '範例：食物與基本形容詞' },
-  en: { 'sample-food.json': 'Sample: food and basic adjectives' },
+  'zh-Hant': { 'gre-vocabulary.json': 'Graduate Record Examination (GRE) Vocabulary' },
+  en: { 'gre-vocabulary.json': 'Graduate Record Examination (GRE) Vocabulary' },
 })
 
 /** 主題內容包的名稱（跟著介面語言）；語言包顯示語言名稱 */

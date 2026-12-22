@@ -6,7 +6,7 @@
 
 1. 安裝 Node.js 22.12+。
 2. 執行 `npm install && npm run dev`。
-3. 開啟 <http://localhost:5173>，到「內容」加入想學的語言的學習路線，回到「學習路線」從第一集開始。
+3. 開啟 <http://localhost:5173>，到「擴充」加入想學的語言的學習路線，回到「學習路線」從第一集開始。
 
 資料預設存在 repo 內的 `./vault/`（已在 `.gitignore`，不會被提交）。
 
@@ -117,7 +117,7 @@ npm run -s noema -- enrich --sense "$SENSE_ID" --system zh-Hant --definition 平
 | B — Cloud API | OpenAI 相容端點（Gemini API、OpenRouter、Groq 等），在 `.env.local` 設定 `NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL`、`NOEMA_AI_API_KEY` | AI 出題、造句批改等短文字任務 |
 | C — Local LLM | Ollama / LM Studio 等本地 OpenAI 相容端點 | 離線備援 |
 
-目前只有「AI 出題」（「內容」頁 →「新增題目」）用到 Mode A 與 Mode B；沒設定 LLM API 時，API 選項會鎖住，改用 Prompt Bridge。完整契約見 [docs/specs/ai-provider-spec.md](docs/specs/ai-provider-spec.md)。
+目前只有「AI 出題」（「擴充」頁 →「新增題目」）用到 Mode A 與 Mode B；沒設定 LLM API 時，API 選項會鎖住，改用 Prompt Bridge。完整契約見 [docs/specs/ai-provider-spec.md](docs/specs/ai-provider-spec.md)。
 
 ## Future Direction
 
