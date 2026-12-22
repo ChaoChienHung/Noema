@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -67,10 +67,10 @@ describe('刪除一個意思', () => {
     expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['s.kecil'])
   })
 
-  it('刪掉詞的最後一個意思：詞檔也刪', async () => {
+  it('刪掉詞的最後一個意思：詞也一起刪', async () => {
     const res = await post('/api/senses/delete', { senseId: 's.kecil' })
     expect(((await res.json()) as { impact: { lexemeDeleted: boolean } }).impact.lexemeDeleted).toBe(true)
-    expect(await readdir(path.join(dir, 'lexemes', 'id'))).toEqual(['l.id.besar.json'])
+    expect((await vault.loadContent()).lexemes.filter((l) => l.lang === 'id').map((l) => l.id)).toEqual(['l.id.besar'])
   })
 
   it('找不到的意思回 404', async () => {

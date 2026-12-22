@@ -712,6 +712,31 @@ export const reviewReportSchema = z.object({
 export type ReviewFinding = z.infer<typeof reviewFindingSchema>
 export type ReviewReport = z.infer<typeof reviewReportSchema>
 
+/** 個人學習筆記（存於 Vault SQLite，不進內容匯出檔）。 */
+export const noteSchema = z.object({
+  id,
+  title: z.string().trim().min(1).max(200),
+  content: z.string().default(''),
+  pinned: z.boolean().default(false),
+  createdAt: timestamp,
+  updatedAt: timestamp,
+})
+export const noteCreateSchema = z.object({
+  title: z.string().trim().min(1).max(200),
+  content: z.string().default(''),
+  pinned: z.boolean().default(false),
+})
+export const noteUpdateSchema = z
+  .object({
+    title: z.string().trim().min(1).max(200).optional(),
+    content: z.string().optional(),
+    pinned: z.boolean().optional(),
+  })
+  .refine((v) => v.title !== undefined || v.content !== undefined || v.pinned !== undefined, '至少要更新一個欄位')
+export type Note = z.infer<typeof noteSchema>
+export type NoteCreate = z.infer<typeof noteCreateSchema>
+export type NoteUpdate = z.infer<typeof noteUpdateSchema>
+
 /** 關係都是對稱的：把兩端排序，讓 a↔b 與 b↔a 是同一筆。存檔時也用這個方向。 */
 export function normalizeRelation<T extends SenseRelation>(r: T): T {
   return r.from <= r.to ? r : { ...r, from: r.to, to: r.from }

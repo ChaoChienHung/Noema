@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -193,8 +193,7 @@ describe('Vault 與 API：practiceSessions 儲存、匯出匯入與 AI 審核', 
     expect(vaultRes.practiceSessions).toHaveLength(1)
     expect(vaultRes.progress).toEqual([]) // 不進 SM-2 排程
 
-    const onDisk = JSON.parse(await readFile(path.join(dir, 'progress/practice-sessions.json'), 'utf8'))
-    expect(onDisk).toHaveLength(1)
+    expect(await vault.loadPracticeSessions()).toHaveLength(1)
 
     const exported = (await (await app.request('/api/export/progress')).json()) as { practiceSessions: unknown[] }
     expect(exported.practiceSessions).toHaveLength(1)

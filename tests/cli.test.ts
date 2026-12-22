@@ -15,7 +15,7 @@ function fixture() {
   const root = mkdtempSync(join(tmpdir(), 'noema-cli-'))
   roots.push(root)
   const cli = (...args: string[]) => {
-    const result = spawnSync(process.execPath, ['--import', 'tsx', 'tools/cli.ts', '--vault', root, ...args], { encoding: 'utf8' })
+    const result = spawnSync(process.execPath, ['--no-warnings=ExperimentalWarning', '--import', 'tsx', 'tools/cli.ts', '--vault', root, ...args], { encoding: 'utf8' })
     return { status: result.status, output: JSON.parse(result.stdout || result.stderr) }
   }
   return { root, cli, vault: new Vault(root) }

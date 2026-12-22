@@ -7,7 +7,7 @@ import type { SenseMerge } from '../shared/mergeSenses.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
-import type { ContentData, ExchangeFile, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
+import type { ContentData, ExchangeFile, Note, NoteCreate, NoteUpdate, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Grade, ReviewAnchor } from '../shared/srs.ts'
 import type { PracticeChange } from '../shared/practiceFeedback.ts'
 import type { ExplainRequest, SimilarRequest } from '../shared/questionCoach.ts'
@@ -207,4 +207,15 @@ export const api = {
     prompt?: string
     input: string
   }) => postJson<{ ok: true; feedback: string }>('/api/ai/practice-review', body),
+
+  listNotes: () => request<Note[]>('/api/notes'),
+  createNote: (payload: NoteCreate) => postJson<Note>('/api/notes', payload),
+  updateNote: (id: string, patch: NoteUpdate) =>
+    request<Note>(`/api/notes/${encodeURIComponent(id)}`, {
+      method: 'PUT',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(patch),
+    }),
+  deleteNote: (id: string) =>
+    request<{ ok: true }>(`/api/notes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
 }

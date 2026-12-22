@@ -22,7 +22,7 @@ import {
 } from '../shared/exchange.ts'
 import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, review, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
+import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
@@ -852,6 +852,38 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       }
       if (changed) await vault.saveProgress([...byKey.values()])
       return c.json({ changed })
+    })
+  })
+
+  /** 個人筆記 CRUD（存於 SQLite notes 表，不進內容匯出檔）。 */
+  app.get('/api/notes', async (c) => {
+    return c.json(await vault.loadNotes())
+  })
+
+  app.post('/api/notes', async (c) => {
+    const body = noteCreateSchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      const note = await vault.createNote(body.data)
+      return c.json(note, 201)
+    })
+  })
+
+  app.put('/api/notes/:id', async (c) => {
+    const body = noteUpdateSchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    return vault.exclusive(async () => {
+      const note = await vault.updateNote(c.req.param('id'), body.data)
+      if (!note) return c.json({ error: t(c).badRequest }, 404)
+      return c.json(note)
+    })
+  })
+
+  app.delete('/api/notes/:id', async (c) => {
+    return vault.exclusive(async () => {
+      const deleted = await vault.deleteNote(c.req.param('id'))
+      if (!deleted) return c.json({ error: t(c).badRequest }, 404)
+      return c.json({ ok: true })
     })
   })
 

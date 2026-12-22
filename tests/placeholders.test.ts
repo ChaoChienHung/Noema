@@ -1,4 +1,4 @@
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -12,20 +12,18 @@ const TS = '2026-12-10T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string) => ({ id, lang, form, createdAt: TS, updatedAt: TS })
 const DA = placeholderIds('zh-Hant', '強大')
 
-describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
+describe('佔位卡（未註冊的詞）與自動接上', () => {
   let dir: string
   let vault: Vault
   let app: ReturnType<typeof createApp>
   const post = (url: string, body: unknown) =>
     app.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
-  const files = async (lang: string) => (await readdir(path.join(dir, 'lexemes', lang)).catch(() => [] as string[])).sort()
 
   beforeEach(async () => {
     dir = await mkdtemp(path.join(tmpdir(), 'noema-ph-'))
     vault = new Vault(dir)
     await vault.init()
     app = createApp(vault)
-    // 兩個詞的翻譯都是「強大」：新增時順帶建立的詞（未註冊），id 由語言＋拼法推出
     const res = await post('/api/import', {
       file: {
         format: 'noema',
@@ -46,6 +44,7 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
   })
 
   afterEach(async () => {
+    vault.close()
     await rm(dir, { recursive: true, force: true })
   })
 
@@ -59,18 +58,13 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
       },
     })
 
-  it('未註冊的詞不建詞檔，存在連到它的詞檔的 links；讀回來是同一個詞', async () => {
-    expect(await files('zh-Hant')).toEqual([])
-    const powerful = JSON.parse(await readFile(path.join(dir, 'lexemes', 'en', 'l.en.powerful.json'), 'utf8'))
-    expect(powerful.links).toEqual([{ sense: 's.powerful', type: 'synonym', lang: 'zh-Hant', form: '強大' }])
-    expect(powerful.relations).toBeUndefined()
-
+  it('未註冊的詞讀回來仍是同一個佔位詞，並保留兩條關係', async () => {
     const content = await vault.loadContent()
     expect(content.lexemes.filter((l) => l.lang === 'zh-Hant').map((l) => [l.id, l.form])).toEqual([[DA.lexemeId, '強大']])
     expect(content.relations.filter((r) => r.to === DA.senseId || r.from === DA.senseId)).toHaveLength(2)
   })
 
-  it('使用者自己新增、還沒寫內容的詞是已註冊的鎖定卡，照樣有詞檔', async () => {
+  it('使用者自己新增、還沒寫內容的詞是已註冊的鎖定卡', async () => {
     const res = await post('/api/import', {
       file: {
         format: 'noema',
@@ -81,14 +75,13 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
       },
     })
     expect(res.status).toBe(200)
-    expect(await files('zh-Hant')).toEqual(['l.zh.ruo.json'])
+    const graph = new ContentGraph(await vault.loadContent())
+    expect(graph.isUnregistered('l.zh.ruo')).toBe(false)
+    expect(graph.isUnregistered(DA.lexemeId)).toBe(true)
   })
 
   it('註冊（新增同拼法、只有一個意思的詞）：連結全部自動接到新詞，未註冊的詞消失', async () => {
     expect((await register([{ id: 's.qiangda', definition: '力量很大' }])).status).toBe(200)
-    expect(await files('zh-Hant'), JSON.stringify(await files('zh-Hant'))).toEqual(['l.zh.qiangda.json'])
-    const powerful = JSON.parse(await readFile(path.join(dir, 'lexemes', 'en', 'l.en.powerful.json'), 'utf8'))
-    expect(powerful.links).toBeUndefined()
     const content = await vault.loadContent()
     expect(content.lexemes.some((l) => l.id === DA.lexemeId)).toBe(false)
     expect(content.relations.filter((r) => r.to === 's.qiangda' || r.from === 's.qiangda')).toHaveLength(2)
@@ -102,7 +95,6 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
     content = await vault.loadContent()
     expect(content.lexemes.some((l) => l.id === DA.lexemeId)).toBe(false)
     expect(content.relations.filter((r) => r.to === 's.qd.2' || r.from === 's.qd.2')).toHaveLength(2)
-    // 只能把未註冊詞接到已註冊的意思
     expect((await post('/api/placeholders/adopt', { placeholderSenseId: 's.qd.1', senseId: 's.qd.2' })).status).toBe(404)
   })
 
@@ -114,8 +106,9 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
     expect(again.lexemes.map((l) => l.id).sort()).toEqual(['l.en.formidable', 'l.en.powerful'])
   })
 
-  it('Vault 2 升到最新：啟動時先備份，再把舊的空殼詞檔收成連結', async () => {
+  it('舊版 JSON Vault 2 遷移至 SQLite：舊空殼詞轉成標準佔位 ID，舊檔移至 legacy-json-backup', async () => {
     const old = await mkdtemp(path.join(tmpdir(), 'noema-ph-old-'))
+    const v = new Vault(old)
     try {
       await writeFile(path.join(old, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 2 }))
       await mkdir(path.join(old, 'lexemes', 'en'), { recursive: true })
@@ -132,34 +125,35 @@ describe('佔位卡（只有拼法的鎖定卡）不另存詞檔', () => {
         path.join(old, 'lexemes', 'zh-Hant', 'l.zh.big.json'),
         JSON.stringify({ lexeme: { ...lex('l.zh.big', 'zh-Hant', '大'), tags: ['ai-made'] }, senses: [{ id: 's.zh.big', lexemeId: 'l.zh.big', source: 'ai' }] }),
       )
-      const v = new Vault(old)
       await v.init()
-      expect(v.placeholderUpgrade).toEqual({ lexemes: 1, backup: 'placeholder-backup.json' })
-      expect(JSON.parse(await readFile(path.join(old, 'vault.json'), 'utf8')).version).toBe(4)
-      expect(await readdir(path.join(old, 'lexemes', 'zh-Hant'))).toEqual([])
-      const backup = JSON.parse(await readFile(path.join(old, 'placeholder-backup.json'), 'utf8'))
-      expect(backup.lexemes).toHaveLength(2)
+      expect(v.sqliteMigration?.backup).toBe('legacy-json-backup')
+      expect(await readdir(old)).toContain('noema.db')
+      expect(await readdir(old)).toContain('legacy-json-backup')
       const content = await v.loadContent()
       expect(content.lexemes.find((l) => l.lang === 'zh-Hant')?.id).toBe(placeholderIds('zh-Hant', '大').lexemeId)
       expect(content.relations).toHaveLength(1)
     } finally {
+      v.close()
       await rm(old, { recursive: true, force: true })
     }
   })
 
-  it('Vault 3 升到 4（多了同詞族）：資料不動，只更新版本號', async () => {
+  it('舊版 JSON Vault 3 遷移至 SQLite：建立 noema.db 並備份舊檔', async () => {
     const v3 = await mkdtemp(path.join(tmpdir(), 'noema-ph-v3-'))
+    const v = new Vault(v3)
     try {
       await writeFile(path.join(v3, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 3 }))
-      await new Vault(v3).init()
-      expect(JSON.parse(await readFile(path.join(v3, 'vault.json'), 'utf8')).version).toBe(4)
-      expect((await readdir(v3)).sort()).toEqual(['vault.json'])
+      await v.init()
+      expect(v.sqliteMigration?.backup).toBe('legacy-json-backup')
+      expect(await readdir(v3)).toContain('noema.db')
+      expect(await readdir(path.join(v3, 'legacy-json-backup'))).toEqual(['vault.json'])
     } finally {
+      v.close()
       await rm(v3, { recursive: true, force: true })
     }
   })
 
-  it('新版 Vault（4）以後的版本不能開', async () => {
+  it('不支援的舊版 JSON Vault（version 5）不能開', async () => {
     const future = await mkdtemp(path.join(tmpdir(), 'noema-ph-future-'))
     try {
       await writeFile(path.join(future, 'vault.json'), JSON.stringify({ format: 'noema-vault', version: 5 }))

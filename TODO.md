@@ -157,6 +157,7 @@
 ## Author-driven
 
 - [ ] P0 Vault 改用資料庫（為大量資源包做準備）
+  - **2026-12-22 進度（Phase 1 完成）：** 後端 `server/vault.ts` 已全面改用 Node 22 內建 `node:sqlite`（`<vault>/noema.db`，WAL + 外鍵 + 索引），`Noema-Vault` 已完成遷移並驗證 100% 筆數一致（舊檔備份在 `legacy-json-backup/`）。剩餘：Phase 3 前端改後端分頁與 FTS5 搜尋、以及 10 萬詞／100 萬題效能基準測試。
   - **Context:** 作者提出（2026-12-19）：資源包（IELTS、GRE、TOEFL、國高中英文與國文）可能有十幾萬到百萬題。現在一個實體一個 JSON 檔、啟動時整個 Vault 讀進記憶體、前端拿整份快照，到這個量級會慢又吃記憶體。
   - **Decision（2026-12-19）:** 趁資料量還小，整個 Vault 改成 SQLite：作者很少用 Git 改內容，直接看資料也可以用 SQLite 工具，以後在 App 裡編輯即可。用哪一套資料庫見 Discussion〈資料庫選型〉。
   - **Scope:** `server/vault.ts` 改成讀寫資料庫，`shared/model.ts` 的 zod schema 仍是唯一型別來源；現有 JSON Vault 一次性遷移（先備份）；匯出／匯入仍是 JSON 交換格式（`shared/exchange.ts`）；前端改成分頁向伺服器查詢，不再一次拿整份快照；資源包唯讀、用到才讀，只把挑進來的卡寫進使用者資料。會改 AGENTS.md 的「Vault 是 Git 友善的檔案」不退化條件、vault-spec 與 Git 同步方式，開工前和作者確認細節。

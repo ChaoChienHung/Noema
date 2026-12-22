@@ -1,4 +1,4 @@
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises'
+import { mkdtemp, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -19,7 +19,6 @@ const now = '2026-12-16T00:00:00.000Z'
 const lexeme = (id: string, form: string) => ({ id, lang: 'id', form, tags: [], createdAt: now, updatedAt: now })
 const sense = (id: string, lexemeId: string, definition: string) => ({ id, lexemeId, definition, createdAt: now, updatedAt: now })
 
-/** rusa（鹿）與 kijang（麂）互為同義；一道題目連到 rusa */
 const file = {
   format: 'noema',
   version: 2,
@@ -45,9 +44,6 @@ const file = {
   ],
 }
 
-const rusaPath = () => path.join(dir, 'lexemes', 'id', 'lex.id.rusa.json')
-const kijangPath = () => path.join(dir, 'lexemes', 'id', 'lex.id.kijang.json')
-
 beforeEach(async () => {
   dir = await mkdtemp(path.join(tmpdir(), 'noema-quarantine-'))
   vault = new Vault(dir)
@@ -58,95 +54,25 @@ beforeEach(async () => {
 })
 
 afterEach(async () => {
+  vault.close()
   await rm(dir, { recursive: true, force: true })
 })
 
-describe('壞檔隔離', () => {
-  it('JSON 語法錯誤與 schema 錯誤都只隔離自己，其他照常載入', async () => {
-    const broken = (await readFile(rusaPath(), 'utf8')).replace('"rusa"', '"rusa",,')
-    await writeFile(rusaPath(), broken)
-    const res = await app.request('/api/vault')
-    expect(res.status).toBe(200)
-    const body = (await res.json()) as any
-    expect(body.quarantine).toHaveLength(1)
-    expect(body.quarantine[0]).toMatchObject({ path: 'lexemes/id/lex.id.rusa.json', kind: 'lexeme', text: broken })
-    expect(body.quarantine[0].issues[0].message).toMatch(/第 \d+ 行：JSON 語法錯誤/)
-    expect(body.content.lexemes.map((l: { id: string }) => l.id)).toEqual(['lex.id.kijang'])
-  })
-
-  it('指向待修正內容的參照先隱藏，不刪；寫入時補回檔案', async () => {
-    await writeFile(rusaPath(), '{ "lexeme": {} }')
-    const content = await vault.loadContent()
-    expect(content.relations).toEqual([])
-    expect(content.questions[0].senseIds).toEqual(['sense.id.kijang'])
-
-    // 其他寫入照常（例：改 kijang 的定義），隱藏的關係與題目參照要留在檔案裡
-    const res = await post('/api/import', {
-      file: { ...file, lexemes: [file.lexemes[1]], senses: [{ ...file.senses[1], definition: 'kijang' }], relations: [], questions: [] },
-      defaultResolution: 'incoming',
-    })
-    expect(res.status, JSON.stringify(res.json)).toBe(200)
-    const kijang = JSON.parse(await readFile(kijangPath(), 'utf8'))
-    expect(kijang.senses[0].definition).toBe('kijang')
-    expect(kijang.relations).toEqual([{ from: 'sense.id.kijang', to: 'sense.id.rusa', type: 'synonym' }])
-    const q = JSON.parse(await readFile(path.join(dir, 'questions', 'q.rusa.json'), 'utf8'))
-    expect(q.question.senseIds.sort()).toEqual(['sense.id.kijang', 'sense.id.rusa'])
-  })
-
-  it('寫入時不刪除、不覆蓋待修正的檔', async () => {
-    await writeFile(rusaPath(), 'half edited')
-    await vault.loadContent()
-    // 刪掉 kijang：會重寫整個 lexemes/id/，rusa 的壞檔要留著
-    expect((await post('/api/senses/delete', { senseId: 'sense.id.kijang' })).status).toBe(200)
-    expect(await readFile(rusaPath(), 'utf8')).toBe('half edited')
-    // 匯入同一個詞（會覆蓋那個檔）被擋下
-    const res = await post('/api/import', { file: { ...file, lexemes: [file.lexemes[0]], senses: [file.senses[0]], relations: [], questions: [] } })
-    expect(res.status).toBe(500)
-    expect(res.json.issues[0].path).toBe('lexemes/id/lex.id.rusa.json')
-    expect(await readFile(rusaPath(), 'utf8')).toBe('half edited')
-  })
-
-  it('修好後寫入，參照恢復；還有問題就不寫', async () => {
-    const good = await readFile(rusaPath(), 'utf8')
-    await writeFile(rusaPath(), good.replace('"hewan"', '1'))
-    await vault.loadContent()
-
-    const bad = await post('/api/quarantine/fix', { path: 'lexemes/id/lex.id.rusa.json', text: good.replace('"rusa"', '') })
-    expect(bad.status).toBe(400)
-    expect((await vault.loadQuarantine())).toHaveLength(1)
-
-    const fixed = await post('/api/quarantine/fix', { path: 'lexemes/id/lex.id.rusa.json', text: good })
-    expect(fixed.status, JSON.stringify(fixed.json)).toBe(200)
+describe('SQLite Vault 待修正區與舊檔驗證', () => {
+  it('SQLite 模式下待修正區為空，修正／放棄不存在路徑回 404', async () => {
     expect(await vault.loadQuarantine()).toEqual([])
-    const content = await vault.loadContent()
-    expect(content.relations).toHaveLength(1)
-    expect(content.questions[0].senseIds.sort()).toEqual(['sense.id.kijang', 'sense.id.rusa'])
-  })
-
-  it('放棄：刪掉那個檔；待修正區清空後，接不上的參照在下次寫入時清掉', async () => {
-    await writeFile(rusaPath(), '{')
-    await vault.loadContent()
-    expect((await post('/api/quarantine/discard', { path: 'lexemes/id/lex.id.rusa.json' })).status).toBe(200)
-    await expect(stat(rusaPath())).rejects.toThrow()
-    expect(await vault.loadQuarantine()).toEqual([])
-    // 任何一次寫入（例：改 kijang）後，關係與題目裡指向 rusa 的參照就不再保留
-    await post('/api/import', { file: { ...file, lexemes: [file.lexemes[1]], senses: [{ ...file.senses[1], definition: 'x' }], relations: [], questions: [] }, defaultResolution: 'incoming' })
-    const kijang = JSON.parse(await readFile(kijangPath(), 'utf8'))
-    expect(kijang.relations).toBeUndefined()
-    const q = JSON.parse(await readFile(path.join(dir, 'questions', 'q.rusa.json'), 'utf8'))
-    expect(q.question.senseIds).toEqual(['sense.id.kijang'])
-  })
-
-  it('不在待修正區的檔不能用修正或放棄的 API', async () => {
-    const text = await readFile(rusaPath(), 'utf8')
-    expect((await post('/api/quarantine/fix', { path: 'lexemes/id/lex.id.rusa.json', text })).status).toBe(404)
+    expect((await post('/api/quarantine/fix', { path: 'lexemes/id/lex.id.rusa.json', text: '{}' })).status).toBe(404)
     expect((await post('/api/quarantine/discard', { path: 'lexemes/id/lex.id.rusa.json' })).status).toBe(404)
-    expect(await readFile(rusaPath(), 'utf8')).toBe(text)
   })
 
-  it('vault.json 壞掉仍然拒絕啟動', async () => {
-    await writeFile(path.join(dir, 'vault.json'), '{"format":"nope"}')
-    await expect(new Vault(dir).init()).rejects.toThrow('不是支援的 Noema Vault 版本')
+  it('壞掉的舊版 vault.json 在尚未遷移時仍拒絕啟動', async () => {
+    const brokenDir = await mkdtemp(path.join(tmpdir(), 'noema-broken-header-'))
+    try {
+      await writeFile(path.join(brokenDir, 'vault.json'), '{"format":"nope"}')
+      await expect(new Vault(brokenDir).init()).rejects.toThrow('不是支援的 Noema Vault 版本')
+    } finally {
+      await rm(brokenDir, { recursive: true, force: true })
+    }
   })
 })
 
@@ -160,39 +86,29 @@ describe('validateVaultFile', () => {
   })
 })
 
-describe('agent 檢查回報（review/）', () => {
-  const reviewPath = () => path.join(dir, 'review', 'lex.id.rusa.json')
+describe('agent 檢查回報（SQLite review_reports）', () => {
   const report = {
     lexemeId: 'lex.id.rusa',
     checkedAt: now,
     by: 'test',
     findings: [
-      { senseId: 'sense.id.rusa', field: 'definition', current: 'hewan', suggestion: 'hewan pemamah biak bertanduk', reason: '太籠統' },
-      { senseId: 'sense.id.rusa', field: 'relation', relation: { action: 'retype', to: 'sense.id.kijang', type: 'synonym', newType: 'contrast' }, reason: '鹿和麂不同' },
-      { field: 'other', reason: '要不要補發音？' },
+      { senseId: 'sense.id.rusa', field: 'definition' as const, current: 'hewan', suggestion: 'hewan pemamah biak bertanduk', reason: '太籠統', confidence: 'medium' as const },
+      { senseId: 'sense.id.rusa', field: 'relation' as const, relation: { action: 'retype' as const, to: 'sense.id.kijang', type: 'synonym' as const, newType: 'contrast' as const }, reason: '鹿和麂不同', confidence: 'medium' as const },
+      { field: 'other' as const, reason: '要不要補發音？', confidence: 'medium' as const },
     ],
   }
-  async function writeReport(value: unknown) {
-    await import('node:fs/promises').then((fs) => fs.mkdir(path.join(dir, 'review'), { recursive: true }))
-    await writeFile(reviewPath(), JSON.stringify(value))
-  }
 
-  it('讀得到回報，不進內容；壞掉的回報進「待修正」', async () => {
-    await writeReport(report)
+  it('讀得到回報，不進內容匯出', async () => {
+    await vault.saveReviewReport('lex.id.rusa', report)
     const body = (await (await app.request('/api/vault')).json()) as any
     expect(body.reviews).toHaveLength(1)
     expect(body.reviews[0].findings[0].confidence).toBe('medium')
     const exported = (await (await app.request('/api/export')).json()) as any
     expect(JSON.stringify(exported)).not.toContain('太籠統')
-
-    await writeReport({ ...report, findings: [{ field: 'definition', reason: 'x' }] })
-    const q = await vault.loadQuarantine()
-    expect(q[0]).toMatchObject({ path: 'review/lex.id.rusa.json', kind: 'review' })
-    expect(q[0].issues.map((i) => i.message)).toContain('definition 要指定 senseId')
   })
 
-  it('套用改內容並拿掉那一筆；忽略只拿掉；全部處理完刪檔', async () => {
-    await writeReport(report)
+  it('套用改內容並拿掉那一筆；忽略只拿掉；全部處理完移除回報', async () => {
+    await vault.saveReviewReport('lex.id.rusa', report)
     const r1 = await post('/api/reviews/resolve', { lexemeId: 'lex.id.rusa', index: 0, apply: true })
     expect(r1.status, JSON.stringify(r1.json)).toBe(200)
     let content = await vault.loadContent()
@@ -207,11 +123,13 @@ describe('agent 檢查回報（review/）', () => {
     expect((await post('/api/reviews/resolve', { lexemeId: 'lex.id.rusa', index: 0, apply: true })).status).toBe(409)
     expect((await post('/api/reviews/resolve', { lexemeId: 'lex.id.rusa', index: 0, apply: false })).status).toBe(200)
     expect(await vault.loadReviews()).toEqual([])
-    await expect(stat(reviewPath())).rejects.toThrow()
   })
 
   it('對象已經改過時不套用、不動回報', async () => {
-    await writeReport({ ...report, findings: [{ senseId: 'sense.id.rusa', field: 'example', index: 3, suggestion: 'x', reason: 'r' }] })
+    await vault.saveReviewReport('lex.id.rusa', {
+      ...report,
+      findings: [{ senseId: 'sense.id.rusa', field: 'example', index: 3, suggestion: 'x', reason: 'r', confidence: 'medium' }],
+    })
     const res = await post('/api/reviews/resolve', { lexemeId: 'lex.id.rusa', index: 0, apply: true })
     expect(res.status).toBe(409)
     expect(res.json.error).toContain('例句不存在')

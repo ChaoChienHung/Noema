@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -47,7 +47,7 @@ describe('刪除題目', () => {
   it('刪掉題目：題目檔與進度一起刪，其他題目保留', async () => {
     expect((await post('/api/questions/delete', { questionIds: ['q1'] })).status).toBe(200)
     expect((await vault.loadContent()).questions.map((q) => q.id)).toEqual(['q2'])
-    expect(await readdir(path.join(dir, 'questions'))).toEqual(['q2.json'])
+    expect((await vault.loadContent()).questions.map((q) => q.id)).toEqual(['q2'])
     expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['q2'])
   })
 

@@ -1,4 +1,4 @@
-import { mkdtemp, readdir, rm } from 'node:fs/promises'
+import { mkdtemp, rm } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
@@ -65,10 +65,10 @@ describe('合併兩個詞', () => {
     expect((await vault.loadContent()).lexemes).toHaveLength(4)
   })
 
-  it('意思搬過去（ID 不變），關係、題目、進度都跟著；來源詞檔與回報刪掉', async () => {
+  it('意思搬過去（ID 不變），關係、題目、進度都跟著；來源詞與回報刪掉', async () => {
     expect((await post('/api/lexemes/merge', { sourceId: 'l.id.bisa2', targetId: 'l.id.bisa' })).status).toBe(200)
-    expect((await readdir(path.join(dir, 'lexemes', 'id'))).sort()).toEqual(['l.id.bisa.json', 'l.id.dapat.json'])
     const content = await vault.loadContent()
+    expect(content.lexemes.filter((l) => l.lang === 'id').map((l) => l.id).sort()).toEqual(['l.id.bisa', 'l.id.dapat'])
     const target = content.lexemes.find((l) => l.id === 'l.id.bisa')!
     // 標籤標在詞義上：舊檔寫在詞上的標籤讀進來時下放到各自的意思，合併後跟著意思走
     expect(target.tags).toEqual([])

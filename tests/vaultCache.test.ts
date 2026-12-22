@@ -1,32 +1,17 @@
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises'
+import { mkdir, mkdtemp, readdir, rm, writeFile } from 'node:fs/promises'
 import { tmpdir } from 'node:os'
 import path from 'node:path'
+import { DatabaseSync } from 'node:sqlite'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
-import { Vault } from '../server/vault.ts'
+import { VAULT_DB_FILE, Vault } from '../server/vault.ts'
 
 const TS = '2026-12-14T00:00:00.000Z'
 let dir: string
 let vault: Vault
 
-const lexemeFile = (id: string) =>
-  JSON.stringify(
-    { lexeme: { id, lang: 'en', form: id, tags: [], createdAt: TS, updatedAt: TS }, senses: [{ id: `${id}.s`, lexemeId: id }] },
-    null,
-    2,
-  )
-
-async function waitFor(check: () => Promise<boolean>, ms = 3000): Promise<boolean> {
-  const end = Date.now() + ms
-  while (Date.now() < end) {
-    if (await check()) return true
-    await new Promise((r) => setTimeout(r, 25))
-  }
-  return false
-}
-
 beforeEach(async () => {
-  dir = await mkdtemp(path.join(tmpdir(), 'noema-cache-'))
-  vault = new Vault(dir, { cache: true })
+  dir = await mkdtemp(path.join(tmpdir(), 'noema-sqlite-'))
+  vault = new Vault(dir)
   await vault.init()
 })
 
@@ -35,68 +20,96 @@ afterEach(async () => {
   await rm(dir, { recursive: true, force: true })
 })
 
-describe('Vault 記憶體快取', () => {
-  it('預設不快取；開啟後 caching 為 true', () => {
-    expect(new Vault(dir).caching).toBe(false)
-    expect(vault.caching).toBe(true)
-  })
-
-  it('自己寫入後馬上讀得到；回傳的是複本，改它不會汙染快取', async () => {
+describe('SQLite Vault 持久化與遷移', () => {
+  it('寫入後立即讀得到，重新開啟同一資料庫內容完整保留', async () => {
     const content = await vault.loadContent()
-    expect(content.lexemes).toHaveLength(0)
     content.lexemes.push({ id: 'l.apple', lang: 'en', form: 'apple', tags: [], createdAt: TS, updatedAt: TS })
-    content.senses.push({ id: 's.apple', lexemeId: 'l.apple', tags: [], examples: [], source: 'manual' })
-    expect((await vault.loadContent()).lexemes).toHaveLength(0)
-
+    content.senses.push({ id: 's.apple', lexemeId: 'l.apple', definition: 'a fruit', tags: ['food'], examples: [], source: 'manual' })
     await vault.saveContent(content)
-    const again = await vault.loadContent()
-    expect(again.lexemes.map((l) => l.id)).toEqual(['l.apple'])
-    again.lexemes.length = 0
-    expect((await vault.loadContent()).lexemes).toHaveLength(1)
-  })
+    vault.close()
 
-  it('外部改動（例：git pull、手動編輯）由監看偵測，下一次讀取就看得到', async () => {
-    expect((await vault.loadContent()).lexemes).toHaveLength(0)
-    await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
-    await writeFile(path.join(dir, 'lexemes', 'en', 'l.pear.json'), lexemeFile('l.pear'))
-    const seen = await waitFor(async () => (await vault.loadContent()).lexemes.some((l) => l.id === 'l.pear'))
-    expect(seen).toBe(true)
-  })
-
-  it('逐檔快取：外部改了已經讀過的檔，只要監看回報就讀到新內容', async () => {
-    await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
-    const file = path.join(dir, 'lexemes', 'en', 'l.pear.json')
-    await writeFile(file, lexemeFile('l.pear'))
-    expect(await waitFor(async () => (await vault.loadContent()).lexemes.some((l) => l.id === 'l.pear'))).toBe(true)
-    await writeFile(file, lexemeFile('l.pear').replace('"form": "l.pear"', '"form": "pear"'))
-    expect(await waitFor(async () => (await vault.loadContent()).lexemes.find((l) => l.id === 'l.pear')?.form === 'pear')).toBe(true)
-  })
-
-  it('逐檔快取：存檔改的、刪的檔，下一次讀取立刻反映（不等監看事件）', async () => {
-    const content = await vault.loadContent()
-    for (const id of ['l.a', 'l.b']) {
-      content.lexemes.push({ id, lang: 'en', form: id, tags: [], createdAt: TS, updatedAt: TS })
-      content.senses.push({ id: `${id}.s`, lexemeId: id, tags: [], examples: [], source: 'manual' })
+    const reopened = new Vault(dir)
+    try {
+      await reopened.init()
+      const loaded = await reopened.loadContent()
+      expect(loaded.lexemes.map((l) => [l.id, l.form])).toEqual([['l.apple', 'apple']])
+      expect(loaded.senses.map((s) => [s.id, s.tags])).toEqual([['s.apple', ['food']]])
+    } finally {
+      reopened.close()
     }
-    await vault.saveContent(content)
-    const loaded = await vault.loadContent()
-    loaded.lexemes = loaded.lexemes.filter((l) => l.id !== 'l.b')
-    loaded.senses = loaded.senses.filter((s) => s.lexemeId !== 'l.b')
-    loaded.lexemes[0].form = 'apple'
-    await vault.saveContent(loaded)
-    const again = await vault.loadContent()
-    expect(again.lexemes.map((l) => [l.id, l.form])).toEqual([['l.a', 'apple']])
   })
 
-  it('invalidate() 讓下一次讀取重讀磁碟', async () => {
-    await vault.loadProgress()
-    vault.close() // 停止監看：之後的外部改動只能靠 invalidate
-    await mkdir(path.join(dir, 'progress'), { recursive: true })
-    await writeFile(
-      path.join(dir, 'progress', 'review-states.json'),
-      JSON.stringify([{ itemType: 'question', itemId: 'q.1', easeFactor: 2.5, intervalDays: 1, repetitions: 1, dueDate: '2026-12-15' }]),
-    )
-    vault.invalidate()
-    expect(await vault.loadProgress()).toHaveLength(1)
+  it('寫入失敗時交易回滾，不破壞既有資料', async () => {
+    const content = await vault.loadContent()
+    content.lexemes.push({ id: 'l.a', lang: 'en', form: 'a', tags: [], createdAt: TS, updatedAt: TS })
+    content.senses.push({ id: 's.a', lexemeId: 'l.a', tags: [], examples: [], source: 'manual' })
+    await vault.saveContent(content)
+
+    const bad = await vault.loadContent()
+    bad.senses.push({ id: 's.orphan', lexemeId: 'l.missing', tags: [], examples: [], source: 'manual' })
+    await expect(vault.saveContent(bad)).rejects.toThrow('找不到詞')
+
+    expect((await vault.loadContent()).lexemes.map((l) => l.id)).toEqual(['l.a'])
+  })
+
+  it('不支援的未來 SQLite schema_version 拒絕啟動', async () => {
+    vault.close()
+    const db = new DatabaseSync(path.join(dir, VAULT_DB_FILE))
+    db.prepare("UPDATE meta SET value = '999' WHERE key = 'schema_version'").run()
+    db.close()
+    await expect(new Vault(dir).init()).rejects.toThrow('不是支援的 Noema Vault 版本')
+  })
+
+  it('舊版 JSON Vault 完整遷移至 SQLite：內容、題目、進度、複習紀錄與檢查回報一筆不少', async () => {
+    const legacyDir = await mkdtemp(path.join(tmpdir(), 'noema-legacy-mig-'))
+    const write = async (rel: string, value: unknown) => {
+      await mkdir(path.dirname(path.join(legacyDir, rel)), { recursive: true })
+      const text = typeof value === 'string' ? value : JSON.stringify(value, null, 2)
+      await writeFile(path.join(legacyDir, rel), text, 'utf8')
+    }
+    const migrated = new Vault(legacyDir)
+    try {
+      await write('vault.json', { format: 'noema-vault', version: 4 })
+      await write('lexemes/en/l.en.calm.json', {
+        lexeme: { id: 'l.en.calm', lang: 'en', form: 'calm', tags: [], createdAt: TS, updatedAt: TS },
+        senses: [{ id: 's.en.calm', lexemeId: 'l.en.calm', definition: 'peaceful', tags: ['GRE'], examples: [], source: 'manual' }],
+      })
+      await write('questions/q.en.calm.json', {
+        question: { id: 'q.en.calm', type: 'fill_in_blank', lang: 'en', prompt: 'Stay {{calm}}.', senseIds: ['s.en.calm'], source: 'manual', tags: [] },
+      })
+      await write('progress/review-states.json', [
+        { itemType: 'sense', itemId: 's.en.calm', stability: 4.5, difficulty: 5, intervalDays: 4, reps: 2, dueDate: '2026-12-25', lastReviewedAt: TS },
+      ])
+      await write('progress/review-log.jsonl', JSON.stringify({ date: '2026-12-21', itemType: 'sense', itemId: 's.en.calm', grade: 3, firstReview: true }) + '\n')
+      await write('progress/practice-sessions.json', [
+        { id: 'ps.1', mode: 'reading', lang: 'en', systemLang: 'zh-Hant', title: 'Test', senseIds: ['s.en.calm'], createdAt: TS, reviewSource: 'static' },
+      ])
+      await write('review/l.en.calm.json', {
+        lexemeId: 'l.en.calm',
+        checkedAt: TS,
+        findings: [{ senseId: 's.en.calm', field: 'other', reason: 'check', confidence: 'medium' }],
+      })
+
+      await migrated.init()
+      expect(migrated.sqliteMigration).toEqual({
+        lexemes: 1,
+        senses: 1,
+        relations: 0,
+        questions: 1,
+        reviewStates: 1,
+        backup: 'legacy-json-backup',
+      })
+      expect(await readdir(legacyDir)).toContain(VAULT_DB_FILE)
+      expect(await readdir(legacyDir)).toContain('legacy-json-backup')
+      expect((await migrated.loadContent()).lexemes.map((l) => l.id)).toEqual(['l.en.calm'])
+      expect((await migrated.loadContent()).questions.map((q) => q.id)).toEqual(['q.en.calm'])
+      expect((await migrated.loadProgress()).map((s) => s.itemId)).toEqual(['s.en.calm'])
+      expect(await migrated.loadReviewLog()).toHaveLength(1)
+      expect(await migrated.loadPracticeSessions()).toHaveLength(1)
+      expect(await migrated.loadReviews()).toHaveLength(1)
+    } finally {
+      migrated.close()
+      await rm(legacyDir, { recursive: true, force: true })
+    }
   })
 })

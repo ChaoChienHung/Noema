@@ -1,25 +1,15 @@
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises'
-import { tmpdir } from 'node:os'
-import path from 'node:path'
 import { describe, expect, it } from 'vitest'
-import { Vault } from '../server/vault.ts'
+import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { vaultErrorHints } from '../src/vaultHints.ts'
 
 describe('Vault 損壞提示', () => {
-  it('偵測 Git 衝突標記並給出 git 的修正方式', async () => {
-    const dir = await mkdtemp(path.join(tmpdir(), 'noema-hint-'))
-    try {
-      const vault = new Vault(dir)
-      await vault.init()
-      await mkdir(path.join(dir, 'lexemes', 'en'), { recursive: true })
-      await writeFile(path.join(dir, 'lexemes', 'en', 'l.a.json'), '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> main\n')
-      // 衝突的檔進「待修正」區，提示照樣給 git 的修正方式
-      const [entry] = await vault.loadQuarantine()
-      expect(entry.issues[0].message).toContain('Git 衝突標記')
-      const hints = vaultErrorHints('', entry.issues)
+  it('偵測 Git 衝突標記並給出 git 的修正方式', () => {
+    const res = validateVaultFile('lexemes/en/l.a.json', '<<<<<<< HEAD\n{}\n=======\n{}\n>>>>>>> main\n')
+    expect(res.ok).toBe(false)
+    if (!res.ok) {
+      expect(res.issues[0].message).toContain('Git 衝突標記')
+      const hints = vaultErrorHints('', res.issues)
       expect(hints[0].fix).toContain('git status')
-    } finally {
-      await rm(dir, { recursive: true, force: true })
     }
   })
 

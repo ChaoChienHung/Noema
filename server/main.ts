@@ -15,12 +15,17 @@ for (const file of ['.env.local', '.env']) {
 }
 
 const port = Number(process.env.NOEMA_PORT ?? 5174)
-// NOEMA_CACHE=0 可關閉記憶體快取（每個請求都重讀 Vault）
-const vault = new Vault(process.env.NOEMA_VAULT ?? './vault', { cache: process.env.NOEMA_CACHE !== '0' })
+const vault = new Vault(process.env.NOEMA_VAULT ?? './vault')
 await vault.init()
+if (vault.sqliteMigration) {
+  const { lexemes, senses, questions, reviewStates, backup } = vault.sqliteMigration
+  console.log(
+    `已將舊版 JSON Vault 遷移至 SQLite（noema.db）：${lexemes} 詞、${senses} 詞義、${questions} 題、${reviewStates} 筆進度；舊檔已備份至 ${backup}/。`,
+  )
+}
 if (vault.splitForms) {
   const { lexemes, backup } = vault.splitForms
-  console.log(`已把 ${lexemes} 個多個詞寫在一起的詞拆成單一詞（例：「揭穿、駁斥」→「揭穿」「駁斥」）。拆之前的資料備份在 ${backup}。`)
+  console.log(`已把 ${lexemes} 個多個詞寫在一起的詞拆成單一詞（例：「揭穿、駁斥」→「揭穿」「駁斥」）。舊檔備份在 ${backup}。`)
 }
 
 const ai = aiConfigFromEnv()
@@ -30,8 +35,16 @@ if (existsSync('dist/index.html')) {
   app.get('*', serveStatic({ path: './dist/index.html' }))
 }
 
-serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {
+const server = serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {
   console.log(`Noema API: http://127.0.0.1:${info.port}`)
-  console.log(`Vault: ${vault.root}${vault.caching ? '（記憶體快取：開）' : ''}`)
+  console.log(`Vault: ${vault.dbPath}（SQLite）`)
   console.log(`LLM API: ${ai ? ai.model : '未設定（AI 出題用 Prompt Bridge）'}`)
 })
+
+const shutdown = () => {
+  vault.close()
+  server.close()
+  process.exit(0)
+}
+process.on('SIGINT', shutdown)
+process.on('SIGTERM', shutdown)

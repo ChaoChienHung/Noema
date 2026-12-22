@@ -22,6 +22,7 @@ import { PacksView } from './modules/PacksView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
 import { QuarantineView } from './modules/QuarantineView.tsx'
 import { StatsView } from './modules/StatsView.tsx'
+import { NotesView } from './modules/NotesView.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
 import { HelpModal } from './components/HelpModal.tsx'
@@ -43,10 +44,11 @@ const TAB_ICONS: Record<TabId, IconName> = {
   practice: 'chat',
   words: 'graph',
   questions: 'list',
+  notes: 'note',
   stats: 'stats',
   content: 'package',
 }
-const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'stats', 'content']
+const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'notes', 'stats', 'content']
 
 const M = defineMessages({
   'zh-Hant': {
@@ -57,6 +59,7 @@ const M = defineMessages({
       practice: { label: '實戰', title: '實戰練習', subtitle: '用外部 LLM 練對話與翻譯，練完貼回回饋，更新閱讀與口說的熟練度。' },
       words: { label: '卡庫', title: '卡庫', subtitle: '一個意思就是一張單字卡，管理詞條、關係與局部圖。' },
       questions: { label: '題庫', title: '題庫', subtitle: '你的練習題目：支援搜尋、依語言／題型／狀態／熟練度篩選，與手動或 AI 新增題目。' },
+      notes: { label: '筆記', title: '個人筆記', subtitle: '記錄文法整理、學習心得與複盤，支援 Markdown，保存在你的本機 Vault。' },
       stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
       content: { label: '擴充', title: '擴充', subtitle: '內容包，以及匯入、匯出你自己的 JSON 檔。' },
     } satisfies Record<TabId, TabMeta>,
@@ -108,6 +111,7 @@ const M = defineMessages({
       practice: { label: 'Practice', title: 'Practice', subtitle: 'Practise conversation and translation with an outside LLM, then paste back its feedback to update reading and speaking mastery.' },
       words: { label: 'Cards', title: 'Card library', subtitle: 'One card per meaning — manage words, relations and local graphs.' },
       questions: { label: 'Questions', title: 'Question bank', subtitle: 'Your practice questions: search, filter by language, type, status and mastery, and add questions manually or with AI.' },
+      notes: { label: 'Notes', title: 'Notes', subtitle: 'Keep grammar notes, reflections, and study summaries in Markdown inside your Vault.' },
       stats: { label: 'Stats', title: 'Stats', subtitle: 'Your review rhythm and progress.' },
       content: { label: 'Explore', title: 'Explore', subtitle: 'Content packs, and importing or exporting your own JSON files.' },
     },
@@ -156,7 +160,7 @@ const M = defineMessages({
 /** 選單上列出但鎖住、不能點的分頁 */
 const isLockedTab = (id: TabId) => id === 'roadmap' && !ROADMAP_ENABLED
 const HOME_TAB: TabId = ROADMAP_ENABLED ? 'roadmap' : 'review'
-type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'questions' | 'stats' | 'content'
+type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'questions' | 'notes' | 'stats' | 'content'
 /** 「待修正」不是選單上的分頁：有讀不進來的檔時，從提示列進去 */
 type PageId = TabId | 'quarantine'
 
@@ -439,6 +443,7 @@ export function App() {
                 actionsSlot={actionsSlot}
               />
             )}
+            {snapshot && tab === 'notes' && <NotesView actionsSlot={actionsSlot} />}
             {snapshot && tab === 'stats' && <StatsView progress={snapshot.progress} today={today} />}
             {snapshot && graph && tab === 'content' && (
               <div className="content-page">
