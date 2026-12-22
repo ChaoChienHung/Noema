@@ -85,7 +85,7 @@ interface LearningTaskRequest {
 - 給卡片語言、主題或詞清單（最多 2000 字，`CARD_TOPIC_LIMIT`）、張數上限（最多 20，`CARD_BATCH_LIMIT`）與其他要求。張數是**上限不是目標**（作者決定，2026-12-19）：Prompt 寫「最多 N 張，素材只值得做幾張就做幾張，不要湊數」，給一個詞就只做那個詞的卡。一次就是一個 Prompt／一次 API 請求，不分批：再多 LLM 容易漏寫、格式出錯或被輸出長度截斷，要更多就換個主題再做一次。**卡庫不放進 Prompt**，Prompt 長度只看素材。
 - 每張卡：`form`、讀音、詞性 `partOfSpeech`（選填，值不在清單裡就當沒寫）、系統語言的 `definition`（必填，不寫詞性）、卡片語言的 `originalDefinition`、系統語言的 `note`、最多 3 個例句（附系統語言翻譯）、`translations`（`{ lang, form }`）、同語言的 `synonyms`／`antonyms`／`contrasts`／`family`（只寫詞；同詞族選填）。不寫 ID。
 - 共用 `shared/cardBridge.ts`（`buildCardPrompt`、`aiCardSchema`、`parseCardReply`）：`POST /api/ai/cards`（Mode B／C，只回傳解析好的卡，不寫入），或 Prompt Bridge。壞掉的卡回報「第 N 張 · 欄位」，整批不寫；連到自己、重複的關係與和卡片同語言的翻譯直接拿掉。
-- 回來後在本機比對（`matchForm`，和手動新增同一套 `searchForms`），預覽與組成 Draft 在 `src/cardBatch.ts`：同一批有的詞連到這批的卡；卡庫完全同字且只有一個意思時連過去，好幾個意思要使用者選；寫法相近或沒有時新增沒有定義、已鎖定的卡（同一個寫法只建一張）。新卡 `source: ai`、標籤 `ai-made`，寫入走 `/api/import`。
+- 回來後在本機比對（`matchForm`，和手動新增同一套 `searchForms`），預覽與組成 Draft 在 `src/cardBatch.ts`：同一批有的詞連到這批的卡；卡庫完全同字且只有一個意思時連過去，好幾個意思要使用者選；寫法相近或沒有時新增沒有定義、已鎖定的卡（同一個寫法只建一張）。新卡 `source: ai`，寫入走 `/api/import`。
 
 ## AI 填寫單字卡（已實作）
 

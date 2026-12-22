@@ -110,7 +110,7 @@ export function resolveTarget(graph: ContentGraph, draft: Draft, target: Target,
   const { lexemeId, senseId } = placeholderIds(target.lang, text)
   if (same.some((l) => l.id === lexemeId) || draft.senses.some((s) => s.id === senseId)) return senseId
   const registeredInDraft = draft.lexemes.some((l) => l.lang === target.lang && l.form.toLowerCase() === text.toLowerCase())
-  if (same.length || registeredInDraft) return addSense(graph, draft, target.lang, text, { source, tags: [source === 'ai' ? 'ai-made' : 'manual'] })
+  if (same.length || registeredInDraft) return addSense(graph, draft, target.lang, text, { source })
   draft.lexemes.push({ id: lexemeId, lang: target.lang, form: text })
   draft.senses.push({ id: senseId, lexemeId, examples: [], source })
   return senseId

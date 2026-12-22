@@ -48,7 +48,7 @@ const M = defineMessages({
     startNow: '今天開始複習',
     discard: '放棄',
     save: (n: number) => `寫入 ${n} 張`,
-    footer: (system: string) => `新卡標上 ai-made；翻譯存成所選語言的卡，卡片上只顯示${system}的翻譯。`,
+    footer: (system: string) => `翻譯存成所選語言的卡，卡片上只顯示${system}的翻譯。`,
   },
   en: {
     preview: (n: number) => `${n} card${n === 1 ? '' : 's'}. Nothing is saved until you confirm; untick cards or links you don't want.`,
@@ -78,7 +78,7 @@ const M = defineMessages({
     startNow: 'Start reviewing today',
     discard: 'Discard',
     save: (n: number) => `Save ${n} card${n === 1 ? '' : 's'}`,
-    footer: (system: string) => `New cards are tagged ai-made. Translations are saved as cards in the chosen language; cards show only ${system} translations.`,
+    footer: (system: string) => `Translations are saved as cards in the chosen language; cards show only ${system} translations.`,
   },
 })
 

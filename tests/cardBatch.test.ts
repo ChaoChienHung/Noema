@@ -58,7 +58,7 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     const pair = [senseIds[0], senseIds[1]].sort()
     expect(draft.relations.filter((r) => [r.from, r.to].sort().join() === pair.join())).toHaveLength(1)
     expect(draft.lexemes.filter((l) => l.form === 'gigantic')).toHaveLength(1)
-    expect(draft.lexemes.find((l) => l.form === 'huge')?.tags).toEqual(['ai-made'])
+    expect(draft.lexemes.find((l) => l.form === 'huge')?.tags).toBeUndefined()
     // 關係另一端新建的詞是未註冊的詞：id 由語言＋拼法推出，不放卡庫
     expect(draft.lexemes.find((l) => l.form === 'gigantic')?.id).toBe(placeholderIds('en', 'gigantic').lexemeId)
     expect(placeholders).toBe(2) // tiny、gigantic

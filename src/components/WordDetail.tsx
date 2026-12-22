@@ -715,7 +715,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       id={`sense-${sense.id}`}
       ref={focused ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
     >
-      {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || sense.source === 'ai' || tagEditor) && (
+      {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || tagEditor) && (
         <div className="word-head">
           {mark && !compact && <span className="sense-mark">{mark}</span>}
           {compact && (
@@ -725,7 +725,6 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           )}
           {sense.partOfSpeech && <span className="badge pos">{pos[sense.partOfSpeech]}</span>}
           {sense.register && <span className="badge">{reg[sense.register]}</span>}
-          {sense.source === 'ai' && <span className="badge">AI</span>}
           {sense.pronunciation && <span className="pron">{sense.pronunciation}</span>}
           {tagEditor && <span className="sense-tags">{tagEditor}</span>}
         </div>

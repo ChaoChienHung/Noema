@@ -16,6 +16,7 @@ import { SensePick } from '../components/SensePick.tsx'
 import { Select } from '../components/Select.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
+import { TagInput } from '../components/TagEditor.tsx'
 import { addTag, matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { toExchangeFile } from '../wordDraft.ts'
 import { startTrail } from '../bookmarks.ts'
@@ -728,32 +729,18 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
               <Icon name="plus" size={13} /> {m.addTag}
             </button>
           ) : (
-            <form
-              className="tag-add-form library-bulk-tag"
-              onSubmit={(e) => {
-                e.preventDefault()
-                if (tagging.trim()) void applyTag(tagging)
+            <TagInput
+              className="library-bulk-tag"
+              dropUp
+              value={tagging}
+              onChange={setTagging}
+              suggestions={knownTags}
+              placeholder={m.tagPlaceholder}
+              onSubmit={(raw) => {
+                if (raw.trim()) void applyTag(raw)
               }}
-            >
-              <input
-                autoFocus
-                list="library-known-tags"
-                value={tagging}
-                placeholder={m.tagPlaceholder}
-                onChange={(e) => setTagging(e.target.value)}
-                onKeyDown={(e) => {
-                  if (e.key === 'Escape') setTagging(undefined)
-                }}
-                onBlur={() => {
-                  if (!tagging.trim()) setTagging(undefined)
-                }}
-              />
-              <datalist id="library-known-tags">
-                {knownTags.map((t) => (
-                  <option key={t} value={t} />
-                ))}
-              </datalist>
-            </form>
+              onCancel={() => setTagging(undefined)}
+            />
           )}
           <button type="button" className="library-bulk-delete" disabled={busy} title={m.deleteTitle} onClick={() => void askDelete()}>
             <Icon name="trash" size={14} /> {m.del}{m.count(selectedIds.length)}

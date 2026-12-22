@@ -96,7 +96,6 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
       example: first?.text,
       exampleTranslations: translationOf(first),
       source: 'ai',
-      tags: ['ai-made'],
     })
     const sense = draft.senses.find((s) => s.id === id)
     if (sense) for (const e of rest) sense.examples.push(exampleOf(e.text, translationOf(e)))

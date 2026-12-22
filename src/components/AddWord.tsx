@@ -296,7 +296,6 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
       example,
       exampleTranslations: mono ? {} : { [systemLang]: exampleTranslation },
       source: 'manual',
-      tags: ['manual'],
     })!
     // 舊詞條沒有詞源時，補上這次填的詞源（已有就保留舊的）
     const resolutions: Record<string, 'incoming'> = {}

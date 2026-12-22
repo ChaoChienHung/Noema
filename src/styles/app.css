@@ -1313,11 +1313,57 @@ button.ghost-button.small {
   border-color: var(--text-muted);
 }
 
+.tag-add-form {
+  position: relative;
+  display: inline-flex;
+}
+
 .tag-add-form input {
   width: 11em;
-  padding: 1px 9px;
+  padding: 2px 10px;
+  border: 1px solid var(--border-strong);
   border-radius: var(--radius-pill);
+  background: var(--bg-surface);
+  color: var(--text-primary);
   font-size: 0.75rem;
+  line-height: 1.4;
+  transition:
+    border-color 0.15s var(--ease),
+    box-shadow 0.15s var(--ease);
+}
+
+.tag-add-form input::placeholder {
+  color: var(--text-muted);
+}
+
+.tag-add-form input:focus,
+.tag-add-form input:focus-visible {
+  border-color: var(--accent);
+  box-shadow: 0 0 0 3px var(--accent-soft);
+  outline: none;
+}
+
+.tag-suggestions {
+  max-height: 200px;
+  max-width: min(16rem, calc(100vw - 2 * var(--space-4)));
+  color: var(--text-primary);
+  font-size: 0.82rem;
+  font-weight: 400;
+  text-align: left;
+}
+
+.tag-suggestions.drop-up {
+  top: auto;
+  bottom: calc(100% + 6px);
+}
+
+.sense-tags .tag-suggestions {
+  right: 0;
+  left: auto;
+}
+
+.tag-suggestions .select-option {
+  padding: 6px 10px;
 }
 
 .qbank-tags {
@@ -5938,6 +5984,10 @@ button.danger {
     padding: 2px var(--space-1);
     overflow-x: auto;
     scrollbar-width: none;
+  }
+
+  .library-bulk:has(.tag-add-form) {
+    overflow: visible;
   }
 
   .library-bulk.confirm {
