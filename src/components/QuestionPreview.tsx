@@ -73,7 +73,7 @@ export function QuestionPreview({ question, graph, systemLang, onClose }: Props)
           </div>
         </header>
         <div className="qbank-add-body">
-          <p className="muted small">{m.note}</p>
+          <p className="muted small question-preview-note">{m.note}</p>
           <ExerciseCard key={round} exercise={exercise} onAnswered={() => {}} onNext={() => setRound((r) => r + 1)} />
         </div>
       </div>

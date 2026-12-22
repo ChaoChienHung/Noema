@@ -218,4 +218,24 @@ export const api = {
     }),
   deleteNote: (id: string) =>
     request<{ ok: true }>(`/api/notes/${encodeURIComponent(id)}`, { method: 'DELETE' }),
+
+  queryLibrary: (params: { q?: string; langs?: string[]; page?: number; pageSize?: number; sort?: 'recent' | 'alpha' }) => {
+    const qs = new URLSearchParams()
+    if (params.q) qs.set('q', params.q)
+    if (params.langs?.length) qs.set('langs', params.langs.join(','))
+    if (params.page) qs.set('page', String(params.page))
+    if (params.pageSize) qs.set('pageSize', String(params.pageSize))
+    if (params.sort) qs.set('sort', params.sort)
+    return request<{ items: { lexeme: ContentData['lexemes'][number]; senses: ContentData['senses'] }[]; total: number; page: number; pageSize: number }>(`/api/library?${qs.toString()}`)
+  },
+
+  queryQuestions: (params: { q?: string; langs?: string[]; types?: string[]; page?: number; pageSize?: number }) => {
+    const qs = new URLSearchParams()
+    if (params.q) qs.set('q', params.q)
+    if (params.langs?.length) qs.set('langs', params.langs.join(','))
+    if (params.types?.length) qs.set('types', params.types.join(','))
+    if (params.page) qs.set('page', String(params.page))
+    if (params.pageSize) qs.set('pageSize', String(params.pageSize))
+    return request<{ items: ContentData['questions']; total: number; page: number; pageSize: number }>(`/api/questions?${qs.toString()}`)
+  },
 }

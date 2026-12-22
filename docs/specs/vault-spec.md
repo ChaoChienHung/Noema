@@ -23,6 +23,8 @@ Vault 是存放學習內容與個人進度的資料夾，底層為單一 SQLite 
 - `symbols`、`stories`、`passages`、`questions`、`question_senses`：學習路線、閱讀文章與題目（含題目↔詞義關聯表與索引）。
 - `review_states`、`review_log`、`practice_sessions`：個人 SRS 複習進度、逐筆複習紀錄與實戰練習紀錄（與內容分開匯出）。
 - `review_reports`：外部 agent 檢查卡片的建議（不進內容匯出）。
+- `notes`：個人學習筆記（`id`、`title`、`content`、`pinned`、`created_at`、`updated_at`，不進內容匯出）。
+- `lexemes_fts`、`questions_fts`：SQLite FTS5（`trigram` tokenizer）全文檢索虛擬表，支援 `/api/library` 與 `/api/questions` 後端分頁與搜尋。
 - API Key 與使用者介面設定不放在 Vault。
 
 ## 初始化、遷移與寫入規則

@@ -22,7 +22,7 @@ import { PacksView } from './modules/PacksView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
 import { QuarantineView } from './modules/QuarantineView.tsx'
 import { StatsView } from './modules/StatsView.tsx'
-import { NotesView } from './modules/NotesView.tsx'
+import { NotesDrawer } from './components/NotesDrawer.tsx'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
 import { HelpModal } from './components/HelpModal.tsx'
@@ -44,11 +44,12 @@ const TAB_ICONS: Record<TabId, IconName> = {
   practice: 'chat',
   words: 'graph',
   questions: 'list',
-  notes: 'note',
   stats: 'stats',
   content: 'package',
 }
-const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'notes', 'stats', 'content']
+const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'stats', 'content']
+/** 手機底部分頁列只放 4 個核心分頁，其餘收進「更多」展開選單，避免底部過擠 */
+const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'reading', 'words', 'questions']
 
 const M = defineMessages({
   'zh-Hant': {
@@ -59,7 +60,6 @@ const M = defineMessages({
       practice: { label: '實戰', title: '實戰練習', subtitle: '用外部 LLM 練對話與翻譯，練完貼回回饋，更新閱讀與口說的熟練度。' },
       words: { label: '卡庫', title: '卡庫', subtitle: '一個意思就是一張單字卡，管理詞條、關係與局部圖。' },
       questions: { label: '題庫', title: '題庫', subtitle: '你的練習題目：支援搜尋、依語言／題型／狀態／熟練度篩選，與手動或 AI 新增題目。' },
-      notes: { label: '筆記', title: '個人筆記', subtitle: '記錄文法整理、學習心得與複盤，支援 Markdown，保存在你的本機 Vault。' },
       stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
       content: { label: '擴充', title: '擴充', subtitle: '內容包，以及匯入、匯出你自己的 JSON 檔。' },
     } satisfies Record<TabId, TabMeta>,
@@ -73,6 +73,8 @@ const M = defineMessages({
     mainNav: '主選單',
     mobileNav: '主選單（行動版）',
     needsFixing: '待修正',
+    quickNotes: '隨手筆記',
+    more: '更多',
     guide: '說明手冊',
     close: '關閉',
     cause: '可能原因：',
@@ -111,7 +113,6 @@ const M = defineMessages({
       practice: { label: 'Practice', title: 'Practice', subtitle: 'Practise conversation and translation with an outside LLM, then paste back its feedback to update reading and speaking mastery.' },
       words: { label: 'Cards', title: 'Card library', subtitle: 'One card per meaning — manage words, relations and local graphs.' },
       questions: { label: 'Questions', title: 'Question bank', subtitle: 'Your practice questions: search, filter by language, type, status and mastery, and add questions manually or with AI.' },
-      notes: { label: 'Notes', title: 'Notes', subtitle: 'Keep grammar notes, reflections, and study summaries in Markdown inside your Vault.' },
       stats: { label: 'Stats', title: 'Stats', subtitle: 'Your review rhythm and progress.' },
       content: { label: 'Explore', title: 'Explore', subtitle: 'Content packs, and importing or exporting your own JSON files.' },
     },
@@ -125,6 +126,8 @@ const M = defineMessages({
     mainNav: 'Main menu',
     mobileNav: 'Main menu (mobile)',
     needsFixing: 'Needs fixing',
+    quickNotes: 'Quick notes',
+    more: 'More',
     guide: 'User guide',
     close: 'Close',
     cause: 'Likely cause: ',
@@ -160,7 +163,7 @@ const M = defineMessages({
 /** 選單上列出但鎖住、不能點的分頁 */
 const isLockedTab = (id: TabId) => id === 'roadmap' && !ROADMAP_ENABLED
 const HOME_TAB: TabId = ROADMAP_ENABLED ? 'roadmap' : 'review'
-type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'questions' | 'notes' | 'stats' | 'content'
+type TabId = 'roadmap' | 'review' | 'reading' | 'practice' | 'words' | 'questions' | 'stats' | 'content'
 /** 「待修正」不是選單上的分頁：有讀不進來的檔時，從提示列進去 */
 type PageId = TabId | 'quarantine'
 
@@ -185,6 +188,19 @@ export function App() {
   }, [sync.pending])
   const [error, setError] = useState<ApiError>()
   const [helpOpen, setHelpOpen] = useState(false)
+  const [notesOpen, setNotesOpen] = useState(false)
+  const [moreOpen, setMoreOpen] = useState(false)
+
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if ((e.metaKey || e.ctrlKey) && e.key === '.') {
+        e.preventDefault()
+        setNotesOpen((v) => !v)
+      }
+    }
+    window.addEventListener('keydown', onKey)
+    return () => window.removeEventListener('keydown', onKey)
+  }, [])
   const [rawSettings, updateSettings] = useSettings()
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
   // 右邊的篩選欄：語言＋這一頁自己的篩選（頁面用 portal 放進 railSlot）
@@ -252,35 +268,40 @@ export function App() {
   const openTab = useCallback((id: PageId) => {
     setTab(id)
     setOpenPack(undefined)
+    setMoreOpen(false)
     window.scrollTo({ top: 0 })
   }, [])
 
-  const navItems = (className: string, iconSize: number) =>
-    TABS.map((t) => (
-      <button
-        key={t.id}
-        className={`${className}${t.id === tab ? ' active' : ''}${isLockedTab(t.id) ? ' locked' : ''}`}
-        aria-current={t.id === tab ? 'page' : undefined}
-        disabled={isLockedTab(t.id)}
-        title={isLockedTab(t.id) ? m.lockedSoon(t.label) : undefined}
-        onClick={() => openTab(t.id)}
-      >
-        <span className="nav-icon">
-          <Icon name={t.icon} size={iconSize} />
+  const renderNavButton = (t: (typeof TABS)[number], className: string, iconSize: number) => (
+    <button
+      key={t.id}
+      className={`${className}${t.id === tab ? ' active' : ''}${isLockedTab(t.id) ? ' locked' : ''}`}
+      aria-current={t.id === tab ? 'page' : undefined}
+      disabled={isLockedTab(t.id)}
+      title={isLockedTab(t.id) ? m.lockedSoon(t.label) : undefined}
+      onClick={() => openTab(t.id)}
+    >
+      <span className="nav-icon">
+        <Icon name={t.icon} size={iconSize} />
+      </span>
+      <span className="nav-label">{t.label}</span>
+      {isLockedTab(t.id) && (
+        <span className="nav-lock" aria-label={m.soon}>
+          <Icon name="lock" size={12} />
         </span>
-        <span className="nav-label">{t.label}</span>
-        {isLockedTab(t.id) && (
-          <span className="nav-lock" aria-label={m.soon}>
-            <Icon name="lock" size={12} />
-          </span>
-        )}
-        {t.id === 'review' && dueTotal > 0 && (
-          <span className="nav-badge" aria-label={m.due(dueTotal)}>
-            {dueTotal > 99 ? '99+' : dueTotal}
-          </span>
-        )}
-      </button>
-    ))
+      )}
+      {t.id === 'review' && dueTotal > 0 && (
+        <span className="nav-badge" aria-label={m.due(dueTotal)}>
+          {dueTotal > 99 ? '99+' : dueTotal}
+        </span>
+      )}
+    </button>
+  )
+
+  const navItems = (className: string, iconSize: number) => TABS.map((t) => renderNavButton(t, className, iconSize))
+  const mobilePrimary = TABS.filter((t) => MOBILE_PRIMARY_TABS.includes(t.id))
+  const mobileMore = TABS.filter((t) => !MOBILE_PRIMARY_TABS.includes(t.id))
+  const moreActive = moreOpen || mobileMore.some((t) => t.id === tab) || tab === 'quarantine'
 
   return (
     <UiLangProvider systemLang={settings.systemLang}>
@@ -311,6 +332,17 @@ export function App() {
           )}
         </nav>
         <div className="sidebar-footer">
+          <button
+            type="button"
+            className={notesOpen ? 'side-item active' : 'side-item'}
+            aria-expanded={notesOpen}
+            onClick={() => setNotesOpen((v) => !v)}
+          >
+            <span className="nav-icon">
+              <Icon name="note" size={18} />
+            </span>
+            <span className="nav-label">{m.quickNotes}</span>
+          </button>
           <button type="button" className="side-item side-info" onClick={() => setHelpOpen(true)}>
             <span className="nav-icon">
               <Icon name="info" size={18} />
@@ -443,7 +475,6 @@ export function App() {
                 actionsSlot={actionsSlot}
               />
             )}
-            {snapshot && tab === 'notes' && <NotesView actionsSlot={actionsSlot} />}
             {snapshot && tab === 'stats' && <StatsView progress={snapshot.progress} today={today} />}
             {snapshot && graph && tab === 'content' && (
               <div className="content-page">
@@ -477,8 +508,45 @@ export function App() {
       <ToastHost />
 
       <nav className="tabbar" aria-label={m.mobileNav}>
-        {navItems('tabbar-item', 20)}
+        {mobilePrimary.map((t) => renderNavButton(t, 'tabbar-item', 20))}
+        <button
+          type="button"
+          className={moreActive ? 'tabbar-item active' : 'tabbar-item'}
+          aria-expanded={moreOpen}
+          onClick={() => setMoreOpen((v) => !v)}
+        >
+          <span className="nav-icon">
+            <Icon name="more" size={20} />
+          </span>
+          <span className="nav-label">{m.more}</span>
+        </button>
       </nav>
+      {moreOpen && (
+        <div className="tabbar-more-backdrop" onClick={() => setMoreOpen(false)}>
+          <div className="tabbar-more-menu" role="menu" onClick={(e) => e.stopPropagation()}>
+            <button
+              type="button"
+              className="tabbar-more-item"
+              onClick={() => {
+                setMoreOpen(false)
+                setNotesOpen(true)
+              }}
+            >
+              <Icon name="note" size={18} />
+              <span>{m.quickNotes}</span>
+            </button>
+            {mobileMore.map((t) => renderNavButton(t, 'tabbar-more-item', 18))}
+            {quarantined > 0 && (
+              <button type="button" className="tabbar-more-item" onClick={() => openTab('quarantine')}>
+                <Icon name="alert" size={18} />
+                <span>{m.needsFixing}</span>
+                <span className="nav-badge warn">{quarantined}</span>
+              </button>
+            )}
+          </div>
+        </div>
+      )}
+      <NotesDrawer open={notesOpen} onClose={() => setNotesOpen(false)} />
       <HelpModal open={helpOpen} onClose={() => setHelpOpen(false)} />
       {snapshot && graph && (
         <SelectionActions

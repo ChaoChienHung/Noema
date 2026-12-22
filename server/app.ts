@@ -855,6 +855,34 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     })
   })
 
+  /** 分頁查詢詞庫（SQLite FTS5 + 索引分頁）。 */
+  app.get('/api/library', async (c) => {
+    const q = c.req.query('q') ?? undefined
+    const langs = c.req.query('langs')?.split(',').filter(Boolean)
+    const page = Number(c.req.query('page') ?? 1) || 1
+    const pageSize = Number(c.req.query('pageSize') ?? 20) || 20
+    const sort = c.req.query('sort') === 'alpha' ? 'alpha' : 'recent'
+    return c.json(await vault.queryLexemes({ q, langs: langs?.length ? langs : undefined, page, pageSize, sort }))
+  })
+
+  /** 分頁查詢題庫（SQLite FTS5 + 索引分頁）。 */
+  app.get('/api/questions', async (c) => {
+    const q = c.req.query('q') ?? undefined
+    const langs = c.req.query('langs')?.split(',').filter(Boolean)
+    const types = c.req.query('types')?.split(',').filter(Boolean)
+    const page = Number(c.req.query('page') ?? 1) || 1
+    const pageSize = Number(c.req.query('pageSize') ?? 20) || 20
+    return c.json(
+      await vault.queryQuestions({
+        q,
+        langs: langs?.length ? langs : undefined,
+        types: types?.length ? types : undefined,
+        page,
+        pageSize,
+      }),
+    )
+  })
+
   /** 個人筆記 CRUD（存於 SQLite notes 表，不進內容匯出檔）。 */
   app.get('/api/notes', async (c) => {
     return c.json(await vault.loadNotes())

@@ -104,11 +104,13 @@ function formatDay(iso: string): string {
 }
 
 interface Props {
-  actionsSlot: HTMLDivElement | null
+  actionsSlot?: HTMLDivElement | null
+  /** 窄版抽屜模式：強制單欄切換（清單 ↔ 筆記），並在標題旁顯示新增按鈕 */
+  compact?: boolean
 }
 
 /** 個人學習筆記（對標 PiggyNest FinanceNotes，存於 SQLite notes 表）。 */
-export function NotesView({ actionsSlot }: Props) {
+export function NotesView({ actionsSlot = null, compact = false }: Props) {
   const m = useMessages(M)
   const [notes, setNotes] = useState<Note[]>([])
   const [loading, setLoading] = useState(true)
@@ -313,8 +315,10 @@ export function NotesView({ actionsSlot }: Props) {
     )
   }
 
+  const viewClass = ['notes-view', compact ? 'is-compact' : '', mobileDetail ? 'mobile-detail' : ''].filter(Boolean).join(' ')
+
   return (
-    <div className={mobileDetail ? 'notes-view mobile-detail' : 'notes-view'}>
+    <div className={viewClass}>
       {actionsSlot &&
         createPortal(
           <button type="button" className="primary" onClick={startNew}>
@@ -332,15 +336,22 @@ export function NotesView({ actionsSlot }: Props) {
       ) : (
         <div className="notes-layout">
           <aside className="card notes-sidebar" aria-label={m.allNotes}>
-            <div className="notes-search">
-              <Icon name="search" size={15} className="notes-search-icon" />
-              <input
-                type="search"
-                value={search}
-                placeholder={m.searchPlaceholder}
-                aria-label={m.searchAria}
-                onChange={(e) => setSearch(e.target.value)}
-              />
+            <div className="notes-sidebar-top">
+              <div className="notes-search">
+                <Icon name="search" size={15} className="notes-search-icon" />
+                <input
+                  type="search"
+                  value={search}
+                  placeholder={m.searchPlaceholder}
+                  aria-label={m.searchAria}
+                  onChange={(e) => setSearch(e.target.value)}
+                />
+              </div>
+              {!actionsSlot && (
+                <button type="button" className="primary notes-inline-new" onClick={startNew} title={m.newNote} aria-label={m.newNote}>
+                  <Icon name="plus" size={15} />
+                </button>
+              )}
             </div>
 
             {filtered.length === 0 ? (

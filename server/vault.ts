@@ -197,6 +197,18 @@ CREATE TABLE IF NOT EXISTS notes (
   updated_at TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_notes_sort ON notes(pinned DESC, updated_at DESC, id ASC);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS lexemes_fts USING fts5(
+  lexeme_id UNINDEXED,
+  body,
+  tokenize='trigram'
+);
+
+CREATE VIRTUAL TABLE IF NOT EXISTS questions_fts USING fts5(
+  question_id UNINDEXED,
+  body,
+  tokenize='trigram'
+);
 `
 
 function checkId(id: string): void {
@@ -319,6 +331,7 @@ export class Vault {
       const db = this.openDb()
       this.validateMeta(db)
       db.exec(SCHEMA_SQL)
+      this.ensureFtsPopulated(db)
       return
     }
 
@@ -422,6 +435,8 @@ export class Vault {
       DELETE FROM relations;
       DELETE FROM senses;
       DELETE FROM lexemes;
+      DELETE FROM lexemes_fts;
+      DELETE FROM questions_fts;
     `)
 
     const insertLexeme = db.prepare(`
@@ -499,6 +514,7 @@ export class Vault {
       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     const insertQuestionSense = db.prepare('INSERT OR IGNORE INTO question_senses (question_id, sense_id) VALUES (?, ?)')
+    const insertQuestionFts = db.prepare('INSERT INTO questions_fts (question_id, body) VALUES (?, ?)')
     for (const q of content.questions) {
       insertQuestion.run(
         q.id,
@@ -514,6 +530,67 @@ export class Vault {
       for (const sid of q.senseIds ?? []) {
         insertQuestionSense.run(q.id, sid)
       }
+      insertQuestionFts.run(q.id, questionSearchText(q))
+    }
+
+    const sensesByLexeme = new Map<string, Sense[]>()
+    for (const s of content.senses) {
+      const list = sensesByLexeme.get(s.lexemeId)
+      if (list) list.push(s)
+      else sensesByLexeme.set(s.lexemeId, [s])
+    }
+    const insertLexemeFts = db.prepare('INSERT INTO lexemes_fts (lexeme_id, body) VALUES (?, ?)')
+    for (const l of content.lexemes) {
+      insertLexemeFts.run(l.id, lexemeSearchText(l, sensesByLexeme.get(l.id) ?? []))
+    }
+  }
+
+  /** 既有 noema.db 若尚未建立 FTS5 索引，自動補建一次。 */
+  private ensureFtsPopulated(db: DatabaseSync): void {
+    const lexCount = (db.prepare('SELECT COUNT(*) AS c FROM lexemes').get() as { c: number }).c
+    const lexFts = (db.prepare('SELECT COUNT(*) AS c FROM lexemes_fts').get() as { c: number }).c
+    const qCount = (db.prepare('SELECT COUNT(*) AS c FROM questions').get() as { c: number }).c
+    const qFts = (db.prepare('SELECT COUNT(*) AS c FROM questions_fts').get() as { c: number }).c
+    if ((lexCount > 0 && lexFts === 0) || (qCount > 0 && qFts === 0)) {
+      this.runTransaction((tx) => {
+        if (lexCount > 0 && lexFts === 0) {
+          tx.exec('DELETE FROM lexemes_fts;')
+          const insert = tx.prepare('INSERT INTO lexemes_fts (lexeme_id, body) VALUES (?, ?)')
+          const lexRows = tx.prepare('SELECT id, form, tags_json FROM lexemes').all() as { id: string; form: string; tags_json: string }[]
+          const senseRows = tx
+            .prepare('SELECT lexeme_id, definition, definition_translations_json, note, note_translations_json, tags_json FROM senses')
+            .all() as {
+            lexeme_id: string
+            definition: string | null
+            definition_translations_json: string | null
+            note: string | null
+            note_translations_json: string | null
+            tags_json: string
+          }[]
+          const extra = new Map<string, string[]>()
+          for (const s of senseRows) {
+            const parts = extra.get(s.lexeme_id) ?? []
+            if (s.definition) parts.push(s.definition)
+            if (s.definition_translations_json) parts.push(...Object.values(JSON.parse(s.definition_translations_json) as Record<string, string>))
+            if (s.note) parts.push(s.note)
+            if (s.note_translations_json) parts.push(...Object.values(JSON.parse(s.note_translations_json) as Record<string, string>))
+            parts.push(...(JSON.parse(s.tags_json) as string[]))
+            extra.set(s.lexeme_id, parts)
+          }
+          for (const l of lexRows) {
+            const parts = [l.form, ...(JSON.parse(l.tags_json) as string[]), ...(extra.get(l.id) ?? [])]
+            insert.run(l.id, parts.join(' '))
+          }
+        }
+        if (qCount > 0 && qFts === 0) {
+          tx.exec('DELETE FROM questions_fts;')
+          const insert = tx.prepare('INSERT INTO questions_fts (question_id, body) VALUES (?, ?)')
+          const qRows = tx.prepare('SELECT id, data_json FROM questions').all() as { id: string; data_json: string }[]
+          for (const r of qRows) {
+            insert.run(r.id, questionSearchText(JSON.parse(r.data_json) as Question))
+          }
+        }
+      })
     }
   }
 
@@ -798,4 +875,195 @@ export class Vault {
       return Number(result.changes) > 0
     })
   }
+
+  /** 分頁查詢詞庫（支援 FTS5 全文搜尋、語言篩選、排序，不需把整份 Vault 載入記憶體）。 */
+  async queryLexemes(params: {
+    q?: string
+    langs?: string[]
+    page?: number
+    pageSize?: number
+    sort?: 'recent' | 'alpha'
+  } = {}): Promise<{ items: { lexeme: Lexeme; senses: Sense[] }[]; total: number; page: number; pageSize: number }> {
+    const db = this.ensureDb()
+    const page = Math.max(1, Math.floor(params.page ?? 1))
+    const pageSize = Math.min(100, Math.max(1, Math.floor(params.pageSize ?? 20)))
+    const where: string[] = []
+    const binds: (string | number)[] = []
+
+    if (params.langs?.length) {
+      where.push(`l.lang IN (${params.langs.map(() => '?').join(', ')})`)
+      binds.push(...params.langs)
+    }
+
+    const q = params.q?.trim() ?? ''
+    let joinFts = ''
+    if (q) {
+      joinFts = 'INNER JOIN lexemes_fts f ON f.lexeme_id = l.id'
+      if (q.length >= 3) {
+        where.push('lexemes_fts MATCH ?')
+        binds.push(ftsPhrase(q))
+      } else {
+        where.push('f.body LIKE ?')
+        binds.push(`%${q}%`)
+      }
+    }
+
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
+    const orderSql = params.sort === 'alpha' ? 'ORDER BY l.form_lower ASC, l.id ASC' : 'ORDER BY l.created_at DESC, l.id ASC'
+    const total = (db.prepare(`SELECT COUNT(*) AS c FROM lexemes l ${joinFts} ${whereSql}`).get(...binds) as { c: number }).c
+    const offset = (page - 1) * pageSize
+    const lexRows = db
+      .prepare(
+        `SELECT l.id, l.lang, l.form, l.etymology, l.lang_data_json, l.tags_json, l.created_at, l.updated_at
+         FROM lexemes l ${joinFts} ${whereSql} ${orderSql} LIMIT ? OFFSET ?`,
+      )
+      .all(...binds, pageSize, offset) as {
+      id: string
+      lang: string
+      form: string
+      etymology: string | null
+      lang_data_json: string | null
+      tags_json: string
+      created_at: string
+      updated_at: string
+    }[]
+
+    if (!lexRows.length) return { items: [], total, page, pageSize }
+
+    const ids = lexRows.map((r) => r.id)
+    const senseRows = db
+      .prepare(
+        `SELECT id, lexeme_id, definition, definition_translations_json, note, note_translations_json,
+                part_of_speech, pronunciation, register, collocations_json, examples_json, tags_json, source
+         FROM senses WHERE lexeme_id IN (${ids.map(() => '?').join(', ')}) ORDER BY lexeme_id, sort_order, id`,
+      )
+      .all(...ids) as {
+      id: string
+      lexeme_id: string
+      definition: string | null
+      definition_translations_json: string | null
+      note: string | null
+      note_translations_json: string | null
+      part_of_speech: string | null
+      pronunciation: string | null
+      register: string | null
+      collocations_json: string | null
+      examples_json: string
+      tags_json: string
+      source: string
+    }[]
+
+    const byLexeme = new Map<string, Sense[]>()
+    for (const r of senseRows) {
+      const sense: Sense = {
+        id: r.id,
+        lexemeId: r.lexeme_id,
+        ...(r.definition !== null ? { definition: r.definition } : {}),
+        ...(r.definition_translations_json !== null
+          ? { definitionTranslations: JSON.parse(r.definition_translations_json) as Record<string, string> }
+          : {}),
+        ...(r.note !== null ? { note: r.note } : {}),
+        ...(r.note_translations_json !== null
+          ? { noteTranslations: JSON.parse(r.note_translations_json) as Record<string, string> }
+          : {}),
+        ...(r.part_of_speech !== null ? { partOfSpeech: r.part_of_speech as Sense['partOfSpeech'] } : {}),
+        ...(r.pronunciation !== null ? { pronunciation: r.pronunciation } : {}),
+        ...(r.register !== null ? { register: r.register as Sense['register'] } : {}),
+        ...(r.collocations_json !== null ? { collocations: JSON.parse(r.collocations_json) as string[] } : {}),
+        examples: JSON.parse(r.examples_json) as Sense['examples'],
+        tags: JSON.parse(r.tags_json) as string[],
+        source: r.source as Sense['source'],
+      }
+      const list = byLexeme.get(r.lexeme_id)
+      if (list) list.push(sense)
+      else byLexeme.set(r.lexeme_id, [sense])
+    }
+
+    const items = lexRows.map((r) => ({
+      lexeme: {
+        id: r.id,
+        lang: r.lang,
+        form: r.form,
+        ...(r.etymology !== null ? { etymology: r.etymology } : {}),
+        ...(r.lang_data_json !== null ? { langData: JSON.parse(r.lang_data_json) as Record<string, string> } : {}),
+        tags: JSON.parse(r.tags_json) as string[],
+        createdAt: r.created_at,
+        updatedAt: r.updated_at,
+      },
+      senses: byLexeme.get(r.id) ?? [],
+    }))
+
+    return { items, total, page, pageSize }
+  }
+
+  /** 分頁查詢題庫（支援 FTS5 全文搜尋、語言與題型篩選）。 */
+  async queryQuestions(params: {
+    q?: string
+    langs?: string[]
+    types?: string[]
+    page?: number
+    pageSize?: number
+  } = {}): Promise<{ items: Question[]; total: number; page: number; pageSize: number }> {
+    const db = this.ensureDb()
+    const page = Math.max(1, Math.floor(params.page ?? 1))
+    const pageSize = Math.min(100, Math.max(1, Math.floor(params.pageSize ?? 20)))
+    const where: string[] = []
+    const binds: (string | number)[] = []
+
+    if (params.langs?.length) {
+      where.push(`q.lang IN (${params.langs.map(() => '?').join(', ')})`)
+      binds.push(...params.langs)
+    }
+    if (params.types?.length) {
+      where.push(`q.type IN (${params.types.map(() => '?').join(', ')})`)
+      binds.push(...params.types)
+    }
+
+    const q = params.q?.trim() ?? ''
+    let joinFts = ''
+    if (q) {
+      joinFts = 'INNER JOIN questions_fts f ON f.question_id = q.id'
+      if (q.length >= 3) {
+        where.push('questions_fts MATCH ?')
+        binds.push(ftsPhrase(q))
+      } else {
+        where.push('f.body LIKE ?')
+        binds.push(`%${q}%`)
+      }
+    }
+
+    const whereSql = where.length ? `WHERE ${where.join(' AND ')}` : ''
+    const total = (db.prepare(`SELECT COUNT(*) AS c FROM questions q ${joinFts} ${whereSql}`).get(...binds) as { c: number }).c
+    const offset = (page - 1) * pageSize
+    const rows = db
+      .prepare(`SELECT q.data_json FROM questions q ${joinFts} ${whereSql} ORDER BY q.id ASC LIMIT ? OFFSET ?`)
+      .all(...binds, pageSize, offset) as { data_json: string }[]
+
+    return { items: rows.map((r) => JSON.parse(r.data_json) as Question), total, page, pageSize }
+  }
+}
+
+function ftsPhrase(query: string): string {
+  return `"${query.replace(/"/g, '""')}"`
+}
+
+function lexemeSearchText(lexeme: Lexeme, senses: readonly Sense[]): string {
+  const parts: string[] = [lexeme.form, ...(lexeme.tags ?? [])]
+  for (const s of senses) {
+    if (s.definition) parts.push(s.definition)
+    if (s.definitionTranslations) parts.push(...Object.values(s.definitionTranslations))
+    if (s.note) parts.push(s.note)
+    if (s.noteTranslations) parts.push(...Object.values(s.noteTranslations))
+    if (s.tags?.length) parts.push(...s.tags)
+  }
+  return parts.join(' ')
+}
+
+function questionSearchText(q: Question): string {
+  const parts: string[] = [q.prompt, ...(q.tags ?? [])]
+  if (typeof q.instruction === 'string') parts.push(q.instruction)
+  else if (q.instruction) parts.push(...Object.values(q.instruction))
+  if (typeof q.explanation === 'string') parts.push(q.explanation)
+  else if (q.explanation) parts.push(...Object.values(q.explanation))
+  return parts.join(' ')
 }
