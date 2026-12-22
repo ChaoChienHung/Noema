@@ -4,6 +4,8 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': { group: '複製並開啟 LLM', title: (app: string) => `複製 Prompt 並在新分頁開啟 ${app}`, open: (app: string) => `複製並開啟 ${app}` },
   en: { group: 'Copy and open an LLM', title: (app: string) => `Copy the prompt and open ${app} in a new tab`, open: (app: string) => `Copy & open ${app}` },
+  id: { group: 'Salin dan buka LLM', title: (app: string) => `Salin prompt dan buka ${app} di tab baru`, open: (app: string) => `Salin dan buka ${app}` },
+  ko: { group: '복사하고 LLM 열기', title: (app: string) => `프롬프트를 복사하고 새 탭에서 ${app} 열기`, open: (app: string) => `복사하고 ${app} 열기` },
 })
 /**
  * Prompt Bridge 的「複製並開啟」：先把 Prompt 複製到剪貼簿，再開新分頁到常用的 LLM 網頁版，

@@ -44,6 +44,8 @@ const M = defineMessages({
     topicPacks: 'Topic content',
     topicPacksHint: 'Expand your vocabulary and practice by topic.',
   },
+  id: { episodes: (n: number) => `${n} episode`, status: { added: 'Ditambahkan', partial: 'Sebagian ditambahkan', new: '' }, topic: 'Topik', learning: 'Sedang dipelajari', importing: 'Mengimpor…', recheck: 'Periksa lagi', add: 'Tambahkan semua', open: 'Jelajahi dan pilih', left: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · '), langPacks: 'Paket bahasa', langPacksHint: 'Belajar melalui cerita dengan pelafalan, tata bahasa, dan latihan untuk setiap bahasa.', topicPacks: 'Konten topik', topicPacksHint: 'Perluas kosakata dan latihan berdasarkan topik.' },
+  ko: { episodes: (n: number) => `${n}회`, status: { added: '추가됨', partial: '일부 추가됨', new: '' }, topic: '주제', learning: '학습 중', importing: '가져오는 중…', recheck: '다시 확인', add: '모두 추가', open: '살펴보고 선택', left: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · '), langPacks: '언어 팩', langPacksHint: '이야기를 따라 각 언어의 발음, 문법과 연습을 배웁니다.', topicPacks: '주제별 콘텐츠', topicPacksHint: '주제별 단어와 연습 문제를 추가합니다.' },
 })
 
 type PackFile = Partial<Record<(typeof ENTITY_KINDS)[number], { id?: string }[]>>

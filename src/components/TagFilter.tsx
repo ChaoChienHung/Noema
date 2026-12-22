@@ -6,6 +6,8 @@ import { FilterPicker } from './FilterPicker.tsx'
 const M = defineMessages({
   'zh-Hant': { label: '標籤', none: '沒有標籤' },
   en: { label: 'Tag', none: 'No tag' },
+  id: { label: 'Tag', none: 'Tanpa tag' },
+  ko: { label: '태그', none: '태그 없음' },
 })
 
 interface Props {

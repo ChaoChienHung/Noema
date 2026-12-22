@@ -19,6 +19,8 @@ const M = defineMessages({
     option: (form: string, reading: number, status: string) => `${form}  read ${reading}${status ? ` · ${status}` : ''}`,
     hint: 'Picked words go into the prompt so the LLM uses them naturally.',
   },
+  id: { label: 'Kata yang digunakan (sedang diulas, yang paling lemah dahulu)', option: (form: string, reading: number, status: string) => `${form}  membaca ${reading}${status ? ` · ${status}` : ''}`, hint: 'Kata yang dipilih dimasukkan ke prompt agar digunakan secara alami oleh LLM.' },
+  ko: { label: '사용할 단어 (복습 중, 숙련도가 낮은 순)', option: (form: string, reading: number, status: string) => `${form}  읽기 ${reading}${status ? ` · ${status}` : ''}`, hint: '선택한 단어를 프롬프트에 넣어 LLM이 자연스럽게 사용하도록 합니다.' },
 })
 
 /** 出題時挑想用到的詞：依熟練度（閱讀）排序，複習中的卡優先。 */

@@ -4,7 +4,7 @@ import { senseMark } from '../senseLabel.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
-const M = defineMessages({ 'zh-Hant': { trail: '書籤' }, en: { trail: 'Bookmarks' } })
+const M = defineMessages({ 'zh-Hant': { trail: '書籤' }, en: { trail: 'Bookmarks' }, id: { trail: 'Penanda' }, ko: { trail: '북마크' } })
 
 /** 書籤：一路點過來的卡，點一個跳回那張（它後面的收掉）。只有一張時不顯示。 */
 export function BookmarkTrail({ graph, trail, onJump }: { graph: ContentGraph; trail: Trail; onJump: (index: number) => void }) {

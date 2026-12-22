@@ -3,7 +3,7 @@ import { Icon } from './Icon.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
-const M = defineMessages({ 'zh-Hant': { close: '關閉' }, en: { close: 'Close' } })
+const M = defineMessages({ 'zh-Hant': { close: '關閉' }, en: { close: 'Close' }, id: { close: 'Tutup' }, ko: { close: '닫기' } })
 
 /**
  * 彈出視窗：原生 <dialog>（Esc 關閉、焦點留在視窗裡、背景不能點）。關掉只是藏起來，表單內容保留。

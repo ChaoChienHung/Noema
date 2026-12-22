@@ -19,6 +19,8 @@ const M = defineMessages({
     close: 'Close notes',
     hint: '⌘. / Ctrl+.',
   },
+  id: { title: 'Catatan cepat', expand: 'Perluas menjadi dua kolom', collapse: 'Perkecil ke laci samping', close: 'Tutup catatan', hint: '⌘. / Ctrl+.' },
+  ko: { title: '빠른 메모', expand: '두 열로 펼치기', collapse: '측면 서랍으로 접기', close: '메모 닫기', hint: '⌘. / Ctrl+.' },
 })
 
 interface Props {

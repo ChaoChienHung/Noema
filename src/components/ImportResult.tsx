@@ -7,6 +7,8 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': { conflicts: (n: number) => `衝突（${n}）`, keep: '保留現有', take: '使用匯入', confirm: '確認匯入', cancel: '取消' },
   en: { conflicts: (n: number) => `Conflicts (${n})`, keep: 'Keep current', take: 'Use imported', confirm: 'Confirm import', cancel: 'Cancel' },
+  id: { conflicts: (n: number) => `Konflik (${n})`, keep: 'Pertahankan yang ada', take: 'Gunakan yang diimpor', confirm: 'Konfirmasi impor', cancel: 'Batal' },
+  ko: { conflicts: (n: number) => `충돌 (${n})`, keep: '기존 항목 유지', take: '가져온 항목 사용', confirm: '가져오기 확인', cancel: '취소' },
 })
 
 /** 匯入結果：狀態訊息、驗證錯誤與衝突選擇。 */

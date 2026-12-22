@@ -23,6 +23,8 @@ const M = defineMessages({
     save: 'Save changes',
     saving: 'Saving…',
   },
+  id: { title: 'Edit soal', close: 'Tutup', save: 'Simpan perubahan', saving: 'Menyimpan…' },
+  ko: { title: '문제 편집', close: '닫기', save: '변경 사항 저장', saving: '저장 중…' },
 })
 
 interface Props {

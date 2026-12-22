@@ -90,6 +90,26 @@ const M = defineMessages({
     details: 'Details',
     reveal: 'Show answer',
   },
+  id: {
+    filters: { all: 'Semua', sense: 'Kartu kata', mcq: 'Pilihan ganda', multi_select: 'Pilih semua jawaban', fill_in_blank: 'Isi bagian kosong', transform: 'Tulis ulang', symbol: 'Huruf' },
+    days: (n: number) => `${n} hari`, months: (n: number) => `${n} bulan`, years: (n: string) => `${n} tahun`,
+    graduate: (label: ReactNode) => <>{label} sudah dikuasai!</>, graduateHint: 'Kartu yang dikuasai tetap muncul dalam ulasan sekitar setiap enam bulan. Arsipkan kartu jika tidak ingin mengulasnya lagi.', gotIt: 'Mengerti', types: 'Jenis', today: 'Hari ini',
+    progress: (done: number, left: number) => `${done} diulas hari ini, ${left} tersisa`, due: 'Jatuh tempo', reviewing: 'Sedang diulas', mastered: 'Dikuasai', buried: (n: number) => `Satu kartu per kata per hari; ${n} ditunda hingga besok.`,
+    allDone: (what: string | undefined) => `${what ?? 'Ulasan'} hari ini selesai`, total: (n: number, cards: boolean) => `${n} ${cards ? 'kartu' : 'item'}. Sampai besok.`, showAllDue: (n: number) => `Tampilkan semua jenis (${n} lagi jatuh tempo)`,
+    noneChosen: 'Belum ada jenis yang dipilih', nothingYet: (what: string | undefined) => `Belum ada ${what ?? 'item ulasan'}`, chooseTypes: 'Pilih jenis yang ingin diulas di sebelah kanan.', addWords: 'Tambahkan kata di Koleksi Kartu atau muat paket konten.',
+    howItWorks: 'Kartu, huruf, dan soal muncul kembali sesuai jadwal ingatan (FSRS).', showAll: 'Tampilkan semua', goWords: 'Tambahkan kata', goPacks: 'Buka Jelajahi', noExercise: 'Data item ini tidak cukup untuk membuat latihan.',
+    card: 'Kartu kata', otherSenses: (form: string, n: number) => `“${form}” memiliki ${n} makna lain di Koleksi Kartu.`, play: (text: string) => `Putar ${text}`, playTitle: 'Putar', details: 'Rincian', reveal: 'Tampilkan jawaban',
+  },
+  ko: {
+    filters: { all: '전체', sense: '단어 카드', mcq: '객관식', multi_select: '복수 선택', fill_in_blank: '빈칸 채우기', transform: '문장 바꾸기', symbol: '문자' },
+    days: (n: number) => `${n}일`, months: (n: number) => `${n}개월`, years: (n: string) => `${n}년`,
+    graduate: (label: ReactNode) => <>{label} 숙달 완료!</>, graduateHint: '숙달된 카드도 약 6개월마다 복습에 나타납니다. 더 이상 복습하지 않으려면 카드를 보관하세요.', gotIt: '확인', types: '유형', today: '오늘',
+    progress: (done: number, left: number) => `오늘 ${done}개 복습, ${left}개 남음`, due: '복습 예정', reviewing: '복습 중', mastered: '숙달', buried: (n: number) => `단어당 하루 한 카드만 표시합니다. ${n}개는 내일로 미뤘습니다.`,
+    allDone: (what: string | undefined) => `오늘의 ${what ?? '복습'} 완료`, total: (n: number, cards: boolean) => `${cards ? '카드' : '항목'} ${n}개. 내일 다시 만나요.`, showAllDue: (n: number) => `모든 유형 보기 (복습 예정 ${n}개)`,
+    noneChosen: '선택한 유형이 없습니다', nothingYet: (what: string | undefined) => `${what ?? '복습 항목'}이 아직 없습니다`, chooseTypes: '오른쪽의 유형에서 복습할 항목을 선택하세요.', addWords: '카드 보관함에서 단어를 추가하거나 콘텐츠 팩을 가져오세요.',
+    howItWorks: '카드, 문자와 문제가 기억 일정(FSRS)에 따라 다시 나타납니다.', showAll: '전체 보기', goWords: '단어 추가', goPacks: '확장으로 이동', noExercise: '이 항목으로 연습 문제를 만들 정보가 부족합니다.',
+    card: '단어 카드', otherSenses: (form: string, n: number) => `“${form}”에 다른 뜻이 ${n}개 있습니다. 보관함에서 확인하세요.`, play: (text: string) => `${text} 재생`, playTitle: '재생', details: '자세히', reveal: '정답 보기',
+  },
 })
 
 interface Props {

@@ -8,6 +8,8 @@ import { Select } from './Select.tsx'
 const M = defineMessages({
   'zh-Hant': { pos: '詞性', register: '語體', unset: '不指定', pron: '讀音' },
   en: { pos: 'Part of speech', register: 'Register', unset: 'Not set', pron: 'Pronunciation' },
+  id: { pos: 'Kelas kata', register: 'Ragam bahasa', unset: 'Belum ditentukan', pron: 'Pelafalan' },
+  ko: { pos: '품사', register: '문체', unset: '미지정', pron: '발음' },
 })
 
 export type Register = NonNullable<Sense['register']>

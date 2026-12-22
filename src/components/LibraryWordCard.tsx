@@ -14,6 +14,8 @@ import { SensePick } from './SensePick.tsx'
 const M = defineMessages({
   'zh-Hant': { select: (name: string) => `選取「${name}」`, senses: (n: number) => `${n} 個意思`, noDefinition: '（還沒有定義）' },
   en: { select: (name: string) => `Select “${name}”`, senses: (n: number) => `${n} meaning${n === 1 ? '' : 's'}`, noDefinition: '(no definition yet)' },
+  id: { select: (name: string) => `Pilih “${name}”`, senses: (n: number) => `${n} makna`, noDefinition: '(belum ada definisi)' },
+  ko: { select: (name: string) => `“${name}” 선택`, senses: (n: number) => `뜻 ${n}개`, noDefinition: '(정의 없음)' },
 })
 
 /** 卡庫與內容包共用的詞卡：勾選詞或詞義，開啟詞或個別詞義。 */

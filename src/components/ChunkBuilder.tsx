@@ -6,6 +6,8 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': { answer: '你的句子', bank: '詞塊', empty: '點下面的詞塊排成句子', remove: (c: string) => `拿掉「${c}」` },
   en: { answer: 'Your sentence', bank: 'Chunks', empty: 'Tap the chunks below to build the sentence', remove: (c: string) => `Remove “${c}”` },
+  id: { answer: 'Kalimat Anda', bank: 'Potongan kata', empty: 'Ketuk potongan di bawah untuk menyusun kalimat', remove: (c: string) => `Hapus “${c}”` },
+  ko: { answer: '내 문장', bank: '단어 조각', empty: '아래 조각을 눌러 문장을 만드세요', remove: (c: string) => `“${c}” 제거` },
 })
 
 /** 句子重組：點詞塊放進句子，點句子裡的詞塊拿回去。每次改變回傳接好的句子。 */

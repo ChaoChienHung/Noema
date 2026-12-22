@@ -18,6 +18,8 @@ const M = defineMessages({
     score: (right: number, total: number) => `${right} / ${total} right on the first try. What you practiced comes back in Review on its memory schedule.`,
     quit: 'Leave practice',
   },
+  id: { done: 'Episode selesai', score: (right: number, total: number) => `${right} / ${total} benar pada percobaan pertama. Latihan akan muncul kembali sesuai jadwal ulasan.`, quit: 'Keluar dari latihan' },
+  ko: { done: '에피소드 완료', score: (right: number, total: number) => `첫 시도 정답 ${right} / ${total}개. 연습한 항목은 복습 일정에 따라 다시 나타납니다.`, quit: '연습 나가기' },
 })
 
 interface Props {

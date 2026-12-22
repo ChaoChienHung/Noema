@@ -101,7 +101,7 @@ const RULES: readonly Rule[] = [
 
 /** 翻譯一段錯誤訊息或路徑；中文介面原樣回傳 */
 export function localizeText(text: string, lang: UiLang | string): string {
-  if (lang !== 'en') return text
+  if (lang.toLowerCase().startsWith('zh')) return text
   // 中文冒號在英文裡換成 ': '（訊息之間或結尾的原文細節）
   return RULES.reduce((out, [pattern, replacement]) => out.replace(pattern, replacement), text).replace(/：/g, ': ')
 }

@@ -186,6 +186,8 @@ interface DetailProps {
   focusSenseId?: string
   /** 只顯示 focusSenseId 那一個意思（卡庫清單點單一意思時） */
   onlySense?: boolean
+  /** 內容包預覽顯示缺資料狀態，但不提供編輯或複習控制。 */
+  showPreviewLock?: boolean
   onNavigate?: (senseId: string) => void
   /** 這個詞合併到另一個詞之後（打開目標詞） */
   onMerged?: (targetId: string) => void
@@ -197,7 +199,7 @@ interface DetailProps {
 }
 
 /** 詞的詳情：依詞義分組，每一組是一個定義、它的同義詞、反義詞、翻譯，以及以它為中心的局部圖。 */
-export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, onNavigate, onMerged, onChange, progress, today }: DetailProps) {
+export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, showPreviewLock, onNavigate, onMerged, onChange, progress, today }: DetailProps) {
   const m = useMessages(M)
   const lang = useUiLang()
   const pos = useMessages(PART_OF_SPEECH_LABELS)
@@ -317,6 +319,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, o
               focused={!only && !tabbed && sense.id === focusSenseId}
               onNavigate={onNavigate}
               onChange={onChange}
+              showPreviewLock={showPreviewLock}
               card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
               onSenseMerged={(id) => {
                 setTab(id)
@@ -657,6 +660,7 @@ interface GroupProps {
   onChange?: () => Promise<void>
   /** 複習卡背面：只看這一組，不能編輯 */
   compact?: boolean
+  showPreviewLock?: boolean
   /** 這個意思是一張單字卡時：它的進度，用來顯示狀態與熟練度 */
   card?: { state?: ReviewState; today: string }
   /** 這個意思併進同一個詞的另一個意思之後（切到留下的意思） */
@@ -664,7 +668,7 @@ interface GroupProps {
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
-export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, card, onSenseMerged }: GroupProps) {
+export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged }: GroupProps) {
   const m = useMessages(M)
   const pos = useMessages(PART_OF_SPEECH_LABELS)
   const reg = useMessages(REGISTER_LABELS)
@@ -728,6 +732,9 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {sense.pronunciation && <span className="pron">{sense.pronunciation}</span>}
           {tagEditor && <span className="sense-tags">{tagEditor}</span>}
         </div>
+      )}
+      {showPreviewLock && missing.length > 0 && (
+        <p><span className="state-chip locked">{m.locked}</span>{' '}<MissingBadge missing={missing} settings={settings} /></p>
       )}
       {card && onChange && !compact && (
         <CardStatusControl

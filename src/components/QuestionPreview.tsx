@@ -21,6 +21,8 @@ const M = defineMessages({
     close: 'Close',
     again: 'Try again',
   },
+  id: { title: 'Pratinjau soal', note: 'Tampil seperti dalam latihan dan ulasan. Jawaban tidak disimpan.', close: 'Tutup', again: 'Coba lagi' },
+  ko: { title: '문제 미리보기', note: '연습과 복습에서 보이는 모습입니다. 답변은 기록되지 않습니다.', close: '닫기', again: '다시 시도' },
 })
 
 interface Props {

@@ -31,10 +31,14 @@ export const PART_OF_SPEECH_LABELS = defineMessages<Record<PartOfSpeech, string>
     particle: 'particle',
     idiom: 'idiom',
   },
+  id: { noun: 'kata benda', verb: 'kata kerja', adjective: 'kata sifat', adverb: 'kata keterangan', pronoun: 'kata ganti', preposition: 'kata depan', conjunction: 'kata hubung', interjection: 'kata seru', numeral: 'kata bilangan', classifier: 'kata penggolong', particle: 'partikel', idiom: 'idiom' },
+  ko: { noun: '명사', verb: '동사', adjective: '형용사', adverb: '부사', pronoun: '대명사', preposition: '전치사', conjunction: '접속사', interjection: '감탄사', numeral: '수사', classifier: '분류사', particle: '조사', idiom: '관용구' },
 })
 
 /** 語體（正式程度，詞義上的選填欄位，見 shared/model.ts 的 REGISTERS） */
 export const REGISTER_LABELS = defineMessages<Record<NonNullable<Sense['register']>, string>>({
   'zh-Hant': { formal: '正式', neutral: '中性', informal: '口語' },
   en: { formal: 'formal', neutral: 'neutral', informal: 'informal' },
+  id: { formal: 'formal', neutral: 'netral', informal: 'informal' },
+  ko: { formal: '격식체', neutral: '중립', informal: '비격식체' },
 })

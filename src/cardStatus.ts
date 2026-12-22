@@ -14,6 +14,8 @@ export type CardStatus = 'new' | 'reviewing' | 'archived'
 export const STATUS_LABELS = defineMessages<Record<CardStatus, string>>({
   'zh-Hant': { new: '還沒學', reviewing: '複習中', archived: '已封存' },
   en: { new: 'Not started', reviewing: 'Reviewing', archived: 'Archived' },
+  id: { new: 'Belum dimulai', reviewing: 'Sedang diulas', archived: 'Diarsipkan' },
+  ko: { new: '시작 전', reviewing: '복습 중', archived: '보관됨' },
 })
 
 /** 熟練度 0–6 的名稱：0 還沒評分，6 已熟練 */
@@ -28,6 +30,8 @@ export const isMastered = (state: ReviewState | undefined) => masteryOf(state) >
 export const CARD_STATE_LABELS = defineMessages<Record<CardState, string>>({
   'zh-Hant': { locked: '已鎖定', archived: '已封存', reviewing: '複習中' },
   en: { locked: 'Locked', archived: 'Archived', reviewing: 'Reviewing' },
+  id: { locked: 'Terkunci', archived: 'Diarsipkan', reviewing: 'Sedang diulas' },
+  ko: { locked: '잠김', archived: '보관됨', reviewing: '복습 중' },
 })
 
 const M = defineMessages({

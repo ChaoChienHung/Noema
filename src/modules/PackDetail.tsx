@@ -16,6 +16,7 @@ import { defineMessages } from '../../shared/i18n.ts'
 import { existingIdsOf, PACK_PICK_KINDS, pickFromPack, remainingCounts, type PackPickKind } from '../../shared/packSelect.ts'
 import type { Settings } from '../settings.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
+import { CARD_STATE_LABELS } from '../cardStatus.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -60,6 +61,8 @@ const M = defineMessages({
     empty: 'Everything here is already in your Vault.',
     hint: 'Add only what you want: pick items and press “Add selected”; added items disappear from here. Cards used by a question come along.',
   },
+  id: { back: '‹ Paket konten', kinds: { senses: 'Kartu', symbols: 'Huruf / bunyi', questions: 'Soal' }, view: 'Tampilan', layout: 'Gaya daftar', layouts: { list: 'Daftar', grid: 'Kartu' }, selectWord: (word: string) => `Pilih ${word}`, previewTitle: (word: string) => `Kartu: ${word}`, previewNote: 'Pratinjau paket konten; tambahkan ke koleksi untuk mengedit.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · ') || 'Semua sudah ditambahkan', selectAll: 'Pilih semua', clearAll: 'Hapus pilihan', picked: (n: number) => `${n} dipilih`, add: (n: number) => `Tambahkan pilihan (${n})`, adding: 'Menambahkan…', empty: 'Semua item di sini sudah ada di Vault.', hint: 'Pilih item lalu tekan “Tambahkan pilihan”. Kartu yang digunakan soal ikut ditambahkan.' },
+  ko: { back: '‹ 콘텐츠 팩', kinds: { senses: '카드', symbols: '문자 / 발음', questions: '문제' }, view: '보기', layout: '목록 형식', layouts: { list: '목록', grid: '카드' }, selectWord: (word: string) => `${word} 선택`, previewTitle: (word: string) => `카드: ${word}`, previewNote: '콘텐츠 팩 미리보기입니다. 보관함에 추가한 후 편집할 수 있습니다.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · ') || '모두 추가됨', selectAll: '모두 선택', clearAll: '선택 지우기', picked: (n: number) => `${n}개 선택됨`, add: (n: number) => `선택 항목 추가 (${n})`, adding: '추가 중…', empty: '이 항목은 모두 Vault에 있습니다.', hint: '항목을 선택하고 “선택 항목 추가”를 누르세요. 문제에 연결된 카드도 함께 추가됩니다.' },
 })
 
 type Item = Record<string, unknown> & { id: string }
@@ -80,6 +83,7 @@ export function PackDetail({
 }) {
   const m = useMessages(M)
   const uiLang = useUiLang()
+  const stateLabels = useMessages(CARD_STATE_LABELS)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [layout, setLayout] = useState<'list' | 'grid'>('list')
@@ -162,6 +166,7 @@ export function PackDetail({
               {lang && <span className="badge">{languageName(lang)}</span>}
             </span>
             {detail && <span className="muted small">{detail}</span>}
+            {kind === 'senses' && packGraph && packGraph.missing(item.id, settings.systemLang).length > 0 && <span className="state-chip locked">{stateLabels.locked}</span>}
           </span>
         </label>
       </li>
@@ -185,7 +190,8 @@ export function PackDetail({
     if (!lexeme || !senses.length) return null
     return <LibraryWordCard key={lexemeId} graph={packGraph} lexeme={lexeme} senses={senses} total={packGraph.sensesOf(lexemeId).length}
       selected={selectedSenses} onSelect={setMany} onOpen={(senseId) => setTrail(startTrail({ lexemeId, ...(senseId ? { senseId, only: true } : {}) }))}
-      showLang={settings.langs.length > 1} settings={settings} />
+      showLang={settings.langs.length > 1} settings={settings}
+      badge={(sense) => packGraph.missing(sense.id, settings.systemLang).length > 0 ? <span className="card-badges"><span className="state-chip locked" title={stateLabels.locked}>{stateLabels.locked}</span></span> : null} />
   })
 
   return (
@@ -202,7 +208,7 @@ export function PackDetail({
       <Modal open={!!previewLexeme} onClose={() => setTrail([])} title={m.previewTitle(previewLexeme?.form ?? '')} className="card-peek"
         head={trail.length > 1 && packGraph ? <BookmarkTrail graph={packGraph} trail={trail} onJump={(i) => setTrail(jumpTo(trail, i))} /> : <p className="muted small">{m.previewNote}</p>}>
         {previewLexeme && packGraph && current && <WordDetail key={`${previewLexeme.id}:${current.senseId ?? ''}`} graph={packGraph} lexeme={previewLexeme}
-          settings={settings} focusSenseId={current.senseId} onlySense={current.only}
+          settings={settings} focusSenseId={current.senseId} onlySense={current.only} showPreviewLock
           onNavigate={(senseId) => {
             const sense = packGraph.sense(senseId)
             if (sense) setTrail((previous) => follow(previous, { lexemeId: sense.lexemeId, senseId }))

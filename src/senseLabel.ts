@@ -34,4 +34,6 @@ export function senseGloss(graph: ContentGraph, w: WordSense, settings: Settings
 export const RELATION_LABELS = defineMessages<Record<RelationKind, string>>({
   'zh-Hant': { synonym: '同義', translation: '翻譯', family: '同詞族', antonym: '反義', contrast: '容易混淆' },
   en: { synonym: 'Synonym', translation: 'Translation', family: 'Word family', antonym: 'Antonym', contrast: 'Easily confused' },
+  id: { synonym: 'Sinonim', translation: 'Terjemahan', family: 'Keluarga kata', antonym: 'Antonim', contrast: 'Mudah tertukar' },
+  ko: { synonym: '동의어', translation: '번역', family: '같은 어족', antonym: '반의어', contrast: '혼동하기 쉬운 단어' },
 })

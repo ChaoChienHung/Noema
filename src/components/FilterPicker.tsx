@@ -7,6 +7,8 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': { all: (n: number) => `全部（${n}）`, none: '沒有選', selectAll: '全選', clear: '清除', search: (label: string) => `搜尋${label}`, noMatch: '沒有符合的選項。' },
   en: { all: (n: number) => `All (${n})`, none: 'None selected', selectAll: 'Select all', clear: 'Clear', search: (label: string) => `Search ${label.toLowerCase()}`, noMatch: 'No matching options.' },
+  id: { all: (n: number) => `Semua (${n})`, none: 'Belum dipilih', selectAll: 'Pilih semua', clear: 'Hapus pilihan', search: (label: string) => `Cari ${label}`, noMatch: 'Tidak ada pilihan yang cocok.' },
+  ko: { all: (n: number) => `전체 (${n})`, none: '선택 없음', selectAll: '모두 선택', clear: '지우기', search: (label: string) => `${label} 검색`, noMatch: '일치하는 항목이 없습니다.' },
 })
 
 export interface FilterOption<T extends string> {

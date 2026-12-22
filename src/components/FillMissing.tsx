@@ -31,6 +31,8 @@ const M = defineMessages({
     startAfter: 'Start reviewing after filling in',
     fill: 'Fill in',
   },
+  id: { badgeTitle: 'Diulas setelah data dilengkapi', missingDef: (lang: string) => `Definisi ${lang} belum ada`, ambiguous: (form: string) => `“${form}” memiliki beberapa makna. Pilih satu dahulu.`, definition: 'Definisi', translation: 'Terjemahan', startAfter: 'Mulai ulasan setelah dilengkapi', fill: 'Lengkapi' },
+  ko: { badgeTitle: '누락된 정보를 채운 후 복습할 수 있습니다', missingDef: (lang: string) => `${lang} 정의 없음`, ambiguous: (form: string) => `“${form}”에 여러 뜻이 있습니다. 먼저 하나를 선택하세요.`, definition: '정의', translation: '번역', startAfter: '입력 후 복습 시작', fill: '입력' },
 })
 
 /** 鎖住的單字卡的標記：寫出缺什麼。 */

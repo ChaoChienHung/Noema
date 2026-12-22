@@ -13,6 +13,8 @@ import { useMessages } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': { note: '看別的卡不算複習，關掉就回到複習。', title: (form: string) => `卡片：${form}`, card: '卡片' },
   en: { note: "Viewing other cards doesn't count as review. Close to return.", title: (form: string) => `Card: ${form}`, card: 'Card' },
+  id: { note: 'Melihat kartu lain tidak dihitung sebagai ulasan. Tutup untuk kembali.', title: (form: string) => `Kartu: ${form}`, card: 'Kartu' },
+  ko: { note: '다른 카드를 보는 것은 복습으로 기록되지 않습니다. 닫으면 돌아갑니다.', title: (form: string) => `카드: ${form}`, card: '카드' },
 })
 
 /**
