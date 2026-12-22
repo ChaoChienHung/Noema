@@ -7208,6 +7208,10 @@ button.danger {
   min-width: 0;
 }
 
+.pack-item-body > .state-chip {
+  align-self: flex-start;
+}
+
 .pack-item-title {
   display: flex;
   flex-wrap: wrap;

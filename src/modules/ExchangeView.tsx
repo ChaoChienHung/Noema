@@ -46,6 +46,8 @@ const M = defineMessages({
     exportContent: 'Export content',
     exportProgress: 'Export progress',
   },
+  id: { badJson: (msg: string) => `JSON tidak valid: ${msg}`, progressImported: (n: number) => `Progres diimpor, ${n} catatan diperbarui`, import: 'Impor', importHint: 'Impor berkas konten atau progres Noema, termasuk konten buatan AI. Jika ada konflik, pilih cara menanganinya.', drop: 'Letakkan berkas JSON di sini, atau', choose: 'pilih berkas', paste: 'Tempel JSON', importPasted: 'Impor konten yang ditempel', export: 'Ekspor', exportHint: 'Konten dan progres diekspor terpisah; riwayat ulasan tidak disertakan dalam paket konten.', tag: 'Tag', allTags: 'Semua tag', lang: 'Bahasa', allLangs: 'Semua bahasa', exportContent: 'Ekspor konten', exportProgress: 'Ekspor progres' },
+  ko: { badJson: (msg: string) => `올바른 JSON이 아닙니다: ${msg}`, progressImported: (n: number) => `진도를 가져와 ${n}개 기록을 업데이트했습니다`, import: '가져오기', importHint: 'Noema 콘텐츠 또는 진도 파일과 AI 생성 콘텐츠를 가져옵니다. 충돌이 있으면 처리 방법을 선택합니다.', drop: 'JSON 파일을 여기에 놓거나', choose: '파일 선택', paste: 'JSON 붙여넣기', importPasted: '붙여넣은 내용 가져오기', export: '내보내기', exportHint: '콘텐츠와 진도는 별도로 내보내므로 콘텐츠 팩에 복습 기록이 포함되지 않습니다.', tag: '태그', allTags: '모든 태그', lang: '언어', allLangs: '모든 언어', exportContent: '콘텐츠 내보내기', exportProgress: '진도 내보내기' },
 })
 
 function download(data: unknown, filename: string) {
