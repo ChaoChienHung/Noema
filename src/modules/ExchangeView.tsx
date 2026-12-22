@@ -172,7 +172,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
             <p className="muted small">{m.exportHint}</p>
           </div>
         </div>
-        <div className="row">
+        <div className="row exchange-filters">
           <Select
             value={tag}
             onChange={setTag}

@@ -6738,6 +6738,17 @@ button.danger {
   margin: 0 0 var(--space-4);
 }
 
+.exchange-filters {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--space-2);
+}
+
+.exchange-filters .select {
+  min-width: 0;
+  width: 100%;
+}
+
 .qbank-delete-confirm {
   display: flex;
   flex-wrap: wrap;
