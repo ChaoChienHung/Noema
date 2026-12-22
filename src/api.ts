@@ -36,6 +36,8 @@ export function setApiLang(lang: string): void {
 const M = defineMessages({
   'zh-Hant': { offline: '連不到本機伺服器，請確認 npm run dev 正在執行' },
   en: { offline: 'Cannot reach the local server. Make sure npm run dev is running.' },
+  id: { offline: 'Tidak dapat terhubung ke server lokal. Pastikan npm run dev berjalan.' },
+  ko: { offline: '로컬 서버에 연결할 수 없습니다. npm run dev가 실행 중인지 확인하세요.' },
 })
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {

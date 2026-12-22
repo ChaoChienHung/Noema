@@ -33,6 +33,8 @@ const M = defineMessages({
     which: (form: string) => `“${form}” has several meanings. Which one does the translation belong to?`,
     newMeaning: 'A new meaning (locked)',
   },
+  id: { locked: CARD_STATE_LABELS.id.locked, unregistered: 'Belum ditambahkan', search: (lang: string) => `Cari atau tambah kata (${lang})…`, newSense: (form: string) => `Makna baru “${form}” (terkunci)`, newWord: (lang: string, form: string) => `Hubungkan ${lang} “${form}” (belum ditambahkan)`, cancel: 'Batal', attach: 'Pilih makna untuk terjemahan', which: (form: string) => `“${form}” memiliki beberapa makna. Pilih makna untuk terjemahan.`, newMeaning: 'Makna baru (terkunci)' },
+  ko: { locked: CARD_STATE_LABELS.ko.locked, unregistered: '추가 전', search: (lang: string) => `${lang} 단어 검색 또는 추가…`, newSense: (form: string) => `“${form}”의 새 뜻 (잠김)`, newWord: (lang: string, form: string) => `${lang} “${form}” 연결 (아직 추가되지 않음)`, cancel: '취소', attach: '번역을 연결할 뜻', which: (form: string) => `“${form}”에 여러 뜻이 있습니다. 번역을 연결할 뜻을 고르세요.`, newMeaning: '새 뜻 (잠김)' },
 })
 
 /** 選詞義時顯示的文字：詞（同形有多個意思時加編號）＋分辨意思用的小字。 */

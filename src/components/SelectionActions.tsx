@@ -26,6 +26,8 @@ const M = defineMessages({
     quizExcerpt: (text: string) => `Create questions based on this excerpt: “${text}”`,
     close: 'Close',
   },
+  id: { toolbar: 'Tindakan teks terpilih', createCard: 'Buat kartu baru', aiQuiz: 'Soal AI', quizTitle: 'Buat soal dengan AI', quizExcerpt: (text: string) => `Buat soal berdasarkan kutipan ini: “${text}”`, close: 'Tutup' },
+  ko: { toolbar: '선택한 텍스트 작업', createCard: '새 카드 만들기', aiQuiz: 'AI 문제', quizTitle: 'AI로 문제 만들기', quizExcerpt: (text: string) => `다음 내용을 바탕으로 문제를 만드세요: “${text}”`, close: '닫기' },
 })
 
 interface SelectionState {

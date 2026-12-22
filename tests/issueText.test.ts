@@ -8,6 +8,15 @@ import { validateVaultFile } from '../shared/vaultFiles.ts'
 const HAN = /[一-鿿]/
 
 describe('錯誤訊息的英文版（shared/issueText.ts）', () => {
+  it('印尼文與韓文保留動態識別碼並翻譯驗證錯誤', () => {
+    expect(localizeText('找不到詞義 sense.x', 'id')).toBe('Makna tidak ditemukan: sense.x')
+    expect(localizeText('找不到詞義 sense.x', 'ko')).toBe('뜻을 찾을 수 없습니다: sense.x')
+    expect(localizeText('第 3 題 · answer', 'id')).toBe('Soal 3 · answer')
+    expect(localizeText('第 3 題 · answer', 'ko')).toBe('문제 3 · answer')
+    expect(localizeText('ID 重複：sense.x', 'id')).toBe('ID duplikat: sense.x')
+    expect(localizeText('ID 重複：sense.x', 'ko')).toBe('중복 ID: sense.x')
+  })
+
   it('中文介面原樣回傳', () => {
     expect(localizeText('找不到詞義 sense.x', 'zh-Hant')).toBe('找不到詞義 sense.x')
   })

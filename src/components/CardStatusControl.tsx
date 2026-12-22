@@ -44,6 +44,8 @@ const M = defineMessages({
     levelDaysHint: (days: number) => `in ${days}d`,
     levelMaxHint: (days: number) => `Mastered · in ${days}d`,
   },
+  id: { ...CARD_STATE_LABELS.id, resumeHint: 'Progres dilanjutkan saat ditambahkan kembali', afterFillResume: 'Jadwal dilanjutkan setelah data dilengkapi', afterFillArchived: 'Dapat ditambahkan ke ulasan setelah data dilengkapi', start: 'Mulai ulasan', archive: 'Arsipkan', masteryLabel: 'Tingkat penguasaan', readingLabel: 'Penguasaan (membaca)', speakingLabel: 'Penguasaan (berbicara)', read: 'Membaca', speak: 'Berbicara', speakingHint: 'Diperbarui melalui umpan balik latihan', level0Hint: 'Belum diulas · hari ini', levelDaysHint: (days: number) => `dalam ${days} hari`, levelMaxHint: (days: number) => `Dikuasai · dalam ${days} hari` },
+  ko: { ...CARD_STATE_LABELS.ko, resumeHint: '다시 추가하면 진도가 이어집니다', afterFillResume: '정보를 채우면 일정이 이어집니다', afterFillArchived: '정보를 채운 후 복습에 추가할 수 있습니다', start: '복습에 추가', archive: '보관', masteryLabel: '숙련도', readingLabel: '숙련도 (읽기)', speakingLabel: '숙련도 (말하기)', read: '읽기', speak: '말하기', speakingHint: '연습 피드백으로 업데이트됩니다', level0Hint: '복습 전 · 오늘', levelDaysHint: (days: number) => `${days}일 후`, levelMaxHint: (days: number) => `숙달 · ${days}일 후` },
 })
 
 interface Props {

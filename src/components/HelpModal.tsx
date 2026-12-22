@@ -57,6 +57,8 @@ const M = defineMessages({
     promptTitle: 'Full guide + question prompt',
     answerTitle: 'AI Answer',
   },
+  id: { title: 'Panduan Pengguna & Bantuan AI', close: 'Tutup', tabDoc: 'Panduan', tabAi: 'Bantuan AI', loading: 'Memuat panduan pengguna…', aiTitle: 'Asisten Panduan AI', aiIntro: 'Kirim seluruh panduan dan pertanyaan melalui API LLM, atau salin prompt untuk LLM eksternal.', quickQuestions: ['Apa perbedaan antara Terkunci, Diarsipkan, dan Sedang diulas?', 'Bagaimana tingkat penguasaan Lv.0–Lv.6 menentukan tanggal ulasan?', 'Mengapa terjemahan kata sifat Mandarin tidak memakai 「的」?'], placeholder: 'Tanyakan aturan atau cara menggunakan Noema (⌘ / Ctrl + Enter)…', askApi: 'Tanya melalui API LLM', asking: 'Memproses…', copyPrompt: 'Salin prompt', copyAgain: 'Salin lagi', noApi: 'API LLM belum dikonfigurasi; gunakan “Salin prompt”.', copied: 'Prompt panduan dan pertanyaan telah disalin.', noClipboard: 'Papan klip tidak tersedia; pilih dan salin prompt di bawah.', promptTitle: 'Panduan lengkap + prompt pertanyaan', answerTitle: 'Jawaban AI' },
+  ko: { title: '사용 설명서 및 AI 도움말', close: '닫기', tabDoc: '설명서', tabAi: 'AI 도움말', loading: '사용 설명서를 불러오는 중…', aiTitle: 'AI 설명서 도우미', aiIntro: '전체 설명서와 질문을 LLM API로 보내거나 외부 LLM용 프롬프트를 복사합니다.', quickQuestions: ['잠김, 보관됨, 복습 중의 차이는 무엇인가요?', '숙련도 Lv.0–Lv.6을 수동으로 바꾸면 복습일이 어떻게 바뀌나요?', '중국어 형용사 번역에 「的」을 쓰지 않는 이유는 무엇인가요?'], placeholder: 'Noema 사용법이나 규칙을 질문하세요 (⌘ / Ctrl + Enter)…', askApi: 'LLM API에 질문', asking: '생각 중…', copyPrompt: '프롬프트 복사', copyAgain: '다시 복사', noApi: 'LLM API가 설정되지 않았습니다. 프롬프트 복사를 사용하세요.', copied: '전체 설명서와 질문 프롬프트를 복사했습니다.', noClipboard: '클립보드에 접근할 수 없습니다. 아래 프롬프트를 선택해 복사하세요.', promptTitle: '전체 설명서와 질문 프롬프트', answerTitle: 'AI 답변' },
 })
 
 interface Props {
@@ -112,7 +114,7 @@ export function HelpModal({ open, onClose }: Props) {
       cancelled = true
       window.removeEventListener('keydown', onKey)
     }
-  }, [open, onClose])
+  }, [open, onClose, uiLang])
 
   if (!open) return null
 

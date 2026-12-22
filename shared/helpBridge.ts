@@ -27,6 +27,8 @@ const P = defineMessages({
     docEnd: '=== End of User Guide ===',
     questionHead: 'User question:',
   },
+  id: { intro: 'Anda adalah asisten panduan pengguna Noema. Jawab pertanyaan berdasarkan panduan Noema berikut:', rules: ['- Jawab dengan bahasa yang sama seperti pertanyaan secara jelas dan ringkas.', '- Jika panduan tidak membahasnya, katakan demikian tanpa menebak.'], docStart: '=== Panduan Pengguna Noema (SSOT) ===', docEnd: '=== Akhir Panduan Pengguna ===', questionHead: 'Pertanyaan pengguna:' },
+  ko: { intro: '당신은 Noema 사용 설명서 도우미입니다. 아래 Noema 설명서를 근거로 사용자의 질문에 답하세요:', rules: ['- 질문과 같은 언어로 명확하고 간결하게 답하세요.', '- 설명서에 없는 규칙이나 기능은 추측하지 말고 기록되어 있지 않다고 답하세요.'], docStart: '=== Noema 사용 설명서 (SSOT) ===', docEnd: '=== 사용 설명서 끝 ===', questionHead: '사용자 질문:' },
 })
 
 export function buildHelpPrompt(docContent: string, question: string, uiLang: UiLang = 'zh-Hant'): string {

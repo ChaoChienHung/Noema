@@ -16,6 +16,8 @@ const M = defineMessages({
     more: (n: number) => `${n} more`,
     toggleKind: (label: string) => `Toggle ${label}`,
   },
+  id: { graph: (form: string) => `Graf lokal ${form}`, more: (n: number) => `${n} lagi`, toggleKind: (label: string) => `Tampilkan atau sembunyikan ${label}` },
+  ko: { graph: (form: string) => `${form}의 국소 그래프`, more: (n: number) => `${n}개 더 있음`, toggleKind: (label: string) => `${label} 표시 전환` },
 })
 
 const SINGLE_RING_MAX = 12

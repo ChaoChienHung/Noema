@@ -115,14 +115,15 @@ const senseMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z
 const placeholderAdoptBodySchema = z.object({ placeholderSenseId: z.string().min(1), senseId: z.string().min(1) })
 const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
 
-const USER_GUIDE_URL = new URL('../docs/guide/user-guide.md', import.meta.url)
-async function loadUserGuide(): Promise<{ title: string; path: string; content: string }> {
-  const content = await readFile(USER_GUIDE_URL, 'utf8')
+async function loadUserGuide(language?: string): Promise<{ title: string; path: string; content: string }> {
+  const uiLang = uiLangOf(language)
+  const path = uiLang === 'id' || uiLang === 'ko' ? `docs/guide/user-guide.${uiLang}.md` : USER_GUIDE_REL_PATH
+  const content = await readFile(new URL(`../${path}`, import.meta.url), 'utf8')
   const firstHeading = content
     .split(/\r?\n/)
     .map((l) => l.trim())
     .find((l) => l.startsWith('# '))
-  return { title: firstHeading ? firstHeading.slice(2).trim() : 'Noema User Guide', path: USER_GUIDE_REL_PATH, content }
+  return { title: firstHeading ? firstHeading.slice(2).trim() : 'Noema User Guide', path, content }
 }
 /** 伺服器回給使用者的訊息：跟著請求的 X-Noema-Lang（系統語言，見 shared/i18n.ts） */
 const SM = defineMessages({
@@ -180,6 +181,8 @@ const SM = defineMessages({
     mergeSenseLexeme: 'Only meanings of the same word can be merged',
     listSep: ', ',
   },
+  id: { noAi: 'API LLM belum dikonfigurasi (NOEMA_AI_BASE_URL dan NOEMA_AI_MODEL di .env.local)', badRequest: 'Format permintaan salah', noSenses: (ids: string) => `Makna tidak ditemukan: ${ids}`, badQuestions: 'Validasi soal AI gagal', badReply: 'Validasi jawaban AI gagal', badCards: 'Validasi kartu AI gagal', notQuarantined: (path: string) => `Berkas tidak ada di Perlu diperbaiki: ${path}`, stillBroken: 'Berkas ini masih bermasalah', duplicateOf: (kind: string, key: string) => `Duplikat berkas lain: ${kind} ${key}`, duplicates: 'Isi berkas ini menduplikasi berkas lain', refCheck: 'Pemeriksaan rujukan gagal', noFinding: 'Saran tidak ditemukan', invalidFile: 'Validasi berkas gagal', noRelation: 'Hubungan tidak ditemukan', badPractice: 'Format sesi latihan salah', noPractice: (id: string) => `Sesi latihan tidak ditemukan: ${id}`, staleReview: 'Progres ulasan telah berubah. Sinkronkan ulang.', noItem: (type: string, id: string) => `Tidak ditemukan: ${type} ${id}`, mergeMissing: 'Kata yang akan digabung tidak ditemukan', mergeSame: 'Kata tidak dapat digabung dengan dirinya sendiri', mergeLang: 'Hanya kata dalam bahasa yang sama dapat digabung', mergeSenseMissing: 'Makna yang akan digabung tidak ditemukan', mergeSenseSame: 'Makna tidak dapat digabung dengan dirinya sendiri', mergeSenseLexeme: 'Hanya makna dari kata yang sama dapat digabung', listSep: ', ' },
+  ko: { noAi: 'LLM API가 설정되지 않았습니다 (.env.local의 NOEMA_AI_BASE_URL과 NOEMA_AI_MODEL)', badRequest: '잘못된 요청 형식', noSenses: (ids: string) => `뜻을 찾을 수 없습니다: ${ids}`, badQuestions: 'AI 문제 검증에 실패했습니다', badReply: 'AI 응답 검증에 실패했습니다', badCards: 'AI 카드 검증에 실패했습니다', notQuarantined: (path: string) => `수정 필요 목록에서 파일을 찾을 수 없습니다: ${path}`, stillBroken: '이 파일에 아직 문제가 있습니다', duplicateOf: (kind: string, key: string) => `다른 파일과 중복: ${kind} ${key}`, duplicates: '이 파일의 내용이 다른 파일과 중복됩니다', refCheck: '참조 검사에 실패했습니다', noFinding: '제안을 찾을 수 없습니다', invalidFile: '파일 검증에 실패했습니다', noRelation: '관계를 찾을 수 없습니다', badPractice: '잘못된 연습 기록 형식', noPractice: (id: string) => `연습 기록을 찾을 수 없습니다: ${id}`, staleReview: '복습 진도가 변경되었습니다. 다시 동기화하세요.', noItem: (type: string, id: string) => `찾을 수 없음: ${type} ${id}`, mergeMissing: '병합할 단어를 찾을 수 없습니다', mergeSame: '단어를 자기 자신과 병합할 수 없습니다', mergeLang: '같은 언어의 단어만 병합할 수 있습니다', mergeSenseMissing: '병합할 뜻을 찾을 수 없습니다', mergeSenseSame: '뜻을 자기 자신과 병합할 수 없습니다', mergeSenseLexeme: '같은 단어의 뜻만 병합할 수 있습니다', listSep: ', ' },
 })
 
 const practiceSessionCreateSchema = z.object({
@@ -918,7 +921,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   /** 讀取使用手冊（docs/guide/user-guide.md），供介面內說明視窗與 Help AI 助手共用。 */
   app.get('/api/help/doc', async (c) => {
     try {
-      return c.json(await loadUserGuide())
+      return c.json(await loadUserGuide(c.req.header('x-noema-lang')))
     } catch (err) {
       return c.json({ error: (err as Error).message }, 500)
     }
@@ -930,7 +933,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     const body = helpAskBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: t(c).badRequest }, 400)
     try {
-      const guide = await loadUserGuide()
+      const guide = await loadUserGuide(c.req.header('x-noema-lang'))
       const prompt = buildHelpPrompt(guide.content, body.data.question, lang(c))
       const answer = await chatComplete(options.ai, prompt, options.fetch)
       return c.json({ answer: answer.trim(), model: options.ai.model })

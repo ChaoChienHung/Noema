@@ -137,7 +137,7 @@ describe('/api/ai', () => {
       headers: { 'Content-Type': 'application/json', 'X-Noema-Lang': 'ko' },
       body: JSON.stringify({ senseId: 'sense.nope', systemLang: 'ko' }),
     })
-    expect(((await missing.json()) as { error: string }).error).toBe('Meaning not found: sense.nope')
+    expect(((await missing.json()) as { error: string }).error).toBe('뜻을 찾을 수 없습니다: sense.nope')
     const bad = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('{"note":"x"}').fetch })
     expect((await post(bad, '/api/ai/fill', { senseId: 'sense.id.beras', systemLang: 'zh-Hant' })).json.issues[0].path).toBe('definition')
   })

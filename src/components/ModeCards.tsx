@@ -5,6 +5,8 @@ import { Icon, type IconName } from './Icon.tsx'
 const M = defineMessages({
   'zh-Hant': { start: '開始', later: '之後開放' },
   en: { start: 'Start', later: 'Coming later' },
+  id: { start: 'Mulai', later: 'Segera hadir' },
+  ko: { start: '시작', later: '준비 중' },
 })
 
 export interface ModeCard<T extends string> {

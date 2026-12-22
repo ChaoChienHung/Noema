@@ -217,6 +217,8 @@ export function maskAnswers(text: string, answers: readonly string[]): string {
 export const DEFAULT_INSTRUCTION = defineMessages({
   'zh-Hant': { mcq: '選出最適合的答案', multi_select: '選出所有正確的答案（可複選）', fill_in_blank: '填入空格', transform: '改寫句子', building: '把詞塊排成正確的句子' },
   en: { mcq: 'Choose the best answer', multi_select: 'Choose all correct answers', fill_in_blank: 'Fill in the blank', transform: 'Rewrite the sentence', building: 'Put the chunks in order' },
+  id: { mcq: 'Pilih jawaban terbaik', multi_select: 'Pilih semua jawaban yang benar', fill_in_blank: 'Isi bagian kosong', transform: 'Tulis ulang kalimat', building: 'Susun potongan menjadi kalimat' },
+  ko: { mcq: '가장 적절한 답을 고르세요', multi_select: '정답을 모두 고르세요', fill_in_blank: '빈칸을 채우세요', transform: '문장을 바꾸어 쓰세요', building: '단어 조각을 순서대로 배열하세요' },
 })
 
 /**
@@ -242,6 +244,8 @@ export const buildingChunks = (answer: string): string[] =>
 const SYMBOL_INSTRUCTION = defineMessages({
   'zh-Hant': { missingSound: '選出缺的音', howToSay: '這個字母怎麼念？', whichSound: '這個詞裡有哪個音？', whichLetter: '這個詞裡有哪個字母？' },
   en: { missingSound: 'Choose the missing sound', howToSay: 'How is this letter pronounced?', whichSound: 'Which sound is in this word?', whichLetter: 'Which letter is in this word?' },
+  id: { missingSound: 'Pilih bunyi yang hilang', howToSay: 'Bagaimana huruf ini diucapkan?', whichSound: 'Bunyi mana yang ada dalam kata ini?', whichLetter: 'Huruf mana yang ada dalam kata ini?' },
+  ko: { missingSound: '빠진 소리를 고르세요', howToSay: '이 글자는 어떻게 발음하나요?', whichSound: '이 단어에 어떤 소리가 있나요?', whichLetter: '이 단어에 어떤 글자가 있나요?' },
 })
 
 /**

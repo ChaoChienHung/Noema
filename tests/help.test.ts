@@ -46,6 +46,26 @@ describe('使用手冊與 Help AI', () => {
     expect(body.content).toContain('FSRS-5')
   })
 
+  it('未設定 LLM 時依系統語言回傳錯誤', async () => {
+    const app = await makeApp(false)
+    for (const [lang, expected] of [['id', 'API LLM belum dikonfigurasi'], ['ko', 'LLM API가 설정되지 않았습니다']] as const) {
+      const res = await app.request('/api/help/ask', { method: 'POST', headers: { 'Content-Type': 'application/json', 'X-Noema-Lang': lang }, body: JSON.stringify({ question: 'Help' }) })
+      expect(res.status).toBe(409)
+      expect((await res.json() as { error: string }).error).toContain(expected)
+    }
+  })
+
+  it('依系統語言提供對應手冊', async () => {
+    const app = await makeApp(false)
+    for (const [lang, expected] of [['id', 'Panduan Pengguna'], ['ko', '사용 설명서']] as const) {
+      const res = await app.request('/api/help/doc', { headers: { 'X-Noema-Lang': lang } })
+      const body = await res.json() as { path: string; title: string; content: string }
+      expect(body.path).toBe(`docs/guide/user-guide.${lang}.md`)
+      expect(body.title).toContain(expected)
+      expect(body.content).toContain('FSRS-5')
+    }
+  })
+
   it('POST /api/help/ask 未設定 LLM 回 409，有設定時回傳 AI 回答', async () => {
     const noAi = await makeApp(false)
     const r409 = await noAi.request('/api/help/ask', {

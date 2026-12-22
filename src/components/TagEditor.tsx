@@ -16,6 +16,8 @@ const M = defineMessages({
     placeholder: 'Type or pick a tag…',
     remove: (tag: string) => `Remove tag “${tag}”`,
   },
+  id: { add: 'Tag', placeholder: 'Ketik atau pilih tag…', remove: (tag: string) => `Hapus tag “${tag}”` },
+  ko: { add: '태그', placeholder: '태그를 입력하거나 선택하세요…', remove: (tag: string) => `태그 “${tag}” 제거` },
 })
 
 interface TagInputProps {

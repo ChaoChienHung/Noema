@@ -34,6 +34,8 @@ const M = defineMessages({
     playTitle: 'Play',
     check: 'Check',
   },
+  id: { multi: 'Pilih semua jawaban yang sesuai', blank: (n: number) => `Bagian kosong ${n}`, rewrite: 'Tulis kalimat yang diperbaiki', right: 'Benar', wrong: 'Coba pikirkan lagi', answer: 'Jawaban: ', next: 'Lanjutkan', hint: 'Petunjuk', play: (text: string) => `Putar ${text}`, playTitle: 'Putar', check: 'Periksa' },
+  ko: { multi: '해당하는 답을 모두 선택하세요', blank: (n: number) => `${n}번째 빈칸`, rewrite: '고친 문장을 입력하세요', right: '정답입니다', wrong: '다시 생각해 보세요', answer: '정답: ', next: '계속', hint: '힌트', play: (text: string) => `${text} 재생`, playTitle: '재생', check: '확인' },
 })
 
 interface Props {

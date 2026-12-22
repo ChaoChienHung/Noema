@@ -8,6 +8,8 @@ import { useUiLang } from './i18n.ts'
 export const KIND_LABELS = defineMessages<Record<(typeof ENTITY_KINDS)[number], string>>({
   'zh-Hant': { lexemes: '詞', senses: '詞義', relations: '詞義關係', symbols: '字母／音標', stories: '故事', passages: '文章', questions: '題目' },
   en: { lexemes: 'words', senses: 'meanings', relations: 'relations', symbols: 'letters/sounds', stories: 'stories', passages: 'passages', questions: 'questions' },
+  id: { lexemes: 'kata', senses: 'makna', relations: 'hubungan', symbols: 'huruf/bunyi', stories: 'cerita', passages: 'bacaan', questions: 'soal' },
+  ko: { lexemes: '단어', senses: '뜻', relations: '관계', symbols: '문자/발음', stories: '이야기', passages: '지문', questions: '문제' },
 })
 
 const M = defineMessages({
@@ -25,6 +27,8 @@ const M = defineMessages({
     imported: (s: string) => `Imported — ${s}`,
     preview: (s: string) => `Preview — ${s}`,
   },
+  id: { sep: ', ', none: 'tidak ada', summary: (added: string, unchanged: string, conflicts: number) => `Ditambahkan: ${added}; tidak berubah: ${unchanged}; konflik: ${conflicts}`, imported: (s: string) => `Diimpor — ${s}`, preview: (s: string) => `Pratinjau — ${s}` },
+  ko: { sep: ', ', none: '없음', summary: (added: string, unchanged: string, conflicts: number) => `추가: ${added}; 변경 없음: ${unchanged}; 충돌: ${conflicts}`, imported: (s: string) => `가져옴 — ${s}`, preview: (s: string) => `미리보기 — ${s}` },
 })
 
 function summarize(report: MergeReport, lang: UiLang): string {

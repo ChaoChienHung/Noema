@@ -35,6 +35,8 @@ const M = defineMessages({
     sensesOf: (form: string) => `Meanings of ${form}`,
     locked: CARD_STATE_LABELS.en.locked,
   },
+  id: { title: (words: number, senses: number) => `Kosakata target (${words} kata, ${senses} makna dipilih)`, clear: 'Hapus pilihan', search: 'Cari kata atau makna', searchLabel: 'Cari kata', selectShown: (n: number) => `Pilih semua ${n} kata`, list: 'Kosakata target', none: 'Tidak ada kata yang cocok', partial: (k: number, n: number) => `${k}/${n} makna`, senses: (n: number) => `${n} makna`, sensesOf: (form: string) => `Makna ${form}`, locked: CARD_STATE_LABELS.id.locked },
+  ko: { title: (words: number, senses: number) => `목표 어휘 (단어 ${words}개, 뜻 ${senses}개 선택)`, clear: '지우기', search: '단어 또는 뜻 검색', searchLabel: '단어 검색', selectShown: (n: number) => `표시된 단어 ${n}개 모두 선택`, list: '목표 어휘', none: '일치하는 단어가 없습니다', partial: (k: number, n: number) => `뜻 ${k}/${n}개`, senses: (n: number) => `뜻 ${n}개`, sensesOf: (form: string) => `${form}의 뜻`, locked: CARD_STATE_LABELS.ko.locked },
 })
 
 /**

@@ -6,6 +6,8 @@ import { localizeText } from '../../shared/issueText.ts'
 const M = defineMessages({
   'zh-Hant': { more: (n: number) => `還有 ${n} 個問題未顯示` },
   en: { more: (n: number) => `${n} more problem${n === 1 ? '' : 's'} not shown` },
+  id: { more: (n: number) => `${n} masalah lainnya tidak ditampilkan` },
+  ko: { more: (n: number) => `문제 ${n}개가 더 있습니다` },
 })
 
 const MAX_SHOWN = 50
