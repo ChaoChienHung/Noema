@@ -1,13 +1,15 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useRef, useState } from 'react'
 import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { LibraryWordCard } from '../components/LibraryWordCard.tsx'
 import { Modal } from '../components/Modal.tsx'
+import { Pager } from '../components/Pager.tsx'
 import { WordDetail } from '../components/WordDetail.tsx'
 import { BookmarkTrail } from '../components/BookmarkTrail.tsx'
 import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
 import { ContentGraph } from '../../shared/graph.ts'
 import { parseExchangeFile } from '../../shared/exchange.ts'
+import { paginate } from '../library.ts'
 import { ImportResult } from '../components/ImportResult.tsx'
 import { useImporter } from '../importer.ts'
 import { packLabel, type ContentPack } from '../contentPacks.ts'
@@ -87,6 +89,8 @@ export function PackDetail({
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
   const [layout, setLayout] = useState<'list' | 'grid'>('list')
+  const [cardPage, setCardPage] = useState(0)
+  const gridTop = useRef<HTMLElement>(null)
   const [trail, setTrail] = useState<Trail>([])
   const packGraph = useMemo(() => {
     const parsed = parseExchangeFile(pack.data)
@@ -184,7 +188,14 @@ export function PackDetail({
   }
 
   const selectedSenses = new Set((left.senses as Item[]).filter((sense) => picked.has(key('senses', sense.id))).map((sense) => sense.id))
-  const cards = packGraph && [...cardGroups].map(([lexemeId, remaining]) => {
+  // 每張卡都要量標題寬度，整包一次畫會卡好幾秒，所以和卡庫一樣分頁；加入後卡變少，頁碼跟著收回來
+  const cardPages = paginate([...cardGroups])
+  const cardPageIndex = Math.min(cardPage, Math.max(0, cardPages.length - 1))
+  const goToCards = (n: number) => {
+    setCardPage(n)
+    gridTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
+  }
+  const cards = packGraph && (cardPages[cardPageIndex] ?? []).map(([lexemeId, remaining]) => {
     const lexeme = packGraph.lexeme(lexemeId)
     const senses = remaining.map((item) => packGraph.sense(item.id)).filter((sense) => sense !== undefined)
     if (!lexeme || !senses.length) return null
@@ -215,7 +226,7 @@ export function PackDetail({
           }} />}
       </Modal>
       <div className="pack-page-body">
-        <section className="pack-page-main">
+        <section className="pack-page-main" ref={gridTop}>
           <div className="pack-toolbar">
             <button type="button" disabled={!items.length} onClick={() => setMany(items.map((i) => i.id), true)}>
               {m.selectAll}
@@ -238,7 +249,10 @@ export function PackDetail({
               )}
             </button>
           </div>
-          {items.length ? (kind === 'senses' && layout === 'grid' ? <ul className="library-list grid pack-card-grid">{cards}</ul> : <ul className="pack-items">{items.map(row)}</ul>) : <p className="muted pack-empty">{m.empty}</p>}
+          {items.length ? (kind === 'senses' && layout === 'grid' ? <>
+            <ul className="library-list grid pack-card-grid">{cards}</ul>
+            <Pager index={cardPageIndex} total={cardPages.length} onGo={goToCards} />
+          </> : <ul className="pack-items">{items.map(row)}</ul>) : <p className="muted pack-empty">{m.empty}</p>}
         </section>
         <aside className="pack-side" aria-label={m.view}>
           {kinds.map((k) => (
