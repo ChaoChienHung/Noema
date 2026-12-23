@@ -4,10 +4,13 @@ import { defineMessages } from '../shared/i18n.ts'
 
 const CIRCLED = ['①', '②', '③', '④', '⑤', '⑥', '⑦', '⑧', '⑨', '⑩']
 
+/** 第 n 個（從 1 起）的圈號，超過十個用 (11) */
+export const circled = (n: number): string => CIRCLED[n - 1] ?? `(${n})`
+
 /** 詞義的編號：同一個詞有多個詞義時是 ①②③…，只有一個時是空字串。 */
 export function senseMark(graph: ContentGraph, senseId: string): string {
   const n = graph.senseNumber(senseId)
-  return n === undefined ? '' : (CIRCLED[n - 1] ?? `(${n})`)
+  return n === undefined ? '' : circled(n)
 }
 
 /** 詞加上詞義編號，例：light②。 */
