@@ -98,6 +98,62 @@ describe('佔位卡（未註冊的詞）與自動接上', () => {
     expect((await post('/api/placeholders/adopt', { placeholderSenseId: 's.qd.1', senseId: 's.qd.2' })).status).toBe(404)
   })
 
+  it('待確認：逐條選意思，只接選的那一條；全部選完未註冊的詞才消失', async () => {
+    await register([{ id: 's.qd.1', definition: '力量很大' }, { id: 's.qd.2', definition: '勢力大' }])
+    let content = await vault.loadContent()
+    expect(new ContentGraph(content).unsureWord(DA.lexemeId)?.id).toBe('l.zh.qiangda')
+    // 不知道是哪個意思：不推薦
+    const third = {
+      ...content,
+      lexemes: [...content.lexemes, { ...content.lexemes[0], id: 'l.en.robust', lang: 'en', form: 'robust' }],
+      senses: [...content.senses, { ...content.senses.find((s) => s.id === 's.powerful')!, id: 's.robust', lexemeId: 'l.en.robust' }],
+      relations: [...content.relations, { from: 's.powerful', type: 'synonym' as const, to: 's.robust' }],
+    }
+    expect(new ContentGraph(third).recommend('s.robust', 'translation', 'zh-Hant')).toEqual([])
+    const relationOf = (id: string) => content.relations.find((r) => [r.from, r.to].includes(id) && [r.from, r.to].includes(DA.senseId))
+    const adopt = (relation: unknown, senseId: string) => post('/api/placeholders/adopt', { placeholderSenseId: DA.senseId, senseId, relation })
+    const formidable = relationOf('s.formidable')
+    expect((await adopt(relationOf('s.powerful'), 's.qd.1')).status).toBe(200)
+    content = await vault.loadContent()
+    const linked = (a: string, b: string) => content.relations.some((r) => [r.from, r.to].includes(a) && [r.from, r.to].includes(b))
+    expect(linked('s.powerful', 's.qd.1')).toBe(true)
+    expect(linked('s.formidable', DA.senseId)).toBe(true)
+    expect(content.relations).toHaveLength(2)
+    expect((await adopt({ from: 's.powerful', type: 'synonym', to: DA.senseId }, 's.qd.1')).status).toBe(404)
+    expect((await adopt(formidable, 's.qd.2')).status).toBe(200)
+    content = await vault.loadContent()
+    expect(linked('s.formidable', 's.qd.2')).toBe(true)
+    expect(content.lexemes.some((l) => l.id === DA.lexemeId)).toBe(false)
+  })
+
+  it('匯入待確認的關係：不在已有的詞底下多加空的意思；只有一個意思的詞直接接上', async () => {
+    await register([{ id: 's.qd.1', definition: '力量很大' }, { id: 's.qd.2', definition: '勢力大' }])
+    const mighty = placeholderIds('en', 'powerful')
+    const res = await post('/api/import', {
+      file: {
+        format: 'noema',
+        version: 2,
+        lexemes: [lex('l.en.strong', 'en', 'strong'), lex(DA.lexemeId, 'zh-Hant', '強大'), lex(mighty.lexemeId, 'en', 'powerful')],
+        senses: [
+          { id: 's.strong', lexemeId: 'l.en.strong', definitionTranslations: { 'zh-Hant': '強壯的' } },
+          { id: DA.senseId, lexemeId: DA.lexemeId, source: 'ai' },
+          { id: mighty.senseId, lexemeId: mighty.lexemeId, source: 'ai' },
+        ],
+        relations: [
+          { from: 's.strong', type: 'synonym', to: DA.senseId },
+          { from: 's.strong', type: 'synonym', to: mighty.senseId },
+        ],
+      },
+    })
+    expect(res.status).toBe(200)
+    const content = await vault.loadContent()
+    const graph = new ContentGraph(content)
+    expect(graph.sensesOf('l.zh.qiangda')).toHaveLength(2)
+    expect(graph.sensesOf('l.en.powerful')).toHaveLength(1)
+    expect(graph.synonyms('s.strong').map((w) => w.sense.id)).toEqual(['s.powerful'])
+    expect(graph.neighbors('s.strong').some((n) => n.lexeme.id === DA.lexemeId)).toBe(true)
+  })
+
   it('最後一條關係刪掉，未註冊的詞跟著消失', async () => {
     const content = await vault.loadContent()
     content.relations = []

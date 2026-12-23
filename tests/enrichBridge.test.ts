@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import { parseExchangeFile } from '../shared/exchange.ts'
-import { buildEnrichPrompt, enrichedSense, needsEnrichment, parseEnrichReply } from '../shared/enrichBridge.ts'
+import { buildEnrichPrompt, enrichCandidates, enrichedSense, lockedSenseIds, missingMeta, needsEnrichment, parseEnrichReply } from '../shared/enrichBridge.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { placeholderIds } from '../shared/placeholders.ts'
 import { enrichLinks, enrichRelationsDraft } from '../src/enrichDraft.ts'
@@ -31,11 +31,49 @@ function graph() {
 }
 
 describe('補充用法與例句', () => {
-  it('只挑有定義、缺用法或例句的詞義', () => {
+  it('缺定義（鎖住）、用法或例句的詞義都要列，鎖住的排最前面', () => {
     const g = graph()
     expect(needsEnrichment(g.word('s.rusa')!, 'zh-Hant')).toBe(true)
-    // 沒有定義（鎖住）的先補定義，不在這裡
-    expect(needsEnrichment(g.word('s.x')!, 'zh-Hant')).toBe(false)
+    expect(needsEnrichment(g.word('s.x')!, 'zh-Hant')).toBe(true)
+    expect(enrichCandidates(g, 'id', 'zh-Hant').map((w) => w.sense.id)).toEqual(['s.x', 's.rusa'])
+    // 每一張鎖住的卡都在清單裡
+    const listed = new Set(enrichCandidates(g, 'id', 'zh-Hant').map((w) => w.sense.id))
+    const locked = g.words('id').filter((w) => g.missing(w.sense.id, 'zh-Hant').length).map((w) => w.sense.id)
+    expect(locked.every((id) => listed.has(id))).toBe(true)
+  })
+
+  it('鎖住的詞義：Prompt 要定義、回答漏寫定義算錯、寫入後解鎖，已有的定義不覆蓋', () => {
+    const g = graph()
+    const ids = ['s.x', 's.rusa']
+    const locked = lockedSenseIds(g, ids, 'zh-Hant')
+    expect([...locked]).toEqual(['s.x'])
+    const prompt = buildEnrichPrompt(g, { senseIds: ids, learnLang: 'id', systemLang: 'zh-Hant' })
+    expect(prompt.match(/^ {2}缺.+定義，要寫 definition$/gm)).toHaveLength(1)
+    const reply = (x: object) => JSON.stringify({ senses: [{ senseId: 's.x', ...x }, { senseId: 's.rusa', definition: '別的', note: 'n' }] })
+    const bad = parseEnrichReply(reply({ note: 'n' }), new Set(ids), locked)
+    expect(!bad.ok && bad.issues).toEqual([{ path: '第 1 個 · definition', message: '缺少 definition' }])
+    const ok = parseEnrichReply(reply({ definition: '某物' }), new Set(ids), locked)
+    if (!ok.ok) throw new Error('bad')
+    expect(enrichedSense(g.word('s.x')!, ok.items[0], 'zh-Hant')?.definitionTranslations).toEqual({ 'zh-Hant': '某物' })
+    expect(enrichedSense(g.word('s.rusa')!, ok.items[1], 'zh-Hant')?.definitionTranslations).toEqual({ 'zh-Hant': '鹿' })
+  })
+
+  it('詞性、語體、讀音：只要求缺的、只補空的；照拼寫讀的語言不要讀音', () => {
+    const g = graph()
+    expect(missingMeta(g.word('s.rusa')!)).toEqual(['partOfSpeech', 'register'])
+    expect(missingMeta(g.word('s.lu')!)).toEqual(['partOfSpeech', 'register', 'pronunciation'])
+    const zh = buildEnrichPrompt(g, { senseIds: ['s.lu'], learnLang: 'zh-Hant', systemLang: 'zh-Hant', notes: '口語' })
+    expect(zh).toContain('還要寫：partOfSpeech, register, pronunciation')
+    expect(zh).toContain('注音')
+    expect(zh).toContain('8. 口語')
+    expect(buildEnrichPrompt(g, { senseIds: ['s.rusa'], learnLang: 'id', systemLang: 'zh-Hant' })).not.toContain('pronunciation')
+    const reply = parseEnrichReply(JSON.stringify({ senses: [{ senseId: 's.lu', partOfSpeech: 'noun', register: '亂寫', pronunciation: 'ㄌㄨˋ' }] }), new Set(['s.lu']))
+    if (!reply.ok) throw new Error('bad')
+    const word = g.word('s.lu')!
+    const next = enrichedSense(word, reply.items[0], 'zh-Hant')
+    expect([next?.partOfSpeech, next?.register, next?.pronunciation]).toEqual(['noun', undefined, 'ㄌㄨˋ'])
+    const kept = { ...word, sense: { ...word.sense, partOfSpeech: 'verb' as const, pronunciation: 'x' } }
+    expect(enrichedSense(kept, reply.items[0], 'zh-Hant')).toBeUndefined()
   })
 
   it('Prompt 列出詞、定義、翻譯與已有的例句', () => {
@@ -81,7 +119,7 @@ describe('補充用法與例句', () => {
         format: 'noema',
         version: 2,
         lexemes: [{ id: 'l.id.kijang', lang: 'id', form: 'kijang', createdAt: TS, updatedAt: TS }],
-        senses: [{ id: 's.kijang', lexemeId: 'l.id.kijang', definitionTranslations: { 'zh-Hant': '麂' }, note: 'x', noteTranslations: { 'zh-Hant': '小型鹿' }, examples: [{ text: 'Ada kijang.' }] }],
+        senses: [{ id: 's.kijang', lexemeId: 'l.id.kijang', definitionTranslations: { 'zh-Hant': '麂' }, partOfSpeech: 'noun', register: 'neutral', note: 'x', noteTranslations: { 'zh-Hant': '小型鹿' }, examples: [{ text: 'Ada kijang.' }] }],
       },
       TS,
     )
@@ -116,6 +154,26 @@ describe('補充用法與例句', () => {
       placeholderIds('id', 'rasa').lexemeId,
     ])
     expect(draft.relations).toHaveLength(3)
+  })
+
+  it('同字有好幾個意思：先接成待確認，不加新的意思', () => {
+    const base = graph().content
+    const two = new ContentGraph({
+      ...base,
+      lexemes: [...base.lexemes, { ...base.lexemes[0], id: 'l.bisa', lang: 'id', form: 'bisa' }],
+      senses: [
+        ...base.senses,
+        { ...base.senses[0], id: 's.bisa.1', lexemeId: 'l.bisa', definition: 'dapat' },
+        { ...base.senses[0], id: 's.bisa.2', lexemeId: 'l.bisa', definition: 'racun' },
+      ],
+    })
+    const result = parseEnrichReply(JSON.stringify({ senses: [{ senseId: 's.rusa', synonyms: ['bisa'] }] }), new Set(['s.rusa']))
+    if (!result.ok) throw new Error('bad')
+    const links = enrichLinks(two, result.items[0], 'zh-Hant')
+    expect(links).toMatchObject([{ form: 'bisa', ambiguous: true }])
+    const draft = enrichRelationsDraft(two, links)
+    expect(draft.senses.map((s) => s.id)).toEqual([placeholderIds('id', 'bisa').senseId])
+    expect(draft.relations).toHaveLength(1)
   })
 
   it('同詞族（選填）：解析成 family 關係，沒寫也照樣收', () => {

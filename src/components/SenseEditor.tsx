@@ -38,7 +38,7 @@ const M = defineMessages({
     translationHint: (lang: string) => `${lang}翻譯，選填`.trim(),
     relationsHint: 'AI 建議的關係，勾選的在儲存時連上',
     newWord: '新的詞',
-    ambiguous: (n: number) => `卡庫有 ${n} 個意思，存檔後在關係列選`,
+    ambiguous: (n: number) => `待確認：卡庫有 ${n} 個意思，存檔後點連結選`,
     removeExample: '刪除這個例句',
     addExample: '加例句',
     cancel: '取消',
@@ -64,7 +64,7 @@ const M = defineMessages({
     translationHint: (lang: string) => `${lang.trim()} translation, optional`,
     relationsHint: 'Suggested by AI; checked ones are linked when you save',
     newWord: 'new word',
-    ambiguous: (n: number) => `${n} meanings in your library; pick one in the relations row after saving`,
+    ambiguous: (n: number) => `To confirm: ${n} meanings in your library; tap the link after saving to pick one`,
     removeExample: 'Remove this example',
     addExample: 'Add example',
     cancel: 'Cancel',
@@ -115,8 +115,8 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
   const [examples, setExamples] = useState(
     sense.examples.map((ex) => ({ key: crypto.randomUUID(), text: ex.text, translation: ex.translations?.[systemLang] ?? '', rest: ex.translations })),
   )
-  /** AI 建議的關係（翻譯、同義、反義、容易混淆）：target 是要連的詞義或新詞；卡庫有好幾個同字的意思時沒有 target，請使用者之後自己選 */
-  const [suggested, setSuggested] = useState<{ kind: RelationKind; lang: string; form: string; target?: Target; senses: number; on: boolean }[]>([])
+  /** AI 建議的關係（翻譯、同義、反義、容易混淆）：target 是要連的詞義、新詞，或待確認（卡庫有好幾個同字的意思，存檔後再選） */
+  const [suggested, setSuggested] = useState<{ kind: RelationKind; lang: string; form: string; target: Target; senses: number; on: boolean }[]>([])
   const [aiOpen, setAiOpen] = useState(false)
   const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
@@ -160,9 +160,9 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
       const draft = emptyDraft()
       const created = new Map<string, string>()
       for (const item of suggested) {
-        if (!item.on || !item.target) continue
+        if (!item.on) continue
         let other: string | undefined
-        if (item.target.kind === 'new') {
+        if (item.target.kind !== 'existing') {
           const key = `${item.target.lang}\0${normalizeForm(item.target.form)}`
           other = created.get(key) ?? resolveTarget(graph, draft, item.target, 'ai')
           if (other) created.set(key, other)
@@ -218,9 +218,9 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
         if (!key || (excludeSelf && key === selfNorm) || linked.has(key) || seen.has(key)) return []
         seen.add(key)
         const exact = matchForm(graph, lang, form).exact
-        const target: Target | undefined =
-          exact.length === 0 ? { kind: 'new', lang, form } : exact.length === 1 ? { kind: 'existing', senseId: exact[0].sense.id } : undefined
-        return [{ kind, lang, form, target, senses: exact.length, on: !!target }]
+        const target: Target =
+          exact.length === 1 ? { kind: 'existing', senseId: exact[0].sense.id } : { kind: exact.length ? 'unsure' : 'new', lang, form }
+        return [{ kind, lang, form, target, senses: exact.length, on: true }]
       })
     }
     const nextSuggested = [
@@ -305,15 +305,14 @@ export function SenseEditor({ graph, word, settings, onChange, onDone, badge, ac
                 <FieldLabel text={relLabels[kind]} lang={lang} optional />
                 <div className="fill-translations">
                   {items.map(({ item, idx }) => (
-                    <label key={`${item.kind}:${item.form}`} className={item.target ? 'mastered-toggle' : 'mastered-toggle disabled'}>
+                    <label key={`${item.kind}:${item.form}`} className="mastered-toggle">
                       <input
                         type="checkbox"
-                        disabled={!item.target}
                         checked={item.on}
                         onChange={(e) => setSuggested((list) => list.map((x, j) => (j === idx ? { ...x, on: e.target.checked } : x)))}
                       />
                       <span lang={item.lang}>{item.form}</span>
-                      {!item.target ? (
+                      {item.target.kind === 'unsure' ? (
                         <span className="muted small">{m.ambiguous(item.senses)}</span>
                       ) : (
                         item.target.kind === 'new' && <span className="muted small">{m.newWord}</span>

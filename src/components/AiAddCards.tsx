@@ -22,12 +22,13 @@ import { useMessages, useUiLang } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': {
     preview: (n: number) => `${n} 張卡，確認後寫入；不要的卡或關係可以取消`,
-    added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
+    added: (n: number, startNow: boolean, placeholders: number, unsure: number, skipped: number) =>
       `已新增 ${n} 張卡` +
       (startNow ? '，今天開始複習' : '，先放在鎖定') +
       (placeholders ? `；另外連到 ${placeholders} 個還沒新增的詞（不放卡庫，點連結就能新增）` : '') +
-      (skipped ? `；${skipped} 條關係沒有連（另一端沒收下或還沒選）` : ''),
-    pick: (n: number) => `卡庫有 ${n} 個意思，選一個…`,
+      (unsure ? `；${unsure} 條關係待確認（點連結選意思）` : '') +
+      (skipped ? `；${skipped} 條關係沒有連（另一端沒收下）` : ''),
+    unsure: (n: number) => `待確認：有 ${n} 個意思，之後再選`,
     thisBatch: (form: string, accepted: boolean) => `這次的「${form}」${accepted ? '' : '（沒收下）'}`,
     existing: (title: string, gloss: string) => `已有：${title}${gloss ? ` — ${gloss}` : ''}`,
     newLocked: '新增一張（鎖定）',
@@ -52,12 +53,13 @@ const M = defineMessages({
   },
   en: {
     preview: (n: number) => `${n} card${n === 1 ? '' : 's'}. Nothing is saved until you confirm; untick cards or links you don't want.`,
-    added: (n: number, startNow: boolean, placeholders: number, skipped: number) =>
+    added: (n: number, startNow: boolean, placeholders: number, unsure: number, skipped: number) =>
       `Added ${n} card${n === 1 ? '' : 's'}` +
       (startNow ? ', in review from today' : ', locked for now') +
       (placeholders ? `. Also linked ${placeholders} word${placeholders === 1 ? '' : 's'} not added yet (kept out of the library)` : '') +
-      (skipped ? `. ${skipped} relation${skipped === 1 ? ' was' : 's were'} not linked (other end not accepted or not chosen)` : ''),
-    pick: (n: number) => `${n} meanings in your library, pick one…`,
+      (unsure ? `. ${unsure} relation${unsure === 1 ? '' : 's'} to confirm (tap the link to pick a meaning)` : '') +
+      (skipped ? `. ${skipped} relation${skipped === 1 ? ' was' : 's were'} not linked (other end not accepted)` : ''),
+    unsure: (n: number) => `To confirm: ${n} meanings, pick later`,
     thisBatch: (form: string, accepted: boolean) => `“${form}” in this batch${accepted ? '' : ' (not accepted)'}`,
     existing: (title: string, gloss: string) => `Existing: ${title}${gloss ? ` — ${gloss}` : ''}`,
     newLocked: 'New card (locked)',
@@ -95,7 +97,7 @@ const encode = (c: LinkChoice) =>
 const decode = (value: string): LinkChoice => {
   if (value.startsWith('existing:')) return { kind: 'existing', senseId: value.slice('existing:'.length) }
   if (value.startsWith('batch:')) return { kind: 'batch', index: Number(value.slice('batch:'.length)) }
-  return { kind: value as 'new' | 'pick' | 'skip' }
+  return { kind: value as 'new' | 'unsure' | 'skip' }
 }
 
 /**
@@ -196,7 +198,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     if (!count) return
     setBusy(true)
     try {
-      const { draft, senseIds, placeholders, skipped } = buildBatchDraft(graph, list, cardLang, systemLang)
+      const { draft, senseIds, placeholders, unsure, skipped } = buildBatchDraft(graph, list, cardLang, systemLang)
       await api.importContent(toExchangeFile(draft))
       if (startNow) for (const id of senseIds) if (id) await api.setArchived({ itemType: 'sense', itemId: id }, false)
       // 新增完清空主題、補充要求與貼回的回覆，結果用固定在畫面底部的通知告知（不在面板底下一行，容易漏看）
@@ -206,7 +208,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
       setNotes('')
       setReply('')
       report(undefined)
-      showToast(m.added(count, startNow, placeholders, skipped))
+      showToast(m.added(count, startNow, placeholders, unsure, skipped))
       await onChange()
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
@@ -229,7 +231,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
       i,
     )
     return [
-      ...(link.choice.kind === 'pick' ? [{ value: 'pick', label: m.pick(match.exact.length) }] : []),
+      ...(match.exact.length > 1 ? [{ value: 'unsure', label: m.unsure(match.exact.length) }] : []),
       ...(batch >= 0 ? [{ value: `batch:${batch}`, label: m.thisBatch(items[batch].card.form, items[batch].accepted) }] : []),
       ...match.exact.map((w) => {
         const gloss = senseGloss(graph, w, settings)
@@ -369,7 +371,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
                   {item.links.length > 0 && (
                     <ul className="batch-links">
                       {item.links.map((link, li) => (
-                        <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'pick' ? 'batch-link needs-pick' : 'batch-link'}>
+                        <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'unsure' ? 'batch-link needs-pick' : 'batch-link'}>
                           <span className="batch-link-kind">{rel[link.kind]}</span>
                           <span className="batch-link-form" lang={link.lang}>
                             {link.form}

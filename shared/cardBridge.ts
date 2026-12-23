@@ -218,7 +218,9 @@ export interface FormMatch {
 /** 和手動新增用同一套比對（shared/similarForms.ts） */
 export function matchForm(graph: ContentGraph, lang: string, form: string, similarLimit = 3): FormMatch {
   const same = graph.lexemesByForm(lang, form)
-  const exact = same.flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
+  // 已經有註冊的詞時，同拼法的未註冊詞（待確認的連結）不算一個意思
+  const registered = same.filter((l) => !graph.isUnregistered(l.id))
+  const exact = (registered.length ? registered : same).flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
   const sameIds = new Set(same.map((l) => l.id))
   const candidates = graph.content.lexemes.filter((l) => l.lang === lang && !sameIds.has(l.id))
   const similar = searchForms(form, candidates, (l) => l.form, undefined, similarLimit)

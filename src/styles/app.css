@@ -1489,6 +1489,17 @@ button.ghost-button.small {
   background: transparent;
 }
 
+/* 待確認：另一端有好幾個意思，還沒選 */
+.chip[class*='relation-'].unsure {
+  border-style: dashed;
+  background: transparent;
+}
+
+.unsure .chip-pending {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+
 /* 推薦單字：虛線、不填色，點了才連上 */
 button.chip.recommend {
   padding-right: 12px;
@@ -3253,6 +3264,20 @@ button.ghost-button.relation-add-button {
   fill: var(--relation);
   stroke: var(--bg-subtle);
   stroke-width: 2;
+}
+
+/* 待確認：空心點、點線 */
+.lg-node.unsure circle {
+  fill: var(--bg-subtle);
+  stroke: var(--relation);
+}
+
+.lg-node.unsure .lg-gloss {
+  fill: var(--accent);
+}
+
+.lg-edge.unsure {
+  stroke-dasharray: 2 4;
 }
 
 .lg-node.clickable {
@@ -5745,6 +5770,18 @@ button.danger {
   margin-top: var(--space-2);
 }
 
+/* 窄卡片（手機兩欄）放不下三行釋義加底部標籤：少一行，不讓標籤被擠出卡片 */
+@container (max-width: 11rem) {
+  .library-list.grid .library-row:has(> .card-badges) > .library-open > .library-gloss {
+    margin-top: 0;
+    -webkit-line-clamp: 2;
+  }
+
+  .library-list.grid .library-word > .library-row > .card-badges {
+    margin-top: 2px;
+  }
+}
+
 /* 一詞多義：每個意思一行，狀態縮成一個語意色圓點 */
 .library-list.grid .library-word:has(.library-senses) > .library-row {
   flex: none;
@@ -5846,6 +5883,14 @@ button.danger {
   height: 8px;
   padding: 0;
   font-size: 0;
+}
+
+/* 內容包的「已加入」不是狀態色，圓點看不懂，照常寫字 */
+.library-list.grid .library-row.sense .state-chip.added {
+  width: auto;
+  height: auto;
+  padding: 1px 6px;
+  font-size: 0.65rem;
 }
 
 .library-list.grid .library-row.sense .state-chip.archived {
@@ -6858,7 +6903,7 @@ button.danger {
   align-items: center;
 }
 
-/* 註冊時選意思：同拼法的未註冊詞還沒接上時，詞標題下方的一列 */
+/* 待確認的連結：詞標題下方逐條選意思 */
 .pending-links {
   display: flex;
   flex-direction: column;
@@ -6874,10 +6919,39 @@ button.danger {
   margin: 0;
 }
 
-.pending-links-actions {
+.pending-links ul {
+  display: grid;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.pending-links li {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: center;
+}
+
+/* 選單裡的釋義要看得完整才選得準 */
+.pending-links .select-list,
+.pending-links .select-list * {
+  white-space: normal;
+}
+
+.pending-link-word {
   display: flex;
   flex-wrap: wrap;
-  gap: var(--space-2);
+  gap: 0 var(--space-2);
+  align-items: baseline;
+}
+
+@media (max-width: 760px) {
+  .pending-links li {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
+  }
 }
 
 /* 補充用法預覽：這次要加的相關詞 */
@@ -7206,6 +7280,28 @@ button.danger {
 
 .pack-item.picked {
   background: var(--accent-soft);
+}
+
+/* 內容包裡已加入的：變淡、不能勾選，仍可點開看 */
+.pack-item.is-added label {
+  cursor: default;
+}
+
+.pack-item.is-added label:hover {
+  background: none;
+}
+
+.pack-item.is-added input,
+.pack-item.is-added .pack-item-title,
+.library-word.is-added .library-row > input,
+.library-word.is-added .library-open {
+  opacity: 0.55;
+}
+
+.pack-added-head {
+  margin: var(--space-5) 0 var(--space-2);
+  color: var(--text-secondary);
+  font-size: 0.85rem;
 }
 
 .pack-item input {

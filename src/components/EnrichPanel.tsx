@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState } from 'react'
+import { Fragment, useEffect, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ENRICH_BATCH_LIMIT,
@@ -6,17 +6,21 @@ import {
   enrichedSense,
   enrichmentFile,
   missingRelations,
-  needsEnrichment,
+  enrichCandidates,
+  lockedSenseIds,
+  missingDefinition,
+  missingMeta,
+  type MetaField,
   parseEnrichReply,
   type SenseEnrichment,
 } from '../../shared/enrichBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
-import { noteIn, type ContentGraph } from '../../shared/graph.ts'
+import { definitionIn, noteIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Sense } from '../../shared/model.ts'
 import { api, ApiError } from '../api.ts'
 import { enrichLinks, enrichRelationsDraft, type EnrichLink } from '../enrichDraft.ts'
-import { RELATION_LABELS, senseTitle } from '../senseLabel.ts'
+import { RELATION_LABELS, senseTitle, UNSURE_LABEL } from '../senseLabel.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { LangPicker } from './LangPicker.tsx'
 import { Icon } from './Icon.tsx'
@@ -24,30 +28,38 @@ import { IssueList } from './IssueList.tsx'
 import { Modal } from './Modal.tsx'
 import { OpenLlmButtons } from './OpenLlmButtons.tsx'
 import { BRIDGE } from '../bridgeMessages.ts'
+import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { copyText } from '../clipboard.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    preview: (n: number) => `${n} 個意思有新的用法、例句或相關的詞，確認後寫入`,
+    preview: (n: number) => `${n} 個意思有新的內容，確認後寫入`,
     nothing: '回答裡沒有新的內容',
     done: (n: number) => `已補上 ${n} 個意思`,
-    missing: (lang: string, n: number) => `${lang}有 ${n} 個意思還缺補充說明、例句或相關的詞`,
-    trigger: '補充用法',
-    title: '補充用法、例句與相關的詞',
-    whichLang: '補哪個語言的卡',
-    allDone: (lang: string) => `${lang}的卡都有補充說明、例句與相關的詞了。`,
+    missing: (lang: string, n: number) => `${lang} 有 ${n} 個意思的資料還沒補齊`,
+    lockedPart: (n: number) => `，其中 ${n} 個鎖定中，排在最前面`,
+    otherLangs: '其他語言也有要補的：',
+    more: (n: number) => `再列出一些（還有 ${n} 個）`,
+    noDefinition: '缺定義',
+    definition: '定義',
+    trigger: '補充',
+    title: '補齊單字卡資料',
+    whichLang: '語言',
+    allDone: (lang: string) => `${lang}的卡都補齊了。`,
     pickTitle: (n: number, max: number) => `要補的意思（已選 ${n}，一次最多 ${max} 個）`,
     clear: '清除',
-    first: (n: number) => `選前 ${n} 個`,
+    first: (n: number) => `選下 ${n} 個`,
     pickLabel: '要補的意思',
     noUsage: '缺用法',
     noExamples: '缺例句',
+    noMeta: { partOfSpeech: '缺詞性', register: '缺語體', pronunciation: '缺讀音' } as Record<MetaField, string>,
+    meta: '詞性／語體／讀音',
     noRelations: '缺關係',
     sep: '、',
     newWord: '未新增',
-    ambiguous: '有好幾個意思，沒有接，請自己連',
+    ambiguous: '有好幾個意思：先連上，之後點連結選是哪一個',
     related: '相關的詞',
     notesHint: '例：例句偏口語、補充說明提一下印尼與馬來西亞的差別',
     useApi: '用 LLM API 補充',
@@ -56,27 +68,34 @@ const M = defineMessages({
     usage: '用法',
     discard: '放棄',
     save: (n: number) => `寫入 ${n} 個意思`,
-    footer: (system: string) => `只補缺的：已有的補充說明不會被覆蓋，新例句接在原本的後面；例句附${system}翻譯。卡庫裡沒有的相關詞是未註冊的詞，不放卡庫。`,
+    footer: (system: string) => `只補缺的：已有的內容不會被覆蓋，新例句接在原本的後面；例句附${system}翻譯。卡庫裡沒有的相關詞是未註冊的詞，不放卡庫。`,
   },
   en: {
-    preview: (n: number) => `${n} meaning${n === 1 ? ' has' : 's have'} new usage notes, examples or related words. Nothing is saved until you confirm.`,
+    preview: (n: number) => `${n} meaning${n === 1 ? ' has' : 's have'} new details. Nothing is saved until you confirm.`,
     nothing: 'Nothing new in the reply',
     done: (n: number) => `Filled in ${n} meaning${n === 1 ? '' : 's'}`,
-    missing: (lang: string, n: number) => `${n} ${lang} meaning${n === 1 ? ' is' : 's are'} missing a usage note, examples or related words`,
-    trigger: 'Add usage',
-    title: 'Add usage notes, examples and related words',
-    whichLang: 'Which language',
-    allDone: (lang: string) => `Every ${lang} card has a usage note, examples and related words.`,
+    missing: (lang: string, n: number) => `${n} ${lang} meaning${n === 1 ? ' has' : 's have'} details missing`,
+    lockedPart: (n: number) => `; ${n} locked, listed first`,
+    otherLangs: 'Other languages with gaps: ',
+    more: (n: number) => `Show more (${n} left)`,
+    noDefinition: 'no definition',
+    definition: 'Definition',
+    trigger: 'Fill gaps',
+    title: 'Fill in missing card details',
+    whichLang: 'Language',
+    allDone: (lang: string) => `Every ${lang} card is complete.`,
     pickTitle: (n: number, max: number) => `Meanings to fill in (${n} selected, up to ${max} at a time)`,
     clear: 'Clear',
-    first: (n: number) => `Select first ${n}`,
+    first: (n: number) => `Select next ${n}`,
     pickLabel: 'Meanings to fill in',
     noUsage: 'no usage',
     noExamples: 'no examples',
+    noMeta: { partOfSpeech: 'no part of speech', register: 'no register', pronunciation: 'no pronunciation' } as Record<MetaField, string>,
+    meta: 'Part of speech / register / pronunciation',
     noRelations: 'no related words',
     sep: ', ',
     newWord: 'not added',
-    ambiguous: 'has several meanings; not linked, link it yourself',
+    ambiguous: 'has several meanings; linked for now, tap the link later to pick one',
     related: 'Related words',
     notesHint: 'e.g. casual examples; note differences between Indonesia and Malaysia',
     useApi: 'Fill in with LLM API',
@@ -85,9 +104,12 @@ const M = defineMessages({
     usage: 'Usage',
     discard: 'Discard',
     save: (n: number) => `Save ${n} meaning${n === 1 ? '' : 's'}`,
-    footer: (system: string) => `Only fills gaps: existing usage notes are kept and new examples go after the old ones, with ${system} translations. Related words not in the library are added as unregistered words.`,
+    footer: (system: string) => `Only fills gaps: existing details are kept and new examples go after the old ones, with ${system} translations. Related words not in the library are added as unregistered words.`,
   },
 })
+
+/** 清單一次列幾個：鎖住的卡可能有上千張，全部畫出來會卡 */
+const PAGE = 60
 
 interface Props {
   graph: ContentGraph
@@ -101,34 +123,45 @@ interface Props {
 interface Preview {
   senseId: string
   next?: Sense
+  definition?: string
+  /** 新補上的詞性、語體、讀音 */
+  meta: { partOfSpeech?: Sense['partOfSpeech']; register?: Sense['register']; pronunciation?: string }
   note?: string
   examples: Sense['examples']
   links: EnrichLink[]
 }
 
 /**
- * 補充用法與例句（卡庫頁首右上角的按鈕＋彈出視窗）：替已有定義、但缺用法說明或例句的詞義，請 LLM（API 或 Prompt Bridge）補上。
+ * 補充用法與例句（卡庫頁首右上角的按鈕＋彈出視窗）：替缺定義（鎖住）、用法說明、例句或關係的詞義，請 LLM（API 或 Prompt Bridge）補上。
  * 結果先預覽、可逐個取消，確認後一次送 /api/import 覆蓋那些詞義（已有的內容保留）。
  */
 export function EnrichPanel({ graph, settings, updateSettings, onChange, actionsSlot }: Props) {
   const m = useMessages(M)
+  const posLabels = useMessages(PART_OF_SPEECH_LABELS)
+  const registerLabels = useMessages(REGISTER_LABELS)
   const b = useMessages(BRIDGE)
   const rel = useMessages(RELATION_LABELS)
+  const { unsure: unsureLabel } = useMessages(UNSURE_LABEL)
   const uiLang = useUiLang()
   const { systemLang } = settings
   // 一次補一個語言（預設上次選的）
   const learnLang = settings.lastLang
   const mono = learnLang === systemLang
-  const candidates = useMemo(
-    () =>
-      graph.content.lexemes
-        .filter((l) => l.lang === learnLang && !graph.isUnregistered(l.id))
-        .flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
-        .filter((w) => needsEnrichment(w, systemLang, graph)),
-    [graph, learnLang, systemLang],
+  // 按鈕上的數字是篩選中的全部語言，不只這次選的，免得別的語言缺的卡看不到
+  const langs = settings.langs
+  const byLang = useMemo(
+    () => new Map([...new Set([learnLang, ...langs])].map((lang) => [lang, enrichCandidates(graph, lang, systemLang)])),
+    [graph, langs, learnLang, systemLang],
   )
+  const candidates = byLang.get(learnLang) ?? []
+  const total = [...byLang.values()].reduce((n, list) => n + list.length, 0)
+  const lockedCount = candidates.filter((w) => missingDefinition(w, systemLang)).length
+  const otherLangs = [...byLang].filter(([lang, list]) => lang !== learnLang && list.length > 0)
   const [open, setOpen] = useState(false)
   const [picked, setPicked] = useState<string[]>(() => candidates.slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id))
+  // 這次開著時已經補過的：AI 找不到關係的卡會一直算「缺」，不記住就會每次都選到同一批
+  const [handled, setHandled] = useState<ReadonlySet<string>>(new Set())
+  const [shown, setShown] = useState(PAGE)
   const [notes, setNotes] = useState('')
   const [ai, setAi] = useState<{ available: boolean; model?: string }>()
   const [prompt, setPrompt] = useState<string>()
@@ -146,13 +179,22 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   // 補完或換語言後，不再缺的就不算選了
   const selected = picked.filter((id) => candidates.some((w) => w.sense.id === id))
   const setSelected = setPicked
-  const firstBatch = () => setPicked(candidates.slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id))
+  const nextBatch = (skip: ReadonlySet<string>) =>
+    setPicked(candidates.filter((w) => !skip.has(w.sense.id)).slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id))
+  const firstBatch = () => nextBatch(candidates.every((w) => handled.has(w.sense.id)) ? new Set() : handled)
 
   const report = (text?: string, list: ValidationIssue[] = []) => {
     setMessage(text)
     setIssues(list)
   }
   const request = { senseIds: selected, learnLang, systemLang, notes }
+
+  const parse = () => parseEnrichReply(reply, new Set(selected), lockedSenseIds(graph, selected, systemLang))
+  const switchLang = (lastLang: string) => {
+    setPicked((byLang.get(lastLang) ?? enrichCandidates(graph, lastLang, systemLang)).slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id))
+    setShown(PAGE)
+    updateSettings({ lastLang })
+  }
 
   const toPreviews = (items: SenseEnrichment[]): Preview[] =>
     items.flatMap((item) => {
@@ -166,6 +208,8 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
         {
           senseId: item.senseId,
           next,
+          definition: next && missingDefinition(word, systemLang) ? definitionIn({ ...word, sense: next }, systemLang) : undefined,
+          meta: next ? Object.fromEntries(missingMeta(word).flatMap((f) => (next[f] ? [[f, next[f]]] : []))) : {},
           note: next && !before ? noteIn({ ...word, sense: next }, systemLang) : undefined,
           examples: next ? next.examples.slice(word.sense.examples.length) : [],
           links,
@@ -194,14 +238,14 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   }
 
   function parseReply() {
-    const result = parseEnrichReply(reply, new Set(selected))
+    const result = parse()
     if (!result.ok) return report(b.parseFailed, result.issues)
     setReply('')
     preview(result.items)
   }
 
   async function parseAndSave() {
-    const result = parseEnrichReply(reply, new Set(selected))
+    const result = parse()
     if (!result.ok) return report(b.parseFailed, result.issues)
     const list = toPreviews(result.items)
     if (!list.length) return report(m.nothing)
@@ -230,6 +274,12 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
       setPreviews([])
       setPrompt(undefined)
       report(m.done(list.length))
+      // 接著選下一批；還鎖著、這次沒寫入的留著再補一次
+      const saved = new Set(list.map((p) => p.senseId))
+      const locked = lockedSenseIds(graph, selected, systemLang)
+      const skip = new Set([...handled, ...saved, ...selected.filter((id) => !locked.has(id))])
+      setHandled(skip)
+      nextBatch(skip)
       await onChange()
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
@@ -243,33 +293,43 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
   const toggle = (id: string) => setPicked(selected.includes(id) ? selected.filter((x) => x !== id) : [...selected, id])
   const tooMany = selected.length > ENRICH_BATCH_LIMIT
   const trigger = (
-    <button type="button" className="add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)} title={m.missing(languageName(learnLang), candidates.length)}>
+    <button type="button" className="add-word-trigger" aria-haspopup="dialog" onClick={() => setOpen(true)} title={[...byLang].filter(([, l]) => l.length).map(([lang, l]) => m.missing(languageName(lang), l.length)).join('\n')}>
       <Icon name="sparkle" size={16} />
       {m.trigger}
-      <span className="trigger-count">{candidates.length}</span>
+      <span className="trigger-count">{total}</span>
     </button>
   )
   const ready = selected.length > 0 && !tooMany
 
   return (
     <>
-      {(candidates.length > 0 || open) && (actionsSlot ? createPortal(trigger, actionsSlot) : trigger)}
+      {(total > 0 || open) && (actionsSlot ? createPortal(trigger, actionsSlot) : trigger)}
       <Modal
         open={open}
         onClose={() => setOpen(false)}
         title={m.title}
-        subtitle={m.missing(languageName(learnLang), candidates.length)}
+        subtitle={m.missing(languageName(learnLang), candidates.length) + (lockedCount ? m.lockedPart(lockedCount) : '')}
         className="enrich"
       >
         <div className="enrich-body">
           <LangPicker
             label={m.whichLang}
             value={learnLang}
-            onChange={(lastLang) => {
-              setSelected([])
-              updateSettings({ lastLang })
-            }}
+            onChange={switchLang}
           />
+          {otherLangs.length > 0 && (
+            <p className="muted small">
+              {m.otherLangs}
+              {otherLangs.map(([lang, list], i) => (
+                <Fragment key={lang}>
+                {i > 0 && m.sep}
+                <button type="button" className="link small" onClick={() => switchLang(lang)}>
+                  {languageName(lang)} {list.length}
+                </button>
+                </Fragment>
+              ))}
+            </p>
+          )}
           {!candidates.length && <p className="muted">{m.allDone(languageName(learnLang))}</p>}
           <div className="field" hidden={!candidates.length}>
             <span className="field-label">
@@ -285,17 +345,22 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
               )}
             </span>
             <div className="sense-pick-list" role="group" aria-label={m.pickLabel}>
-              {candidates.map((w) => (
+              {candidates.slice(0, shown).map((w) => (
                 <label key={w.sense.id} className={selected.includes(w.sense.id) ? 'pick chosen' : 'pick'}>
                   <input type="checkbox" checked={selected.includes(w.sense.id)} onChange={() => toggle(w.sense.id)} />
                   <span lang={learnLang}>{senseTitle(graph, w)}</span>
                   <span className="muted small">
-                    {[!noteIn(w, systemLang) && m.noUsage, !w.sense.examples.length && m.noExamples, missingRelations(graph, w) && m.noRelations]
+                    {[missingDefinition(w, systemLang) && m.noDefinition, ...missingMeta(w).map((f) => m.noMeta[f]), !noteIn(w, systemLang) && m.noUsage, !w.sense.examples.length && m.noExamples, missingRelations(graph, w) && m.noRelations]
                       .filter(Boolean)
                       .join(m.sep)}
                   </span>
                 </label>
               ))}
+              {candidates.length > shown && (
+                <button type="button" className="link small" onClick={() => setShown(shown + PAGE)}>
+                  {m.more(candidates.length - shown)}
+                </button>
+              )}
             </div>
           </div>
           <label className="field">
@@ -367,6 +432,18 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
                         />
                         <strong lang={learnLang}>{senseTitle(graph, word)}</strong>
                       </label>
+                      {p.definition && (
+                        <p className="sense-note">
+                          <span className="sense-note-label">{m.definition}</span>
+                          {p.definition}
+                        </p>
+                      )}
+                      {Object.keys(p.meta).length > 0 && (
+                        <p className="sense-note">
+                          <span className="sense-note-label">{m.meta}</span>
+                          {[p.meta.partOfSpeech && posLabels[p.meta.partOfSpeech], p.meta.register && registerLabels[p.meta.register], p.meta.pronunciation].filter(Boolean).join(' · ')}
+                        </p>
+                      )}
                       {p.note && (
                         <p className="sense-note">
                           <span className="sense-note-label">{m.usage}</span>
@@ -389,12 +466,12 @@ export function EnrichPanel({ graph, settings, updateSettings, onChange, actions
                           {p.links.map((l) => (
                             <span
                               key={`${l.kind}:${l.lang}:${l.form}`}
-                              className={`chip relation-${l.kind}${l.existing ? '' : ' unregistered'}`}
+                              className={`chip relation-${l.kind}${l.existing ? '' : l.ambiguous ? ' unsure' : ' unregistered'}`}
                               title={l.ambiguous ? m.ambiguous : undefined}
                             >
                               <span className="muted small">{rel[l.kind]}</span> <span lang={l.lang}>{l.form}</span>
                               {!l.existing && !l.ambiguous && <span className="chip-pending">{m.newWord}</span>}
-                              {l.ambiguous && <span className="chip-pending">?</span>}
+                              {l.ambiguous && <span className="chip-pending">{unsureLabel}</span>}
                             </span>
                           ))}
                         </p>

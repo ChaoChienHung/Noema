@@ -37,16 +37,16 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
   ]
   const items = planBatch(graph, cards, 'en')
 
-  it('預設連法：同一批的卡、卡庫唯一的意思、多個意思要選、沒有就新增', () => {
+  it('預設連法：同一批的卡、卡庫唯一的意思、多個意思待確認、沒有就新增', () => {
     const choice = (i: number, form: string) => items[i].links.find((l) => l.form === form)!.choice
     expect(choice(0, 'enormous')).toEqual({ kind: 'batch', index: 1 })
     expect(choice(0, 'big')).toEqual({ kind: 'existing', senseId: 'sense.en.big' })
-    expect(choice(0, '飯')).toEqual({ kind: 'pick' })
+    expect(choice(0, '飯')).toEqual({ kind: 'unsure' })
     expect(choice(0, 'tiny')).toEqual({ kind: 'new' })
   })
 
-  it('組成能匯入的 Draft：例句、翻譯、同一批互連、新詞只建一次、沒選的略過', () => {
-    const { draft, senseIds, placeholders, skipped } = buildBatchDraft(graph, items, 'en', 'zh-Hant')
+  it('組成能匯入的 Draft：例句、翻譯、同一批互連、新詞只建一次、沒選的先連成待確認', () => {
+    const { draft, senseIds, placeholders, unsure, skipped } = buildBatchDraft(graph, items, 'en', 'zh-Hant')
     expect(parseExchangeFile(toExchangeFile(draft)).ok).toBe(true)
     const huge = draft.senses.find((s) => s.id === senseIds[0])!
     expect(huge).toMatchObject({ definitionTranslations: { 'zh-Hant': 'huge 的定義' }, source: 'ai' })
@@ -62,7 +62,11 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     // 關係另一端新建的詞是未註冊的詞：id 由語言＋拼法推出，不放卡庫
     expect(draft.lexemes.find((l) => l.form === 'gigantic')?.id).toBe(placeholderIds('en', 'gigantic').lexemeId)
     expect(placeholders).toBe(2) // tiny、gigantic
-    expect(skipped).toBe(1) // 飯 還沒選
+    expect(unsure).toBe(1) // 飯 有好幾個意思：接到未註冊的詞，不加新的意思
+    expect(skipped).toBe(0)
+    const rice = placeholderIds('zh-Hant', '飯')
+    expect(draft.senses.find((s) => s.id === rice.senseId)?.lexemeId).toBe(rice.lexemeId)
+    expect(draft.relations.some((r) => r.from === rice.senseId || r.to === rice.senseId)).toBe(true)
   })
 
   it('沒收下的卡不寫，連到它的關係也略過', () => {
@@ -70,6 +74,6 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     const { draft, senseIds, skipped } = buildBatchDraft(graph, next, 'en', 'zh-Hant')
     expect(senseIds[1]).toBeUndefined()
     expect(draft.lexemes.some((l) => l.form === 'enormous')).toBe(false)
-    expect(skipped).toBe(2) // 飯、enormous
+    expect(skipped).toBe(1) // enormous
   })
 })

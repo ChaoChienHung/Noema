@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { pickBalancedNeighbors, RELATION_KINDS, type ContentGraph, type Neighbor, type RelationKind } from '../../shared/graph.ts'
 import type { Settings } from '../settings.ts'
-import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
+import { RELATION_LABELS, UNSURE_LABEL, senseGloss, senseTitle } from '../senseLabel.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
@@ -41,6 +41,7 @@ interface Props {
 export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
+  const { unsure: unsureLabel } = useMessages(UNSURE_LABEL)
   const [filter, setFilter] = useState<{ senseId: string; off: RelationKind[] }>({ senseId, off: [] })
   const center = graph.word(senseId)
   if (!center) return null
@@ -86,13 +87,14 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
 
   const node = (n: Neighbor, i: number) => {
     const { x, y } = position(i)
-    const gloss = short(senseGloss(graph, n, settings), 14)
+    const unsure = !!graph.unsureWord(n.lexeme.id)
+    const gloss = unsure ? unsureLabel : short(senseGloss(graph, n, settings), 14)
     const label = `${rel[n.kind]}: ${senseTitle(graph, n)}${gloss ? ` (${gloss})` : ''}`
     const go = onNavigate ? () => onNavigate(n.sense.id) : undefined
     return (
       <g
         key={`${n.kind}:${n.sense.id}`}
-        className={`lg-node ${n.kind}${go ? ' clickable' : ''}`}
+        className={`lg-node ${n.kind}${unsure ? ' unsure' : ''}${go ? ' clickable' : ''}`}
         transform={`translate(${x} ${y})`}
         role={go ? 'button' : undefined}
         tabIndex={go ? 0 : undefined}
@@ -128,7 +130,7 @@ export function LocalGraph({ graph, senseId, settings, onNavigate }: Props) {
       <svg className={doubleRing ? 'double-ring' : undefined} viewBox={`0 0 ${W} ${H}`} role="img" aria-label={m.graph(senseTitle(graph, center))}>
         {shown.map((n, i) => {
           const { x, y } = position(i)
-          return <line key={`${n.kind}:${n.sense.id}`} className={`lg-edge ${n.kind}`} x1={CX} y1={CY} x2={x} y2={y} />
+          return <line key={`${n.kind}:${n.sense.id}`} className={`lg-edge ${n.kind}${graph.unsureWord(n.lexeme.id) ? ' unsure' : ''}`} x1={CX} y1={CY} x2={x} y2={y} />
         })}
         <g className="lg-center" transform={`translate(${CX} ${CY})`}>
           <circle r={9} />

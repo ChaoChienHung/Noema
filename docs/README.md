@@ -19,6 +19,7 @@
 | 使用手冊與操作規則（In-App Info 視窗與 Help AI 唯一來源） | `shared/helpBridge.ts`、`src/components/HelpModal.tsx` | [guide/user-guide.md](guide/user-guide.md) |
 | 整體架構、API 與模組狀態 | `src/`、`server/`、`shared/` | [specs/architecture-spec.md](specs/architecture-spec.md) |
 | 資料模型、知識圖譜、交換格式、匯入/匯出、內容包 | `shared/model.ts`、`shared/graph.ts`、`shared/exchange.ts`、`content/` | [specs/data-model-spec.md](specs/data-model-spec.md)；新增或整理詞義與關係前讀 [guide/sense-modeling-guide.md](guide/sense-modeling-guide.md) |
+| 推薦單字（從關係圖算出） | `shared/graph.ts`、`src/components/WordDetail.tsx` | [tech/word-recommendation.md](tech/word-recommendation.md) |
 | Vault 檔案配置與 Git 同步 | `server/vault.ts` | [specs/vault-spec.md](specs/vault-spec.md) |
 | 學習路線（故事、章、集）與練習題 | `shared/roadmap.ts`、`shared/exercise.ts`、`src/modules/RoadmapView.tsx`、`content/stories/`、`content/languages/` | [specs/data-model-spec.md](specs/data-model-spec.md) 的「學習路線（故事）」；畫面見 [specs/ui-design-spec.md](specs/ui-design-spec.md) |
 | 複習進度樂觀更新、背景寫入與重試 | `src/reviewWrites.ts`、`src/App.tsx`、`server/app.ts` | [tech/optimistic-update.md](tech/optimistic-update.md) |

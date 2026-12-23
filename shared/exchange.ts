@@ -281,8 +281,10 @@ function alignIncomingByForm(
   const lexemeRemap = new Map<string, string>()
   const enrichedLexemes = new Map<string, ContentData['lexemes'][number]>()
   let absorbedLexemes = 0
+  // 匯入檔裡未註冊的詞也不併進已有的詞：併進去會多一個空的意思；存檔時自動接上，有好幾個意思時留著「待確認」
+  const incomingUnregistered = unregisteredIds(incoming)
   const lexemes = incoming.lexemes.filter((l) => {
-    if (existingLexemeIds.has(l.id)) return true
+    if (existingLexemeIds.has(l.id) || incomingUnregistered.has(l.id)) return true
     const match = existingByForm.get(formKey(l.lang, l.form))
     if (match) {
       lexemeRemap.set(l.id, match.id)

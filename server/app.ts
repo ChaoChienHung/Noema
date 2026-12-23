@@ -32,7 +32,7 @@ import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { deleteQuestions } from '../shared/deleteQuestion.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { mergeSenses } from '../shared/mergeSenses.ts'
-import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, parseEnrichReply } from '../shared/enrichBridge.ts'
+import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, lockedSenseIds, parseEnrichReply } from '../shared/enrichBridge.ts'
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
@@ -112,7 +112,12 @@ const sensesDeleteBodySchema = z.object({ senseIds: z.array(z.string().min(1)).m
 const questionsDeleteBodySchema = z.object({ questionIds: z.array(z.string().min(1)).min(1).max(5000), dryRun: z.boolean().default(false) })
 const lexemeMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
 const senseMergeBodySchema = z.object({ sourceId: z.string().min(1), targetId: z.string().min(1), dryRun: z.boolean().default(false) })
-const placeholderAdoptBodySchema = z.object({ placeholderSenseId: z.string().min(1), senseId: z.string().min(1) })
+const placeholderAdoptBodySchema = z.object({
+  placeholderSenseId: z.string().min(1),
+  senseId: z.string().min(1),
+  /** 只接這一條關係；省略時全部接過去 */
+  relation: senseRelationSchema.optional(),
+})
 const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
 
 async function loadUserGuide(language?: string): Promise<{ title: string; path: string; content: string }> {
@@ -323,7 +328,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   })
 
   /**
-   * 用 LLM API 補充用法與例句：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
+   * 用 LLM API 補充定義、用法與例句：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
    * 只回傳解析好的補充，不寫入；前端預覽後再送 /api/import。
    */
   app.post('/api/ai/enrich', async (c) => {
@@ -340,7 +345,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
       throw err
     }
-    const parsed = parseEnrichReply(reply, new Set(body.data.senseIds))
+    const parsed = parseEnrichReply(reply, new Set(body.data.senseIds), lockedSenseIds(graph, body.data.senseIds, body.data.systemLang))
     if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, items: parsed.items, reply })
   })
@@ -549,7 +554,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   })
 
   /**
-   * 刪除一個意思（連同關係、複習進度與其他內容對它的 senseIds 參照；是詞的最後一個意思時詞也刪，見 shared/deleteSense.ts）。
+   * 刪除一個意思（連同複習進度與其他內容對它的 senseIds 參照；是詞的最後一個意思時詞也刪、關係改接到未註冊的詞，見 shared/deleteSense.ts）。
    * dryRun 只回傳影響，給確認畫面用；刪除沒有對應的匯入語意，才另開這個入口，寫入前一樣做參照檢查。
    */
   app.post('/api/senses/delete', async (c) => {
@@ -656,7 +661,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   })
 
   /**
-   * 註冊時選意思：新增的詞有好幾個意思時，使用者選要把連到同拼法未註冊詞的關係接到哪個意思（shared/placeholders.ts）。
+   * 註冊時選意思：新增的詞有好幾個意思時，使用者選要把連到同拼法未註冊詞的關係接到哪個意思（shared/placeholders.ts），有給 relation 時只接那一條。
    * 只有一個意思時存檔就自動接上，不用呼叫這個。
    */
   app.post('/api/placeholders/adopt', async (c) => {
@@ -670,7 +675,12 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       if (!placeholder || !target || !unregistered.has(placeholder.lexemeId) || unregistered.has(target.lexemeId)) {
         return c.json({ error: t(c).noSenses([body.data.placeholderSenseId, body.data.senseId].join(', ')) }, 404)
       }
-      const next = adoptPlaceholder(content, placeholder.id, target.id)
+      const { relation } = body.data
+      const asked = relation && content.relations.find((r) => r.from === relation.from && r.type === relation.type && r.to === relation.to)
+      if (relation && (!asked || (asked.from !== placeholder.id && asked.to !== placeholder.id))) {
+        return c.json({ error: t(c).noSenses([relation.from, relation.to].join(', ')) }, 404)
+      }
+      const next = adoptPlaceholder(content, placeholder.id, target.id, asked)
       const refIssues = checkReferences(next)
       if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       await vault.saveContent(next)

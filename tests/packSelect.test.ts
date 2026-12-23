@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import sample from './fixtures/sample-food.json' with { type: 'json' }
-import { existingIdsOf, pickFromPack, remainingCounts } from '../shared/packSelect.ts'
+import { addedItems, existingIdsOf, pickFromPack, remainingCounts } from '../shared/packSelect.ts'
 import { checkReferences, parseExchangeFile } from '../shared/exchange.ts'
 
 const none = existingIdsOf({ lexemes: [], senses: [], symbols: [], questions: [], passages: [] })
@@ -25,11 +25,13 @@ describe('內容包挑選匯入', () => {
     expect((out.lexemes as { id: string }[]).map((l) => l.id)).not.toContain('lex.id.nasi')
   })
 
-  it('已加入的項目不再列出，摘要數字跟著扣掉', () => {
+  it('已加入的項目另外列、不能再挑，摘要數字跟著扣掉', () => {
     const all = remainingCounts(sample, none)
     const existing = existingIdsOf({ lexemes: [], senses: [{ id: 'sense.id.nasi.cooked' }], symbols: [], questions: [{ id: 'q.rice.nasi' }], passages: [] })
     const left = remainingCounts(sample, existing)
     expect(left.left.senses.length).toBe(all.left.senses.length - 1)
     expect(left.left.questions.length).toBe(all.left.questions.length - 1)
+    expect(addedItems(sample, existing).senses.map((s) => s.id)).toEqual(['sense.id.nasi.cooked'])
+    expect(pickFromPack(sample, { ...empty, senses: new Set(['sense.id.nasi.cooked']) }, existing).senses).toEqual([])
   })
 })

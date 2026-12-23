@@ -1,3 +1,4 @@
+import { useLayoutEffect, useRef } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
@@ -50,6 +51,17 @@ export function CardPeek({
   const m = useMessages(M)
   const current = trail[trail.length - 1]
   const lexeme = current && graph.lexeme(current.lexemeId)
+  // 換到另一張卡時從最上面看起（標題、待確認的連結）；非分頁顯示、有指定意思時由 WordDetail 捲到那個意思
+  const top = useRef<HTMLDivElement>(null)
+  const cardKey = current && `${current.lexemeId}:${current.senseId ?? ''}`
+  useLayoutEffect(() => {
+    const el = top.current
+    if (!el || el.querySelector('.sense-group.focused')) return
+    for (let box = el.parentElement; box; box = box.parentElement) {
+      box.scrollTop = 0
+      if (box.tagName === 'DIALOG') break
+    }
+  }, [cardKey])
 
   return (
     <>
@@ -77,6 +89,7 @@ export function CardPeek({
       }
     >
       {lexeme && (
+        <div ref={top}>
         <WordDetail
           key={`${lexeme.id}:${current.senseId ?? ''}`}
           graph={graph}
@@ -93,6 +106,7 @@ export function CardPeek({
           progress={progress}
           today={today}
         />
+        </div>
       )}
     </Modal>
     </>

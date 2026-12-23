@@ -34,4 +34,5 @@ Vault 是存放學習內容與個人進度的資料夾，底層為單一 SQLite 
 - **版本保護**：`noema.db` 的 `schema_version` 若高於程式支援版本，拒絕啟動。
 - **交易安全**：`saveContent`、`saveProgress`、`appendReviewLog`、`savePracticeSessions`、`saveReviewReport` 一律在 `BEGIN IMMEDIATE` 交易內執行，任何驗證或外鍵檢查失敗即 `ROLLBACK`，不留下半套狀態。寫入透過 `Vault.exclusive` 排隊。
 - **未註冊的詞（佔位詞）**：沿用 [placeholder-card-storage-design.md](../design/placeholder-card-storage-design.md) 的語意——`saveContent` 自動執行 `adoptPlaceholders`（新註冊同拼法且只有一個意思的詞時自動接上關係），並清除已沒有任何關係與引用的孤兒佔位詞。
+- **待確認的關係**：未註冊的詞在卡庫已經有同拼法的詞、而且合起來有好幾個意思時，連到它的關係是「待確認」。不另外存狀態，由 `ContentGraph.unsureWord` 推導，所以 Vault 與交換格式都沒有新欄位。使用者逐條選意思（`POST /api/placeholders/adopt` 帶 `relation`），選完就是一般的關係。匯入檔裡未註冊的詞不併進已有的詞，避免多出空的意思。
 - **匯出與匯入**：維持 JSON 交換格式（`shared/exchange.ts`），內容匯出不含進度、複習紀錄、練習紀錄與檢查回報。

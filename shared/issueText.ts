@@ -27,7 +27,8 @@ const RULES: readonly Rule[] = [
   [/^不是物件$/, 'is not an object', "bukan objek", "객체가 아닙니다"],
   [/^不是這次要補的詞義：(.+)$/, 'Not one of the requested meanings: $1', "Bukan makna yang diminta: $1", "요청한 뜻이 아닙니다: $1"],
   [/^缺少 senseId$/, 'Missing senseId', "senseId tidak ada", "senseId가 없습니다"],
-  [/^回答裡沒有任何用法說明或例句$/, 'The reply has no usage notes or examples', "Jawaban tidak memiliki catatan penggunaan atau contoh", "응답에 사용 설명이나 예문이 없습니다"],
+  [/^缺少 definition$/, 'Missing definition', "definition tidak ada", "definition이 없습니다"],
+  [/^回答裡沒有任何可以補的內容$/, 'The reply has nothing to fill in', "Jawaban tidak berisi apa pun untuk dilengkapi", "응답에 채울 내용이 없습니다"],
   // 資料格式（shared/model.ts、shared/exchange.ts）
   [/^ID 只能包含英數字、點、底線、連字號，且以英數字開頭（最多 128 字元）$/, 'IDs may contain only letters, digits, dots, underscores and hyphens, and must start with a letter or digit (up to 128 characters)', "ID hanya boleh berisi huruf, angka, titik, garis bawah, dan tanda hubung; harus diawali huruf atau angka (maksimal 128 karakter)", "ID에는 영문, 숫자, 점, 밑줄, 하이픈만 사용할 수 있으며 영문 또는 숫자로 시작해야 합니다 (최대 128자)"],
   [/^不在語言註冊表中的語言代碼$/, 'Language code not in the language registry', "Kode bahasa tidak terdaftar", "등록되지 않은 언어 코드입니다"],

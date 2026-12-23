@@ -7,7 +7,7 @@
  * 關係都是雙向、不遞移：同義詞的同義詞不會自動成立，只當推薦（見 recommend）。
  */
 import { type ContentData, type Lexeme, type RelationType, type Sense, type SenseRelation } from './model.ts'
-import { unregisteredIds } from './placeholders.ts'
+import { formKey, unregisteredIds } from './placeholders.ts'
 
 export interface WordSense {
   lexeme: Lexeme
@@ -75,6 +75,12 @@ export function withNoteIn({ sense, lexeme }: WordSense, lang: string, text: str
   return Object.keys(map).length ? { ...rest, noteTranslations: map } : rest
 }
 
+/** 寫入某個語言的定義（和 definitionIn 對應）：和詞同語言時是 definition，否則是 definitionTranslations 裡那個語言的版本。 */
+export function withDefinitionIn({ sense, lexeme }: WordSense, lang: string, text: string): Sense {
+  if (lexeme.lang === lang) return { ...sense, definition: text }
+  return { ...sense, definitionTranslations: { ...sense.definitionTranslations, [lang]: text } }
+}
+
 /** 關係在畫面上屬於哪一組。 */
 export function relationKind(type: RelationType, sameLang: boolean): RelationKind {
   return type === 'synonym' && !sameLang ? 'translation' : type
@@ -126,6 +132,7 @@ export class ContentGraph {
   private readonly relationsBySense = new Map<string, SenseRelation[]>()
   private readonly refCountBySense = new Map<string, number>()
   private unregisteredCache?: Set<string>
+  private registeredByForm?: Map<string, Lexeme[]>
 
   constructor(content: ContentData) {
     this.content = content
@@ -150,6 +157,32 @@ export class ContentGraph {
   isUnregistered(lexemeId: string): boolean {
     this.unregisteredCache ??= unregisteredIds(this.content)
     return this.unregisteredCache.has(lexemeId)
+  }
+
+  /** 同語言、同拼法、已註冊的詞 */
+  registeredForms(lang: string, form: string): Lexeme[] {
+    if (!this.registeredByForm) {
+      this.registeredByForm = new Map()
+      for (const l of this.content.lexemes) {
+        if (this.isUnregistered(l.id)) continue
+        const key = `${l.lang}\u0000${formKey(l.form)}`
+        const list = this.registeredByForm.get(key)
+        if (list) list.push(l)
+        else this.registeredByForm.set(key, [l])
+      }
+    }
+    return this.registeredByForm.get(`${lang}\u0000${formKey(form)}`) ?? []
+  }
+
+  /**
+   * 連到這個未註冊的詞的關係是不是「待確認」：卡庫已經有同拼法的詞、合起來有好幾個意思，不知道要接哪一個。
+   * 是的話回傳那個詞（點連結就打開它，讓使用者選意思）；不是就回傳 undefined。
+   */
+  unsureWord(lexemeId: string): Lexeme | undefined {
+    const lexeme = this.lexemes.get(lexemeId)
+    if (!lexeme || !this.isUnregistered(lexemeId)) return undefined
+    const same = this.registeredForms(lexeme.lang, lexeme.form)
+    return same.reduce((n, l) => n + this.sensesOf(l.id).length, 0) > 1 ? same[0] : undefined
   }
 
   lexeme(id: string): Lexeme | undefined {
@@ -266,6 +299,7 @@ export class ContentGraph {
    * 按證據排序（作者決定，2026-12-17）：一個候選有幾條路走得到（經過幾個不同的中間詞）就是幾分。
    * 中間詞有兩個以上時，只列至少兩條路走得到的；只有一個中間詞時，一條路也列。
    * 同分照寫法排，每組最多 RECOMMEND_LIMIT 個。已經連上的與自己不推薦。
+   * 待確認的詞（unsureWord）不知道是哪個意思，不當中間詞也不推薦。
    */
   recommend(senseId: string, kind: RelationKind, lang?: string): WordSense[] {
     if (kind === 'contrast' || kind === 'family') return []
@@ -286,9 +320,10 @@ export class ContentGraph {
     const found = new Map<string, { word: WordSense; via: Set<string> }>()
     for (const [first, second] of via) {
       for (const hop of this.related(senseId, first)) {
+        if (this.unsureWord(hop.lexeme.id)) continue
         hops.add(hop.sense.id)
         for (const w of this.related(hop.sense.id, second)) {
-          if (existing.has(w.sense.id) || (lang && w.lexeme.lang !== lang)) continue
+          if (existing.has(w.sense.id) || (lang && w.lexeme.lang !== lang) || this.unsureWord(w.lexeme.id)) continue
           const entry = found.get(w.sense.id) ?? { word: w, via: new Set<string>() }
           entry.via.add(hop.sense.id)
           found.set(w.sense.id, entry)

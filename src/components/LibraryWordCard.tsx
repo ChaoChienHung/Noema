@@ -19,7 +19,7 @@ const M = defineMessages({
 })
 
 /** 卡庫與內容包共用的詞卡：勾選詞或詞義，開啟詞或個別詞義。 */
-export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSelect, onOpen, showLang, settings, tagFilter, extra, badge }: {
+export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSelect, onOpen, showLang, settings, tagFilter, extra, badge, disabled }: {
   graph: ContentGraph
   lexeme: Lexeme
   senses: Sense[]
@@ -32,9 +32,11 @@ export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSele
   tagFilter?: readonly string[]
   extra?: string
   badge?: (sense: Sense) => ReactNode
+  /** 不能勾選的意思（內容包裡已加入的） */
+  disabled?: ReadonlySet<string>
 }) {
   const m = useMessages(M)
-  const ids = senses.map((sense) => sense.id)
+  const ids = senses.map((sense) => sense.id).filter((id) => !disabled?.has(id))
   const picked = wordPick(ids, selected)
   const tags = [...new Set(senses.flatMap((sense) => sense.tags))]
   const own = userTags(tags).sort((a, b) => a.localeCompare(b))
@@ -44,9 +46,9 @@ export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSele
   const pronunciation = sharedPronunciation(senses)
   const gloss = (sense: Sense) => senseGloss(graph, { lexeme, sense }, settings) || graph.translations(sense.id).map((t) => t.lexeme.form).join('、') || m.noDefinition
   return (
-    <li className={picked === 'none' ? 'library-word' : 'library-word picked'}>
+    <li className={['library-word', picked !== 'none' && 'picked', !ids.length && 'is-added'].filter(Boolean).join(' ')}>
       <div className="library-row">
-        <input type="checkbox" aria-label={m.select(lexeme.form)} checked={picked === 'all'}
+        <input type="checkbox" aria-label={m.select(lexeme.form)} checked={picked === 'all'} disabled={!ids.length}
           ref={(el) => { if (el) el.indeterminate = picked === 'some' }} onChange={() => onSelect(ids, picked !== 'all')} />
         {corner && <span className="tag user-tag library-corner-tag" title={userTags(tags).join('、')}>{corner}</span>}
         <button type="button" className="library-open" onClick={() => onOpen()}>
@@ -67,7 +69,7 @@ export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSele
       {!single && <ul className="library-senses">{senses.map((sense) => (
         <li key={sense.id} className={selected.has(sense.id) ? 'library-row sense picked' : 'library-row sense'}>
           <SensePick mark={senseMark(graph, sense.id)} label={m.select(`${lexeme.form}${senseMark(graph, sense.id)}`)}
-            checked={selected.has(sense.id)} onChange={(on) => onSelect([sense.id], on)} />
+            checked={selected.has(sense.id)} disabled={disabled?.has(sense.id)} onChange={(on) => onSelect([sense.id], on)} />
           <button type="button" className="library-open" onClick={() => onOpen(sense.id)}>
             <PosTag sense={sense} />
             {sense.pronunciation && <span className="muted small library-pron">{sense.pronunciation}</span>}

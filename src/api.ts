@@ -93,7 +93,8 @@ export const api = {
 
   /** 合併兩個詞：來源詞的意思搬到目標詞底下，來源詞刪除；dryRun 只回傳影響。 */
   /** 把連到同拼法未註冊詞的關係接到這個意思（新增的詞有好幾個意思時由使用者選） */
-  adoptPlaceholder: (placeholderSenseId: string, senseId: string) => postJson<{ ok: true }>('/api/placeholders/adopt', { placeholderSenseId, senseId }),
+  adoptPlaceholder: (placeholderSenseId: string, senseId: string, relation: SenseRelation) =>
+    postJson<{ ok: true }>('/api/placeholders/adopt', { placeholderSenseId, senseId, relation }),
   mergeSenses: (sourceId: string, targetId: string, dryRun = false) =>
     postJson<{ ok: true; dryRun: boolean; impact: SenseMerge }>('/api/senses/merge', { sourceId, targetId, dryRun }),
   mergeLexemes: (sourceId: string, targetId: string, dryRun = false) =>

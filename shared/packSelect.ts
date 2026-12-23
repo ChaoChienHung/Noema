@@ -1,6 +1,6 @@
 /**
  * 內容包的挑選匯入：內容包是原始 JSON（content/），使用者只挑一部分卡（詞義）、字母與題目加進 Vault。
- * 已經在 Vault 裡（同 id）的項目不再列出；挑出來的部分補齊參照（詞、題目用到的詞義、文章、故事），
+ * 已經在 Vault 裡（同 id）的項目不能再挑，畫面上排在最底下；挑出來的部分補齊參照（詞、題目用到的詞義、文章、故事），
  * 再交給一般的匯入流程（shared/exchange.ts）驗證與合併。
  */
 
@@ -26,6 +26,12 @@ export interface ExistingIds {
 export function remainingItems(data: PackData, existing: ExistingIds): Record<PackPickKind, Item[]> {
   const left = (kind: PackPickKind) => list(data, kind).filter((item) => typeof item.id === 'string' && !existing[kind].has(item.id))
   return { senses: left('senses'), symbols: left('symbols'), questions: left('questions') }
+}
+
+/** 內容包裡已經在 Vault 的卡、字母與題目 */
+export function addedItems(data: PackData, existing: ExistingIds): Record<PackPickKind, Item[]> {
+  const added = (kind: PackPickKind) => list(data, kind).filter((item) => typeof item.id === 'string' && existing[kind].has(item.id))
+  return { senses: added('senses'), symbols: added('symbols'), questions: added('questions') }
 }
 
 /**

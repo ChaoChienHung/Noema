@@ -3,7 +3,7 @@ import { useMemo, useState } from 'react'
 import { definitionIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import { searchForms } from '../../shared/similarForms.ts'
 import { languageName } from '../../shared/languages.ts'
-import { senseGloss, senseTitle } from '../senseLabel.ts'
+import { senseGloss, senseTitle, UNSURE_LABEL } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import type { Target } from '../wordDraft.ts'
 import { NEW_SENSE, type useTranslationTarget } from '../useTranslationTarget.ts'
@@ -51,12 +51,13 @@ export function SenseOption({
   bare?: boolean
 }) {
   const m = useMessages(M)
+  const { unsure } = useMessages(UNSURE_LABEL)
   const gloss = senseGloss(graph, word, settings)
   return (
     <span className="sense-option">
       <span lang={word.lexeme.lang}>{senseTitle(graph, word)}</span>
       {graph.isUnregistered(word.lexeme.id) ? (
-        <span className="chip-pending">{m.unregistered}</span>
+        <span className="chip-pending">{graph.unsureWord(word.lexeme.id) ? unsure : m.unregistered}</span>
       ) : (
         !bare && (gloss ? <span className="chip-note">{gloss}</span> : <span className="chip-pending">{m.locked}</span>)
       )}

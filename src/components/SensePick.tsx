@@ -8,16 +8,18 @@ export function SensePick({
   mark,
   label,
   checked,
+  disabled,
   onChange,
 }: {
   mark: string
   label: string
   checked: boolean
+  disabled?: boolean
   onChange: (checked: boolean) => void
 }) {
   return (
     <label className="sense-pick" title={label}>
-      <input type="checkbox" aria-label={label} checked={checked} onChange={(e) => onChange(e.target.checked)} />
+      <input type="checkbox" aria-label={label} checked={checked} disabled={disabled} onChange={(e) => onChange(e.target.checked)} />
       <span className="sense-mark" aria-hidden="true">
         {mark}
       </span>

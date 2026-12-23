@@ -9,13 +9,14 @@ import { BookmarkTrail } from '../components/BookmarkTrail.tsx'
 import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
 import { ContentGraph } from '../../shared/graph.ts'
 import { parseExchangeFile } from '../../shared/exchange.ts'
+import { formKey } from '../../shared/placeholders.ts'
 import { paginate } from '../library.ts'
 import { ImportResult } from '../components/ImportResult.tsx'
 import { useImporter } from '../importer.ts'
 import { packLabel, type ContentPack } from '../contentPacks.ts'
 import { languageName } from '../../shared/languages.ts'
 import { defineMessages } from '../../shared/i18n.ts'
-import { existingIdsOf, PACK_PICK_KINDS, pickFromPack, remainingCounts, type PackPickKind } from '../../shared/packSelect.ts'
+import { addedItems, existingIdsOf, PACK_PICK_KINDS, pickFromPack, remainingCounts, type PackPickKind } from '../../shared/packSelect.ts'
 import type { Settings } from '../settings.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
 import { CARD_STATE_LABELS } from '../cardStatus.ts'
@@ -40,7 +41,10 @@ const M = defineMessages({
     add: (n: number) => `加入選取的（${n}）`,
     adding: '加入中…',
     empty: '這一類都已經在你的 Vault 裡了。',
-    hint: '只加你要的：選好後按「加入選取的」，加入的項目會從這裡消失。題目用到的卡會一起加入。',
+    added: '已加入',
+    sameWord: '卡庫已有這個詞',
+    addedHead: (n: number) => `已加入（${n}）`,
+    hint: '只加你要的：選好後按「加入選取的」，已加入的排在最底下，不能再選。題目用到的卡會一起加入。',
   },
   en: {
     back: '‹ Content packs',
@@ -61,15 +65,18 @@ const M = defineMessages({
     add: (n: number) => `Add selected (${n})`,
     adding: 'Adding…',
     empty: 'Everything here is already in your Vault.',
-    hint: 'Add only what you want: pick items and press “Add selected”; added items disappear from here. Cards used by a question come along.',
+    added: 'Added',
+    sameWord: 'Word already in library',
+    addedHead: (n: number) => `Added (${n})`,
+    hint: 'Add only what you want: pick items and press “Add selected”; added items move to the bottom and cannot be picked again. Cards used by a question come along.',
   },
-  id: { back: '‹ Paket konten', kinds: { senses: 'Kartu', symbols: 'Huruf / bunyi', questions: 'Soal' }, view: 'Tampilan', layout: 'Gaya daftar', layouts: { list: 'Daftar', grid: 'Kartu' }, selectWord: (word: string) => `Pilih ${word}`, previewTitle: (word: string) => `Kartu: ${word}`, previewNote: 'Pratinjau paket konten; tambahkan ke koleksi untuk mengedit.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · ') || 'Semua sudah ditambahkan', selectAll: 'Pilih semua', clearAll: 'Hapus pilihan', picked: (n: number) => `${n} dipilih`, add: (n: number) => `Tambahkan pilihan (${n})`, adding: 'Menambahkan…', empty: 'Semua item di sini sudah ada di Vault.', hint: 'Pilih item lalu tekan “Tambahkan pilihan”. Kartu yang digunakan soal ikut ditambahkan.' },
-  ko: { back: '‹ 콘텐츠 팩', kinds: { senses: '카드', symbols: '문자 / 발음', questions: '문제' }, view: '보기', layout: '목록 형식', layouts: { list: '목록', grid: '카드' }, selectWord: (word: string) => `${word} 선택`, previewTitle: (word: string) => `카드: ${word}`, previewNote: '콘텐츠 팩 미리보기입니다. 보관함에 추가한 후 편집할 수 있습니다.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · ') || '모두 추가됨', selectAll: '모두 선택', clearAll: '선택 지우기', picked: (n: number) => `${n}개 선택됨`, add: (n: number) => `선택 항목 추가 (${n})`, adding: '추가 중…', empty: '이 항목은 모두 Vault에 있습니다.', hint: '항목을 선택하고 “선택 항목 추가”를 누르세요. 문제에 연결된 카드도 함께 추가됩니다.' },
+  id: { back: '‹ Paket konten', kinds: { senses: 'Kartu', symbols: 'Huruf / bunyi', questions: 'Soal' }, view: 'Tampilan', layout: 'Gaya daftar', layouts: { list: 'Daftar', grid: 'Kartu' }, selectWord: (word: string) => `Pilih ${word}`, previewTitle: (word: string) => `Kartu: ${word}`, previewNote: 'Pratinjau paket konten; tambahkan ke koleksi untuk mengedit.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · ') || 'Semua sudah ditambahkan', selectAll: 'Pilih semua', clearAll: 'Hapus pilihan', picked: (n: number) => `${n} dipilih`, add: (n: number) => `Tambahkan pilihan (${n})`, adding: 'Menambahkan…', empty: 'Semua item di sini sudah ada di Vault.', added: 'Ditambahkan', sameWord: 'Kata sudah ada di koleksi', addedHead: (n: number) => `Ditambahkan (${n})`, hint: 'Pilih item lalu tekan “Tambahkan pilihan”. Item yang sudah ditambahkan berada di bagian bawah dan tidak dapat dipilih. Kartu yang digunakan soal ikut ditambahkan.' },
+  ko: { back: '‹ 콘텐츠 팩', kinds: { senses: '카드', symbols: '문자 / 발음', questions: '문제' }, view: '보기', layout: '목록 형식', layouts: { list: '목록', grid: '카드' }, selectWord: (word: string) => `${word} 선택`, previewTitle: (word: string) => `카드: ${word}`, previewNote: '콘텐츠 팩 미리보기입니다. 보관함에 추가한 후 편집할 수 있습니다.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · ') || '모두 추가됨', selectAll: '모두 선택', clearAll: '선택 지우기', picked: (n: number) => `${n}개 선택됨`, add: (n: number) => `선택 항목 추가 (${n})`, adding: '추가 중…', empty: '이 항목은 모두 Vault에 있습니다.', added: '추가됨', sameWord: '보관함에 있는 단어', addedHead: (n: number) => `추가됨 (${n})`, hint: '항목을 선택하고 “선택 항목 추가”를 누르세요. 추가된 항목은 맨 아래에 있으며 다시 선택할 수 없습니다. 문제에 연결된 카드도 함께 추가됩니다.' },
 })
 
 type Item = Record<string, unknown> & { id: string }
 
-/** 一個內容包的整頁檢視：右邊小側欄切換卡片／字母／題目，勾選要的再加入；加入的會從清單消失。 */
+/** 一個內容包的整頁檢視：右邊小側欄切換卡片／字母／題目，勾選要的再加入；已加入的排在最底下、不能勾選。 */
 export function PackDetail({
   pack,
   snapshot,
@@ -105,6 +112,8 @@ export function PackDetail({
   const kinds = PACK_PICK_KINDS.filter((k) => Array.isArray(pack.data[k]) && (pack.data[k] as unknown[]).length)
   const [kind, setKind] = useState<PackPickKind>(kinds[0] ?? 'senses')
   const items = left[kind] as Item[]
+  const added = useMemo(() => addedItems(pack.data, existing), [pack, existing])
+  const addedHere = added[kind] as Item[]
   const key = (k: PackPickKind, id: string) => `${k}:${id}`
   // 只算還在清單裡的
   const pickedNow = PACK_PICK_KINDS.flatMap((k) => (left[k] as Item[]).filter((i) => picked.has(key(k, i.id))).map((i) => [k, i.id] as const))
@@ -115,6 +124,17 @@ export function PackDetail({
     for (const l of (pack.data.lexemes as Item[] | undefined) ?? []) map.set(l.id, { form: String(l.form), lang: String(l.lang) })
     return map
   }, [pack])
+
+  // 卡庫裡同一個寫法、但不是從這個內容包來的詞（id 不同，意思可能也不同）：只提示，仍可加入
+  const ownForms = useMemo(() => {
+    const own = snapshot.content
+    const graph = new ContentGraph(own)
+    return new Set(own.lexemes.filter((l) => !graph.isUnregistered(l.id)).map((l) => `${l.lang}:${formKey(l.form)}`))
+  }, [snapshot])
+  const sameWord = (lexemeId: string) => {
+    const lex = lexemeForm.get(lexemeId)
+    return !!lex && !existing.lexemes.has(lexemeId) && ownForms.has(`${lex.lang}:${formKey(lex.form)}`)
+  }
 
   const setMany = (ids: string[], on: boolean) =>
     setPicked((prev) => {
@@ -142,7 +162,8 @@ export function PackDetail({
   }
 
   const row = (item: Item) => {
-    const on = picked.has(key(kind, item.id))
+    const isAdded = existing[kind].has(item.id)
+    const on = !isAdded && picked.has(key(kind, item.id))
     let title: string
     let lang: string | undefined
     let detail: string | undefined
@@ -161,16 +182,17 @@ export function PackDetail({
       detail = Array.isArray(item.options) ? (item.options as string[]).join(' / ') : (item.answer as string | undefined)
     }
     return (
-      <li key={item.id} className={on ? 'pack-item picked' : 'pack-item'}>
+      <li key={item.id} className={isAdded ? 'pack-item is-added' : on ? 'pack-item picked' : 'pack-item'}>
         <label>
-          <input type="checkbox" checked={on} onChange={() => setMany([item.id], !on)} />
+          <input type="checkbox" checked={on} disabled={isAdded} onChange={() => setMany([item.id], !on)} />
           <span className="pack-item-body">
             <span className="pack-item-title" lang={lang}>
               {title}
               {lang && <span className="badge">{languageName(lang)}</span>}
+              {kind === 'senses' && !isAdded && sameWord(String(item.lexemeId)) && <span className="badge">{m.sameWord}</span>}
             </span>
             {detail && <span className="muted small">{detail}</span>}
-            {kind === 'senses' && packGraph && packGraph.missing(item.id, settings.systemLang).length > 0 && <span className="state-chip locked">{stateLabels.locked}</span>}
+            {isAdded ? <span className="state-chip">{m.added}</span> : kind === 'senses' && packGraph && packGraph.missing(item.id, settings.systemLang).length > 0 && <span className="state-chip locked">{stateLabels.locked}</span>}
           </span>
         </label>
       </li>
@@ -179,7 +201,8 @@ export function PackDetail({
 
   const cardGroups = new Map<string, Item[]>()
   if (kind === 'senses') {
-    for (const item of items) {
+    // 還有沒加入的意思的詞在前，整個詞都加入的在最後；同一個詞的意思照原本編號
+    for (const item of [...items, ...addedHere]) {
       const id = String(item.lexemeId)
       const group = cardGroups.get(id) ?? []
       group.push(item)
@@ -197,12 +220,13 @@ export function PackDetail({
   }
   const cards = packGraph && (cardPages[cardPageIndex] ?? []).map(([lexemeId, remaining]) => {
     const lexeme = packGraph.lexeme(lexemeId)
-    const senses = remaining.map((item) => packGraph.sense(item.id)).filter((sense) => sense !== undefined)
+    const shown = new Set(remaining.map((item) => item.id))
+    const senses = packGraph.sensesOf(lexemeId).filter((sense) => shown.has(sense.id))
     if (!lexeme || !senses.length) return null
-    return <LibraryWordCard key={lexemeId} graph={packGraph} lexeme={lexeme} senses={senses} total={packGraph.sensesOf(lexemeId).length}
+    return <LibraryWordCard key={lexemeId} disabled={existing.senses} extra={sameWord(lexemeId) ? m.sameWord : undefined} graph={packGraph} lexeme={lexeme} senses={senses} total={packGraph.sensesOf(lexemeId).length}
       selected={selectedSenses} onSelect={setMany} onOpen={(senseId) => setTrail(startTrail({ lexemeId, ...(senseId ? { senseId, only: true } : {}) }))}
       showLang={settings.langs.length > 1} settings={settings}
-      badge={(sense) => packGraph.missing(sense.id, settings.systemLang).length > 0 ? <span className="card-badges"><span className="state-chip locked" title={stateLabels.locked}>{stateLabels.locked}</span></span> : null} />
+      badge={(sense) => existing.senses.has(sense.id) ? <span className="card-badges"><span className="state-chip added" title={m.added}>{m.added}</span></span> : packGraph.missing(sense.id, settings.systemLang).length > 0 ? <span className="card-badges"><span className="state-chip locked" title={stateLabels.locked}>{stateLabels.locked}</span></span> : null} />
   })
 
   return (
@@ -249,10 +273,17 @@ export function PackDetail({
               )}
             </button>
           </div>
-          {items.length ? (kind === 'senses' && layout === 'grid' ? <>
+          {!items.length && <p className="muted pack-empty">{m.empty}</p>}
+          {items.length + addedHere.length > 0 && (kind === 'senses' && layout === 'grid' ? <>
             <ul className="library-list grid pack-card-grid">{cards}</ul>
             <Pager index={cardPageIndex} total={cardPages.length} onGo={goToCards} />
-          </> : <ul className="pack-items">{items.map(row)}</ul>) : <p className="muted pack-empty">{m.empty}</p>}
+          </> : <>
+            {items.length > 0 && <ul className="pack-items">{items.map(row)}</ul>}
+            {addedHere.length > 0 && <>
+              <h3 className="pack-added-head">{m.addedHead(addedHere.length)}</h3>
+              <ul className="pack-items">{addedHere.map(row)}</ul>
+            </>}
+          </>)}
         </section>
         <aside className="pack-side" aria-label={m.view}>
           {kinds.map((k) => (

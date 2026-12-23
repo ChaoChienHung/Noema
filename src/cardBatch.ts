@@ -3,7 +3,7 @@
  * 讓使用者逐張、逐條關係決定，最後組成一份 Draft 送 /api/import（不另開寫入入口）。
  * 規則見 docs/design/card-library-design.md〈AI 新增單字〉：
  * - 同一批裡有的詞 → 預設連到這批的卡；
- * - 卡庫完全同字、只有一個意思 → 預設連過去；多個意思 → 要使用者選（沒選就不連）；
+ * - 卡庫完全同字、只有一個意思 → 預設連過去；多個意思 → 使用者可以選，沒選就先連上、標「待確認」；
  * - 寫法相近或沒有 → 預設新增（新增的另一端是沒有定義、已鎖定的卡）。
  */
 import { matchForm, type AiCard, type FormMatch } from '../shared/cardBridge.ts'
@@ -16,8 +16,8 @@ export type LinkChoice =
   | { kind: 'existing'; senseId: string }
   | { kind: 'batch'; index: number }
   | { kind: 'new' }
-  /** 卡庫有好幾個同字的意思，還沒選 */
-  | { kind: 'pick' }
+  /** 卡庫有好幾個同字的意思，還沒選：待確認 */
+  | { kind: 'unsure' }
   | { kind: 'skip' }
 
 export interface BatchLink {
@@ -44,7 +44,7 @@ export function batchIndexOf(cards: AiCard[], lang: string, cardLang: string, fo
 export function defaultChoice(match: FormMatch, batchIndex: number): LinkChoice {
   if (batchIndex >= 0) return { kind: 'batch', index: batchIndex }
   if (match.exact.length === 1) return { kind: 'existing', senseId: match.exact[0].sense.id }
-  if (match.exact.length > 1) return { kind: 'pick' }
+  if (match.exact.length > 1) return { kind: 'unsure' }
   return { kind: 'new' }
 }
 
@@ -72,7 +72,9 @@ export interface BatchDraft {
   senseIds: (string | undefined)[]
   /** 新增的另一端（沒有定義、已鎖定的卡）幾張 */
   placeholders: number
-  /** 因為連到沒收下的卡、或還沒選而略過的關係 */
+  /** 待確認的關係（另一端有好幾個意思，還沒選） */
+  unsure: number
+  /** 因為連到沒收下的卡而略過的關係 */
   skipped: number
 }
 
@@ -102,6 +104,7 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
     return id
   })
   let placeholders = 0
+  let unsure = 0
   let skipped = 0
   // 同一個寫法只新增一次（例：兩張卡都說同義詞是同一個新詞）
   const created = new Map<string, string | undefined>()
@@ -121,6 +124,10 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
         }
         to = created.get(key)
       }
+      else if (c.kind === 'unsure') {
+        to = resolveTarget(graph, draft, { kind: 'unsure', lang: link.lang, form: link.form }, 'ai')
+        if (to) unsure++
+      }
       if (c.kind === 'skip') continue
       if (!to) {
         skipped++
@@ -129,5 +136,5 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
       relate(graph, draft, from, link.kind, to)
     }
   })
-  return { draft, senseIds, placeholders, skipped }
+  return { draft, senseIds, placeholders, unsure, skipped }
 }

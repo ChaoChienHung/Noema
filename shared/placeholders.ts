@@ -6,7 +6,8 @@
  * - 記憶體裡它和一般的詞一樣（ContentData 裡有詞、意思、關係），圖與推薦照常用；卡庫不列它。
  * - Vault 不替它建詞檔：存在連到它的那個詞的檔裡（`links`：意思、關係、語言、拼法），讀 Vault 時再還原。
  * - 註冊：新增一個同語言、同拼法的詞時，連到它的關係全部接到新詞（新詞只有一個意思時自動，見 adoptPlaceholders；
- *   有好幾個意思時由使用者選，見 adoptPlaceholder）。
+ *   有好幾個意思時由使用者逐條選，見 adoptPlaceholder）。
+ * - 待確認：同拼法已經有註冊的詞、而且有好幾個意思，不知道要接哪一個。不另外存狀態，由圖推導（ContentGraph.unsureWord）。
  * 設計見 docs/design/placeholder-card-storage-design.md；規則在 docs/specs/vault-spec.md。
  */
 import { AUTO_TAGS } from './tags.ts'
@@ -267,9 +268,17 @@ export function adoptPlaceholders(content: ContentData): { content: ContentData;
   return { content: repoint(content, moves), adopted: moves.size }
 }
 
-/** 使用者選了意思：把連到某個未註冊詞的關係全部改接到 senseId，未註冊的詞拿掉。 */
-export function adoptPlaceholder(content: ContentData, placeholderSenseId: string, senseId: string): ContentData {
-  return repoint(content, new Map([[placeholderSenseId, senseId]]))
+/** 使用者選了意思：把連到某個未註冊詞的關係改接到 senseId。有給 only 時只接那一條；沒有關係連著時未註冊的詞拿掉。 */
+export function adoptPlaceholder(content: ContentData, placeholderSenseId: string, senseId: string, only?: SenseRelation): ContentData {
+  const moves = new Map([[placeholderSenseId, senseId]])
+  if (!only) return repoint(content, moves)
+  const key = relationKey(only.from, only.type, only.to)
+  const rest = content.relations.filter(
+    (r) => (r.from === placeholderSenseId || r.to === placeholderSenseId) && relationKey(r.from, r.type, r.to) !== key,
+  )
+  if (!rest.length) return repoint(content, moves)
+  const next = repoint({ ...content, relations: content.relations.filter((r) => !rest.includes(r)) }, moves)
+  return { ...next, lexemes: content.lexemes, senses: content.senses, relations: [...next.relations, ...rest] }
 }
 
 /** 把關係的一端從 from 改成 to（去掉重複與連到自己），並拿掉被取代的未註冊詞與它的意思 */
@@ -294,7 +303,7 @@ function repoint(content: ContentData, moves: ReadonlyMap<string, string>): Cont
   }
 }
 
-/** 某個已註冊的詞同拼法、還沒接上的未註冊詞（畫面用：多義詞時讓使用者選要接到哪個意思） */
+/** 某個已註冊的詞同拼法、還沒接上的未註冊詞（畫面用：多義詞時讓使用者逐條選要接到哪個意思） */
 export function pendingPlaceholdersFor(content: ContentData, lexeme: Lexeme): Lexeme[] {
   const unregistered = unregisteredIds(content)
   if (unregistered.has(lexeme.id)) return []

@@ -31,6 +31,14 @@ export function senseGloss(graph: ContentGraph, w: WordSense, settings: Settings
   )
 }
 
+/** 關係的另一端有好幾個意思、還沒選是哪一個（ContentGraph.unsureWord） */
+export const UNSURE_LABEL = defineMessages<{ unsure: string }>({
+  'zh-Hant': { unsure: '待確認' },
+  en: { unsure: 'To confirm' },
+  id: { unsure: 'Perlu dikonfirmasi' },
+  ko: { unsure: '확인 필요' },
+})
+
 export const RELATION_LABELS = defineMessages<Record<RelationKind, string>>({
   'zh-Hant': { synonym: '同義', translation: '翻譯', family: '同詞族', antonym: '反義', contrast: '容易混淆' },
   en: { synonym: 'Synonym', translation: 'Translation', family: 'Word family', antonym: 'Antonym', contrast: 'Easily confused' },

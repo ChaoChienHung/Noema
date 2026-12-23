@@ -32,8 +32,11 @@ export interface Draft {
 
 export const emptyDraft = (): Draft => ({ lexemes: [], senses: [], relations: [] })
 
-/** 關係的另一端：現有的詞義，或當場新增的詞（新的詞義，還沒有定義，是一張已鎖定的卡）。 */
-export type Target = { kind: 'existing'; senseId: string } | { kind: 'new'; lang: string; form: string }
+/**
+ * 關係的另一端：現有的詞義，或當場新增的詞（新的詞義，還沒有定義，是一張已鎖定的卡），
+ * 或待確認（卡庫有這個詞但有好幾個意思，先連上，之後由使用者選）。
+ */
+export type Target = { kind: 'existing'; senseId: string } | { kind: 'new' | 'unsure'; lang: string; form: string }
 
 /**
  * 加一個新的詞義。同一語言已經有寫法相同的詞時接在它底下（一詞多義），否則建立新詞。
@@ -101,6 +104,7 @@ export function addSense(
  * 關係的另一端要接到哪個詞義：現有的直接用。
  * 新的：卡庫裡還沒有這個拼法時，建成未註冊的詞（id 由語言＋拼法推出，不進卡庫，之後新增它就自動接上）；
  * 已經有未註冊的同拼法詞就直接接它；已經有註冊的同拼法詞時，照舊在它底下加一個新的（鎖定的）意思。
+ * 待確認：一律接到同拼法的未註冊詞，不加新的意思（shared/placeholders.ts）。
  */
 export function resolveTarget(graph: ContentGraph, draft: Draft, target: Target, source: Source = 'manual'): string | undefined {
   if (target.kind === 'existing') return target.senseId
@@ -108,9 +112,13 @@ export function resolveTarget(graph: ContentGraph, draft: Draft, target: Target,
   if (!text) return undefined
   const same = graph.lexemesByForm(target.lang, text)
   const { lexemeId, senseId } = placeholderIds(target.lang, text)
-  if (same.some((l) => l.id === lexemeId) || draft.senses.some((s) => s.id === senseId)) return senseId
+  const waiting = same.find((l) => graph.isUnregistered(l.id))
+  const registered = same.filter((l) => l !== waiting)
+  if (waiting && (target.kind === 'unsure' || !registered.length)) return graph.sensesOf(waiting.id)[0]?.id
+  if (registered.some((l) => l.id === lexemeId)) return target.kind === 'new' ? senseId : undefined
+  if ((target.kind === 'unsure' || !registered.length) && draft.senses.some((s) => s.id === senseId)) return senseId
   const registeredInDraft = draft.lexemes.some((l) => l.lang === target.lang && l.form.toLowerCase() === text.toLowerCase())
-  if (same.length || registeredInDraft) return addSense(graph, draft, target.lang, text, { source })
+  if (target.kind === 'new' && (registered.length || registeredInDraft)) return addSense(graph, draft, target.lang, text, { source })
   draft.lexemes.push({ id: lexemeId, lang: target.lang, form: text })
   draft.senses.push({ id: senseId, lexemeId, examples: [], source })
   return senseId

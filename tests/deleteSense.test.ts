@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
+import { placeholderIds, unregisteredIds } from '../shared/placeholders.ts'
 import { Vault } from '../server/vault.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
@@ -57,7 +58,7 @@ describe('刪除一個意思', () => {
     expect((await vault.loadContent()).senses).toHaveLength(4)
   })
 
-  it('刪掉一個意思：兩端的關係、進度一起刪，詞和其他意思保留，題目拿掉參照', async () => {
+  it('詞還有其他意思：這個意思的關係、進度一起刪，詞和其他意思保留，題目拿掉參照', async () => {
     expect((await post('/api/senses/delete', { senseId: 's.besar' })).status).toBe(200)
     const content = await vault.loadContent()
     expect(content.senses.map((s) => s.id).sort()).toEqual(['s.besar.2', 's.da', 's.kecil'])
@@ -67,10 +68,21 @@ describe('刪除一個意思', () => {
     expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['s.kecil'])
   })
 
-  it('刪掉詞的最後一個意思：詞也一起刪', async () => {
+  it('刪掉詞的最後一個意思：詞也一起刪，關係留給同拼法的未註冊詞；重新新增就接回來', async () => {
     const res = await post('/api/senses/delete', { senseId: 's.kecil' })
-    expect(((await res.json()) as { impact: { lexemeDeleted: boolean } }).impact.lexemeDeleted).toBe(true)
-    expect((await vault.loadContent()).lexemes.filter((l) => l.lang === 'id').map((l) => l.id)).toEqual(['l.id.besar'])
+    expect(((await res.json()) as { impact: Record<string, unknown> }).impact).toMatchObject({ lexemeDeleted: true, relations: 0, relationsKept: 1, reviewStates: 1 })
+    const after = await vault.loadContent()
+    const ph = placeholderIds('id', 'kecil')
+    expect(after.lexemes.filter((l) => l.lang === 'id').map((l) => l.id).sort()).toEqual([ph.lexemeId, 'l.id.besar'].sort())
+    expect([...unregisteredIds(after)]).toEqual([ph.lexemeId])
+    expect(after.relations.filter((r) => r.type === 'antonym').map((r) => [r.from, r.to].sort())).toEqual([['s.besar', ph.senseId].sort()])
+    expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['s.besar'])
+
+    const again = await post('/api/import', { file: { format: 'noema', version: 2, lexemes: [lex('l.new', 'id', 'Kecil')], senses: [{ id: 's.new', lexemeId: 'l.new', definitionTranslations: { 'zh-Hant': '小' } }] } })
+    expect(again.status).toBe(200)
+    const back = await vault.loadContent()
+    expect(unregisteredIds(back).size).toBe(0)
+    expect(back.relations.filter((r) => r.type === 'antonym').map((r) => [r.from, r.to].sort())).toEqual([['s.besar', 's.new']])
   })
 
   it('找不到的意思回 404', async () => {
@@ -81,7 +93,7 @@ describe('刪除一個意思', () => {
     const dry = (await (await post('/api/senses/delete-many', { senseIds: ['s.besar', 's.besar.2', 's.kecil'], dryRun: true })).json()) as {
       impact: Record<string, unknown>
     }
-    expect(dry.impact).toMatchObject({ lexemesDeleted: 2, relations: 2, reviewStates: 2, questions: 1 })
+    expect(dry.impact).toMatchObject({ lexemesDeleted: 2, relations: 0, relationsKept: 2, reviewStates: 2, questions: 1 })
     expect((await vault.loadContent()).senses).toHaveLength(4)
 
     expect((await post('/api/senses/delete-many', { senseIds: ['s.besar', 's.nope'] })).status).toBe(404)
@@ -89,8 +101,9 @@ describe('刪除一個意思', () => {
 
     expect((await post('/api/senses/delete-many', { senseIds: ['s.besar', 's.besar.2', 's.kecil'] })).status).toBe(200)
     const content = await vault.loadContent()
-    expect(content.lexemes.map((l) => l.id)).toEqual(['l.zh.da'])
-    expect(content.relations).toHaveLength(0)
+    // 兩個詞都刪了，彼此的關係也留著（重新新增時接回）
+    expect(content.lexemes.map((l) => l.id).sort()).toEqual(['l.zh.da', placeholderIds('id', 'besar').lexemeId, placeholderIds('id', 'kecil').lexemeId].sort())
+    expect(content.relations).toHaveLength(2)
     expect(content.questions[0].senseIds).toEqual([])
     expect(await vault.loadProgress()).toHaveLength(0)
   })

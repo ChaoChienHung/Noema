@@ -1,6 +1,6 @@
 /**
  * 補充用法的關係（同義、反義、容易混淆、翻譯）：AI 只給詞，這裡接到卡庫裡已有的詞，沒有的建成未註冊的詞。
- * 同一個寫法有好幾個意思時猜不出要接哪一個，略過並回報（讓使用者自己連）。
+ * 同一個寫法有好幾個意思時猜不出要接哪一個，先連上並標「待確認」，由使用者到那個詞的卡上選。
  * 全部組成一份 Draft，和補上的用法、例句一起送 /api/import。
  */
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
@@ -14,7 +14,7 @@ export interface EnrichLink {
   form: string
   /** 卡庫裡已有的詞義；沒有時是新建的未註冊詞 */
   existing?: string
-  /** 同寫法有好幾個意思，沒有接 */
+  /** 同寫法有好幾個意思：待確認 */
   ambiguous?: boolean
 }
 
@@ -43,12 +43,11 @@ export function enrichLinks(graph: ContentGraph, item: SenseEnrichment, systemLa
   return links
 }
 
-/** 把要加的關係組成 Draft；有好幾個意思的寫法略過 */
+/** 把要加的關係組成 Draft；有好幾個意思的寫法接成待確認 */
 export function enrichRelationsDraft(graph: ContentGraph, links: readonly EnrichLink[]): Draft {
   const draft = emptyDraft()
   for (const link of links) {
-    if (link.ambiguous) continue
-    const to = link.existing ?? resolveTarget(graph, draft, { kind: 'new', lang: link.lang, form: link.form }, 'ai')
+    const to = link.existing ?? resolveTarget(graph, draft, { kind: link.ambiguous ? 'unsure' : 'new', lang: link.lang, form: link.form }, 'ai')
     if (to) relate(graph, draft, link.senseId, link.kind, to)
   }
   return draft
