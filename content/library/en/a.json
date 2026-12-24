@@ -1,0 +1,4150 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.0cb0410811d6cf",
+      "lang": "en",
+      "form": "antithetical",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 anti-（相反）+ tithenai（放置）。"
+    },
+    {
+      "id": "en.notes.4007dbc20a2df1",
+      "lang": "en",
+      "form": "amenable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 amener（帶領）+ -able（能……的），即「可被引導的」。"
+    },
+    {
+      "id": "en.notes.4862e28f4944be",
+      "lang": "en",
+      "form": "ameliorate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 ad-（趨向）+ melior（更好）。"
+    },
+    {
+      "id": "en.notes.5a6e8c3572f806",
+      "lang": "en",
+      "form": "abstain",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 abs-（離開）+ tenere（握持），即「克制不碰」。"
+    },
+    {
+      "id": "en.notes.5a98246229ed79",
+      "lang": "en",
+      "form": "apocryphal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 apo-（離開）+ kryptein（隱藏），原指來源不明的經書。"
+    },
+    {
+      "id": "en.notes.9fda82939b1ca2",
+      "lang": "en",
+      "form": "avaricious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 avere（渴望）→ avaritia（貪婪）。"
+    },
+    {
+      "id": "en.notes.b5619163b4e32c",
+      "lang": "en",
+      "form": "aberration",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 ab-（離開）+ errare（遊蕩、偏離）。"
+    },
+    {
+      "id": "en.notes.b82795824ccf54",
+      "lang": "en",
+      "form": "ascetic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 askein（鍛鍊、苦修）→ askētēs（修行者）。"
+    },
+    {
+      "id": "en.notes.c4e64f20b53926",
+      "lang": "en",
+      "form": "amalgam",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "中世紀拉丁文 amalgama（汞合金），可能源自希臘文 malagma（軟膏）。"
+    },
+    {
+      "id": "en.notes.d01ca88f22948e",
+      "lang": "en",
+      "form": "abstruse",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 abs-（離開）+ trudere（推），即「推藏起來的」。"
+    },
+    {
+      "id": "en.notes.e06906f406e485",
+      "lang": "en",
+      "form": "auspicious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 avis（鳥）+ specere（看），源自古羅馬以觀察鳥類占卜。"
+    },
+    {
+      "id": "en.notes.e613f005cb5fc3",
+      "lang": "en",
+      "form": "apathetic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 a-（無）+ pathos（情感）。"
+    },
+    {
+      "id": "en.gre.aberrant",
+      "lang": "en",
+      "form": "aberrant",
+      "etymology": "拉丁文 ab-（離開）+ errare（遊蕩、偏離）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.accolade",
+      "lang": "en",
+      "form": "accolade",
+      "etymology": "拉丁文 ad-（向）+ collum（頸），原指授予騎士時的擁抱。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.acerbic",
+      "lang": "en",
+      "form": "acerbic",
+      "etymology": "拉丁文 acerbus（苦澀、尖酸）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.acrimony",
+      "lang": "en",
+      "form": "acrimony",
+      "etymology": "拉丁文 acer（尖銳）→ acrimonia（尖刻）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.adamant",
+      "lang": "en",
+      "form": "adamant",
+      "etymology": "希臘文 adamas（無法征服的、最堅硬的物質）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.admonish",
+      "lang": "en",
+      "form": "admonish",
+      "etymology": "拉丁文 ad-（向）+ monere（警告）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.admonitory",
+      "lang": "en",
+      "form": "admonitory",
+      "etymology": "拉丁文 admonere（告誡）+ -ory（形容詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.aesthete",
+      "lang": "en",
+      "form": "aesthete",
+      "etymology": "希臘文 aisthētēs（感知者）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.aesthetic",
+      "lang": "en",
+      "form": "aesthetic",
+      "etymology": "希臘文 aisthētikos（感知的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ambiguous",
+      "lang": "en",
+      "form": "ambiguous",
+      "etymology": "拉丁文 ambi-（兩邊）+ agere（驅動）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ambivalent",
+      "lang": "en",
+      "form": "ambivalent",
+      "etymology": "拉丁文 ambi-（兩者）+ valere（有力量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.amorphous",
+      "lang": "en",
+      "form": "amorphous",
+      "etymology": "希臘文 a-（無）+ morphē（形狀）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.anomalous",
+      "lang": "en",
+      "form": "anomalous",
+      "etymology": "希臘文 an-（不）+ homalos（平整、規則）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.anomaly",
+      "lang": "en",
+      "form": "anomaly",
+      "etymology": "希臘文 an-（不）+ homalos（平整、規則）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.antipathy",
+      "lang": "en",
+      "form": "antipathy",
+      "etymology": "希臘文 anti-（反對）+ pathos（情感）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apathy",
+      "lang": "en",
+      "form": "apathy",
+      "etymology": "希臘文 a-（無）+ pathos（情感）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.appease",
+      "lang": "en",
+      "form": "appease",
+      "etymology": "古法文 a-（使）+ pais（和平）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arbitrary",
+      "lang": "en",
+      "form": "arbitrary",
+      "etymology": "拉丁文 arbiter（裁決者），即「任由裁決者決定的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arcane",
+      "lang": "en",
+      "form": "arcane",
+      "etymology": "拉丁文 arca（箱子）→ arcanus（隱藏的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arduous",
+      "lang": "en",
+      "form": "arduous",
+      "etymology": "拉丁文 arduus（陡峭的、艱難的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.artful",
+      "lang": "en",
+      "form": "artful",
+      "etymology": "art（技藝）+ -ful（充滿……的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.askance",
+      "lang": "en",
+      "form": "askance",
+      "etymology": "來源不明，十六世紀起見於英文，原指「斜著（看）」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.audacious",
+      "lang": "en",
+      "form": "audacious",
+      "etymology": "拉丁文 audere（敢於）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.audacity",
+      "lang": "en",
+      "form": "audacity",
+      "etymology": "拉丁文 audere（敢於）+ -ity（名詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.austere",
+      "lang": "en",
+      "form": "austere",
+      "etymology": "希臘文 austēros（乾澀的、嚴厲的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.aboveboard",
+      "lang": "en",
+      "form": "aboveboard",
+      "etymology": "above（在上）+ board（桌面），指玩牌時手放在桌面上不作弊。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.abysmal",
+      "lang": "en",
+      "form": "abysmal",
+      "etymology": "希臘文 abyssos（無底的）→ abyss（深淵）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.acme",
+      "lang": "en",
+      "form": "acme",
+      "etymology": "希臘文 akmē（頂點）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.advocate",
+      "lang": "en",
+      "form": "advocate",
+      "etymology": "拉丁文 ad-（向）+ vocare（呼喚）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.affable",
+      "lang": "en",
+      "form": "affable",
+      "etymology": "拉丁文 ad-（向）+ fari（說話），即「容易攀談的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.affluent",
+      "lang": "en",
+      "form": "affluent",
+      "etymology": "拉丁文 ad-（向）+ fluere（流），即「財富湧入的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.altruism",
+      "lang": "en",
+      "form": "altruism",
+      "etymology": "拉丁文 alter（他人）→ 法文 altruisme。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.amiable",
+      "lang": "en",
+      "form": "amiable",
+      "etymology": "拉丁文 amicus（朋友）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.amply",
+      "lang": "en",
+      "form": "amply",
+      "etymology": "拉丁文 amplus（寬大的）+ -ly。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.amuck",
+      "lang": "en",
+      "form": "amuck",
+      "etymology": "馬來文 amuk（瘋狂攻擊）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.analogous",
+      "lang": "en",
+      "form": "analogous",
+      "etymology": "希臘文 ana-（依照）+ logos（比例）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.animosity",
+      "lang": "en",
+      "form": "animosity",
+      "etymology": "拉丁文 animus（心靈、敵意）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.antedate",
+      "lang": "en",
+      "form": "antedate",
+      "etymology": "拉丁文 ante-（在前）+ date（日期）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.antiquated",
+      "lang": "en",
+      "form": "antiquated",
+      "etymology": "拉丁文 antiquus（古老的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apex",
+      "lang": "en",
+      "form": "apex",
+      "etymology": "拉丁文 apex（頂端、尖端）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.aphorism",
+      "lang": "en",
+      "form": "aphorism",
+      "etymology": "希臘文 aphorizein（定義、劃界）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.aphoristic",
+      "lang": "en",
+      "form": "aphoristic",
+      "etymology": "aphorism（格言）+ -ic（形容詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.appreciable",
+      "lang": "en",
+      "form": "appreciable",
+      "etymology": "拉丁文 appretiare（估價）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apprehension",
+      "lang": "en",
+      "form": "apprehension",
+      "etymology": "拉丁文 ad-（向）+ prehendere（抓住）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.archaic",
+      "lang": "en",
+      "form": "archaic",
+      "etymology": "希臘文 arkhaios（古老的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ascendancy",
+      "lang": "en",
+      "form": "ascendancy",
+      "etymology": "拉丁文 ad-（向）+ scandere（攀登）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ascribe",
+      "lang": "en",
+      "form": "ascribe",
+      "etymology": "拉丁文 ad-（向）+ scribere（寫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.assail",
+      "lang": "en",
+      "form": "assail",
+      "etymology": "拉丁文 ad-（向）+ salire（跳躍）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.assuage",
+      "lang": "en",
+      "form": "assuage",
+      "etymology": "拉丁文 ad-（向）+ suavis（甜美、溫和）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.augment",
+      "lang": "en",
+      "form": "augment",
+      "etymology": "拉丁文 augere（增加）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.autonomously",
+      "lang": "en",
+      "form": "autonomously",
+      "etymology": "希臘文 autos（自己）+ nomos（法律）+ -ly。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.avarice",
+      "lang": "en",
+      "form": "avarice",
+      "etymology": "拉丁文 avarus（貪婪的）← avere（渴望）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.avert",
+      "lang": "en",
+      "form": "avert",
+      "etymology": "拉丁文 ab-（離開）+ vertere（轉）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.avid",
+      "lang": "en",
+      "form": "avid",
+      "etymology": "拉丁文 avidus（渴望的）← avere。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.abjure",
+      "lang": "en",
+      "form": "abjure",
+      "etymology": "拉丁文 ab-（離開）+ jurare（發誓）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.abrogate",
+      "lang": "en",
+      "form": "abrogate",
+      "etymology": "拉丁文 ab-（離開）+ rogare（提案）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.adjudicate",
+      "lang": "en",
+      "form": "adjudicate",
+      "etymology": "拉丁文 ad-（向）+ judicare（審判）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.afford",
+      "lang": "en",
+      "form": "afford",
+      "etymology": "古英文 geforthian（促進、完成）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.alacrity",
+      "lang": "en",
+      "form": "alacrity",
+      "etymology": "拉丁文 alacer（活潑的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.anachronism",
+      "lang": "en",
+      "form": "anachronism",
+      "etymology": "希臘文 ana-（向後）+ khronos（時間）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.anathema",
+      "lang": "en",
+      "form": "anathema",
+      "etymology": "希臘文 anathema（奉獻之物、受詛咒之物）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.anemic",
+      "lang": "en",
+      "form": "anemic",
+      "etymology": "希臘文 an-（無）+ haima（血）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.anodyne",
+      "lang": "en",
+      "form": "anodyne",
+      "etymology": "希臘文 an-（無）+ odynē（疼痛）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.antic",
+      "lang": "en",
+      "form": "antic",
+      "etymology": "義大利文 antico（古老的），指羅馬遺跡中的怪誕圖像。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.aplomb",
+      "lang": "en",
+      "form": "aplomb",
+      "etymology": "法文 à plomb（依鉛垂線），即「垂直穩定」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apogee",
+      "lang": "en",
+      "form": "apogee",
+      "etymology": "希臘文 apo-（遠離）+ gē（地球）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apostate",
+      "lang": "en",
+      "form": "apostate",
+      "etymology": "希臘文 apo-（離開）+ histanai（站立）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apothegm",
+      "lang": "en",
+      "form": "apothegm",
+      "etymology": "希臘文 apophthengesthai（清楚說出）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.apotheosis",
+      "lang": "en",
+      "form": "apotheosis",
+      "etymology": "希臘文 apo-（成為）+ theos（神）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.approbatory",
+      "lang": "en",
+      "form": "approbatory",
+      "etymology": "拉丁文 approbare（贊同）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.appropriate",
+      "lang": "en",
+      "form": "appropriate",
+      "etymology": "拉丁文 ad-（向）+ proprius（自己的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.appurtenant",
+      "lang": "en",
+      "form": "appurtenant",
+      "etymology": "拉丁文 ad-（向）+ pertinere（屬於）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arch",
+      "lang": "en",
+      "form": "arch",
+      "etymology": "源自前綴 arch-（首要的），常與 rogue 等字連用而引申為狡黠。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arrant",
+      "lang": "en",
+      "form": "arrant",
+      "etymology": "errant（遊蕩的）的變體，見於 arrant thief（慣竊）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arriviste",
+      "lang": "en",
+      "form": "arriviste",
+      "etymology": "法文 arriver（到達、成功）+ -iste。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.arrogate",
+      "lang": "en",
+      "form": "arrogate",
+      "etymology": "拉丁文 ad-（向）+ rogare（要求）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.artifice",
+      "lang": "en",
+      "form": "artifice",
+      "etymology": "拉丁文 ars（技藝）+ facere（製作）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.artless",
+      "lang": "en",
+      "form": "artless",
+      "etymology": "art（技巧、心機）+ -less（沒有）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.artlessness",
+      "lang": "en",
+      "form": "artlessness",
+      "etymology": "artless（天真的）+ -ness。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.asperity",
+      "lang": "en",
+      "form": "asperity",
+      "etymology": "拉丁文 asper（粗糙的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.assiduously",
+      "lang": "en",
+      "form": "assiduously",
+      "etymology": "拉丁文 ad-（在旁）+ sedere（坐）→ assiduus（勤奮的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.atavism",
+      "lang": "en",
+      "form": "atavism",
+      "etymology": "拉丁文 atavus（祖先）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.attenuate",
+      "lang": "en",
+      "form": "attenuate",
+      "etymology": "拉丁文 ad-（使）+ tenuis（薄的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.autocratic",
+      "lang": "en",
+      "form": "autocratic",
+      "etymology": "希臘文 autos（自己）+ kratos（權力）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.0cb0410811d6cf.0",
+      "lexemeId": "en.notes.0cb0410811d6cf",
+      "definition": "very different from and in opposition to someone or something or each other",
+      "definitionTranslations": {
+        "zh-Hant": "與某人、某事物或彼此截然相反、互相對立的"
+      },
+      "note": "Commonly followed by \"to\". It stresses direct opposition, not just difference.",
+      "noteTranslations": {
+        "zh-Hant": "常接介系詞 to，強調正面對立，不只是不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌæntɪˈθetɪkl/",
+      "register": "formal",
+      "collocations": [
+        "antithetical to democracy",
+        "antithetical views",
+        "directly antithetical"
+      ],
+      "examples": [
+        {
+          "text": "They don't support the idea that religion and democracy are antithetical.",
+          "translations": {
+            "zh-Hant": "他們不認同宗教與民主互相對立的看法。"
+          }
+        },
+        {
+          "text": "His deep emotional involvement with these ideas is, in fact, antithetical to the detachment Buddhism preaches.",
+          "translations": {
+            "zh-Hant": "他對這些想法投入這麼深的情感，其實正好違背了佛教所宣揚的超脫。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4007dbc20a2df1.0",
+      "lexemeId": "en.notes.4007dbc20a2df1",
+      "definition": "willing to accept or be influenced by a suggestion",
+      "definitionTranslations": {
+        "zh-Hant": "樂意接受建議或願意受其影響的"
+      },
+      "note": "Usually followed by \"to\". Unlike \"obedient\", it suggests openness, not submission.",
+      "noteTranslations": {
+        "zh-Hant": "通常接 to；和 obedient（服從的）不同，強調願意接納而非順從。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈmiːnəbl/",
+      "register": "formal",
+      "collocations": [
+        "amenable to suggestions",
+        "amenable to change",
+        "amenable to reason"
+      ],
+      "examples": [
+        {
+          "text": "Even though she did not like the outdoors, Shirley was generally amenable and so her brother was able to persuade her to go camping.",
+          "translations": {
+            "zh-Hant": "雪莉雖然不喜歡戶外活動，但大致上很好說話，所以她哥哥說服了她去露營。"
+          }
+        },
+        {
+          "text": "She might be more amenable to the idea if you explained how much money it would save.",
+          "translations": {
+            "zh-Hant": "如果你說明能省下多少錢，她可能會更願意接受這個想法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4862e28f4944be.0",
+      "lexemeId": "en.notes.4862e28f4944be",
+      "definition": "to make a bad or unpleasant situation better",
+      "definitionTranslations": {
+        "zh-Hant": "改善惡劣或令人不快的情況"
+      },
+      "note": "Used of bad conditions; you ameliorate a problem, not something already good.",
+      "noteTranslations": {
+        "zh-Hant": "用於本來就不好的狀況，受詞是問題或困境，不是已經很好的事物。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈmiːliəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "ameliorate the situation",
+        "ameliorate the effects of",
+        "ameliorate suffering"
+      ],
+      "examples": [
+        {
+          "text": "The new clinic did much to ameliorate living conditions in the village.",
+          "translations": {
+            "zh-Hant": "新診所大幅改善了村裡的生活條件。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a6e8c3572f806.0",
+      "lexemeId": "en.notes.5a6e8c3572f806",
+      "definition": "to not do something, especially something enjoyable that you think might be bad",
+      "definitionTranslations": {
+        "zh-Hant": "戒除、避免做某事（尤指有樂趣但可能有害的事）"
+      },
+      "note": "Followed by \"from\"; typical objects are alcohol, meat and sex. The noun is \"abstinence\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 from，常用於酒、肉、性行為等；名詞是 abstinence。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əbˈsteɪn/",
+      "register": "formal",
+      "collocations": [
+        "abstain from alcohol",
+        "abstain from meat",
+        "abstain completely"
+      ],
+      "examples": [
+        {
+          "text": "His doctor advised him to abstain from alcohol while taking the medicine.",
+          "translations": {
+            "zh-Hant": "醫生建議他服藥期間不要喝酒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a6e8c3572f806.1",
+      "lexemeId": "en.notes.5a6e8c3572f806",
+      "definition": "to decide not to use your vote",
+      "definitionTranslations": {
+        "zh-Hant": "（投票時）棄權"
+      },
+      "note": "The noun for this sense is \"abstention\", not \"abstinence\".",
+      "noteTranslations": {
+        "zh-Hant": "此義的名詞是 abstention，不是 abstinence。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əbˈsteɪn/",
+      "register": "formal",
+      "collocations": [
+        "abstain from voting",
+        "abstain in the vote",
+        "choose to abstain"
+      ],
+      "examples": [
+        {
+          "text": "Ten members voted for the proposal, six voted against, and three abstained.",
+          "translations": {
+            "zh-Hant": "十名成員投贊成票，六名反對，三名棄權。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a6e8c3572f806.2",
+      "lexemeId": "en.notes.5a6e8c3572f806",
+      "definition": "to stay away from work",
+      "definitionTranslations": {
+        "zh-Hant": "不去上班、缺勤"
+      },
+      "note": "Formal and uncommon in this sense; the related noun \"absenteeism\" is far more frequent.",
+      "noteTranslations": {
+        "zh-Hant": "此義正式而少見，相關名詞 absenteeism（經常缺勤）常見得多。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əbˈsteɪn/",
+      "register": "formal",
+      "collocations": [
+        "abstain from work"
+      ],
+      "examples": [
+        {
+          "text": "Union members agreed to abstain from work until the safety problems were fixed.",
+          "translations": {
+            "zh-Hant": "工會成員同意在安全問題解決前不上工。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5a98246229ed79.0",
+      "lexemeId": "en.notes.5a98246229ed79",
+      "definition": "an apocryphal story is probably not true although it is often told and believed by some people to have happened.",
+      "definitionTranslations": {
+        "zh-Hant": "（故事）廣為流傳、有人信以為真，但多半是虛構的"
+      },
+      "note": "Used of anecdotes and quotations. It means \"of doubtful truth\", not simply \"false\".",
+      "noteTranslations": {
+        "zh-Hant": "用於軼事或引言，指「真實性可疑」，不單純等於 false。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈpɑːkrɪfl/",
+      "register": "formal",
+      "collocations": [
+        "an apocryphal story",
+        "probably apocryphal",
+        "apocryphal tales"
+      ],
+      "examples": [
+        {
+          "text": "It's a good story but I dare say it's apocryphal.",
+          "translations": {
+            "zh-Hant": "這是個好故事，但我敢說多半是虛構的。"
+          }
+        },
+        {
+          "text": "Although probably apocryphal, the story was given wide currency at the time.",
+          "translations": {
+            "zh-Hant": "這個故事雖然可能是虛構的，當時卻廣為流傳。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9fda82939b1ca2.0",
+      "lexemeId": "en.notes.9fda82939b1ca2",
+      "definition": "showing an extremely strong wish to get or keep money or possessions",
+      "definitionTranslations": {
+        "zh-Hant": "貪婪的、極度渴望得到或保有金錢財物的"
+      },
+      "note": "Disapproving; narrower than \"greedy\", which can also apply to food.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，範圍比 greedy 窄，只指錢財，不用於食物。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌævəˈrɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an avaricious landlord",
+        "avaricious politicians",
+        "an avaricious desire for wealth"
+      ],
+      "examples": [
+        {
+          "text": "She turned out to be a crafty and avaricious politician.",
+          "translations": {
+            "zh-Hant": "結果她是個狡猾又貪婪的政客。"
+          }
+        },
+        {
+          "text": "The idea is to shift the bad debts of the avaricious and the greedy onto the shoulders of middle-class people.",
+          "translations": {
+            "zh-Hant": "這個想法是把貪得無厭者的壞帳，轉嫁到中產階級身上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b5619163b4e32c.0",
+      "lexemeId": "en.notes.b5619163b4e32c",
+      "definition": "a temporary change from the typical or usual way of behaving",
+      "definitionTranslations": {
+        "zh-Hant": "暫時偏離正常或慣常的情況，反常"
+      },
+      "note": "Implies that things are expected to return to normal.",
+      "noteTranslations": {
+        "zh-Hant": "暗示之後應該會恢復正常。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌæbəˈreɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "a temporary aberration",
+        "a moment of aberration",
+        "a statistical aberration"
+      ],
+      "examples": [
+        {
+          "text": "In a moment of aberration, she agreed to go with him.",
+          "translations": {
+            "zh-Hant": "她一時失常，答應和他一起去。"
+          }
+        },
+        {
+          "text": "Aberrations in climate have become the norm: rarely a week goes by without some meteorological phenomenon making headlines.",
+          "translations": {
+            "zh-Hant": "氣候反常已經成為常態：幾乎每個星期都有某種氣象現象登上頭條。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b82795824ccf54.0",
+      "lexemeId": "en.notes.b82795824ccf54",
+      "definition": "avoiding physical pleasures and living a simple life, often for religious reasons",
+      "definitionTranslations": {
+        "zh-Hant": "禁慾苦行的、（常因宗教理由）遠離享樂而生活簡樸的"
+      },
+      "note": "Don't confuse it with \"aesthetic\" (relating to beauty) or \"acetic\" (as in vinegar).",
+      "noteTranslations": {
+        "zh-Hant": "別和 aesthetic（美學的）、acetic（醋酸的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈsetɪk/",
+      "register": "formal",
+      "collocations": [
+        "an ascetic life",
+        "ascetic practices",
+        "an ascetic existence"
+      ],
+      "examples": [
+        {
+          "text": "The monks lead an ascetic life of prayer, silence and simple food.",
+          "translations": {
+            "zh-Hant": "僧侶過著祈禱、靜默、粗茶淡飯的苦行生活。"
+          }
+        },
+        {
+          "text": "Historically, ascetics like Gandhi are often considered wise men partially because of their restraint.",
+          "translations": {
+            "zh-Hant": "歷史上，像甘地這樣的苦行者常被視為智者，部分原因就是他們的自制。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b82795824ccf54.1",
+      "lexemeId": "en.notes.b82795824ccf54",
+      "definition": "someone who lives an ascetic life, often for religious reasons",
+      "definitionTranslations": {
+        "zh-Hant": "苦行者、（常因宗教理由）過禁慾生活的人"
+      },
+      "note": "Used mainly in religious and philosophical contexts.",
+      "noteTranslations": {
+        "zh-Hant": "主要用於宗教與哲學語境。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈsetɪk/",
+      "register": "formal",
+      "collocations": [
+        "a religious ascetic",
+        "a wandering ascetic",
+        "live as an ascetic"
+      ],
+      "examples": [
+        {
+          "text": "The ascetic owned nothing but a robe and a wooden bowl.",
+          "translations": {
+            "zh-Hant": "那位苦行者除了一件袍子和一個木碗，一無所有。"
+          }
+        },
+        {
+          "text": "His ascetic life is the main reason he inspired so many followers, especially since he gave up wealth and power to live in poverty.",
+          "translations": {
+            "zh-Hant": "他苦行的生活是他激勵眾多追隨者的主因，尤其他放棄了財富與權力，過著清貧的日子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c4e64f20b53926.0",
+      "lexemeId": "en.notes.c4e64f20b53926",
+      "definition": "a mixture of mercury and another metal, especially one used by dentists to repair teeth",
+      "definitionTranslations": {
+        "zh-Hant": "汞合金（汞與另一種金屬的混合物），尤指牙醫用來補牙的材料"
+      },
+      "note": "Technical, used in dentistry and metallurgy.",
+      "noteTranslations": {
+        "zh-Hant": "牙科與冶金的專業用語。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈmælɡəm/",
+      "register": "formal",
+      "collocations": [
+        "dental amalgam",
+        "amalgam fillings",
+        "silver amalgam"
+      ],
+      "examples": [
+        {
+          "text": "The dentist replaced the old amalgam filling with a tooth-colored one.",
+          "translations": {
+            "zh-Hant": "牙醫把舊的汞合金填補物換成和牙齒同色的材料。"
+          }
+        },
+        {
+          "text": "The show was a wonderful amalgam of dance, music, and drama.",
+          "translations": {
+            "zh-Hant": "這場表演精彩地融合了舞蹈、音樂與戲劇。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c4e64f20b53926.1",
+      "lexemeId": "en.notes.c4e64f20b53926",
+      "definition": "a combination of parts that create a complete whole",
+      "definitionTranslations": {
+        "zh-Hant": "由不同部分組成的混合體、融合物"
+      },
+      "note": "Usually \"an amalgam of\"; suggests the parts blend into something new.",
+      "noteTranslations": {
+        "zh-Hant": "常用 an amalgam of，暗示各部分融合成新的東西。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈmælɡəm/",
+      "register": "formal",
+      "collocations": [
+        "an amalgam of",
+        "a curious amalgam",
+        "an amalgam of styles"
+      ],
+      "examples": [
+        {
+          "text": "The band’s music was an amalgam of hip-hop, flamenco and jazz, blending the three styles with surprising results.",
+          "translations": {
+            "zh-Hant": "這個樂團的音樂融合了嘻哈、佛朗明哥與爵士，三種風格混合出令人驚喜的效果。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d01ca88f22948e.0",
+      "lexemeId": "en.notes.d01ca88f22948e",
+      "definition": "difficult to understand",
+      "definitionTranslations": {
+        "zh-Hant": "深奧難懂的"
+      },
+      "note": "Used of ideas, writing and arguments, often with a hint that they are needlessly difficult. Don't confuse it with \"obtuse\" (slow to understand).",
+      "noteTranslations": {
+        "zh-Hant": "形容想法、文章或論證，常暗示過於艱澀。別和 obtuse（遲鈍的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əbˈstruːs/",
+      "register": "formal",
+      "collocations": [
+        "an abstruse theory",
+        "abstruse arguments",
+        "abstruse philosophical ideas"
+      ],
+      "examples": [
+        {
+          "text": "Physics textbooks can seem so abstruse to the uninitiated that readers feel as though they are looking at hieroglyphics.",
+          "translations": {
+            "zh-Hant": "對外行人來說，物理課本可能深奧到讓讀者覺得像在看象形文字。"
+          }
+        },
+        {
+          "text": "Schloss's arguments, at times, become difficult to follow, and even abstruse.",
+          "translations": {
+            "zh-Hant": "施洛斯的論點有時很難理解，甚至深奧晦澀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e06906f406e485.0",
+      "lexemeId": "en.notes.e06906f406e485",
+      "definition": "suggesting a positive and successful future",
+      "definitionTranslations": {
+        "zh-Hant": "吉利的、預示前景美好的"
+      },
+      "note": "Common with \"start\", \"beginning\" and \"occasion\". The opposite is \"inauspicious\" or \"ominous\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 start、beginning、occasion；反義為 inauspicious、ominous（不祥的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɔːˈspɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an auspicious start",
+        "an auspicious occasion",
+        "an auspicious sign"
+      ],
+      "examples": [
+        {
+          "text": "They won their first match of the season 5–1 which was an auspicious start/beginning.",
+          "translations": {
+            "zh-Hant": "他們以 5 比 1 贏得本季首戰，是個好兆頭。"
+          }
+        },
+        {
+          "text": "Despite an auspicious beginning, Mike’s road trip became a series of mishaps, and he was soon stranded and penniless, leaning against his wrecked automobile.",
+          "translations": {
+            "zh-Hant": "儘管開頭順利，麥克的公路旅行卻接連出錯，不久他就受困又身無分文，靠在撞壞的車上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e613f005cb5fc3.0",
+      "lexemeId": "en.notes.e613f005cb5fc3",
+      "definition": "showing no interest or energy and unwilling to take action, especially over something important",
+      "definitionTranslations": {
+        "zh-Hant": "冷漠的、沒有興趣或活力去行動的（尤指對重要的事）"
+      },
+      "note": "Mildly disapproving; often \"apathetic about\" or \"toward\". The noun is \"apathy\".",
+      "noteTranslations": {
+        "zh-Hant": "略帶貶義，常接 about 或 toward；名詞是 apathy。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌæpəˈθetɪk/",
+      "register": "neutral",
+      "collocations": [
+        "apathetic voters",
+        "apathetic about politics",
+        "an apathetic response"
+      ],
+      "examples": [
+        {
+          "text": "Young people today are so apathetic about politics.",
+          "translations": {
+            "zh-Hant": "現在的年輕人對政治很冷漠。"
+          }
+        },
+        {
+          "text": "Mr. Thompson was so talented at teaching math that even normally apathetic students took interest.",
+          "translations": {
+            "zh-Hant": "湯普森老師很會教數學，連平常興趣缺缺的學生都產生了興趣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aberrant.0",
+      "lexemeId": "en.gre.aberrant",
+      "definition": "departing from what is normal or acceptable",
+      "definitionTranslations": {
+        "zh-Hant": "異常的、偏離常規的"
+      },
+      "note": "Used of behavior, cells or data; more clinical than \"strange\".",
+      "noteTranslations": {
+        "zh-Hant": "常形容行為、細胞或數據，比 strange 更客觀正式。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/æˈberənt/",
+      "register": "formal",
+      "collocations": [
+        "aberrant behavior",
+        "aberrant cells",
+        "an aberrant result"
+      ],
+      "examples": [
+        {
+          "text": "The scientists discarded one aberrant reading that did not match the others.",
+          "translations": {
+            "zh-Hant": "科學家捨棄了一個和其他數據不符的異常讀數。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.accolade.0",
+      "lexemeId": "en.gre.accolade",
+      "definition": "public praise or an award given in recognition of achievement",
+      "definitionTranslations": {
+        "zh-Hant": "讚譽、榮譽獎項"
+      },
+      "note": "Often plural: \"win accolades\".",
+      "noteTranslations": {
+        "zh-Hant": "常用複數，例如 win accolades（贏得讚譽）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈækəleɪd/",
+      "register": "formal",
+      "collocations": [
+        "win accolades",
+        "the highest accolade",
+        "receive accolades"
+      ],
+      "examples": [
+        {
+          "text": "The young director's first film earned accolades at festivals around the world.",
+          "translations": {
+            "zh-Hant": "這位年輕導演的首部電影在世界各地影展獲得讚譽。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.acerbic.0",
+      "lexemeId": "en.gre.acerbic",
+      "definition": "sharp and biting in manner of speaking or writing",
+      "definitionTranslations": {
+        "zh-Hant": "（言詞）尖刻的、辛辣的"
+      },
+      "note": "Often mixes harshness with wit.",
+      "noteTranslations": {
+        "zh-Hant": "常兼有尖酸與機智的意味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈsɜːrbɪk/",
+      "register": "formal",
+      "collocations": [
+        "acerbic wit",
+        "an acerbic critic",
+        "acerbic comments"
+      ],
+      "examples": [
+        {
+          "text": "Readers either loved or hated the columnist's acerbic humor.",
+          "translations": {
+            "zh-Hant": "讀者對那位專欄作家的辛辣幽默不是喜愛就是討厭。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.acrimony.0",
+      "lexemeId": "en.gre.acrimony",
+      "definition": "angry bitterness between people",
+      "definitionTranslations": {
+        "zh-Hant": "（言語或關係中的）敵意、尖刻怨恨"
+      },
+      "note": "Typical of divorces, disputes and debates. The adjective is \"acrimonious\".",
+      "noteTranslations": {
+        "zh-Hant": "常見於離婚、爭端或辯論；形容詞是 acrimonious。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈækrɪmoʊni/",
+      "register": "formal",
+      "collocations": [
+        "without acrimony",
+        "bitter acrimony",
+        "end in acrimony"
+      ],
+      "examples": [
+        {
+          "text": "The partnership ended in acrimony, and the two founders never spoke again.",
+          "translations": {
+            "zh-Hant": "合夥關係在怨恨中結束，兩位創辦人從此不再交談。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.adamant.0",
+      "lexemeId": "en.gre.adamant",
+      "definition": "completely unwilling to change an opinion or decision",
+      "definitionTranslations": {
+        "zh-Hant": "堅決的、不肯動搖的"
+      },
+      "note": "Common pattern: \"adamant that\" or \"adamant about\".",
+      "noteTranslations": {
+        "zh-Hant": "常用句型為 adamant that…、adamant about…。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈædəmənt/",
+      "register": "formal",
+      "collocations": [
+        "adamant about",
+        "adamant that",
+        "remain adamant"
+      ],
+      "examples": [
+        {
+          "text": "She was adamant that the contract be signed before any work began.",
+          "translations": {
+            "zh-Hant": "她堅持必須先簽約才能動工。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.admonish.0",
+      "lexemeId": "en.gre.admonish",
+      "definition": "to warn or scold someone firmly but without great anger",
+      "definitionTranslations": {
+        "zh-Hant": "告誡、訓誡"
+      },
+      "note": "Milder than \"castigate\"; it often aims to correct.",
+      "noteTranslations": {
+        "zh-Hant": "比 castigate 溫和，目的多在糾正。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ədˈmɑːnɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "admonish someone for",
+        "gently admonish",
+        "admonish someone to"
+      ],
+      "examples": [
+        {
+          "text": "The librarian admonished the boys for shouting in the reading room.",
+          "translations": {
+            "zh-Hant": "圖書館員告誡那些男孩不該在閱覽室喧鬧。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.admonitory.0",
+      "lexemeId": "en.gre.admonitory",
+      "definition": "giving a warning or expressing mild reproof",
+      "definitionTranslations": {
+        "zh-Hant": "告誡的、警告性的"
+      },
+      "note": "Describes a tone, gesture or text, not a person.",
+      "noteTranslations": {
+        "zh-Hant": "形容語氣、手勢或文字，不形容人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ədˈmɑːnɪtɔːri/",
+      "register": "formal",
+      "collocations": [
+        "an admonitory tone",
+        "an admonitory finger",
+        "an admonitory letter"
+      ],
+      "examples": [
+        {
+          "text": "He raised an admonitory finger, and the children fell silent.",
+          "translations": {
+            "zh-Hant": "他豎起手指以示告誡，孩子們便安靜了下來。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aesthete.0",
+      "lexemeId": "en.gre.aesthete",
+      "definition": "a person with a refined love of beauty, especially in art",
+      "definitionTranslations": {
+        "zh-Hant": "唯美主義者、審美力高的人"
+      },
+      "note": "Can hint that someone values beauty above practical matters.",
+      "noteTranslations": {
+        "zh-Hant": "可能暗示此人重視美勝過實際事務。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈesθiːt/",
+      "register": "formal",
+      "collocations": [
+        "a true aesthete",
+        "a refined aesthete"
+      ],
+      "examples": [
+        {
+          "text": "An aesthete at heart, he chose the apartment for its light, not its location.",
+          "translations": {
+            "zh-Hant": "他骨子裡是個唯美主義者，選這間公寓是因為光線，不是地段。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aesthetic.0",
+      "lexemeId": "en.gre.aesthetic",
+      "definition": "relating to beauty and its appreciation",
+      "definitionTranslations": {
+        "zh-Hant": "審美的、美學的"
+      },
+      "note": "Don't confuse it with \"ascetic\" (self-denying).",
+      "noteTranslations": {
+        "zh-Hant": "別和 ascetic（苦行的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/esˈθetɪk/",
+      "register": "formal",
+      "collocations": [
+        "aesthetic value",
+        "aesthetic appeal",
+        "an aesthetic judgment"
+      ],
+      "examples": [
+        {
+          "text": "The bridge was praised for its aesthetic appeal as well as its strength.",
+          "translations": {
+            "zh-Hant": "這座橋不只堅固，美感也備受稱讚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aesthetic.1",
+      "lexemeId": "en.gre.aesthetic",
+      "definition": "the set of ideas about beauty that guides an artist, movement or style",
+      "definitionTranslations": {
+        "zh-Hant": "（藝術家、流派或風格的）審美觀、美學理念"
+      },
+      "note": "Usually with \"an\" or a possessive: \"a minimalist aesthetic\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配冠詞或所有格，例如 a minimalist aesthetic（極簡美學）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/esˈθetɪk/",
+      "register": "formal",
+      "collocations": [
+        "a minimalist aesthetic",
+        "a modern aesthetic",
+        "a distinctive aesthetic"
+      ],
+      "examples": [
+        {
+          "text": "The designer's aesthetic favors bare concrete and natural wood.",
+          "translations": {
+            "zh-Hant": "這位設計師的美學偏好清水混凝土與原木。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ambiguous.0",
+      "lexemeId": "en.gre.ambiguous",
+      "definition": "able to be understood in more than one way",
+      "definitionTranslations": {
+        "zh-Hant": "模稜兩可的、有歧義的"
+      },
+      "note": "Describes words or situations; \"ambivalent\" describes a person's feelings.",
+      "noteTranslations": {
+        "zh-Hant": "形容文字或情況；ambivalent 則形容人的矛盾心情。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/æmˈbɪɡjuəs/",
+      "register": "neutral",
+      "collocations": [
+        "an ambiguous answer",
+        "deliberately ambiguous",
+        "ambiguous wording"
+      ],
+      "examples": [
+        {
+          "text": "The ambiguous wording of the law led to years of court battles.",
+          "translations": {
+            "zh-Hant": "這條法律措辭模稜兩可，引發了多年的訴訟。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ambivalent.0",
+      "lexemeId": "en.gre.ambivalent",
+      "definition": "having mixed or opposing feelings about something",
+      "definitionTranslations": {
+        "zh-Hant": "心情矛盾的、又愛又恨的"
+      },
+      "note": "It means having two strong feelings, not having none.",
+      "noteTranslations": {
+        "zh-Hant": "指同時有兩種對立的情感，不是沒有感覺。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/æmˈbɪvələnt/",
+      "register": "formal",
+      "collocations": [
+        "ambivalent about",
+        "ambivalent feelings",
+        "an ambivalent attitude"
+      ],
+      "examples": [
+        {
+          "text": "He felt ambivalent about the promotion: more money, but far less free time.",
+          "translations": {
+            "zh-Hant": "他對升遷感到矛盾：錢變多了，空閒時間卻少很多。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.amorphous.0",
+      "lexemeId": "en.gre.amorphous",
+      "definition": "having no clear shape, form or structure",
+      "definitionTranslations": {
+        "zh-Hant": "沒有固定形狀的、不明確的"
+      },
+      "note": "Works for physical things and for vague ideas or groups.",
+      "noteTranslations": {
+        "zh-Hant": "可形容實物，也可形容模糊的想法或組織。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈmɔːrfəs/",
+      "register": "formal",
+      "collocations": [
+        "an amorphous mass",
+        "an amorphous idea",
+        "amorphous plans"
+      ],
+      "examples": [
+        {
+          "text": "Their amorphous plan for a business slowly took shape over the summer.",
+          "translations": {
+            "zh-Hant": "他們原本模糊的創業計畫，在夏天裡慢慢成形。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anomalous.0",
+      "lexemeId": "en.gre.anomalous",
+      "definition": "different from what is usual or expected",
+      "definitionTranslations": {
+        "zh-Hant": "反常的、不規則的"
+      },
+      "note": "Mostly used of data, results and situations.",
+      "noteTranslations": {
+        "zh-Hant": "多形容數據、結果或情況。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈnɑːmələs/",
+      "register": "formal",
+      "collocations": [
+        "anomalous results",
+        "an anomalous position",
+        "anomalous data"
+      ],
+      "examples": [
+        {
+          "text": "The warm January was anomalous for a town known for its snow.",
+          "translations": {
+            "zh-Hant": "對一個以雪聞名的小鎮來說，溫暖的一月很反常。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anomaly.0",
+      "lexemeId": "en.gre.anomaly",
+      "definition": "something that does not fit the normal pattern",
+      "definitionTranslations": {
+        "zh-Hant": "反常的事物、異常現象"
+      },
+      "note": "Followed by \"in\" for data: \"an anomaly in the results\".",
+      "noteTranslations": {
+        "zh-Hant": "指數據中的異常時接 in，例如 an anomaly in the results。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈnɑːməli/",
+      "register": "formal",
+      "collocations": [
+        "a statistical anomaly",
+        "an anomaly in",
+        "detect an anomaly"
+      ],
+      "examples": [
+        {
+          "text": "The auditor noticed an anomaly in the March accounts.",
+          "translations": {
+            "zh-Hant": "稽核員在三月的帳目中發現一處異常。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.antipathy.0",
+      "lexemeId": "en.gre.antipathy",
+      "definition": "a strong, settled feeling of dislike",
+      "definitionTranslations": {
+        "zh-Hant": "強烈的反感、厭惡"
+      },
+      "note": "Followed by \"to\", \"toward\" or \"for\". The opposite is \"sympathy\" or \"affinity\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to、toward 或 for；反義為 sympathy、affinity。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ænˈtɪpəθi/",
+      "register": "formal",
+      "collocations": [
+        "a deep antipathy to",
+        "mutual antipathy",
+        "personal antipathy"
+      ],
+      "examples": [
+        {
+          "text": "His antipathy toward authority made military life impossible for him.",
+          "translations": {
+            "zh-Hant": "他對權威的反感讓他無法適應軍旅生活。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apathy.0",
+      "lexemeId": "en.gre.apathy",
+      "definition": "a lack of interest, concern or enthusiasm",
+      "definitionTranslations": {
+        "zh-Hant": "冷漠、漠不關心"
+      },
+      "note": "Often about politics or society: \"voter apathy\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於政治或社會議題，例如 voter apathy（選民冷漠）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈæpəθi/",
+      "register": "neutral",
+      "collocations": [
+        "voter apathy",
+        "public apathy",
+        "apathy toward"
+      ],
+      "examples": [
+        {
+          "text": "The biggest threat to the campaign was not opposition but apathy.",
+          "translations": {
+            "zh-Hant": "這場活動最大的威脅不是反對，而是冷漠。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.appease.0",
+      "lexemeId": "en.gre.appease",
+      "definition": "to calm someone by giving them what they want",
+      "definitionTranslations": {
+        "zh-Hant": "安撫、姑息（以讓步平息）"
+      },
+      "note": "Often critical, suggesting that giving in is weak.",
+      "noteTranslations": {
+        "zh-Hant": "常帶批評，暗示讓步是軟弱的表現。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈpiːz/",
+      "register": "formal",
+      "collocations": [
+        "appease critics",
+        "appease the crowd",
+        "an attempt to appease"
+      ],
+      "examples": [
+        {
+          "text": "The company lowered its prices to appease angry customers.",
+          "translations": {
+            "zh-Hant": "公司降價以安撫憤怒的顧客。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arbitrary.0",
+      "lexemeId": "en.gre.arbitrary",
+      "definition": "based on chance or personal whim, not on reason",
+      "definitionTranslations": {
+        "zh-Hant": "任意的、武斷的"
+      },
+      "note": "In politics it suggests unfair, unchecked use of power.",
+      "noteTranslations": {
+        "zh-Hant": "用於政治時，暗示濫用不受約束的權力。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːrbɪtreri/",
+      "register": "neutral",
+      "collocations": [
+        "an arbitrary decision",
+        "arbitrary rules",
+        "an arbitrary number"
+      ],
+      "examples": [
+        {
+          "text": "The cutoff date seemed arbitrary, and no one could explain it.",
+          "translations": {
+            "zh-Hant": "那個截止日期似乎是隨便訂的，沒有人能解釋。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arcane.0",
+      "lexemeId": "en.gre.arcane",
+      "definition": "known or understood by only a few people; mysterious",
+      "definitionTranslations": {
+        "zh-Hant": "神祕難解的、只有少數人懂的"
+      },
+      "note": "Often applied to rules, rituals or specialist knowledge.",
+      "noteTranslations": {
+        "zh-Hant": "常形容規則、儀式或專業知識。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɑːrˈkeɪn/",
+      "register": "formal",
+      "collocations": [
+        "arcane rules",
+        "arcane knowledge",
+        "arcane rituals"
+      ],
+      "examples": [
+        {
+          "text": "Only the oldest clerk understood the office's arcane filing system.",
+          "translations": {
+            "zh-Hant": "只有最資深的職員懂辦公室那套神祕難解的歸檔系統。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arduous.0",
+      "lexemeId": "en.gre.arduous",
+      "definition": "requiring great effort over a long time",
+      "definitionTranslations": {
+        "zh-Hant": "艱鉅的、費力的"
+      },
+      "note": "Used of tasks and journeys rather than people.",
+      "noteTranslations": {
+        "zh-Hant": "形容任務或旅程，不形容人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːrdʒuəs/",
+      "register": "formal",
+      "collocations": [
+        "an arduous journey",
+        "an arduous task",
+        "long and arduous"
+      ],
+      "examples": [
+        {
+          "text": "After an arduous climb, they reached the hut just before dark.",
+          "translations": {
+            "zh-Hant": "經過艱辛的攀登，他們在天黑前抵達山屋。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.artful.0",
+      "lexemeId": "en.gre.artful",
+      "definition": "showing creative skill",
+      "definitionTranslations": {
+        "zh-Hant": "富有藝術技巧的、巧妙的"
+      },
+      "note": "Approving in this sense.",
+      "noteTranslations": {
+        "zh-Hant": "此義帶褒義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːrtfl/",
+      "register": "formal",
+      "collocations": [
+        "an artful arrangement",
+        "artful design",
+        "artful prose"
+      ],
+      "examples": [
+        {
+          "text": "The artful arrangement of mirrors made the tiny room feel spacious.",
+          "translations": {
+            "zh-Hant": "鏡子巧妙的擺設讓小房間顯得寬敞。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.artful.1",
+      "lexemeId": "en.gre.artful",
+      "definition": "clever at getting what one wants, often by trickery",
+      "definitionTranslations": {
+        "zh-Hant": "狡猾的、有手腕的"
+      },
+      "note": "Disapproving here; close to \"crafty\". The opposite is \"artless\".",
+      "noteTranslations": {
+        "zh-Hant": "此義帶貶義，接近 crafty；反義是 artless。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːrtfl/",
+      "register": "formal",
+      "collocations": [
+        "an artful liar",
+        "an artful dodge",
+        "an artful politician"
+      ],
+      "examples": [
+        {
+          "text": "The artful salesman never mentioned the car's three previous accidents.",
+          "translations": {
+            "zh-Hant": "狡猾的業務員隻字不提那輛車出過三次事故。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.askance.0",
+      "lexemeId": "en.gre.askance",
+      "definition": "with suspicion or disapproval",
+      "definitionTranslations": {
+        "zh-Hant": "懷疑地、不以為然地"
+      },
+      "note": "Almost always used with \"look\": \"look askance at\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都搭配 look：look askance at。"
+      },
+      "partOfSpeech": "adverb",
+      "pronunciation": "/əˈskæns/",
+      "register": "formal",
+      "collocations": [
+        "look askance at",
+        "eye someone askance"
+      ],
+      "examples": [
+        {
+          "text": "The villagers looked askance at anyone who arrived after dark.",
+          "translations": {
+            "zh-Hant": "村民對任何天黑後才到的人都投以懷疑的眼光。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.audacious.0",
+      "lexemeId": "en.gre.audacious",
+      "definition": "daring and willing to take surprising risks",
+      "definitionTranslations": {
+        "zh-Hant": "大膽的、敢於冒險的"
+      },
+      "note": "Often admiring, but it can also mean disrespectfully bold.",
+      "noteTranslations": {
+        "zh-Hant": "常帶讚賞，也可指大膽到無禮。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɔːˈdeɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an audacious plan",
+        "an audacious attempt",
+        "audacious enough to"
+      ],
+      "examples": [
+        {
+          "text": "In an audacious escape, the prisoners tunneled under three walls.",
+          "translations": {
+            "zh-Hant": "囚犯大膽越獄，在三道牆底下挖了地道。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.audacity.0",
+      "lexemeId": "en.gre.audacity",
+      "definition": "boldness, especially when it is shocking or rude",
+      "definitionTranslations": {
+        "zh-Hant": "大膽；放肆、厚顏"
+      },
+      "note": "\"Have the audacity to\" usually expresses outrage.",
+      "noteTranslations": {
+        "zh-Hant": "have the audacity to 通常表示憤慨。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɔːˈdæsəti/",
+      "register": "formal",
+      "collocations": [
+        "have the audacity to",
+        "sheer audacity",
+        "the audacity of"
+      ],
+      "examples": [
+        {
+          "text": "He arrived an hour late and had the audacity to complain about the food.",
+          "translations": {
+            "zh-Hant": "他遲到一小時，竟然還敢抱怨食物。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.austere.0",
+      "lexemeId": "en.gre.austere",
+      "definition": "without comforts or luxuries",
+      "definitionTranslations": {
+        "zh-Hant": "（生活）簡樸的、刻苦的"
+      },
+      "note": "The noun \"austerity\" also refers to government spending cuts.",
+      "noteTranslations": {
+        "zh-Hant": "名詞 austerity 也指政府的撙節政策。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɔːˈstɪr/",
+      "register": "formal",
+      "collocations": [
+        "an austere lifestyle",
+        "austere conditions",
+        "live an austere life"
+      ],
+      "examples": [
+        {
+          "text": "The monks' austere cells contained only a bed and a lamp.",
+          "translations": {
+            "zh-Hant": "僧侶簡樸的房間裡只有一張床和一盞燈。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.austere.1",
+      "lexemeId": "en.gre.austere",
+      "definition": "plain in design or appearance, with no decoration",
+      "definitionTranslations": {
+        "zh-Hant": "（風格或外觀）樸素無華的"
+      },
+      "note": "Neutral or approving in descriptions of art and buildings.",
+      "noteTranslations": {
+        "zh-Hant": "描述藝術或建築時為中性或褒義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɔːˈstɪr/",
+      "register": "formal",
+      "collocations": [
+        "austere architecture",
+        "austere beauty",
+        "an austere style"
+      ],
+      "examples": [
+        {
+          "text": "The chapel's austere white walls drew every eye to the single window.",
+          "translations": {
+            "zh-Hant": "小禮拜堂素淨的白牆，讓所有目光集中在唯一的窗戶上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.austere.2",
+      "lexemeId": "en.gre.austere",
+      "definition": "stern and cold in manner",
+      "definitionTranslations": {
+        "zh-Hant": "（態度）嚴厲冷峻的"
+      },
+      "note": "Describes people, faces and voices.",
+      "noteTranslations": {
+        "zh-Hant": "形容人、神情或聲音。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɔːˈstɪr/",
+      "register": "formal",
+      "collocations": [
+        "an austere man",
+        "an austere expression",
+        "an austere father"
+      ],
+      "examples": [
+        {
+          "text": "Her austere grandfather was never seen to laugh.",
+          "translations": {
+            "zh-Hant": "她那嚴峻的祖父從來沒有人見他笑過。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aboveboard.0",
+      "lexemeId": "en.gre.aboveboard",
+      "definition": "honest and open, with nothing hidden",
+      "definitionTranslations": {
+        "zh-Hant": "光明正大的"
+      },
+      "note": "Not usually placed before a noun: \"it was all aboveboard\".",
+      "noteTranslations": {
+        "zh-Hant": "通常不放在名詞前，例如 it was all aboveboard。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈbʌvbɔːrd/",
+      "register": "neutral",
+      "collocations": [
+        "open and aboveboard",
+        "completely aboveboard"
+      ],
+      "examples": [
+        {
+          "text": "The deal was completely aboveboard, and every document was public.",
+          "translations": {
+            "zh-Hant": "這筆交易完全光明正大，所有文件都公開。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.abysmal.0",
+      "lexemeId": "en.gre.abysmal",
+      "definition": "extremely bad in quality",
+      "definitionTranslations": {
+        "zh-Hant": "極差的、糟透的"
+      },
+      "note": "Common with \"failure\", \"conditions\" and \"performance\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 failure、conditions、performance。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈbɪzməl/",
+      "register": "neutral",
+      "collocations": [
+        "an abysmal failure",
+        "abysmal conditions",
+        "an abysmal record"
+      ],
+      "examples": [
+        {
+          "text": "The team's abysmal defense gave up six goals.",
+          "translations": {
+            "zh-Hant": "球隊防守奇差，失了六球。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.acme.0",
+      "lexemeId": "en.gre.acme",
+      "definition": "the highest point of success or perfection",
+      "definitionTranslations": {
+        "zh-Hant": "頂點、極致"
+      },
+      "note": "Usually \"the acme of\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 the acme of。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈækmi/",
+      "register": "formal",
+      "collocations": [
+        "the acme of",
+        "reach the acme",
+        "the acme of perfection"
+      ],
+      "examples": [
+        {
+          "text": "To many, this violin represents the acme of the maker's art.",
+          "translations": {
+            "zh-Hant": "對許多人來說，這把小提琴代表了製琴工藝的極致。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.advocate.0",
+      "lexemeId": "en.gre.advocate",
+      "definition": "to support or recommend something publicly",
+      "definitionTranslations": {
+        "zh-Hant": "提倡、主張"
+      },
+      "note": "Takes a direct object: \"advocate reform\", not \"advocate for\" in strict usage.",
+      "noteTranslations": {
+        "zh-Hant": "直接接受詞，例如 advocate reform；嚴謹用法不加 for。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈædvəkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "advocate the use of",
+        "advocate reform",
+        "strongly advocate"
+      ],
+      "examples": [
+        {
+          "text": "The report advocates stricter limits on air pollution.",
+          "translations": {
+            "zh-Hant": "報告主張對空氣污染設下更嚴格的限制。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.advocate.1",
+      "lexemeId": "en.gre.advocate",
+      "definition": "a person who publicly supports a cause or another person",
+      "definitionTranslations": {
+        "zh-Hant": "提倡者、擁護者"
+      },
+      "note": "The noun ends in /ət/, the verb in /eɪt/.",
+      "noteTranslations": {
+        "zh-Hant": "名詞字尾讀 /ət/，動詞讀 /eɪt/。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈædvəkət/",
+      "register": "formal",
+      "collocations": [
+        "an advocate of",
+        "a strong advocate for",
+        "a patient advocate"
+      ],
+      "examples": [
+        {
+          "text": "She is a tireless advocate for the rights of refugees.",
+          "translations": {
+            "zh-Hant": "她不遺餘力地為難民權利發聲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.affable.0",
+      "lexemeId": "en.gre.affable",
+      "definition": "friendly and easy to talk to",
+      "definitionTranslations": {
+        "zh-Hant": "和藹可親的"
+      },
+      "note": "Close to \"amiable\" and \"genial\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 amiable、genial。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈæfəbl/",
+      "register": "formal",
+      "collocations": [
+        "an affable man",
+        "an affable host",
+        "affable and relaxed"
+      ],
+      "examples": [
+        {
+          "text": "Our affable landlord always stops to chat on the stairs.",
+          "translations": {
+            "zh-Hant": "我們和藹的房東總會在樓梯間停下來聊天。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.affluent.0",
+      "lexemeId": "en.gre.affluent",
+      "definition": "having a lot of money",
+      "definitionTranslations": {
+        "zh-Hant": "富裕的"
+      },
+      "note": "Describes people, areas and societies.",
+      "noteTranslations": {
+        "zh-Hant": "可形容人、地區或社會。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈæfluənt/",
+      "register": "formal",
+      "collocations": [
+        "an affluent suburb",
+        "affluent families",
+        "an affluent society"
+      ],
+      "examples": [
+        {
+          "text": "They moved to an affluent suburb with excellent schools.",
+          "translations": {
+            "zh-Hant": "他們搬到一個學校優良的富裕郊區。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.altruism.0",
+      "lexemeId": "en.gre.altruism",
+      "definition": "concern for others without expecting anything in return",
+      "definitionTranslations": {
+        "zh-Hant": "利他主義、無私"
+      },
+      "note": "The opposite is \"egoism\" or \"selfishness\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 egoism、selfishness。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈæltruɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "an act of altruism",
+        "pure altruism",
+        "altruism toward"
+      ],
+      "examples": [
+        {
+          "text": "Donating a kidney to a stranger is an act of pure altruism.",
+          "translations": {
+            "zh-Hant": "捐腎給陌生人是全然無私的行為。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.amiable.0",
+      "lexemeId": "en.gre.amiable",
+      "definition": "pleasant and friendly",
+      "definitionTranslations": {
+        "zh-Hant": "和藹的、友善的"
+      },
+      "note": "Of people and moods; \"amicable\" describes relations or agreements.",
+      "noteTranslations": {
+        "zh-Hant": "形容人或氣氛；amicable 則形容關係或協議。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈeɪmiəbl/",
+      "register": "formal",
+      "collocations": [
+        "an amiable man",
+        "an amiable mood",
+        "an amiable conversation"
+      ],
+      "examples": [
+        {
+          "text": "He is an amiable neighbor who waves to everyone.",
+          "translations": {
+            "zh-Hant": "他是位和善的鄰居，會跟每個人揮手。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.amply.0",
+      "lexemeId": "en.gre.amply",
+      "definition": "more than enough",
+      "definitionTranslations": {
+        "zh-Hant": "充足地、綽綽有餘地"
+      },
+      "note": "Often before past participles: \"amply rewarded\".",
+      "noteTranslations": {
+        "zh-Hant": "常放在過去分詞前，例如 amply rewarded。"
+      },
+      "partOfSpeech": "adverb",
+      "pronunciation": "/ˈæmpli/",
+      "register": "formal",
+      "collocations": [
+        "amply rewarded",
+        "amply demonstrated",
+        "amply supplied"
+      ],
+      "examples": [
+        {
+          "text": "Their patience was amply rewarded when the whale surfaced beside the boat.",
+          "translations": {
+            "zh-Hant": "鯨魚在船邊浮出水面時，他們的耐心得到了充分的回報。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.amuck.0",
+      "lexemeId": "en.gre.amuck",
+      "definition": "in a wild and uncontrolled way",
+      "definitionTranslations": {
+        "zh-Hant": "失控地、狂亂地"
+      },
+      "note": "Now usually spelled \"amok\"; used in \"run amuck\".",
+      "noteTranslations": {
+        "zh-Hant": "現在多拼作 amok，用於 run amuck（失控亂來）。"
+      },
+      "partOfSpeech": "adverb",
+      "pronunciation": "/əˈmʌk/",
+      "register": "neutral",
+      "collocations": [
+        "run amuck",
+        "run amuck through"
+      ],
+      "examples": [
+        {
+          "text": "A herd of goats ran amuck in the vegetable market.",
+          "translations": {
+            "zh-Hant": "一群山羊在菜市場裡失控亂竄。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.analogous.0",
+      "lexemeId": "en.gre.analogous",
+      "definition": "similar in certain ways that allow comparison",
+      "definitionTranslations": {
+        "zh-Hant": "類似的、可比擬的"
+      },
+      "note": "Followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈnæləɡəs/",
+      "register": "formal",
+      "collocations": [
+        "analogous to",
+        "an analogous situation",
+        "closely analogous"
+      ],
+      "examples": [
+        {
+          "text": "The heart's action is analogous to that of a pump.",
+          "translations": {
+            "zh-Hant": "心臟的作用類似幫浦。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.animosity.0",
+      "lexemeId": "en.gre.animosity",
+      "definition": "strong dislike or anger",
+      "definitionTranslations": {
+        "zh-Hant": "敵意、憎惡"
+      },
+      "note": "Followed by \"toward\" or \"between\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 toward 或 between。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌænɪˈmɑːsəti/",
+      "register": "formal",
+      "collocations": [
+        "animosity toward",
+        "animosity between",
+        "bitter animosity"
+      ],
+      "examples": [
+        {
+          "text": "There is no animosity between the two teams off the field.",
+          "translations": {
+            "zh-Hant": "場外兩隊之間並沒有敵意。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.antedate.0",
+      "lexemeId": "en.gre.antedate",
+      "definition": "to exist or happen earlier than something else",
+      "definitionTranslations": {
+        "zh-Hant": "早於、先於"
+      },
+      "note": "Synonym of \"predate\"; the opposite is \"postdate\".",
+      "noteTranslations": {
+        "zh-Hant": "同 predate；反義是 postdate。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈæntideɪt/",
+      "register": "formal",
+      "collocations": [
+        "antedate by",
+        "antedate the invention of"
+      ],
+      "examples": [
+        {
+          "text": "These cave paintings antedate the city by ten thousand years.",
+          "translations": {
+            "zh-Hant": "這些洞穴壁畫比那座城市早一萬年。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.antiquated.0",
+      "lexemeId": "en.gre.antiquated",
+      "definition": "too old-fashioned to be useful",
+      "definitionTranslations": {
+        "zh-Hant": "過時的、陳舊的"
+      },
+      "note": "Disapproving, unlike \"antique\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，和 antique（古董的）不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈæntɪkweɪtɪd/",
+      "register": "formal",
+      "collocations": [
+        "an antiquated system",
+        "antiquated equipment",
+        "antiquated laws"
+      ],
+      "examples": [
+        {
+          "text": "The hospital still relies on an antiquated phone system.",
+          "translations": {
+            "zh-Hant": "那家醫院仍仰賴過時的電話系統。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apex.0",
+      "lexemeId": "en.gre.apex",
+      "definition": "the top or highest point",
+      "definitionTranslations": {
+        "zh-Hant": "頂點、頂端"
+      },
+      "note": "Used literally of triangles and figuratively of careers; plural \"apexes\" or \"apices\".",
+      "noteTranslations": {
+        "zh-Hant": "可指三角形的頂點，也可比喻事業巔峰；複數為 apexes 或 apices。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈeɪpeks/",
+      "register": "formal",
+      "collocations": [
+        "the apex of",
+        "reach the apex",
+        "an apex predator"
+      ],
+      "examples": [
+        {
+          "text": "At the apex of her career, she suddenly retired.",
+          "translations": {
+            "zh-Hant": "她在事業巔峰時突然退休。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aphorism.0",
+      "lexemeId": "en.gre.aphorism",
+      "definition": "a short, clever saying that expresses a general truth",
+      "definitionTranslations": {
+        "zh-Hant": "格言、警句"
+      },
+      "note": "Often credited to an author, unlike a \"proverb\".",
+      "noteTranslations": {
+        "zh-Hant": "常有明確作者，和 proverb（諺語）不同。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈæfərɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "a famous aphorism",
+        "coin an aphorism",
+        "an old aphorism"
+      ],
+      "examples": [
+        {
+          "text": "She ended the speech with an aphorism from Oscar Wilde.",
+          "translations": {
+            "zh-Hant": "她以王爾德的一句格言結束演講。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aphoristic.0",
+      "lexemeId": "en.gre.aphoristic",
+      "definition": "short and expressing a general truth, like an aphorism",
+      "definitionTranslations": {
+        "zh-Hant": "格言式的"
+      },
+      "note": "Describes a writing or speaking style.",
+      "noteTranslations": {
+        "zh-Hant": "形容文字或說話風格。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌæfəˈrɪstɪk/",
+      "register": "formal",
+      "collocations": [
+        "an aphoristic style",
+        "aphoristic wit",
+        "aphoristic sentences"
+      ],
+      "examples": [
+        {
+          "text": "His aphoristic style makes the essays easy to quote.",
+          "translations": {
+            "zh-Hant": "他格言式的文風讓這些散文很容易引用。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.appreciable.0",
+      "lexemeId": "en.gre.appreciable",
+      "definition": "large enough to be noticed or considered important",
+      "definitionTranslations": {
+        "zh-Hant": "可觀的、明顯的"
+      },
+      "note": "Often in negatives: \"no appreciable difference\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於否定，例如 no appreciable difference。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈpriːʃəbl/",
+      "register": "formal",
+      "collocations": [
+        "an appreciable difference",
+        "no appreciable effect",
+        "an appreciable amount"
+      ],
+      "examples": [
+        {
+          "text": "The new paint made no appreciable difference to the ship's speed.",
+          "translations": {
+            "zh-Hant": "新漆對船速沒有明顯影響。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apprehension.0",
+      "lexemeId": "en.gre.apprehension",
+      "definition": "worry or fear about something that may happen",
+      "definitionTranslations": {
+        "zh-Hant": "憂慮、不安"
+      },
+      "note": "Can also mean \"arrest\" or \"understanding\" in formal use.",
+      "noteTranslations": {
+        "zh-Hant": "正式用法也可指「逮捕」或「理解」。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌæprɪˈhenʃn/",
+      "register": "formal",
+      "collocations": [
+        "a sense of apprehension",
+        "apprehension about",
+        "great apprehension"
+      ],
+      "examples": [
+        {
+          "text": "They watched the river rise with growing apprehension.",
+          "translations": {
+            "zh-Hant": "他們看著河水上漲，越來越不安。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.archaic.0",
+      "lexemeId": "en.gre.archaic",
+      "definition": "very old and no longer in everyday use",
+      "definitionTranslations": {
+        "zh-Hant": "古老的、過時的"
+      },
+      "note": "In dictionaries it marks words no longer in ordinary use.",
+      "noteTranslations": {
+        "zh-Hant": "字典用它標示現在已不通用的詞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɑːrˈkeɪɪk/",
+      "register": "formal",
+      "collocations": [
+        "archaic language",
+        "archaic laws",
+        "an archaic word"
+      ],
+      "examples": [
+        {
+          "text": "\"Thou\" is an archaic form of \"you\".",
+          "translations": {
+            "zh-Hant": "thou 是 you 的古語形式。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ascendancy.0",
+      "lexemeId": "en.gre.ascendancy",
+      "definition": "a position of power or influence over others",
+      "definitionTranslations": {
+        "zh-Hant": "優勢、支配地位"
+      },
+      "note": "Often \"gain/lose the ascendancy\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 gain／lose the ascendancy。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈsendənsi/",
+      "register": "formal",
+      "collocations": [
+        "gain the ascendancy",
+        "ascendancy over",
+        "political ascendancy"
+      ],
+      "examples": [
+        {
+          "text": "By 1900 the reformers had gained the ascendancy.",
+          "translations": {
+            "zh-Hant": "到了 1900 年，改革派已取得優勢。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ascribe.0",
+      "lexemeId": "en.gre.ascribe",
+      "definition": "to say that something is caused by or belongs to someone or something",
+      "definitionTranslations": {
+        "zh-Hant": "歸因於、歸於"
+      },
+      "note": "Always \"ascribe A to B\".",
+      "noteTranslations": {
+        "zh-Hant": "固定句型 ascribe A to B。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈskraɪb/",
+      "register": "formal",
+      "collocations": [
+        "ascribe to",
+        "be ascribed to",
+        "ascribe success to"
+      ],
+      "examples": [
+        {
+          "text": "He ascribes his long life to daily walks and garlic.",
+          "translations": {
+            "zh-Hant": "他把長壽歸功於每天散步和吃大蒜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.assail.0",
+      "lexemeId": "en.gre.assail",
+      "definition": "to attack someone strongly, with words or force",
+      "definitionTranslations": {
+        "zh-Hant": "猛烈抨擊、攻擊"
+      },
+      "note": "Also of doubts and smells: \"assailed by doubts\".",
+      "noteTranslations": {
+        "zh-Hant": "也可用於疑慮或氣味來襲，例如 assailed by doubts。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈseɪl/",
+      "register": "formal",
+      "collocations": [
+        "be assailed by",
+        "assailed by doubts",
+        "assail the government"
+      ],
+      "examples": [
+        {
+          "text": "The mayor was assailed from all sides over the new tax.",
+          "translations": {
+            "zh-Hant": "市長因新稅而遭各方抨擊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.assuage.0",
+      "lexemeId": "en.gre.assuage",
+      "definition": "to make an unpleasant feeling less strong",
+      "definitionTranslations": {
+        "zh-Hant": "緩和、減輕（不愉快的感受）"
+      },
+      "note": "Objects are feelings: guilt, fear, hunger.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是感受，例如 guilt、fear、hunger。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈsweɪdʒ/",
+      "register": "formal",
+      "collocations": [
+        "assuage guilt",
+        "assuage fears",
+        "assuage one's hunger"
+      ],
+      "examples": [
+        {
+          "text": "He sent flowers to assuage his guilt.",
+          "translations": {
+            "zh-Hant": "他送花以減輕自己的罪惡感。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.augment.0",
+      "lexemeId": "en.gre.augment",
+      "definition": "to increase the size, amount or value of something",
+      "definitionTranslations": {
+        "zh-Hant": "增加、擴大"
+      },
+      "note": "More formal than \"increase\"; suggests adding to what exists.",
+      "noteTranslations": {
+        "zh-Hant": "比 increase 正式，指在現有基礎上添加。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɔːɡˈment/",
+      "register": "formal",
+      "collocations": [
+        "augment one's income",
+        "augment the supply",
+        "augmented reality"
+      ],
+      "examples": [
+        {
+          "text": "She augments her salary by teaching piano on weekends.",
+          "translations": {
+            "zh-Hant": "她週末教鋼琴以增加收入。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.autonomously.0",
+      "lexemeId": "en.gre.autonomously",
+      "definition": "independently, without control from outside",
+      "definitionTranslations": {
+        "zh-Hant": "自主地、獨立地"
+      },
+      "note": "Common for regions, departments and robots.",
+      "noteTranslations": {
+        "zh-Hant": "常用於地區、部門或機器人。"
+      },
+      "partOfSpeech": "adverb",
+      "pronunciation": "/ɔːˈtɑːnəməsli/",
+      "register": "formal",
+      "collocations": [
+        "operate autonomously",
+        "function autonomously",
+        "drive autonomously"
+      ],
+      "examples": [
+        {
+          "text": "The robot can explore the crater autonomously for weeks.",
+          "translations": {
+            "zh-Hant": "這台機器人能自主探索隕石坑好幾週。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.avarice.0",
+      "lexemeId": "en.gre.avarice",
+      "definition": "extreme greed for wealth",
+      "definitionTranslations": {
+        "zh-Hant": "貪婪、貪財"
+      },
+      "note": "Literary and moral in tone; the adjective is \"avaricious\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學與道德色彩；形容詞是 avaricious。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈævərɪs/",
+      "register": "formal",
+      "collocations": [
+        "driven by avarice",
+        "sheer avarice",
+        "the avarice of"
+      ],
+      "examples": [
+        {
+          "text": "His avarice cost him every friend he had.",
+          "translations": {
+            "zh-Hant": "他的貪婪讓他失去了所有朋友。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.avert.0",
+      "lexemeId": "en.gre.avert",
+      "definition": "to prevent something bad from happening",
+      "definitionTranslations": {
+        "zh-Hant": "避免、防止"
+      },
+      "note": "Objects are dangers: a crisis, disaster or strike.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是危險，例如 crisis、disaster、strike。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈvɜːrt/",
+      "register": "formal",
+      "collocations": [
+        "avert a crisis",
+        "avert disaster",
+        "avert a strike"
+      ],
+      "examples": [
+        {
+          "text": "Quick action by the pilot averted a disaster.",
+          "translations": {
+            "zh-Hant": "飛行員迅速反應，避免了一場災難。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.avert.1",
+      "lexemeId": "en.gre.avert",
+      "definition": "to turn away one's eyes or face",
+      "definitionTranslations": {
+        "zh-Hant": "轉移（目光）、別過臉"
+      },
+      "note": "Almost only with \"eyes\", \"gaze\" and \"face\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎只搭配 eyes、gaze、face。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈvɜːrt/",
+      "register": "formal",
+      "collocations": [
+        "avert one's eyes",
+        "avert one's gaze"
+      ],
+      "examples": [
+        {
+          "text": "She averted her eyes from the bright light.",
+          "translations": {
+            "zh-Hant": "她避開刺眼的光線。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.avid.0",
+      "lexemeId": "en.gre.avid",
+      "definition": "very enthusiastic about an activity",
+      "definitionTranslations": {
+        "zh-Hant": "熱衷的、渴望的"
+      },
+      "note": "Placed before \"reader\", \"fan\", \"collector\".",
+      "noteTranslations": {
+        "zh-Hant": "放在 reader、fan、collector 前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈævɪd/",
+      "register": "formal",
+      "collocations": [
+        "an avid reader",
+        "an avid fan",
+        "an avid interest in"
+      ],
+      "examples": [
+        {
+          "text": "An avid reader, he finishes three books a week.",
+          "translations": {
+            "zh-Hant": "他熱愛閱讀，每週讀完三本書。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.abjure.0",
+      "lexemeId": "en.gre.abjure",
+      "definition": "to give up a belief or practice formally",
+      "definitionTranslations": {
+        "zh-Hant": "公開放棄、發誓棄絕"
+      },
+      "note": "Compare \"adjure\" (to urge solemnly).",
+      "noteTranslations": {
+        "zh-Hant": "對照 adjure（懇請、嚴令）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/æbˈdʒʊr/",
+      "register": "formal",
+      "collocations": [
+        "abjure violence",
+        "abjure one's faith",
+        "abjure the use of"
+      ],
+      "examples": [
+        {
+          "text": "He abjured violence and joined the peace talks.",
+          "translations": {
+            "zh-Hant": "他宣布放棄暴力，加入和談。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.abrogate.0",
+      "lexemeId": "en.gre.abrogate",
+      "definition": "to end a law, agreement or right officially",
+      "definitionTranslations": {
+        "zh-Hant": "廢除（法律、協議）"
+      },
+      "note": "Compare \"arrogate\" (to seize without right).",
+      "noteTranslations": {
+        "zh-Hant": "對照 arrogate（僭取）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈæbrəɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "abrogate a treaty",
+        "abrogate a law",
+        "abrogate responsibility"
+      ],
+      "examples": [
+        {
+          "text": "The new government abrogated the treaty.",
+          "translations": {
+            "zh-Hant": "新政府廢除了條約。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.adjudicate.0",
+      "lexemeId": "en.gre.adjudicate",
+      "definition": "to make an official decision in a dispute or competition",
+      "definitionTranslations": {
+        "zh-Hant": "裁決、評判"
+      },
+      "note": "Patterns: \"adjudicate a claim\", \"adjudicate on\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 adjudicate a claim、adjudicate on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈdʒuːdɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "adjudicate a dispute",
+        "adjudicate on",
+        "adjudicate between"
+      ],
+      "examples": [
+        {
+          "text": "A retired judge will adjudicate the dispute.",
+          "translations": {
+            "zh-Hant": "一位退休法官將裁決這起糾紛。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.afford.0",
+      "lexemeId": "en.gre.afford",
+      "definition": "to give someone an opportunity or benefit",
+      "definitionTranslations": {
+        "zh-Hant": "提供、給予"
+      },
+      "note": "Subject is a thing: \"the hill affords a view\".",
+      "noteTranslations": {
+        "zh-Hant": "主詞是事物，例如 the hill affords a view。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈfɔːrd/",
+      "register": "formal",
+      "collocations": [
+        "afford an opportunity",
+        "afford a view of",
+        "afford protection"
+      ],
+      "examples": [
+        {
+          "text": "The balcony affords a splendid view of the harbor.",
+          "translations": {
+            "zh-Hant": "從陽台可以看到港口的壯麗景色。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.alacrity.0",
+      "lexemeId": "en.gre.alacrity",
+      "definition": "eager and quick willingness",
+      "definitionTranslations": {
+        "zh-Hant": "欣然、敏捷樂意"
+      },
+      "note": "Usually \"with alacrity\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 with alacrity。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈlækrəti/",
+      "register": "formal",
+      "collocations": [
+        "with alacrity",
+        "accept with alacrity"
+      ],
+      "examples": [
+        {
+          "text": "She accepted the invitation with alacrity.",
+          "translations": {
+            "zh-Hant": "她欣然接受了邀請。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anachronism.0",
+      "lexemeId": "en.gre.anachronism",
+      "definition": "something that belongs to a different time",
+      "definitionTranslations": {
+        "zh-Hant": "時代錯置的事物；過時的人事物"
+      },
+      "note": "Used of errors in films and of outdated customs.",
+      "noteTranslations": {
+        "zh-Hant": "可指電影裡的時代錯誤，也可指過時習俗。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈnækrənɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "an anachronism in",
+        "seem an anachronism"
+      ],
+      "examples": [
+        {
+          "text": "The wristwatch on the Roman soldier was an obvious anachronism.",
+          "translations": {
+            "zh-Hant": "羅馬士兵手上的手錶是明顯的時代錯誤。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anathema.0",
+      "lexemeId": "en.gre.anathema",
+      "definition": "something or someone strongly disliked",
+      "definitionTranslations": {
+        "zh-Hant": "極度厭惡的人或事物"
+      },
+      "note": "Usually without an article: \"anathema to\".",
+      "noteTranslations": {
+        "zh-Hant": "通常不加冠詞，用 anathema to。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈnæθəmə/",
+      "register": "formal",
+      "collocations": [
+        "be anathema to",
+        "complete anathema"
+      ],
+      "examples": [
+        {
+          "text": "Compromise was anathema to the old general.",
+          "translations": {
+            "zh-Hant": "妥協是那位老將軍深惡痛絕的事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anemic.0",
+      "lexemeId": "en.gre.anemic",
+      "definition": "weak and lacking energy",
+      "definitionTranslations": {
+        "zh-Hant": "疲弱無力的；貧血的"
+      },
+      "note": "Often of growth or sales. British spelling: \"anaemic\".",
+      "noteTranslations": {
+        "zh-Hant": "常形容成長或銷售；英式拼作 anaemic。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈniːmɪk/",
+      "register": "formal",
+      "collocations": [
+        "anemic growth",
+        "an anemic performance",
+        "an anemic economy"
+      ],
+      "examples": [
+        {
+          "text": "Anemic sales forced the store to close.",
+          "translations": {
+            "zh-Hant": "銷售疲弱迫使那家店歇業。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anodyne.0",
+      "lexemeId": "en.gre.anodyne",
+      "definition": "something that relieves pain or distress",
+      "definitionTranslations": {
+        "zh-Hant": "止痛劑；慰藉"
+      },
+      "note": "Rare outside literary writing.",
+      "noteTranslations": {
+        "zh-Hant": "除文學外較少見。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈænədaɪn/",
+      "register": "formal",
+      "collocations": [
+        "an anodyne for",
+        "an anodyne to"
+      ],
+      "examples": [
+        {
+          "text": "Music was his only anodyne in those dark years.",
+          "translations": {
+            "zh-Hant": "在那些黑暗歲月裡，音樂是他唯一的慰藉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.anodyne.1",
+      "lexemeId": "en.gre.anodyne",
+      "definition": "unlikely to offend anyone, and therefore dull",
+      "definitionTranslations": {
+        "zh-Hant": "溫和無害的、平淡的"
+      },
+      "note": "Mildly disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "略帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈænədaɪn/",
+      "register": "formal",
+      "collocations": [
+        "an anodyne statement",
+        "anodyne music",
+        "anodyne remarks"
+      ],
+      "examples": [
+        {
+          "text": "The company issued an anodyne statement about \"values\".",
+          "translations": {
+            "zh-Hant": "公司發表了一份關於「價值觀」的平淡聲明。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.antic.0",
+      "lexemeId": "en.gre.antic",
+      "definition": "strange and funny",
+      "definitionTranslations": {
+        "zh-Hant": "古怪滑稽的"
+      },
+      "note": "More often a plural noun: \"the clown's antics\".",
+      "noteTranslations": {
+        "zh-Hant": "更常作複數名詞 antics（滑稽舉動）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈæntɪk/",
+      "register": "formal",
+      "collocations": [
+        "antic behavior",
+        "an antic mood",
+        "antic humor"
+      ],
+      "examples": [
+        {
+          "text": "The film's antic humor delights children.",
+          "translations": {
+            "zh-Hant": "電影滑稽古怪的幽默逗樂了孩子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.aplomb.0",
+      "lexemeId": "en.gre.aplomb",
+      "definition": "calm confidence in a difficult situation",
+      "definitionTranslations": {
+        "zh-Hant": "沉著、鎮定自若"
+      },
+      "note": "Usually \"with aplomb\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 with aplomb。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈplɑːm/",
+      "register": "formal",
+      "collocations": [
+        "with aplomb",
+        "with great aplomb"
+      ],
+      "examples": [
+        {
+          "text": "The young pianist handled the broken string with aplomb.",
+          "translations": {
+            "zh-Hant": "年輕的鋼琴家鎮定地應付琴弦斷裂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apogee.0",
+      "lexemeId": "en.gre.apogee",
+      "definition": "the highest or most successful point",
+      "definitionTranslations": {
+        "zh-Hant": "頂點、巔峰"
+      },
+      "note": "In astronomy, the point farthest from the earth.",
+      "noteTranslations": {
+        "zh-Hant": "天文上指遠地點。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈæpədʒiː/",
+      "register": "formal",
+      "collocations": [
+        "the apogee of",
+        "reach its apogee"
+      ],
+      "examples": [
+        {
+          "text": "The style reached its apogee in the 1920s.",
+          "translations": {
+            "zh-Hant": "這種風格在一九二○年代達到巔峰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apostate.0",
+      "lexemeId": "en.gre.apostate",
+      "definition": "a person who abandons a religion or belief",
+      "definitionTranslations": {
+        "zh-Hant": "叛教者、變節者"
+      },
+      "note": "The act is \"apostasy\"; compare \"apostle\".",
+      "noteTranslations": {
+        "zh-Hant": "行為叫 apostasy；對照 apostle（使徒）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˈpɑːsteɪt/",
+      "register": "formal",
+      "collocations": [
+        "a political apostate",
+        "condemn as an apostate"
+      ],
+      "examples": [
+        {
+          "text": "His former party condemned him as an apostate.",
+          "translations": {
+            "zh-Hant": "他以前的政黨譴責他是變節者。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apothegm.0",
+      "lexemeId": "en.gre.apothegm",
+      "definition": "a short, wise saying",
+      "definitionTranslations": {
+        "zh-Hant": "格言、警句"
+      },
+      "note": "The \"g\" is silent; close to \"aphorism\".",
+      "noteTranslations": {
+        "zh-Hant": "g 不發音；接近 aphorism。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈæpəθem/",
+      "register": "formal",
+      "collocations": [
+        "a wise apothegm",
+        "a famous apothegm"
+      ],
+      "examples": [
+        {
+          "text": "Each chapter opens with an apothegm from a Greek sage.",
+          "translations": {
+            "zh-Hant": "每章都以一位希臘智者的警句開頭。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.apotheosis.0",
+      "lexemeId": "en.gre.apotheosis",
+      "definition": "the highest or most perfect example; raising someone to the level of a god",
+      "definitionTranslations": {
+        "zh-Hant": "典範、極致；神化"
+      },
+      "note": "Plural \"apotheoses\".",
+      "noteTranslations": {
+        "zh-Hant": "複數為 apotheoses。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/əˌpɑːθiˈoʊsɪs/",
+      "register": "formal",
+      "collocations": [
+        "the apotheosis of"
+      ],
+      "examples": [
+        {
+          "text": "The cathedral is the apotheosis of Gothic design.",
+          "translations": {
+            "zh-Hant": "那座大教堂是哥德式設計的極致。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.approbatory.0",
+      "lexemeId": "en.gre.approbatory",
+      "definition": "expressing approval",
+      "definitionTranslations": {
+        "zh-Hant": "表示贊同的、嘉許的"
+      },
+      "note": "The noun \"approbation\" is more common.",
+      "noteTranslations": {
+        "zh-Hant": "名詞 approbation 較常見。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈproʊbətɔːri/",
+      "register": "formal",
+      "collocations": [
+        "an approbatory nod",
+        "approbatory remarks"
+      ],
+      "examples": [
+        {
+          "text": "The conductor gave an approbatory nod to the violinist.",
+          "translations": {
+            "zh-Hant": "指揮向小提琴手點頭表示嘉許。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.appropriate.0",
+      "lexemeId": "en.gre.appropriate",
+      "definition": "to take something without permission",
+      "definitionTranslations": {
+        "zh-Hant": "擅自挪用、占用"
+      },
+      "note": "The verb ends in /eɪt/, the adjective in /ət/.",
+      "noteTranslations": {
+        "zh-Hant": "動詞字尾讀 /eɪt/，形容詞讀 /ət/。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈproʊprieɪt/",
+      "register": "formal",
+      "collocations": [
+        "appropriate funds",
+        "cultural appropriation",
+        "appropriate land"
+      ],
+      "examples": [
+        {
+          "text": "The settlers appropriated the best land for themselves.",
+          "translations": {
+            "zh-Hant": "移民者把最好的土地據為己有。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.appropriate.1",
+      "lexemeId": "en.gre.appropriate",
+      "definition": "to set aside money for a particular purpose",
+      "definitionTranslations": {
+        "zh-Hant": "撥出（款項）"
+      },
+      "note": "Used of governments and committees.",
+      "noteTranslations": {
+        "zh-Hant": "用於政府或委員會。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈproʊprieɪt/",
+      "register": "formal",
+      "collocations": [
+        "appropriate money for",
+        "funds appropriated for"
+      ],
+      "examples": [
+        {
+          "text": "Congress appropriated two million dollars for the park.",
+          "translations": {
+            "zh-Hant": "國會撥款兩百萬美元給該公園。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.appurtenant.0",
+      "lexemeId": "en.gre.appurtenant",
+      "definition": "belonging to or connected with something more important",
+      "definitionTranslations": {
+        "zh-Hant": "附屬的"
+      },
+      "note": "Mostly legal, about property; followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "多見於財產法，後接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈpɜːrtɪnənt/",
+      "register": "formal",
+      "collocations": [
+        "appurtenant to",
+        "rights appurtenant to"
+      ],
+      "examples": [
+        {
+          "text": "The right to use the path is appurtenant to the cottage.",
+          "translations": {
+            "zh-Hant": "小徑的使用權附屬於那棟小屋。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arch.0",
+      "lexemeId": "en.gre.arch",
+      "definition": "amused in a way that suggests one knows more than others",
+      "definitionTranslations": {
+        "zh-Hant": "調皮的、故作玄妙的"
+      },
+      "note": "Of a tone, smile or remark.",
+      "noteTranslations": {
+        "zh-Hant": "形容語氣、笑容或評論。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɑːrtʃ/",
+      "register": "formal",
+      "collocations": [
+        "an arch smile",
+        "an arch tone",
+        "an arch remark"
+      ],
+      "examples": [
+        {
+          "text": "\"I never gossip,\" she said with an arch smile.",
+          "translations": {
+            "zh-Hant": "「我從不說閒話。」她帶著狡黠的微笑說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arrant.0",
+      "lexemeId": "en.gre.arrant",
+      "definition": "complete; used to stress how bad something is",
+      "definitionTranslations": {
+        "zh-Hant": "徹底的、完全的（壞事）"
+      },
+      "note": "Always before a noun: \"arrant nonsense\".",
+      "noteTranslations": {
+        "zh-Hant": "放在名詞前，例如 arrant nonsense。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈærənt/",
+      "register": "formal",
+      "collocations": [
+        "arrant nonsense",
+        "an arrant coward",
+        "an arrant fool"
+      ],
+      "examples": [
+        {
+          "text": "The claim is arrant nonsense.",
+          "translations": {
+            "zh-Hant": "那個說法完全是胡說八道。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arriviste.0",
+      "lexemeId": "en.gre.arriviste",
+      "definition": "an ambitious person who has recently gained wealth or status",
+      "definitionTranslations": {
+        "zh-Hant": "暴發戶、鑽營者"
+      },
+      "note": "Disapproving; close to \"parvenu\" and \"upstart\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，接近 parvenu、upstart。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌæriˈviːst/",
+      "register": "formal",
+      "collocations": [
+        "a social arriviste",
+        "an ambitious arriviste"
+      ],
+      "examples": [
+        {
+          "text": "Old families dismissed him as an arriviste.",
+          "translations": {
+            "zh-Hant": "世家大族鄙視他是個暴發戶。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.arrogate.0",
+      "lexemeId": "en.gre.arrogate",
+      "definition": "to claim or take something without having the right",
+      "definitionTranslations": {
+        "zh-Hant": "僭取、擅自占有"
+      },
+      "note": "Pattern: \"arrogate something to oneself\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 arrogate something to oneself。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈærəɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "arrogate to oneself",
+        "arrogate power"
+      ],
+      "examples": [
+        {
+          "text": "The committee arrogated to itself the power to fire teachers.",
+          "translations": {
+            "zh-Hant": "委員會擅自攬下解僱教師的權力。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.artifice.0",
+      "lexemeId": "en.gre.artifice",
+      "definition": "clever tricks used to deceive",
+      "definitionTranslations": {
+        "zh-Hant": "詭計、巧妙的手段"
+      },
+      "note": "Can also mean skilful technique in art.",
+      "noteTranslations": {
+        "zh-Hant": "也可指藝術上的巧妙技法。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɑːrtɪfɪs/",
+      "register": "formal",
+      "collocations": [
+        "without artifice",
+        "the use of artifice",
+        "pure artifice"
+      ],
+      "examples": [
+        {
+          "text": "Her sorrow was real, entirely without artifice.",
+          "translations": {
+            "zh-Hant": "她的悲傷是真的，毫無矯飾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.artless.0",
+      "lexemeId": "en.gre.artless",
+      "definition": "simple, natural and honest",
+      "definitionTranslations": {
+        "zh-Hant": "天真爛漫的、不矯揉造作的"
+      },
+      "note": "Usually approving; it doesn't mean \"lacking art\".",
+      "noteTranslations": {
+        "zh-Hant": "通常帶褒義；不是「沒有藝術」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːrtləs/",
+      "register": "formal",
+      "collocations": [
+        "an artless smile",
+        "artless charm",
+        "an artless question"
+      ],
+      "examples": [
+        {
+          "text": "The child's artless question made everyone laugh.",
+          "translations": {
+            "zh-Hant": "孩子天真的提問逗得大家都笑了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.artlessness.0",
+      "lexemeId": "en.gre.artlessness",
+      "definition": "the quality of being natural and honest",
+      "definitionTranslations": {
+        "zh-Hant": "天真、樸實無華"
+      },
+      "note": "Approving.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɑːrtləsnəs/",
+      "register": "formal",
+      "collocations": [
+        "the artlessness of",
+        "charming artlessness"
+      ],
+      "examples": [
+        {
+          "text": "The artlessness of his letters is part of their charm.",
+          "translations": {
+            "zh-Hant": "他的信樸實無華，正是魅力所在。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.asperity.0",
+      "lexemeId": "en.gre.asperity",
+      "definition": "harshness in the way someone speaks or behaves",
+      "definitionTranslations": {
+        "zh-Hant": "（語氣或態度）嚴厲、粗暴"
+      },
+      "note": "Also roughness of a surface in technical use.",
+      "noteTranslations": {
+        "zh-Hant": "技術用語也指表面粗糙。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/æˈsperəti/",
+      "register": "formal",
+      "collocations": [
+        "with some asperity",
+        "asperity in one's voice"
+      ],
+      "examples": [
+        {
+          "text": "\"I heard you the first time,\" she said with some asperity.",
+          "translations": {
+            "zh-Hant": "「我第一次就聽到了。」她有點嚴厲地說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.assiduously.0",
+      "lexemeId": "en.gre.assiduously",
+      "definition": "with great care and constant effort",
+      "definitionTranslations": {
+        "zh-Hant": "勤勉地、孜孜不倦地"
+      },
+      "note": "The adjective is \"assiduous\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 assiduous。"
+      },
+      "partOfSpeech": "adverb",
+      "pronunciation": "/əˈsɪdʒuəsli/",
+      "register": "formal",
+      "collocations": [
+        "work assiduously",
+        "assiduously avoid",
+        "assiduously cultivate"
+      ],
+      "examples": [
+        {
+          "text": "She worked assiduously on her thesis all winter.",
+          "translations": {
+            "zh-Hant": "她整個冬天都孜孜不倦地寫論文。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.atavism.0",
+      "lexemeId": "en.gre.atavism",
+      "definition": "the return of a feature or behavior from the distant past",
+      "definitionTranslations": {
+        "zh-Hant": "返祖現象；重現舊有特徵"
+      },
+      "note": "The adjective is \"atavistic\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 atavistic。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈætəvɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "an example of atavism",
+        "a cultural atavism"
+      ],
+      "examples": [
+        {
+          "text": "A human baby born with a tail is an example of atavism.",
+          "translations": {
+            "zh-Hant": "人類嬰兒出生時帶有尾巴，是返祖現象的例子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.attenuate.0",
+      "lexemeId": "en.gre.attenuate",
+      "definition": "to make something weaker or thinner",
+      "definitionTranslations": {
+        "zh-Hant": "使減弱、使變薄"
+      },
+      "note": "Common in science: \"attenuated virus\".",
+      "noteTranslations": {
+        "zh-Hant": "科學上常見，例如 attenuated virus（減毒病毒）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈtenjueɪt/",
+      "register": "formal",
+      "collocations": [
+        "attenuate the effect",
+        "an attenuated virus",
+        "attenuate the signal"
+      ],
+      "examples": [
+        {
+          "text": "Thick walls attenuate the sound of traffic.",
+          "translations": {
+            "zh-Hant": "厚牆能減弱車流的聲音。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.autocratic.0",
+      "lexemeId": "en.gre.autocratic",
+      "definition": "ruling or behaving with complete power, ignoring others' wishes",
+      "definitionTranslations": {
+        "zh-Hant": "獨裁的、專制的"
+      },
+      "note": "Of rulers and also of managers.",
+      "noteTranslations": {
+        "zh-Hant": "可形容統治者，也可形容主管。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɔːtəˈkrætɪk/",
+      "register": "formal",
+      "collocations": [
+        "an autocratic ruler",
+        "an autocratic style",
+        "autocratic rule"
+      ],
+      "examples": [
+        {
+          "text": "His autocratic style drove away the best engineers.",
+          "translations": {
+            "zh-Hant": "他獨斷專行的作風逼走了最優秀的工程師。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

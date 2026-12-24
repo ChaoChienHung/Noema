@@ -1,0 +1,738 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.969bb52748a454",
+      "lang": "en",
+      "form": "ostentatious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 ostendere（展示）→ ostentare（炫耀）。"
+    },
+    {
+      "id": "en.gre.obscure",
+      "lang": "en",
+      "form": "obscure",
+      "etymology": "拉丁文 obscurus（黑暗的、被遮蔽的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obsequious",
+      "lang": "en",
+      "form": "obsequious",
+      "etymology": "拉丁文 ob-（朝向）+ sequi（跟隨）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.opaque",
+      "lang": "en",
+      "form": "opaque",
+      "etymology": "拉丁文 opacus（陰暗的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.opulence",
+      "lang": "en",
+      "form": "opulence",
+      "etymology": "拉丁文 opulentus（富有的）← ops（財富）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ostracize",
+      "lang": "en",
+      "form": "ostracize",
+      "etymology": "希臘文 ostrakon（陶片），古雅典人用陶片投票放逐公民。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obdurate",
+      "lang": "en",
+      "form": "obdurate",
+      "etymology": "拉丁文 ob-（加強）+ durus（硬的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obliging",
+      "lang": "en",
+      "form": "obliging",
+      "etymology": "拉丁文 ob-（向）+ ligare（綁），引申為施恩。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obstinate",
+      "lang": "en",
+      "form": "obstinate",
+      "etymology": "拉丁文 ob-（阻擋）+ stare（站立）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ornate",
+      "lang": "en",
+      "form": "ornate",
+      "etymology": "拉丁文 ornare（裝飾）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.objurgate",
+      "lang": "en",
+      "form": "objurgate",
+      "etymology": "拉丁文 ob-（針對）+ jurgare（責罵）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.oblique",
+      "lang": "en",
+      "form": "oblique",
+      "etymology": "拉丁文 obliquus（傾斜的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obstreperous",
+      "lang": "en",
+      "form": "obstreperous",
+      "etymology": "拉丁文 ob-（對著）+ strepere（喧鬧）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obtain",
+      "lang": "en",
+      "form": "obtain",
+      "etymology": "拉丁文 ob-（加強）+ tenere（握持）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.obtuse",
+      "lang": "en",
+      "form": "obtuse",
+      "etymology": "拉丁文 obtundere（使變鈍）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.officious",
+      "lang": "en",
+      "form": "officious",
+      "etymology": "拉丁文 officium（職責、服務）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ossify",
+      "lang": "en",
+      "form": "ossify",
+      "etymology": "拉丁文 os（骨頭）+ facere（使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.overweening",
+      "lang": "en",
+      "form": "overweening",
+      "etymology": "over（過度）+ 古英文 wēnan（認為）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.969bb52748a454.0",
+      "lexemeId": "en.notes.969bb52748a454",
+      "definition": "too obviously showing your money, possessions, or power, in an attempt to make other people notice and admire you",
+      "definitionTranslations": {
+        "zh-Hant": "炫耀的、過度展示財富、所有物或權力以引人羨慕的"
+      },
+      "note": "Disapproving; it suggests a deliberate wish to impress.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，暗示刻意要讓人刮目相看。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɑːstenˈteɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an ostentatious display",
+        "ostentatious wealth",
+        "an ostentatious lifestyle"
+      ],
+      "examples": [
+        {
+          "text": "Matt wanted to buy stone lions for front of the house, but Cynthia convinced him that such a display would be too ostentatious for a modest house in an unassuming neighborhood.",
+          "translations": {
+            "zh-Hant": "麥特想買石獅擺在屋前，但辛西亞說服他，在樸實社區的普通房子前這樣擺太招搖了。"
+          }
+        },
+        {
+          "text": "They criticized the ostentatious lifestyle of their leaders.",
+          "translations": {
+            "zh-Hant": "他們批評領導人炫富的生活方式。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obscure.0",
+      "lexemeId": "en.gre.obscure",
+      "definition": "to hide something or make it difficult to see or understand",
+      "definitionTranslations": {
+        "zh-Hant": "遮蔽、使模糊不清"
+      },
+      "note": "Used for physical views and for meaning or truth.",
+      "noteTranslations": {
+        "zh-Hant": "可指遮住視線，也可指掩蓋意義或真相。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əbˈskjʊr/",
+      "register": "formal",
+      "collocations": [
+        "obscure the view",
+        "obscure the fact that",
+        "obscure the truth"
+      ],
+      "examples": [
+        {
+          "text": "Technical jargon obscured the main point of the report.",
+          "translations": {
+            "zh-Hant": "專業術語模糊了報告的重點。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obscure.1",
+      "lexemeId": "en.gre.obscure",
+      "definition": "not well known",
+      "definitionTranslations": {
+        "zh-Hant": "鮮為人知的、沒沒無聞的"
+      },
+      "note": "Can also mean \"hard to understand\".",
+      "noteTranslations": {
+        "zh-Hant": "也可指「費解的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əbˈskjʊr/",
+      "register": "formal",
+      "collocations": [
+        "an obscure poet",
+        "obscure origins",
+        "relatively obscure"
+      ],
+      "examples": [
+        {
+          "text": "He collects records by obscure bands from the 1960s.",
+          "translations": {
+            "zh-Hant": "他收藏一九六○年代冷門樂團的唱片。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obsequious.0",
+      "lexemeId": "en.gre.obsequious",
+      "definition": "too eager to please or obey someone important",
+      "definitionTranslations": {
+        "zh-Hant": "諂媚的、卑躬屈膝的"
+      },
+      "note": "Disapproving; stronger than \"deferential\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，比 deferential（恭敬的）更過分。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əbˈsiːkwiəs/",
+      "register": "formal",
+      "collocations": [
+        "an obsequious manner",
+        "an obsequious waiter",
+        "obsequious flattery"
+      ],
+      "examples": [
+        {
+          "text": "The obsequious assistant laughed at every one of the boss's jokes.",
+          "translations": {
+            "zh-Hant": "那個諂媚的助理對老闆的每個笑話都捧場大笑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.opaque.0",
+      "lexemeId": "en.gre.opaque",
+      "definition": "difficult to understand or not openly explained",
+      "definitionTranslations": {
+        "zh-Hant": "晦澀難懂的、不透明的"
+      },
+      "note": "Literally \"not letting light through\"; the opposite is \"transparent\".",
+      "noteTranslations": {
+        "zh-Hant": "本義為不透光；反義是 transparent。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/oʊˈpeɪk/",
+      "register": "formal",
+      "collocations": [
+        "opaque language",
+        "an opaque process",
+        "deliberately opaque"
+      ],
+      "examples": [
+        {
+          "text": "The bank's fee structure is so opaque that few customers understand it.",
+          "translations": {
+            "zh-Hant": "銀行的收費結構很不透明，很少顧客看得懂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.opulence.0",
+      "lexemeId": "en.gre.opulence",
+      "definition": "great wealth shown in luxurious surroundings",
+      "definitionTranslations": {
+        "zh-Hant": "奢華、富麗堂皇"
+      },
+      "note": "The adjective is \"opulent\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 opulent。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɑːpjələns/",
+      "register": "formal",
+      "collocations": [
+        "the opulence of",
+        "sheer opulence",
+        "live in opulence"
+      ],
+      "examples": [
+        {
+          "text": "Visitors are stunned by the opulence of the palace ballroom.",
+          "translations": {
+            "zh-Hant": "訪客對宮殿宴會廳的奢華感到震撼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ostracize.0",
+      "lexemeId": "en.gre.ostracize",
+      "definition": "to exclude someone from a group deliberately",
+      "definitionTranslations": {
+        "zh-Hant": "排擠、放逐"
+      },
+      "note": "Usually passive: \"be ostracized by\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be ostracized by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɑːstrəsaɪz/",
+      "register": "formal",
+      "collocations": [
+        "be ostracized by",
+        "socially ostracized",
+        "ostracize from"
+      ],
+      "examples": [
+        {
+          "text": "She was ostracized by her colleagues for reporting the fraud.",
+          "translations": {
+            "zh-Hant": "她因舉報詐欺而遭同事排擠。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obdurate.0",
+      "lexemeId": "en.gre.obdurate",
+      "definition": "stubbornly refusing to change one's mind",
+      "definitionTranslations": {
+        "zh-Hant": "頑固的、執迷不悟的"
+      },
+      "note": "Stronger and harsher than \"stubborn\".",
+      "noteTranslations": {
+        "zh-Hant": "比 stubborn 更強烈嚴厲。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːbdərət/",
+      "register": "formal",
+      "collocations": [
+        "remain obdurate",
+        "an obdurate refusal",
+        "an obdurate opponent"
+      ],
+      "examples": [
+        {
+          "text": "The landlord remained obdurate despite their pleas.",
+          "translations": {
+            "zh-Hant": "儘管他們苦苦哀求，房東仍不為所動。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obliging.0",
+      "lexemeId": "en.gre.obliging",
+      "definition": "willing and happy to help",
+      "definitionTranslations": {
+        "zh-Hant": "樂於助人的、親切的"
+      },
+      "note": "Approving, slightly old-fashioned.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，略顯老派。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈblaɪdʒɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "an obliging neighbor",
+        "most obliging",
+        "obliging staff"
+      ],
+      "examples": [
+        {
+          "text": "An obliging porter carried our bags to the taxi.",
+          "translations": {
+            "zh-Hant": "一位親切的行李員幫我們把行李提到計程車。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obstinate.0",
+      "lexemeId": "en.gre.obstinate",
+      "definition": "refusing to change one's opinion or behavior",
+      "definitionTranslations": {
+        "zh-Hant": "固執的、頑固的"
+      },
+      "note": "Disapproving; also of stains or illnesses that are hard to remove.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義；也可形容難除的污漬或疾病。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɑːbstɪnət/",
+      "register": "formal",
+      "collocations": [
+        "an obstinate child",
+        "obstinate refusal",
+        "an obstinate stain"
+      ],
+      "examples": [
+        {
+          "text": "The obstinate child would not put on his shoes.",
+          "translations": {
+            "zh-Hant": "那個固執的孩子就是不肯穿鞋。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ornate.0",
+      "lexemeId": "en.gre.ornate",
+      "definition": "having a lot of decoration",
+      "definitionTranslations": {
+        "zh-Hant": "華麗的、裝飾繁複的"
+      },
+      "note": "Of objects, buildings and writing.",
+      "noteTranslations": {
+        "zh-Hant": "可形容物品、建築或文風。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɔːrˈneɪt/",
+      "register": "formal",
+      "collocations": [
+        "an ornate frame",
+        "ornate furniture",
+        "ornate prose"
+      ],
+      "examples": [
+        {
+          "text": "An ornate gold frame surrounded a very small painting.",
+          "translations": {
+            "zh-Hant": "華麗的金框裡是一幅非常小的畫。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.objurgate.0",
+      "lexemeId": "en.gre.objurgate",
+      "definition": "to scold someone harshly",
+      "definitionTranslations": {
+        "zh-Hant": "嚴厲譴責"
+      },
+      "note": "Very rare; \"berate\" is the usual word.",
+      "noteTranslations": {
+        "zh-Hant": "非常罕見，一般用 berate。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɑːbdʒərɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "objurgate someone for"
+      ],
+      "examples": [
+        {
+          "text": "The abbot objurgated the monks for their laziness.",
+          "translations": {
+            "zh-Hant": "修道院長嚴厲斥責僧侶懶惰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.oblique.0",
+      "lexemeId": "en.gre.oblique",
+      "definition": "not said directly; slanting",
+      "definitionTranslations": {
+        "zh-Hant": "拐彎抹角的；傾斜的"
+      },
+      "note": "Common with \"reference\" and \"hint\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 reference、hint。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈbliːk/",
+      "register": "formal",
+      "collocations": [
+        "an oblique reference",
+        "an oblique hint",
+        "an oblique angle"
+      ],
+      "examples": [
+        {
+          "text": "She made only an oblique reference to the divorce.",
+          "translations": {
+            "zh-Hant": "她只是拐彎抹角地提到離婚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obstreperous.0",
+      "lexemeId": "en.gre.obstreperous",
+      "definition": "noisy and difficult to control",
+      "definitionTranslations": {
+        "zh-Hant": "喧鬧難管的"
+      },
+      "note": "Of children, crowds and drunks.",
+      "noteTranslations": {
+        "zh-Hant": "形容孩子、群眾或醉漢。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əbˈstrepərəs/",
+      "register": "formal",
+      "collocations": [
+        "an obstreperous child",
+        "obstreperous fans"
+      ],
+      "examples": [
+        {
+          "text": "Security removed two obstreperous fans.",
+          "translations": {
+            "zh-Hant": "保全請走了兩名喧鬧的球迷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obtain.0",
+      "lexemeId": "en.gre.obtain",
+      "definition": "to exist, be true or be in use",
+      "definitionTranslations": {
+        "zh-Hant": "存在、適用、通行"
+      },
+      "note": "Intransitive in this sense; the usual meaning is \"to get\".",
+      "noteTranslations": {
+        "zh-Hant": "此義為不及物；常見意思是「取得」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əbˈteɪn/",
+      "register": "formal",
+      "collocations": [
+        "conditions that obtain",
+        "the rules that obtain"
+      ],
+      "examples": [
+        {
+          "text": "Different rules obtain in private schools.",
+          "translations": {
+            "zh-Hant": "私立學校適用不同的規定。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.obtuse.0",
+      "lexemeId": "en.gre.obtuse",
+      "definition": "slow to understand",
+      "definitionTranslations": {
+        "zh-Hant": "遲鈍的、愚鈍的"
+      },
+      "note": "In geometry, an angle between 90 and 180 degrees.",
+      "noteTranslations": {
+        "zh-Hant": "幾何上指鈍角。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əbˈtuːs/",
+      "register": "formal",
+      "collocations": [
+        "deliberately obtuse",
+        "an obtuse angle",
+        "be obtuse"
+      ],
+      "examples": [
+        {
+          "text": "Are you being deliberately obtuse, or is it unclear?",
+          "translations": {
+            "zh-Hant": "你是故意裝傻，還是我說得不清楚？"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.officious.0",
+      "lexemeId": "en.gre.officious",
+      "definition": "too eager to give orders or unwanted help",
+      "definitionTranslations": {
+        "zh-Hant": "愛發號施令的、多管閒事的"
+      },
+      "note": "Not \"official\"; disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "不同於 official（官方的），帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈfɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an officious clerk",
+        "an officious manner"
+      ],
+      "examples": [
+        {
+          "text": "An officious clerk made us fill in the form three times.",
+          "translations": {
+            "zh-Hant": "一個愛擺架子的職員讓我們填了三次表格。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ossify.0",
+      "lexemeId": "en.gre.ossify",
+      "definition": "to become fixed and unable to change",
+      "definitionTranslations": {
+        "zh-Hant": "僵化、使僵化"
+      },
+      "note": "Literally, to turn into bone.",
+      "noteTranslations": {
+        "zh-Hant": "本義為骨化。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɑːsɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "ossify into",
+        "an ossified system"
+      ],
+      "examples": [
+        {
+          "text": "Without new members, the club ossified.",
+          "translations": {
+            "zh-Hant": "沒有新成員，俱樂部變得僵化。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.overweening.0",
+      "lexemeId": "en.gre.overweening",
+      "definition": "too proud or confident",
+      "definitionTranslations": {
+        "zh-Hant": "自負的、過分的"
+      },
+      "note": "Used before \"ambition\", \"pride\", \"confidence\".",
+      "noteTranslations": {
+        "zh-Hant": "放在 ambition、pride、confidence 前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌoʊvərˈwiːnɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "overweening ambition",
+        "overweening pride",
+        "overweening confidence"
+      ],
+      "examples": [
+        {
+          "text": "His overweening ambition ruined him.",
+          "translations": {
+            "zh-Hant": "他過度的野心毀了自己。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

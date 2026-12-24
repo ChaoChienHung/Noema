@@ -1,0 +1,1013 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.19121217d02d34",
+      "lang": "en",
+      "form": "haphazard",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "hap（運氣、偶然）+ hazard（機運、風險）。"
+    },
+    {
+      "id": "en.notes.48cc42dbaf50fe",
+      "lang": "en",
+      "form": "haughty",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 haut（高）← 拉丁文 altus（高）。"
+    },
+    {
+      "id": "en.notes.6cb3e7f6b445d5",
+      "lang": "en",
+      "form": "hegemony",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 hēgemōn（領袖）。"
+    },
+    {
+      "id": "en.notes.885f94e35ab18d",
+      "lang": "en",
+      "form": "heretic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 hairein（選擇）→ hairetikos（能選擇的），指自行選擇信仰的人。"
+    },
+    {
+      "id": "en.notes.8edc7b58b7e80c",
+      "lang": "en",
+      "form": "hackneyed",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "源自 hackney（供人租用的馬），由「用到疲乏」引申為陳舊。"
+    },
+    {
+      "id": "en.gre.harangue",
+      "lang": "en",
+      "form": "harangue",
+      "etymology": "中世紀拉丁文 harenga（公開演說）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.harried",
+      "lang": "en",
+      "form": "harried",
+      "etymology": "古英文 hergian（劫掠）→ harry（不斷騷擾）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hamper",
+      "lang": "en",
+      "form": "hamper",
+      "etymology": "中古英文 hampren（妨礙），來源不明。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hamstring",
+      "lang": "en",
+      "form": "hamstring",
+      "etymology": "ham（膝後部位）+ string（腱），即「割斷腿筋」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.heyday",
+      "lang": "en",
+      "form": "heyday",
+      "etymology": "原為歡呼聲 heyda，後受 day（日子）影響。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hodgepodge",
+      "lang": "en",
+      "form": "hodgepodge",
+      "etymology": "古法文 hochepot（雜燴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hound",
+      "lang": "en",
+      "form": "hound",
+      "etymology": "源自名詞 hound（獵犬）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.humdrum",
+      "lang": "en",
+      "form": "humdrum",
+      "etymology": "源自 hum（嗡嗡聲）的疊韻詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hagiographic",
+      "lang": "en",
+      "form": "hagiographic",
+      "etymology": "希臘文 hagios（神聖的）+ graphein（寫），指聖徒傳記。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hail",
+      "lang": "en",
+      "form": "hail",
+      "etymology": "古諾斯文 heill（健康、祝好）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.halcyon",
+      "lang": "en",
+      "form": "halcyon",
+      "etymology": "希臘文 alkyōn（翠鳥），傳說牠孵蛋時海面平靜。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hauteur",
+      "lang": "en",
+      "form": "hauteur",
+      "etymology": "法文 haut（高的），與 haughty 同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hector",
+      "lang": "en",
+      "form": "hector",
+      "etymology": "源自特洛伊英雄 Hector，後用來稱呼街頭惡霸。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hedge",
+      "lang": "en",
+      "form": "hedge",
+      "etymology": "古英文 hecg（樹籬），引申為「躲在籬後、設防」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.histrionic",
+      "lang": "en",
+      "form": "histrionic",
+      "etymology": "拉丁文 histrio（演員）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hoary",
+      "lang": "en",
+      "form": "hoary",
+      "etymology": "hoar（灰白的）+ -y，古英文 hār（白髮的、古老的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hobble",
+      "lang": "en",
+      "form": "hobble",
+      "etymology": "可能源自中古荷蘭文 hobbelen（搖晃）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hoodwink",
+      "lang": "en",
+      "form": "hoodwink",
+      "etymology": "hood（頭巾）+ wink（閉眼），即「蒙住眼睛」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.hubris",
+      "lang": "en",
+      "form": "hubris",
+      "etymology": "希臘文 hybris（狂妄），悲劇英雄的致命缺點。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.19121217d02d34.0",
+      "lexemeId": "en.notes.19121217d02d34",
+      "definition": "not having an obvious order or plan",
+      "definitionTranslations": {
+        "zh-Hant": "雜亂無章的、沒有明顯順序或計畫的"
+      },
+      "note": "Mildly critical: it suggests carelessness or a lack of planning, whereas \"random\" can be neutral.",
+      "noteTranslations": {
+        "zh-Hant": "略帶批評，暗示隨便或缺乏規劃；random 則可以是中性的。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/hæpˈhæzərd/",
+      "register": "neutral",
+      "collocations": [
+        "a haphazard manner",
+        "a haphazard approach",
+        "haphazard growth"
+      ],
+      "examples": [
+        {
+          "text": "He tackled the problem in a typically haphazard manner.",
+          "translations": {
+            "zh-Hant": "他用一貫雜亂無章的方式處理這個問題。"
+          }
+        },
+        {
+          "text": "The children played in a haphazard manner, running around without any specific plan.",
+          "translations": {
+            "zh-Hant": "孩子們隨興地玩，到處亂跑，沒有任何特定的計畫。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.48cc42dbaf50fe.0",
+      "lexemeId": "en.notes.48cc42dbaf50fe",
+      "definition": "unfriendly and seeming to consider yourself better than other people",
+      "definitionTranslations": {
+        "zh-Hant": "高傲冷淡的、自以為高人一等的"
+      },
+      "note": "Disapproving; often describes a look, manner or tone.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常形容神情、態度或語氣。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈhɔːti/",
+      "register": "formal",
+      "collocations": [
+        "a haughty manner",
+        "a haughty look",
+        "haughty disdain"
+      ],
+      "examples": [
+        {
+          "text": "She has a rather haughty manner.",
+          "translations": {
+            "zh-Hant": "她的態度相當高傲。"
+          }
+        },
+        {
+          "text": "The princess walked through the ballroom with a haughty expression, as if she was above everyone else.",
+          "translations": {
+            "zh-Hant": "公主帶著高傲的神情走過宴會廳，彷彿高人一等。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6cb3e7f6b445d5.0",
+      "lexemeId": "en.notes.6cb3e7f6b445d5",
+      "definition": "(especially of countries) the position of being the strongest and most powerful and therefore able to control others",
+      "definitionTranslations": {
+        "zh-Hant": "（尤指國家）因最強大而能支配他國的霸權地位"
+      },
+      "note": "Used of states, and also of cultural or ideological dominance (\"cultural hegemony\").",
+      "noteTranslations": {
+        "zh-Hant": "除了國家，也用於文化或意識形態的支配，例如 cultural hegemony（文化霸權）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/hɪˈdʒeməni/",
+      "register": "formal",
+      "collocations": [
+        "regional hegemony",
+        "global hegemony",
+        "cultural hegemony",
+        "hegemony over"
+      ],
+      "examples": [
+        {
+          "text": "Until the Spanish Armada was defeated in 1587, Spain had hegemony over the seas, controlling waters stretching as far as the Americas.",
+          "translations": {
+            "zh-Hant": "在西班牙無敵艦隊於 1587 年戰敗之前，西班牙握有海上霸權，掌控的海域遠達美洲。"
+          }
+        },
+        {
+          "text": "The three nations competed for regional hegemony.",
+          "translations": {
+            "zh-Hant": "這三個國家爭奪區域霸權。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.885f94e35ab18d.0",
+      "lexemeId": "en.notes.885f94e35ab18d",
+      "definition": "a person who is guilty of heresy",
+      "definitionTranslations": {
+        "zh-Hant": "異端者；信奉異端思想的人"
+      },
+      "note": "Originally religious; now also used, often jokingly, of anyone who rejects an accepted opinion.",
+      "noteTranslations": {
+        "zh-Hant": "原為宗教用語，現在也常半開玩笑地指不接受主流看法的人。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈherətɪk/",
+      "register": "formal",
+      "collocations": [
+        "be branded a heretic",
+        "be burned as a heretic",
+        "a religious heretic"
+      ],
+      "examples": [
+        {
+          "text": "Though everybody at the gym told Mikey to do cardio before weights, Mikey was a heretic and always did the reverse.",
+          "translations": {
+            "zh-Hant": "雖然健身房裡每個人都叫米奇先做有氧再做重訓，但米奇離經叛道，總是反過來做。"
+          }
+        },
+        {
+          "text": "Galileo Galilei was considered a heretic by the Catholic Church for advocating the Copernican theory that the Earth revolves around the Sun.",
+          "translations": {
+            "zh-Hant": "伽利略因為主張哥白尼的地球繞日學說，被天主教會視為異端。"
+          }
+        },
+        {
+          "text": "The prophet Muhammad faced opposition from the Meccan elites who saw him as a heretic for preaching monotheism and social justice.",
+          "translations": {
+            "zh-Hant": "先知穆罕默德因為宣揚一神信仰與社會正義，遭到視他為異端的麥加菁英反對。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.8edc7b58b7e80c.0",
+      "lexemeId": "en.notes.8edc7b58b7e80c",
+      "definition": "A hackneyed phrase or idea has been said or used so often that it has become boring and has no meaning.",
+      "definitionTranslations": {
+        "zh-Hant": "（詞句或想法）因為用過太多次而陳腐、空洞的"
+      },
+      "note": "Disapproving; close to \"clichéd\" and \"trite\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，接近 clichéd、trite。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈhæknid/",
+      "register": "formal",
+      "collocations": [
+        "a hackneyed phrase",
+        "a hackneyed plot",
+        "hackneyed expressions"
+      ],
+      "examples": [
+        {
+          "text": "The speech was filled with hackneyed phrases and lacked any fresh or original insights.",
+          "translations": {
+            "zh-Hant": "這場演說滿是陳腔濫調，沒有任何新穎或原創的見解。"
+          }
+        },
+        {
+          "text": "The love story in the movie was so hackneyed that it felt predictable and uninteresting.",
+          "translations": {
+            "zh-Hant": "電影裡的愛情故事非常老套，讓人覺得一猜就中又無趣。"
+          }
+        },
+        {
+          "text": "The plot of the film is just a hackneyed boy-meets-girl scenario.",
+          "translations": {
+            "zh-Hant": "這部電影的情節不過是男孩遇見女孩的老套劇情。"
+          }
+        },
+        {
+          "text": "Politicians tend to repeat the same hackneyed expressions over and over again.",
+          "translations": {
+            "zh-Hant": "政治人物往往一再重複同樣陳腐的說詞。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.harangue.0",
+      "lexemeId": "en.gre.harangue",
+      "definition": "a long, forceful and angry speech",
+      "definitionTranslations": {
+        "zh-Hant": "冗長激烈的訓話、長篇抨擊"
+      },
+      "note": "Suggests the listeners would like to escape.",
+      "noteTranslations": {
+        "zh-Hant": "暗示聽眾很想逃離。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/həˈræŋ/",
+      "register": "formal",
+      "collocations": [
+        "a lengthy harangue",
+        "launch into a harangue",
+        "a political harangue"
+      ],
+      "examples": [
+        {
+          "text": "We sat through a forty-minute harangue about office tidiness.",
+          "translations": {
+            "zh-Hant": "我們坐著聽了四十分鐘關於辦公室整潔的訓話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.harangue.1",
+      "lexemeId": "en.gre.harangue",
+      "definition": "to speak to someone at length in a loud, critical way",
+      "definitionTranslations": {
+        "zh-Hant": "對……長篇大論地訓斥"
+      },
+      "note": "Pattern: \"harangue someone about something\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 harangue someone about something。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/həˈræŋ/",
+      "register": "formal",
+      "collocations": [
+        "harangue the crowd",
+        "harangue someone about",
+        "harangue passers-by"
+      ],
+      "examples": [
+        {
+          "text": "A man on a box harangued shoppers about the end of the world.",
+          "translations": {
+            "zh-Hant": "一名男子站在箱子上，對購物者長篇大論地講世界末日。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.harried.0",
+      "lexemeId": "en.gre.harried",
+      "definition": "feeling pressed by constant demands or worries",
+      "definitionTranslations": {
+        "zh-Hant": "疲於應付的、備受煩擾的"
+      },
+      "note": "Often of parents, waiters and office staff.",
+      "noteTranslations": {
+        "zh-Hant": "常形容忙亂的父母、服務生或職員。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈhærid/",
+      "register": "formal",
+      "collocations": [
+        "a harried mother",
+        "look harried",
+        "a harried waiter"
+      ],
+      "examples": [
+        {
+          "text": "The harried waiter was trying to serve twelve tables alone.",
+          "translations": {
+            "zh-Hant": "那名疲於奔命的服務生試著獨自服務十二桌客人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hamper.0",
+      "lexemeId": "en.gre.hamper",
+      "definition": "to make movement or progress difficult",
+      "definitionTranslations": {
+        "zh-Hant": "妨礙、阻礙"
+      },
+      "note": "Often passive: \"hampered by bad weather\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，例如 hampered by bad weather。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈhæmpər/",
+      "register": "formal",
+      "collocations": [
+        "be hampered by",
+        "hamper progress",
+        "hamper efforts"
+      ],
+      "examples": [
+        {
+          "text": "Rescue efforts were hampered by thick smoke.",
+          "translations": {
+            "zh-Hant": "濃煙妨礙了救援工作。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hamstring.0",
+      "lexemeId": "en.gre.hamstring",
+      "definition": "to limit severely what someone is able to do",
+      "definitionTranslations": {
+        "zh-Hant": "使無法行動、使癱瘓"
+      },
+      "note": "Usually passive; past tense \"hamstrung\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，過去式與過去分詞為 hamstrung。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈhæmstrɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "be hamstrung by",
+        "hamstring efforts",
+        "hamstring the government"
+      ],
+      "examples": [
+        {
+          "text": "The agency was hamstrung by a lack of funds.",
+          "translations": {
+            "zh-Hant": "該機構因經費不足而動彈不得。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.heyday.0",
+      "lexemeId": "en.gre.heyday",
+      "definition": "the period of greatest success or popularity",
+      "definitionTranslations": {
+        "zh-Hant": "全盛時期"
+      },
+      "note": "Usually \"in its heyday\" or \"the heyday of\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 in its heyday、the heyday of。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈheɪdeɪ/",
+      "register": "neutral",
+      "collocations": [
+        "in its heyday",
+        "the heyday of",
+        "past one's heyday"
+      ],
+      "examples": [
+        {
+          "text": "In its heyday, the hotel hosted kings and film stars.",
+          "translations": {
+            "zh-Hant": "這家飯店在全盛時期曾接待國王與電影明星。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hodgepodge.0",
+      "lexemeId": "en.gre.hodgepodge",
+      "definition": "a confused mixture of different things",
+      "definitionTranslations": {
+        "zh-Hant": "大雜燴、雜亂的混合物"
+      },
+      "note": "British spelling: \"hotchpotch\".",
+      "noteTranslations": {
+        "zh-Hant": "英式拼作 hotchpotch。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈhɑːdʒpɑːdʒ/",
+      "register": "informal",
+      "collocations": [
+        "a hodgepodge of",
+        "a strange hodgepodge"
+      ],
+      "examples": [
+        {
+          "text": "The house is a hodgepodge of styles from four centuries.",
+          "translations": {
+            "zh-Hant": "那棟房子是四個世紀風格的大雜燴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hound.0",
+      "lexemeId": "en.gre.hound",
+      "definition": "to chase or bother someone without stopping",
+      "definitionTranslations": {
+        "zh-Hant": "不斷追逼、糾纏"
+      },
+      "note": "Often passive, with the press as the agent.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，主事者多為媒體。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/haʊnd/",
+      "register": "neutral",
+      "collocations": [
+        "be hounded by the press",
+        "hound someone out of",
+        "hound for money"
+      ],
+      "examples": [
+        {
+          "text": "Photographers hounded the couple everywhere they went.",
+          "translations": {
+            "zh-Hant": "這對情侶走到哪，攝影師就追到哪。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.humdrum.0",
+      "lexemeId": "en.gre.humdrum",
+      "definition": "lacking excitement or variety",
+      "definitionTranslations": {
+        "zh-Hant": "單調乏味的"
+      },
+      "note": "Often with \"life\", \"existence\" and \"routine\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 life、existence、routine。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈhʌmdrʌm/",
+      "register": "neutral",
+      "collocations": [
+        "a humdrum life",
+        "humdrum routine",
+        "a humdrum job"
+      ],
+      "examples": [
+        {
+          "text": "The trip was a welcome break from his humdrum routine.",
+          "translations": {
+            "zh-Hant": "那趟旅行讓他得以擺脫單調的日常。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hagiographic.0",
+      "lexemeId": "en.gre.hagiographic",
+      "definition": "praising a person too much, as if they had no faults",
+      "definitionTranslations": {
+        "zh-Hant": "過分美化的、歌功頌德的"
+      },
+      "note": "Disapproving; of biographies and films.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容傳記或電影。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌhæɡiəˈɡræfɪk/",
+      "register": "formal",
+      "collocations": [
+        "a hagiographic biography",
+        "a hagiographic portrait"
+      ],
+      "examples": [
+        {
+          "text": "The hagiographic biography never mentions his two bankruptcies.",
+          "translations": {
+            "zh-Hant": "那本歌功頌德的傳記從沒提過他兩次破產。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hail.0",
+      "lexemeId": "en.gre.hail",
+      "definition": "to praise someone or something publicly",
+      "definitionTranslations": {
+        "zh-Hant": "讚揚、稱頌為"
+      },
+      "note": "Usually \"be hailed as\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 be hailed as。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/heɪl/",
+      "register": "formal",
+      "collocations": [
+        "be hailed as",
+        "hail as a hero",
+        "hail a breakthrough"
+      ],
+      "examples": [
+        {
+          "text": "The discovery was hailed as a breakthrough.",
+          "translations": {
+            "zh-Hant": "這項發現被譽為重大突破。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.halcyon.0",
+      "lexemeId": "en.gre.halcyon",
+      "definition": "peaceful and happy",
+      "definitionTranslations": {
+        "zh-Hant": "平靜美好的"
+      },
+      "note": "Mostly \"halcyon days\", of the past.",
+      "noteTranslations": {
+        "zh-Hant": "多用於 halcyon days，指過去的美好時光。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈhælsiən/",
+      "register": "formal",
+      "collocations": [
+        "halcyon days",
+        "a halcyon summer"
+      ],
+      "examples": [
+        {
+          "text": "They recalled the halcyon days before the war.",
+          "translations": {
+            "zh-Hant": "他們回憶起戰前的美好時光。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hauteur.0",
+      "lexemeId": "en.gre.hauteur",
+      "definition": "a proud and unfriendly manner",
+      "definitionTranslations": {
+        "zh-Hant": "傲慢、高傲"
+      },
+      "note": "Literary; the adjective is \"haughty\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩；形容詞是 haughty。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/hɔːˈtɜːr/",
+      "register": "formal",
+      "collocations": [
+        "aristocratic hauteur",
+        "with hauteur"
+      ],
+      "examples": [
+        {
+          "text": "She greeted us with the hauteur of a duchess.",
+          "translations": {
+            "zh-Hant": "她以公爵夫人般的高傲姿態迎接我們。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hector.0",
+      "lexemeId": "en.gre.hector",
+      "definition": "to speak to someone in a bullying way",
+      "definitionTranslations": {
+        "zh-Hant": "威嚇、咄咄逼人地訓斥"
+      },
+      "note": "Often \"a hectoring tone\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 a hectoring tone。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈhektər/",
+      "register": "formal",
+      "collocations": [
+        "a hectoring tone",
+        "hector someone into"
+      ],
+      "examples": [
+        {
+          "text": "He hectored his staff until two of them resigned.",
+          "translations": {
+            "zh-Hant": "他老是咄咄逼人地訓斥員工，直到兩人辭職。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hedge.0",
+      "lexemeId": "en.gre.hedge",
+      "definition": "to avoid giving a direct answer; to limit a statement",
+      "definitionTranslations": {
+        "zh-Hant": "閃爍其詞、有所保留地說"
+      },
+      "note": "\"Hedge one's bets\" means to reduce risk.",
+      "noteTranslations": {
+        "zh-Hant": "hedge one's bets 指兩面下注以降低風險。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/hedʒ/",
+      "register": "formal",
+      "collocations": [
+        "hedge one's bets",
+        "hedge on the question"
+      ],
+      "examples": [
+        {
+          "text": "Pressed for a date, the spokesman hedged.",
+          "translations": {
+            "zh-Hant": "被追問日期時，發言人閃爍其詞。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.histrionic.0",
+      "lexemeId": "en.gre.histrionic",
+      "definition": "too dramatic in behavior; not sincere",
+      "definitionTranslations": {
+        "zh-Hant": "做作的、誇張如演戲的"
+      },
+      "note": "The plural noun \"histrionics\" is common.",
+      "noteTranslations": {
+        "zh-Hant": "複數名詞 histrionics 很常見。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌhɪstriˈɑːnɪk/",
+      "register": "formal",
+      "collocations": [
+        "a histrionic outburst",
+        "histrionic gestures"
+      ],
+      "examples": [
+        {
+          "text": "His histrionic sobbing fooled no one.",
+          "translations": {
+            "zh-Hant": "他做作的啜泣騙不了任何人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hoary.0",
+      "lexemeId": "en.gre.hoary",
+      "definition": "very old; white with age",
+      "definitionTranslations": {
+        "zh-Hant": "古老的、老掉牙的；白髮的"
+      },
+      "note": "Often of jokes and clichés.",
+      "noteTranslations": {
+        "zh-Hant": "常形容老笑話或陳腔濫調。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈhɔːri/",
+      "register": "formal",
+      "collocations": [
+        "a hoary joke",
+        "a hoary old myth",
+        "a hoary head"
+      ],
+      "examples": [
+        {
+          "text": "He told the same hoary joke at every wedding.",
+          "translations": {
+            "zh-Hant": "他在每場婚禮都說同一個老掉牙的笑話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hobble.0",
+      "lexemeId": "en.gre.hobble",
+      "definition": "to limit the progress of something; to walk with difficulty",
+      "definitionTranslations": {
+        "zh-Hant": "妨礙、拖累；跛行"
+      },
+      "note": "The figurative sense is usually passive.",
+      "noteTranslations": {
+        "zh-Hant": "比喻義常用被動。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈhɑːbl/",
+      "register": "formal",
+      "collocations": [
+        "be hobbled by",
+        "hobble the economy",
+        "hobble along"
+      ],
+      "examples": [
+        {
+          "text": "The project was hobbled by a lack of staff.",
+          "translations": {
+            "zh-Hant": "計畫因人手不足而受阻。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hoodwink.0",
+      "lexemeId": "en.gre.hoodwink",
+      "definition": "to trick someone",
+      "definitionTranslations": {
+        "zh-Hant": "欺騙、矇騙"
+      },
+      "note": "Pattern: \"hoodwink someone into\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 hoodwink someone into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈhʊdwɪŋk/",
+      "register": "neutral",
+      "collocations": [
+        "hoodwink someone into",
+        "be hoodwinked by"
+      ],
+      "examples": [
+        {
+          "text": "They hoodwinked the old man into selling his farm.",
+          "translations": {
+            "zh-Hant": "他們矇騙那位老人賣掉農場。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.hubris.0",
+      "lexemeId": "en.gre.hubris",
+      "definition": "too much pride, which often leads to ruin",
+      "definitionTranslations": {
+        "zh-Hant": "狂妄自大"
+      },
+      "note": "Suggests punishment will follow.",
+      "noteTranslations": {
+        "zh-Hant": "暗示終將招致惡果。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈhjuːbrɪs/",
+      "register": "formal",
+      "collocations": [
+        "sheer hubris",
+        "an act of hubris",
+        "the hubris of"
+      ],
+      "examples": [
+        {
+          "text": "Calling the ship unsinkable was pure hubris.",
+          "translations": {
+            "zh-Hant": "說那艘船永不沉沒純粹是狂妄自大。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

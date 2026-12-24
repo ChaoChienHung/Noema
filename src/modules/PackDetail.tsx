@@ -1,5 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
-import type { VaultSnapshot } from '../api.ts'
+import { api, type VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { LibraryWordCard } from '../components/LibraryWordCard.tsx'
 import { Modal } from '../components/Modal.tsx'
@@ -16,9 +16,10 @@ import { useImporter } from '../importer.ts'
 import { packLabel, type ContentPack } from '../contentPacks.ts'
 import { languageName } from '../../shared/languages.ts'
 import { defineMessages } from '../../shared/i18n.ts'
-import { addedItems, existingIdsOf, PACK_PICK_KINDS, pickFromPack, remainingCounts, type PackPickKind } from '../../shared/packSelect.ts'
+import { existingFor, fillResolutions, type PackView } from '../../shared/packLibrary.ts'
+import { addedItems, PACK_PICK_KINDS, pickEverything, pickFromPack, remainingCounts, type PackPickKind } from '../../shared/packSelect.ts'
 import type { Settings } from '../settings.ts'
-import { useMessages, useUiLang } from '../i18n.ts'
+import { useMessages } from '../i18n.ts'
 import { CARD_STATE_LABELS } from '../cardStatus.ts'
 
 const M = defineMessages({
@@ -43,6 +44,9 @@ const M = defineMessages({
     empty: '這一類都已經在你的 Vault 裡了。',
     added: '已加入',
     sameWord: '卡庫已有這個詞',
+    fill: '補上你的卡',
+    twin: (definition: string) => `已有你自己的卡。內容包裡的意思：${definition}`,
+    addTwin: '仍要加入',
     addedHead: (n: number) => `已加入（${n}）`,
     hint: '只加你要的：選好後按「加入選取的」，已加入的排在最底下，不能再選。題目用到的卡會一起加入。',
   },
@@ -67,11 +71,14 @@ const M = defineMessages({
     empty: 'Everything here is already in your Vault.',
     added: 'Added',
     sameWord: 'Word already in library',
+    fill: 'Completes your card',
+    twin: (definition: string) => `You already have your own card. Meaning in this pack: ${definition}`,
+    addTwin: 'Add anyway',
     addedHead: (n: number) => `Added (${n})`,
     hint: 'Add only what you want: pick items and press “Add selected”; added items move to the bottom and cannot be picked again. Cards used by a question come along.',
   },
-  id: { back: '‹ Paket konten', kinds: { senses: 'Kartu', symbols: 'Huruf / bunyi', questions: 'Soal' }, view: 'Tampilan', layout: 'Gaya daftar', layouts: { list: 'Daftar', grid: 'Kartu' }, selectWord: (word: string) => `Pilih ${word}`, previewTitle: (word: string) => `Kartu: ${word}`, previewNote: 'Pratinjau paket konten; tambahkan ke koleksi untuk mengedit.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · ') || 'Semua sudah ditambahkan', selectAll: 'Pilih semua', clearAll: 'Hapus pilihan', picked: (n: number) => `${n} dipilih`, add: (n: number) => `Tambahkan pilihan (${n})`, adding: 'Menambahkan…', empty: 'Semua item di sini sudah ada di Vault.', added: 'Ditambahkan', sameWord: 'Kata sudah ada di koleksi', addedHead: (n: number) => `Ditambahkan (${n})`, hint: 'Pilih item lalu tekan “Tambahkan pilihan”. Item yang sudah ditambahkan berada di bagian bawah dan tidak dapat dipilih. Kartu yang digunakan soal ikut ditambahkan.' },
-  ko: { back: '‹ 콘텐츠 팩', kinds: { senses: '카드', symbols: '문자 / 발음', questions: '문제' }, view: '보기', layout: '목록 형식', layouts: { list: '목록', grid: '카드' }, selectWord: (word: string) => `${word} 선택`, previewTitle: (word: string) => `카드: ${word}`, previewNote: '콘텐츠 팩 미리보기입니다. 보관함에 추가한 후 편집할 수 있습니다.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · ') || '모두 추가됨', selectAll: '모두 선택', clearAll: '선택 지우기', picked: (n: number) => `${n}개 선택됨`, add: (n: number) => `선택 항목 추가 (${n})`, adding: '추가 중…', empty: '이 항목은 모두 Vault에 있습니다.', added: '추가됨', sameWord: '보관함에 있는 단어', addedHead: (n: number) => `추가됨 (${n})`, hint: '항목을 선택하고 “선택 항목 추가”를 누르세요. 추가된 항목은 맨 아래에 있으며 다시 선택할 수 없습니다. 문제에 연결된 카드도 함께 추가됩니다.' },
+  id: { back: '‹ Paket konten', kinds: { senses: 'Kartu', symbols: 'Huruf / bunyi', questions: 'Soal' }, view: 'Tampilan', layout: 'Gaya daftar', layouts: { list: 'Daftar', grid: 'Kartu' }, selectWord: (word: string) => `Pilih ${word}`, previewTitle: (word: string) => `Kartu: ${word}`, previewNote: 'Pratinjau paket konten; tambahkan ke koleksi untuk mengedit.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · ') || 'Semua sudah ditambahkan', selectAll: 'Pilih semua', clearAll: 'Hapus pilihan', picked: (n: number) => `${n} dipilih`, add: (n: number) => `Tambahkan pilihan (${n})`, adding: 'Menambahkan…', empty: 'Semua item di sini sudah ada di Vault.', added: 'Ditambahkan', sameWord: 'Kata sudah ada di koleksi', fill: 'Melengkapi kartu Anda', twin: (definition: string) => `Anda sudah punya kartu sendiri. Makna di paket ini: ${definition}`, addTwin: 'Tetap tambahkan', addedHead: (n: number) => `Ditambahkan (${n})`, hint: 'Pilih item lalu tekan “Tambahkan pilihan”. Item yang sudah ditambahkan berada di bagian bawah dan tidak dapat dipilih. Kartu yang digunakan soal ikut ditambahkan.' },
+  ko: { back: '‹ 콘텐츠 팩', kinds: { senses: '카드', symbols: '문자 / 발음', questions: '문제' }, view: '보기', layout: '목록 형식', layouts: { list: '목록', grid: '카드' }, selectWord: (word: string) => `${word} 선택`, previewTitle: (word: string) => `카드: ${word}`, previewNote: '콘텐츠 팩 미리보기입니다. 보관함에 추가한 후 편집할 수 있습니다.', summary: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · ') || '모두 추가됨', selectAll: '모두 선택', clearAll: '선택 지우기', picked: (n: number) => `${n}개 선택됨`, add: (n: number) => `선택 항목 추가 (${n})`, adding: '추가 중…', empty: '이 항목은 모두 Vault에 있습니다.', added: '추가됨', sameWord: '보관함에 있는 단어', fill: '내 카드 채우기', twin: (definition: string) => `이미 내 카드가 있습니다. 이 팩의 뜻: ${definition}`, addTwin: '그래도 추가', addedHead: (n: number) => `추가됨 (${n})`, hint: '항목을 선택하고 “선택 항목 추가”를 누르세요. 추가된 항목은 맨 아래에 있으며 다시 선택할 수 없습니다. 문제에 연결된 카드도 함께 추가됩니다.' },
 })
 
 type Item = Record<string, unknown> & { id: string }
@@ -79,19 +86,21 @@ type Item = Record<string, unknown> & { id: string }
 /** 一個內容包的整頁檢視：右邊小側欄切換卡片／字母／題目，勾選要的再加入；已加入的排在最底下、不能勾選。 */
 export function PackDetail({
   pack,
+  library,
   snapshot,
   settings,
   onBack,
   onChange,
 }: {
   pack: ContentPack
+  /** 內建擴充包才有：要補空欄位的卡，以及靠拼法對應到使用者的卡時字庫原本的卡 */
+  library?: { id: string } & Pick<PackView, 'fill' | 'twins'>
   snapshot: VaultSnapshot
   settings: Settings
   onBack: () => void
   onChange: () => Promise<void>
 }) {
   const m = useMessages(M)
-  const uiLang = useUiLang()
   const stateLabels = useMessages(CARD_STATE_LABELS)
   const [picked, setPicked] = useState<Set<string>>(new Set())
   const [busy, setBusy] = useState(false)
@@ -107,7 +116,7 @@ export function PackDetail({
   const previewLexeme = current && packGraph?.lexeme(current.lexemeId)
   const importer = useImporter(onChange, () => setPicked(new Set()))
 
-  const existing = useMemo(() => existingIdsOf(snapshot.content), [snapshot])
+  const existing = useMemo(() => existingFor(snapshot.content, library?.fill ?? []), [snapshot, library?.fill])
   const { left, words } = useMemo(() => remainingCounts(pack.data, existing), [pack, existing])
   const kinds = PACK_PICK_KINDS.filter((k) => Array.isArray(pack.data[k]) && (pack.data[k] as unknown[]).length)
   const [kind, setKind] = useState<PackPickKind>(kinds[0] ?? 'senses')
@@ -152,7 +161,20 @@ export function PackDetail({
       Set<string>
     >
     setBusy(true)
-    await importer.preview(pickFromPack(pack.data, chosen, existing))
+    await importer.preview(pickFromPack(pack.data, chosen, existing), fillResolutions(library?.fill ?? []))
+    setBusy(false)
+  }
+
+  /** 對應到的其實是另一個意思：把字庫那張加成新的意思，連同它的關係 */
+  async function addTwin(senseId: string) {
+    if (!library) return
+    setBusy(true)
+    try {
+      const { contextSenses: _, ...file } = (await api.pack(library.id, senseId)).data
+      await importer.preview(pickEverything(file, existing))
+    } catch (err) {
+      importer.fail(err)
+    }
     setBusy(false)
   }
 
@@ -163,6 +185,7 @@ export function PackDetail({
 
   const row = (item: Item) => {
     const isAdded = existing[kind].has(item.id)
+    const twin = isAdded && kind === 'senses' ? library?.twins[item.id] : undefined
     const on = !isAdded && picked.has(key(kind, item.id))
     let title: string
     let lang: string | undefined
@@ -190,11 +213,16 @@ export function PackDetail({
               {title}
               {lang && <span className="badge">{languageName(lang)}</span>}
               {kind === 'senses' && !isAdded && sameWord(String(item.lexemeId)) && <span className="badge">{m.sameWord}</span>}
+              {kind === 'senses' && library?.fill.includes(item.id) && <span className="badge">{m.fill}</span>}
             </span>
             {detail && <span className="muted small">{detail}</span>}
             {isAdded ? <span className="state-chip">{m.added}</span> : kind === 'senses' && packGraph && packGraph.missing(item.id, settings.systemLang).length > 0 && <span className="state-chip locked">{stateLabels.locked}</span>}
           </span>
         </label>
+        {twin && <p className="pack-item-twin muted small">
+          {m.twin(gloss(twin as unknown as Item) ?? '')}{' '}
+          <button type="button" className="link-button" disabled={busy} onClick={() => void addTwin(twin.id)}>{m.addTwin}</button>
+        </p>}
       </li>
     )
   }
@@ -235,7 +263,7 @@ export function PackDetail({
         <button type="button" className="link-button" onClick={onBack}>
           {m.back}
         </button>
-        <h2 lang={pack.lang}>{packLabel(pack, uiLang)}</h2>
+        <h2 lang={pack.lang}>{packLabel(pack)}</h2>
         <p className="muted small">{m.summary(words, left.senses.length, left.symbols.length, left.questions.length)}</p>
         <p className="muted small">{m.hint}</p>
       </div>

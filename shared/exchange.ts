@@ -245,7 +245,7 @@ function defEntries(s: ContentData['senses'][number]): [string, string][] {
 }
 
 /** 同一個詞底下的兩個詞義是否定義完全相同（忽略前後空白）。 */
-function sameSenseDefinition(a: ContentData['senses'][number], b: ContentData['senses'][number], matchEmpty: boolean): boolean {
+export function sameSenseDefinition(a: ContentData['senses'][number], b: ContentData['senses'][number], matchEmpty: boolean): boolean {
   const ea = new Map(defEntries(a))
   const eb = new Map(defEntries(b))
   if (ea.size === 0 && eb.size === 0) return matchEmpty

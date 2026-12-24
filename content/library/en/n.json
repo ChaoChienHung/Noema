@@ -1,0 +1,276 @@
+{
+  "lexemes": [
+    {
+      "id": "en.gre.negligible",
+      "lang": "en",
+      "form": "negligible",
+      "etymology": "拉丁文 neglegere（忽視）+ -ible（可……的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.nonplussed",
+      "lang": "en",
+      "form": "nonplussed",
+      "etymology": "拉丁文 non plus（不能再多），指無言以對。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.nuance",
+      "lang": "en",
+      "form": "nuance",
+      "etymology": "法文 nuance（色調的濃淡）← 拉丁文 nubes（雲）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.nadir",
+      "lang": "en",
+      "form": "nadir",
+      "etymology": "阿拉伯文 naẓīr as-samt（天頂的對面）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.nettlesome",
+      "lang": "en",
+      "form": "nettlesome",
+      "etymology": "nettle（蕁麻，引申為激怒）+ -some。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.noisome",
+      "lang": "en",
+      "form": "noisome",
+      "etymology": "中古英文 noy（annoy 的縮略）+ -some，和 noise 無關。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.nonchalant",
+      "lang": "en",
+      "form": "nonchalant",
+      "etymology": "法文 non（不）+ chaloir（在乎）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.gre.negligible.0",
+      "lexemeId": "en.gre.negligible",
+      "definition": "too small to be important",
+      "definitionTranslations": {
+        "zh-Hant": "微不足道的、可忽略的"
+      },
+      "note": "Don't confuse it with \"negligent\" (careless).",
+      "noteTranslations": {
+        "zh-Hant": "別和 negligent（疏忽的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈneɡlɪdʒəbl/",
+      "register": "formal",
+      "collocations": [
+        "a negligible amount",
+        "negligible effect",
+        "almost negligible"
+      ],
+      "examples": [
+        {
+          "text": "The difference in price is negligible, so choose the one you like.",
+          "translations": {
+            "zh-Hant": "價差微不足道，選你喜歡的就好。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.nonplussed.0",
+      "lexemeId": "en.gre.nonplussed",
+      "definition": "so surprised and confused that one does not know what to do",
+      "definitionTranslations": {
+        "zh-Hant": "不知所措的、困惑驚訝的"
+      },
+      "note": "In informal US English it is sometimes used to mean \"unbothered\"; avoid that in formal writing.",
+      "noteTranslations": {
+        "zh-Hant": "美式口語有時誤用為「不為所動的」，正式寫作應避免。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌnɑːnˈplʌst/",
+      "register": "formal",
+      "collocations": [
+        "completely nonplussed",
+        "look nonplussed",
+        "be nonplussed by"
+      ],
+      "examples": [
+        {
+          "text": "He was nonplussed when a stranger greeted him by name.",
+          "translations": {
+            "zh-Hant": "有個陌生人叫出他的名字打招呼，讓他不知所措。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.nuance.0",
+      "lexemeId": "en.gre.nuance",
+      "definition": "a very small difference in meaning, feeling or color",
+      "definitionTranslations": {
+        "zh-Hant": "細微差別"
+      },
+      "note": "Common with \"subtle\"; the adjective is \"nuanced\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 subtle；形容詞是 nuanced。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈnuːɑːns/",
+      "register": "formal",
+      "collocations": [
+        "subtle nuances",
+        "a nuance of meaning",
+        "miss the nuance"
+      ],
+      "examples": [
+        {
+          "text": "Machine translation often misses the nuances of poetry.",
+          "translations": {
+            "zh-Hant": "機器翻譯常會漏掉詩的細微意涵。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.nadir.0",
+      "lexemeId": "en.gre.nadir",
+      "definition": "the lowest or worst point",
+      "definitionTranslations": {
+        "zh-Hant": "最低點、谷底"
+      },
+      "note": "The opposite is \"zenith\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 zenith。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈneɪdɪr/",
+      "register": "formal",
+      "collocations": [
+        "reach a nadir",
+        "the nadir of"
+      ],
+      "examples": [
+        {
+          "text": "Relations between the two countries reached a nadir.",
+          "translations": {
+            "zh-Hant": "兩國關係跌到谷底。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.nettlesome.0",
+      "lexemeId": "en.gre.nettlesome",
+      "definition": "causing annoyance or difficulty",
+      "definitionTranslations": {
+        "zh-Hant": "惱人的、棘手的"
+      },
+      "note": "Chiefly American; of issues and questions.",
+      "noteTranslations": {
+        "zh-Hant": "多為美式用法，形容議題或問題。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈnetlsəm/",
+      "register": "formal",
+      "collocations": [
+        "a nettlesome problem",
+        "a nettlesome issue"
+      ],
+      "examples": [
+        {
+          "text": "Parking remains the most nettlesome issue in town.",
+          "translations": {
+            "zh-Hant": "停車仍是鎮上最棘手的問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.noisome.0",
+      "lexemeId": "en.gre.noisome",
+      "definition": "smelling very bad; extremely unpleasant",
+      "definitionTranslations": {
+        "zh-Hant": "惡臭的、令人作嘔的"
+      },
+      "note": "Nothing to do with \"noisy\".",
+      "noteTranslations": {
+        "zh-Hant": "和 noisy（吵雜的）無關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈnɔɪsəm/",
+      "register": "formal",
+      "collocations": [
+        "a noisome smell",
+        "noisome fumes"
+      ],
+      "examples": [
+        {
+          "text": "Noisome fumes rose from the blocked drain.",
+          "translations": {
+            "zh-Hant": "堵塞的排水管冒出惡臭。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.nonchalant.0",
+      "lexemeId": "en.gre.nonchalant",
+      "definition": "calm and seeming not to care",
+      "definitionTranslations": {
+        "zh-Hant": "若無其事的、滿不在乎的"
+      },
+      "note": "Can be an act: \"try to look nonchalant\".",
+      "noteTranslations": {
+        "zh-Hant": "可能是裝出來的，例如 try to look nonchalant。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌnɑːnʃəˈlɑːnt/",
+      "register": "formal",
+      "collocations": [
+        "a nonchalant shrug",
+        "look nonchalant",
+        "nonchalant about"
+      ],
+      "examples": [
+        {
+          "text": "He tried to look nonchalant as he opened the results.",
+          "translations": {
+            "zh-Hant": "他打開成績時，努力裝作若無其事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

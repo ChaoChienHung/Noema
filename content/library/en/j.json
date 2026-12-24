@@ -1,0 +1,472 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.071fe2138700ef",
+      "lang": "en",
+      "form": "jingoism",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "源自 1878 年英國歌曲的歌詞「by Jingo」，當時主戰派常唱這首歌；加上 -ism（主義）。"
+    },
+    {
+      "id": "en.notes.17c2e7f8e741ee",
+      "lang": "en",
+      "form": "jubilant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 jubilare（歡呼）+ -ant（形容詞後綴）。"
+    },
+    {
+      "id": "en.gre.jovial",
+      "lang": "en",
+      "form": "jovial",
+      "etymology": "拉丁文 Jovis（朱庇特、木星的），古人認為木星帶來快樂。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.juxtapose",
+      "lang": "en",
+      "form": "juxtapose",
+      "etymology": "拉丁文 juxta（旁邊）+ 法文 poser（放置）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.jargon",
+      "lang": "en",
+      "form": "jargon",
+      "etymology": "古法文 jargoun（鳥鳴聲、嘰喳）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.jocular",
+      "lang": "en",
+      "form": "jocular",
+      "etymology": "拉丁文 jocus（玩笑）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.junta",
+      "lang": "en",
+      "form": "junta",
+      "etymology": "西班牙文 junta（委員會）← 拉丁文 jungere（結合）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.jaundiced",
+      "lang": "en",
+      "form": "jaundiced",
+      "etymology": "古法文 jaune（黃色），指黃疸。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.jejune",
+      "lang": "en",
+      "form": "jejune",
+      "etymology": "拉丁文 jejunus（空腹的、貧乏的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.jingoist",
+      "lang": "en",
+      "form": "jingoist",
+      "etymology": "源自 1878 年英國主戰歌曲中的「by Jingo」+ -ist。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.juggernaut",
+      "lang": "en",
+      "form": "juggernaut",
+      "etymology": "梵文 Jagannātha（世界之主），祭典中有巨大神車。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.071fe2138700ef.0",
+      "lexemeId": "en.notes.071fe2138700ef",
+      "definition": "the extreme belief that your own country is always best, often shown in enthusiastic support for a war against another country",
+      "definitionTranslations": {
+        "zh-Hant": "極端相信自己國家永遠最優越，常表現為狂熱支持對他國開戰"
+      },
+      "note": "Always disapproving; stronger and more aggressive than \"patriotism\" or \"nationalism\".",
+      "noteTranslations": {
+        "zh-Hant": "一律帶貶義，比 patriotism（愛國）、nationalism（民族主義）更激進好戰。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdʒɪŋɡoʊɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "wartime jingoism",
+        "a wave of jingoism",
+        "crude jingoism"
+      ],
+      "examples": [
+        {
+          "text": "North Korea maintains intense control over its population through a combination of jingoism and cult of personality.",
+          "translations": {
+            "zh-Hant": "北韓結合好戰的愛國主義與個人崇拜，嚴密控制人民。"
+          }
+        },
+        {
+          "text": "Patriotism can turn into jingoism and intolerance very quickly.",
+          "translations": {
+            "zh-Hant": "愛國心很快就可能變成好戰的沙文主義與不寬容。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.17c2e7f8e741ee.0",
+      "lexemeId": "en.notes.17c2e7f8e741ee",
+      "definition": "feeling or expressing great happiness, especially because of a success",
+      "definitionTranslations": {
+        "zh-Hant": "歡欣鼓舞的，尤指因成功而非常高興的"
+      },
+      "note": "Stronger than \"happy\" and usually shown openly, as by a crowd after a win.",
+      "noteTranslations": {
+        "zh-Hant": "比 happy 強烈，通常是外顯的歡慶，例如獲勝後的群眾。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdʒuːbɪlənt/",
+      "register": "neutral",
+      "collocations": [
+        "jubilant fans",
+        "a jubilant crowd",
+        "in a jubilant mood"
+      ],
+      "examples": [
+        {
+          "text": "The fans were jubilant at/about/over their team's victory.",
+          "translations": {
+            "zh-Hant": "球迷因球隊獲勝而歡欣鼓舞。"
+          }
+        },
+        {
+          "text": "My hardwork paid off, and I was jubilant to receive a perfect score on the GRE.",
+          "translations": {
+            "zh-Hant": "我的努力有了回報，GRE 拿到滿分讓我欣喜若狂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jovial.0",
+      "lexemeId": "en.gre.jovial",
+      "definition": "cheerful and friendly",
+      "definitionTranslations": {
+        "zh-Hant": "開朗愉快的、和藹的"
+      },
+      "note": "Often of older, good-humored people.",
+      "noteTranslations": {
+        "zh-Hant": "常形容年長而幽默親切的人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdʒoʊviəl/",
+      "register": "formal",
+      "collocations": [
+        "a jovial mood",
+        "a jovial host",
+        "a jovial laugh"
+      ],
+      "examples": [
+        {
+          "text": "The jovial innkeeper knew every guest by name.",
+          "translations": {
+            "zh-Hant": "那位開朗的旅店老闆叫得出每位客人的名字。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.juxtapose.0",
+      "lexemeId": "en.gre.juxtapose",
+      "definition": "to place things side by side, especially to show contrast",
+      "definitionTranslations": {
+        "zh-Hant": "並列、並置（以作對比）"
+      },
+      "note": "Common in writing about art and literature.",
+      "noteTranslations": {
+        "zh-Hant": "常見於藝術與文學評論。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌdʒʌkstəˈpoʊz/",
+      "register": "formal",
+      "collocations": [
+        "juxtapose with",
+        "juxtapose images",
+        "sharply juxtaposed"
+      ],
+      "examples": [
+        {
+          "text": "The exhibition juxtaposes royal portraits with photographs of miners.",
+          "translations": {
+            "zh-Hant": "展覽把王室肖像與礦工照片並列。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jargon.0",
+      "lexemeId": "en.gre.jargon",
+      "definition": "special words used by a group that others find hard to understand",
+      "definitionTranslations": {
+        "zh-Hant": "行話、術語"
+      },
+      "note": "Uncountable; often disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "不可數，常帶貶義。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdʒɑːrɡən/",
+      "register": "neutral",
+      "collocations": [
+        "legal jargon",
+        "technical jargon",
+        "avoid jargon"
+      ],
+      "examples": [
+        {
+          "text": "The leaflet avoids medical jargon so that anyone can follow it.",
+          "translations": {
+            "zh-Hant": "這份傳單避免醫學術語，讓任何人都看得懂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jocular.0",
+      "lexemeId": "en.gre.jocular",
+      "definition": "fond of joking, or said as a joke",
+      "definitionTranslations": {
+        "zh-Hant": "詼諧的、愛開玩笑的"
+      },
+      "note": "Close to \"jovial\", but focused on joking.",
+      "noteTranslations": {
+        "zh-Hant": "接近 jovial，但重點在開玩笑。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdʒɑːkjələr/",
+      "register": "formal",
+      "collocations": [
+        "a jocular remark",
+        "a jocular tone",
+        "in a jocular mood"
+      ],
+      "examples": [
+        {
+          "text": "His jocular tone hid real concern.",
+          "translations": {
+            "zh-Hant": "他詼諧的語氣掩飾了真正的擔憂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.junta.0",
+      "lexemeId": "en.gre.junta",
+      "definition": "a military group that rules a country after taking power by force",
+      "definitionTranslations": {
+        "zh-Hant": "（政變後掌權的）軍政府"
+      },
+      "note": "Refers to the group, not the takeover (\"coup\").",
+      "noteTranslations": {
+        "zh-Hant": "指掌權的集團，不是政變本身（coup）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈhʊntə/",
+      "register": "formal",
+      "collocations": [
+        "a military junta",
+        "the ruling junta",
+        "seize power as a junta"
+      ],
+      "examples": [
+        {
+          "text": "The junta promised elections but never held them.",
+          "translations": {
+            "zh-Hant": "軍政府承諾舉行選舉，卻從未兌現。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jaundiced.0",
+      "lexemeId": "en.gre.jaundiced",
+      "definition": "seeing only the bad side because of past experience",
+      "definitionTranslations": {
+        "zh-Hant": "有偏見的、帶敵意的"
+      },
+      "note": "Usually \"a jaundiced view/eye\"; medically, having yellow skin.",
+      "noteTranslations": {
+        "zh-Hant": "常用 a jaundiced view／eye；醫學上指有黃疸的。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdʒɔːndɪst/",
+      "register": "formal",
+      "collocations": [
+        "a jaundiced view of",
+        "with a jaundiced eye"
+      ],
+      "examples": [
+        {
+          "text": "Years in court gave him a jaundiced view of lawyers.",
+          "translations": {
+            "zh-Hant": "多年的訴訟讓他對律師抱有偏見。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jejune.0",
+      "lexemeId": "en.gre.jejune",
+      "definition": "dull and lacking substance",
+      "definitionTranslations": {
+        "zh-Hant": "枯燥貧乏的"
+      },
+      "note": "Of writing and ideas.",
+      "noteTranslations": {
+        "zh-Hant": "形容文章或想法。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dʒɪˈdʒuːn/",
+      "register": "formal",
+      "collocations": [
+        "a jejune essay",
+        "jejune prose"
+      ],
+      "examples": [
+        {
+          "text": "The essay was jejune, with not one original thought.",
+          "translations": {
+            "zh-Hant": "那篇文章枯燥貧乏，沒有半點原創想法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jejune.1",
+      "lexemeId": "en.gre.jejune",
+      "definition": "childish and too simple",
+      "definitionTranslations": {
+        "zh-Hant": "幼稚的"
+      },
+      "note": "This sense grew from confusion with French \"jeune\" (young).",
+      "noteTranslations": {
+        "zh-Hant": "此義源於和法文 jeune（年輕的）混淆。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dʒɪˈdʒuːn/",
+      "register": "formal",
+      "collocations": [
+        "jejune behavior",
+        "a jejune joke"
+      ],
+      "examples": [
+        {
+          "text": "His jejune jokes embarrassed the older guests.",
+          "translations": {
+            "zh-Hant": "他幼稚的笑話讓年長的賓客很尷尬。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.jingoist.0",
+      "lexemeId": "en.gre.jingoist",
+      "definition": "a person who loudly supports war for the nation",
+      "definitionTranslations": {
+        "zh-Hant": "好戰的極端愛國者"
+      },
+      "note": "Disapproving; the belief is \"jingoism\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義；主張本身叫 jingoism。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdʒɪŋɡoʊɪst/",
+      "register": "formal",
+      "collocations": [
+        "a fervent jingoist",
+        "jingoists demand war"
+      ],
+      "examples": [
+        {
+          "text": "The jingoists cheered as the troops marched away.",
+          "translations": {
+            "zh-Hant": "部隊出發時，好戰分子齊聲歡呼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.juggernaut.0",
+      "lexemeId": "en.gre.juggernaut",
+      "definition": "a very powerful force that cannot be stopped",
+      "definitionTranslations": {
+        "zh-Hant": "勢不可擋的強大力量"
+      },
+      "note": "In British English also a very large truck.",
+      "noteTranslations": {
+        "zh-Hant": "英式英語也指大型貨車。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdʒʌɡərnɔːt/",
+      "register": "formal",
+      "collocations": [
+        "an unstoppable juggernaut",
+        "an economic juggernaut"
+      ],
+      "examples": [
+        {
+          "text": "The small team was crushed by the league's juggernaut.",
+          "translations": {
+            "zh-Hant": "那支小球隊被聯盟的超級強權擊潰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

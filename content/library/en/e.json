@@ -1,0 +1,3200 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.17b5ff5d1a8135",
+      "lang": "en",
+      "form": "eminent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 e-（向外）+ minere（突出）。"
+    },
+    {
+      "id": "en.notes.1b8d4aa083095b",
+      "lang": "en",
+      "form": "exalt",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 ex-（向上、出）+ altus（高）。"
+    },
+    {
+      "id": "en.notes.252fbd07111abc",
+      "lang": "en",
+      "form": "espouse",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 sponsare（訂婚）→ 古法文 espouser（結婚），引申為「擁護」。"
+    },
+    {
+      "id": "en.notes.2a006932051392",
+      "lang": "en",
+      "form": "eschew",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 eschiver（躲避），與英文 shy 同源。"
+    },
+    {
+      "id": "en.notes.34c67b2d19217d",
+      "lang": "en",
+      "form": "elucidate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 e-（使出）+ lucidus（明亮、清楚）。"
+    },
+    {
+      "id": "en.notes.472fc88641b3d4",
+      "lang": "en",
+      "form": "enervate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 e-（去除）+ nervus（筋腱、力量）。"
+    },
+    {
+      "id": "en.notes.49306762f5e955",
+      "lang": "en",
+      "form": "extant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 ex-（出）+ stare（站立），即「仍立著的」。"
+    },
+    {
+      "id": "en.notes.5f7b1e71f5ecf5",
+      "lang": "en",
+      "form": "eradicate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 e-（出）+ radix（根），即「連根拔起」。"
+    },
+    {
+      "id": "en.notes.6ebe945cbda2b2",
+      "lang": "en",
+      "form": "egregious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 e-（出）+ grex（群體），原指「出眾的」，後來轉為貶義。"
+    },
+    {
+      "id": "en.notes.7cb67be52537e5",
+      "lang": "en",
+      "form": "expound",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 ex-（向外）+ ponere（放置）。"
+    },
+    {
+      "id": "en.notes.7cf25c9de9d42a",
+      "lang": "en",
+      "form": "equivocal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 aequus（相等）+ vocare（呼喚），即「兩種聲音一樣大」。"
+    },
+    {
+      "id": "en.notes.bbc5fc5373622f",
+      "lang": "en",
+      "form": "entrenched",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "en-（使進入）+ trench（壕溝），原指「挖壕固守」。"
+    },
+    {
+      "id": "en.notes.f0982bb9c896e8",
+      "lang": "en",
+      "form": "engender",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（使）+ generare（產生）。"
+    },
+    {
+      "id": "en.notes.f5ebcf683f844a",
+      "lang": "en",
+      "form": "eclectic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 ek-（出）+ legein（選擇），即「挑選出來的」。"
+    },
+    {
+      "id": "en.gre.economical",
+      "lang": "en",
+      "form": "economical",
+      "etymology": "希臘文 oikos（家）+ nemein（管理）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.edifying",
+      "lang": "en",
+      "form": "edifying",
+      "etymology": "拉丁文 aedificare（建造），引申為「建立品德」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.efficacious",
+      "lang": "en",
+      "form": "efficacious",
+      "etymology": "拉丁文 efficere（完成、產生）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.elicit",
+      "lang": "en",
+      "form": "elicit",
+      "etymology": "拉丁文 e-（出）+ lacere（引誘）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ephemeral",
+      "lang": "en",
+      "form": "ephemeral",
+      "etymology": "希臘文 epi-（在）+ hēmera（一天），即「只有一天的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.erudite",
+      "lang": "en",
+      "form": "erudite",
+      "etymology": "拉丁文 e-（脫離）+ rudis（粗魯、未開化）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.esoteric",
+      "lang": "en",
+      "form": "esoteric",
+      "etymology": "希臘文 esōterō（更內部的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exacerbate",
+      "lang": "en",
+      "form": "exacerbate",
+      "etymology": "拉丁文 ex-（完全）+ acerbus（苦澀、嚴酷）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exacting",
+      "lang": "en",
+      "form": "exacting",
+      "etymology": "拉丁文 exigere（要求、索取）+ -ing。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exonerate",
+      "lang": "en",
+      "form": "exonerate",
+      "etymology": "拉丁文 ex-（去除）+ onus（重擔）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.eccentric",
+      "lang": "en",
+      "form": "eccentric",
+      "etymology": "希臘文 ek（出）+ kentron（中心）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.egotist",
+      "lang": "en",
+      "form": "egotist",
+      "etymology": "拉丁文 ego（我）+ -ist。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.eke",
+      "lang": "en",
+      "form": "eke",
+      "etymology": "古英文 ēcan（增加）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.elaborate",
+      "lang": "en",
+      "form": "elaborate",
+      "etymology": "拉丁文 e-（出）+ laborare（努力工作）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.elude",
+      "lang": "en",
+      "form": "elude",
+      "etymology": "拉丁文 e-（離開）+ ludere（玩弄）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.elusive",
+      "lang": "en",
+      "form": "elusive",
+      "etymology": "拉丁文 eludere（躲避）+ -ive。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.embellish",
+      "lang": "en",
+      "form": "embellish",
+      "etymology": "古法文 en-（使）+ bel（美麗）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.embroiled",
+      "lang": "en",
+      "form": "embroiled",
+      "etymology": "法文 embrouiller（使混亂）+ -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.empathetic",
+      "lang": "en",
+      "form": "empathetic",
+      "etymology": "希臘文 en-（進入）+ pathos（情感）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.emulate",
+      "lang": "en",
+      "form": "emulate",
+      "etymology": "拉丁文 aemulus（競爭的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.endemic",
+      "lang": "en",
+      "form": "endemic",
+      "etymology": "希臘文 en（在）+ dēmos（人民）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.enmity",
+      "lang": "en",
+      "form": "enmity",
+      "etymology": "拉丁文 inimicus（敵人）→ 古法文 enemistié。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.entice",
+      "lang": "en",
+      "form": "entice",
+      "etymology": "古法文 enticier（煽動）← 拉丁文 titio（火把）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.enumerate",
+      "lang": "en",
+      "form": "enumerate",
+      "etymology": "拉丁文 e-（出）+ numerus（數字）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.err",
+      "lang": "en",
+      "form": "err",
+      "etymology": "拉丁文 errare（遊蕩、犯錯）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.errant",
+      "lang": "en",
+      "form": "errant",
+      "etymology": "古法文 errer（旅行、遊蕩）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.erratic",
+      "lang": "en",
+      "form": "erratic",
+      "etymology": "拉丁文 errare（遊蕩）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.euphoria",
+      "lang": "en",
+      "form": "euphoria",
+      "etymology": "希臘文 eu（好）+ pherein（承載）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.evasive",
+      "lang": "en",
+      "form": "evasive",
+      "etymology": "拉丁文 e-（出）+ vadere（走）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.evenhanded",
+      "lang": "en",
+      "form": "evenhanded",
+      "etymology": "even（平均的）+ hand（手）+ -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exasperate",
+      "lang": "en",
+      "form": "exasperate",
+      "etymology": "拉丁文 ex-（完全）+ asper（粗糙的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.excruciating",
+      "lang": "en",
+      "form": "excruciating",
+      "etymology": "拉丁文 ex-（出）+ crux（十字架），即「釘十字架般的痛苦」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exemplify",
+      "lang": "en",
+      "form": "exemplify",
+      "etymology": "拉丁文 exemplum（例子）+ facere（做）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exhort",
+      "lang": "en",
+      "form": "exhort",
+      "etymology": "拉丁文 ex-（完全）+ hortari（鼓勵）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.extenuating",
+      "lang": "en",
+      "form": "extenuating",
+      "etymology": "拉丁文 ex-（出）+ tenuis（薄的），即「使變薄」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ebullient",
+      "lang": "en",
+      "form": "ebullient",
+      "etymology": "拉丁文 e-（出）+ bullire（沸騰）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.effervescent",
+      "lang": "en",
+      "form": "effervescent",
+      "etymology": "拉丁文 ex-（出）+ fervescere（沸騰起來）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.effrontery",
+      "lang": "en",
+      "form": "effrontery",
+      "etymology": "拉丁文 ex-（無）+ frons（額頭），即「不會臉紅」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.elegiac",
+      "lang": "en",
+      "form": "elegiac",
+      "etymology": "希臘文 elegos（哀歌）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.embryonic",
+      "lang": "en",
+      "form": "embryonic",
+      "etymology": "希臘文 en-（在內）+ bryein（膨脹）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.empiricism",
+      "lang": "en",
+      "form": "empiricism",
+      "etymology": "希臘文 empeiria（經驗）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.enamor",
+      "lang": "en",
+      "form": "enamor",
+      "etymology": "古法文 en-（使）+ amour（愛）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.encumber",
+      "lang": "en",
+      "form": "encumber",
+      "etymology": "古法文 en-（在內）+ combre（障礙）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.enjoin",
+      "lang": "en",
+      "form": "enjoin",
+      "etymology": "拉丁文 in-（向）+ jungere（連結）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.enormity",
+      "lang": "en",
+      "form": "enormity",
+      "etymology": "拉丁文 e-（脫離）+ norma（規範）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.enthrall",
+      "lang": "en",
+      "form": "enthrall",
+      "etymology": "en-（使）+ thrall（奴隸），即「俘虜」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.epigram",
+      "lang": "en",
+      "form": "epigram",
+      "etymology": "希臘文 epi-（在上）+ graphein（寫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.epiphany",
+      "lang": "en",
+      "form": "epiphany",
+      "etymology": "希臘文 epiphainein（顯現）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.eponym",
+      "lang": "en",
+      "form": "eponym",
+      "etymology": "希臘文 epi-（在……之上）+ onyma（名字）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.equitable",
+      "lang": "en",
+      "form": "equitable",
+      "etymology": "拉丁文 aequus（平等的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.equivocate",
+      "lang": "en",
+      "form": "equivocate",
+      "etymology": "拉丁文 aequus（相等）+ vocare（呼喚）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ersatz",
+      "lang": "en",
+      "form": "ersatz",
+      "etymology": "德文 Ersatz（替代品）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.estimable",
+      "lang": "en",
+      "form": "estimable",
+      "etymology": "拉丁文 aestimare（評價）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ethereal",
+      "lang": "en",
+      "form": "ethereal",
+      "etymology": "希臘文 aithēr（上層的清澈空氣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.evanescent",
+      "lang": "en",
+      "form": "evanescent",
+      "etymology": "拉丁文 evanescere（消失）← vanus（空的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.excoriate",
+      "lang": "en",
+      "form": "excoriate",
+      "etymology": "拉丁文 ex-（去除）+ corium（皮），即「剝皮」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.execrate",
+      "lang": "en",
+      "form": "execrate",
+      "etymology": "拉丁文 ex-（離開）+ sacer（神聖的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exegesis",
+      "lang": "en",
+      "form": "exegesis",
+      "etymology": "希臘文 ex-（出）+ hēgeisthai（引導）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exemplar",
+      "lang": "en",
+      "form": "exemplar",
+      "etymology": "拉丁文 exemplum（例子）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exiguity",
+      "lang": "en",
+      "form": "exiguity",
+      "etymology": "拉丁文 exiguus（微小的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.exorbitant",
+      "lang": "en",
+      "form": "exorbitant",
+      "etymology": "拉丁文 ex-（出）+ orbita（軌道），即「脫離軌道」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.expansive",
+      "lang": "en",
+      "form": "expansive",
+      "etymology": "拉丁文 ex-（出）+ pandere（展開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.expunge",
+      "lang": "en",
+      "form": "expunge",
+      "etymology": "拉丁文 ex-（出）+ pungere（刺），指以點標示刪除。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.expurgate",
+      "lang": "en",
+      "form": "expurgate",
+      "etymology": "拉丁文 ex-（出）+ purgare（清潔）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.extrapolate",
+      "lang": "en",
+      "form": "extrapolate",
+      "etymology": "extra-（在外）+ interpolate（內插）的後半。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.17b5ff5d1a8135.0",
+      "lexemeId": "en.notes.17b5ff5d1a8135",
+      "definition": "famous, respected, or important",
+      "definitionTranslations": {
+        "zh-Hant": "著名的、受人敬重的或地位重要的"
+      },
+      "note": "Used mainly of people respected in a profession. Don't confuse it with \"imminent\" (about to happen).",
+      "noteTranslations": {
+        "zh-Hant": "多形容在專業領域受敬重的人。別和 imminent（即將發生的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈemɪnənt/",
+      "register": "formal",
+      "collocations": [
+        "an eminent scholar",
+        "an eminent scientist",
+        "eminent in one's field"
+      ],
+      "examples": [
+        {
+          "text": "Shakespeare is an eminent author in the English language, but I find his writing uninteresting and melodramatic.",
+          "translations": {
+            "zh-Hant": "莎士比亞是傑出的英語作家，但我覺得他的作品無趣又太過戲劇化。"
+          }
+        },
+        {
+          "text": "The university invited an eminent historian to speak at its commencement ceremony.",
+          "translations": {
+            "zh-Hant": "這所大學邀請了一位著名的歷史學家在畢業典禮上演講。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.1b8d4aa083095b.0",
+      "lexemeId": "en.notes.1b8d4aa083095b",
+      "definition": "to raise someone to a higher rank or more powerful position",
+      "definitionTranslations": {
+        "zh-Hant": "提升某人的地位、職級或權力"
+      },
+      "note": "Rare outside formal, religious or historical writing; often passive. Don't confuse it with \"exult\" (to rejoice).",
+      "noteTranslations": {
+        "zh-Hant": "多見於正式、宗教或歷史文體，常用被動。別和 exult（歡欣）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzɔːlt/",
+      "register": "formal",
+      "collocations": [
+        "exalt someone to power",
+        "be exalted to the throne",
+        "an exalted position"
+      ],
+      "examples": [
+        {
+          "text": "The emperor exalted the loyal general to the rank of governor.",
+          "translations": {
+            "zh-Hant": "皇帝將這位忠誠的將軍擢升為總督。"
+          }
+        },
+        {
+          "text": "The president's speech exalted the bravery and sacrifice of the nation's heroes, inspiring a sense of patriotism among the citizens.",
+          "translations": {
+            "zh-Hant": "總統的演說頌揚了國家英雄的勇敢與犧牲，激發了人民的愛國情操。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.1b8d4aa083095b.1",
+      "lexemeId": "en.notes.1b8d4aa083095b",
+      "definition": "to praise someone a lot",
+      "definitionTranslations": {
+        "zh-Hant": "高度讚揚、頌揚某人"
+      },
+      "note": "Stronger and more elevated than \"praise\"; common in religious and literary contexts.",
+      "noteTranslations": {
+        "zh-Hant": "比 praise 更強烈、更莊重，常見於宗教與文學語境。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzɔːlt/",
+      "register": "formal",
+      "collocations": [
+        "exalt the virtues of",
+        "exalt God",
+        "exalted by critics"
+      ],
+      "examples": [
+        {
+          "text": "The artist's masterpiece was exalted by art critics for its innovative style and profound emotional impact.",
+          "translations": {
+            "zh-Hant": "這位藝術家的傑作因風格創新、情感深刻動人，而受到藝評家高度讚揚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.252fbd07111abc.0",
+      "lexemeId": "en.notes.252fbd07111abc",
+      "definition": "to become involved with or support an activity or opinion",
+      "definitionTranslations": {
+        "zh-Hant": "支持、擁護某項主張、信念或活動"
+      },
+      "note": "Typically takes a cause, belief or theory as its object, not a person.",
+      "noteTranslations": {
+        "zh-Hant": "受詞通常是理念、信仰或理論，不是人。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈspaʊz/",
+      "register": "formal",
+      "collocations": [
+        "espouse a cause",
+        "espouse the view that",
+        "espouse a philosophy"
+      ],
+      "examples": [
+        {
+          "text": "Vegetarianism is one cause she does not espouse.",
+          "translations": {
+            "zh-Hant": "素食主義是她不支持的一項主張。"
+          }
+        },
+        {
+          "text": "As a college student, Charlie espoused Marxism, growing his beard out and railing against the evils of the free-market.",
+          "translations": {
+            "zh-Hant": "查理念大學時擁護馬克思主義，留起鬍子，痛斥自由市場的罪惡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2a006932051392.0",
+      "lexemeId": "en.notes.2a006932051392",
+      "definition": "to avoid something intentionally, or to give something up",
+      "definitionTranslations": {
+        "zh-Hant": "刻意避免或放棄某事物"
+      },
+      "note": "Suggests avoiding something on principle or by choice, not from fear.",
+      "noteTranslations": {
+        "zh-Hant": "強調出於原則或選擇而避免，不是因為害怕。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪsˈtʃuː/",
+      "register": "formal",
+      "collocations": [
+        "eschew violence",
+        "eschew publicity",
+        "eschew tradition"
+      ],
+      "examples": [
+        {
+          "text": "We won't have discussions with this group unless they eschew violence.",
+          "translations": {
+            "zh-Hant": "除非這個團體放棄暴力，否則我們不會和他們談判。"
+          }
+        },
+        {
+          "text": "John decided to eschew fast food and opt for healthier meal choices.",
+          "translations": {
+            "zh-Hant": "約翰決定不碰速食，選擇更健康的飲食。"
+          }
+        },
+        {
+          "text": "The artist chose to eschew traditional painting techniques in favor of experimental methods.",
+          "translations": {
+            "zh-Hant": "這位藝術家選擇捨棄傳統繪畫技法，改用實驗性的方法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.34c67b2d19217d.0",
+      "lexemeId": "en.notes.34c67b2d19217d",
+      "definition": "to explain something or make something clear",
+      "definitionTranslations": {
+        "zh-Hant": "闡明、解釋清楚某事"
+      },
+      "note": "Common in academic writing; suggests throwing light on something complex.",
+      "noteTranslations": {
+        "zh-Hant": "常見於學術寫作，指把複雜的事說明白。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈluːsɪdeɪt/",
+      "register": "formal",
+      "collocations": [
+        "elucidate a point",
+        "elucidate the reasons for",
+        "help to elucidate"
+      ],
+      "examples": [
+        {
+          "text": "Youtube is great place to learn just about anything--an expert elucidates finer points so that even a complete novice can learn.",
+          "translations": {
+            "zh-Hant": "YouTube 是學習幾乎任何事物的好地方：專家會闡明細節，連完全的新手也學得會。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.472fc88641b3d4.0",
+      "lexemeId": "en.notes.472fc88641b3d4",
+      "definition": "to make someone feel weak and without energy",
+      "definitionTranslations": {
+        "zh-Hant": "使人虛弱無力、失去活力"
+      },
+      "note": "A classic GRE trap: it looks like \"energize\" but means the opposite. Often used as \"enervated\" or \"enervating\".",
+      "noteTranslations": {
+        "zh-Hant": "GRE 經典陷阱：看似 energize（使有活力），意思卻相反。常用 enervated、enervating。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈenərveɪt/",
+      "register": "formal",
+      "collocations": [
+        "enervating heat",
+        "feel enervated",
+        "be enervated by"
+      ],
+      "examples": [
+        {
+          "text": "John preferred to avoid equatorial countries; the intense sun would always leave him enervated after he’d spent the day sightseeing.",
+          "translations": {
+            "zh-Hant": "約翰偏好避開赤道國家；那裡烈日當頭，觀光一整天後總讓他全身無力。"
+          }
+        },
+        {
+          "text": "It is not only discouraging but enervating.",
+          "translations": {
+            "zh-Hant": "這不只令人氣餒，也讓人虛脫無力。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.49306762f5e955.0",
+      "lexemeId": "en.notes.49306762f5e955",
+      "definition": "used to refer to something very old that is still existing",
+      "definitionTranslations": {
+        "zh-Hant": "（古老事物）現存的、尚存的"
+      },
+      "note": "The opposite is \"extinct\". Don't confuse it with \"extent\" (degree or range).",
+      "noteTranslations": {
+        "zh-Hant": "反義是 extinct（絕種的、消失的）。別和 extent（程度、範圍）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈekstənt/",
+      "register": "formal",
+      "collocations": [
+        "extant manuscripts",
+        "extant records",
+        "the earliest extant"
+      ],
+      "examples": [
+        {
+          "text": "We have some extant parish records from the 16th century.",
+          "translations": {
+            "zh-Hant": "我們有一些十六世紀留存至今的教區紀錄。"
+          }
+        },
+        {
+          "text": "Despite many bookstores closing, experts predict that some form of book dealing will still be extant generations from now.",
+          "translations": {
+            "zh-Hant": "雖然許多書店倒閉，專家預測幾個世代後仍會有某種形式的書籍買賣存在。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5f7b1e71f5ecf5.0",
+      "lexemeId": "en.notes.5f7b1e71f5ecf5",
+      "definition": "to completely destroy.",
+      "definitionTranslations": {
+        "zh-Hant": "徹底消滅、根除"
+      },
+      "note": "Typical objects are diseases, poverty and pests; it suggests nothing remains.",
+      "noteTranslations": {
+        "zh-Hant": "常見受詞為疾病、貧窮、害蟲，強調一點不剩。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈrædɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "eradicate poverty",
+        "eradicate a disease",
+        "completely eradicate"
+      ],
+      "examples": [
+        {
+          "text": "I tried eradicating the mosquitos in my apartment with a rolled up newspaper, but there were too many of them.",
+          "translations": {
+            "zh-Hant": "我想用捲起來的報紙消滅公寓裡的蚊子，但實在太多了。"
+          }
+        },
+        {
+          "text": "The disease that once claimed millions of lives has now been eradicated.",
+          "translations": {
+            "zh-Hant": "這種曾奪走數百萬條人命的疾病，如今已經根除。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6ebe945cbda2b2.0",
+      "lexemeId": "en.notes.6ebe945cbda2b2",
+      "definition": "extremely bad in a way that is very noticeable",
+      "definitionTranslations": {
+        "zh-Hant": "極其惡劣而顯眼的"
+      },
+      "note": "Always negative today; common with \"error\", \"violation\" and \"abuse\".",
+      "noteTranslations": {
+        "zh-Hant": "現代只用於負面，常搭配 error、violation、abuse。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈɡriːdʒiəs/",
+      "register": "formal",
+      "collocations": [
+        "an egregious error",
+        "an egregious violation",
+        "egregious conduct"
+      ],
+      "examples": [
+        {
+          "text": "It was an egregious error for a statesman to show such ignorance.",
+          "translations": {
+            "zh-Hant": "政治家如此無知，是極其嚴重的錯誤。"
+          }
+        },
+        {
+          "text": "The politician's egregious misuse of public funds sparked outrage among the citizens, leading to demands for accountability and transparency.",
+          "translations": {
+            "zh-Hant": "那名政客嚴重濫用公款，激起民眾憤怒，要求追究責任並公開透明。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.7cb67be52537e5.0",
+      "lexemeId": "en.notes.7cb67be52537e5",
+      "definition": "to give a detailed explanation of something",
+      "definitionTranslations": {
+        "zh-Hant": "詳細闡述、說明某事"
+      },
+      "note": "Often \"expound on\" a topic or \"expound a theory\"; it can suggest speaking at length.",
+      "noteTranslations": {
+        "zh-Hant": "常用 expound on（主題）或 expound a theory；可能暗示講得很長。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪkˈspaʊnd/",
+      "register": "formal",
+      "collocations": [
+        "expound on",
+        "expound a theory",
+        "expound one's views"
+      ],
+      "examples": [
+        {
+          "text": "He's always expounding on what's wrong with the world.",
+          "translations": {
+            "zh-Hant": "他老是在長篇大論地講這世界哪裡有問題。"
+          }
+        },
+        {
+          "text": "She uses her newspaper column to expound her views on environmental issues.",
+          "translations": {
+            "zh-Hant": "她利用報紙專欄闡述自己對環境議題的看法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.7cf25c9de9d42a.0",
+      "lexemeId": "en.notes.7cf25c9de9d42a",
+      "definition": "not clear and seeming to have two opposing meanings, or confusing and able to be understood in two different ways",
+      "definitionTranslations": {
+        "zh-Hant": "模稜兩可的、含糊不清，可以有兩種解讀的"
+      },
+      "note": "May be deliberate (evasive words) or not (unclear results). The opposite is \"unequivocal\".",
+      "noteTranslations": {
+        "zh-Hant": "可能是刻意含糊，也可能是結果不明確；反義是 unequivocal（明確的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈkwɪvəkl/",
+      "register": "formal",
+      "collocations": [
+        "an equivocal answer",
+        "equivocal evidence",
+        "equivocal results"
+      ],
+      "examples": [
+        {
+          "text": "His words to the press were deliberately equivocal - he didn't deny the reports but neither did he confirm them.",
+          "translations": {
+            "zh-Hant": "他對媒體說的話刻意模稜兩可，既不否認也不證實那些報導。"
+          }
+        },
+        {
+          "text": "The findings of the study were equivocal—the two researchers had different opinions on what the results signified.",
+          "translations": {
+            "zh-Hant": "這項研究的結果並不明確，兩位研究者對結果的意義看法不同。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.bbc5fc5373622f.0",
+      "lexemeId": "en.notes.bbc5fc5373622f",
+      "definition": "Entrenched ideas are so fixed or have existed for so long that they cannot be changed.",
+      "definitionTranslations": {
+        "zh-Hant": "（觀念等）根深蒂固的、難以改變的"
+      },
+      "note": "Often negative, used of attitudes, interests or problems; the adverb \"deeply\" is typical.",
+      "noteTranslations": {
+        "zh-Hant": "常帶負面意味，形容態度、利益或問題，常搭配副詞 deeply。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈtrentʃt/",
+      "register": "formal",
+      "collocations": [
+        "deeply entrenched",
+        "entrenched attitudes",
+        "entrenched interests"
+      ],
+      "examples": [
+        {
+          "text": "By the time we reach 60-years old, most of our habits are so entrenched that it is difficult for us to change.",
+          "translations": {
+            "zh-Hant": "到了六十歲，我們大部分的習慣都已根深蒂固，很難改變。"
+          }
+        },
+        {
+          "text": "It's very difficult to change attitudes that have become so deeply entrenched over the years.",
+          "translations": {
+            "zh-Hant": "要改變多年來已根深蒂固的態度非常困難。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f0982bb9c896e8.0",
+      "lexemeId": "en.notes.f0982bb9c896e8",
+      "definition": "to make people have a particular feeling or make a situation start to exist",
+      "definitionTranslations": {
+        "zh-Hant": "引起、使人產生某種感覺或造成某種情況"
+      },
+      "note": "The object is usually a feeling or condition, such as trust, fear or controversy.",
+      "noteTranslations": {
+        "zh-Hant": "受詞通常是情感或狀態，例如 trust、fear、controversy。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈdʒendər/",
+      "register": "formal",
+      "collocations": [
+        "engender trust",
+        "engender hatred",
+        "engender controversy"
+      ],
+      "examples": [
+        {
+          "text": "The restrictions of the Treaty of Versailles were so severe that they engendered deep hatred and resentment in the German people.",
+          "translations": {
+            "zh-Hant": "《凡爾賽條約》的限制極為嚴苛，在德國人民心中激起了深深的仇恨與怨憤。"
+          }
+        },
+        {
+          "text": "Her latest book has engendered a lot of controversy.",
+          "translations": {
+            "zh-Hant": "她的新書引發了很多爭議。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f5ebcf683f844a.0",
+      "lexemeId": "en.notes.f5ebcf683f844a",
+      "definition": "Methods, beliefs, ideas, etc. that are eclectic combine whatever seem the best or most useful things from many different areas or systems, rather than following a single system.",
+      "definitionTranslations": {
+        "zh-Hant": "（方法、信念等）兼容並蓄的、博採眾長的"
+      },
+      "note": "Usually approving; often describes taste, style or a collection. The standard spelling is \"eclectic\".",
+      "noteTranslations": {
+        "zh-Hant": "通常帶褒義，常形容品味、風格或收藏。標準拼法是 eclectic。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈklektɪk/",
+      "register": "formal",
+      "collocations": [
+        "eclectic taste",
+        "an eclectic mix",
+        "an eclectic approach"
+      ],
+      "examples": [
+        {
+          "text": "Malala was known for her eclectic tastes in music, one moment dancing to disco the next \"air conducting\" along to Beethoven's 9th symphony.",
+          "translations": {
+            "zh-Hant": "馬拉拉的音樂品味以多元出名，前一刻還隨迪斯可起舞，下一刻就跟著貝多芬第九號交響曲「空氣指揮」。"
+          }
+        },
+        {
+          "text": "The restaurant's menu is eclectic, featuring dishes from all over the world.",
+          "translations": {
+            "zh-Hant": "這家餐廳的菜單兼容並蓄，有來自世界各地的菜餚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.economical.0",
+      "lexemeId": "en.gre.economical",
+      "definition": "using no more money, time or words than necessary",
+      "definitionTranslations": {
+        "zh-Hant": "節約的、精簡的"
+      },
+      "note": "\"Economic\" means relating to the economy.",
+      "noteTranslations": {
+        "zh-Hant": "economic 則是「經濟的、與經濟有關的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌiːkəˈnɑːmɪkl/",
+      "register": "neutral",
+      "collocations": [
+        "an economical car",
+        "economical with words",
+        "an economical style"
+      ],
+      "examples": [
+        {
+          "text": "His economical prose says in a line what others say in a page.",
+          "translations": {
+            "zh-Hant": "他文筆精簡，別人一頁的話他一行就說完。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.edifying.0",
+      "lexemeId": "en.gre.edifying",
+      "definition": "improving the mind or character",
+      "definitionTranslations": {
+        "zh-Hant": "有啟發性的、能陶冶心性的"
+      },
+      "note": "Often used ironically: \"not an edifying sight\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於反諷，例如 not an edifying sight（不堪入目）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈedɪfaɪɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "an edifying experience",
+        "an edifying book",
+        "hardly edifying"
+      ],
+      "examples": [
+        {
+          "text": "The debate was loud and rude, hardly an edifying spectacle.",
+          "translations": {
+            "zh-Hant": "那場辯論吵鬧又無禮，實在稱不上有教育意義。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.efficacious.0",
+      "lexemeId": "en.gre.efficacious",
+      "definition": "producing the result that was wanted",
+      "definitionTranslations": {
+        "zh-Hant": "有效的、靈驗的"
+      },
+      "note": "Mostly of medicines and treatments; \"effective\" is more general.",
+      "noteTranslations": {
+        "zh-Hant": "多形容藥物與療法，effective 用途較廣。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌefɪˈkeɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an efficacious treatment",
+        "highly efficacious",
+        "efficacious in treating"
+      ],
+      "examples": [
+        {
+          "text": "The new drug proved more efficacious than its predecessor.",
+          "translations": {
+            "zh-Hant": "新藥證實比前一代更有效。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.elicit.0",
+      "lexemeId": "en.gre.elicit",
+      "definition": "to draw out a response, emotion or piece of information",
+      "definitionTranslations": {
+        "zh-Hant": "引出、誘發（反應、情感或資訊）"
+      },
+      "note": "Don't confuse it with \"illicit\" (illegal).",
+      "noteTranslations": {
+        "zh-Hant": "別和 illicit（非法的）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈlɪsɪt/",
+      "register": "formal",
+      "collocations": [
+        "elicit a response",
+        "elicit sympathy",
+        "elicit information"
+      ],
+      "examples": [
+        {
+          "text": "The teacher's question elicited nothing but silence.",
+          "translations": {
+            "zh-Hant": "老師的提問只換來一片沉默。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ephemeral.0",
+      "lexemeId": "en.gre.ephemeral",
+      "definition": "lasting only a very short time",
+      "definitionTranslations": {
+        "zh-Hant": "短暫的、轉瞬即逝的"
+      },
+      "note": "Literary; often of fame, beauty or fashion.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，常形容名聲、美麗或流行。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈfemərəl/",
+      "register": "formal",
+      "collocations": [
+        "ephemeral fame",
+        "ephemeral pleasures",
+        "an ephemeral trend"
+      ],
+      "examples": [
+        {
+          "text": "Cherry blossoms are loved partly because they are so ephemeral.",
+          "translations": {
+            "zh-Hant": "櫻花受人喜愛，部分原因正是花期短暫。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.erudite.0",
+      "lexemeId": "en.gre.erudite",
+      "definition": "having or showing great learning",
+      "definitionTranslations": {
+        "zh-Hant": "博學的"
+      },
+      "note": "Approving; suggests knowledge gained from deep study.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，指經由深入研讀得來的學問。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈerjədaɪt/",
+      "register": "formal",
+      "collocations": [
+        "an erudite scholar",
+        "an erudite essay",
+        "witty and erudite"
+      ],
+      "examples": [
+        {
+          "text": "Her erudite lecture moved easily from Homer to modern film.",
+          "translations": {
+            "zh-Hant": "她博學的演講輕鬆地從荷馬談到現代電影。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.esoteric.0",
+      "lexemeId": "en.gre.esoteric",
+      "definition": "understood by only a small group with special knowledge",
+      "definitionTranslations": {
+        "zh-Hant": "深奧的、只有圈內人懂的"
+      },
+      "note": "Close to \"arcane\", but less about secrecy.",
+      "noteTranslations": {
+        "zh-Hant": "接近 arcane，但較不強調祕密。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌesəˈterɪk/",
+      "register": "formal",
+      "collocations": [
+        "esoteric knowledge",
+        "an esoteric subject",
+        "esoteric jargon"
+      ],
+      "examples": [
+        {
+          "text": "The conference covered topics too esoteric for the general public.",
+          "translations": {
+            "zh-Hant": "會議討論的主題對一般大眾來說太過深奧。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exacerbate.0",
+      "lexemeId": "en.gre.exacerbate",
+      "definition": "to make a bad situation worse",
+      "definitionTranslations": {
+        "zh-Hant": "使惡化、加劇"
+      },
+      "note": "The object is already negative; the opposite is \"ameliorate\".",
+      "noteTranslations": {
+        "zh-Hant": "受詞本來就是負面的事；反義是 ameliorate。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzæsərbeɪt/",
+      "register": "formal",
+      "collocations": [
+        "exacerbate the problem",
+        "exacerbate tensions",
+        "exacerbate symptoms"
+      ],
+      "examples": [
+        {
+          "text": "Closing the bridge exacerbated the traffic problem downtown.",
+          "translations": {
+            "zh-Hant": "封橋使市中心的交通問題更加嚴重。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exacting.0",
+      "lexemeId": "en.gre.exacting",
+      "definition": "demanding great care, effort or accuracy",
+      "definitionTranslations": {
+        "zh-Hant": "要求嚴格的、需要高度精確的"
+      },
+      "note": "Describes standards, tasks and demanding people.",
+      "noteTranslations": {
+        "zh-Hant": "形容標準、工作或要求嚴格的人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪɡˈzæktɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "exacting standards",
+        "an exacting task",
+        "an exacting boss"
+      ],
+      "examples": [
+        {
+          "text": "Only one watchmaker could meet the captain's exacting standards.",
+          "translations": {
+            "zh-Hant": "只有一位鐘錶匠能達到船長嚴格的標準。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exonerate.0",
+      "lexemeId": "en.gre.exonerate",
+      "definition": "to declare officially that someone is not to blame",
+      "definitionTranslations": {
+        "zh-Hant": "證明……無罪、免除責任"
+      },
+      "note": "Followed by \"of\" or \"from\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of 或 from。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzɑːnəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "be exonerated of",
+        "exonerate someone from blame",
+        "fully exonerated"
+      ],
+      "examples": [
+        {
+          "text": "DNA evidence exonerated him after twelve years in prison.",
+          "translations": {
+            "zh-Hant": "DNA 證據在他入獄十二年後還他清白。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.eccentric.0",
+      "lexemeId": "en.gre.eccentric",
+      "definition": "strange or unusual, often in a harmless way",
+      "definitionTranslations": {
+        "zh-Hant": "古怪的、反常的"
+      },
+      "note": "Usually less negative than \"weird\".",
+      "noteTranslations": {
+        "zh-Hant": "通常比 weird 少貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪkˈsentrɪk/",
+      "register": "neutral",
+      "collocations": [
+        "an eccentric uncle",
+        "eccentric behavior",
+        "eccentric habits"
+      ],
+      "examples": [
+        {
+          "text": "Her eccentric uncle keeps bees in the bathroom.",
+          "translations": {
+            "zh-Hant": "她古怪的叔叔在浴室養蜜蜂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.egotist.0",
+      "lexemeId": "en.gre.egotist",
+      "definition": "a person who thinks and talks too much about themselves",
+      "definitionTranslations": {
+        "zh-Hant": "自大的人、自我中心者"
+      },
+      "note": "\"Egoist\" stresses self-interest; \"egotist\" stresses boasting.",
+      "noteTranslations": {
+        "zh-Hant": "egoist 重在自私，egotist 重在自誇。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈiːɡətɪst/",
+      "register": "formal",
+      "collocations": [
+        "a complete egotist",
+        "a famous egotist"
+      ],
+      "examples": [
+        {
+          "text": "Dinner with that egotist means two hours of his own stories.",
+          "translations": {
+            "zh-Hant": "和那個自大的人吃飯，等於聽他講自己的事兩小時。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.eke.0",
+      "lexemeId": "en.gre.eke",
+      "definition": "(with \"out\") to manage with very little money or supplies",
+      "definitionTranslations": {
+        "zh-Hant": "（與 out 連用）勉強維持（生計）、省著用"
+      },
+      "note": "Always \"eke out\".",
+      "noteTranslations": {
+        "zh-Hant": "固定用 eke out。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/iːk/",
+      "register": "neutral",
+      "collocations": [
+        "eke out a living",
+        "eke out an existence",
+        "eke out supplies"
+      ],
+      "examples": [
+        {
+          "text": "The family ekes out a living from two acres of dry land.",
+          "translations": {
+            "zh-Hant": "這家人靠兩英畝旱地勉強維生。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.elaborate.0",
+      "lexemeId": "en.gre.elaborate",
+      "definition": "containing many careful details or parts",
+      "definitionTranslations": {
+        "zh-Hant": "精心製作的、複雜的"
+      },
+      "note": "Ends in /ət/; the verb ends in /eɪt/.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞字尾讀 /ət/，動詞讀 /eɪt/。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈlæbərət/",
+      "register": "formal",
+      "collocations": [
+        "an elaborate plan",
+        "elaborate decorations",
+        "an elaborate meal"
+      ],
+      "examples": [
+        {
+          "text": "They built an elaborate system of tunnels.",
+          "translations": {
+            "zh-Hant": "他們建造了一套複雜精細的地道系統。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.elaborate.1",
+      "lexemeId": "en.gre.elaborate",
+      "definition": "to explain something in more detail",
+      "definitionTranslations": {
+        "zh-Hant": "詳細說明"
+      },
+      "note": "Followed by \"on\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈlæbəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "elaborate on",
+        "refuse to elaborate",
+        "could you elaborate"
+      ],
+      "examples": [
+        {
+          "text": "She said she was leaving but refused to elaborate.",
+          "translations": {
+            "zh-Hant": "她說要離開，但不願多說明。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.elude.0",
+      "lexemeId": "en.gre.elude",
+      "definition": "to escape from someone, or be impossible to remember or achieve",
+      "definitionTranslations": {
+        "zh-Hant": "躲避；使想不起、達不到"
+      },
+      "note": "In the second sense the thing is the subject: \"sleep eluded him\".",
+      "noteTranslations": {
+        "zh-Hant": "第二義以事物為主詞，例如 sleep eluded him（他睡不著）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈluːd/",
+      "register": "formal",
+      "collocations": [
+        "elude capture",
+        "success eluded",
+        "the name eludes me"
+      ],
+      "examples": [
+        {
+          "text": "I know her face, but her name eludes me.",
+          "translations": {
+            "zh-Hant": "我認得她的臉，卻想不起她的名字。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.elusive.0",
+      "lexemeId": "en.gre.elusive",
+      "definition": "hard to find, catch, define or achieve",
+      "definitionTranslations": {
+        "zh-Hant": "難以捉摸的、難找到的"
+      },
+      "note": "Compare \"illusive/illusory\" (not real).",
+      "noteTranslations": {
+        "zh-Hant": "對照 illusory（虛幻的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈluːsɪv/",
+      "register": "formal",
+      "collocations": [
+        "an elusive goal",
+        "an elusive concept",
+        "prove elusive"
+      ],
+      "examples": [
+        {
+          "text": "The snow leopard is one of the most elusive animals on earth.",
+          "translations": {
+            "zh-Hant": "雪豹是世上最難見到的動物之一。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.embellish.0",
+      "lexemeId": "en.gre.embellish",
+      "definition": "to make something more attractive or interesting by adding details",
+      "definitionTranslations": {
+        "zh-Hant": "裝飾、美化；加油添醋"
+      },
+      "note": "Of stories, it often means adding untrue details.",
+      "noteTranslations": {
+        "zh-Hant": "用於故事時，常指加上不實細節。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪmˈbelɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "embellish a story",
+        "embellish with",
+        "embellish the truth"
+      ],
+      "examples": [
+        {
+          "text": "Grandpa embellishes the story a little more each year.",
+          "translations": {
+            "zh-Hant": "爺爺每年都把故事說得更加油添醋一點。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.embroiled.0",
+      "lexemeId": "en.gre.embroiled",
+      "definition": "deeply involved in an argument or difficult situation",
+      "definitionTranslations": {
+        "zh-Hant": "捲入（紛爭或困境）的"
+      },
+      "note": "Followed by \"in\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 in。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈbrɔɪld/",
+      "register": "formal",
+      "collocations": [
+        "become embroiled in",
+        "embroiled in a dispute",
+        "embroiled in scandal"
+      ],
+      "examples": [
+        {
+          "text": "The club became embroiled in a dispute over the stadium.",
+          "translations": {
+            "zh-Hant": "俱樂部捲入了球場的爭議。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.empathetic.0",
+      "lexemeId": "en.gre.empathetic",
+      "definition": "able to understand and share another person's feelings",
+      "definitionTranslations": {
+        "zh-Hant": "有同理心的"
+      },
+      "note": "\"Empathic\" means the same; \"sympathetic\" means feeling sorry for.",
+      "noteTranslations": {
+        "zh-Hant": "empathic 同義；sympathetic 則偏「同情」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌempəˈθetɪk/",
+      "register": "formal",
+      "collocations": [
+        "an empathetic listener",
+        "empathetic toward",
+        "empathetic care"
+      ],
+      "examples": [
+        {
+          "text": "An empathetic nurse can calm a frightened child.",
+          "translations": {
+            "zh-Hant": "有同理心的護理師能安撫受驚的孩子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.emulate.0",
+      "lexemeId": "en.gre.emulate",
+      "definition": "to try to equal someone one admires by copying them",
+      "definitionTranslations": {
+        "zh-Hant": "仿效、努力趕上"
+      },
+      "note": "Positive, unlike \"imitate\", which can be neutral or negative.",
+      "noteTranslations": {
+        "zh-Hant": "帶正面意味；imitate 則可中性或負面。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈemjuleɪt/",
+      "register": "formal",
+      "collocations": [
+        "emulate the success of",
+        "emulate one's heroes",
+        "try to emulate"
+      ],
+      "examples": [
+        {
+          "text": "Young players try to emulate their heroes.",
+          "translations": {
+            "zh-Hant": "年輕球員努力仿效心目中的英雄。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.endemic.0",
+      "lexemeId": "en.gre.endemic",
+      "definition": "regularly found in a particular place or group",
+      "definitionTranslations": {
+        "zh-Hant": "某地特有的、（疾病等）地方性流行的"
+      },
+      "note": "Followed by \"to\" or \"in\"; compare \"epidemic\" (spreading fast).",
+      "noteTranslations": {
+        "zh-Hant": "後接 to 或 in；對照 epidemic（快速流行的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/enˈdemɪk/",
+      "register": "formal",
+      "collocations": [
+        "endemic to",
+        "endemic in",
+        "endemic corruption"
+      ],
+      "examples": [
+        {
+          "text": "Lemurs are endemic to Madagascar.",
+          "translations": {
+            "zh-Hant": "狐猴是馬達加斯加特有的動物。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.enmity.0",
+      "lexemeId": "en.gre.enmity",
+      "definition": "deep and lasting hatred",
+      "definitionTranslations": {
+        "zh-Hant": "敵意、仇恨"
+      },
+      "note": "Stronger and longer-lasting than \"anger\".",
+      "noteTranslations": {
+        "zh-Hant": "比 anger 更強烈、更持久。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈenməti/",
+      "register": "formal",
+      "collocations": [
+        "enmity between",
+        "enmity toward",
+        "long-standing enmity"
+      ],
+      "examples": [
+        {
+          "text": "Centuries of enmity between the clans ended with a marriage.",
+          "translations": {
+            "zh-Hant": "兩個氏族數百年的仇恨因一樁婚事而結束。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.entice.0",
+      "lexemeId": "en.gre.entice",
+      "definition": "to persuade someone by offering something attractive",
+      "definitionTranslations": {
+        "zh-Hant": "引誘、誘使"
+      },
+      "note": "Patterns: \"entice someone into\", \"entice someone to do\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 entice someone into／to do。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈtaɪs/",
+      "register": "formal",
+      "collocations": [
+        "entice customers",
+        "entice into",
+        "an enticing offer"
+      ],
+      "examples": [
+        {
+          "text": "Free samples entice shoppers into the store.",
+          "translations": {
+            "zh-Hant": "免費試用品吸引購物者走進店裡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.enumerate.0",
+      "lexemeId": "en.gre.enumerate",
+      "definition": "to name or count things one by one",
+      "definitionTranslations": {
+        "zh-Hant": "列舉、逐一說明"
+      },
+      "note": "Sometimes simply \"to count\".",
+      "noteTranslations": {
+        "zh-Hant": "有時單純指「計數」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈnuːməreɪt/",
+      "register": "formal",
+      "collocations": [
+        "enumerate the reasons",
+        "enumerate the benefits"
+      ],
+      "examples": [
+        {
+          "text": "The brochure enumerates the benefits of membership.",
+          "translations": {
+            "zh-Hant": "手冊列舉了會員的各項好處。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.err.0",
+      "lexemeId": "en.gre.err",
+      "definition": "to make a mistake",
+      "definitionTranslations": {
+        "zh-Hant": "犯錯"
+      },
+      "note": "Set phrases: \"err on the side of caution\", \"to err is human\".",
+      "noteTranslations": {
+        "zh-Hant": "固定說法：err on the side of caution（寧可謹慎）、to err is human。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/er/",
+      "register": "formal",
+      "collocations": [
+        "err on the side of",
+        "to err is human",
+        "err in"
+      ],
+      "examples": [
+        {
+          "text": "When in doubt, err on the side of caution.",
+          "translations": {
+            "zh-Hant": "有疑慮時，寧可謹慎一點。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.errant.0",
+      "lexemeId": "en.gre.errant",
+      "definition": "straying from the right path or place",
+      "definitionTranslations": {
+        "zh-Hant": "偏離正軌的、走失的"
+      },
+      "note": "Used before a noun; compare \"arrant\" (complete).",
+      "noteTranslations": {
+        "zh-Hant": "放在名詞前；對照 arrant（徹底的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈerənt/",
+      "register": "formal",
+      "collocations": [
+        "an errant child",
+        "an errant ball",
+        "an errant husband"
+      ],
+      "examples": [
+        {
+          "text": "An errant golf ball broke the kitchen window.",
+          "translations": {
+            "zh-Hant": "一顆打偏的高爾夫球打破了廚房窗戶。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.erratic.0",
+      "lexemeId": "en.gre.erratic",
+      "definition": "not regular or predictable",
+      "definitionTranslations": {
+        "zh-Hant": "不穩定的、難以預測的"
+      },
+      "note": "Of behavior, weather, driving.",
+      "noteTranslations": {
+        "zh-Hant": "形容行為、天氣或駕駛。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈrætɪk/",
+      "register": "formal",
+      "collocations": [
+        "erratic behavior",
+        "erratic driving",
+        "erratic weather"
+      ],
+      "examples": [
+        {
+          "text": "Police stopped the car because of its erratic movements.",
+          "translations": {
+            "zh-Hant": "警察因那輛車行進忽左忽右而將它攔下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.euphoria.0",
+      "lexemeId": "en.gre.euphoria",
+      "definition": "a feeling of great but usually brief happiness",
+      "definitionTranslations": {
+        "zh-Hant": "（通常短暫的）狂喜、極度興奮"
+      },
+      "note": "The adjective is \"euphoric\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 euphoric。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/juːˈfɔːriə/",
+      "register": "formal",
+      "collocations": [
+        "a sense of euphoria",
+        "a wave of euphoria",
+        "initial euphoria"
+      ],
+      "examples": [
+        {
+          "text": "The euphoria of victory faded within a week.",
+          "translations": {
+            "zh-Hant": "勝利的狂喜不到一週就消退了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.evasive.0",
+      "lexemeId": "en.gre.evasive",
+      "definition": "avoiding a direct answer, or done to avoid danger",
+      "definitionTranslations": {
+        "zh-Hant": "迴避的、閃爍其詞的"
+      },
+      "note": "\"Take evasive action\" means to move to avoid danger.",
+      "noteTranslations": {
+        "zh-Hant": "take evasive action 指採取閃避行動。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈveɪsɪv/",
+      "register": "formal",
+      "collocations": [
+        "evasive answers",
+        "evasive about",
+        "take evasive action"
+      ],
+      "examples": [
+        {
+          "text": "He became evasive when asked where the money went.",
+          "translations": {
+            "zh-Hant": "被問到錢去了哪裡時，他就開始閃爍其詞。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.evenhanded.0",
+      "lexemeId": "en.gre.evenhanded",
+      "definition": "treating everyone fairly and equally",
+      "definitionTranslations": {
+        "zh-Hant": "公平的、不偏不倚的"
+      },
+      "note": "Also written \"even-handed\".",
+      "noteTranslations": {
+        "zh-Hant": "也寫作 even-handed。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌiːvnˈhændɪd/",
+      "register": "formal",
+      "collocations": [
+        "an evenhanded approach",
+        "evenhanded treatment",
+        "evenhanded coverage"
+      ],
+      "examples": [
+        {
+          "text": "The book gives an evenhanded account of the strike.",
+          "translations": {
+            "zh-Hant": "這本書對罷工作了公允的描述。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exasperate.0",
+      "lexemeId": "en.gre.exasperate",
+      "definition": "to annoy someone very much, especially when they can do nothing about it",
+      "definitionTranslations": {
+        "zh-Hant": "激怒、使惱火"
+      },
+      "note": "The adjective \"exasperated\" is very common.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞 exasperated 很常見。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzæspəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "exasperated by",
+        "an exasperated sigh",
+        "exasperate one's parents"
+      ],
+      "examples": [
+        {
+          "text": "His habit of answering with a question exasperates everyone.",
+          "translations": {
+            "zh-Hant": "他老是用問題回答問題，讓大家都很惱火。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.excruciating.0",
+      "lexemeId": "en.gre.excruciating",
+      "definition": "extremely painful",
+      "definitionTranslations": {
+        "zh-Hant": "極度痛苦的、難以忍受的"
+      },
+      "note": "Also for boredom and embarrassment.",
+      "noteTranslations": {
+        "zh-Hant": "也可形容無聊或尷尬到極點。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪkˈskruːʃieɪtɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "excruciating pain",
+        "in excruciating detail",
+        "excruciating boredom"
+      ],
+      "examples": [
+        {
+          "text": "A kidney stone can cause excruciating pain.",
+          "translations": {
+            "zh-Hant": "腎結石可能造成劇烈疼痛。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exemplify.0",
+      "lexemeId": "en.gre.exemplify",
+      "definition": "to be, or to give, a typical example of something",
+      "definitionTranslations": {
+        "zh-Hant": "是……的典範；舉例說明"
+      },
+      "note": "Often passive: \"exemplified by\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 exemplified by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzemplɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "exemplify the spirit of",
+        "be exemplified by"
+      ],
+      "examples": [
+        {
+          "text": "This cottage exemplifies the simple style of the period.",
+          "translations": {
+            "zh-Hant": "這棟小屋是那個時期簡樸風格的典型。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exhort.0",
+      "lexemeId": "en.gre.exhort",
+      "definition": "to urge someone strongly to do something",
+      "definitionTranslations": {
+        "zh-Hant": "敦促、力勸"
+      },
+      "note": "Pattern: \"exhort someone to do\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 exhort someone to do。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪɡˈzɔːrt/",
+      "register": "formal",
+      "collocations": [
+        "exhort someone to"
+      ],
+      "examples": [
+        {
+          "text": "The coach exhorted the team to keep fighting.",
+          "translations": {
+            "zh-Hant": "教練力勸球隊繼續奮戰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.extenuating.0",
+      "lexemeId": "en.gre.extenuating",
+      "definition": "making a wrong action seem less serious",
+      "definitionTranslations": {
+        "zh-Hant": "可減輕罪責的、情有可原的"
+      },
+      "note": "Almost always \"extenuating circumstances\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都用於 extenuating circumstances（情有可原的情況）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪkˈstenjueɪtɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "extenuating circumstances"
+      ],
+      "examples": [
+        {
+          "text": "The judge reduced the fine because of extenuating circumstances.",
+          "translations": {
+            "zh-Hant": "法官因情有可原而減輕罰款。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ebullient.0",
+      "lexemeId": "en.gre.ebullient",
+      "definition": "full of cheerful energy",
+      "definitionTranslations": {
+        "zh-Hant": "熱情洋溢的、興高采烈的"
+      },
+      "note": "Compare \"exuberant\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 exuberant。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈbʌliənt/",
+      "register": "formal",
+      "collocations": [
+        "an ebullient personality",
+        "in an ebullient mood"
+      ],
+      "examples": [
+        {
+          "text": "Her ebullient personality fills any room.",
+          "translations": {
+            "zh-Hant": "她熱情洋溢的個性能感染整個場子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.effervescent.0",
+      "lexemeId": "en.gre.effervescent",
+      "definition": "lively and excited; (of liquid) producing bubbles",
+      "definitionTranslations": {
+        "zh-Hant": "活潑開朗的；冒泡的"
+      },
+      "note": "Of people and of drinks.",
+      "noteTranslations": {
+        "zh-Hant": "可形容人，也可形容飲料。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌefərˈvesnt/",
+      "register": "formal",
+      "collocations": [
+        "an effervescent personality",
+        "effervescent tablets"
+      ],
+      "examples": [
+        {
+          "text": "The effervescent host kept the crowd laughing.",
+          "translations": {
+            "zh-Hant": "活潑的主持人讓觀眾笑聲不斷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.effrontery.0",
+      "lexemeId": "en.gre.effrontery",
+      "definition": "very rude boldness",
+      "definitionTranslations": {
+        "zh-Hant": "厚顏無恥"
+      },
+      "note": "Pattern: \"have the effrontery to\"; close to \"gall\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 have the effrontery to，接近 gall。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪˈfrʌntəri/",
+      "register": "formal",
+      "collocations": [
+        "have the effrontery to",
+        "sheer effrontery"
+      ],
+      "examples": [
+        {
+          "text": "He had the effrontery to ask for a discount on a gift.",
+          "translations": {
+            "zh-Hant": "他竟厚臉皮地要求贈品打折。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.elegiac.0",
+      "lexemeId": "en.gre.elegiac",
+      "definition": "sad and thinking of the past",
+      "definitionTranslations": {
+        "zh-Hant": "哀傷懷舊的、輓歌般的"
+      },
+      "note": "Of music, poems and films.",
+      "noteTranslations": {
+        "zh-Hant": "形容音樂、詩或電影。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌeləˈdʒaɪək/",
+      "register": "formal",
+      "collocations": [
+        "an elegiac tone",
+        "an elegiac poem"
+      ],
+      "examples": [
+        {
+          "text": "The film ends on an elegiac note.",
+          "translations": {
+            "zh-Hant": "電影以哀傷懷舊的調子收尾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.embryonic.0",
+      "lexemeId": "en.gre.embryonic",
+      "definition": "at a very early stage of development",
+      "definitionTranslations": {
+        "zh-Hant": "萌芽期的、初期的"
+      },
+      "note": "Also literally \"of an embryo\".",
+      "noteTranslations": {
+        "zh-Hant": "本義為「胚胎的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌembriˈɑːnɪk/",
+      "register": "formal",
+      "collocations": [
+        "an embryonic stage",
+        "in embryonic form",
+        "embryonic cells"
+      ],
+      "examples": [
+        {
+          "text": "The project is still at an embryonic stage.",
+          "translations": {
+            "zh-Hant": "這個計畫仍在萌芽階段。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.empiricism.0",
+      "lexemeId": "en.gre.empiricism",
+      "definition": "the belief that knowledge comes from experience and observation",
+      "definitionTranslations": {
+        "zh-Hant": "經驗主義"
+      },
+      "note": "Contrasted with \"rationalism\".",
+      "noteTranslations": {
+        "zh-Hant": "與 rationalism（理性主義）相對。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪmˈpɪrɪsɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "British empiricism",
+        "scientific empiricism"
+      ],
+      "examples": [
+        {
+          "text": "Modern science rests on a foundation of empiricism.",
+          "translations": {
+            "zh-Hant": "現代科學建立在經驗主義的基礎上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.enamor.0",
+      "lexemeId": "en.gre.enamor",
+      "definition": "to fill someone with love or admiration",
+      "definitionTranslations": {
+        "zh-Hant": "使迷戀、使傾心"
+      },
+      "note": "Usually \"be enamored of/with\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 be enamored of／with。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈnæmər/",
+      "register": "formal",
+      "collocations": [
+        "be enamored of",
+        "be enamored with"
+      ],
+      "examples": [
+        {
+          "text": "Visitors are quickly enamored of the little harbor.",
+          "translations": {
+            "zh-Hant": "訪客很快就愛上那個小港口。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.encumber.0",
+      "lexemeId": "en.gre.encumber",
+      "definition": "to make it difficult for someone to move or act freely",
+      "definitionTranslations": {
+        "zh-Hant": "拖累、妨礙"
+      },
+      "note": "Usually passive: \"be encumbered with/by\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be encumbered with／by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈkʌmbər/",
+      "register": "formal",
+      "collocations": [
+        "be encumbered by",
+        "be encumbered with debt"
+      ],
+      "examples": [
+        {
+          "text": "Encumbered by heavy packs, they moved slowly.",
+          "translations": {
+            "zh-Hant": "他們受沉重的背包拖累，走得很慢。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.enjoin.0",
+      "lexemeId": "en.gre.enjoin",
+      "definition": "to order or strongly advise someone to do something",
+      "definitionTranslations": {
+        "zh-Hant": "命令、囑咐"
+      },
+      "note": "In law, \"enjoin from\" means to forbid.",
+      "noteTranslations": {
+        "zh-Hant": "法律上 enjoin from 指「禁止」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈdʒɔɪn/",
+      "register": "formal",
+      "collocations": [
+        "enjoin someone to",
+        "be enjoined from"
+      ],
+      "examples": [
+        {
+          "text": "The monks enjoined the visitors to keep silent.",
+          "translations": {
+            "zh-Hant": "僧侶囑咐訪客保持安靜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.enormity.0",
+      "lexemeId": "en.gre.enormity",
+      "definition": "great evil or seriousness",
+      "definitionTranslations": {
+        "zh-Hant": "極惡、嚴重性"
+      },
+      "note": "Traditionally not a word for size; \"the enormity of the crime\".",
+      "noteTranslations": {
+        "zh-Hant": "傳統上不指大小，例如 the enormity of the crime。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪˈnɔːrməti/",
+      "register": "formal",
+      "collocations": [
+        "the enormity of the crime",
+        "the enormity of"
+      ],
+      "examples": [
+        {
+          "text": "Only later did he grasp the enormity of his crime.",
+          "translations": {
+            "zh-Hant": "他後來才明白自己罪行的嚴重性。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.enthrall.0",
+      "lexemeId": "en.gre.enthrall",
+      "definition": "to hold someone's complete interest",
+      "definitionTranslations": {
+        "zh-Hant": "使著迷、迷住"
+      },
+      "note": "Usually passive or \"enthralling\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動或形容詞 enthralling。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈθrɔːl/",
+      "register": "formal",
+      "collocations": [
+        "be enthralled by",
+        "an enthralling story"
+      ],
+      "examples": [
+        {
+          "text": "The audience was enthralled by the storyteller.",
+          "translations": {
+            "zh-Hant": "觀眾聽說書人說得入迷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.epigram.0",
+      "lexemeId": "en.gre.epigram",
+      "definition": "a short, clever and amusing saying or poem",
+      "definitionTranslations": {
+        "zh-Hant": "警句、雋語；諷刺短詩"
+      },
+      "note": "Wittier than an \"aphorism\"; compare \"epigraph\".",
+      "noteTranslations": {
+        "zh-Hant": "比 aphorism 更機智；對照 epigraph（題辭）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈepɪɡræm/",
+      "register": "formal",
+      "collocations": [
+        "a witty epigram",
+        "quote an epigram"
+      ],
+      "examples": [
+        {
+          "text": "Wilde was a master of the epigram.",
+          "translations": {
+            "zh-Hant": "王爾德是機智雋語的大師。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.epiphany.0",
+      "lexemeId": "en.gre.epiphany",
+      "definition": "a moment of sudden understanding",
+      "definitionTranslations": {
+        "zh-Hant": "頓悟"
+      },
+      "note": "With a capital, a Christian festival on January 6.",
+      "noteTranslations": {
+        "zh-Hant": "大寫時指一月六日的主顯節。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪˈpɪfəni/",
+      "register": "formal",
+      "collocations": [
+        "have an epiphany",
+        "a sudden epiphany"
+      ],
+      "examples": [
+        {
+          "text": "She had an epiphany in the shower and solved the puzzle.",
+          "translations": {
+            "zh-Hant": "她洗澡時頓悟，解開了謎題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.eponym.0",
+      "lexemeId": "en.gre.eponym",
+      "definition": "a person after whom something is named, or the name itself",
+      "definitionTranslations": {
+        "zh-Hant": "名祖；以人名命名的詞"
+      },
+      "note": "The adjective is \"eponymous\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 eponymous。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈepənɪm/",
+      "register": "formal",
+      "collocations": [
+        "an eponym for",
+        "a medical eponym"
+      ],
+      "examples": [
+        {
+          "text": "The Earl of Sandwich is the eponym of a famous snack.",
+          "translations": {
+            "zh-Hant": "三明治伯爵是那種知名點心的命名由來。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.equitable.0",
+      "lexemeId": "en.gre.equitable",
+      "definition": "fair and reasonable",
+      "definitionTranslations": {
+        "zh-Hant": "公平合理的"
+      },
+      "note": "\"Equal\" means the same amount; \"equitable\" means fair.",
+      "noteTranslations": {
+        "zh-Hant": "equal 是數量相同，equitable 是公平合理。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈekwɪtəbl/",
+      "register": "formal",
+      "collocations": [
+        "an equitable distribution",
+        "an equitable solution",
+        "fair and equitable"
+      ],
+      "examples": [
+        {
+          "text": "They reached an equitable division of the land.",
+          "translations": {
+            "zh-Hant": "他們就土地分配達成公平的協議。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.equivocate.0",
+      "lexemeId": "en.gre.equivocate",
+      "definition": "to speak unclearly on purpose, to avoid the truth",
+      "definitionTranslations": {
+        "zh-Hant": "含糊其辭、模稜兩可地說"
+      },
+      "note": "Followed by \"about\" or \"on\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 about 或 on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈkwɪvəkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "equivocate about",
+        "equivocate on",
+        "stop equivocating"
+      ],
+      "examples": [
+        {
+          "text": "Stop equivocating and tell us yes or no.",
+          "translations": {
+            "zh-Hant": "別再含糊其辭，直接說是或不是。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ersatz.0",
+      "lexemeId": "en.gre.ersatz",
+      "definition": "artificial and not as good as the real thing",
+      "definitionTranslations": {
+        "zh-Hant": "人造代用的、假冒的"
+      },
+      "note": "Disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈersɑːts/",
+      "register": "formal",
+      "collocations": [
+        "ersatz coffee",
+        "an ersatz version of",
+        "ersatz charm"
+      ],
+      "examples": [
+        {
+          "text": "During the war they drank ersatz coffee made from acorns.",
+          "translations": {
+            "zh-Hant": "戰時他們喝用橡實做的代用咖啡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.estimable.0",
+      "lexemeId": "en.gre.estimable",
+      "definition": "deserving respect",
+      "definitionTranslations": {
+        "zh-Hant": "值得尊敬的"
+      },
+      "note": "The opposite of \"contemptible\"; \"inestimable\" means too great to measure.",
+      "noteTranslations": {
+        "zh-Hant": "反義是 contemptible；inestimable 則指「難以估量的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈestɪməbl/",
+      "register": "formal",
+      "collocations": [
+        "an estimable man",
+        "estimable qualities"
+      ],
+      "examples": [
+        {
+          "text": "She is an estimable teacher with many loyal students.",
+          "translations": {
+            "zh-Hant": "她是可敬的老師，有許多忠實的學生。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ethereal.0",
+      "lexemeId": "en.gre.ethereal",
+      "definition": "very delicate and light, as if not of this world",
+      "definitionTranslations": {
+        "zh-Hant": "輕靈飄渺的、超凡脫俗的"
+      },
+      "note": "Often of beauty, music and light.",
+      "noteTranslations": {
+        "zh-Hant": "常形容美貌、音樂或光線。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈθɪriəl/",
+      "register": "formal",
+      "collocations": [
+        "ethereal beauty",
+        "ethereal music",
+        "an ethereal glow"
+      ],
+      "examples": [
+        {
+          "text": "The choir's ethereal voices filled the chapel.",
+          "translations": {
+            "zh-Hant": "唱詩班空靈的歌聲充滿了禮拜堂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.evanescent.0",
+      "lexemeId": "en.gre.evanescent",
+      "definition": "quickly fading or disappearing",
+      "definitionTranslations": {
+        "zh-Hant": "迅速消逝的、短暫的"
+      },
+      "note": "Literary; close to \"ephemeral\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，接近 ephemeral。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌevəˈnesnt/",
+      "register": "formal",
+      "collocations": [
+        "evanescent beauty",
+        "an evanescent glow"
+      ],
+      "examples": [
+        {
+          "text": "The evanescent colors of the sunset were gone in minutes.",
+          "translations": {
+            "zh-Hant": "夕陽短暫的色彩幾分鐘內就消失了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.excoriate.0",
+      "lexemeId": "en.gre.excoriate",
+      "definition": "to criticize someone extremely severely",
+      "definitionTranslations": {
+        "zh-Hant": "痛斥、嚴厲抨擊"
+      },
+      "note": "Among the strongest verbs of criticism.",
+      "noteTranslations": {
+        "zh-Hant": "是表示批評的動詞中語氣最重的之一。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪkˈskɔːrieɪt/",
+      "register": "formal",
+      "collocations": [
+        "excoriate the government",
+        "be excoriated for"
+      ],
+      "examples": [
+        {
+          "text": "The report excoriated the officers in charge.",
+          "translations": {
+            "zh-Hant": "報告痛斥負責的官員。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.execrate.0",
+      "lexemeId": "en.gre.execrate",
+      "definition": "to feel or express great hatred for",
+      "definitionTranslations": {
+        "zh-Hant": "憎惡、咒罵"
+      },
+      "note": "The adjective \"execrable\" (terrible) is commoner.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞 execrable（極差的）較常見。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈeksɪkreɪt/",
+      "register": "formal",
+      "collocations": [
+        "be execrated as",
+        "execrate the memory of"
+      ],
+      "examples": [
+        {
+          "text": "The tyrant's name is still execrated in the region.",
+          "translations": {
+            "zh-Hant": "那個暴君的名字在當地至今仍受人咒罵。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exegesis.0",
+      "lexemeId": "en.gre.exegesis",
+      "definition": "a detailed explanation of a text, especially a religious one",
+      "definitionTranslations": {
+        "zh-Hant": "（尤指經文的）註釋、詮釋"
+      },
+      "note": "Plural \"exegeses\".",
+      "noteTranslations": {
+        "zh-Hant": "複數為 exegeses。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌeksɪˈdʒiːsɪs/",
+      "register": "formal",
+      "collocations": [
+        "biblical exegesis",
+        "an exegesis of"
+      ],
+      "examples": [
+        {
+          "text": "His exegesis of the poem runs to forty pages.",
+          "translations": {
+            "zh-Hant": "他對那首詩的詮釋長達四十頁。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exemplar.0",
+      "lexemeId": "en.gre.exemplar",
+      "definition": "a typical or excellent example",
+      "definitionTranslations": {
+        "zh-Hant": "典範、模範"
+      },
+      "note": "Followed by \"of\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪɡˈzemplɑːr/",
+      "register": "formal",
+      "collocations": [
+        "an exemplar of",
+        "serve as an exemplar"
+      ],
+      "examples": [
+        {
+          "text": "She is an exemplar of quiet courage.",
+          "translations": {
+            "zh-Hant": "她是默默展現勇氣的典範。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exiguity.0",
+      "lexemeId": "en.gre.exiguity",
+      "definition": "the state of being very small in amount",
+      "definitionTranslations": {
+        "zh-Hant": "微少、不足"
+      },
+      "note": "Rare; the adjective is \"exiguous\".",
+      "noteTranslations": {
+        "zh-Hant": "少見；形容詞是 exiguous。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌeksɪˈɡjuːəti/",
+      "register": "formal",
+      "collocations": [
+        "the exiguity of"
+      ],
+      "examples": [
+        {
+          "text": "The exiguity of the evidence troubled the jury.",
+          "translations": {
+            "zh-Hant": "證據之少讓陪審團感到困擾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.exorbitant.0",
+      "lexemeId": "en.gre.exorbitant",
+      "definition": "(of a price or demand) much too high",
+      "definitionTranslations": {
+        "zh-Hant": "（價格或要求）過高的、過分的"
+      },
+      "note": "Usually of prices and fees.",
+      "noteTranslations": {
+        "zh-Hant": "多形容價格與費用。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪɡˈzɔːrbɪtənt/",
+      "register": "formal",
+      "collocations": [
+        "exorbitant prices",
+        "an exorbitant fee",
+        "exorbitant rents"
+      ],
+      "examples": [
+        {
+          "text": "Airport shops charge exorbitant prices for water.",
+          "translations": {
+            "zh-Hant": "機場商店的水賣得貴得離譜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.expansive.0",
+      "lexemeId": "en.gre.expansive",
+      "definition": "friendly and willing to talk; covering a large area",
+      "definitionTranslations": {
+        "zh-Hant": "健談開朗的；廣闊的"
+      },
+      "note": "Compare \"expensive\".",
+      "noteTranslations": {
+        "zh-Hant": "別和 expensive（昂貴的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪkˈspænsɪv/",
+      "register": "formal",
+      "collocations": [
+        "in an expansive mood",
+        "an expansive gesture",
+        "an expansive view"
+      ],
+      "examples": [
+        {
+          "text": "After dinner he grew expansive and told old stories.",
+          "translations": {
+            "zh-Hant": "晚餐後他健談起來，講起往事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.expunge.0",
+      "lexemeId": "en.gre.expunge",
+      "definition": "to remove something completely from a record or memory",
+      "definitionTranslations": {
+        "zh-Hant": "刪除、抹去"
+      },
+      "note": "Followed by \"from\"; often legal.",
+      "noteTranslations": {
+        "zh-Hant": "後接 from，常見於法律。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪkˈspʌndʒ/",
+      "register": "formal",
+      "collocations": [
+        "expunge from the record",
+        "have one's record expunged"
+      ],
+      "examples": [
+        {
+          "text": "The judge had the remark expunged from the record.",
+          "translations": {
+            "zh-Hant": "法官下令將那句話從紀錄中刪除。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.expurgate.0",
+      "lexemeId": "en.gre.expurgate",
+      "definition": "to remove offensive parts from a book or text",
+      "definitionTranslations": {
+        "zh-Hant": "刪節（不當內容）"
+      },
+      "note": "Close to \"bowdlerize\"; the opposite is \"unexpurgated\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 bowdlerize；未刪節的是 unexpurgated。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈekspərɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "an expurgated edition",
+        "expurgate a text"
+      ],
+      "examples": [
+        {
+          "text": "Schools used an expurgated edition of the diary.",
+          "translations": {
+            "zh-Hant": "學校用的是刪節過的日記版本。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.extrapolate.0",
+      "lexemeId": "en.gre.extrapolate",
+      "definition": "to use known facts to guess about something unknown",
+      "definitionTranslations": {
+        "zh-Hant": "（由已知）推斷、外推"
+      },
+      "note": "Followed by \"from\" and \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 from 與 to。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪkˈstræpəleɪt/",
+      "register": "formal",
+      "collocations": [
+        "extrapolate from",
+        "extrapolate to"
+      ],
+      "examples": [
+        {
+          "text": "It is risky to extrapolate from such a small sample.",
+          "translations": {
+            "zh-Hant": "從這麼小的樣本推斷很冒險。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

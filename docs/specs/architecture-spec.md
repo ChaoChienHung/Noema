@@ -38,6 +38,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/quarantine/discard` | 放棄「待修正」區的一個檔：`{ path }`，刪除；不在待修正區回 404 |
 | GET | `/api/export?tag=&lang=` | 匯出內容（交換格式），可依標籤與語言篩選 |
 | GET | `/api/export/progress` | 匯出進度檔 |
+| GET | `/api/packs` | 內建擴充包的清單：名稱、還沒加入的數量與狀態，對照目前的 Vault（`shared/packLibrary.ts`、`server/contentLibrary.ts`） |
+| GET | `/api/packs/:id` | 一個內建包的內容，已對應到使用者的卡；`fill` 是要補空欄位的卡，`twins` 是可以「仍要加入」的卡。`?only=<詞義 id>` 只取字庫的那一張。加入走 `/api/import` |
 | POST | `/api/import` | 匯入內容：`{ file, resolutions?, defaultResolution?, dryRun? }` |
 | POST | `/api/import/progress` | 匯入進度檔；同一項目以較新的 `lastReviewedAt` 為準。只接受目前的 version |
 | POST | `/api/relations/delete` | 移除一條詞義關係：`{ from, type, to }`（兩個方向都算同一條）；找不到回 404。新增關係走 `/api/import` |

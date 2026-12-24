@@ -589,6 +589,23 @@ export type ProgressFile = z.infer<typeof progressFileSchema>
 /** 內容本體（交換格式去掉檔頭），也是 Vault 載入後的記憶體表示。 */
 export type ContentData = Omit<ExchangeFile, 'format' | 'version' | 'exportedAt'>
 
+/**
+ * 內建擴充包的名單（content/packs/<id>.json）：只列字庫（content/library/）裡意思的 id，一張卡可以在很多包裡。
+ * 自訂的擴充包不用這個格式，是一般的交換檔。設計見 docs/design/content-pack-library-design.md。
+ */
+export const packListSchema = z.strictObject({
+  format: z.literal('noema-pack'),
+  version: z.literal(1),
+  id,
+  /** 顯示名稱，以介面語言為鍵；沒有的語言用 en */
+  label: z.record(lang, z.string().min(1)),
+  lang,
+  /** 加入時卡片帶上的標籤 */
+  tag: z.string().min(1),
+  senses: z.array(id),
+})
+export type PackList = z.infer<typeof packListSchema>
+
 export const ENTITY_KINDS = ['lexemes', 'senses', 'relations', 'symbols', 'stories', 'passages', 'questions'] as const
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 

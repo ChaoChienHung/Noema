@@ -1,0 +1,2755 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.218a50ed2bfb1e",
+      "lang": "en",
+      "form": "sanction",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 sancire（立為神聖、以法令確認），因此兼有「批准」與「處罰」兩種相反的意思。"
+    },
+    {
+      "id": "en.notes.2247ba99a2ffdb",
+      "lang": "en",
+      "form": "superfluous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 super-（超過）+ fluere（流），即「滿溢」。"
+    },
+    {
+      "id": "en.notes.2eee1690cfec5f",
+      "lang": "en",
+      "form": "spurious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 spurius（私生的、非正統的）。"
+    },
+    {
+      "id": "en.notes.78f8a6ac061109",
+      "lang": "en",
+      "form": "soporific",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 sopor（沉睡）+ facere（使）。"
+    },
+    {
+      "id": "en.notes.850aee9e61f29d",
+      "lang": "en",
+      "form": "supplant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 sub-（下）+ planta（腳底），即「絆倒」。"
+    },
+    {
+      "id": "en.notes.e4fb6a2906889e",
+      "lang": "en",
+      "form": "subsume",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 sub-（下）+ sumere（拿取）。"
+    },
+    {
+      "id": "en.notes.ee7e7bc46a066e",
+      "lang": "en",
+      "form": "staunch",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 estanche（不漏水的），引申為「堅固可靠」。"
+    },
+    {
+      "id": "en.gre.scrupulous",
+      "lang": "en",
+      "form": "scrupulous",
+      "etymology": "拉丁文 scrupulus（小尖石，引申為良心不安）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.specious",
+      "lang": "en",
+      "form": "specious",
+      "etymology": "拉丁文 species（外表）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sporadic",
+      "lang": "en",
+      "form": "sporadic",
+      "etymology": "希臘文 sporas（分散的），與 spore（孢子）同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stringent",
+      "lang": "en",
+      "form": "stringent",
+      "etymology": "拉丁文 stringere（拉緊）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.subversive",
+      "lang": "en",
+      "form": "subversive",
+      "etymology": "拉丁文 sub-（從下）+ vertere（翻轉）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sullen",
+      "lang": "en",
+      "form": "sullen",
+      "etymology": "拉丁文 solus（獨自的）→ 古法文 solein。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sycophant",
+      "lang": "en",
+      "form": "sycophant",
+      "etymology": "希臘文 sykophantēs（告密者）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sanctimonious",
+      "lang": "en",
+      "form": "sanctimonious",
+      "etymology": "拉丁文 sanctus（神聖的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sanguine",
+      "lang": "en",
+      "form": "sanguine",
+      "etymology": "拉丁文 sanguis（血），古人認為血液旺盛的人樂觀。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.savvy",
+      "lang": "en",
+      "form": "savvy",
+      "etymology": "西班牙文 sabe usted（您知道）經皮欽語演變而來。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.scintillating",
+      "lang": "en",
+      "form": "scintillating",
+      "etymology": "拉丁文 scintilla（火花）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.screed",
+      "lang": "en",
+      "form": "screed",
+      "etymology": "古英文 scrēade（碎片、布條），與 shred 同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sentimental",
+      "lang": "en",
+      "form": "sentimental",
+      "etymology": "拉丁文 sentire（感覺）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.serendipity",
+      "lang": "en",
+      "form": "serendipity",
+      "etymology": "1754 年 Horace Walpole 據波斯童話《錫蘭三王子》（Serendip）所創。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.serene",
+      "lang": "en",
+      "form": "serene",
+      "etymology": "拉丁文 serenus（晴朗的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.slapdash",
+      "lang": "en",
+      "form": "slapdash",
+      "etymology": "slap（拍）+ dash（猛衝）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.smattering",
+      "lang": "en",
+      "form": "smattering",
+      "etymology": "中古英文 smateren（喋喋不休、略懂皮毛）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.smug",
+      "lang": "en",
+      "form": "smug",
+      "etymology": "低地德語 smuk（漂亮的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.snide",
+      "lang": "en",
+      "form": "snide",
+      "etymology": "十九世紀俚語，原指「假冒的」，來源不明。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.snub",
+      "lang": "en",
+      "form": "snub",
+      "etymology": "古諾斯文 snubba（斥責）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sordid",
+      "lang": "en",
+      "form": "sordid",
+      "etymology": "拉丁文 sordes（污穢）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.spendthrift",
+      "lang": "en",
+      "form": "spendthrift",
+      "etymology": "spend（花費）+ thrift（財富、儲蓄），即「花光積蓄的人」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.spurn",
+      "lang": "en",
+      "form": "spurn",
+      "etymology": "古英文 spurnan（踢開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.squander",
+      "lang": "en",
+      "form": "squander",
+      "etymology": "來源不明，十六世紀末見於英文，原意「散布」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.staid",
+      "lang": "en",
+      "form": "staid",
+      "etymology": "stay（停留）的舊式過去分詞，即「固定不變的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.start",
+      "lang": "en",
+      "form": "start",
+      "etymology": "古英文 styrtan（跳起）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.steadfast",
+      "lang": "en",
+      "form": "steadfast",
+      "etymology": "古英文 stede（地方）+ fæst（牢固的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stem",
+      "lang": "en",
+      "form": "stem",
+      "etymology": "古諾斯文 stemma（築壩攔阻）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stipend",
+      "lang": "en",
+      "form": "stipend",
+      "etymology": "拉丁文 stips（小額錢幣）+ pendere（支付）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stolid",
+      "lang": "en",
+      "form": "stolid",
+      "etymology": "拉丁文 stolidus（遲鈍的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stymie",
+      "lang": "en",
+      "form": "stymie",
+      "etymology": "源自高爾夫舊規則中，對手的球擋住球洞的情況。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.summit",
+      "lang": "en",
+      "form": "summit",
+      "etymology": "拉丁文 summus（最高的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.surly",
+      "lang": "en",
+      "form": "surly",
+      "etymology": "由 sirly（像 sir 般傲慢的）變化而來。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sagacious",
+      "lang": "en",
+      "form": "sagacious",
+      "etymology": "拉丁文 sagax（敏銳的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sangfroid",
+      "lang": "en",
+      "form": "sangfroid",
+      "etymology": "法文 sang（血）+ froid（冷），即「冷血」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sardonic",
+      "lang": "en",
+      "form": "sardonic",
+      "etymology": "希臘文 sardonios（輕蔑地笑的），傳說吃了薩丁島毒草會露出苦笑。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sartorial",
+      "lang": "en",
+      "form": "sartorial",
+      "etymology": "拉丁文 sartor（裁縫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.saturnine",
+      "lang": "en",
+      "form": "saturnine",
+      "etymology": "拉丁文 Saturnus（土星），古人認為受土星影響的人陰沉。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.schadenfreude",
+      "lang": "en",
+      "form": "schadenfreude",
+      "etymology": "德文 Schaden（損害）+ Freude（喜悅）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sedulous",
+      "lang": "en",
+      "form": "sedulous",
+      "etymology": "拉丁文 sedulus（熱心的）← se dolo（毫無欺瞞）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.self-effacing",
+      "lang": "en",
+      "form": "self-effacing",
+      "etymology": "self（自己）+ efface（抹去）+ -ing。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.semblance",
+      "lang": "en",
+      "form": "semblance",
+      "etymology": "古法文 sembler（看似）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sententious",
+      "lang": "en",
+      "form": "sententious",
+      "etymology": "拉丁文 sententia（意見、格言）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.simulacrum",
+      "lang": "en",
+      "form": "simulacrum",
+      "etymology": "拉丁文 simulare（模仿）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sinecure",
+      "lang": "en",
+      "form": "sinecure",
+      "etymology": "拉丁文 sine cura（沒有牽掛），原指不必牧養信徒的教會職位。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.solecism",
+      "lang": "en",
+      "form": "solecism",
+      "etymology": "希臘文 soloikos（說話不正確的），指 Soloi 居民說的蹩腳希臘語。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.solicitous",
+      "lang": "en",
+      "form": "solicitous",
+      "etymology": "拉丁文 sollicitus（焦慮的、完全被攪動的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.solicitude",
+      "lang": "en",
+      "form": "solicitude",
+      "etymology": "拉丁文 sollicitudo（焦慮）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.spartan",
+      "lang": "en",
+      "form": "spartan",
+      "etymology": "源自以簡樸嚴格聞名的古希臘城邦斯巴達（Sparta）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.splenetic",
+      "lang": "en",
+      "form": "splenetic",
+      "etymology": "希臘文 splēn（脾臟），古人認為脾是壞脾氣的來源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.squelch",
+      "lang": "en",
+      "form": "squelch",
+      "etymology": "模仿壓扁濕物聲音的擬聲詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stalwart",
+      "lang": "en",
+      "form": "stalwart",
+      "etymology": "古英文 stǣlwierthe（堅固可靠的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.stultify",
+      "lang": "en",
+      "form": "stultify",
+      "etymology": "拉丁文 stultus（愚蠢的）+ facere（使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.subterfuge",
+      "lang": "en",
+      "form": "subterfuge",
+      "etymology": "拉丁文 subter-（在下）+ fugere（逃跑）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.supercilious",
+      "lang": "en",
+      "form": "supercilious",
+      "etymology": "拉丁文 supercilium（眉毛），即「挑眉的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.surfeit",
+      "lang": "en",
+      "form": "surfeit",
+      "etymology": "古法文 sur-（過度）+ faire（做）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.surreptitious",
+      "lang": "en",
+      "form": "surreptitious",
+      "etymology": "拉丁文 sub-（暗中）+ rapere（奪取）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.sybarite",
+      "lang": "en",
+      "form": "sybarite",
+      "etymology": "源自以奢華聞名的古希臘城市錫巴里斯（Sybaris）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.0",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "an official order, such as the stopping of trade, that is taken against a country in order to make it obey international law",
+      "definitionTranslations": {
+        "zh-Hant": "為迫使某國遵守國際法而採取的制裁措施，例如停止貿易"
+      },
+      "note": "Usually plural in this sense: \"impose\", \"lift\" or \"ease sanctions\".",
+      "noteTranslations": {
+        "zh-Hant": "此義通常用複數，常搭配 impose（實施）、lift（解除）、ease（放寬）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsæŋkʃn/",
+      "register": "formal",
+      "collocations": [
+        "impose sanctions on",
+        "economic sanctions",
+        "lift sanctions",
+        "trade sanctions"
+      ],
+      "examples": [
+        {
+          "text": "Many nations have imposed sanctions on the country because of its attacks on its own people.",
+          "translations": {
+            "zh-Hant": "由於該國攻擊自己的人民，許多國家已對它實施制裁。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.1",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "a strong action taken in order to make people obey a law or rule, or a punishment given when they do not obey",
+      "definitionTranslations": {
+        "zh-Hant": "為使人守法或守規矩而採取的強硬措施，或違反時的處罰"
+      },
+      "note": "Broader than international sanctions: it can be any penalty that enforces a rule, in law, school or society.",
+      "noteTranslations": {
+        "zh-Hant": "範圍比國際制裁廣，法律、學校或社會中用來維護規則的處罰都算。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsæŋkʃn/",
+      "register": "formal",
+      "collocations": [
+        "legal sanctions",
+        "face sanctions",
+        "a sanction against"
+      ],
+      "examples": [
+        {
+          "text": "Without realistic sanctions, some teachers have difficulty keeping order in the classroom.",
+          "translations": {
+            "zh-Hant": "沒有切實可行的處罰措施，有些老師很難維持課堂秩序。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.2",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "approval or permission, especially formal or legal",
+      "definitionTranslations": {
+        "zh-Hant": "（尤指正式或法律上的）批准、許可"
+      },
+      "note": "Uncountable here, and nearly the opposite of the \"penalty\" sense, so rely on context: \"with the sanction of\" means approval.",
+      "noteTranslations": {
+        "zh-Hant": "此義不可數，和「制裁」幾乎相反，要靠上下文判斷，例如 with the sanction of 是「經……許可」。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsæŋkʃn/",
+      "register": "formal",
+      "collocations": [
+        "official sanction",
+        "without the sanction of",
+        "give sanction to"
+      ],
+      "examples": [
+        {
+          "text": "They tried to get official sanction for the plans.",
+          "translations": {
+            "zh-Hant": "他們試圖為這些計畫取得官方批准。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.218a50ed2bfb1e.3",
+      "lexemeId": "en.notes.218a50ed2bfb1e",
+      "definition": "to formally give permission for something",
+      "definitionTranslations": {
+        "zh-Hant": "正式批准、許可某事"
+      },
+      "note": "The verb can also mean \"to punish\", especially in news and legal writing; check the context.",
+      "noteTranslations": {
+        "zh-Hant": "動詞也可以指「制裁、處罰」，尤其在新聞與法律文體，要看上下文。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈsæŋkʃn/",
+      "register": "formal",
+      "collocations": [
+        "sanction the use of",
+        "officially sanctioned",
+        "sanction military action"
+      ],
+      "examples": [
+        {
+          "text": "The government was reluctant to sanction intervention in the crisis.",
+          "translations": {
+            "zh-Hant": "政府不願批准介入這場危機。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2247ba99a2ffdb.0",
+      "lexemeId": "en.notes.2247ba99a2ffdb",
+      "definition": "more than is needed or wanted",
+      "definitionTranslations": {
+        "zh-Hant": "多餘的、超過所需的"
+      },
+      "note": "Implies that something can be removed with no loss. The stress is on the second syllable.",
+      "noteTranslations": {
+        "zh-Hant": "暗示拿掉也沒有損失。重音在第二音節。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/suːˈpɜːrfluəs/",
+      "register": "formal",
+      "collocations": [
+        "superfluous detail",
+        "superfluous information",
+        "be rendered superfluous"
+      ],
+      "examples": [
+        {
+          "text": "The report was marred by a mass of superfluous detail.",
+          "translations": {
+            "zh-Hant": "這份報告因為有大量多餘的細節而失色。"
+          }
+        },
+        {
+          "text": "He had already been told, so our comments were superfluous.",
+          "translations": {
+            "zh-Hant": "已經有人告訴他了，所以我們的意見是多餘的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2eee1690cfec5f.0",
+      "lexemeId": "en.notes.2eee1690cfec5f",
+      "definition": "false and not what it appears to be, or (of reasons and judgments) based on something that has not been correctly understood and therefore false",
+      "definitionTranslations": {
+        "zh-Hant": "虛假的、似是而非的；（理由或判斷）根據錯誤理解而站不住腳的"
+      },
+      "note": "Often used of arguments, claims or data that look valid but aren't; \"spurious correlation\" is common in statistics.",
+      "noteTranslations": {
+        "zh-Hant": "常形容看似有理、實則不成立的論點、主張或資料；統計學常說 spurious correlation（虛假相關）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈspjʊriəs/",
+      "register": "formal",
+      "collocations": [
+        "a spurious argument",
+        "spurious claims",
+        "a spurious correlation"
+      ],
+      "examples": [
+        {
+          "text": "Some of the arguments in favour of shutting the factory are questionable and others downright spurious.",
+          "translations": {
+            "zh-Hant": "支持關閉工廠的論點有些值得懷疑，有些則根本站不住腳。"
+          }
+        },
+        {
+          "text": "The online article contained spurious claims about a miracle cure for a common illness.",
+          "translations": {
+            "zh-Hant": "那篇網路文章含有不實說法，聲稱有治療某種常見疾病的神奇療法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.78f8a6ac061109.0",
+      "lexemeId": "en.notes.78f8a6ac061109",
+      "definition": "causing sleep or making a person want to sleep",
+      "definitionTranslations": {
+        "zh-Hant": "催眠的、使人昏昏欲睡的"
+      },
+      "note": "Used literally of drugs and humorously of boring speeches; also a noun meaning a sleep-inducing drug.",
+      "noteTranslations": {
+        "zh-Hant": "可指藥物的催眠作用，也可幽默形容無聊的演講；當名詞指安眠藥物。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌsɑːpəˈrɪfɪk/",
+      "register": "formal",
+      "collocations": [
+        "a soporific effect",
+        "a soporific drug",
+        "a soporific lecture"
+      ],
+      "examples": [
+        {
+          "text": "I think it will improve our image to the public, for long speeches really are very soporific.",
+          "translations": {
+            "zh-Hant": "我認為這能改善我們在大眾心中的形象，因為冗長的演講真的很催眠。"
+          }
+        },
+        {
+          "text": "Although the professor is brilliant, his bland monotone gives his lectures a soporific effect.",
+          "translations": {
+            "zh-Hant": "教授雖然很優秀，平板單調的語氣卻讓他的課有催眠效果。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.850aee9e61f29d.0",
+      "lexemeId": "en.notes.850aee9e61f29d",
+      "definition": "to replace",
+      "definitionTranslations": {
+        "zh-Hant": "取代"
+      },
+      "note": "Suggests pushing out something older or less effective, sometimes by scheming.",
+      "noteTranslations": {
+        "zh-Hant": "指排擠掉較舊或較差的事物，有時暗示用了手段。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/səˈplænt/",
+      "register": "formal",
+      "collocations": [
+        "be supplanted by",
+        "supplant traditional methods",
+        "supplant a rival"
+      ],
+      "examples": [
+        {
+          "text": "For many, a cell phone has supplanted a traditional phone; in fact, most 20-somethings don't even have a traditional phone anymore.",
+          "translations": {
+            "zh-Hant": "對許多人來說，手機已經取代傳統電話；事實上，大多數二十幾歲的人根本沒有傳統電話了。"
+          }
+        },
+        {
+          "text": "Small children can often feel supplanted in their parents' affections (= that their parents no longer like them as much) when a new brother or sister is born.",
+          "translations": {
+            "zh-Hant": "弟弟妹妹出生時，小孩常會覺得自己在父母心中的地位被取代了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e4fb6a2906889e.0",
+      "lexemeId": "en.notes.e4fb6a2906889e",
+      "definition": "to include something or someone as part of a larger group",
+      "definitionTranslations": {
+        "zh-Hant": "將某人或某物納入、歸入更大的群體或類別"
+      },
+      "note": "Often passive: \"be subsumed into/under/within\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動：be subsumed into／under／within。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/səbˈsuːm/",
+      "register": "formal",
+      "collocations": [
+        "be subsumed under",
+        "be subsumed into",
+        "subsume under a category"
+      ],
+      "examples": [
+        {
+          "text": "Soldiers from many different countries have been subsumed into the United Nations peace-keeping force.",
+          "translations": {
+            "zh-Hant": "來自許多不同國家的士兵都編入聯合國維和部隊。"
+          }
+        },
+        {
+          "text": "All the statistics have been subsumed under the general heading \"Facts and Figures\".",
+          "translations": {
+            "zh-Hant": "所有統計數據都歸在「事實與數據」這個總標題之下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ee7e7bc46a066e.0",
+      "lexemeId": "en.notes.ee7e7bc46a066e",
+      "definition": "always loyal in supporting a person, organization, or set of beliefs or opinions",
+      "definitionTranslations": {
+        "zh-Hant": "忠實堅定的、始終支持某人、組織或信念的"
+      },
+      "note": "Approving; usually before a noun such as \"supporter\", \"ally\" or \"defender\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，通常放在 supporter、ally、defender 等名詞前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/stɔːntʃ/",
+      "register": "formal",
+      "collocations": [
+        "a staunch supporter",
+        "a staunch ally",
+        "a staunch defender of"
+      ],
+      "examples": [
+        {
+          "text": "She has been a staunch supporter of animal rights for over thirty years.",
+          "translations": {
+            "zh-Hant": "三十多年來，她一直是動物權利的堅定支持者。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ee7e7bc46a066e.1",
+      "lexemeId": "en.notes.ee7e7bc46a066e",
+      "definition": "to stop something happening, or to stop liquid, especially blood, from flowing out",
+      "definitionTranslations": {
+        "zh-Hant": "阻止某事發生，或止住液體（尤指血）流出"
+      },
+      "note": "Also spelled \"stanch\". Used literally of blood and figuratively of losses.",
+      "noteTranslations": {
+        "zh-Hant": "也拼作 stanch；可指止血，也可比喻遏止損失。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/stɔːntʃ/",
+      "register": "formal",
+      "collocations": [
+        "staunch the bleeding",
+        "staunch the flow of",
+        "staunch the losses"
+      ],
+      "examples": [
+        {
+          "text": "The medic pressed a cloth against the wound to staunch the bleeding.",
+          "translations": {
+            "zh-Hant": "醫護兵用布按住傷口止血。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.scrupulous.0",
+      "lexemeId": "en.gre.scrupulous",
+      "definition": "extremely careful and thorough",
+      "definitionTranslations": {
+        "zh-Hant": "一絲不苟的、嚴謹的"
+      },
+      "note": "Common with \"attention\" and \"care\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 attention、care。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈskruːpjələs/",
+      "register": "formal",
+      "collocations": [
+        "scrupulous attention to",
+        "scrupulous care",
+        "scrupulous accuracy"
+      ],
+      "examples": [
+        {
+          "text": "The lab keeps its instruments scrupulously clean and tests them daily.",
+          "translations": {
+            "zh-Hant": "實驗室一絲不苟地保持儀器清潔，並每天檢測。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.scrupulous.1",
+      "lexemeId": "en.gre.scrupulous",
+      "definition": "careful to be honest and do what is right",
+      "definitionTranslations": {
+        "zh-Hant": "正直的、講求道德的"
+      },
+      "note": "The opposite is \"unscrupulous\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 unscrupulous（不擇手段的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈskruːpjələs/",
+      "register": "formal",
+      "collocations": [
+        "scrupulous honesty",
+        "scrupulous about",
+        "a scrupulous businessman"
+      ],
+      "examples": [
+        {
+          "text": "A less scrupulous dealer would have hidden the crack in the vase.",
+          "translations": {
+            "zh-Hant": "換作不那麼正直的商人，就會隱瞞花瓶上的裂痕。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.specious.0",
+      "lexemeId": "en.gre.specious",
+      "definition": "seeming right or true but actually wrong",
+      "definitionTranslations": {
+        "zh-Hant": "似是而非的"
+      },
+      "note": "Mostly of arguments and reasoning.",
+      "noteTranslations": {
+        "zh-Hant": "多形容論點與推理。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈspiːʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a specious argument",
+        "specious reasoning",
+        "a specious claim"
+      ],
+      "examples": [
+        {
+          "text": "He defended the policy with specious statistics.",
+          "translations": {
+            "zh-Hant": "他用似是而非的統計數字為政策辯護。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sporadic.0",
+      "lexemeId": "en.gre.sporadic",
+      "definition": "happening occasionally and at irregular times",
+      "definitionTranslations": {
+        "zh-Hant": "零星的、偶發的"
+      },
+      "note": "Often of violence, outbreaks and rain.",
+      "noteTranslations": {
+        "zh-Hant": "常形容暴力、疫情或降雨。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/spəˈrædɪk/",
+      "register": "formal",
+      "collocations": [
+        "sporadic violence",
+        "sporadic outbreaks",
+        "sporadic gunfire"
+      ],
+      "examples": [
+        {
+          "text": "Sporadic fighting continued for weeks after the truce.",
+          "translations": {
+            "zh-Hant": "停戰後，零星的戰鬥仍持續了好幾週。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stringent.0",
+      "lexemeId": "en.gre.stringent",
+      "definition": "very strict and requiring exact obedience",
+      "definitionTranslations": {
+        "zh-Hant": "嚴格的、嚴厲的"
+      },
+      "note": "Describes rules, tests and standards, not people.",
+      "noteTranslations": {
+        "zh-Hant": "形容規定、檢驗或標準，不形容人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈstrɪndʒənt/",
+      "register": "formal",
+      "collocations": [
+        "stringent rules",
+        "stringent standards",
+        "stringent measures"
+      ],
+      "examples": [
+        {
+          "text": "Imported toys must pass stringent safety tests.",
+          "translations": {
+            "zh-Hant": "進口玩具必須通過嚴格的安全檢驗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.subversive.0",
+      "lexemeId": "en.gre.subversive",
+      "definition": "intended to weaken or overthrow an established system",
+      "definitionTranslations": {
+        "zh-Hant": "顛覆性的"
+      },
+      "note": "In the arts it can be a compliment.",
+      "noteTranslations": {
+        "zh-Hant": "用於藝術時可以是讚美。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/səbˈvɜːrsɪv/",
+      "register": "formal",
+      "collocations": [
+        "subversive activities",
+        "a subversive film",
+        "politically subversive"
+      ],
+      "examples": [
+        {
+          "text": "The regime banned the play as subversive.",
+          "translations": {
+            "zh-Hant": "該政權以具有顛覆性為由禁演那齣戲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sullen.0",
+      "lexemeId": "en.gre.sullen",
+      "definition": "silently bad-tempered",
+      "definitionTranslations": {
+        "zh-Hant": "悶悶不樂的、鬱鬱寡歡的"
+      },
+      "note": "Suggests resentment shown by silence.",
+      "noteTranslations": {
+        "zh-Hant": "指以沉默表達不滿。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsʌlən/",
+      "register": "neutral",
+      "collocations": [
+        "a sullen silence",
+        "a sullen teenager",
+        "look sullen"
+      ],
+      "examples": [
+        {
+          "text": "The boy answered every question with a sullen shrug.",
+          "translations": {
+            "zh-Hant": "男孩對每個問題都悶悶不樂地聳肩作答。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sycophant.0",
+      "lexemeId": "en.gre.sycophant",
+      "definition": "a person who flatters powerful people to gain an advantage",
+      "definitionTranslations": {
+        "zh-Hant": "諂媚者、馬屁精"
+      },
+      "note": "The adjective is \"sycophantic\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 sycophantic。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsɪkəfænt/",
+      "register": "formal",
+      "collocations": [
+        "surrounded by sycophants",
+        "a shameless sycophant",
+        "a court sycophant"
+      ],
+      "examples": [
+        {
+          "text": "The emperor heard only what his sycophants wanted him to hear.",
+          "translations": {
+            "zh-Hant": "皇帝只聽得到身邊馬屁精想讓他聽到的話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sanctimonious.0",
+      "lexemeId": "en.gre.sanctimonious",
+      "definition": "acting as if one is morally better than others",
+      "definitionTranslations": {
+        "zh-Hant": "假裝聖潔的、道貌岸然的"
+      },
+      "note": "Disapproving; close to \"holier-than-thou\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，接近 holier-than-thou。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌsæŋktɪˈmoʊniəs/",
+      "register": "formal",
+      "collocations": [
+        "a sanctimonious lecture",
+        "a sanctimonious tone",
+        "sanctimonious hypocrisy"
+      ],
+      "examples": [
+        {
+          "text": "Spare me the sanctimonious lecture; you drive a bigger car.",
+          "translations": {
+            "zh-Hant": "別道貌岸然地訓我了，你開的車更大。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sanguine.0",
+      "lexemeId": "en.gre.sanguine",
+      "definition": "optimistic, especially in a difficult situation",
+      "definitionTranslations": {
+        "zh-Hant": "樂觀的"
+      },
+      "note": "Followed by \"about\"; not \"sanguinary\" (bloody).",
+      "noteTranslations": {
+        "zh-Hant": "後接 about；別和 sanguinary（血腥的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsæŋɡwɪn/",
+      "register": "formal",
+      "collocations": [
+        "sanguine about",
+        "a sanguine outlook",
+        "less than sanguine"
+      ],
+      "examples": [
+        {
+          "text": "Investors are less sanguine about next year.",
+          "translations": {
+            "zh-Hant": "投資人對明年不那麼樂觀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.savvy.0",
+      "lexemeId": "en.gre.savvy",
+      "definition": "practical knowledge and good judgment",
+      "definitionTranslations": {
+        "zh-Hant": "見識、精明幹練"
+      },
+      "note": "Often in compounds: \"business savvy\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於複合，例如 business savvy。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsævi/",
+      "register": "informal",
+      "collocations": [
+        "business savvy",
+        "political savvy",
+        "media savvy"
+      ],
+      "examples": [
+        {
+          "text": "Her business savvy turned a food cart into a chain.",
+          "translations": {
+            "zh-Hant": "她的商業頭腦讓一台餐車變成連鎖店。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.savvy.1",
+      "lexemeId": "en.gre.savvy",
+      "definition": "well informed and practical",
+      "definitionTranslations": {
+        "zh-Hant": "精明的、內行的"
+      },
+      "note": "Often after a noun: \"tech-savvy\".",
+      "noteTranslations": {
+        "zh-Hant": "常接在名詞後，例如 tech-savvy（熟悉科技的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsævi/",
+      "register": "informal",
+      "collocations": [
+        "tech-savvy",
+        "a savvy investor",
+        "savvy shoppers"
+      ],
+      "examples": [
+        {
+          "text": "Savvy shoppers wait for the January sales.",
+          "translations": {
+            "zh-Hant": "精明的購物者會等一月的特賣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.scintillating.0",
+      "lexemeId": "en.gre.scintillating",
+      "definition": "brilliantly clever and exciting",
+      "definitionTranslations": {
+        "zh-Hant": "才華洋溢的、精彩絕倫的"
+      },
+      "note": "Of conversation and performances; often ironic.",
+      "noteTranslations": {
+        "zh-Hant": "形容談話或表演，常用於反諷。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsɪntɪleɪtɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "scintillating conversation",
+        "a scintillating performance"
+      ],
+      "examples": [
+        {
+          "text": "The guests enjoyed good wine and scintillating conversation.",
+          "translations": {
+            "zh-Hant": "賓客享用美酒與精彩的談話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.screed.0",
+      "lexemeId": "en.gre.screed",
+      "definition": "a long, often angry piece of writing or speech",
+      "definitionTranslations": {
+        "zh-Hant": "冗長（而激憤）的文章或言論"
+      },
+      "note": "Disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/skriːd/",
+      "register": "formal",
+      "collocations": [
+        "an angry screed",
+        "a political screed",
+        "a screed against"
+      ],
+      "examples": [
+        {
+          "text": "He posted a two-thousand-word screed about bicycle lanes.",
+          "translations": {
+            "zh-Hant": "他發了一篇兩千字的長文痛罵自行車道。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sentimental.0",
+      "lexemeId": "en.gre.sentimental",
+      "definition": "showing too much tender emotion",
+      "definitionTranslations": {
+        "zh-Hant": "多愁善感的、濫情的"
+      },
+      "note": "Neutral in \"sentimental value\"; negative of art.",
+      "noteTranslations": {
+        "zh-Hant": "sentimental value（紀念價值）為中性，形容藝術時偏負面。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌsentɪˈmentl/",
+      "register": "neutral",
+      "collocations": [
+        "sentimental value",
+        "a sentimental song",
+        "sentimental about"
+      ],
+      "examples": [
+        {
+          "text": "The ring is cheap but has great sentimental value.",
+          "translations": {
+            "zh-Hant": "那枚戒指不貴，卻很有紀念價值。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.serendipity.0",
+      "lexemeId": "en.gre.serendipity",
+      "definition": "finding something good by chance",
+      "definitionTranslations": {
+        "zh-Hant": "意外發現美好事物的機緣"
+      },
+      "note": "Always positive.",
+      "noteTranslations": {
+        "zh-Hant": "一律是正面的。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌserənˈdɪpəti/",
+      "register": "formal",
+      "collocations": [
+        "pure serendipity",
+        "by serendipity",
+        "a moment of serendipity"
+      ],
+      "examples": [
+        {
+          "text": "They met by pure serendipity in a broken elevator.",
+          "translations": {
+            "zh-Hant": "他們在故障的電梯裡因緣際會地相識。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.serene.0",
+      "lexemeId": "en.gre.serene",
+      "definition": "peaceful and calm",
+      "definitionTranslations": {
+        "zh-Hant": "寧靜的、安詳的"
+      },
+      "note": "Of places, faces and moods; the noun is \"serenity\".",
+      "noteTranslations": {
+        "zh-Hant": "形容地方、神情或心境；名詞是 serenity。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/səˈriːn/",
+      "register": "formal",
+      "collocations": [
+        "a serene smile",
+        "a serene lake",
+        "look serene"
+      ],
+      "examples": [
+        {
+          "text": "The garden is serene in the early morning.",
+          "translations": {
+            "zh-Hant": "清晨的花園十分寧靜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.slapdash.0",
+      "lexemeId": "en.gre.slapdash",
+      "definition": "done quickly and carelessly",
+      "definitionTranslations": {
+        "zh-Hant": "草率的、馬虎的"
+      },
+      "note": "Disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈslæpdæʃ/",
+      "register": "informal",
+      "collocations": [
+        "slapdash work",
+        "a slapdash approach",
+        "a slapdash repair"
+      ],
+      "examples": [
+        {
+          "text": "The slapdash repair lasted two days.",
+          "translations": {
+            "zh-Hant": "草率的修理只撐了兩天。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.smattering.0",
+      "lexemeId": "en.gre.smattering",
+      "definition": "a small amount, especially of knowledge",
+      "definitionTranslations": {
+        "zh-Hant": "少量、（知識）皮毛"
+      },
+      "note": "Often of languages: \"a smattering of Greek\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於語言，例如 a smattering of Greek。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsmætərɪŋ/",
+      "register": "neutral",
+      "collocations": [
+        "a smattering of",
+        "a smattering of applause"
+      ],
+      "examples": [
+        {
+          "text": "He speaks fluent Thai and a smattering of Lao.",
+          "translations": {
+            "zh-Hant": "他泰語流利，也略懂寮語。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.smug.0",
+      "lexemeId": "en.gre.smug",
+      "definition": "too pleased with oneself",
+      "definitionTranslations": {
+        "zh-Hant": "沾沾自喜的、自鳴得意的"
+      },
+      "note": "Disapproving; often of smiles.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常形容笑容。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/smʌɡ/",
+      "register": "neutral",
+      "collocations": [
+        "a smug smile",
+        "look smug",
+        "smug satisfaction"
+      ],
+      "examples": [
+        {
+          "text": "Wipe that smug smile off your face.",
+          "translations": {
+            "zh-Hant": "別再露出那副得意的笑臉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.snide.0",
+      "lexemeId": "en.gre.snide",
+      "definition": "unkind in an indirect way",
+      "definitionTranslations": {
+        "zh-Hant": "含沙射影的、暗諷的"
+      },
+      "note": "Almost always with \"remark\" or \"comment\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都搭配 remark、comment。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/snaɪd/",
+      "register": "neutral",
+      "collocations": [
+        "a snide remark",
+        "snide comments"
+      ],
+      "examples": [
+        {
+          "text": "She ignored his snide remarks about her accent.",
+          "translations": {
+            "zh-Hant": "她不理會他對她口音的冷嘲熱諷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.snub.0",
+      "lexemeId": "en.gre.snub",
+      "definition": "to insult someone by ignoring them",
+      "definitionTranslations": {
+        "zh-Hant": "冷落、怠慢"
+      },
+      "note": "Also a noun: \"a deliberate snub\".",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞，例如 a deliberate snub。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/snʌb/",
+      "register": "neutral",
+      "collocations": [
+        "be snubbed by",
+        "snub an invitation",
+        "feel snubbed"
+      ],
+      "examples": [
+        {
+          "text": "He felt snubbed when no one saved him a seat.",
+          "translations": {
+            "zh-Hant": "沒有人幫他留位子，讓他覺得受到冷落。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sordid.0",
+      "lexemeId": "en.gre.sordid",
+      "definition": "involving dishonest or immoral behavior; dirty",
+      "definitionTranslations": {
+        "zh-Hant": "卑鄙齷齪的；骯髒的"
+      },
+      "note": "Common with \"details\", \"affair\" and \"past\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 details、affair、past。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsɔːrdɪd/",
+      "register": "formal",
+      "collocations": [
+        "sordid details",
+        "a sordid affair",
+        "a sordid past"
+      ],
+      "examples": [
+        {
+          "text": "The papers printed every sordid detail of the case.",
+          "translations": {
+            "zh-Hant": "報紙刊出了案件每個齷齪的細節。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.spendthrift.0",
+      "lexemeId": "en.gre.spendthrift",
+      "definition": "a person who wastes money",
+      "definitionTranslations": {
+        "zh-Hant": "揮霍的人、敗家子"
+      },
+      "note": "Despite \"thrift\", it means the opposite of thrifty.",
+      "noteTranslations": {
+        "zh-Hant": "雖含 thrift，意思卻和 thrifty（節儉的）相反。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈspendθrɪft/",
+      "register": "formal",
+      "collocations": [
+        "a reckless spendthrift",
+        "a spendthrift government"
+      ],
+      "examples": [
+        {
+          "text": "The young spendthrift ran through his inheritance in a year.",
+          "translations": {
+            "zh-Hant": "那個敗家子一年就花光了遺產。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.spurn.0",
+      "lexemeId": "en.gre.spurn",
+      "definition": "to refuse something or someone with scorn",
+      "definitionTranslations": {
+        "zh-Hant": "（輕蔑地）拒絕、摒棄"
+      },
+      "note": "Stronger than \"reject\"; \"a spurned lover\".",
+      "noteTranslations": {
+        "zh-Hant": "比 reject 強烈，例如 a spurned lover（遭拋棄的情人）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/spɜːrn/",
+      "register": "formal",
+      "collocations": [
+        "spurn an offer",
+        "a spurned lover",
+        "spurn advice"
+      ],
+      "examples": [
+        {
+          "text": "She spurned every offer to sell the family house.",
+          "translations": {
+            "zh-Hant": "她不屑地拒絕了所有收購祖屋的提議。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.squander.0",
+      "lexemeId": "en.gre.squander",
+      "definition": "to waste money, time or opportunities",
+      "definitionTranslations": {
+        "zh-Hant": "浪費、揮霍"
+      },
+      "note": "Pattern: \"squander something on\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 squander something on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈskwɑːndər/",
+      "register": "formal",
+      "collocations": [
+        "squander a fortune",
+        "squander an opportunity",
+        "squander money on"
+      ],
+      "examples": [
+        {
+          "text": "The team squandered three chances to win.",
+          "translations": {
+            "zh-Hant": "球隊浪費了三次獲勝的機會。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.staid.0",
+      "lexemeId": "en.gre.staid",
+      "definition": "serious, old-fashioned and rather boring",
+      "definitionTranslations": {
+        "zh-Hant": "古板的、一本正經的"
+      },
+      "note": "Slightly disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "略帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/steɪd/",
+      "register": "formal",
+      "collocations": [
+        "a staid image",
+        "staid and conservative",
+        "a staid institution"
+      ],
+      "examples": [
+        {
+          "text": "The museum tried to shed its staid image.",
+          "translations": {
+            "zh-Hant": "博物館試圖擺脫古板的形象。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.start.0",
+      "lexemeId": "en.gre.start",
+      "definition": "to move suddenly because of surprise or fear",
+      "definitionTranslations": {
+        "zh-Hant": "（因驚嚇）突然一驚、跳起"
+      },
+      "note": "A less common GRE sense; compare \"startle\".",
+      "noteTranslations": {
+        "zh-Hant": "GRE 的罕見義，可對照 startle。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/stɑːrt/",
+      "register": "formal",
+      "collocations": [
+        "start at the sound",
+        "start from one's chair"
+      ],
+      "examples": [
+        {
+          "text": "He started at the sound of breaking glass.",
+          "translations": {
+            "zh-Hant": "聽到玻璃碎裂聲，他嚇了一跳。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.steadfast.0",
+      "lexemeId": "en.gre.steadfast",
+      "definition": "firm and not changing in belief or loyalty",
+      "definitionTranslations": {
+        "zh-Hant": "堅定不移的"
+      },
+      "note": "Approving; of loyalty, support and refusal.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，形容忠誠、支持或拒絕。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈstedfæst/",
+      "register": "formal",
+      "collocations": [
+        "steadfast support",
+        "remain steadfast",
+        "steadfast loyalty"
+      ],
+      "examples": [
+        {
+          "text": "Her friends remained steadfast throughout the trial.",
+          "translations": {
+            "zh-Hant": "整個審判期間，她的朋友始終堅定支持。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stem.0",
+      "lexemeId": "en.gre.stem",
+      "definition": "to stop something from spreading or flowing",
+      "definitionTranslations": {
+        "zh-Hant": "遏止、阻擋"
+      },
+      "note": "\"Stem from\" is different: it means \"be caused by\".",
+      "noteTranslations": {
+        "zh-Hant": "stem from 則是「源自」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/stem/",
+      "register": "formal",
+      "collocations": [
+        "stem the flow of",
+        "stem the tide",
+        "stem the bleeding"
+      ],
+      "examples": [
+        {
+          "text": "The new law aims to stem the flow of illegal guns.",
+          "translations": {
+            "zh-Hant": "新法旨在遏止非法槍枝流通。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stipend.0",
+      "lexemeId": "en.gre.stipend",
+      "definition": "a fixed regular payment, for example to a student",
+      "definitionTranslations": {
+        "zh-Hant": "津貼、定期薪俸"
+      },
+      "note": "Usually smaller than a full salary.",
+      "noteTranslations": {
+        "zh-Hant": "通常少於正式薪資。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈstaɪpend/",
+      "register": "formal",
+      "collocations": [
+        "a monthly stipend",
+        "receive a stipend",
+        "a small stipend"
+      ],
+      "examples": [
+        {
+          "text": "Interns receive a small monthly stipend.",
+          "translations": {
+            "zh-Hant": "實習生每月有一小筆津貼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stolid.0",
+      "lexemeId": "en.gre.stolid",
+      "definition": "calm and showing little emotion or interest",
+      "definitionTranslations": {
+        "zh-Hant": "不動感情的、木然的"
+      },
+      "note": "Don't confuse it with \"solid\".",
+      "noteTranslations": {
+        "zh-Hant": "別和 solid（堅固的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈstɑːlɪd/",
+      "register": "formal",
+      "collocations": [
+        "a stolid expression",
+        "a stolid farmer",
+        "stolid indifference"
+      ],
+      "examples": [
+        {
+          "text": "His stolid expression never changed, even at the good news.",
+          "translations": {
+            "zh-Hant": "即使聽到好消息，他木然的表情也沒有改變。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stymie.0",
+      "lexemeId": "en.gre.stymie",
+      "definition": "to prevent progress",
+      "definitionTranslations": {
+        "zh-Hant": "阻撓、使受阻"
+      },
+      "note": "Usually passive: \"be stymied by\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be stymied by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈstaɪmi/",
+      "register": "formal",
+      "collocations": [
+        "be stymied by",
+        "stymie progress",
+        "stymie efforts"
+      ],
+      "examples": [
+        {
+          "text": "The investigation was stymied by missing files.",
+          "translations": {
+            "zh-Hant": "調查因檔案遺失而受阻。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.summit.0",
+      "lexemeId": "en.gre.summit",
+      "definition": "the top of a mountain",
+      "definitionTranslations": {
+        "zh-Hant": "山頂、頂峰"
+      },
+      "note": "Also figurative: \"the summit of her career\".",
+      "noteTranslations": {
+        "zh-Hant": "也可比喻事業頂點。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsʌmɪt/",
+      "register": "neutral",
+      "collocations": [
+        "reach the summit",
+        "the summit of"
+      ],
+      "examples": [
+        {
+          "text": "They reached the summit just after sunrise.",
+          "translations": {
+            "zh-Hant": "他們在日出後不久登上山頂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.summit.1",
+      "lexemeId": "en.gre.summit",
+      "definition": "an important meeting between leaders of governments",
+      "definitionTranslations": {
+        "zh-Hant": "高峰會"
+      },
+      "note": "Often before another noun: \"summit talks\".",
+      "noteTranslations": {
+        "zh-Hant": "常放在名詞前，例如 summit talks。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsʌmɪt/",
+      "register": "formal",
+      "collocations": [
+        "a summit meeting",
+        "an economic summit",
+        "host a summit"
+      ],
+      "examples": [
+        {
+          "text": "The two presidents will meet at a summit in Geneva.",
+          "translations": {
+            "zh-Hant": "兩位總統將在日內瓦的高峰會會面。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.surly.0",
+      "lexemeId": "en.gre.surly",
+      "definition": "bad-tempered and unfriendly",
+      "definitionTranslations": {
+        "zh-Hant": "粗暴無禮的、乖戾的"
+      },
+      "note": "Often of waiters, clerks and guards.",
+      "noteTranslations": {
+        "zh-Hant": "常形容服務生、店員或警衛。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsɜːrli/",
+      "register": "neutral",
+      "collocations": [
+        "a surly waiter",
+        "a surly reply",
+        "surly service"
+      ],
+      "examples": [
+        {
+          "text": "A surly guard waved us away from the gate.",
+          "translations": {
+            "zh-Hant": "一名臭臉的警衛揮手叫我們離開大門。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sagacious.0",
+      "lexemeId": "en.gre.sagacious",
+      "definition": "wise and showing good judgment",
+      "definitionTranslations": {
+        "zh-Hant": "睿智的、有判斷力的"
+      },
+      "note": "Of people and advice; the noun is \"sagacity\".",
+      "noteTranslations": {
+        "zh-Hant": "形容人或建議；名詞是 sagacity。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/səˈɡeɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a sagacious leader",
+        "sagacious advice"
+      ],
+      "examples": [
+        {
+          "text": "The sagacious old judge rarely needed to raise her voice.",
+          "translations": {
+            "zh-Hant": "那位睿智的老法官很少需要提高音量。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sangfroid.0",
+      "lexemeId": "en.gre.sangfroid",
+      "definition": "the ability to stay calm in danger",
+      "definitionTranslations": {
+        "zh-Hant": "沉著、臨危不亂"
+      },
+      "note": "Positive, unlike English \"cold-blooded\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，和英文的 cold-blooded 不同。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌsɑːnˈfwɑː/",
+      "register": "formal",
+      "collocations": [
+        "with sangfroid",
+        "remarkable sangfroid"
+      ],
+      "examples": [
+        {
+          "text": "With remarkable sangfroid, she landed the burning plane.",
+          "translations": {
+            "zh-Hant": "她異常沉著地讓著火的飛機降落。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sardonic.0",
+      "lexemeId": "en.gre.sardonic",
+      "definition": "showing scorn in a mocking way",
+      "definitionTranslations": {
+        "zh-Hant": "冷嘲熱諷的"
+      },
+      "note": "Colder and more bitter than \"sarcastic\".",
+      "noteTranslations": {
+        "zh-Hant": "比 sarcastic 更冷酷苦澀。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/sɑːrˈdɑːnɪk/",
+      "register": "formal",
+      "collocations": [
+        "a sardonic smile",
+        "sardonic humor",
+        "a sardonic grin"
+      ],
+      "examples": [
+        {
+          "text": "\"Another perfect plan,\" he said with a sardonic smile.",
+          "translations": {
+            "zh-Hant": "「又一個完美的計畫。」他帶著冷笑說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sartorial.0",
+      "lexemeId": "en.gre.sartorial",
+      "definition": "relating to clothes and the way people dress",
+      "definitionTranslations": {
+        "zh-Hant": "服裝的、穿著的"
+      },
+      "note": "Usually of men's clothing; used before a noun.",
+      "noteTranslations": {
+        "zh-Hant": "多指男裝，放在名詞前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/sɑːrˈtɔːriəl/",
+      "register": "formal",
+      "collocations": [
+        "sartorial elegance",
+        "sartorial taste"
+      ],
+      "examples": [
+        {
+          "text": "He is known for his sartorial elegance.",
+          "translations": {
+            "zh-Hant": "他以穿著優雅出名。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.saturnine.0",
+      "lexemeId": "en.gre.saturnine",
+      "definition": "serious and gloomy",
+      "definitionTranslations": {
+        "zh-Hant": "陰沉的、憂鬱的"
+      },
+      "note": "The opposite in origin and sense is \"jovial\".",
+      "noteTranslations": {
+        "zh-Hant": "來源與意思都和 jovial（開朗的）相反。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsætərnaɪn/",
+      "register": "formal",
+      "collocations": [
+        "a saturnine expression",
+        "a saturnine man"
+      ],
+      "examples": [
+        {
+          "text": "His saturnine face rarely showed a smile.",
+          "translations": {
+            "zh-Hant": "他陰沉的臉上很少有笑容。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.schadenfreude.0",
+      "lexemeId": "en.gre.schadenfreude",
+      "definition": "pleasure felt at someone else's bad luck",
+      "definitionTranslations": {
+        "zh-Hant": "幸災樂禍"
+      },
+      "note": "Often capitalized; uncountable.",
+      "noteTranslations": {
+        "zh-Hant": "常大寫，不可數。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈʃɑːdnfrɔɪdə/",
+      "register": "formal",
+      "collocations": [
+        "a touch of schadenfreude",
+        "feel schadenfreude"
+      ],
+      "examples": [
+        {
+          "text": "She felt a touch of schadenfreude when her rival tripped.",
+          "translations": {
+            "zh-Hant": "對手絆倒時，她有點幸災樂禍。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sedulous.0",
+      "lexemeId": "en.gre.sedulous",
+      "definition": "showing constant care and effort",
+      "definitionTranslations": {
+        "zh-Hant": "勤勉的、孜孜不倦的"
+      },
+      "note": "Rare; close to \"assiduous\".",
+      "noteTranslations": {
+        "zh-Hant": "少見，接近 assiduous。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈsedʒələs/",
+      "register": "formal",
+      "collocations": [
+        "sedulous attention",
+        "a sedulous student"
+      ],
+      "examples": [
+        {
+          "text": "With sedulous care, he restored every page of the manuscript.",
+          "translations": {
+            "zh-Hant": "他孜孜不倦地修復了手稿的每一頁。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.self-effacing.0",
+      "lexemeId": "en.gre.self-effacing",
+      "definition": "not wanting to attract attention to oneself",
+      "definitionTranslations": {
+        "zh-Hant": "謙遜低調的"
+      },
+      "note": "Usually approving.",
+      "noteTranslations": {
+        "zh-Hant": "通常帶褒義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌself ɪˈfeɪsɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a self-effacing manner",
+        "modest and self-effacing"
+      ],
+      "examples": [
+        {
+          "text": "The self-effacing hero said he had only done his job.",
+          "translations": {
+            "zh-Hant": "那位謙遜的英雄說他只是盡了本分。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.semblance.0",
+      "lexemeId": "en.gre.semblance",
+      "definition": "a situation that seems to exist, though it may not be real or complete",
+      "definitionTranslations": {
+        "zh-Hant": "表象、（某種程度的）樣子"
+      },
+      "note": "Usually \"some semblance of order/normality\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 some semblance of order／normality。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsembləns/",
+      "register": "formal",
+      "collocations": [
+        "some semblance of order",
+        "a semblance of normality"
+      ],
+      "examples": [
+        {
+          "text": "By evening, some semblance of order had returned.",
+          "translations": {
+            "zh-Hant": "到了晚上，總算恢復了一點秩序。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sententious.0",
+      "lexemeId": "en.gre.sententious",
+      "definition": "trying to sound wise and moral in a pompous way",
+      "definitionTranslations": {
+        "zh-Hant": "說教的、好講大道理的"
+      },
+      "note": "Disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/senˈtenʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a sententious speech",
+        "sententious remarks"
+      ],
+      "examples": [
+        {
+          "text": "His sententious advice made the students roll their eyes.",
+          "translations": {
+            "zh-Hant": "他愛說教的建議讓學生翻白眼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.simulacrum.0",
+      "lexemeId": "en.gre.simulacrum",
+      "definition": "an image or copy of something, often a poor one",
+      "definitionTranslations": {
+        "zh-Hant": "肖像；（拙劣的）仿製品、幻影"
+      },
+      "note": "Plural \"simulacra\".",
+      "noteTranslations": {
+        "zh-Hant": "複數為 simulacra。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌsɪmjəˈleɪkrəm/",
+      "register": "formal",
+      "collocations": [
+        "a simulacrum of",
+        "a pale simulacrum"
+      ],
+      "examples": [
+        {
+          "text": "The theme park is a plastic simulacrum of old Venice.",
+          "translations": {
+            "zh-Hant": "那座主題樂園是古威尼斯的塑膠仿製品。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sinecure.0",
+      "lexemeId": "en.gre.sinecure",
+      "definition": "a job that is paid but needs little work",
+      "definitionTranslations": {
+        "zh-Hant": "閒差、肥缺"
+      },
+      "note": "Often given as a favor.",
+      "noteTranslations": {
+        "zh-Hant": "常是當作人情送出的職位。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsaɪnɪkjʊr/",
+      "register": "formal",
+      "collocations": [
+        "a comfortable sinecure",
+        "a well-paid sinecure"
+      ],
+      "examples": [
+        {
+          "text": "His uncle found him a sinecure at the ministry.",
+          "translations": {
+            "zh-Hant": "他叔叔替他在部裡找了個閒差。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.solecism.0",
+      "lexemeId": "en.gre.solecism",
+      "definition": "a mistake in grammar or in good manners",
+      "definitionTranslations": {
+        "zh-Hant": "文法錯誤；失禮"
+      },
+      "note": "Covers both language and behavior.",
+      "noteTranslations": {
+        "zh-Hant": "語言和行為上的失誤都可以用。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsɑːləsɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "a social solecism",
+        "a grammatical solecism"
+      ],
+      "examples": [
+        {
+          "text": "Wearing jeans to the ceremony was a social solecism.",
+          "translations": {
+            "zh-Hant": "穿牛仔褲出席典禮是失禮之舉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.solicitous.0",
+      "lexemeId": "en.gre.solicitous",
+      "definition": "showing care and concern for someone",
+      "definitionTranslations": {
+        "zh-Hant": "關懷的、殷切的"
+      },
+      "note": "Followed by \"of\", \"about\" or \"toward\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of、about 或 toward。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/səˈlɪsɪtəs/",
+      "register": "formal",
+      "collocations": [
+        "solicitous of",
+        "solicitous about",
+        "a solicitous host"
+      ],
+      "examples": [
+        {
+          "text": "The nurses were solicitous of his every need.",
+          "translations": {
+            "zh-Hant": "護理師對他的每個需求都關懷備至。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.solicitude.0",
+      "lexemeId": "en.gre.solicitude",
+      "definition": "care and concern for someone's well-being",
+      "definitionTranslations": {
+        "zh-Hant": "關懷、掛念"
+      },
+      "note": "Uncountable; can suggest too much concern.",
+      "noteTranslations": {
+        "zh-Hant": "不可數，可能暗示過度關心。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/səˈlɪsɪtuːd/",
+      "register": "formal",
+      "collocations": [
+        "touching solicitude",
+        "solicitude for"
+      ],
+      "examples": [
+        {
+          "text": "He was moved by her solicitude for his health.",
+          "translations": {
+            "zh-Hant": "她對他健康的關懷讓他很感動。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.spartan.0",
+      "lexemeId": "en.gre.spartan",
+      "definition": "simple and without comfort",
+      "definitionTranslations": {
+        "zh-Hant": "簡樸刻苦的"
+      },
+      "note": "Of rooms, meals and training; close to \"austere\".",
+      "noteTranslations": {
+        "zh-Hant": "形容房間、飲食或訓練，接近 austere。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈspɑːrtn/",
+      "register": "formal",
+      "collocations": [
+        "spartan conditions",
+        "a spartan room",
+        "a spartan diet"
+      ],
+      "examples": [
+        {
+          "text": "The spartan room held a cot and one chair.",
+          "translations": {
+            "zh-Hant": "那個簡陋的房間只有一張行軍床和一把椅子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.splenetic.0",
+      "lexemeId": "en.gre.splenetic",
+      "definition": "bad-tempered and spiteful",
+      "definitionTranslations": {
+        "zh-Hant": "脾氣壞的、易怒的"
+      },
+      "note": "Literary; of people and writing.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，形容人或文章。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/spləˈnetɪk/",
+      "register": "formal",
+      "collocations": [
+        "a splenetic outburst",
+        "a splenetic critic"
+      ],
+      "examples": [
+        {
+          "text": "The paper printed his splenetic letters every week.",
+          "translations": {
+            "zh-Hant": "報紙每週刊登他怒氣沖沖的投書。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.squelch.0",
+      "lexemeId": "en.gre.squelch",
+      "definition": "to stop something quickly and completely",
+      "definitionTranslations": {
+        "zh-Hant": "壓制、扼殺"
+      },
+      "note": "Also the wet sucking sound of walking in mud.",
+      "noteTranslations": {
+        "zh-Hant": "也指踩泥巴的咕唧聲。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/skweltʃ/",
+      "register": "neutral",
+      "collocations": [
+        "squelch rumors",
+        "squelch dissent",
+        "squelch a rebellion"
+      ],
+      "examples": [
+        {
+          "text": "The company moved quickly to squelch the rumors.",
+          "translations": {
+            "zh-Hant": "公司迅速採取行動平息謠言。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stalwart.0",
+      "lexemeId": "en.gre.stalwart",
+      "definition": "loyal and reliable",
+      "definitionTranslations": {
+        "zh-Hant": "忠實可靠的、堅定的"
+      },
+      "note": "Also a noun: \"party stalwarts\".",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞，例如 party stalwarts（黨內忠實骨幹）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈstɔːlwərt/",
+      "register": "formal",
+      "collocations": [
+        "a stalwart supporter",
+        "party stalwarts",
+        "stalwart defense"
+      ],
+      "examples": [
+        {
+          "text": "She has been a stalwart supporter of the theater for decades.",
+          "translations": {
+            "zh-Hant": "數十年來她一直是劇院的忠實支持者。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.stultify.0",
+      "lexemeId": "en.gre.stultify",
+      "definition": "to make someone lose interest and energy because of dull routine",
+      "definitionTranslations": {
+        "zh-Hant": "使遲鈍、使失去熱情"
+      },
+      "note": "Usually the adjective \"stultifying\".",
+      "noteTranslations": {
+        "zh-Hant": "常見形容詞 stultifying。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈstʌltɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "stultifying boredom",
+        "stultify creativity"
+      ],
+      "examples": [
+        {
+          "text": "Endless drills stultify young minds.",
+          "translations": {
+            "zh-Hant": "沒完沒了的操練會讓年輕的心靈變得遲鈍。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.subterfuge.0",
+      "lexemeId": "en.gre.subterfuge",
+      "definition": "a trick or dishonest way of achieving something",
+      "definitionTranslations": {
+        "zh-Hant": "詭計、藉口"
+      },
+      "note": "Countable or uncountable.",
+      "noteTranslations": {
+        "zh-Hant": "可數或不可數皆可。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsʌbtərfjuːdʒ/",
+      "register": "formal",
+      "collocations": [
+        "use subterfuge",
+        "resort to subterfuge",
+        "a clever subterfuge"
+      ],
+      "examples": [
+        {
+          "text": "The reporter got into the prison by subterfuge.",
+          "translations": {
+            "zh-Hant": "記者用計混進了監獄。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.supercilious.0",
+      "lexemeId": "en.gre.supercilious",
+      "definition": "behaving as if other people are less important",
+      "definitionTranslations": {
+        "zh-Hant": "目空一切的、傲慢的"
+      },
+      "note": "Close to \"haughty\"; of smiles, tones and clerks.",
+      "noteTranslations": {
+        "zh-Hant": "接近 haughty，形容笑容、語氣或態度。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌsuːpərˈsɪliəs/",
+      "register": "formal",
+      "collocations": [
+        "a supercilious smile",
+        "a supercilious tone"
+      ],
+      "examples": [
+        {
+          "text": "The supercilious waiter looked at our muddy shoes.",
+          "translations": {
+            "zh-Hant": "傲慢的服務生盯著我們沾滿泥巴的鞋子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.surfeit.0",
+      "lexemeId": "en.gre.surfeit",
+      "definition": "an amount that is too large",
+      "definitionTranslations": {
+        "zh-Hant": "過量、過多"
+      },
+      "note": "Usually \"a surfeit of\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 a surfeit of。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsɜːrfɪt/",
+      "register": "formal",
+      "collocations": [
+        "a surfeit of"
+      ],
+      "examples": [
+        {
+          "text": "After a surfeit of holiday food, we ate only salad.",
+          "translations": {
+            "zh-Hant": "假期吃得太多後，我們只吃沙拉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.surreptitious.0",
+      "lexemeId": "en.gre.surreptitious",
+      "definition": "done secretly so that others won't notice",
+      "definitionTranslations": {
+        "zh-Hant": "偷偷摸摸的、暗中進行的"
+      },
+      "note": "Close to \"furtive\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 furtive。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌsɜːrəpˈtɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a surreptitious glance",
+        "surreptitious recording"
+      ],
+      "examples": [
+        {
+          "text": "He took a surreptitious look at his watch.",
+          "translations": {
+            "zh-Hant": "他偷偷看了一眼手錶。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.sybarite.0",
+      "lexemeId": "en.gre.sybarite",
+      "definition": "a person who loves luxury and pleasure",
+      "definitionTranslations": {
+        "zh-Hant": "奢侈享樂的人"
+      },
+      "note": "The adjective is \"sybaritic\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 sybaritic。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈsɪbəraɪt/",
+      "register": "formal",
+      "collocations": [
+        "a wealthy sybarite"
+      ],
+      "examples": [
+        {
+          "text": "A true sybarite, he traveled with his own silk sheets.",
+          "translations": {
+            "zh-Hant": "他是十足的享樂主義者，旅行都帶著自己的絲綢床單。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

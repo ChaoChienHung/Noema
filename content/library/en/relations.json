@@ -1,0 +1,1614 @@
+{
+  "relations": [
+    {
+      "from": "s.en.gre.aberrant.0",
+      "type": "synonym",
+      "to": "s.en.gre.anomalous.0"
+    },
+    {
+      "from": "s.en.gre.aberrant.0",
+      "type": "family",
+      "to": "s.en.notes.b5619163b4e32c.0"
+    },
+    {
+      "from": "s.en.gre.abjure.0",
+      "type": "antonym",
+      "to": "s.en.notes.252fbd07111abc.0"
+    },
+    {
+      "from": "s.en.gre.aboveboard.0",
+      "type": "antonym",
+      "to": "s.en.gre.surreptitious.0"
+    },
+    {
+      "from": "s.en.gre.abrogate.0",
+      "type": "contrast",
+      "to": "s.en.gre.arrogate.0"
+    },
+    {
+      "from": "s.en.gre.acme.0",
+      "type": "synonym",
+      "to": "s.en.gre.apex.0"
+    },
+    {
+      "from": "s.en.gre.acme.0",
+      "type": "synonym",
+      "to": "s.en.gre.pinnacle.0"
+    },
+    {
+      "from": "s.en.gre.acme.0",
+      "type": "synonym",
+      "to": "s.en.gre.zenith.0"
+    },
+    {
+      "from": "s.en.gre.admonish.0",
+      "type": "family",
+      "to": "s.en.gre.admonitory.0"
+    },
+    {
+      "from": "s.en.gre.aesthete.0",
+      "type": "family",
+      "to": "s.en.gre.aesthetic.0"
+    },
+    {
+      "from": "s.en.gre.aesthetic.0",
+      "type": "contrast",
+      "to": "s.en.notes.b82795824ccf54.0"
+    },
+    {
+      "from": "s.en.gre.affable.0",
+      "type": "synonym",
+      "to": "s.en.gre.amiable.0"
+    },
+    {
+      "from": "s.en.gre.affable.0",
+      "type": "synonym",
+      "to": "s.en.gre.genial.0"
+    },
+    {
+      "from": "s.en.gre.affluent.0",
+      "type": "antonym",
+      "to": "s.en.gre.destitute.0"
+    },
+    {
+      "from": "s.en.gre.affluent.0",
+      "type": "antonym",
+      "to": "s.en.gre.impecunious.0"
+    },
+    {
+      "from": "s.en.gre.ambiguous.0",
+      "type": "contrast",
+      "to": "s.en.gre.ambivalent.0"
+    },
+    {
+      "from": "s.en.gre.ambiguous.0",
+      "type": "antonym",
+      "to": "s.en.gre.unequivocal.0"
+    },
+    {
+      "from": "s.en.gre.amiable.0",
+      "type": "synonym",
+      "to": "s.en.gre.genial.0"
+    },
+    {
+      "from": "s.en.gre.animosity.0",
+      "type": "synonym",
+      "to": "s.en.gre.enmity.0"
+    },
+    {
+      "from": "s.en.gre.anomalous.0",
+      "type": "family",
+      "to": "s.en.gre.anomaly.0"
+    },
+    {
+      "from": "s.en.gre.apathy.0",
+      "type": "family",
+      "to": "s.en.notes.e613f005cb5fc3.0"
+    },
+    {
+      "from": "s.en.gre.apex.0",
+      "type": "synonym",
+      "to": "s.en.gre.pinnacle.0"
+    },
+    {
+      "from": "s.en.gre.aphorism.0",
+      "type": "family",
+      "to": "s.en.gre.aphoristic.0"
+    },
+    {
+      "from": "s.en.gre.aphorism.0",
+      "type": "synonym",
+      "to": "s.en.gre.apothegm.0"
+    },
+    {
+      "from": "s.en.gre.aplomb.0",
+      "type": "synonym",
+      "to": "s.en.gre.sangfroid.0"
+    },
+    {
+      "from": "s.en.gre.apogee.0",
+      "type": "contrast",
+      "to": "s.en.gre.apotheosis.0"
+    },
+    {
+      "from": "s.en.gre.apogee.0",
+      "type": "antonym",
+      "to": "s.en.gre.nadir.0"
+    },
+    {
+      "from": "s.en.gre.apogee.0",
+      "type": "synonym",
+      "to": "s.en.gre.zenith.0"
+    },
+    {
+      "from": "s.en.gre.appease.0",
+      "type": "synonym",
+      "to": "s.en.gre.placate.0"
+    },
+    {
+      "from": "s.en.gre.appease.0",
+      "type": "synonym",
+      "to": "s.en.notes.8f92a46a2f4bab.0"
+    },
+    {
+      "from": "s.en.gre.arcane.0",
+      "type": "synonym",
+      "to": "s.en.gre.esoteric.0"
+    },
+    {
+      "from": "s.en.gre.arcane.0",
+      "type": "synonym",
+      "to": "s.en.notes.b35853d1d73424.0"
+    },
+    {
+      "from": "s.en.gre.arduous.0",
+      "type": "synonym",
+      "to": "s.en.gre.laborious.0"
+    },
+    {
+      "from": "s.en.gre.arrant.0",
+      "type": "contrast",
+      "to": "s.en.gre.errant.0"
+    },
+    {
+      "from": "s.en.gre.arriviste.0",
+      "type": "synonym",
+      "to": "s.en.gre.parvenu.0"
+    },
+    {
+      "from": "s.en.gre.artful.1",
+      "type": "antonym",
+      "to": "s.en.gre.artless.0"
+    },
+    {
+      "from": "s.en.gre.artifice.0",
+      "type": "synonym",
+      "to": "s.en.gre.subterfuge.0"
+    },
+    {
+      "from": "s.en.gre.artless.0",
+      "type": "family",
+      "to": "s.en.gre.artlessness.0"
+    },
+    {
+      "from": "s.en.gre.artless.0",
+      "type": "antonym",
+      "to": "s.en.gre.disingenuous.0"
+    },
+    {
+      "from": "s.en.gre.audacious.0",
+      "type": "family",
+      "to": "s.en.gre.audacity.0"
+    },
+    {
+      "from": "s.en.gre.audacious.0",
+      "type": "antonym",
+      "to": "s.en.gre.timorous.0"
+    },
+    {
+      "from": "s.en.gre.audacity.0",
+      "type": "synonym",
+      "to": "s.en.gre.temerity.0"
+    },
+    {
+      "from": "s.en.gre.austere.0",
+      "type": "synonym",
+      "to": "s.en.gre.spartan.0"
+    },
+    {
+      "from": "s.en.gre.autocratic.0",
+      "type": "synonym",
+      "to": "s.en.gre.dictatorial.0"
+    },
+    {
+      "from": "s.en.gre.avarice.0",
+      "type": "synonym",
+      "to": "s.en.gre.cupidity.0"
+    },
+    {
+      "from": "s.en.gre.avarice.0",
+      "type": "family",
+      "to": "s.en.notes.9fda82939b1ca2.0"
+    },
+    {
+      "from": "s.en.gre.avid.0",
+      "type": "antonym",
+      "to": "s.en.notes.e613f005cb5fc3.0"
+    },
+    {
+      "from": "s.en.gre.banal.0",
+      "type": "family",
+      "to": "s.en.gre.banality.0"
+    },
+    {
+      "from": "s.en.gre.banal.0",
+      "type": "synonym",
+      "to": "s.en.gre.trite.0"
+    },
+    {
+      "from": "s.en.gre.banal.0",
+      "type": "synonym",
+      "to": "s.en.notes.8edc7b58b7e80c.0"
+    },
+    {
+      "from": "s.en.gre.bellicose.0",
+      "type": "synonym",
+      "to": "s.en.gre.pugnacious.0"
+    },
+    {
+      "from": "s.en.gre.bellicose.0",
+      "type": "synonym",
+      "to": "s.en.notes.a2d2493ab37475.0"
+    },
+    {
+      "from": "s.en.gre.benign.0",
+      "type": "antonym",
+      "to": "s.en.gre.malevolent.0"
+    },
+    {
+      "from": "s.en.gre.benign.0",
+      "type": "synonym",
+      "to": "s.en.notes.f0fce54488e68f.0"
+    },
+    {
+      "from": "s.en.gre.bolster.0",
+      "type": "synonym",
+      "to": "s.en.gre.buttress.0"
+    },
+    {
+      "from": "s.en.gre.boorish.0",
+      "type": "synonym",
+      "to": "s.en.gre.churlish.0"
+    },
+    {
+      "from": "s.en.gre.boorish.0",
+      "type": "antonym",
+      "to": "s.en.gre.urbane.0"
+    },
+    {
+      "from": "s.en.gre.bowdlerize.0",
+      "type": "synonym",
+      "to": "s.en.gre.expurgate.0"
+    },
+    {
+      "from": "s.en.gre.bromide.0",
+      "type": "synonym",
+      "to": "s.en.notes.762052d10492ea.0"
+    },
+    {
+      "from": "s.en.gre.browbeat.0",
+      "type": "contrast",
+      "to": "s.en.gre.hector.0"
+    },
+    {
+      "from": "s.en.gre.candid.0",
+      "type": "family",
+      "to": "s.en.gre.candidness.0"
+    },
+    {
+      "from": "s.en.gre.candid.0",
+      "type": "antonym",
+      "to": "s.en.gre.evasive.0"
+    },
+    {
+      "from": "s.en.gre.candid.0",
+      "type": "synonym",
+      "to": "s.en.notes.c0136982524cb7.0"
+    },
+    {
+      "from": "s.en.gre.capricious.0",
+      "type": "synonym",
+      "to": "s.en.gre.fickle.0"
+    },
+    {
+      "from": "s.en.gre.capricious.0",
+      "type": "synonym",
+      "to": "s.en.notes.6d0b27514ad5e4.0"
+    },
+    {
+      "from": "s.en.gre.catholic.0",
+      "type": "contrast",
+      "to": "s.en.gre.cosmopolitan.0"
+    },
+    {
+      "from": "s.en.gre.censor.0",
+      "type": "contrast",
+      "to": "s.en.gre.censure.0"
+    },
+    {
+      "from": "s.en.gre.censure.0",
+      "type": "antonym",
+      "to": "s.en.gre.hail.0"
+    },
+    {
+      "from": "s.en.gre.censure.0",
+      "type": "synonym",
+      "to": "s.en.gre.rebuke.0"
+    },
+    {
+      "from": "s.en.gre.chary.0",
+      "type": "contrast",
+      "to": "s.en.gre.leery.0"
+    },
+    {
+      "from": "s.en.gre.chauvinism.0",
+      "type": "family",
+      "to": "s.en.gre.chauvinist.0"
+    },
+    {
+      "from": "s.en.gre.choleric.0",
+      "type": "synonym",
+      "to": "s.en.gre.irascible.0"
+    },
+    {
+      "from": "s.en.gre.coalesce.0",
+      "type": "contrast",
+      "to": "s.en.gre.conflate.0"
+    },
+    {
+      "from": "s.en.gre.commendable.0",
+      "type": "synonym",
+      "to": "s.en.notes.9da8b26576615f.0"
+    },
+    {
+      "from": "s.en.gre.complacent.0",
+      "type": "contrast",
+      "to": "s.en.gre.complaisant.0"
+    },
+    {
+      "from": "s.en.gre.consecrate.0",
+      "type": "antonym",
+      "to": "s.en.gre.desecrate.0"
+    },
+    {
+      "from": "s.en.gre.contentious.0",
+      "type": "contrast",
+      "to": "s.en.gre.moot.0"
+    },
+    {
+      "from": "s.en.gre.contrite.0",
+      "type": "family",
+      "to": "s.en.gre.contrition.0"
+    },
+    {
+      "from": "s.en.gre.contrite.0",
+      "type": "antonym",
+      "to": "s.en.notes.562b1ce4c56d32.0"
+    },
+    {
+      "from": "s.en.gre.convoluted.0",
+      "type": "antonym",
+      "to": "s.en.gre.lucid.0"
+    },
+    {
+      "from": "s.en.gre.convoluted.0",
+      "type": "contrast",
+      "to": "s.en.notes.9ce387e90c3c72.0"
+    },
+    {
+      "from": "s.en.gre.corroborate.0",
+      "type": "antonym",
+      "to": "s.en.gre.debunk.0"
+    },
+    {
+      "from": "s.en.gre.corroborate.0",
+      "type": "antonym",
+      "to": "s.en.gre.refute.0"
+    },
+    {
+      "from": "s.en.gre.cosmopolitan.0",
+      "type": "antonym",
+      "to": "s.en.gre.parochial.0"
+    },
+    {
+      "from": "s.en.gre.cosmopolitan.0",
+      "type": "antonym",
+      "to": "s.en.notes.2144dd6d274368.0"
+    },
+    {
+      "from": "s.en.gre.cow.0",
+      "type": "contrast",
+      "to": "s.en.gre.quail.0"
+    },
+    {
+      "from": "s.en.gre.craven.0",
+      "type": "antonym",
+      "to": "s.en.gre.intrepid.0"
+    },
+    {
+      "from": "s.en.gre.crestfallen.0",
+      "type": "antonym",
+      "to": "s.en.notes.17c2e7f8e741ee.0"
+    },
+    {
+      "from": "s.en.gre.cryptic.0",
+      "type": "synonym",
+      "to": "s.en.gre.inscrutable.0"
+    },
+    {
+      "from": "s.en.gre.dearth.0",
+      "type": "antonym",
+      "to": "s.en.gre.glut.0"
+    },
+    {
+      "from": "s.en.gre.dearth.0",
+      "type": "synonym",
+      "to": "s.en.gre.paucity.0"
+    },
+    {
+      "from": "s.en.gre.dearth.0",
+      "type": "antonym",
+      "to": "s.en.gre.surfeit.0"
+    },
+    {
+      "from": "s.en.gre.debunk.0",
+      "type": "synonym",
+      "to": "s.en.gre.refute.0"
+    },
+    {
+      "from": "s.en.gre.decry.0",
+      "type": "contrast",
+      "to": "s.en.gre.deride.0"
+    },
+    {
+      "from": "s.en.gre.deleterious.0",
+      "type": "antonym",
+      "to": "s.en.notes.f0fce54488e68f.0"
+    },
+    {
+      "from": "s.en.gre.demean.0",
+      "type": "contrast",
+      "to": "s.en.gre.patronize.0"
+    },
+    {
+      "from": "s.en.gre.demure.0",
+      "type": "contrast",
+      "to": "s.en.notes.3254ec63fde17d.0"
+    },
+    {
+      "from": "s.en.gre.derivative.0",
+      "type": "family",
+      "to": "s.en.gre.derive.0"
+    },
+    {
+      "from": "s.en.gre.destitute.0",
+      "type": "synonym",
+      "to": "s.en.gre.indigent.0"
+    },
+    {
+      "from": "s.en.gre.diatribe.0",
+      "type": "synonym",
+      "to": "s.en.gre.tirade.0"
+    },
+    {
+      "from": "s.en.gre.diligent.0",
+      "type": "synonym",
+      "to": "s.en.gre.industrious.0"
+    },
+    {
+      "from": "s.en.gre.diligent.0",
+      "type": "synonym",
+      "to": "s.en.gre.sedulous.0"
+    },
+    {
+      "from": "s.en.gre.discreet.0",
+      "type": "contrast",
+      "to": "s.en.gre.discrete.0"
+    },
+    {
+      "from": "s.en.gre.disingenuous.0",
+      "type": "family",
+      "to": "s.en.notes.0367cabcb3380e.0"
+    },
+    {
+      "from": "s.en.gre.disinterested.0",
+      "type": "synonym",
+      "to": "s.en.gre.impartial.0"
+    },
+    {
+      "from": "s.en.gre.dissipate.0",
+      "type": "synonym",
+      "to": "s.en.gre.squander.0"
+    },
+    {
+      "from": "s.en.gre.docile.0",
+      "type": "antonym",
+      "to": "s.en.gre.obstreperous.0"
+    },
+    {
+      "from": "s.en.gre.docile.0",
+      "type": "synonym",
+      "to": "s.en.gre.tractable.0"
+    },
+    {
+      "from": "s.en.gre.doleful.0",
+      "type": "synonym",
+      "to": "s.en.gre.lachrymose.0"
+    },
+    {
+      "from": "s.en.gre.doleful.0",
+      "type": "synonym",
+      "to": "s.en.gre.lugubrious.0"
+    },
+    {
+      "from": "s.en.gre.dolorous.0",
+      "type": "synonym",
+      "to": "s.en.gre.lugubrious.0"
+    },
+    {
+      "from": "s.en.gre.dupe.0",
+      "type": "synonym",
+      "to": "s.en.gre.hoodwink.0"
+    },
+    {
+      "from": "s.en.gre.duplicity.0",
+      "type": "synonym",
+      "to": "s.en.notes.486bf169d5e09a.0"
+    },
+    {
+      "from": "s.en.gre.ebullient.0",
+      "type": "antonym",
+      "to": "s.en.gre.lethargic.0"
+    },
+    {
+      "from": "s.en.gre.ebullient.0",
+      "type": "antonym",
+      "to": "s.en.gre.phlegmatic.0"
+    },
+    {
+      "from": "s.en.gre.effervescent.0",
+      "type": "antonym",
+      "to": "s.en.gre.stolid.0"
+    },
+    {
+      "from": "s.en.gre.effrontery.0",
+      "type": "synonym",
+      "to": "s.en.gre.temerity.0"
+    },
+    {
+      "from": "s.en.gre.effrontery.0",
+      "type": "synonym",
+      "to": "s.en.notes.2fb2610ebacaf5.0"
+    },
+    {
+      "from": "s.en.gre.elicit.0",
+      "type": "contrast",
+      "to": "s.en.gre.illicit.0"
+    },
+    {
+      "from": "s.en.gre.embryonic.0",
+      "type": "contrast",
+      "to": "s.en.gre.inchoate.0"
+    },
+    {
+      "from": "s.en.gre.enjoin.0",
+      "type": "contrast",
+      "to": "s.en.gre.proscribe.0"
+    },
+    {
+      "from": "s.en.gre.enthrall.0",
+      "type": "synonym",
+      "to": "s.en.gre.mesmerize.0"
+    },
+    {
+      "from": "s.en.gre.ephemeral.0",
+      "type": "synonym",
+      "to": "s.en.gre.evanescent.0"
+    },
+    {
+      "from": "s.en.gre.ephemeral.0",
+      "type": "antonym",
+      "to": "s.en.gre.perennial.0"
+    },
+    {
+      "from": "s.en.gre.ephemeral.0",
+      "type": "synonym",
+      "to": "s.en.gre.transient.0"
+    },
+    {
+      "from": "s.en.gre.ephemeral.0",
+      "type": "synonym",
+      "to": "s.en.gre.transitory.0"
+    },
+    {
+      "from": "s.en.gre.epigram.0",
+      "type": "synonym",
+      "to": "s.en.gre.quip.0"
+    },
+    {
+      "from": "s.en.gre.equivocate.0",
+      "type": "synonym",
+      "to": "s.en.notes.2ace9a03fe9b72.0"
+    },
+    {
+      "from": "s.en.gre.equivocate.0",
+      "type": "family",
+      "to": "s.en.notes.7cf25c9de9d42a.0"
+    },
+    {
+      "from": "s.en.gre.esoteric.0",
+      "type": "synonym",
+      "to": "s.en.notes.b35853d1d73424.0"
+    },
+    {
+      "from": "s.en.gre.evasive.0",
+      "type": "antonym",
+      "to": "s.en.gre.forthright.0"
+    },
+    {
+      "from": "s.en.gre.evenhanded.0",
+      "type": "synonym",
+      "to": "s.en.gre.impartial.0"
+    },
+    {
+      "from": "s.en.gre.exacerbate.0",
+      "type": "antonym",
+      "to": "s.en.gre.mitigate.0"
+    },
+    {
+      "from": "s.en.gre.exacerbate.0",
+      "type": "antonym",
+      "to": "s.en.notes.4862e28f4944be.0"
+    },
+    {
+      "from": "s.en.gre.excoriate.0",
+      "type": "synonym",
+      "to": "s.en.notes.32202e9f9fb627.0"
+    },
+    {
+      "from": "s.en.gre.excoriate.0",
+      "type": "synonym",
+      "to": "s.en.notes.e5b8bc49ba369d.0"
+    },
+    {
+      "from": "s.en.gre.exemplar.0",
+      "type": "family",
+      "to": "s.en.gre.exemplify.0"
+    },
+    {
+      "from": "s.en.gre.exonerate.0",
+      "type": "antonym",
+      "to": "s.en.gre.implicate.0"
+    },
+    {
+      "from": "s.en.gre.exonerate.0",
+      "type": "synonym",
+      "to": "s.en.gre.vindicate.0"
+    },
+    {
+      "from": "s.en.gre.expansive.0",
+      "type": "antonym",
+      "to": "s.en.notes.b1736ccda6aa8e.0"
+    },
+    {
+      "from": "s.en.gre.factious.0",
+      "type": "contrast",
+      "to": "s.en.gre.factitious.0"
+    },
+    {
+      "from": "s.en.gre.factious.0",
+      "type": "contrast",
+      "to": "s.en.gre.fractious.0"
+    },
+    {
+      "from": "s.en.gre.fallacious.0",
+      "type": "synonym",
+      "to": "s.en.gre.specious.0"
+    },
+    {
+      "from": "s.en.gre.fastidious.0",
+      "type": "synonym",
+      "to": "s.en.notes.63ecb0ebfd1a73.0"
+    },
+    {
+      "from": "s.en.gre.fickle.0",
+      "type": "synonym",
+      "to": "s.en.notes.6d0b27514ad5e4.0"
+    },
+    {
+      "from": "s.en.gre.forthcoming.1",
+      "type": "antonym",
+      "to": "s.en.gre.unforthcoming.0"
+    },
+    {
+      "from": "s.en.gre.forthcoming.1",
+      "type": "antonym",
+      "to": "s.en.notes.b1736ccda6aa8e.0"
+    },
+    {
+      "from": "s.en.gre.fractious.0",
+      "type": "synonym",
+      "to": "s.en.gre.refractory.0"
+    },
+    {
+      "from": "s.en.gre.frustrate.0",
+      "type": "synonym",
+      "to": "s.en.gre.thwart.0"
+    },
+    {
+      "from": "s.en.gre.furtive.0",
+      "type": "synonym",
+      "to": "s.en.gre.surreptitious.0"
+    },
+    {
+      "from": "s.en.gre.gambit.0",
+      "type": "contrast",
+      "to": "s.en.gre.ploy.0"
+    },
+    {
+      "from": "s.en.gre.garrulous.0",
+      "type": "antonym",
+      "to": "s.en.notes.37491584d54c6a.0"
+    },
+    {
+      "from": "s.en.gre.garrulous.0",
+      "type": "antonym",
+      "to": "s.en.notes.84c8b26fab8e94.0"
+    },
+    {
+      "from": "s.en.gre.glut.0",
+      "type": "synonym",
+      "to": "s.en.gre.surfeit.0"
+    },
+    {
+      "from": "s.en.gre.grandiloquent.0",
+      "type": "contrast",
+      "to": "s.en.gre.turgid.0"
+    },
+    {
+      "from": "s.en.gre.hamper.0",
+      "type": "synonym",
+      "to": "s.en.gre.impede.0"
+    },
+    {
+      "from": "s.en.gre.harangue.0",
+      "type": "synonym",
+      "to": "s.en.gre.tirade.0"
+    },
+    {
+      "from": "s.en.gre.illustrious.0",
+      "type": "synonym",
+      "to": "s.en.notes.17b5ff5d1a8135.0"
+    },
+    {
+      "from": "s.en.gre.impartial.0",
+      "type": "antonym",
+      "to": "s.en.gre.tendentious.0"
+    },
+    {
+      "from": "s.en.gre.impecunious.0",
+      "type": "synonym",
+      "to": "s.en.gre.indigent.0"
+    },
+    {
+      "from": "s.en.gre.impecunious.0",
+      "type": "synonym",
+      "to": "s.en.gre.penurious.0"
+    },
+    {
+      "from": "s.en.gre.impede.0",
+      "type": "synonym",
+      "to": "s.en.gre.stymie.0"
+    },
+    {
+      "from": "s.en.gre.imperious.0",
+      "type": "synonym",
+      "to": "s.en.notes.48cc42dbaf50fe.0"
+    },
+    {
+      "from": "s.en.gre.impertinent.0",
+      "type": "contrast",
+      "to": "s.en.gre.pertinent.0"
+    },
+    {
+      "from": "s.en.gre.impertinent.0",
+      "type": "synonym",
+      "to": "s.en.notes.4778a7c9d98e28.0"
+    },
+    {
+      "from": "s.en.gre.impertinent.0",
+      "type": "synonym",
+      "to": "s.en.notes.6815addd957fb4.0"
+    },
+    {
+      "from": "s.en.gre.improvident.0",
+      "type": "antonym",
+      "to": "s.en.gre.provident.0"
+    },
+    {
+      "from": "s.en.gre.improvident.0",
+      "type": "synonym",
+      "to": "s.en.notes.336f234eb7f9e6.0"
+    },
+    {
+      "from": "s.en.gre.improvident.0",
+      "type": "synonym",
+      "to": "s.en.notes.a18c144ec62286.0"
+    },
+    {
+      "from": "s.en.gre.incense.0",
+      "type": "contrast",
+      "to": "s.en.gre.irk.0"
+    },
+    {
+      "from": "s.en.gre.incontrovertible.0",
+      "type": "synonym",
+      "to": "s.en.gre.irrefutable.0"
+    },
+    {
+      "from": "s.en.gre.ineluctable.0",
+      "type": "synonym",
+      "to": "s.en.notes.90e8905f4951ac.0"
+    },
+    {
+      "from": "s.en.gre.inimitable.0",
+      "type": "antonym",
+      "to": "s.en.gre.trite.0"
+    },
+    {
+      "from": "s.en.gre.insidious.0",
+      "type": "contrast",
+      "to": "s.en.gre.invidious.0"
+    },
+    {
+      "from": "s.en.gre.insidious.0",
+      "type": "contrast",
+      "to": "s.en.gre.pernicious.0"
+    },
+    {
+      "from": "s.en.gre.intrepid.0",
+      "type": "antonym",
+      "to": "s.en.gre.timorous.0"
+    },
+    {
+      "from": "s.en.gre.inveterate.0",
+      "type": "synonym",
+      "to": "s.en.notes.bbc5fc5373622f.0"
+    },
+    {
+      "from": "s.en.gre.inviolable.0",
+      "type": "family",
+      "to": "s.en.gre.inviolate.0"
+    },
+    {
+      "from": "s.en.gre.irascible.0",
+      "type": "synonym",
+      "to": "s.en.gre.splenetic.0"
+    },
+    {
+      "from": "s.en.gre.irresolute.0",
+      "type": "antonym",
+      "to": "s.en.gre.steadfast.0"
+    },
+    {
+      "from": "s.en.gre.jingoist.0",
+      "type": "family",
+      "to": "s.en.notes.071fe2138700ef.0"
+    },
+    {
+      "from": "s.en.gre.jocular.0",
+      "type": "synonym",
+      "to": "s.en.gre.jovial.0"
+    },
+    {
+      "from": "s.en.gre.jovial.0",
+      "type": "antonym",
+      "to": "s.en.gre.morose.0"
+    },
+    {
+      "from": "s.en.gre.jovial.0",
+      "type": "antonym",
+      "to": "s.en.gre.saturnine.0"
+    },
+    {
+      "from": "s.en.gre.limpid.0",
+      "type": "synonym",
+      "to": "s.en.gre.pellucid.0"
+    },
+    {
+      "from": "s.en.gre.lionize.0",
+      "type": "antonym",
+      "to": "s.en.gre.vilify.0"
+    },
+    {
+      "from": "s.en.gre.lucid.0",
+      "type": "synonym",
+      "to": "s.en.gre.pellucid.0"
+    },
+    {
+      "from": "s.en.gre.malodorous.0",
+      "type": "synonym",
+      "to": "s.en.gre.noisome.0"
+    },
+    {
+      "from": "s.en.gre.maudlin.0",
+      "type": "synonym",
+      "to": "s.en.notes.9d3f6afb5d86b6.0"
+    },
+    {
+      "from": "s.en.gre.misanthrope.0",
+      "type": "contrast",
+      "to": "s.en.gre.misogynist.0"
+    },
+    {
+      "from": "s.en.gre.misconstrue.0",
+      "type": "family",
+      "to": "s.en.notes.412d4e9a47579a.0"
+    },
+    {
+      "from": "s.en.gre.miser.0",
+      "type": "antonym",
+      "to": "s.en.gre.spendthrift.0"
+    },
+    {
+      "from": "s.en.gre.mitigate.0",
+      "type": "synonym",
+      "to": "s.en.notes.4862e28f4944be.0"
+    },
+    {
+      "from": "s.en.gre.morose.0",
+      "type": "synonym",
+      "to": "s.en.gre.saturnine.0"
+    },
+    {
+      "from": "s.en.gre.morose.0",
+      "type": "synonym",
+      "to": "s.en.gre.sullen.0"
+    },
+    {
+      "from": "s.en.gre.mundane.0",
+      "type": "synonym",
+      "to": "s.en.notes.4d84a65ffc715b.0"
+    },
+    {
+      "from": "s.en.gre.munificent.0",
+      "type": "synonym",
+      "to": "s.en.gre.unstinting.0"
+    },
+    {
+      "from": "s.en.gre.munificent.0",
+      "type": "antonym",
+      "to": "s.en.notes.5f6b4b5b741b42.0"
+    },
+    {
+      "from": "s.en.gre.myriad.0",
+      "type": "antonym",
+      "to": "s.en.gre.paucity.0"
+    },
+    {
+      "from": "s.en.gre.nadir.0",
+      "type": "antonym",
+      "to": "s.en.gre.zenith.0"
+    },
+    {
+      "from": "s.en.gre.obdurate.0",
+      "type": "synonym",
+      "to": "s.en.gre.obstinate.0"
+    },
+    {
+      "from": "s.en.gre.obdurate.0",
+      "type": "synonym",
+      "to": "s.en.notes.789f10157df65f.0"
+    },
+    {
+      "from": "s.en.gre.obstreperous.0",
+      "type": "synonym",
+      "to": "s.en.gre.unruly.0"
+    },
+    {
+      "from": "s.en.gre.obtuse.0",
+      "type": "contrast",
+      "to": "s.en.notes.d01ca88f22948e.0"
+    },
+    {
+      "from": "s.en.gre.officious.0",
+      "type": "contrast",
+      "to": "s.en.gre.solicitous.0"
+    },
+    {
+      "from": "s.en.gre.parochial.0",
+      "type": "synonym",
+      "to": "s.en.notes.2144dd6d274368.0"
+    },
+    {
+      "from": "s.en.gre.pastoral.0",
+      "type": "synonym",
+      "to": "s.en.notes.44e970f9d2b960.0"
+    },
+    {
+      "from": "s.en.gre.paucity.0",
+      "type": "antonym",
+      "to": "s.en.gre.profusion.0"
+    },
+    {
+      "from": "s.en.gre.peevish.0",
+      "type": "synonym",
+      "to": "s.en.notes.1b7933d4d7febf.0"
+    },
+    {
+      "from": "s.en.gre.peevish.0",
+      "type": "synonym",
+      "to": "s.en.notes.6309483dac1911.0"
+    },
+    {
+      "from": "s.en.gre.penurious.1",
+      "type": "synonym",
+      "to": "s.en.notes.5f6b4b5b741b42.0"
+    },
+    {
+      "from": "s.en.gre.percipient.0",
+      "type": "synonym",
+      "to": "s.en.gre.perspicacious.0"
+    },
+    {
+      "from": "s.en.gre.perfunctory.0",
+      "type": "antonym",
+      "to": "s.en.notes.63ecb0ebfd1a73.0"
+    },
+    {
+      "from": "s.en.gre.peripatetic.0",
+      "type": "synonym",
+      "to": "s.en.notes.4cc03e587a40ee.0"
+    },
+    {
+      "from": "s.en.gre.pernicious.0",
+      "type": "antonym",
+      "to": "s.en.notes.f0fce54488e68f.0"
+    },
+    {
+      "from": "s.en.gre.perspicacious.0",
+      "type": "synonym",
+      "to": "s.en.gre.sagacious.0"
+    },
+    {
+      "from": "s.en.gre.pertinent.0",
+      "type": "synonym",
+      "to": "s.en.notes.aa7b74b7ac24c7.0"
+    },
+    {
+      "from": "s.en.gre.phlegmatic.0",
+      "type": "synonym",
+      "to": "s.en.gre.unflappable.0"
+    },
+    {
+      "from": "s.en.gre.pinnacle.0",
+      "type": "synonym",
+      "to": "s.en.gre.zenith.0"
+    },
+    {
+      "from": "s.en.gre.placate.0",
+      "type": "synonym",
+      "to": "s.en.notes.8f92a46a2f4bab.0"
+    },
+    {
+      "from": "s.en.gre.pragmatic.0",
+      "type": "antonym",
+      "to": "s.en.gre.quixotic.0"
+    },
+    {
+      "from": "s.en.gre.precipitate.0",
+      "type": "contrast",
+      "to": "s.en.gre.precipitous.0"
+    },
+    {
+      "from": "s.en.gre.preempt.0",
+      "type": "family",
+      "to": "s.en.gre.preemptive.0"
+    },
+    {
+      "from": "s.en.gre.preempt.0",
+      "type": "contrast",
+      "to": "s.en.notes.b805c837914e7a.0"
+    },
+    {
+      "from": "s.en.gre.prescience.0",
+      "type": "contrast",
+      "to": "s.en.gre.presentiment.0"
+    },
+    {
+      "from": "s.en.gre.presumption.1",
+      "type": "family",
+      "to": "s.en.gre.presumptuous.0"
+    },
+    {
+      "from": "s.en.gre.profuse.0",
+      "type": "family",
+      "to": "s.en.gre.profusion.0"
+    },
+    {
+      "from": "s.en.gre.prolixity.0",
+      "type": "contrast",
+      "to": "s.en.notes.39d84882e63ccc.0"
+    },
+    {
+      "from": "s.en.gre.propitious.0",
+      "type": "antonym",
+      "to": "s.en.gre.unpropitious.0"
+    },
+    {
+      "from": "s.en.gre.propitious.0",
+      "type": "synonym",
+      "to": "s.en.notes.e06906f406e485.0"
+    },
+    {
+      "from": "s.en.gre.prosaic.0",
+      "type": "synonym",
+      "to": "s.en.notes.750cfe5c94c6b2.1"
+    },
+    {
+      "from": "s.en.gre.pugnacious.0",
+      "type": "synonym",
+      "to": "s.en.gre.truculent.0"
+    },
+    {
+      "from": "s.en.gre.punctilious.0",
+      "type": "synonym",
+      "to": "s.en.notes.63ecb0ebfd1a73.0"
+    },
+    {
+      "from": "s.en.gre.raffish.0",
+      "type": "synonym",
+      "to": "s.en.gre.rakish.0"
+    },
+    {
+      "from": "s.en.gre.ravenous.0",
+      "type": "contrast",
+      "to": "s.en.gre.voracious.0"
+    },
+    {
+      "from": "s.en.gre.rebuke.0",
+      "type": "synonym",
+      "to": "s.en.notes.631b0d50a032cf.0"
+    },
+    {
+      "from": "s.en.gre.refractory.0",
+      "type": "antonym",
+      "to": "s.en.gre.tractable.0"
+    },
+    {
+      "from": "s.en.gre.refractory.0",
+      "type": "synonym",
+      "to": "s.en.gre.unruly.0"
+    },
+    {
+      "from": "s.en.gre.refute.0",
+      "type": "contrast",
+      "to": "s.en.notes.fafc53924a741d.0"
+    },
+    {
+      "from": "s.en.gre.reverent.0",
+      "type": "antonym",
+      "to": "s.en.notes.4778a7c9d98e28.0"
+    },
+    {
+      "from": "s.en.gre.scrupulous.0",
+      "type": "synonym",
+      "to": "s.en.notes.63ecb0ebfd1a73.0"
+    },
+    {
+      "from": "s.en.gre.scrupulous.1",
+      "type": "antonym",
+      "to": "s.en.notes.cd0f0e6603f094.0"
+    },
+    {
+      "from": "s.en.gre.solicitous.0",
+      "type": "family",
+      "to": "s.en.gre.solicitude.0"
+    },
+    {
+      "from": "s.en.gre.specious.0",
+      "type": "synonym",
+      "to": "s.en.notes.2eee1690cfec5f.0"
+    },
+    {
+      "from": "s.en.gre.stalwart.0",
+      "type": "synonym",
+      "to": "s.en.gre.steadfast.0"
+    },
+    {
+      "from": "s.en.gre.stalwart.0",
+      "type": "synonym",
+      "to": "s.en.notes.ee7e7bc46a066e.0"
+    },
+    {
+      "from": "s.en.gre.steadfast.0",
+      "type": "synonym",
+      "to": "s.en.notes.ee7e7bc46a066e.0"
+    },
+    {
+      "from": "s.en.gre.stem.0",
+      "type": "synonym",
+      "to": "s.en.notes.ee7e7bc46a066e.1"
+    },
+    {
+      "from": "s.en.gre.supercilious.0",
+      "type": "synonym",
+      "to": "s.en.notes.48cc42dbaf50fe.0"
+    },
+    {
+      "from": "s.en.gre.thrifty.0",
+      "type": "antonym",
+      "to": "s.en.notes.336f234eb7f9e6.0"
+    },
+    {
+      "from": "s.en.gre.thrifty.0",
+      "type": "synonym",
+      "to": "s.en.notes.d6cc2c9c88bec2.0"
+    },
+    {
+      "from": "s.en.gre.transient.0",
+      "type": "synonym",
+      "to": "s.en.gre.transitory.0"
+    },
+    {
+      "from": "s.en.gre.trenchant.0",
+      "type": "synonym",
+      "to": "s.en.notes.feb760b414238f.0"
+    },
+    {
+      "from": "s.en.gre.trite.0",
+      "type": "synonym",
+      "to": "s.en.notes.8edc7b58b7e80c.0"
+    },
+    {
+      "from": "s.en.gre.truculence.0",
+      "type": "family",
+      "to": "s.en.gre.truculent.0"
+    },
+    {
+      "from": "s.en.gre.truculent.0",
+      "type": "synonym",
+      "to": "s.en.notes.a2d2493ab37475.0"
+    },
+    {
+      "from": "s.en.gre.unequivocal.0",
+      "type": "antonym",
+      "to": "s.en.notes.7cf25c9de9d42a.0"
+    },
+    {
+      "from": "s.en.gre.unforthcoming.0",
+      "type": "synonym",
+      "to": "s.en.notes.b1736ccda6aa8e.0"
+    },
+    {
+      "from": "s.en.gre.unpropitious.0",
+      "type": "antonym",
+      "to": "s.en.notes.e06906f406e485.0"
+    },
+    {
+      "from": "s.en.gre.vilify.0",
+      "type": "synonym",
+      "to": "s.en.notes.317089329ce7e1.0"
+    },
+    {
+      "from": "s.en.gre.vindicate.0",
+      "type": "contrast",
+      "to": "s.en.gre.vindictive.0"
+    },
+    {
+      "from": "s.en.gre.vitriol.0",
+      "type": "family",
+      "to": "s.en.gre.vitriolic.0"
+    },
+    {
+      "from": "s.en.gre.vituperate.0",
+      "type": "synonym",
+      "to": "s.en.notes.631b0d50a032cf.0"
+    },
+    {
+      "from": "s.en.gre.voracious.0",
+      "type": "contrast",
+      "to": "s.en.notes.c0136982524cb7.0"
+    },
+    {
+      "from": "s.en.notes.0367cabcb3380e.0",
+      "type": "synonym",
+      "to": "s.en.notes.f7f1b4ddb55788.0"
+    },
+    {
+      "from": "s.en.notes.153ff679b647fb.0",
+      "type": "antonym",
+      "to": "s.en.notes.562b1ce4c56d32.2"
+    },
+    {
+      "from": "s.en.notes.153ff679b647fb.0",
+      "type": "family",
+      "to": "s.en.notes.b84895f94b67ba.0"
+    },
+    {
+      "from": "s.en.notes.17c2e7f8e741ee.0",
+      "type": "antonym",
+      "to": "s.en.notes.325fb36971ddb1.0"
+    },
+    {
+      "from": "s.en.notes.19121217d02d34.0",
+      "type": "antonym",
+      "to": "s.en.notes.63ecb0ebfd1a73.0"
+    },
+    {
+      "from": "s.en.notes.1b7933d4d7febf.0",
+      "type": "contrast",
+      "to": "s.en.notes.6309483dac1911.0"
+    },
+    {
+      "from": "s.en.notes.1b8d4aa083095b.1",
+      "type": "antonym",
+      "to": "s.en.notes.317089329ce7e1.0"
+    },
+    {
+      "from": "s.en.notes.2144dd6d274368.0",
+      "type": "contrast",
+      "to": "s.en.notes.44e970f9d2b960.0"
+    },
+    {
+      "from": "s.en.notes.252fbd07111abc.0",
+      "type": "antonym",
+      "to": "s.en.notes.2a006932051392.0"
+    },
+    {
+      "from": "s.en.notes.252fbd07111abc.0",
+      "type": "antonym",
+      "to": "s.en.notes.fafc53924a741d.0"
+    },
+    {
+      "from": "s.en.notes.275b35853ca199.0",
+      "type": "contrast",
+      "to": "s.en.notes.f0982bb9c896e8.0"
+    },
+    {
+      "from": "s.en.notes.2a006932051392.0",
+      "type": "contrast",
+      "to": "s.en.notes.5a6e8c3572f806.0"
+    },
+    {
+      "from": "s.en.notes.2a006932051392.0",
+      "type": "contrast",
+      "to": "s.en.notes.b805c837914e7a.0"
+    },
+    {
+      "from": "s.en.notes.2bc031147f75a9.0",
+      "type": "contrast",
+      "to": "s.en.notes.b5619163b4e32c.0"
+    },
+    {
+      "from": "s.en.notes.2eee1690cfec5f.0",
+      "type": "contrast",
+      "to": "s.en.notes.5a98246229ed79.0"
+    },
+    {
+      "from": "s.en.notes.3111838a257096.0",
+      "type": "synonym",
+      "to": "s.en.notes.562b1ce4c56d32.0"
+    },
+    {
+      "from": "s.en.notes.3111838a257096.0",
+      "type": "contrast",
+      "to": "s.en.notes.9b6942633ee6b6.0"
+    },
+    {
+      "from": "s.en.notes.317089329ce7e1.0",
+      "type": "antonym",
+      "to": "s.en.notes.b50e693e84ffad.0"
+    },
+    {
+      "from": "s.en.notes.32202e9f9fb627.0",
+      "type": "synonym",
+      "to": "s.en.notes.61a04afa229b6d.0"
+    },
+    {
+      "from": "s.en.notes.32202e9f9fb627.0",
+      "type": "synonym",
+      "to": "s.en.notes.631b0d50a032cf.0"
+    },
+    {
+      "from": "s.en.notes.32202e9f9fb627.0",
+      "type": "synonym",
+      "to": "s.en.notes.e5b8bc49ba369d.0"
+    },
+    {
+      "from": "s.en.notes.3254ec63fde17d.0",
+      "type": "contrast",
+      "to": "s.en.notes.ce63c4d57098fa.0"
+    },
+    {
+      "from": "s.en.notes.336f234eb7f9e6.0",
+      "type": "antonym",
+      "to": "s.en.notes.5f6b4b5b741b42.0"
+    },
+    {
+      "from": "s.en.notes.336f234eb7f9e6.0",
+      "type": "synonym",
+      "to": "s.en.notes.a18c144ec62286.0"
+    },
+    {
+      "from": "s.en.notes.336f234eb7f9e6.0",
+      "type": "antonym",
+      "to": "s.en.notes.d6cc2c9c88bec2.0"
+    },
+    {
+      "from": "s.en.notes.34c67b2d19217d.0",
+      "type": "contrast",
+      "to": "s.en.notes.7cb67be52537e5.0"
+    },
+    {
+      "from": "s.en.notes.37491584d54c6a.0",
+      "type": "contrast",
+      "to": "s.en.notes.84c8b26fab8e94.0"
+    },
+    {
+      "from": "s.en.notes.37491584d54c6a.0",
+      "type": "synonym",
+      "to": "s.en.notes.b1736ccda6aa8e.0"
+    },
+    {
+      "from": "s.en.notes.4007dbc20a2df1.0",
+      "type": "antonym",
+      "to": "s.en.notes.789f10157df65f.0"
+    },
+    {
+      "from": "s.en.notes.472fc88641b3d4.0",
+      "type": "antonym",
+      "to": "s.en.notes.5ef21a7db8ab27.0"
+    },
+    {
+      "from": "s.en.notes.4778a7c9d98e28.0",
+      "type": "synonym",
+      "to": "s.en.notes.6815addd957fb4.0"
+    },
+    {
+      "from": "s.en.notes.4778a7c9d98e28.0",
+      "type": "antonym",
+      "to": "s.en.notes.b9a4d975112ab8.0"
+    },
+    {
+      "from": "s.en.notes.4862e28f4944be.0",
+      "type": "contrast",
+      "to": "s.en.notes.8f92a46a2f4bab.0"
+    },
+    {
+      "from": "s.en.notes.4d84a65ffc715b.0",
+      "type": "contrast",
+      "to": "s.en.notes.750cfe5c94c6b2.1"
+    },
+    {
+      "from": "s.en.notes.518f713855ef39.0",
+      "type": "contrast",
+      "to": "s.en.notes.dd63c701c8458d.0"
+    },
+    {
+      "from": "s.en.notes.518f713855ef39.0",
+      "type": "contrast",
+      "to": "s.en.notes.fa4d813638ceb1.0"
+    },
+    {
+      "from": "s.en.notes.5f6b4b5b741b42.0",
+      "type": "contrast",
+      "to": "s.en.notes.9fda82939b1ca2.0"
+    },
+    {
+      "from": "s.en.notes.5f6b4b5b741b42.0",
+      "type": "contrast",
+      "to": "s.en.notes.d6cc2c9c88bec2.0"
+    },
+    {
+      "from": "s.en.notes.61a04afa229b6d.0",
+      "type": "synonym",
+      "to": "s.en.notes.631b0d50a032cf.0"
+    },
+    {
+      "from": "s.en.notes.61a04afa229b6d.0",
+      "type": "synonym",
+      "to": "s.en.notes.e5b8bc49ba369d.0"
+    },
+    {
+      "from": "s.en.notes.6815addd957fb4.0",
+      "type": "antonym",
+      "to": "s.en.notes.b9a4d975112ab8.0"
+    },
+    {
+      "from": "s.en.notes.6d164bc9617305.0",
+      "type": "family",
+      "to": "s.en.notes.9207e62ddd73f7.0"
+    },
+    {
+      "from": "s.en.notes.6e0e6c8f020c09.1",
+      "type": "antonym",
+      "to": "s.en.notes.ee7e7bc46a066e.0"
+    },
+    {
+      "from": "s.en.notes.750cfe5c94c6b2.1",
+      "type": "contrast",
+      "to": "s.en.notes.8edc7b58b7e80c.0"
+    },
+    {
+      "from": "s.en.notes.789f10157df65f.0",
+      "type": "synonym",
+      "to": "s.en.notes.a3a748111699ed.0"
+    },
+    {
+      "from": "s.en.notes.885f94e35ab18d.0",
+      "type": "contrast",
+      "to": "s.en.notes.9207e62ddd73f7.0"
+    },
+    {
+      "from": "s.en.notes.90e8905f4951ac.0",
+      "type": "contrast",
+      "to": "s.en.notes.a3a748111699ed.0"
+    },
+    {
+      "from": "s.en.notes.969bb52748a454.0",
+      "type": "contrast",
+      "to": "s.en.notes.9b6942633ee6b6.0"
+    },
+    {
+      "from": "s.en.notes.9d3f6afb5d86b6.0",
+      "type": "contrast",
+      "to": "s.en.notes.d6a8837c2a7cce.0"
+    },
+    {
+      "from": "s.en.notes.a18c144ec62286.0",
+      "type": "contrast",
+      "to": "s.en.notes.b1fde5ced3ab19.0"
+    },
+    {
+      "from": "s.en.notes.a18c144ec62286.0",
+      "type": "antonym",
+      "to": "s.en.notes.d6cc2c9c88bec2.0"
+    },
+    {
+      "from": "s.en.notes.b1736ccda6aa8e.0",
+      "type": "antonym",
+      "to": "s.en.notes.d54a66c5a5c6b7.0"
+    },
+    {
+      "from": "s.en.notes.b35853d1d73424.0",
+      "type": "synonym",
+      "to": "s.en.notes.d01ca88f22948e.0"
+    },
+    {
+      "from": "s.en.notes.b82795824ccf54.0",
+      "type": "contrast",
+      "to": "s.en.notes.d6cc2c9c88bec2.0"
+    },
+    {
+      "from": "s.en.notes.cab6a9f2a6d3a6.0",
+      "type": "contrast",
+      "to": "s.en.notes.e613f005cb5fc3.0"
+    },
+    {
+      "from": "s.en.notes.ce63c4d57098fa.0",
+      "type": "contrast",
+      "to": "s.en.notes.fafc53924a741d.0"
+    },
+    {
+      "from": "s.en.notes.e3bf64fc4559cf.0",
+      "type": "antonym",
+      "to": "s.en.notes.ee7e7bc46a066e.0"
+    },
+    {
+      "from": "s.en.notes.e67e4a1b8eb6f9.0",
+      "type": "antonym",
+      "to": "s.en.notes.f783eb4f874c0c.0"
+    }
+  ]
+}

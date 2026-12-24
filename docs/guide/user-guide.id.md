@@ -24,7 +24,7 @@ Status menentukan apakah kartu dijadwalkan; penguasaan menunjukkan kekuatan inga
 
 Saat menambah kata secara manual, opsi mulai ulasan untuk kata utama dicentang secara default. Kata terjemahan, kata baru di ujung hubungan, dan kartu paket konten pada awalnya terkunci jika belum lengkap atau diarsipkan.
 
-Di **Jelajahi**, pilih paket dan buka **Jelajahi dan pilih**. Beralih antara kartu, huruf/bunyi, dan soal; kartu dapat ditampilkan sebagai daftar atau kisi. Klik kata atau makna di kisi untuk melihat detail. Kartu yang tidak memiliki definisi bahasa sistem ditandai terkunci; lengkapi setelah ditambahkan agar dapat diulas. Pilih semua, hapus pilihan, atau pilih item tertentu, lalu tambahkan. Item yang sudah ditambahkan menghilang dari daftar dan hitungan; kartu yang diperlukan soal ikut ditambahkan. **Tambahkan semua** mengimpor seluruh paket.
+Di **Jelajahi**, pilih paket dan buka **Jelajahi dan pilih**. Beralih antara kartu, huruf/bunyi, dan soal; kartu dapat ditampilkan sebagai daftar atau kisi. Klik kata atau makna di kisi untuk melihat detail. Kartu yang tidak memiliki definisi bahasa sistem ditandai terkunci; lengkapi setelah ditambahkan agar dapat diulas. Pilih semua, hapus pilihan, atau pilih item tertentu, lalu tambahkan. Item yang sudah ditambahkan menghilang dari daftar dan hitungan; kartu yang diperlukan soal ikut ditambahkan. Paket bawaan memakai kartu Anda sendiri bila kata itu hanya punya satu makna di kedua sisi; isi dan progresnya tidak berubah. Jika maknanya berbeda, pilih **Tetap tambahkan** di daftar. Kartu Anda yang belum punya definisi ditandai **Melengkapi kartu Anda** dan hanya kolom kosong yang diisi. **Tambahkan semua** mengimpor seluruh paket.
 
 ### Penguasaan Lv.0–Lv.6
 

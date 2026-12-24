@@ -25,8 +25,10 @@ export function packUnregistered(data: PackData): Set<string> {
 /** 可以挑的項目：卡要扣掉未註冊的詞 */
 function pickable(data: PackData): Record<PackPickKind, Item[]> {
   const outside = packUnregistered(data)
+  // 內建包會附上關係另一端、不在這一包裡的使用者的卡（shared/packLibrary.ts），只給預覽用
+  const context = new Set((data.contextSenses as string[] | undefined) ?? [])
   return {
-    senses: list(data, 'senses').filter((s) => !outside.has(s.lexemeId as string)),
+    senses: list(data, 'senses').filter((s) => !outside.has(s.lexemeId as string) && !context.has(s.id as string)),
     symbols: list(data, 'symbols'),
     questions: list(data, 'questions'),
   }
@@ -105,6 +107,13 @@ export function pickFromPack(data: PackData, picked: Record<PackPickKind, Readon
     questions,
     stories: needsStory ? list(data, 'stories') : [],
   }
+}
+
+/** 還沒加入的全部挑起來（「全部加入」） */
+export function pickEverything(data: PackData, existing: ExistingIds): PackData {
+  const left = remainingItems(data, existing)
+  const ids = (kind: PackPickKind) => new Set(left[kind].map((item) => item.id!))
+  return pickFromPack(data, { senses: ids('senses'), symbols: ids('symbols'), questions: ids('questions') }, existing)
 }
 
 /** 從 Vault 內容取出各種類已有的 id */

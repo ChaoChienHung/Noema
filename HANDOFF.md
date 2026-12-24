@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- 2026-12-23：新增內容包批次工具 `npm run -s pack`（`tools/pack.ts`，流程見 `docs/workflows/pack-enrichment-workflow.md`）。只在 GRE 複本上試寫過；GRE 目前 0 題，其他四包尚未建立。2026-12-24 起包外的詞保留連結（未註冊的詞）。下一步（待作者同意下載字表）：單字總表，國中約 2,000、高中扣掉國中約 4,000、TOEFL／IELTS 再加約 2,000；再試做 20 張高中卡。
+- 2026-12-24：內建擴充包改成共用字庫加名單（`content/library/`、`content/packs/`，規則見 `docs/specs/data-model-spec.md`，由來見 `docs/design/content-pack-library-design.md`），GRE 已搬入、ID 不變；`pack` 工具改寫字庫（`docs/workflows/pack-enrichment-workflow.md`）。**下一步**：重新標記 `wordlists/單字總表.csv`（國高中字裡 TOEFL、IELTS、GRE 也用的一起標、總數重湊），再試做 20 張高中卡給作者看，之後才大量產生。單字總表與 GRE 以外的名單由 `.gitignore` 擋住，只在本機；TOEFL、IELTS 自選的字作者還沒看過。
 
 - 2026-12-23：手機連電腦使用（不含離線）完成：手機版面、加入主畫面、Tailscale 主機名單；詳見 `REVIEW.md` 第一項與 `README.md`。真手機與真 Tailscale 尚未驗證。離線版見 `TODO.md`，要先寫設計頁。
 
@@ -10,7 +10,7 @@
 
 - 2026-12-23：卡庫的「補充用法」改為「補充」：原本 `needsEnrichment` 排除沒有定義的卡，鎖定中的卡永遠不會列出；按鈕也只算上次選的語言。現在鎖定的卡都列、排最前面，AI 一併補定義、詞性、語體與讀音。內容包挑選頁：已加入的項目改為排最底下、標「已加入」、不能勾選。刪除整個詞時關係保留，改接到同拼法的未註冊詞（`shared/deleteSense.ts`）。
 
-- 2026-12-23：`content/gre-vocabulary.json` 擴成 1,000 詞、1,074 詞義、322 條關係，補齊所有卡的中英定義、用法說明、音標、詞性、語域、搭配詞、詞源與例句翻譯；刪 5 張重複詞義、`ecletic` 改正為 `eclectic`。新增詞來自 Magoosh 詞表，只取詞，定義與例句為自行撰寫。665 個詞義沒有關係（卡庫「補充用法」會計入）。暫存 Vault 整包匯入成功，桌面與 375px 看過。內容包挑選頁的卡片格改為每頁 20 張（切換由 5.7 秒降到 1 秒內），分頁列抽成 `src/components/Pager.tsx`，卡庫與題庫共用。
+- 2026-12-23：GRE 包擴成 1,000 詞、1,074 詞義、322 條關係，補齊所有卡的中英定義、用法說明、音標、詞性、語域、搭配詞、詞源與例句翻譯；刪 5 張重複詞義、`ecletic` 改正為 `eclectic`。新增詞來自 Magoosh 詞表，只取詞，定義與例句為自行撰寫。665 個詞義沒有關係（卡庫「補充用法」會計入）。暫存 Vault 整包匯入成功，桌面與 375px 看過。內容包挑選頁的卡片格改為每頁 20 張（切換由 5.7 秒降到 1 秒內），分頁列抽成 `src/components/Pager.tsx`，卡庫與題庫共用。
 
 - 2026-12-22：修正內容包列表的鎖定標籤被拉滿整列。
 
@@ -18,7 +18,7 @@
 
 - 2026-12-22：內容包挑選頁可切換列表與卡片格；卡片格與卡庫共用 `LibraryWordCard`，選取跨檢視保留，點詞或詞義可開唯讀詳情與關係。
 
-- 2026-12-22：從個人 Vault 的 GRE 標籤整理 145 詞、181 卡至 `content/gre-vocabulary.json`；食物範例移到測試素材。介面「內容」改為「擴充」（英文 Explore）；181 張未開始複習的 GRE 卡已移出個人 Vault，進度保留；移除一條跨卡關係，完整操作前備份在 `/tmp/noema-gre-before-removal.json`。
+- 2026-12-22：從個人 Vault 的 GRE 標籤整理 145 詞、181 卡至 GRE 包；食物範例移到測試素材。介面「內容」改為「擴充」（英文 Explore）；181 張未開始複習的 GRE 卡已移出個人 Vault，進度保留；移除一條跨卡關係，完整操作前備份在 `/tmp/noema-gre-before-removal.json`。
 
 - 2026-12-22：卡庫與題庫統一顯示「已鎖定」，保留缺漏提示。
 

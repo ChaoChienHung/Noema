@@ -1,0 +1,83 @@
+{
+  "lexemes": [
+    {
+      "id": "en.gre.zenith",
+      "lang": "en",
+      "form": "zenith",
+      "etymology": "阿拉伯文 samt ar-ras（頭頂的路徑）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.zeitgeist",
+      "lang": "en",
+      "form": "zeitgeist",
+      "etymology": "德文 Zeit（時代）+ Geist（精神）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.gre.zenith.0",
+      "lexemeId": "en.gre.zenith",
+      "definition": "the time of greatest power or success",
+      "definitionTranslations": {
+        "zh-Hant": "頂點、鼎盛時期"
+      },
+      "note": "In astronomy, the point directly overhead; the opposite is \"nadir\".",
+      "noteTranslations": {
+        "zh-Hant": "天文上指天頂；反義是 nadir。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈziːnɪθ/",
+      "register": "formal",
+      "collocations": [
+        "at its zenith",
+        "reach its zenith",
+        "the zenith of"
+      ],
+      "examples": [
+        {
+          "text": "At its zenith, the empire stretched across three continents.",
+          "translations": {
+            "zh-Hant": "帝國在鼎盛時期橫跨三大洲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.zeitgeist.0",
+      "lexemeId": "en.gre.zeitgeist",
+      "definition": "the general mood and ideas of a particular time",
+      "definitionTranslations": {
+        "zh-Hant": "時代精神、時代思潮"
+      },
+      "note": "Usually \"the zeitgeist\"; often capitalized in the past.",
+      "noteTranslations": {
+        "zh-Hant": "通常加定冠詞，舊時多大寫。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈzaɪtɡaɪst/",
+      "register": "formal",
+      "collocations": [
+        "capture the zeitgeist",
+        "the zeitgeist of"
+      ],
+      "examples": [
+        {
+          "text": "The song captured the zeitgeist of the 1960s.",
+          "translations": {
+            "zh-Hant": "那首歌捕捉了一九六○年代的時代精神。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

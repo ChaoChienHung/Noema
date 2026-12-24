@@ -1,0 +1,2185 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.1ae6870a8bad5a",
+      "lang": "en",
+      "form": "magnanimous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 magnus（大）+ animus（心靈）。"
+    },
+    {
+      "id": "en.notes.63ecb0ebfd1a73",
+      "lang": "en",
+      "form": "meticulous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 metus（恐懼）→ meticulosus（膽怯的），由「怕出錯」演變為「細心」。"
+    },
+    {
+      "id": "en.notes.6d0b27514ad5e4",
+      "lang": "en",
+      "form": "mercurial",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 Mercurius（水星、信使神墨丘利），也指流動不定的水銀。"
+    },
+    {
+      "id": "en.notes.8f92a46a2f4bab",
+      "lang": "en",
+      "form": "mollify",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 mollis（柔軟）+ facere（使）。"
+    },
+    {
+      "id": "en.notes.9d3f6afb5d86b6",
+      "lang": "en",
+      "form": "mawkish",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "中古英文 mawke（蛆）+ -ish，由「令人作嘔」引申為濫情。"
+    },
+    {
+      "id": "en.notes.e7651a21115d69",
+      "lang": "en",
+      "form": "myopic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 myein（閉上）+ ōps（眼睛），形容瞇眼看東西。"
+    },
+    {
+      "id": "en.gre.maintain",
+      "lang": "en",
+      "form": "maintain",
+      "etymology": "拉丁文 manu（用手）+ tenere（握持）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.maladroit",
+      "lang": "en",
+      "form": "maladroit",
+      "etymology": "法文 mal（壞、不）+ adroit（靈巧的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.maverick",
+      "lang": "en",
+      "form": "maverick",
+      "etymology": "源自德州牧場主 Samuel Maverick，他不替自己的牛烙印。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mendacity",
+      "lang": "en",
+      "form": "mendacity",
+      "etymology": "拉丁文 mendax（說謊的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.misconstrue",
+      "lang": "en",
+      "form": "misconstrue",
+      "etymology": "mis-（錯誤）+ construe（解讀）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mitigate",
+      "lang": "en",
+      "form": "mitigate",
+      "etymology": "拉丁文 mitis（溫和）+ agere（使做）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mundane",
+      "lang": "en",
+      "form": "mundane",
+      "etymology": "拉丁文 mundus（世界）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.munificent",
+      "lang": "en",
+      "form": "munificent",
+      "etymology": "拉丁文 munus（禮物）+ facere（做）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.myriad",
+      "lang": "en",
+      "form": "myriad",
+      "etymology": "希臘文 myrias（一萬、無數）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.macabre",
+      "lang": "en",
+      "form": "macabre",
+      "etymology": "法文 danse macabre（死亡之舞）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malady",
+      "lang": "en",
+      "form": "malady",
+      "etymology": "古法文 malade（生病的）← 拉丁文 male habitus（狀況不佳）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malevolent",
+      "lang": "en",
+      "form": "malevolent",
+      "etymology": "拉丁文 male（壞地）+ velle（希望）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malleable",
+      "lang": "en",
+      "form": "malleable",
+      "etymology": "拉丁文 malleus（槌子），即「可錘打的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malodorous",
+      "lang": "en",
+      "form": "malodorous",
+      "etymology": "拉丁文 male（壞）+ odor（氣味）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.martial",
+      "lang": "en",
+      "form": "martial",
+      "etymology": "拉丁文 Mars（戰神馬爾斯）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.maxim",
+      "lang": "en",
+      "form": "maxim",
+      "etymology": "拉丁文 propositio maxima（最大的命題）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.meander",
+      "lang": "en",
+      "form": "meander",
+      "etymology": "源自小亞細亞以蜿蜒聞名的 Maeander 河。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.melancholy",
+      "lang": "en",
+      "form": "melancholy",
+      "etymology": "希臘文 melas（黑）+ kholē（膽汁）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.melee",
+      "lang": "en",
+      "form": "melee",
+      "etymology": "法文 mêlée（混戰）← mêler（混合）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mesmerize",
+      "lang": "en",
+      "form": "mesmerize",
+      "etymology": "源自使用催眠療法的奧地利醫生 Franz Mesmer。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.misanthrope",
+      "lang": "en",
+      "form": "misanthrope",
+      "etymology": "希臘文 misein（憎恨）+ anthrōpos（人類）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.miscreant",
+      "lang": "en",
+      "form": "miscreant",
+      "etymology": "古法文 mescreant（不信教的人）：mes-（錯）+ creire（相信）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.miser",
+      "lang": "en",
+      "form": "miser",
+      "etymology": "拉丁文 miser（可憐的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.misogynist",
+      "lang": "en",
+      "form": "misogynist",
+      "etymology": "希臘文 misein（憎恨）+ gynē（女人）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.moment",
+      "lang": "en",
+      "form": "moment",
+      "etymology": "拉丁文 momentum（推動力、重要性）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.moot",
+      "lang": "en",
+      "form": "moot",
+      "etymology": "古英文 mōt（集會），指集會上爭辯的議題。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.morose",
+      "lang": "en",
+      "form": "morose",
+      "etymology": "拉丁文 mos（脾性）→ morosus（乖戾的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.morph",
+      "lang": "en",
+      "form": "morph",
+      "etymology": "希臘文 morphē（形狀），由 metamorphosis 縮短。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.muted",
+      "lang": "en",
+      "form": "muted",
+      "etymology": "拉丁文 mutus（沉默的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.machinate",
+      "lang": "en",
+      "form": "machinate",
+      "etymology": "拉丁文 machina（機械、計謀）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.magisterial",
+      "lang": "en",
+      "form": "magisterial",
+      "etymology": "拉丁文 magister（主人、教師）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malapropism",
+      "lang": "en",
+      "form": "malapropism",
+      "etymology": "源自 Sheridan 劇作《情敵》中老用錯字的 Mrs. Malaprop。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malfeasance",
+      "lang": "en",
+      "form": "malfeasance",
+      "etymology": "法文 mal（壞）+ faire（做）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.malingerer",
+      "lang": "en",
+      "form": "malingerer",
+      "etymology": "法文 malingre（虛弱的）+ -er。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.martinet",
+      "lang": "en",
+      "form": "martinet",
+      "etymology": "源自十七世紀法國嚴格的操練官 Jean Martinet。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.maudlin",
+      "lang": "en",
+      "form": "maudlin",
+      "etymology": "源自 Magdalene，畫中的抹大拉的馬利亞常在哭泣。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.maunder",
+      "lang": "en",
+      "form": "maunder",
+      "etymology": "可能源自舊字 maunder（乞討）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mellifluous",
+      "lang": "en",
+      "form": "mellifluous",
+      "etymology": "拉丁文 mel（蜂蜜）+ fluere（流）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mendicant",
+      "lang": "en",
+      "form": "mendicant",
+      "etymology": "拉丁文 mendicus（乞丐）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.meteoric",
+      "lang": "en",
+      "form": "meteoric",
+      "etymology": "希臘文 meteōros（高懸空中的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mettlesome",
+      "lang": "en",
+      "form": "mettlesome",
+      "etymology": "mettle（勇氣，metal 的異體）+ -some。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.misattribute",
+      "lang": "en",
+      "form": "misattribute",
+      "etymology": "mis-（錯誤）+ attribute（歸屬於）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.modicum",
+      "lang": "en",
+      "form": "modicum",
+      "etymology": "拉丁文 modicus（適度的）← modus（量度）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mordant",
+      "lang": "en",
+      "form": "mordant",
+      "etymology": "拉丁文 mordere（咬）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.moribund",
+      "lang": "en",
+      "form": "moribund",
+      "etymology": "拉丁文 mori（死亡）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.mulct",
+      "lang": "en",
+      "form": "mulct",
+      "etymology": "拉丁文 mulcta（罰金）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.1ae6870a8bad5a.0",
+      "lexemeId": "en.notes.1ae6870a8bad5a",
+      "definition": "very kind and generous towards an enemy or someone you have defeated",
+      "definitionTranslations": {
+        "zh-Hant": "寬宏大量的，尤指對敵人或手下敗將仁慈寬厚的"
+      },
+      "note": "Often used of someone in a stronger position who chooses not to be petty or take revenge.",
+      "noteTranslations": {
+        "zh-Hant": "常形容處於優勢的人不計較、不報復。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mæɡˈnænɪməs/",
+      "register": "formal",
+      "collocations": [
+        "magnanimous in victory",
+        "a magnanimous gesture",
+        "a magnanimous offer"
+      ],
+      "examples": [
+        {
+          "text": "The team's manager was magnanimous in victory, and praised the losing team.",
+          "translations": {
+            "zh-Hant": "該隊總教練勝而不驕，稱讚了落敗的隊伍。"
+          }
+        },
+        {
+          "text": "He was a great sportsman: in defeat he was complimentary and in victory he was magnanimous.",
+          "translations": {
+            "zh-Hant": "他是很有風度的運動員：輸了會讚美對手，贏了則寬宏大量。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.63ecb0ebfd1a73.0",
+      "lexemeId": "en.notes.63ecb0ebfd1a73",
+      "definition": "very careful and with great attention to every detail",
+      "definitionTranslations": {
+        "zh-Hant": "一絲不苟的、非常注重細節的"
+      },
+      "note": "Now approving, stressing thoroughness; \"fussy\" is the negative counterpart.",
+      "noteTranslations": {
+        "zh-Hant": "現代用法帶褒義，強調周密；帶貶義的對應詞是 fussy（挑剔的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/məˈtɪkjələs/",
+      "register": "formal",
+      "collocations": [
+        "meticulous attention to detail",
+        "meticulous planning",
+        "meticulous about"
+      ],
+      "examples": [
+        {
+          "text": "The artist's meticulous attention to detail is evident in every brushstroke of his masterpiece.",
+          "translations": {
+            "zh-Hant": "這位藝術家對細節一絲不苟，在傑作的每一筆中都清楚可見。"
+          }
+        },
+        {
+          "text": "The architect's meticulous planning ensured that every aspect of the building was flawlessly executed.",
+          "translations": {
+            "zh-Hant": "建築師周密的規劃，確保這棟建築的每個環節都執行得完美無瑕。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d0b27514ad5e4.0",
+      "lexemeId": "en.notes.6d0b27514ad5e4",
+      "definition": "changing suddenly and often",
+      "definitionTranslations": {
+        "zh-Hant": "善變的、突然且經常改變的"
+      },
+      "note": "The most common sense, usually about mood or temperament.",
+      "noteTranslations": {
+        "zh-Hant": "這是最常見的意思，多形容情緒或性情。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mɜːrˈkjʊriəl/",
+      "register": "formal",
+      "collocations": [
+        "a mercurial temperament",
+        "mercurial moods",
+        "a mercurial leader"
+      ],
+      "examples": [
+        {
+          "text": "Her mercurial temperament made her hard to work with: cheerful one minute, furious the next.",
+          "translations": {
+            "zh-Hant": "她性情多變，很難共事：前一分鐘還很開心，下一分鐘就大發雷霆。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d0b27514ad5e4.1",
+      "lexemeId": "en.notes.6d0b27514ad5e4",
+      "definition": "intelligent, enthusiastic, and quick",
+      "definitionTranslations": {
+        "zh-Hant": "聰慧熱情、反應敏捷的"
+      },
+      "note": "Approving but literary; it often carries a hint of unpredictability.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義的文學用法，常隱含一點難以捉摸的意味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mɜːrˈkjʊriəl/",
+      "register": "formal",
+      "collocations": [
+        "a mercurial talent",
+        "a mercurial wit",
+        "a mercurial genius"
+      ],
+      "examples": [
+        {
+          "text": "The young striker's mercurial talent dazzled fans throughout the season.",
+          "translations": {
+            "zh-Hant": "這位年輕前鋒靈動的才華，整個球季都讓球迷驚豔。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d0b27514ad5e4.2",
+      "lexemeId": "en.notes.6d0b27514ad5e4",
+      "definition": "containing or caused by mercury",
+      "definitionTranslations": {
+        "zh-Hant": "含汞的、由汞引起的"
+      },
+      "note": "Technical (chemistry and medicine).",
+      "noteTranslations": {
+        "zh-Hant": "化學與醫學的專業用法。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mɜːrˈkjʊriəl/",
+      "register": "formal",
+      "collocations": [
+        "mercurial compounds",
+        "mercurial poisoning",
+        "a mercurial ointment"
+      ],
+      "examples": [
+        {
+          "text": "In the past, doctors treated some skin diseases with mercurial ointments.",
+          "translations": {
+            "zh-Hant": "過去醫生會用含汞藥膏治療某些皮膚病。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.8f92a46a2f4bab.0",
+      "lexemeId": "en.notes.8f92a46a2f4bab",
+      "definition": "to make someone less angry or upset",
+      "definitionTranslations": {
+        "zh-Hant": "安撫某人，使其不那麼生氣或難過"
+      },
+      "note": "The object is an upset person or group, or their anger. Often suggests a concession or a small gift.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是生氣的人、群體或怒氣，常暗示以讓步或小禮物安撫。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈmɑːlɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "mollify critics",
+        "mollify an angry customer",
+        "be mollified by"
+      ],
+      "examples": [
+        {
+          "text": "I tried to mollify her by giving her flowers.",
+          "translations": {
+            "zh-Hant": "我試著送花安撫她。"
+          }
+        },
+        {
+          "text": "In the morning, Janine was unable to mollify Harry, if he happened to become angry, unless he'd had his cup of coffee.",
+          "translations": {
+            "zh-Hant": "早上哈利要是生氣了，除非他喝過咖啡，否則珍寧怎麼安撫都沒用。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9d3f6afb5d86b6.0",
+      "lexemeId": "en.notes.9d3f6afb5d86b6",
+      "definition": "showing emotion or love in an awkward or silly way",
+      "definitionTranslations": {
+        "zh-Hant": "矯情濫情的、以彆扭或愚蠢方式表達情感的"
+      },
+      "note": "Disapproving; stronger than \"sentimental\". Typical of films, songs and poems.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，比 sentimental 更重，常形容電影、歌曲或詩。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmɔːkɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "mawkish sentimentality",
+        "a mawkish film",
+        "mawkish lyrics"
+      ],
+      "examples": [
+        {
+          "text": "The film lapses into mawkish sentimentality near the end.",
+          "translations": {
+            "zh-Hant": "這部電影在接近結尾時淪為矯情濫情。"
+          }
+        },
+        {
+          "text": "The film was incredibly mawkish, introducing highly likeable characters only to have them succumb to a devastating illness by the end of the movie.",
+          "translations": {
+            "zh-Hant": "這部電影極為濫情，先介紹非常討喜的角色，結局卻讓他們死於重病。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e7651a21115d69.0",
+      "lexemeId": "en.notes.e7651a21115d69",
+      "definition": "not able to see clearly things that are far away. (Medical Specialized)",
+      "definitionTranslations": {
+        "zh-Hant": "（醫學）近視的"
+      },
+      "note": "The technical term; in everyday speech Americans say \"nearsighted\" and the British say \"short-sighted\".",
+      "noteTranslations": {
+        "zh-Hant": "醫學術語，日常美式英語說 nearsighted，英式說 short-sighted。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/maɪˈɑːpɪk/",
+      "register": "formal",
+      "collocations": [
+        "myopic eyes",
+        "myopic patients",
+        "severely myopic"
+      ],
+      "examples": [
+        {
+          "text": "Highly myopic patients should have their retinas checked every year.",
+          "translations": {
+            "zh-Hant": "高度近視的患者應該每年檢查視網膜。"
+          }
+        },
+        {
+          "text": "Their myopic refusal to act now will undoubtedly cause problems in the future.",
+          "translations": {
+            "zh-Hant": "他們目光短淺，現在拒絕行動，將來無疑會造成問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e7651a21115d69.1",
+      "lexemeId": "en.notes.e7651a21115d69",
+      "definition": "unable to understand a situation or the way actions will affect it in the future.",
+      "definitionTranslations": {
+        "zh-Hant": "目光短淺的、無法看清局勢或行為後果的"
+      },
+      "note": "Disapproving; this figurative sense is the one tested on the GRE.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，GRE 考的是這個比喻義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/maɪˈɑːpɪk/",
+      "register": "formal",
+      "collocations": [
+        "a myopic view",
+        "myopic policies",
+        "myopic focus on"
+      ],
+      "examples": [
+        {
+          "text": "Employees have suffered for management's myopic concentration on short-term goals.",
+          "translations": {
+            "zh-Hant": "管理階層短視地只專注在短期目標，讓員工受苦。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.maintain.0",
+      "lexemeId": "en.gre.maintain",
+      "definition": "to state firmly that something is true",
+      "definitionTranslations": {
+        "zh-Hant": "堅稱、主張"
+      },
+      "note": "Followed by \"that\"; suggests others may doubt it.",
+      "noteTranslations": {
+        "zh-Hant": "後接 that 子句，暗示別人可能懷疑。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/meɪnˈteɪn/",
+      "register": "formal",
+      "collocations": [
+        "maintain that",
+        "maintain one's innocence",
+        "steadfastly maintain"
+      ],
+      "examples": [
+        {
+          "text": "He has always maintained that he was at home that night.",
+          "translations": {
+            "zh-Hant": "他始終堅稱那晚他在家。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.maladroit.0",
+      "lexemeId": "en.gre.maladroit",
+      "definition": "clumsy or unskillful, especially in dealing with people",
+      "definitionTranslations": {
+        "zh-Hant": "笨拙的、不靈巧的"
+      },
+      "note": "The opposite is \"adroit\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 adroit（靈巧的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌmæləˈdrɔɪt/",
+      "register": "formal",
+      "collocations": [
+        "a maladroit attempt",
+        "socially maladroit",
+        "maladroit handling of"
+      ],
+      "examples": [
+        {
+          "text": "His maladroit apology only made her angrier.",
+          "translations": {
+            "zh-Hant": "他笨拙的道歉反而讓她更生氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.maverick.0",
+      "lexemeId": "en.gre.maverick",
+      "definition": "a person who thinks and acts independently of the group",
+      "definitionTranslations": {
+        "zh-Hant": "特立獨行的人"
+      },
+      "note": "Often admiring; also used before nouns: \"a maverick politician\".",
+      "noteTranslations": {
+        "zh-Hant": "常帶讚賞；也可放在名詞前，例如 a maverick politician。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmævərɪk/",
+      "register": "neutral",
+      "collocations": [
+        "a political maverick",
+        "a maverick politician",
+        "something of a maverick"
+      ],
+      "examples": [
+        {
+          "text": "A maverick in the party, she often voted against its leaders.",
+          "translations": {
+            "zh-Hant": "她在黨內特立獨行，常投票反對領導層。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mendacity.0",
+      "lexemeId": "en.gre.mendacity",
+      "definition": "the habit of telling lies",
+      "definitionTranslations": {
+        "zh-Hant": "虛偽、說謊成性"
+      },
+      "note": "The adjective is \"mendacious\". Don't confuse it with \"mendicity\" (begging).",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 mendacious。別和 mendicity（行乞）搞混。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/menˈdæsəti/",
+      "register": "formal",
+      "collocations": [
+        "sheer mendacity",
+        "the mendacity of",
+        "political mendacity"
+      ],
+      "examples": [
+        {
+          "text": "The diaries reveal the mendacity behind the official reports.",
+          "translations": {
+            "zh-Hant": "日記揭露了官方報告背後的謊言。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.misconstrue.0",
+      "lexemeId": "en.gre.misconstrue",
+      "definition": "to understand something in the wrong way",
+      "definitionTranslations": {
+        "zh-Hant": "誤解、曲解"
+      },
+      "note": "Often passive: \"be misconstrued as\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be misconstrued as。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌmɪskənˈstruː/",
+      "register": "formal",
+      "collocations": [
+        "be misconstrued as",
+        "easily misconstrued",
+        "misconstrue someone's words"
+      ],
+      "examples": [
+        {
+          "text": "Her shyness was often misconstrued as arrogance.",
+          "translations": {
+            "zh-Hant": "她的害羞常被誤解為傲慢。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mitigate.0",
+      "lexemeId": "en.gre.mitigate",
+      "definition": "to make something less harmful, severe or serious",
+      "definitionTranslations": {
+        "zh-Hant": "減輕、緩和（傷害、嚴重性或罪責）"
+      },
+      "note": "In law, \"mitigating circumstances\" reduce blame. Don't confuse it with \"militate against\".",
+      "noteTranslations": {
+        "zh-Hant": "法律上 mitigating circumstances 指可減輕罪責的情節。別和 militate against（不利於）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈmɪtɪɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "mitigate the effects of",
+        "mitigating circumstances",
+        "mitigate risk"
+      ],
+      "examples": [
+        {
+          "text": "Planting trees can mitigate the effects of extreme heat in cities.",
+          "translations": {
+            "zh-Hant": "種樹可以減輕都市極端高溫的影響。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mundane.0",
+      "lexemeId": "en.gre.mundane",
+      "definition": "ordinary, routine and not exciting",
+      "definitionTranslations": {
+        "zh-Hant": "平凡乏味的、例行的"
+      },
+      "note": "Often contrasted with something glamorous.",
+      "noteTranslations": {
+        "zh-Hant": "常和光鮮亮麗的事物對比。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mʌnˈdeɪn/",
+      "register": "formal",
+      "collocations": [
+        "mundane tasks",
+        "mundane matters",
+        "the mundane details of"
+      ],
+      "examples": [
+        {
+          "text": "Even astronauts spend hours on mundane chores such as cleaning.",
+          "translations": {
+            "zh-Hant": "連太空人也要花好幾個小時做打掃之類的瑣事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mundane.1",
+      "lexemeId": "en.gre.mundane",
+      "definition": "belonging to the ordinary world and not to spiritual matters",
+      "definitionTranslations": {
+        "zh-Hant": "世俗的、塵世的"
+      },
+      "note": "The older, literary sense; its opposite is \"heavenly\" or \"spiritual\".",
+      "noteTranslations": {
+        "zh-Hant": "較古老的文學用法，相對於 heavenly、spiritual。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mʌnˈdeɪn/",
+      "register": "formal",
+      "collocations": [
+        "mundane affairs",
+        "mundane concerns",
+        "the mundane world"
+      ],
+      "examples": [
+        {
+          "text": "The hermit had long ago renounced all mundane concerns.",
+          "translations": {
+            "zh-Hant": "那位隱士早已拋開一切塵世俗務。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.munificent.0",
+      "lexemeId": "en.gre.munificent",
+      "definition": "extremely generous",
+      "definitionTranslations": {
+        "zh-Hant": "非常慷慨的"
+      },
+      "note": "Stronger than \"generous\"; used of large gifts and donors.",
+      "noteTranslations": {
+        "zh-Hant": "比 generous 強烈，形容巨額贈禮或捐贈者。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/mjuːˈnɪfɪsnt/",
+      "register": "formal",
+      "collocations": [
+        "a munificent gift",
+        "a munificent donation",
+        "a munificent benefactor"
+      ],
+      "examples": [
+        {
+          "text": "The hospital was built with a munificent gift from a local family.",
+          "translations": {
+            "zh-Hant": "醫院是以當地一戶人家的慷慨捐贈建成的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.myriad.0",
+      "lexemeId": "en.gre.myriad",
+      "definition": "a very large number of something",
+      "definitionTranslations": {
+        "zh-Hant": "無數、大量"
+      },
+      "note": "Also an adjective: both \"a myriad of ways\" and \"myriad ways\" are accepted.",
+      "noteTranslations": {
+        "zh-Hant": "也可當形容詞，a myriad of ways 與 myriad ways 都可以。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmɪriəd/",
+      "register": "formal",
+      "collocations": [
+        "a myriad of",
+        "myriad ways",
+        "a myriad of choices"
+      ],
+      "examples": [
+        {
+          "text": "The market sells a myriad of spices from all over Asia.",
+          "translations": {
+            "zh-Hant": "市場販售來自亞洲各地的無數種香料。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.macabre.0",
+      "lexemeId": "en.gre.macabre",
+      "definition": "shocking because connected with death and horror",
+      "definitionTranslations": {
+        "zh-Hant": "恐怖的、令人毛骨悚然的"
+      },
+      "note": "The final \"re\" may be silent: /məˈkɑːb/.",
+      "noteTranslations": {
+        "zh-Hant": "字尾 re 可不發音，讀作 /məˈkɑːb/。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/məˈkɑːbrə/",
+      "register": "formal",
+      "collocations": [
+        "a macabre story",
+        "macabre humor",
+        "a macabre discovery"
+      ],
+      "examples": [
+        {
+          "text": "Workers made a macabre discovery beneath the old theater.",
+          "translations": {
+            "zh-Hant": "工人在老劇院底下有了毛骨悚然的發現。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malady.0",
+      "lexemeId": "en.gre.malady",
+      "definition": "an illness, or a serious problem in society",
+      "definitionTranslations": {
+        "zh-Hant": "疾病；弊病"
+      },
+      "note": "Old-fashioned for illness; common for social problems.",
+      "noteTranslations": {
+        "zh-Hant": "指疾病時較老派，現多用於社會弊病。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmælədi/",
+      "register": "formal",
+      "collocations": [
+        "a mysterious malady",
+        "social maladies",
+        "suffer from a malady"
+      ],
+      "examples": [
+        {
+          "text": "Doctors could not name the malady that struck the village.",
+          "translations": {
+            "zh-Hant": "醫生說不出襲擊村莊的是什麼疾病。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malevolent.0",
+      "lexemeId": "en.gre.malevolent",
+      "definition": "wishing to harm others",
+      "definitionTranslations": {
+        "zh-Hant": "惡意的、惡毒的"
+      },
+      "note": "The opposite is \"benevolent\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 benevolent（仁慈的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/məˈlevələnt/",
+      "register": "formal",
+      "collocations": [
+        "a malevolent look",
+        "a malevolent spirit",
+        "malevolent intent"
+      ],
+      "examples": [
+        {
+          "text": "In the tale, a malevolent spirit lives in the well.",
+          "translations": {
+            "zh-Hant": "故事裡，有個惡靈住在井裡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malleable.0",
+      "lexemeId": "en.gre.malleable",
+      "definition": "(of metal) easily shaped without breaking",
+      "definitionTranslations": {
+        "zh-Hant": "（金屬）有延展性的、可塑的"
+      },
+      "note": "Compare \"ductile\" (able to be drawn into wire).",
+      "noteTranslations": {
+        "zh-Hant": "對照 ductile（可拉成線的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmæliəbl/",
+      "register": "formal",
+      "collocations": [
+        "a malleable metal",
+        "soft and malleable"
+      ],
+      "examples": [
+        {
+          "text": "Gold is so malleable that it can be beaten into thin sheets.",
+          "translations": {
+            "zh-Hant": "黃金延展性極佳，可以打成薄片。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malleable.1",
+      "lexemeId": "en.gre.malleable",
+      "definition": "easily influenced or changed",
+      "definitionTranslations": {
+        "zh-Hant": "易受影響的、可塑性高的"
+      },
+      "note": "Of people, minds and opinions.",
+      "noteTranslations": {
+        "zh-Hant": "形容人、思想或意見。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmæliəbl/",
+      "register": "formal",
+      "collocations": [
+        "a malleable mind",
+        "malleable young people",
+        "politically malleable"
+      ],
+      "examples": [
+        {
+          "text": "Young minds are malleable, for better or worse.",
+          "translations": {
+            "zh-Hant": "不論好壞，年輕人的思想可塑性很高。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malodorous.0",
+      "lexemeId": "en.gre.malodorous",
+      "definition": "smelling unpleasant",
+      "definitionTranslations": {
+        "zh-Hant": "惡臭的"
+      },
+      "note": "A formal or humorous word for \"smelly\".",
+      "noteTranslations": {
+        "zh-Hant": "smelly 的正式或詼諧說法。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌmælˈoʊdərəs/",
+      "register": "formal",
+      "collocations": [
+        "malodorous garbage",
+        "a malodorous swamp"
+      ],
+      "examples": [
+        {
+          "text": "A malodorous heap of fish lay on the dock.",
+          "translations": {
+            "zh-Hant": "碼頭上堆著一堆發臭的魚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.martial.0",
+      "lexemeId": "en.gre.martial",
+      "definition": "relating to war or soldiers",
+      "definitionTranslations": {
+        "zh-Hant": "戰爭的、軍事的"
+      },
+      "note": "Set phrases: \"martial arts\", \"martial law\". Not \"marital\".",
+      "noteTranslations": {
+        "zh-Hant": "固定搭配 martial arts、martial law；別拼成 marital（婚姻的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmɑːrʃl/",
+      "register": "formal",
+      "collocations": [
+        "martial law",
+        "martial arts",
+        "martial music"
+      ],
+      "examples": [
+        {
+          "text": "The government declared martial law after the riots.",
+          "translations": {
+            "zh-Hant": "暴動後，政府宣布戒嚴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.maxim.0",
+      "lexemeId": "en.gre.maxim",
+      "definition": "a short statement of a general truth or rule for behavior",
+      "definitionTranslations": {
+        "zh-Hant": "格言、座右銘"
+      },
+      "note": "Usually gives advice, unlike an \"axiom\".",
+      "noteTranslations": {
+        "zh-Hant": "通常帶有勸誡，和 axiom（公理）不同。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmæksɪm/",
+      "register": "formal",
+      "collocations": [
+        "a familiar maxim",
+        "live by the maxim"
+      ],
+      "examples": [
+        {
+          "text": "He lived by the maxim \"Waste not, want not.\"",
+          "translations": {
+            "zh-Hant": "他奉行「不浪費，不匱乏」的座右銘。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.meander.0",
+      "lexemeId": "en.gre.meander",
+      "definition": "to follow a winding course, or move without clear purpose",
+      "definitionTranslations": {
+        "zh-Hant": "蜿蜒而流；漫步、漫談"
+      },
+      "note": "Of rivers, paths, walkers and talk.",
+      "noteTranslations": {
+        "zh-Hant": "可形容河流、小徑、行人或談話。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/miˈændər/",
+      "register": "neutral",
+      "collocations": [
+        "meander through",
+        "a meandering river",
+        "a meandering speech"
+      ],
+      "examples": [
+        {
+          "text": "The river meanders through fields of rice.",
+          "translations": {
+            "zh-Hant": "河流蜿蜒流過稻田。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.melancholy.0",
+      "lexemeId": "en.gre.melancholy",
+      "definition": "a deep sadness that lasts a long time",
+      "definitionTranslations": {
+        "zh-Hant": "憂鬱、感傷"
+      },
+      "note": "Literary; also an adjective.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，也可當形容詞。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmelənkɑːli/",
+      "register": "formal",
+      "collocations": [
+        "a deep melancholy",
+        "a sense of melancholy",
+        "autumn melancholy"
+      ],
+      "examples": [
+        {
+          "text": "A quiet melancholy settled over him each autumn.",
+          "translations": {
+            "zh-Hant": "每到秋天，他就會陷入淡淡的憂鬱。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.melee.0",
+      "lexemeId": "en.gre.melee",
+      "definition": "a noisy, confused fight or crowd",
+      "definitionTranslations": {
+        "zh-Hant": "混戰、混亂的人群"
+      },
+      "note": "Often written with accents: \"mêlée\".",
+      "noteTranslations": {
+        "zh-Hant": "也寫作 mêlée。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmeɪleɪ/",
+      "register": "formal",
+      "collocations": [
+        "a melee broke out",
+        "in the melee"
+      ],
+      "examples": [
+        {
+          "text": "In the melee, someone lost a shoe.",
+          "translations": {
+            "zh-Hant": "混亂之中，有人掉了一隻鞋。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mesmerize.0",
+      "lexemeId": "en.gre.mesmerize",
+      "definition": "to hold someone's attention completely",
+      "definitionTranslations": {
+        "zh-Hant": "使著迷、使目不轉睛"
+      },
+      "note": "Usually passive or \"mesmerizing\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動或形容詞 mesmerizing。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈmezməraɪz/",
+      "register": "neutral",
+      "collocations": [
+        "be mesmerized by",
+        "a mesmerizing performance"
+      ],
+      "examples": [
+        {
+          "text": "The children were mesmerized by the juggler.",
+          "translations": {
+            "zh-Hant": "孩子們看雜耍看得入迷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.misanthrope.0",
+      "lexemeId": "en.gre.misanthrope",
+      "definition": "a person who dislikes people in general",
+      "definitionTranslations": {
+        "zh-Hant": "厭世者、憎惡人類的人"
+      },
+      "note": "Compare \"misogynist\" (one who hates women).",
+      "noteTranslations": {
+        "zh-Hant": "對照 misogynist（厭惡女性者）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmɪsənθroʊp/",
+      "register": "formal",
+      "collocations": [
+        "a bitter misanthrope",
+        "a lonely misanthrope"
+      ],
+      "examples": [
+        {
+          "text": "The old misanthrope spoke only to his dog.",
+          "translations": {
+            "zh-Hant": "那個厭世的老人只跟他的狗說話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.miscreant.0",
+      "lexemeId": "en.gre.miscreant",
+      "definition": "a person who behaves badly or breaks the law",
+      "definitionTranslations": {
+        "zh-Hant": "惡棍、不法之徒"
+      },
+      "note": "Formal, often slightly humorous.",
+      "noteTranslations": {
+        "zh-Hant": "正式用語，常略帶詼諧。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmɪskriənt/",
+      "register": "formal",
+      "collocations": [
+        "catch the miscreants",
+        "a young miscreant"
+      ],
+      "examples": [
+        {
+          "text": "Police caught the miscreants painting on the statue.",
+          "translations": {
+            "zh-Hant": "警察抓到了在雕像上塗鴉的不法之徒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.miser.0",
+      "lexemeId": "en.gre.miser",
+      "definition": "a person who hates spending money",
+      "definitionTranslations": {
+        "zh-Hant": "守財奴、吝嗇鬼"
+      },
+      "note": "The adjective is \"miserly\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 miserly。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmaɪzər/",
+      "register": "neutral",
+      "collocations": [
+        "an old miser",
+        "a notorious miser"
+      ],
+      "examples": [
+        {
+          "text": "The miser died in a cold room with gold under the floor.",
+          "translations": {
+            "zh-Hant": "那個守財奴死在寒冷的房間裡，地板下藏著黃金。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.misogynist.0",
+      "lexemeId": "en.gre.misogynist",
+      "definition": "a person who hates or is prejudiced against women",
+      "definitionTranslations": {
+        "zh-Hant": "厭惡女性者"
+      },
+      "note": "The noun for the attitude is \"misogyny\".",
+      "noteTranslations": {
+        "zh-Hant": "指這種態度的名詞是 misogyny。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/mɪˈsɑːdʒɪnɪst/",
+      "register": "formal",
+      "collocations": [
+        "a notorious misogynist",
+        "be accused of being a misogynist"
+      ],
+      "examples": [
+        {
+          "text": "His diaries exposed him as a misogynist.",
+          "translations": {
+            "zh-Hant": "他的日記暴露出他厭惡女性。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.moment.0",
+      "lexemeId": "en.gre.moment",
+      "definition": "importance",
+      "definitionTranslations": {
+        "zh-Hant": "重要性、重大"
+      },
+      "note": "Only in phrases such as \"of great moment\"; the adjective is \"momentous\".",
+      "noteTranslations": {
+        "zh-Hant": "只用於 of great moment 等片語；形容詞是 momentous。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmoʊmənt/",
+      "register": "formal",
+      "collocations": [
+        "of great moment",
+        "of little moment",
+        "matters of moment"
+      ],
+      "examples": [
+        {
+          "text": "The council met only to discuss matters of great moment.",
+          "translations": {
+            "zh-Hant": "議會只在討論重大事務時才開會。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.moot.0",
+      "lexemeId": "en.gre.moot",
+      "definition": "open to debate, or no longer important in practice",
+      "definitionTranslations": {
+        "zh-Hant": "有爭議的；無實際意義的"
+      },
+      "note": "In US usage \"a moot point\" usually means one not worth discussing.",
+      "noteTranslations": {
+        "zh-Hant": "美式用法中 a moot point 多指「已無討論必要」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/muːt/",
+      "register": "formal",
+      "collocations": [
+        "a moot point",
+        "a moot question",
+        "render moot"
+      ],
+      "examples": [
+        {
+          "text": "The question became moot when the building burned down.",
+          "translations": {
+            "zh-Hant": "建築燒毀後，這個問題就沒有意義了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.morose.0",
+      "lexemeId": "en.gre.morose",
+      "definition": "unhappy, silent and bad-tempered",
+      "definitionTranslations": {
+        "zh-Hant": "陰鬱的、悶悶不樂的"
+      },
+      "note": "Often a lasting disposition, unlike \"sad\".",
+      "noteTranslations": {
+        "zh-Hant": "常指長期性情，和 sad 不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/məˈroʊs/",
+      "register": "formal",
+      "collocations": [
+        "a morose silence",
+        "morose and withdrawn",
+        "look morose"
+      ],
+      "examples": [
+        {
+          "text": "He grew morose after losing his job.",
+          "translations": {
+            "zh-Hant": "失業後他變得陰鬱寡言。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.morph.0",
+      "lexemeId": "en.gre.morph",
+      "definition": "to change gradually and smoothly into something else",
+      "definitionTranslations": {
+        "zh-Hant": "（逐漸）變形、轉變"
+      },
+      "note": "Followed by \"into\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/mɔːrf/",
+      "register": "informal",
+      "collocations": [
+        "morph into",
+        "gradually morph"
+      ],
+      "examples": [
+        {
+          "text": "The small blog morphed into a major news site.",
+          "translations": {
+            "zh-Hant": "那個小部落格逐漸變成大型新聞網站。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.muted.0",
+      "lexemeId": "en.gre.muted",
+      "definition": "quiet, soft or not strongly expressed",
+      "definitionTranslations": {
+        "zh-Hant": "柔和的、低調的、不熱烈的"
+      },
+      "note": "Of colors, sounds and reactions.",
+      "noteTranslations": {
+        "zh-Hant": "可形容顏色、聲音或反應。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmjuːtɪd/",
+      "register": "formal",
+      "collocations": [
+        "a muted response",
+        "muted colors",
+        "muted applause"
+      ],
+      "examples": [
+        {
+          "text": "The announcement met with a muted response.",
+          "translations": {
+            "zh-Hant": "這項宣布反應冷淡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.machinate.0",
+      "lexemeId": "en.gre.machinate",
+      "definition": "to make secret plans to do harm",
+      "definitionTranslations": {
+        "zh-Hant": "密謀、策劃陰謀"
+      },
+      "note": "The plural noun \"machinations\" is far commoner.",
+      "noteTranslations": {
+        "zh-Hant": "複數名詞 machinations 常見得多。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈmækɪneɪt/",
+      "register": "formal",
+      "collocations": [
+        "machinate against"
+      ],
+      "examples": [
+        {
+          "text": "The king's uncles machinated to take the throne.",
+          "translations": {
+            "zh-Hant": "國王的叔伯們密謀奪取王位。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.magisterial.0",
+      "lexemeId": "en.gre.magisterial",
+      "definition": "showing great authority or knowledge; behaving as if in command",
+      "definitionTranslations": {
+        "zh-Hant": "權威的；威嚴專斷的"
+      },
+      "note": "Praise when used of books, criticism when used of manner.",
+      "noteTranslations": {
+        "zh-Hant": "形容著作為褒義，形容態度則偏貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌmædʒɪˈstɪriəl/",
+      "register": "formal",
+      "collocations": [
+        "a magisterial study",
+        "a magisterial tone"
+      ],
+      "examples": [
+        {
+          "text": "Her magisterial history of Rome fills six volumes.",
+          "translations": {
+            "zh-Hant": "她權威性的羅馬史共有六冊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malapropism.0",
+      "lexemeId": "en.gre.malapropism",
+      "definition": "the funny use of a wrong word that sounds like the right one",
+      "definitionTranslations": {
+        "zh-Hant": "（近音詞的）滑稽誤用"
+      },
+      "note": "Example: \"dance the flamingo\" for \"flamenco\".",
+      "noteTranslations": {
+        "zh-Hant": "例如把 flamenco 說成 flamingo。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmæləprɑːpɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "a famous malapropism"
+      ],
+      "examples": [
+        {
+          "text": "\"He's a wolf in cheap clothing\" is a classic malapropism.",
+          "translations": {
+            "zh-Hant": "把「披著羊皮的狼」說成「穿著便宜衣服的狼」是經典的近音誤用。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malfeasance.0",
+      "lexemeId": "en.gre.malfeasance",
+      "definition": "illegal or dishonest behavior by an official",
+      "definitionTranslations": {
+        "zh-Hant": "瀆職、不法行為"
+      },
+      "note": "A legal term.",
+      "noteTranslations": {
+        "zh-Hant": "法律用語。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌmælˈfiːzns/",
+      "register": "formal",
+      "collocations": [
+        "corporate malfeasance",
+        "financial malfeasance"
+      ],
+      "examples": [
+        {
+          "text": "The treasurer was charged with malfeasance.",
+          "translations": {
+            "zh-Hant": "財務長被控瀆職。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.malingerer.0",
+      "lexemeId": "en.gre.malingerer",
+      "definition": "a person who pretends to be ill to avoid work",
+      "definitionTranslations": {
+        "zh-Hant": "裝病逃避工作的人"
+      },
+      "note": "The verb is \"malinger\".",
+      "noteTranslations": {
+        "zh-Hant": "動詞是 malinger。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/məˈlɪŋɡərər/",
+      "register": "formal",
+      "collocations": [
+        "accuse someone of being a malingerer"
+      ],
+      "examples": [
+        {
+          "text": "The army doctor could spot a malingerer at once.",
+          "translations": {
+            "zh-Hant": "軍醫一眼就能看出誰在裝病。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.martinet.0",
+      "lexemeId": "en.gre.martinet",
+      "definition": "a person who demands strict obedience to rules",
+      "definitionTranslations": {
+        "zh-Hant": "嚴格執行紀律的人"
+      },
+      "note": "Disapproving; often military.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常見於軍中。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌmɑːrtnˈet/",
+      "register": "formal",
+      "collocations": [
+        "a strict martinet",
+        "a petty martinet"
+      ],
+      "examples": [
+        {
+          "text": "The new head nurse was a martinet about uniforms.",
+          "translations": {
+            "zh-Hant": "新任護理長對制服要求極為嚴格。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.maudlin.0",
+      "lexemeId": "en.gre.maudlin",
+      "definition": "sad and sentimental in a silly way, often when drunk",
+      "definitionTranslations": {
+        "zh-Hant": "（常因酒醉）傷感得愚蠢的、感傷濫情的"
+      },
+      "note": "Close to \"mawkish\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 mawkish。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmɔːdlɪn/",
+      "register": "formal",
+      "collocations": [
+        "a maudlin song",
+        "get maudlin",
+        "maudlin sentiment"
+      ],
+      "examples": [
+        {
+          "text": "After three drinks he became maudlin about his old dog.",
+          "translations": {
+            "zh-Hant": "三杯下肚，他就開始為老狗感傷起來。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.maunder.0",
+      "lexemeId": "en.gre.maunder",
+      "definition": "to talk or move in an aimless way",
+      "definitionTranslations": {
+        "zh-Hant": "嘮叨、語無倫次地說；閒晃"
+      },
+      "note": "Usually of talk: \"maunder on about\".",
+      "noteTranslations": {
+        "zh-Hant": "多指說話，用 maunder on about。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈmɔːndər/",
+      "register": "formal",
+      "collocations": [
+        "maunder on about"
+      ],
+      "examples": [
+        {
+          "text": "He maundered on about the past until everyone left.",
+          "translations": {
+            "zh-Hant": "他不停嘮叨往事，直到大家都走了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mellifluous.0",
+      "lexemeId": "en.gre.mellifluous",
+      "definition": "(of a voice or music) sweet and smooth",
+      "definitionTranslations": {
+        "zh-Hant": "（聲音）甜美流暢的"
+      },
+      "note": "Approving.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/meˈlɪfluəs/",
+      "register": "formal",
+      "collocations": [
+        "a mellifluous voice",
+        "mellifluous tones"
+      ],
+      "examples": [
+        {
+          "text": "Her mellifluous voice is perfect for radio.",
+          "translations": {
+            "zh-Hant": "她甜美的聲音非常適合廣播。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mendicant.0",
+      "lexemeId": "en.gre.mendicant",
+      "definition": "a beggar, especially a religious one",
+      "definitionTranslations": {
+        "zh-Hant": "乞丐、托缽僧"
+      },
+      "note": "Not related to \"mendacious\" (lying).",
+      "noteTranslations": {
+        "zh-Hant": "和 mendacious（說謊的）無關。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmendɪkənt/",
+      "register": "formal",
+      "collocations": [
+        "a wandering mendicant",
+        "a mendicant friar"
+      ],
+      "examples": [
+        {
+          "text": "A mendicant sat by the temple gate with a wooden bowl.",
+          "translations": {
+            "zh-Hant": "一名托缽僧拿著木碗坐在寺廟門口。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.meteoric.0",
+      "lexemeId": "en.gre.meteoric",
+      "definition": "very fast and brilliant, like a meteor",
+      "definitionTranslations": {
+        "zh-Hant": "（成功等）迅速耀眼的、如流星般的"
+      },
+      "note": "Usually \"a meteoric rise\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 a meteoric rise。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌmiːtiˈɔːrɪk/",
+      "register": "formal",
+      "collocations": [
+        "a meteoric rise",
+        "a meteoric career"
+      ],
+      "examples": [
+        {
+          "text": "Her meteoric rise from intern to director took four years.",
+          "translations": {
+            "zh-Hant": "她四年內就從實習生竄升為總監。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mettlesome.0",
+      "lexemeId": "en.gre.mettlesome",
+      "definition": "full of courage and energy",
+      "definitionTranslations": {
+        "zh-Hant": "勇敢的、精力充沛的"
+      },
+      "note": "Not \"meddlesome\" (interfering).",
+      "noteTranslations": {
+        "zh-Hant": "別和 meddlesome（愛管閒事的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmetlsəm/",
+      "register": "formal",
+      "collocations": [
+        "a mettlesome horse",
+        "a mettlesome young captain"
+      ],
+      "examples": [
+        {
+          "text": "Only an expert could ride the mettlesome horse.",
+          "translations": {
+            "zh-Hant": "只有高手才能駕馭那匹剽悍的馬。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.misattribute.0",
+      "lexemeId": "en.gre.misattribute",
+      "definition": "to say wrongly that something was made or said by someone",
+      "definitionTranslations": {
+        "zh-Hant": "誤認（作者、來源）"
+      },
+      "note": "Usually passive: \"be misattributed to\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be misattributed to。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌmɪsəˈtrɪbjuːt/",
+      "register": "formal",
+      "collocations": [
+        "be misattributed to",
+        "a misattributed quotation"
+      ],
+      "examples": [
+        {
+          "text": "The quote is often misattributed to Einstein.",
+          "translations": {
+            "zh-Hant": "這句話常被誤認為愛因斯坦所說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.modicum.0",
+      "lexemeId": "en.gre.modicum",
+      "definition": "a small amount of something good",
+      "definitionTranslations": {
+        "zh-Hant": "少量、一點點"
+      },
+      "note": "Always \"a modicum of\" plus an uncountable noun.",
+      "noteTranslations": {
+        "zh-Hant": "固定用 a modicum of 加不可數名詞。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈmɑːdɪkəm/",
+      "register": "formal",
+      "collocations": [
+        "a modicum of common sense",
+        "a modicum of truth",
+        "a modicum of respect"
+      ],
+      "examples": [
+        {
+          "text": "Anyone with a modicum of sense would have called for help.",
+          "translations": {
+            "zh-Hant": "稍有常識的人都會求救。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mordant.0",
+      "lexemeId": "en.gre.mordant",
+      "definition": "critical and funny in a sharp way",
+      "definitionTranslations": {
+        "zh-Hant": "尖刻的、辛辣的"
+      },
+      "note": "Usually with \"wit\" or \"humor\"; compare \"trenchant\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 wit、humor；接近 trenchant。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmɔːrdnt/",
+      "register": "formal",
+      "collocations": [
+        "mordant wit",
+        "mordant humor",
+        "a mordant satire"
+      ],
+      "examples": [
+        {
+          "text": "Her mordant wit spared no one, not even herself.",
+          "translations": {
+            "zh-Hant": "她辛辣的機智不放過任何人，包括她自己。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.moribund.0",
+      "lexemeId": "en.gre.moribund",
+      "definition": "close to death or no longer effective",
+      "definitionTranslations": {
+        "zh-Hant": "垂死的、停滯不前的"
+      },
+      "note": "Of industries, languages and organizations.",
+      "noteTranslations": {
+        "zh-Hant": "形容產業、語言或組織。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈmɔːrɪbʌnd/",
+      "register": "formal",
+      "collocations": [
+        "a moribund industry",
+        "a moribund economy"
+      ],
+      "examples": [
+        {
+          "text": "The mayor hopes to revive the moribund downtown.",
+          "translations": {
+            "zh-Hant": "市長希望振興奄奄一息的市中心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.mulct.0",
+      "lexemeId": "en.gre.mulct",
+      "definition": "to take money from someone by a fine or by trickery",
+      "definitionTranslations": {
+        "zh-Hant": "處以罰款；詐取"
+      },
+      "note": "Rare; pattern \"mulct someone of\".",
+      "noteTranslations": {
+        "zh-Hant": "少見，句型為 mulct someone of。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/mʌlkt/",
+      "register": "formal",
+      "collocations": [
+        "mulct someone of"
+      ],
+      "examples": [
+        {
+          "text": "The false agent mulcted dozens of families of their savings.",
+          "translations": {
+            "zh-Hant": "那名假仲介騙走了數十戶人家的積蓄。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

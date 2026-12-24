@@ -1,0 +1,769 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.84bda50016714e",
+      "lang": "en",
+      "form": "largess",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 largesse ← 拉丁文 largus（慷慨的）。"
+    },
+    {
+      "id": "en.notes.84c8b26fab8e94",
+      "lang": "en",
+      "form": "laconic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 Lakōn（拉科尼亞人，即斯巴達人），以說話簡短聞名。"
+    },
+    {
+      "id": "en.notes.9da8b26576615f",
+      "lang": "en",
+      "form": "laudable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 laudare（讚美）+ -able（值得……的）。"
+    },
+    {
+      "id": "en.notes.cab6a9f2a6d3a6",
+      "lang": "en",
+      "form": "languid",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 languere（虛弱、無力）。"
+    },
+    {
+      "id": "en.notes.e5b8bc49ba369d",
+      "lang": "en",
+      "form": "lambaste",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "可能為 lam（痛打）+ baste（毆打）。"
+    },
+    {
+      "id": "en.gre.lionize",
+      "lang": "en",
+      "form": "lionize",
+      "etymology": "lion（獅子，指名人）+ -ize，源自倫敦塔的獅子是必看景點。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.laborious",
+      "lang": "en",
+      "form": "laborious",
+      "etymology": "拉丁文 labor（勞動）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.leery",
+      "lang": "en",
+      "form": "leery",
+      "etymology": "leer（斜眼看）+ -y。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lethargic",
+      "lang": "en",
+      "form": "lethargic",
+      "etymology": "希臘文 lēthē（遺忘）+ argos（怠惰的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lucid",
+      "lang": "en",
+      "form": "lucid",
+      "etymology": "拉丁文 lux（光）→ lucidus（明亮的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lacerate",
+      "lang": "en",
+      "form": "lacerate",
+      "etymology": "拉丁文 lacer（撕裂的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lachrymose",
+      "lang": "en",
+      "form": "lachrymose",
+      "etymology": "拉丁文 lacrima（眼淚）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lampoon",
+      "lang": "en",
+      "form": "lampoon",
+      "etymology": "法文 lampons（「我們喝吧」，飲酒歌的疊句）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.languish",
+      "lang": "en",
+      "form": "languish",
+      "etymology": "拉丁文 languere（虛弱）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lascivious",
+      "lang": "en",
+      "form": "lascivious",
+      "etymology": "拉丁文 lascivus（放蕩的、嬉戲的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.limpid",
+      "lang": "en",
+      "form": "limpid",
+      "etymology": "拉丁文 limpidus（清澈的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.litany",
+      "lang": "en",
+      "form": "litany",
+      "etymology": "希臘文 litaneia（祈禱）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.loath",
+      "lang": "en",
+      "form": "loath",
+      "etymology": "古英文 lāth（可憎的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.lugubrious",
+      "lang": "en",
+      "form": "lugubrious",
+      "etymology": "拉丁文 lugere（哀悼）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.84bda50016714e.0",
+      "lexemeId": "en.notes.84bda50016714e",
+      "definition": "willingness to give money, or money given to poor people by rich people",
+      "definitionTranslations": {
+        "zh-Hant": "慷慨解囊；富人給窮人的錢"
+      },
+      "note": "Also spelled \"largesse\". It often implies giving from a position of wealth or power.",
+      "noteTranslations": {
+        "zh-Hant": "也拼作 largesse，常暗示由有錢有勢的人施予。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/lɑːrˈdʒes/",
+      "register": "formal",
+      "collocations": [
+        "government largess",
+        "the largess of donors",
+        "distribute largess"
+      ],
+      "examples": [
+        {
+          "text": "The medical foundation will be the main beneficiary of the millionaire's largesse.",
+          "translations": {
+            "zh-Hant": "這位百萬富翁慷慨捐贈，主要受惠者將是那個醫療基金會。"
+          }
+        },
+        {
+          "text": "Uncle Frank was known for his largess, so his nephew was sad when he did not receive a present for his birthday.",
+          "translations": {
+            "zh-Hant": "法蘭克叔叔向來出手大方，所以姪子生日沒收到禮物時很難過。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.84c8b26fab8e94.0",
+      "lexemeId": "en.notes.84c8b26fab8e94",
+      "definition": "using very few words to express what you mean",
+      "definitionTranslations": {
+        "zh-Hant": "言簡意賅的、用很少的字表達的"
+      },
+      "note": "Often approving, suggesting dry wit; \"taciturn\" describes a person who dislikes talking.",
+      "noteTranslations": {
+        "zh-Hant": "常帶褒義，暗示冷面幽默；taciturn 則指本身不愛說話。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ləˈkɑːnɪk/",
+      "register": "formal",
+      "collocations": [
+        "a laconic reply",
+        "a laconic style",
+        "laconic wit"
+      ],
+      "examples": [
+        {
+          "text": "She had a laconic wit.",
+          "translations": {
+            "zh-Hant": "她的機智簡潔有力。"
+          }
+        },
+        {
+          "text": "While Martha always swooned over the hunky, laconic types in romantic comedies, her boyfriends inevitably were very talkative—and not very hunky.",
+          "translations": {
+            "zh-Hant": "瑪莎總為浪漫喜劇裡帥氣寡言的男主角傾倒，但她的男朋友無一例外都很多話，而且不怎麼帥。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9da8b26576615f.0",
+      "lexemeId": "en.notes.9da8b26576615f",
+      "definition": "(of actions and behaviour) deserving praise, even if there is little or no success",
+      "definitionTranslations": {
+        "zh-Hant": "（行為）值得讚許的，即使成效不大或沒有成功"
+      },
+      "note": "Describes actions, aims and efforts; often followed by \"but\" to introduce a drawback. \"Laudatory\" means \"expressing praise\".",
+      "noteTranslations": {
+        "zh-Hant": "形容行為、目標或努力，後面常接 but 指出缺點。laudatory 則是「表示讚美的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈlɔːdəbl/",
+      "register": "formal",
+      "collocations": [
+        "a laudable goal",
+        "a laudable effort",
+        "laudable intentions"
+      ],
+      "examples": [
+        {
+          "text": "The recycling programme is laudable, but does it save much money?",
+          "translations": {
+            "zh-Hant": "這項回收計畫值得稱許，但真的省下很多錢嗎？"
+          }
+        },
+        {
+          "text": "To say that Gandhi's actions were laudable is the greatest understatement; he overthrew an empire without violence.",
+          "translations": {
+            "zh-Hant": "說甘地的行為值得讚揚，是最輕描淡寫的說法；他不用暴力就推翻了一個帝國。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.cab6a9f2a6d3a6.0",
+      "lexemeId": "en.notes.cab6a9f2a6d3a6",
+      "definition": "moving or speaking slowly with little energy, often in an attractive way",
+      "definitionTranslations": {
+        "zh-Hant": "（動作或說話）慵懶緩慢的，常帶有迷人的意味"
+      },
+      "note": "Literary and often pleasant, unlike \"lethargic\", which is negative.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，常是令人愉快的；lethargic（昏沉無力的）則偏負面。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈlæŋɡwɪd/",
+      "register": "formal",
+      "collocations": [
+        "a languid gesture",
+        "languid movements",
+        "a languid summer afternoon"
+      ],
+      "examples": [
+        {
+          "text": "The hot weather made everyone feel languid and sluggish.",
+          "translations": {
+            "zh-Hant": "炎熱的天氣讓每個人都覺得慵懶無力。"
+          }
+        },
+        {
+          "text": "Her languid movements and sleepy expression indicated that she was still half-asleep.",
+          "translations": {
+            "zh-Hant": "她慵懶的動作與惺忪的神情，顯示她還半睡半醒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e5b8bc49ba369d.0",
+      "lexemeId": "en.notes.e5b8bc49ba369d",
+      "definition": "to criticize someone or something severely",
+      "definitionTranslations": {
+        "zh-Hant": "猛烈抨擊、嚴厲批評"
+      },
+      "note": "Also spelled \"lambast\". Common in journalism for harsh public criticism.",
+      "noteTranslations": {
+        "zh-Hant": "也拼作 lambast，新聞報導中常指公開的猛烈批評。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/læmˈbeɪst/",
+      "register": "formal",
+      "collocations": [
+        "lambaste the government",
+        "be lambasted by critics",
+        "lambaste someone for"
+      ],
+      "examples": [
+        {
+          "text": "His first novel was well and truly lambasted by the critics.",
+          "translations": {
+            "zh-Hant": "他的第一本小說被評論家批評得體無完膚。"
+          }
+        },
+        {
+          "text": "We are not trying to lambaste them for doing it.",
+          "translations": {
+            "zh-Hant": "我們並不是要為了這件事抨擊他們。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lionize.0",
+      "lexemeId": "en.gre.lionize",
+      "definition": "to treat someone as a celebrity or hero",
+      "definitionTranslations": {
+        "zh-Hant": "把……捧為名人、崇拜"
+      },
+      "note": "Usually passive; can hint that the praise is excessive.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，可能暗示過度吹捧。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈlaɪənaɪz/",
+      "register": "formal",
+      "collocations": [
+        "be lionized by",
+        "lionize a hero",
+        "lionized as"
+      ],
+      "examples": [
+        {
+          "text": "Ignored at home, the poet was lionized in Paris.",
+          "translations": {
+            "zh-Hant": "這位詩人在家鄉沒沒無聞，在巴黎卻被奉為名人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.laborious.0",
+      "lexemeId": "en.gre.laborious",
+      "definition": "needing a lot of time and effort",
+      "definitionTranslations": {
+        "zh-Hant": "費力的、耗時辛苦的"
+      },
+      "note": "Suggests the work is slow and tedious.",
+      "noteTranslations": {
+        "zh-Hant": "暗示工作緩慢乏味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ləˈbɔːriəs/",
+      "register": "formal",
+      "collocations": [
+        "a laborious process",
+        "a laborious task",
+        "slow and laborious"
+      ],
+      "examples": [
+        {
+          "text": "Copying books by hand was a laborious process.",
+          "translations": {
+            "zh-Hant": "手抄書籍是費力的工作。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.leery.0",
+      "lexemeId": "en.gre.leery",
+      "definition": "not trusting someone or something",
+      "definitionTranslations": {
+        "zh-Hant": "懷有戒心的、猜疑的"
+      },
+      "note": "Followed by \"of\"; less formal than \"wary\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of，比 wary 口語。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈlɪri/",
+      "register": "informal",
+      "collocations": [
+        "leery of",
+        "be leery about"
+      ],
+      "examples": [
+        {
+          "text": "I'm leery of any deal that sounds too good.",
+          "translations": {
+            "zh-Hant": "聽起來太好的交易我都有戒心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lethargic.0",
+      "lexemeId": "en.gre.lethargic",
+      "definition": "having no energy",
+      "definitionTranslations": {
+        "zh-Hant": "無精打采的、昏昏欲睡的"
+      },
+      "note": "Negative; often caused by heat, illness or a big meal.",
+      "noteTranslations": {
+        "zh-Hant": "偏負面，常因天熱、生病或吃太飽。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ləˈθɑːrdʒɪk/",
+      "register": "formal",
+      "collocations": [
+        "feel lethargic",
+        "lethargic from the heat",
+        "a lethargic economy"
+      ],
+      "examples": [
+        {
+          "text": "The medicine made him lethargic for days.",
+          "translations": {
+            "zh-Hant": "那種藥讓他好幾天都無精打采。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lucid.0",
+      "lexemeId": "en.gre.lucid",
+      "definition": "clear and easy to understand; able to think clearly",
+      "definitionTranslations": {
+        "zh-Hant": "清晰易懂的；神智清醒的"
+      },
+      "note": "Of writing, speech, or a sick person's clear moments.",
+      "noteTranslations": {
+        "zh-Hant": "可形容文字、言談或病人神智清醒的時刻。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈluːsɪd/",
+      "register": "formal",
+      "collocations": [
+        "a lucid explanation",
+        "a lucid moment",
+        "a lucid style"
+      ],
+      "examples": [
+        {
+          "text": "Her lucid explanation made the theory seem simple.",
+          "translations": {
+            "zh-Hant": "她清晰的說明讓那個理論顯得很簡單。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lacerate.0",
+      "lexemeId": "en.gre.lacerate",
+      "definition": "to cut skin deeply; to hurt someone's feelings badly",
+      "definitionTranslations": {
+        "zh-Hant": "劃破、撕裂；深深傷害（感情）"
+      },
+      "note": "The noun \"laceration\" is a medical term.",
+      "noteTranslations": {
+        "zh-Hant": "名詞 laceration 是醫學用語。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈlæsəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "badly lacerated",
+        "lacerate the skin",
+        "a lacerating review"
+      ],
+      "examples": [
+        {
+          "text": "The broken glass lacerated his hand.",
+          "translations": {
+            "zh-Hant": "碎玻璃劃破了他的手。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lachrymose.0",
+      "lexemeId": "en.gre.lachrymose",
+      "definition": "tearful, or causing tears",
+      "definitionTranslations": {
+        "zh-Hant": "愛哭的、催淚的"
+      },
+      "note": "Literary, sometimes mocking.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，有時帶嘲諷。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈlækrɪmoʊs/",
+      "register": "formal",
+      "collocations": [
+        "a lachrymose farewell",
+        "a lachrymose drama"
+      ],
+      "examples": [
+        {
+          "text": "The lachrymose farewell lasted an hour.",
+          "translations": {
+            "zh-Hant": "那場淚漣漣的道別持續了一小時。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lampoon.0",
+      "lexemeId": "en.gre.lampoon",
+      "definition": "to criticize someone by making fun of them publicly",
+      "definitionTranslations": {
+        "zh-Hant": "諷刺、嘲諷"
+      },
+      "note": "Also a noun.",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/læmˈpuːn/",
+      "register": "formal",
+      "collocations": [
+        "lampoon a politician",
+        "be lampooned as"
+      ],
+      "examples": [
+        {
+          "text": "The cartoon lampooned the president's haircut.",
+          "translations": {
+            "zh-Hant": "那幅漫畫嘲諷總統的髮型。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.languish.0",
+      "lexemeId": "en.gre.languish",
+      "definition": "to suffer in a bad situation for a long time; to grow weak",
+      "definitionTranslations": {
+        "zh-Hant": "受苦、長期陷於困境；日漸衰弱"
+      },
+      "note": "Often \"languish in jail\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 languish in jail。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈlæŋɡwɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "languish in prison",
+        "languish at the bottom"
+      ],
+      "examples": [
+        {
+          "text": "He languished in prison for nine years.",
+          "translations": {
+            "zh-Hant": "他在獄中受苦九年。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lascivious.0",
+      "lexemeId": "en.gre.lascivious",
+      "definition": "showing unpleasant sexual interest",
+      "definitionTranslations": {
+        "zh-Hant": "好色的、淫蕩的"
+      },
+      "note": "Strongly disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "貶義很重。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ləˈsɪviəs/",
+      "register": "formal",
+      "collocations": [
+        "a lascivious look",
+        "lascivious remarks"
+      ],
+      "examples": [
+        {
+          "text": "He was fired for lascivious remarks to coworkers.",
+          "translations": {
+            "zh-Hant": "他因對同事說猥褻的話而遭解僱。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.limpid.0",
+      "lexemeId": "en.gre.limpid",
+      "definition": "clear, of water or of writing",
+      "definitionTranslations": {
+        "zh-Hant": "清澈的；（文風）清晰的"
+      },
+      "note": "Literary; doesn't mean \"limp\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩；和 limp（軟弱的）無關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈlɪmpɪd/",
+      "register": "formal",
+      "collocations": [
+        "limpid water",
+        "limpid prose",
+        "limpid eyes"
+      ],
+      "examples": [
+        {
+          "text": "Her limpid prose never needs a second reading.",
+          "translations": {
+            "zh-Hant": "她的文字清晰明澈，從不需要讀第二遍。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.litany.0",
+      "lexemeId": "en.gre.litany",
+      "definition": "a long, boring list, especially of complaints",
+      "definitionTranslations": {
+        "zh-Hant": "一長串（抱怨等）"
+      },
+      "note": "Usually \"a litany of\"; originally a type of prayer.",
+      "noteTranslations": {
+        "zh-Hant": "常用 a litany of；原指連禱文。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈlɪtəni/",
+      "register": "formal",
+      "collocations": [
+        "a litany of complaints",
+        "a litany of errors"
+      ],
+      "examples": [
+        {
+          "text": "He recited his usual litany of complaints.",
+          "translations": {
+            "zh-Hant": "他又說了一長串老掉牙的抱怨。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.loath.0",
+      "lexemeId": "en.gre.loath",
+      "definition": "very unwilling to do something",
+      "definitionTranslations": {
+        "zh-Hant": "不願意的"
+      },
+      "note": "Always \"loath to do\"; the verb \"loathe\" /loʊð/ means \"hate\".",
+      "noteTranslations": {
+        "zh-Hant": "固定用 loath to do；動詞 loathe 讀 /loʊð/，意為「厭惡」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/loʊθ/",
+      "register": "formal",
+      "collocations": [
+        "be loath to",
+        "loath to admit"
+      ],
+      "examples": [
+        {
+          "text": "He was loath to admit that he was lost.",
+          "translations": {
+            "zh-Hant": "他不願承認自己迷路了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.lugubrious.0",
+      "lexemeId": "en.gre.lugubrious",
+      "definition": "very sad and serious, often in an exaggerated way",
+      "definitionTranslations": {
+        "zh-Hant": "哀傷陰鬱的（常顯得過度）"
+      },
+      "note": "Often slightly comic.",
+      "noteTranslations": {
+        "zh-Hant": "常帶點滑稽意味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ləˈɡuːbriəs/",
+      "register": "formal",
+      "collocations": [
+        "a lugubrious expression",
+        "a lugubrious voice"
+      ],
+      "examples": [
+        {
+          "text": "His lugubrious voice made even good news sound tragic.",
+          "translations": {
+            "zh-Hant": "他哀怨的聲音連好消息都說得像悲劇。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

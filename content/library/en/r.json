@@ -1,0 +1,1830 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.0abbf4fb6768da",
+      "lang": "en",
+      "form": "rudimentary",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 rudimentum（初步）← rudis（粗糙、未加工）。"
+    },
+    {
+      "id": "en.notes.9e64cb981a8aa6",
+      "lang": "en",
+      "form": "resurgent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 re-（再次）+ surgere（升起）。"
+    },
+    {
+      "id": "en.notes.b1736ccda6aa8e",
+      "lang": "en",
+      "form": "reticent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 re-（加強）+ tacere（沉默）。"
+    },
+    {
+      "id": "en.notes.b35853d1d73424",
+      "lang": "en",
+      "form": "recondite",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 re-（回）+ condere（藏放）。"
+    },
+    {
+      "id": "en.notes.fafc53924a741d",
+      "lang": "en",
+      "form": "repudiate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 repudium（離婚、拋棄）。"
+    },
+    {
+      "id": "en.gre.ravenous",
+      "lang": "en",
+      "form": "ravenous",
+      "etymology": "古法文 raviner（掠奪）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rebuke",
+      "lang": "en",
+      "form": "rebuke",
+      "etymology": "古法文 rebuchier（擊退）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.reconcile",
+      "lang": "en",
+      "form": "reconcile",
+      "etymology": "拉丁文 re-（再）+ conciliare（使和好）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.refractory",
+      "lang": "en",
+      "form": "refractory",
+      "etymology": "拉丁文 refringere（折斷、反抗）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.refute",
+      "lang": "en",
+      "form": "refute",
+      "etymology": "拉丁文 refutare（擊退、駁斥）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.reproach",
+      "lang": "en",
+      "form": "reproach",
+      "etymology": "古法文 reprochier（責備）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rescind",
+      "lang": "en",
+      "form": "rescind",
+      "etymology": "拉丁文 re-（回）+ scindere（切斷）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.restive",
+      "lang": "en",
+      "form": "restive",
+      "etymology": "古法文 restif（不肯前進的，形容馬）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.reverent",
+      "lang": "en",
+      "form": "reverent",
+      "etymology": "拉丁文 re-（加強）+ vereri（敬畏）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rustic",
+      "lang": "en",
+      "form": "rustic",
+      "etymology": "拉丁文 rus（鄉村）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.raffish",
+      "lang": "en",
+      "form": "raffish",
+      "etymology": "raff（廢物、下層人，見於 riff-raff）+ -ish。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.raft",
+      "lang": "en",
+      "form": "raft",
+      "etymology": "由 raff（一大堆）轉變而來，和木筏不同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rakish",
+      "lang": "en",
+      "form": "rakish",
+      "etymology": "rake（放蕩子，縮自 rakehell）+ -ish。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rankle",
+      "lang": "en",
+      "form": "rankle",
+      "etymology": "古法文 rancler（化膿）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rash",
+      "lang": "en",
+      "form": "rash",
+      "etymology": "中古英文，和德文 rasch（快速的）同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.redress",
+      "lang": "en",
+      "form": "redress",
+      "etymology": "古法文 redresser（重新扶正）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.relegate",
+      "lang": "en",
+      "form": "relegate",
+      "etymology": "拉丁文 re-（回）+ legare（派遣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.remiss",
+      "lang": "en",
+      "form": "remiss",
+      "etymology": "拉丁文 remittere（放鬆）的分詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.renege",
+      "lang": "en",
+      "form": "renege",
+      "etymology": "拉丁文 re-（加強）+ negare（否認）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.replete",
+      "lang": "en",
+      "form": "replete",
+      "etymology": "拉丁文 re-（加強）+ plere（填滿）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.reprobate",
+      "lang": "en",
+      "form": "reprobate",
+      "etymology": "拉丁文 re-（相反）+ probare（認可）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.reservation",
+      "lang": "en",
+      "form": "reservation",
+      "etymology": "拉丁文 re-（回）+ servare（保留）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.resignation",
+      "lang": "en",
+      "form": "resignation",
+      "etymology": "拉丁文 re-（相反）+ signare（簽署）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.resolve",
+      "lang": "en",
+      "form": "resolve",
+      "etymology": "拉丁文 re-（加強）+ solvere（解開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.respite",
+      "lang": "en",
+      "form": "respite",
+      "etymology": "拉丁文 respectus（回顧），與 respect 同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.retiring",
+      "lang": "en",
+      "form": "retiring",
+      "etymology": "法文 re-（回）+ tirer（拉），即「退縮的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.retract",
+      "lang": "en",
+      "form": "retract",
+      "etymology": "拉丁文 re-（回）+ trahere（拉）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rile",
+      "lang": "en",
+      "form": "rile",
+      "etymology": "由 roil（攪濁）變化而來。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.robust",
+      "lang": "en",
+      "form": "robust",
+      "etymology": "拉丁文 robur（橡木、力量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.raconteur",
+      "lang": "en",
+      "form": "raconteur",
+      "etymology": "法文 raconter（敘述）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.raillery",
+      "lang": "en",
+      "form": "raillery",
+      "etymology": "法文 railler（嘲弄）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rapprochement",
+      "lang": "en",
+      "form": "rapprochement",
+      "etymology": "法文 rapprocher（使靠近）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.rarefied",
+      "lang": "en",
+      "form": "rarefied",
+      "etymology": "拉丁文 rarus（稀疏的）+ facere（使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.recapitulation",
+      "lang": "en",
+      "form": "recapitulation",
+      "etymology": "拉丁文 re-（再）+ capitulum（章節）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.recrimination",
+      "lang": "en",
+      "form": "recrimination",
+      "etymology": "拉丁文 re-（回）+ criminari（指控）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.recrudesce",
+      "lang": "en",
+      "form": "recrudesce",
+      "etymology": "拉丁文 re-（再）+ crudus（生的、流血的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.redoubtable",
+      "lang": "en",
+      "form": "redoubtable",
+      "etymology": "古法文 redouter（畏懼）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.remonstrate",
+      "lang": "en",
+      "form": "remonstrate",
+      "etymology": "拉丁文 re-（加強）+ monstrare（顯示）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.reprisal",
+      "lang": "en",
+      "form": "reprisal",
+      "etymology": "古義大利文 ripresaglia（奪回）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ribald",
+      "lang": "en",
+      "form": "ribald",
+      "etymology": "古法文 ribauld（放蕩的人）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.row",
+      "lang": "en",
+      "form": "row",
+      "etymology": "十八世紀中葉俚語，來源不明；和表示「排」的 row /roʊ/ 不同。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.0abbf4fb6768da.0",
+      "lexemeId": "en.notes.0abbf4fb6768da",
+      "definition": "basic",
+      "definitionTranslations": {
+        "zh-Hant": "基本的、只有初步程度的"
+      },
+      "note": "Usually describes knowledge or skills at a beginner's level.",
+      "noteTranslations": {
+        "zh-Hant": "多形容知識或技能只在入門程度。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌruːdɪˈmentri/",
+      "register": "formal",
+      "collocations": [
+        "rudimentary knowledge",
+        "a rudimentary understanding",
+        "rudimentary skills"
+      ],
+      "examples": [
+        {
+          "text": "Her knowledge is still only rudimentary.",
+          "translations": {
+            "zh-Hant": "她的知識仍然只有初步程度。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.0abbf4fb6768da.1",
+      "lexemeId": "en.notes.0abbf4fb6768da",
+      "definition": "Rudimentary methods, equipment, systems, or body parts are simple and not very well developed.",
+      "definitionTranslations": {
+        "zh-Hant": "（方法、設備、系統或身體部位）簡陋的、尚未發展完全的"
+      },
+      "note": "In biology it describes an organ or limb that is undeveloped; for tools and systems it suggests they are crude.",
+      "noteTranslations": {
+        "zh-Hant": "生物學上指器官或肢體發育不全；形容工具或系統時則指簡陋粗糙。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌruːdɪˈmentri/",
+      "register": "formal",
+      "collocations": [
+        "rudimentary equipment",
+        "rudimentary tools",
+        "a rudimentary organ"
+      ],
+      "examples": [
+        {
+          "text": "Some unusual fish have rudimentary legs.",
+          "translations": {
+            "zh-Hant": "有些特殊的魚類長有發育不全的腳。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9e64cb981a8aa6.0",
+      "lexemeId": "en.notes.9e64cb981a8aa6",
+      "definition": "increasing again, or becoming popular again",
+      "definitionTranslations": {
+        "zh-Hant": "再度增長的、重新流行的"
+      },
+      "note": "Used of movements, economies, diseases or teams that are gaining strength again.",
+      "noteTranslations": {
+        "zh-Hant": "形容重新壯大的運動、經濟、疾病或球隊。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈsɜːrdʒənt/",
+      "register": "formal",
+      "collocations": [
+        "resurgent nationalism",
+        "a resurgent economy",
+        "resurgent interest in"
+      ],
+      "examples": [
+        {
+          "text": "Resurgent interest in vinyl records has saved many small music shops.",
+          "translations": {
+            "zh-Hant": "黑膠唱片重新流行，救了許多小型唱片行。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b1736ccda6aa8e.0",
+      "lexemeId": "en.notes.b1736ccda6aa8e",
+      "definition": "unwilling to speak about your thoughts or feelings",
+      "definitionTranslations": {
+        "zh-Hant": "不願談論自己想法或感受的"
+      },
+      "note": "Often \"reticent about\". Careful writers don't use it to mean simply \"reluctant\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 reticent about；嚴謹的寫作不把它當成 reluctant（不情願的）使用。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈretɪsnt/",
+      "register": "formal",
+      "collocations": [
+        "reticent about",
+        "remain reticent",
+        "a reticent person"
+      ],
+      "examples": [
+        {
+          "text": "He is very reticent about his past.",
+          "translations": {
+            "zh-Hant": "他對自己的過去絕口不提。"
+          }
+        },
+        {
+          "text": "When asked about her father, Helen lost her outward enthusiasm and became rather reticent.",
+          "translations": {
+            "zh-Hant": "被問到父親時，海倫外表的熱情消失了，變得相當寡言。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b35853d1d73424.0",
+      "lexemeId": "en.notes.b35853d1d73424",
+      "definition": "not known about by many people and difficult to understand",
+      "definitionTranslations": {
+        "zh-Hant": "深奧冷僻的、少有人知且難以理解的"
+      },
+      "note": "Adds the idea of being little known to \"difficult\"; used of knowledge, topics and sources.",
+      "noteTranslations": {
+        "zh-Hant": "除了難懂，還強調少有人知；形容知識、主題或文獻。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrekəndaɪt/",
+      "register": "formal",
+      "collocations": [
+        "recondite knowledge",
+        "a recondite subject",
+        "recondite topics"
+      ],
+      "examples": [
+        {
+          "text": "We had to work from material that was both complex and recondite.",
+          "translations": {
+            "zh-Hant": "我們必須根據既複雜又冷僻的資料來研究。"
+          }
+        },
+        {
+          "text": "The professor's lectures were often challenging, delving into recondite topics that expanded students' knowledge.",
+          "translations": {
+            "zh-Hant": "這位教授的課往往很有挑戰性，深入探討能拓展學生知識的深奧主題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.fafc53924a741d.0",
+      "lexemeId": "en.notes.fafc53924a741d",
+      "definition": "to refuse to accept something or someone as true, good, or reasonable",
+      "definitionTranslations": {
+        "zh-Hant": "拒絕接受、否認某事物或某人為真實、正當或合理"
+      },
+      "note": "Stronger than \"reject\" or \"deny\"; often a public, official statement.",
+      "noteTranslations": {
+        "zh-Hant": "比 reject、deny 強烈，常是公開、正式的聲明。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈpjuːdieɪt/",
+      "register": "formal",
+      "collocations": [
+        "repudiate the allegation",
+        "repudiate violence",
+        "publicly repudiate"
+      ],
+      "examples": [
+        {
+          "text": "He repudiated the allegation/charge/claim that he had tried to deceive them.",
+          "translations": {
+            "zh-Hant": "他否認曾試圖欺騙他們的指控。"
+          }
+        },
+        {
+          "text": "I utterly repudiate those remarks.",
+          "translations": {
+            "zh-Hant": "我完全不認同那些言論。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ravenous.0",
+      "lexemeId": "en.gre.ravenous",
+      "definition": "extremely hungry",
+      "definitionTranslations": {
+        "zh-Hant": "餓極了的、狼吞虎嚥的"
+      },
+      "note": "Stronger than \"hungry\", so avoid \"very ravenous\".",
+      "noteTranslations": {
+        "zh-Hant": "語氣已經很強，不說 very ravenous。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrævənəs/",
+      "register": "neutral",
+      "collocations": [
+        "absolutely ravenous",
+        "a ravenous appetite",
+        "ravenous wolves"
+      ],
+      "examples": [
+        {
+          "text": "After the hike we were ravenous and ate everything in the fridge.",
+          "translations": {
+            "zh-Hant": "健行後我們餓壞了，把冰箱裡的東西全吃光。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rebuke.0",
+      "lexemeId": "en.gre.rebuke",
+      "definition": "to criticize someone sharply for something they did",
+      "definitionTranslations": {
+        "zh-Hant": "斥責、指責"
+      },
+      "note": "Also a noun: \"a sharp rebuke\".",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞，例如 a sharp rebuke。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈbjuːk/",
+      "register": "formal",
+      "collocations": [
+        "be rebuked for",
+        "publicly rebuke",
+        "a sharp rebuke"
+      ],
+      "examples": [
+        {
+          "text": "The judge rebuked the lawyer for arriving late.",
+          "translations": {
+            "zh-Hant": "法官斥責律師遲到。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.reconcile.0",
+      "lexemeId": "en.gre.reconcile",
+      "definition": "to make two ideas or facts agree with each other",
+      "definitionTranslations": {
+        "zh-Hant": "使一致、調和"
+      },
+      "note": "Followed by \"with\". It also means to restore friendly relations.",
+      "noteTranslations": {
+        "zh-Hant": "後接 with；也可指「使和解」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈrekənsaɪl/",
+      "register": "formal",
+      "collocations": [
+        "reconcile with",
+        "reconcile differences",
+        "difficult to reconcile"
+      ],
+      "examples": [
+        {
+          "text": "It is hard to reconcile his kind manner with these cruel letters.",
+          "translations": {
+            "zh-Hant": "很難把他和善的態度和這些殘酷的信聯想在一起。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.refractory.0",
+      "lexemeId": "en.gre.refractory",
+      "definition": "stubborn and difficult to control or treat",
+      "definitionTranslations": {
+        "zh-Hant": "難以管束的；（疾病）難治的"
+      },
+      "note": "In medicine it means \"not responding to treatment\".",
+      "noteTranslations": {
+        "zh-Hant": "醫學上指對治療沒有反應。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈfræktəri/",
+      "register": "formal",
+      "collocations": [
+        "a refractory child",
+        "refractory to treatment",
+        "a refractory patient"
+      ],
+      "examples": [
+        {
+          "text": "Even the calmest trainer could not manage the refractory mule.",
+          "translations": {
+            "zh-Hant": "連最冷靜的馴獸師也管不住那頭倔強的騾子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.refute.0",
+      "lexemeId": "en.gre.refute",
+      "definition": "to prove that something is wrong",
+      "definitionTranslations": {
+        "zh-Hant": "駁倒、反駁（證明為誤）"
+      },
+      "note": "Strictly requires proof; \"deny\" and \"reject\" do not.",
+      "noteTranslations": {
+        "zh-Hant": "嚴格來說需要證據；deny、reject 則不一定。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈfjuːt/",
+      "register": "formal",
+      "collocations": [
+        "refute a claim",
+        "refute an argument",
+        "refute the allegation"
+      ],
+      "examples": [
+        {
+          "text": "A single counterexample is enough to refute the theory.",
+          "translations": {
+            "zh-Hant": "一個反例就足以推翻這個理論。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.reproach.0",
+      "lexemeId": "en.gre.reproach",
+      "definition": "to tell someone, with disappointment, that they have done wrong",
+      "definitionTranslations": {
+        "zh-Hant": "（失望地）責備"
+      },
+      "note": "Also a noun: \"beyond reproach\" means faultless.",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞，beyond reproach 指無可指責。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈproʊtʃ/",
+      "register": "formal",
+      "collocations": [
+        "reproach oneself",
+        "reproach someone for",
+        "beyond reproach"
+      ],
+      "examples": [
+        {
+          "text": "You have nothing to reproach yourself for; you did all you could.",
+          "translations": {
+            "zh-Hant": "你沒什麼好自責的，你已經盡力了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rescind.0",
+      "lexemeId": "en.gre.rescind",
+      "definition": "to cancel a law, order or agreement officially",
+      "definitionTranslations": {
+        "zh-Hant": "廢除、撤銷"
+      },
+      "note": "The object is official: an offer, order or law.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是正式事物，例如 offer、order、law。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈsɪnd/",
+      "register": "formal",
+      "collocations": [
+        "rescind an offer",
+        "rescind an order",
+        "rescind a law"
+      ],
+      "examples": [
+        {
+          "text": "The university rescinded his offer after learning of the forged letter.",
+          "translations": {
+            "zh-Hant": "大學得知信件是偽造的後，撤銷了他的錄取資格。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.restive.0",
+      "lexemeId": "en.gre.restive",
+      "definition": "impatient and hard to control because of boredom or dissatisfaction",
+      "definitionTranslations": {
+        "zh-Hant": "焦躁不安的、難以控制的"
+      },
+      "note": "It does not mean \"restful\"; it is nearly the opposite.",
+      "noteTranslations": {
+        "zh-Hant": "意思不是 restful（悠閒的），而且幾乎相反。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrestɪv/",
+      "register": "formal",
+      "collocations": [
+        "a restive crowd",
+        "grow restive",
+        "restive voters"
+      ],
+      "examples": [
+        {
+          "text": "The crowd grew restive as the delay stretched into a third hour.",
+          "translations": {
+            "zh-Hant": "延誤進入第三個小時，群眾開始躁動。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.reverent.0",
+      "lexemeId": "en.gre.reverent",
+      "definition": "showing deep respect",
+      "definitionTranslations": {
+        "zh-Hant": "恭敬虔誠的"
+      },
+      "note": "The opposite is \"irreverent\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 irreverent（不敬的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrevərənt/",
+      "register": "formal",
+      "collocations": [
+        "a reverent silence",
+        "a reverent tone",
+        "reverent toward"
+      ],
+      "examples": [
+        {
+          "text": "Visitors stood in reverent silence before the tomb.",
+          "translations": {
+            "zh-Hant": "訪客在墓前恭敬地靜默站立。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rustic.0",
+      "lexemeId": "en.gre.rustic",
+      "definition": "simple and typical of the countryside",
+      "definitionTranslations": {
+        "zh-Hant": "鄉村風味的、質樸的"
+      },
+      "note": "Usually approving of places and furniture; of people it may imply \"unsophisticated\".",
+      "noteTranslations": {
+        "zh-Hant": "形容地方或家具多為褒義；形容人時可能暗示粗俗。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrʌstɪk/",
+      "register": "neutral",
+      "collocations": [
+        "rustic charm",
+        "a rustic cottage",
+        "rustic furniture"
+      ],
+      "examples": [
+        {
+          "text": "The inn has kept its rustic charm, with stone floors and wooden beams.",
+          "translations": {
+            "zh-Hant": "這間旅館保有鄉村風情，有石板地和木樑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.raffish.0",
+      "lexemeId": "en.gre.raffish",
+      "definition": "not very respectable, but in an attractive way",
+      "definitionTranslations": {
+        "zh-Hant": "放蕩不羈（而有魅力）的"
+      },
+      "note": "Similar to \"rakish\", with a scruffier image.",
+      "noteTranslations": {
+        "zh-Hant": "接近 rakish，但形象較不修邊幅。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈræfɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "raffish charm",
+        "a raffish air",
+        "a raffish neighborhood"
+      ],
+      "examples": [
+        {
+          "text": "With his scarf and old hat, he had a raffish charm.",
+          "translations": {
+            "zh-Hant": "他圍著圍巾、戴著舊帽，有種不羈的魅力。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.raft.0",
+      "lexemeId": "en.gre.raft",
+      "definition": "a large number or amount",
+      "definitionTranslations": {
+        "zh-Hant": "大量、許多"
+      },
+      "note": "Always \"a raft of\" plus a plural noun.",
+      "noteTranslations": {
+        "zh-Hant": "固定用 a raft of 加複數名詞。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ræft/",
+      "register": "informal",
+      "collocations": [
+        "a raft of measures",
+        "a whole raft of",
+        "a raft of proposals"
+      ],
+      "examples": [
+        {
+          "text": "The minister announced a raft of new measures.",
+          "translations": {
+            "zh-Hant": "部長宣布了一系列新措施。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rakish.0",
+      "lexemeId": "en.gre.rakish",
+      "definition": "stylish and confident in a slightly disreputable way",
+      "definitionTranslations": {
+        "zh-Hant": "瀟灑不羈的、放蕩而有型的"
+      },
+      "note": "\"At a rakish angle\" describes a tilted hat.",
+      "noteTranslations": {
+        "zh-Hant": "at a rakish angle 形容帽子歪戴的帥氣樣子。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈreɪkɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "at a rakish angle",
+        "a rakish grin",
+        "rakish good looks"
+      ],
+      "examples": [
+        {
+          "text": "He wore his hat at a rakish angle.",
+          "translations": {
+            "zh-Hant": "他把帽子帥氣地歪戴著。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rankle.0",
+      "lexemeId": "en.gre.rankle",
+      "definition": "to continue to cause anger or bitterness",
+      "definitionTranslations": {
+        "zh-Hant": "使耿耿於懷、使怨恨難消"
+      },
+      "note": "The memory or event is the subject.",
+      "noteTranslations": {
+        "zh-Hant": "主詞是記憶或事件。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈræŋkl/",
+      "register": "formal",
+      "collocations": [
+        "still rankle",
+        "rankle with someone"
+      ],
+      "examples": [
+        {
+          "text": "The insult still rankled years later.",
+          "translations": {
+            "zh-Hant": "多年後，那次羞辱仍讓人耿耿於懷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rash.0",
+      "lexemeId": "en.gre.rash",
+      "definition": "done too quickly, without thinking of the result",
+      "definitionTranslations": {
+        "zh-Hant": "輕率的、魯莽的"
+      },
+      "note": "Common with \"decision\", \"promise\" and \"act\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 decision、promise、act。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ræʃ/",
+      "register": "neutral",
+      "collocations": [
+        "a rash decision",
+        "a rash promise",
+        "don't do anything rash"
+      ],
+      "examples": [
+        {
+          "text": "Sleep on it before you make a rash decision.",
+          "translations": {
+            "zh-Hant": "先睡一覺再說，別倉促做決定。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.redress.0",
+      "lexemeId": "en.gre.redress",
+      "definition": "something done or paid to correct a wrong",
+      "definitionTranslations": {
+        "zh-Hant": "補償、糾正"
+      },
+      "note": "The verb is stressed on the second syllable: /rɪˈdres/.",
+      "noteTranslations": {
+        "zh-Hant": "動詞重音在第二音節：/rɪˈdres/。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈriːdres/",
+      "register": "formal",
+      "collocations": [
+        "seek redress",
+        "legal redress",
+        "redress for"
+      ],
+      "examples": [
+        {
+          "text": "The workers sought redress for years of unpaid overtime.",
+          "translations": {
+            "zh-Hant": "工人為多年未付的加班費尋求補償。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.relegate.0",
+      "lexemeId": "en.gre.relegate",
+      "definition": "to move someone or something to a less important position",
+      "definitionTranslations": {
+        "zh-Hant": "使降級、貶至"
+      },
+      "note": "Followed by \"to\"; in British sport, to move down a division.",
+      "noteTranslations": {
+        "zh-Hant": "後接 to；英國運動用語指降級。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈrelɪɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "be relegated to",
+        "relegate to second place"
+      ],
+      "examples": [
+        {
+          "text": "The old sofa was relegated to the garage.",
+          "translations": {
+            "zh-Hant": "舊沙發被打入車庫。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.remiss.0",
+      "lexemeId": "en.gre.remiss",
+      "definition": "careless about doing one's duty",
+      "definitionTranslations": {
+        "zh-Hant": "疏忽職守的、怠慢的"
+      },
+      "note": "Not used before a noun: \"it would be remiss of me not to\".",
+      "noteTranslations": {
+        "zh-Hant": "不放在名詞前，例如 it would be remiss of me not to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈmɪs/",
+      "register": "formal",
+      "collocations": [
+        "be remiss in",
+        "it would be remiss of me"
+      ],
+      "examples": [
+        {
+          "text": "I would be remiss if I did not thank the volunteers.",
+          "translations": {
+            "zh-Hant": "如果沒有感謝志工，就是我的疏忽。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.renege.0",
+      "lexemeId": "en.gre.renege",
+      "definition": "to fail to keep a promise or agreement",
+      "definitionTranslations": {
+        "zh-Hant": "食言、違約"
+      },
+      "note": "Followed by \"on\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈneɡ/",
+      "register": "formal",
+      "collocations": [
+        "renege on a promise",
+        "renege on a deal"
+      ],
+      "examples": [
+        {
+          "text": "The company reneged on its promise to rebuild the school.",
+          "translations": {
+            "zh-Hant": "公司違背了重建學校的承諾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.replete.0",
+      "lexemeId": "en.gre.replete",
+      "definition": "filled or well supplied with something",
+      "definitionTranslations": {
+        "zh-Hant": "充滿的、裝滿的"
+      },
+      "note": "Followed by \"with\"; it does not mean \"complete\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 with；不等於 complete。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈpliːt/",
+      "register": "formal",
+      "collocations": [
+        "replete with"
+      ],
+      "examples": [
+        {
+          "text": "The guidebook is replete with maps and photographs.",
+          "translations": {
+            "zh-Hant": "這本旅遊指南有豐富的地圖和照片。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.reprobate.0",
+      "lexemeId": "en.gre.reprobate",
+      "definition": "a person of bad character",
+      "definitionTranslations": {
+        "zh-Hant": "墮落的人、浪蕩子"
+      },
+      "note": "Often used humorously today.",
+      "noteTranslations": {
+        "zh-Hant": "現在常帶幽默。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈreprəbeɪt/",
+      "register": "formal",
+      "collocations": [
+        "an old reprobate",
+        "a drunken reprobate"
+      ],
+      "examples": [
+        {
+          "text": "The old reprobate had gambled away three fortunes.",
+          "translations": {
+            "zh-Hant": "那個老浪子已經賭掉了三筆財產。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.reservation.0",
+      "lexemeId": "en.gre.reservation",
+      "definition": "a doubt that stops one from fully accepting something",
+      "definitionTranslations": {
+        "zh-Hant": "保留態度、疑慮"
+      },
+      "note": "Usually plural: \"have reservations about\"; \"without reservation\" means completely.",
+      "noteTranslations": {
+        "zh-Hant": "常用複數 have reservations about；without reservation 指毫無保留。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌrezərˈveɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "have reservations about",
+        "without reservation",
+        "serious reservations"
+      ],
+      "examples": [
+        {
+          "text": "I have serious reservations about the cost.",
+          "translations": {
+            "zh-Hant": "我對費用很有疑慮。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.resignation.0",
+      "lexemeId": "en.gre.resignation",
+      "definition": "calm acceptance of something unpleasant that cannot be changed",
+      "definitionTranslations": {
+        "zh-Hant": "認命、聽天由命"
+      },
+      "note": "More commonly it means leaving a job.",
+      "noteTranslations": {
+        "zh-Hant": "更常見的意思是「辭職」。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌrezɪɡˈneɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "with resignation",
+        "a sigh of resignation",
+        "a look of resignation"
+      ],
+      "examples": [
+        {
+          "text": "He accepted the verdict with quiet resignation.",
+          "translations": {
+            "zh-Hant": "他默默認命地接受了判決。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.resolve.0",
+      "lexemeId": "en.gre.resolve",
+      "definition": "to find an answer to a problem, or decide firmly",
+      "definitionTranslations": {
+        "zh-Hant": "解決；下定決心"
+      },
+      "note": "As a noun it means strong determination.",
+      "noteTranslations": {
+        "zh-Hant": "當名詞指「決心」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈzɑːlv/",
+      "register": "formal",
+      "collocations": [
+        "resolve a dispute",
+        "resolve to do",
+        "resolve a conflict"
+      ],
+      "examples": [
+        {
+          "text": "The neighbors resolved their dispute without lawyers.",
+          "translations": {
+            "zh-Hant": "鄰居們沒有請律師就解決了糾紛。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.respite.0",
+      "lexemeId": "en.gre.respite",
+      "definition": "a short rest from something difficult",
+      "definitionTranslations": {
+        "zh-Hant": "短暫的休息、喘息"
+      },
+      "note": "Followed by \"from\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 from。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈrespɪt/",
+      "register": "formal",
+      "collocations": [
+        "a brief respite",
+        "respite from",
+        "without respite"
+      ],
+      "examples": [
+        {
+          "text": "The rain brought a brief respite from the heat.",
+          "translations": {
+            "zh-Hant": "這場雨讓人暫時擺脫暑熱。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.retiring.0",
+      "lexemeId": "en.gre.retiring",
+      "definition": "shy and avoiding other people",
+      "definitionTranslations": {
+        "zh-Hant": "害羞內向的、不愛與人來往的"
+      },
+      "note": "Often paired: \"shy and retiring\".",
+      "noteTranslations": {
+        "zh-Hant": "常連用為 shy and retiring。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈtaɪərɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "shy and retiring",
+        "a retiring nature"
+      ],
+      "examples": [
+        {
+          "text": "Shy and retiring, he hated giving speeches.",
+          "translations": {
+            "zh-Hant": "他害羞內向，討厭演講。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.retract.0",
+      "lexemeId": "en.gre.retract",
+      "definition": "to withdraw a statement; to pull something back in",
+      "definitionTranslations": {
+        "zh-Hant": "撤回（言論）；縮回"
+      },
+      "note": "Newspapers \"retract\" false stories.",
+      "noteTranslations": {
+        "zh-Hant": "報紙會 retract 不實報導。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈtrækt/",
+      "register": "formal",
+      "collocations": [
+        "retract a statement",
+        "retract a claim",
+        "retract its claws"
+      ],
+      "examples": [
+        {
+          "text": "The paper was forced to retract the story.",
+          "translations": {
+            "zh-Hant": "那家報紙被迫撤回報導。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rile.0",
+      "lexemeId": "en.gre.rile",
+      "definition": "to make someone angry",
+      "definitionTranslations": {
+        "zh-Hant": "惹惱、激怒"
+      },
+      "note": "Often \"rile someone up\" in US English.",
+      "noteTranslations": {
+        "zh-Hant": "美式常說 rile someone up。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/raɪl/",
+      "register": "informal",
+      "collocations": [
+        "rile someone up",
+        "get riled"
+      ],
+      "examples": [
+        {
+          "text": "Nothing riles him more than being kept waiting.",
+          "translations": {
+            "zh-Hant": "沒有什麼比讓他久等更惹惱他。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.robust.0",
+      "lexemeId": "en.gre.robust",
+      "definition": "strong, healthy or unlikely to fail",
+      "definitionTranslations": {
+        "zh-Hant": "強健的、穩固的"
+      },
+      "note": "Of health, economies, evidence and systems.",
+      "noteTranslations": {
+        "zh-Hant": "可形容健康、經濟、證據或系統。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/roʊˈbʌst/",
+      "register": "formal",
+      "collocations": [
+        "a robust economy",
+        "robust health",
+        "robust evidence"
+      ],
+      "examples": [
+        {
+          "text": "At ninety, she is still in robust health.",
+          "translations": {
+            "zh-Hant": "她九十歲了，身體依然硬朗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.raconteur.0",
+      "lexemeId": "en.gre.raconteur",
+      "definition": "a person who tells amusing stories well",
+      "definitionTranslations": {
+        "zh-Hant": "善於說故事的人"
+      },
+      "note": "Approving.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌrækɑːnˈtɜːr/",
+      "register": "formal",
+      "collocations": [
+        "a gifted raconteur",
+        "a brilliant raconteur"
+      ],
+      "examples": [
+        {
+          "text": "A gifted raconteur, he kept the table laughing all night.",
+          "translations": {
+            "zh-Hant": "他很會說故事，整晚逗得全桌大笑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.raillery.0",
+      "lexemeId": "en.gre.raillery",
+      "definition": "friendly teasing",
+      "definitionTranslations": {
+        "zh-Hant": "善意的玩笑、打趣"
+      },
+      "note": "Uncountable; good-natured, unlike \"ridicule\".",
+      "noteTranslations": {
+        "zh-Hant": "不可數，是善意的，和 ridicule 不同。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈreɪləri/",
+      "register": "formal",
+      "collocations": [
+        "good-natured raillery",
+        "friendly raillery"
+      ],
+      "examples": [
+        {
+          "text": "The brothers' raillery hid a deep affection.",
+          "translations": {
+            "zh-Hant": "兄弟間的打趣藏著深厚的感情。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rapprochement.0",
+      "lexemeId": "en.gre.rapprochement",
+      "definition": "the return of friendly relations between countries or groups",
+      "definitionTranslations": {
+        "zh-Hant": "（國家或團體間）恢復友好關係"
+      },
+      "note": "Often diplomatic; followed by \"between\" or \"with\".",
+      "noteTranslations": {
+        "zh-Hant": "多用於外交，後接 between 或 with。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌræproʊʃˈmɑːn/",
+      "register": "formal",
+      "collocations": [
+        "a rapprochement between",
+        "seek a rapprochement with"
+      ],
+      "examples": [
+        {
+          "text": "The visit led to a rapprochement between the two rivals.",
+          "translations": {
+            "zh-Hant": "那次訪問促成兩個對手恢復友好關係。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.rarefied.0",
+      "lexemeId": "en.gre.rarefied",
+      "definition": "limited to a small, special group; (of air) thin",
+      "definitionTranslations": {
+        "zh-Hant": "曲高和寡的、只屬於少數人的；（空氣）稀薄的"
+      },
+      "note": "Often \"the rarefied world/atmosphere of\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 the rarefied world／atmosphere of。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrerɪfaɪd/",
+      "register": "formal",
+      "collocations": [
+        "a rarefied atmosphere",
+        "the rarefied world of",
+        "rarefied air"
+      ],
+      "examples": [
+        {
+          "text": "He felt lost in the rarefied world of fine art auctions.",
+          "translations": {
+            "zh-Hant": "他在曲高和寡的藝術品拍賣圈裡感到格格不入。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.recapitulation.0",
+      "lexemeId": "en.gre.recapitulation",
+      "definition": "a short repetition of the main points",
+      "definitionTranslations": {
+        "zh-Hant": "摘要重述、重點回顧"
+      },
+      "note": "Informally shortened to \"recap\".",
+      "noteTranslations": {
+        "zh-Hant": "口語縮為 recap。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌriːkəpɪtʃuˈleɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "a brief recapitulation",
+        "a recapitulation of"
+      ],
+      "examples": [
+        {
+          "text": "The lecture ended with a brief recapitulation of the main points.",
+          "translations": {
+            "zh-Hant": "講課最後簡短回顧了重點。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.recrimination.0",
+      "lexemeId": "en.gre.recrimination",
+      "definition": "the act of blaming someone who is blaming you",
+      "definitionTranslations": {
+        "zh-Hant": "互相指責、反控"
+      },
+      "note": "Usually plural: \"bitter recriminations\".",
+      "noteTranslations": {
+        "zh-Hant": "常用複數，例如 bitter recriminations。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/rɪˌkrɪmɪˈneɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "bitter recriminations",
+        "mutual recrimination"
+      ],
+      "examples": [
+        {
+          "text": "The defeat was followed by bitter recriminations.",
+          "translations": {
+            "zh-Hant": "落敗後是一連串激烈的互相指責。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.recrudesce.0",
+      "lexemeId": "en.gre.recrudesce",
+      "definition": "(of something bad) to break out again",
+      "definitionTranslations": {
+        "zh-Hant": "（疾病或壞事）復發、再起"
+      },
+      "note": "Rare; the noun is \"recrudescence\".",
+      "noteTranslations": {
+        "zh-Hant": "少見；名詞是 recrudescence。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌriːkruːˈdes/",
+      "register": "formal",
+      "collocations": [
+        "the disease recrudesced"
+      ],
+      "examples": [
+        {
+          "text": "The fever recrudesced after a month of good health.",
+          "translations": {
+            "zh-Hant": "健康了一個月後，發燒又復發。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.redoubtable.0",
+      "lexemeId": "en.gre.redoubtable",
+      "definition": "causing fear and respect",
+      "definitionTranslations": {
+        "zh-Hant": "令人敬畏的、不可小覷的"
+      },
+      "note": "Often of opponents; no link to \"doubt\" in meaning.",
+      "noteTranslations": {
+        "zh-Hant": "常形容對手；意思與 doubt（懷疑）無關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈdaʊtəbl/",
+      "register": "formal",
+      "collocations": [
+        "a redoubtable opponent",
+        "a redoubtable woman"
+      ],
+      "examples": [
+        {
+          "text": "She was a redoubtable opponent in any debate.",
+          "translations": {
+            "zh-Hant": "在任何辯論中，她都是令人敬畏的對手。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.remonstrate.0",
+      "lexemeId": "en.gre.remonstrate",
+      "definition": "to complain or argue against something, trying to persuade",
+      "definitionTranslations": {
+        "zh-Hant": "抗議、規勸"
+      },
+      "note": "Pattern: \"remonstrate with someone about\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 remonstrate with someone about。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/rɪˈmɑːnstreɪt/",
+      "register": "formal",
+      "collocations": [
+        "remonstrate with",
+        "remonstrate about"
+      ],
+      "examples": [
+        {
+          "text": "He remonstrated with the driver about his speed.",
+          "translations": {
+            "zh-Hant": "他勸說司機別開那麼快。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.reprisal.0",
+      "lexemeId": "en.gre.reprisal",
+      "definition": "an act of revenge, especially in war or politics",
+      "definitionTranslations": {
+        "zh-Hant": "報復（行動）"
+      },
+      "note": "\"In reprisal for\", \"fear of reprisals\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 in reprisal for、fear of reprisals。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/rɪˈpraɪzl/",
+      "register": "formal",
+      "collocations": [
+        "fear of reprisals",
+        "in reprisal for",
+        "reprisal attacks"
+      ],
+      "examples": [
+        {
+          "text": "Witnesses stayed silent for fear of reprisals.",
+          "translations": {
+            "zh-Hant": "證人怕遭報復而保持沉默。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ribald.0",
+      "lexemeId": "en.gre.ribald",
+      "definition": "funny in a rude way about sex",
+      "definitionTranslations": {
+        "zh-Hant": "（言語）粗俗逗趣的、下流的"
+      },
+      "note": "Of jokes, songs and laughter.",
+      "noteTranslations": {
+        "zh-Hant": "形容笑話、歌曲或笑聲。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈrɪbld/",
+      "register": "formal",
+      "collocations": [
+        "ribald jokes",
+        "ribald humor",
+        "ribald songs"
+      ],
+      "examples": [
+        {
+          "text": "The sailors sang ribald songs until dawn.",
+          "translations": {
+            "zh-Hant": "水手們唱粗俗的歌唱到天亮。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.row.0",
+      "lexemeId": "en.gre.row",
+      "definition": "a noisy argument or serious public disagreement",
+      "definitionTranslations": {
+        "zh-Hant": "爭吵、激烈的爭議"
+      },
+      "note": "Chiefly British; rhymes with \"cow\".",
+      "noteTranslations": {
+        "zh-Hant": "多為英式用法，和 cow 押韻。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/raʊ/",
+      "register": "informal",
+      "collocations": [
+        "have a row",
+        "a row over",
+        "a blazing row"
+      ],
+      "examples": [
+        {
+          "text": "The neighbors had a blazing row about the fence.",
+          "translations": {
+            "zh-Hant": "鄰居為了圍籬大吵一架。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

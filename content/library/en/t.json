@@ -1,0 +1,1626 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.37491584d54c6a",
+      "lang": "en",
+      "form": "taciturn",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 tacere（沉默）→ taciturnus。"
+    },
+    {
+      "id": "en.notes.6e0e6c8f020c09",
+      "lang": "en",
+      "form": "treacherous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 trechier（欺騙），與 trick 同源。"
+    },
+    {
+      "id": "en.notes.9ce387e90c3c72",
+      "lang": "en",
+      "form": "tortuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 torquere（扭轉）→ tortus（彎曲）。"
+    },
+    {
+      "id": "en.notes.b4777d6413ab22",
+      "lang": "en",
+      "form": "torpor",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 torpere（麻木、遲鈍）。"
+    },
+    {
+      "id": "en.gre.tantamount",
+      "lang": "en",
+      "form": "tantamount",
+      "etymology": "盎格魯法文 tant amunter（總數相等）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.temperance",
+      "lang": "en",
+      "form": "temperance",
+      "etymology": "拉丁文 temperare（節制、調和）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tempered",
+      "lang": "en",
+      "form": "tempered",
+      "etymology": "拉丁文 temperare（調和、混合）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tenacious",
+      "lang": "en",
+      "form": "tenacious",
+      "etymology": "拉丁文 tenere（握持）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.timorous",
+      "lang": "en",
+      "form": "timorous",
+      "etymology": "拉丁文 timor（恐懼）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tractable",
+      "lang": "en",
+      "form": "tractable",
+      "etymology": "拉丁文 tractare（處理）← trahere（拉）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.transient",
+      "lang": "en",
+      "form": "transient",
+      "etymology": "拉丁文 trans-（越過）+ ire（走）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.travesty",
+      "lang": "en",
+      "form": "travesty",
+      "etymology": "義大利文 travestire（變裝）：tra-（跨）+ vestire（穿衣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.trite",
+      "lang": "en",
+      "form": "trite",
+      "etymology": "拉丁文 terere（磨擦）的分詞 tritus（磨損的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.truncate",
+      "lang": "en",
+      "form": "truncate",
+      "etymology": "拉丁文 truncare（砍去、使殘缺）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tact",
+      "lang": "en",
+      "form": "tact",
+      "etymology": "拉丁文 tangere（觸摸）→ tactus（觸覺）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tarnish",
+      "lang": "en",
+      "form": "tarnish",
+      "etymology": "古法文 terne（暗淡的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tawdry",
+      "lang": "en",
+      "form": "tawdry",
+      "etymology": "縮自 Saint Audrey's lace（聖奧黛麗市集賣的廉價蕾絲）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.taxing",
+      "lang": "en",
+      "form": "taxing",
+      "etymology": "拉丁文 taxare（評估、課稅），引申為「加重負擔」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.telling",
+      "lang": "en",
+      "form": "telling",
+      "etymology": "tell（顯示、有效果）+ -ing。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.telltale",
+      "lang": "en",
+      "form": "telltale",
+      "etymology": "tell（說出）+ tale（故事），即「洩密的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tender",
+      "lang": "en",
+      "form": "tender",
+      "etymology": "拉丁文 tendere（伸展、遞出）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.thoroughgoing",
+      "lang": "en",
+      "form": "thoroughgoing",
+      "etymology": "thorough（徹底的）+ going（進行）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.thrifty",
+      "lang": "en",
+      "form": "thrifty",
+      "etymology": "thrift（節儉）+ -y，與 thrive（興旺）同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.thwart",
+      "lang": "en",
+      "form": "thwart",
+      "etymology": "古諾斯文 thvert（橫越），即「橫擋」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tirade",
+      "lang": "en",
+      "form": "tirade",
+      "etymology": "義大利文 tirata（連發）← tirare（拉、射）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tout",
+      "lang": "en",
+      "form": "tout",
+      "etymology": "中古英文 tuten（窺視），引申為招攬客人。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.transitory",
+      "lang": "en",
+      "form": "transitory",
+      "etymology": "拉丁文 transire（經過）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.travail",
+      "lang": "en",
+      "form": "travail",
+      "etymology": "拉丁文 trepalium（三根木樁的刑具）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tribulation",
+      "lang": "en",
+      "form": "tribulation",
+      "etymology": "拉丁文 tribulum（打穀板），引申為壓迫。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tumult",
+      "lang": "en",
+      "form": "tumult",
+      "etymology": "拉丁文 tumere（膨脹）→ tumultus（騷動）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.temerity",
+      "lang": "en",
+      "form": "temerity",
+      "etymology": "拉丁文 temere（輕率地、盲目地）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tempestuous",
+      "lang": "en",
+      "form": "tempestuous",
+      "etymology": "拉丁文 tempestas（暴風雨）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tendentious",
+      "lang": "en",
+      "form": "tendentious",
+      "etymology": "拉丁文 tendere（伸展、傾向）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.transmute",
+      "lang": "en",
+      "form": "transmute",
+      "etymology": "拉丁文 trans-（轉換）+ mutare（改變）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.trenchant",
+      "lang": "en",
+      "form": "trenchant",
+      "etymology": "古法文 trenchier（切割）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.truculence",
+      "lang": "en",
+      "form": "truculence",
+      "etymology": "拉丁文 truculentus（凶猛的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.truculent",
+      "lang": "en",
+      "form": "truculent",
+      "etymology": "拉丁文 trux（凶猛的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.turgid",
+      "lang": "en",
+      "form": "turgid",
+      "etymology": "拉丁文 turgere（腫脹）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.turpitude",
+      "lang": "en",
+      "form": "turpitude",
+      "etymology": "拉丁文 turpis（卑鄙的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.tyro",
+      "lang": "en",
+      "form": "tyro",
+      "etymology": "拉丁文 tiro（新兵）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.37491584d54c6a.0",
+      "lexemeId": "en.notes.37491584d54c6a",
+      "definition": "tending not to speak much",
+      "definitionTranslations": {
+        "zh-Hant": "沉默寡言的、不太愛說話的"
+      },
+      "note": "Describes a person's habitual character, whereas \"silent\" describes a moment.",
+      "noteTranslations": {
+        "zh-Hant": "形容一個人一貫的性格；silent 則可以只指當下不說話。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtæsɪtɜːrn/",
+      "register": "formal",
+      "collocations": [
+        "a taciturn man",
+        "taciturn by nature",
+        "taciturn and reserved"
+      ],
+      "examples": [
+        {
+          "text": "He's a reserved, taciturn person.",
+          "translations": {
+            "zh-Hant": "他是個拘謹、沉默寡言的人。"
+          }
+        },
+        {
+          "text": "While the CEO enthusiastically shares his plans and agenda with all who will listen, the CFO is far more taciturn, rarely revealing his perspective.",
+          "translations": {
+            "zh-Hant": "執行長熱切地和所有願意聽的人分享計畫，財務長則沉默得多，很少透露自己的看法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6e0e6c8f020c09.0",
+      "lexemeId": "en.notes.6e0e6c8f020c09",
+      "definition": "If the ground or sea is treacherous, it is extremely dangerous, especially because of bad weather conditions.",
+      "definitionTranslations": {
+        "zh-Hant": "（地面或海面）極為危險的，尤指因惡劣天候造成的"
+      },
+      "note": "Suggests hidden danger: the surface may look safer than it is.",
+      "noteTranslations": {
+        "zh-Hant": "暗示潛藏的危險，表面看起來可能比實際安全。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtretʃərəs/",
+      "register": "neutral",
+      "collocations": [
+        "treacherous conditions",
+        "treacherous roads",
+        "treacherous waters"
+      ],
+      "examples": [
+        {
+          "text": "Black ice made the mountain road treacherous, and several cars slid off it.",
+          "translations": {
+            "zh-Hant": "路面的透明薄冰讓山路變得極為危險，好幾輛車滑出路面。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6e0e6c8f020c09.1",
+      "lexemeId": "en.notes.6e0e6c8f020c09",
+      "definition": "A person who is treacherous deceives someone who trusts them, or has no loyalty.",
+      "definitionTranslations": {
+        "zh-Hant": "（人）背信棄義的、欺騙信任自己的人的"
+      },
+      "note": "Strongly disapproving; the noun is \"treachery\".",
+      "noteTranslations": {
+        "zh-Hant": "貶義很重，名詞是 treachery。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtretʃərəs/",
+      "register": "formal",
+      "collocations": [
+        "a treacherous friend",
+        "a treacherous plot",
+        "treacherous behavior"
+      ],
+      "examples": [
+        {
+          "text": "The treacherous adviser sold the king's battle plans to his enemies.",
+          "translations": {
+            "zh-Hant": "那個背信棄義的顧問把國王的作戰計畫賣給了敵人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9ce387e90c3c72.0",
+      "lexemeId": "en.notes.9ce387e90c3c72",
+      "definition": "with many turns and changes of direction; not direct or simple",
+      "definitionTranslations": {
+        "zh-Hant": "蜿蜒曲折的；迂迴複雜、不直接的"
+      },
+      "note": "Don't confuse it with \"torturous\" (causing great pain). It works for both roads and reasoning.",
+      "noteTranslations": {
+        "zh-Hant": "別和 torturous（折磨人的）搞混；道路和論證都可以用。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtɔːrtʃuəs/",
+      "register": "formal",
+      "collocations": [
+        "a tortuous road",
+        "a tortuous process",
+        "tortuous logic"
+      ],
+      "examples": [
+        {
+          "text": "Because the logic behind McMahon's side of the debate was so tortuous, his audience came out either completely confused or, worse, feeling they'd been tricked.",
+          "translations": {
+            "zh-Hant": "麥馬洪在辯論中的邏輯太過迂迴，聽眾不是完全摸不著頭緒，就是更糟，覺得自己被騙了。"
+          }
+        },
+        {
+          "text": "He took a tortuous route through back streets.",
+          "translations": {
+            "zh-Hant": "他走了一條穿過後街小巷的曲折路線。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b4777d6413ab22.0",
+      "lexemeId": "en.notes.b4777d6413ab22",
+      "definition": "the state of not being active and having no energy or enthusiasm",
+      "definitionTranslations": {
+        "zh-Hant": "遲鈍倦怠、缺乏活力或熱情的狀態"
+      },
+      "note": "Stronger than \"tiredness\"; suggests heaviness of both mind and body.",
+      "noteTranslations": {
+        "zh-Hant": "比 tiredness 強烈，指身心都沉重遲緩。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtɔːrpər/",
+      "register": "formal",
+      "collocations": [
+        "sink into torpor",
+        "a feeling of torpor",
+        "intellectual torpor"
+      ],
+      "examples": [
+        {
+          "text": "After a heavy meal, a feeling of torpor often sets in, making it difficult to stay awake.",
+          "translations": {
+            "zh-Hant": "吃完大餐後常會昏沉倦怠，很難保持清醒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b4777d6413ab22.1",
+      "lexemeId": "en.notes.b4777d6413ab22",
+      "definition": "the state of reduced activity that some animals experience during the winter",
+      "definitionTranslations": {
+        "zh-Hant": "（某些動物冬季的）蟄伏狀態、活動力降低的狀態"
+      },
+      "note": "A biology term: similar to hibernation, but it can last only a few hours.",
+      "noteTranslations": {
+        "zh-Hant": "生物學用語，類似冬眠，但可以只持續幾個小時。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtɔːrpər/",
+      "register": "formal",
+      "collocations": [
+        "a state of torpor",
+        "enter torpor",
+        "daily torpor"
+      ],
+      "examples": [
+        {
+          "text": "The long, cold winter months can induce a state of torpor in some animals, causing them to conserve energy.",
+          "translations": {
+            "zh-Hant": "漫長寒冷的冬季會使某些動物進入蟄伏狀態，以節省能量。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tantamount.0",
+      "lexemeId": "en.gre.tantamount",
+      "definition": "having the same bad effect or meaning as something else",
+      "definitionTranslations": {
+        "zh-Hant": "等同於……的"
+      },
+      "note": "Always followed by \"to\", and usually about something bad.",
+      "noteTranslations": {
+        "zh-Hant": "一定接 to，且多用於負面的事。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtæntəmaʊnt/",
+      "register": "formal",
+      "collocations": [
+        "tantamount to",
+        "tantamount to treason",
+        "tantamount to an admission"
+      ],
+      "examples": [
+        {
+          "text": "Staying silent now would be tantamount to admitting guilt.",
+          "translations": {
+            "zh-Hant": "現在保持沉默就等於認罪。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.temperance.0",
+      "lexemeId": "en.gre.temperance",
+      "definition": "moderation in what one does, especially in eating and drinking",
+      "definitionTranslations": {
+        "zh-Hant": "節制、自制；戒酒"
+      },
+      "note": "Historically linked to campaigns against alcohol.",
+      "noteTranslations": {
+        "zh-Hant": "歷史上與禁酒運動有關。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtempərəns/",
+      "register": "formal",
+      "collocations": [
+        "the temperance movement",
+        "practice temperance",
+        "temperance in"
+      ],
+      "examples": [
+        {
+          "text": "The philosopher praised temperance as the root of health.",
+          "translations": {
+            "zh-Hant": "那位哲學家讚揚節制是健康的根本。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tempered.0",
+      "lexemeId": "en.gre.tempered",
+      "definition": "made less extreme by something else",
+      "definitionTranslations": {
+        "zh-Hant": "緩和的、有所節制的"
+      },
+      "note": "Usually \"tempered by\" or \"tempered with\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 tempered by 或 tempered with。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtempərd/",
+      "register": "formal",
+      "collocations": [
+        "tempered by",
+        "tempered with",
+        "tempered enthusiasm"
+      ],
+      "examples": [
+        {
+          "text": "Our joy was tempered by the news of his illness.",
+          "translations": {
+            "zh-Hant": "他生病的消息沖淡了我們的喜悅。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tenacious.0",
+      "lexemeId": "en.gre.tenacious",
+      "definition": "holding on firmly and refusing to give up",
+      "definitionTranslations": {
+        "zh-Hant": "頑強的、堅持不懈的"
+      },
+      "note": "Usually approving, unlike \"obstinate\".",
+      "noteTranslations": {
+        "zh-Hant": "通常帶褒義，和 obstinate 不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/təˈneɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a tenacious grip",
+        "a tenacious fighter",
+        "tenacious in"
+      ],
+      "examples": [
+        {
+          "text": "The tenacious reporter called the office every day for a month.",
+          "translations": {
+            "zh-Hant": "那位鍥而不捨的記者一個月來天天打電話到辦公室。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.timorous.0",
+      "lexemeId": "en.gre.timorous",
+      "definition": "nervous and easily frightened",
+      "definitionTranslations": {
+        "zh-Hant": "膽怯的"
+      },
+      "note": "More literary than \"timid\".",
+      "noteTranslations": {
+        "zh-Hant": "比 timid 更文雅。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtɪmərəs/",
+      "register": "formal",
+      "collocations": [
+        "a timorous voice",
+        "a timorous child",
+        "a timorous smile"
+      ],
+      "examples": [
+        {
+          "text": "A timorous knock at the door broke the silence.",
+          "translations": {
+            "zh-Hant": "一陣膽怯的敲門聲打破了寂靜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tractable.0",
+      "lexemeId": "en.gre.tractable",
+      "definition": "easy to control, influence or deal with",
+      "definitionTranslations": {
+        "zh-Hant": "易處理的、溫順的"
+      },
+      "note": "Used of people and problems; the opposite is \"intractable\".",
+      "noteTranslations": {
+        "zh-Hant": "可形容人或問題；反義是 intractable。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtræktəbl/",
+      "register": "formal",
+      "collocations": [
+        "a tractable problem",
+        "a tractable child",
+        "make more tractable"
+      ],
+      "examples": [
+        {
+          "text": "Breaking the task into stages made it more tractable.",
+          "translations": {
+            "zh-Hant": "把工作分成幾個階段，處理起來就容易多了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.transient.0",
+      "lexemeId": "en.gre.transient",
+      "definition": "lasting only a short time",
+      "definitionTranslations": {
+        "zh-Hant": "短暫的、過渡的"
+      },
+      "note": "Also describes people who stay briefly: \"a transient population\".",
+      "noteTranslations": {
+        "zh-Hant": "也可形容短暫停留的人，例如 a transient population（流動人口）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtrænziənt/",
+      "register": "formal",
+      "collocations": [
+        "a transient effect",
+        "a transient population",
+        "transient pleasures"
+      ],
+      "examples": [
+        {
+          "text": "The side effects are mild and transient.",
+          "translations": {
+            "zh-Hant": "副作用輕微而短暫。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.travesty.0",
+      "lexemeId": "en.gre.travesty",
+      "definition": "a very poor or false version of something; a mockery",
+      "definitionTranslations": {
+        "zh-Hant": "拙劣的模仿、對……的嘲弄"
+      },
+      "note": "Most common in \"a travesty of justice\".",
+      "noteTranslations": {
+        "zh-Hant": "最常見於 a travesty of justice（司法的笑柄）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtrævəsti/",
+      "register": "formal",
+      "collocations": [
+        "a travesty of justice",
+        "a complete travesty",
+        "a travesty of the truth"
+      ],
+      "examples": [
+        {
+          "text": "The five-minute trial was a travesty of justice.",
+          "translations": {
+            "zh-Hant": "那場只有五分鐘的審判根本是對司法的嘲弄。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.trite.0",
+      "lexemeId": "en.gre.trite",
+      "definition": "used so often that it is no longer interesting",
+      "definitionTranslations": {
+        "zh-Hant": "陳腐的、老套的"
+      },
+      "note": "Describes remarks and ideas; close to \"hackneyed\".",
+      "noteTranslations": {
+        "zh-Hant": "形容言論或想法，接近 hackneyed。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/traɪt/",
+      "register": "formal",
+      "collocations": [
+        "a trite remark",
+        "trite phrases",
+        "sound trite"
+      ],
+      "examples": [
+        {
+          "text": "It may sound trite, but practice really does help.",
+          "translations": {
+            "zh-Hant": "這話也許老套，但練習真的有用。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.truncate.0",
+      "lexemeId": "en.gre.truncate",
+      "definition": "to shorten something by cutting off part of it",
+      "definitionTranslations": {
+        "zh-Hant": "截短、縮短"
+      },
+      "note": "Common in computing and mathematics.",
+      "noteTranslations": {
+        "zh-Hant": "常見於電腦與數學領域。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈtrʌŋkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "a truncated version",
+        "truncate a number",
+        "truncated text"
+      ],
+      "examples": [
+        {
+          "text": "The broadcast was truncated because the match ran late.",
+          "translations": {
+            "zh-Hant": "因為比賽拖太晚，節目被截短了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tact.0",
+      "lexemeId": "en.gre.tact",
+      "definition": "skill in dealing with people without upsetting them",
+      "definitionTranslations": {
+        "zh-Hant": "圓融、得體的應對技巧"
+      },
+      "note": "Uncountable; the adjective is \"tactful\".",
+      "noteTranslations": {
+        "zh-Hant": "不可數；形容詞是 tactful。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/tækt/",
+      "register": "neutral",
+      "collocations": [
+        "with great tact",
+        "require tact",
+        "lack of tact"
+      ],
+      "examples": [
+        {
+          "text": "It takes tact to tell a friend the truth.",
+          "translations": {
+            "zh-Hant": "對朋友說實話需要圓融的技巧。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tarnish.0",
+      "lexemeId": "en.gre.tarnish",
+      "definition": "to damage a reputation, or make metal lose its shine",
+      "definitionTranslations": {
+        "zh-Hant": "玷污（名聲）；使失去光澤"
+      },
+      "note": "Both senses are common.",
+      "noteTranslations": {
+        "zh-Hant": "兩個意思都很常見。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈtɑːrnɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "tarnish someone's reputation",
+        "tarnish the image of",
+        "tarnished silver"
+      ],
+      "examples": [
+        {
+          "text": "The scandal tarnished the school's reputation.",
+          "translations": {
+            "zh-Hant": "醜聞玷污了學校的名聲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tawdry.0",
+      "lexemeId": "en.gre.tawdry",
+      "definition": "showy but cheap and of poor quality",
+      "definitionTranslations": {
+        "zh-Hant": "俗麗的、廉價花俏的"
+      },
+      "note": "Also of immoral affairs.",
+      "noteTranslations": {
+        "zh-Hant": "也可形容不道德的醜事。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtɔːdri/",
+      "register": "formal",
+      "collocations": [
+        "tawdry decorations",
+        "a tawdry affair",
+        "tawdry jewelry"
+      ],
+      "examples": [
+        {
+          "text": "The street was lined with tawdry souvenir shops.",
+          "translations": {
+            "zh-Hant": "街上滿是俗麗的紀念品店。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.taxing.0",
+      "lexemeId": "en.gre.taxing",
+      "definition": "needing a lot of effort",
+      "definitionTranslations": {
+        "zh-Hant": "累人的、費力的"
+      },
+      "note": "Mentally or physically demanding.",
+      "noteTranslations": {
+        "zh-Hant": "可指耗腦力或耗體力。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtæksɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "physically taxing",
+        "a taxing job",
+        "mentally taxing"
+      ],
+      "examples": [
+        {
+          "text": "Caring for twins is physically taxing.",
+          "translations": {
+            "zh-Hant": "照顧雙胞胎很耗體力。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.telling.0",
+      "lexemeId": "en.gre.telling",
+      "definition": "showing the truth about something, often unintentionally",
+      "definitionTranslations": {
+        "zh-Hant": "說明問題的、透露真相的"
+      },
+      "note": "Common with \"detail\", \"sign\" and \"argument\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 detail、sign、argument。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtelɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a telling detail",
+        "a telling sign",
+        "it is telling that"
+      ],
+      "examples": [
+        {
+          "text": "It is telling that no one from the company came to the hearing.",
+          "translations": {
+            "zh-Hant": "公司沒有人出席聽證會，這很能說明問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.telltale.0",
+      "lexemeId": "en.gre.telltale",
+      "definition": "showing that something has happened, often something secret",
+      "definitionTranslations": {
+        "zh-Hant": "洩漏祕密的、露出馬腳的"
+      },
+      "note": "Before nouns such as \"signs\", \"marks\", \"smell\".",
+      "noteTranslations": {
+        "zh-Hant": "放在 signs、marks、smell 等名詞前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtelteɪl/",
+      "register": "neutral",
+      "collocations": [
+        "telltale signs",
+        "a telltale smell",
+        "telltale marks"
+      ],
+      "examples": [
+        {
+          "text": "Telltale crumbs led straight to the boy's room.",
+          "translations": {
+            "zh-Hant": "露餡的碎屑一路通往男孩的房間。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tender.0",
+      "lexemeId": "en.gre.tender",
+      "definition": "to offer something formally",
+      "definitionTranslations": {
+        "zh-Hant": "正式提出、提交"
+      },
+      "note": "Usually \"tender one's resignation\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 tender one's resignation（遞辭呈）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈtendər/",
+      "register": "formal",
+      "collocations": [
+        "tender one's resignation",
+        "tender an apology",
+        "tender an offer"
+      ],
+      "examples": [
+        {
+          "text": "The minister tendered his resignation on Monday.",
+          "translations": {
+            "zh-Hant": "部長在週一遞出辭呈。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.thoroughgoing.0",
+      "lexemeId": "en.gre.thoroughgoing",
+      "definition": "complete in every detail",
+      "definitionTranslations": {
+        "zh-Hant": "徹底的、全面的"
+      },
+      "note": "Of reforms and reviews; also \"a thoroughgoing fool\".",
+      "noteTranslations": {
+        "zh-Hant": "形容改革或檢討；也可說 a thoroughgoing fool。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈθɜːroʊɡoʊɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a thoroughgoing reform",
+        "a thoroughgoing review"
+      ],
+      "examples": [
+        {
+          "text": "The report calls for a thoroughgoing reform of the prison system.",
+          "translations": {
+            "zh-Hant": "報告呼籲徹底改革監獄制度。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.thrifty.0",
+      "lexemeId": "en.gre.thrifty",
+      "definition": "careful with money and not wasteful",
+      "definitionTranslations": {
+        "zh-Hant": "節儉的"
+      },
+      "note": "Approving; close to \"frugal\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，接近 frugal。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈθrɪfti/",
+      "register": "neutral",
+      "collocations": [
+        "a thrifty shopper",
+        "thrifty habits",
+        "thrifty with money"
+      ],
+      "examples": [
+        {
+          "text": "Thrifty habits let her retire at fifty-five.",
+          "translations": {
+            "zh-Hant": "節儉的習慣讓她五十五歲就能退休。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.thwart.0",
+      "lexemeId": "en.gre.thwart",
+      "definition": "to stop someone from succeeding",
+      "definitionTranslations": {
+        "zh-Hant": "阻撓、挫敗"
+      },
+      "note": "Often passive: \"thwarted by\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 thwarted by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/θwɔːrt/",
+      "register": "formal",
+      "collocations": [
+        "thwart an attempt",
+        "be thwarted by",
+        "thwart someone's plans"
+      ],
+      "examples": [
+        {
+          "text": "Alert neighbors thwarted the burglary.",
+          "translations": {
+            "zh-Hant": "警覺的鄰居阻止了竊案。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tirade.0",
+      "lexemeId": "en.gre.tirade",
+      "definition": "a long, angry speech",
+      "definitionTranslations": {
+        "zh-Hant": "長篇激烈的指責"
+      },
+      "note": "Close to \"harangue\"; often \"launch into a tirade\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 harangue，常用 launch into a tirade。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtaɪreɪd/",
+      "register": "formal",
+      "collocations": [
+        "launch into a tirade",
+        "an angry tirade",
+        "a tirade against"
+      ],
+      "examples": [
+        {
+          "text": "She launched into a tirade about the neighbors' dog.",
+          "translations": {
+            "zh-Hant": "她開始長篇痛罵鄰居的狗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tout.0",
+      "lexemeId": "en.gre.tout",
+      "definition": "to praise something in order to persuade people it is good",
+      "definitionTranslations": {
+        "zh-Hant": "吹捧、大力推銷"
+      },
+      "note": "Usually \"be touted as\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 be touted as。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/taʊt/",
+      "register": "neutral",
+      "collocations": [
+        "be touted as",
+        "widely touted",
+        "tout the benefits of"
+      ],
+      "examples": [
+        {
+          "text": "The drug was touted as a miracle cure.",
+          "translations": {
+            "zh-Hant": "那種藥被吹捧為神藥。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.transitory.0",
+      "lexemeId": "en.gre.transitory",
+      "definition": "lasting only a short time",
+      "definitionTranslations": {
+        "zh-Hant": "短暫的、瞬息即逝的"
+      },
+      "note": "Close to \"transient\"; stresses that it is bound to pass.",
+      "noteTranslations": {
+        "zh-Hant": "接近 transient，強調終將消逝。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtrænzətɔːri/",
+      "register": "formal",
+      "collocations": [
+        "transitory pleasures",
+        "transitory fame",
+        "a transitory stage"
+      ],
+      "examples": [
+        {
+          "text": "Fame is transitory; good work lasts.",
+          "translations": {
+            "zh-Hant": "名聲轉瞬即逝，好作品才能長存。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.travail.0",
+      "lexemeId": "en.gre.travail",
+      "definition": "difficult and painful work or experience",
+      "definitionTranslations": {
+        "zh-Hant": "艱辛、勞苦"
+      },
+      "note": "Literary; often plural.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，常用複數。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/trəˈveɪl/",
+      "register": "formal",
+      "collocations": [
+        "the travails of",
+        "years of travail"
+      ],
+      "examples": [
+        {
+          "text": "The novel follows the travails of a family of miners.",
+          "translations": {
+            "zh-Hant": "小說描寫一個礦工家庭的艱辛。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tribulation.0",
+      "lexemeId": "en.gre.tribulation",
+      "definition": "a cause of great trouble or suffering",
+      "definitionTranslations": {
+        "zh-Hant": "苦難、磨難"
+      },
+      "note": "Set phrase: \"trials and tribulations\".",
+      "noteTranslations": {
+        "zh-Hant": "固定搭配 trials and tribulations（種種磨難）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌtrɪbjuˈleɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "trials and tribulations",
+        "times of tribulation"
+      ],
+      "examples": [
+        {
+          "text": "The book describes the trials and tribulations of early settlers.",
+          "translations": {
+            "zh-Hant": "這本書描述了早期移民的種種磨難。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tumult.0",
+      "lexemeId": "en.gre.tumult",
+      "definition": "loud noise and confusion",
+      "definitionTranslations": {
+        "zh-Hant": "騷動、喧囂；混亂"
+      },
+      "note": "Also of emotions: \"a tumult of feelings\".",
+      "noteTranslations": {
+        "zh-Hant": "也可形容情緒，例如 a tumult of feelings。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtuːmʌlt/",
+      "register": "formal",
+      "collocations": [
+        "in tumult",
+        "the tumult of",
+        "political tumult"
+      ],
+      "examples": [
+        {
+          "text": "His voice was lost in the tumult of the crowd.",
+          "translations": {
+            "zh-Hant": "他的聲音淹沒在群眾的喧囂中。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.temerity.0",
+      "lexemeId": "en.gre.temerity",
+      "definition": "rude or foolish boldness",
+      "definitionTranslations": {
+        "zh-Hant": "魯莽、冒失"
+      },
+      "note": "Pattern: \"have the temerity to\"; close to \"audacity\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 have the temerity to，接近 audacity。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/təˈmerəti/",
+      "register": "formal",
+      "collocations": [
+        "have the temerity to"
+      ],
+      "examples": [
+        {
+          "text": "A student had the temerity to correct the professor.",
+          "translations": {
+            "zh-Hant": "有個學生竟敢糾正教授。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tempestuous.0",
+      "lexemeId": "en.gre.tempestuous",
+      "definition": "full of strong emotions; stormy",
+      "definitionTranslations": {
+        "zh-Hant": "激烈動盪的；暴風雨的"
+      },
+      "note": "Often of relationships.",
+      "noteTranslations": {
+        "zh-Hant": "常形容感情關係。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/temˈpestʃuəs/",
+      "register": "formal",
+      "collocations": [
+        "a tempestuous relationship",
+        "a tempestuous marriage",
+        "tempestuous seas"
+      ],
+      "examples": [
+        {
+          "text": "Their tempestuous marriage ended after three years.",
+          "translations": {
+            "zh-Hant": "他們激烈動盪的婚姻三年後結束。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tendentious.0",
+      "lexemeId": "en.gre.tendentious",
+      "definition": "expressing a strong opinion that many disagree with",
+      "definitionTranslations": {
+        "zh-Hant": "有偏見的、具傾向性的"
+      },
+      "note": "Disapproving; of writing and claims.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容文章或主張。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/tenˈdenʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a tendentious claim",
+        "a tendentious account"
+      ],
+      "examples": [
+        {
+          "text": "The documentary gives a tendentious account of the strike.",
+          "translations": {
+            "zh-Hant": "那部紀錄片對罷工的描述有失偏頗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.transmute.0",
+      "lexemeId": "en.gre.transmute",
+      "definition": "to change something into a different form",
+      "definitionTranslations": {
+        "zh-Hant": "使變形、轉化"
+      },
+      "note": "Associated with alchemy; followed by \"into\".",
+      "noteTranslations": {
+        "zh-Hant": "常與煉金術連結，後接 into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/trænzˈmjuːt/",
+      "register": "formal",
+      "collocations": [
+        "transmute into",
+        "transmute lead into gold"
+      ],
+      "examples": [
+        {
+          "text": "She transmuted her grief into poetry.",
+          "translations": {
+            "zh-Hant": "她把悲傷化為詩。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.trenchant.0",
+      "lexemeId": "en.gre.trenchant",
+      "definition": "strongly and clearly expressed; sharply critical",
+      "definitionTranslations": {
+        "zh-Hant": "鋒利有力的、一針見血的"
+      },
+      "note": "Of criticism, comments and analysis; close to \"incisive\".",
+      "noteTranslations": {
+        "zh-Hant": "形容批評、評論或分析，接近 incisive。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtrentʃənt/",
+      "register": "formal",
+      "collocations": [
+        "trenchant criticism",
+        "a trenchant analysis",
+        "trenchant wit"
+      ],
+      "examples": [
+        {
+          "text": "His trenchant criticism forced the committee to think again.",
+          "translations": {
+            "zh-Hant": "他犀利的批評迫使委員會重新考慮。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.truculence.0",
+      "lexemeId": "en.gre.truculence",
+      "definition": "a readiness to argue or fight",
+      "definitionTranslations": {
+        "zh-Hant": "好鬥、蠻橫"
+      },
+      "note": "The adjective is \"truculent\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 truculent。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtrʌkjələns/",
+      "register": "formal",
+      "collocations": [
+        "a hint of truculence",
+        "adolescent truculence"
+      ],
+      "examples": [
+        {
+          "text": "The boy's truculence hid his fear.",
+          "translations": {
+            "zh-Hant": "男孩用蠻橫來掩飾恐懼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.truculent.0",
+      "lexemeId": "en.gre.truculent",
+      "definition": "bad-tempered and ready to argue",
+      "definitionTranslations": {
+        "zh-Hant": "好鬥的、凶巴巴的"
+      },
+      "note": "Close to \"belligerent\" and \"pugnacious\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 belligerent、pugnacious。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtrʌkjələnt/",
+      "register": "formal",
+      "collocations": [
+        "a truculent teenager",
+        "a truculent mood",
+        "a truculent tone"
+      ],
+      "examples": [
+        {
+          "text": "The truculent customer refused to stand in line.",
+          "translations": {
+            "zh-Hant": "那個蠻橫的顧客拒絕排隊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.turgid.0",
+      "lexemeId": "en.gre.turgid",
+      "definition": "(of writing) too serious and difficult; swollen",
+      "definitionTranslations": {
+        "zh-Hant": "（文字）浮誇冗贅的；腫脹的"
+      },
+      "note": "Don't confuse it with \"turbid\" (cloudy).",
+      "noteTranslations": {
+        "zh-Hant": "別和 turbid（混濁的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtɜːrdʒɪd/",
+      "register": "formal",
+      "collocations": [
+        "turgid prose",
+        "a turgid speech"
+      ],
+      "examples": [
+        {
+          "text": "I gave up on the turgid prose after ten pages.",
+          "translations": {
+            "zh-Hant": "那冗贅的文字我看了十頁就放棄了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.turpitude.0",
+      "lexemeId": "en.gre.turpitude",
+      "definition": "very immoral behavior",
+      "definitionTranslations": {
+        "zh-Hant": "卑鄙、道德敗壞"
+      },
+      "note": "Mostly legal: \"moral turpitude\".",
+      "noteTranslations": {
+        "zh-Hant": "多見於法律用語 moral turpitude。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtɜːrpɪtuːd/",
+      "register": "formal",
+      "collocations": [
+        "moral turpitude"
+      ],
+      "examples": [
+        {
+          "text": "He was dismissed on grounds of moral turpitude.",
+          "translations": {
+            "zh-Hant": "他因道德敗壞而遭解職。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.tyro.0",
+      "lexemeId": "en.gre.tyro",
+      "definition": "a beginner",
+      "definitionTranslations": {
+        "zh-Hant": "新手、初學者"
+      },
+      "note": "Also spelled \"tiro\"; close to \"novice\".",
+      "noteTranslations": {
+        "zh-Hant": "也拼作 tiro，接近 novice。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈtaɪroʊ/",
+      "register": "formal",
+      "collocations": [
+        "a mere tyro",
+        "a tyro in"
+      ],
+      "examples": [
+        {
+          "text": "The course suits both tyros and experts.",
+          "translations": {
+            "zh-Hant": "這門課新手和專家都適合。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

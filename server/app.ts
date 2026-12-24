@@ -36,6 +36,8 @@ import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, lockedSenseIds, parseEnrichReply
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
+import { packBuilder, packSummary } from '../shared/packLibrary.ts'
+import { contentLibrary } from './contentLibrary.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
 
@@ -135,6 +137,7 @@ const SM = defineMessages({
   'zh-Hant': {
     noAi: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）',
     badRequest: '請求格式錯誤',
+    noPack: '找不到這個內容包',
     noSenses: (ids: string) => `找不到詞義 ${ids}`,
     badQuestions: 'AI 回答的題目驗證失敗',
     badReply: 'AI 回答的格式驗證失敗',
@@ -162,6 +165,7 @@ const SM = defineMessages({
   en: {
     noAi: 'No LLM API is set up (NOEMA_AI_BASE_URL and NOEMA_AI_MODEL in .env.local)',
     badRequest: 'Malformed request',
+    noPack: 'Content pack not found',
     noSenses: (ids: string) => `Meaning not found: ${ids}`,
     badQuestions: "The AI's questions failed validation",
     badReply: "The AI's reply failed validation",
@@ -186,8 +190,8 @@ const SM = defineMessages({
     mergeSenseLexeme: 'Only meanings of the same word can be merged',
     listSep: ', ',
   },
-  id: { noAi: 'API LLM belum dikonfigurasi (NOEMA_AI_BASE_URL dan NOEMA_AI_MODEL di .env.local)', badRequest: 'Format permintaan salah', noSenses: (ids: string) => `Makna tidak ditemukan: ${ids}`, badQuestions: 'Validasi soal AI gagal', badReply: 'Validasi jawaban AI gagal', badCards: 'Validasi kartu AI gagal', notQuarantined: (path: string) => `Berkas tidak ada di Perlu diperbaiki: ${path}`, stillBroken: 'Berkas ini masih bermasalah', duplicateOf: (kind: string, key: string) => `Duplikat berkas lain: ${kind} ${key}`, duplicates: 'Isi berkas ini menduplikasi berkas lain', refCheck: 'Pemeriksaan rujukan gagal', noFinding: 'Saran tidak ditemukan', invalidFile: 'Validasi berkas gagal', noRelation: 'Hubungan tidak ditemukan', badPractice: 'Format sesi latihan salah', noPractice: (id: string) => `Sesi latihan tidak ditemukan: ${id}`, staleReview: 'Progres ulasan telah berubah. Sinkronkan ulang.', noItem: (type: string, id: string) => `Tidak ditemukan: ${type} ${id}`, mergeMissing: 'Kata yang akan digabung tidak ditemukan', mergeSame: 'Kata tidak dapat digabung dengan dirinya sendiri', mergeLang: 'Hanya kata dalam bahasa yang sama dapat digabung', mergeSenseMissing: 'Makna yang akan digabung tidak ditemukan', mergeSenseSame: 'Makna tidak dapat digabung dengan dirinya sendiri', mergeSenseLexeme: 'Hanya makna dari kata yang sama dapat digabung', listSep: ', ' },
-  ko: { noAi: 'LLM API가 설정되지 않았습니다 (.env.local의 NOEMA_AI_BASE_URL과 NOEMA_AI_MODEL)', badRequest: '잘못된 요청 형식', noSenses: (ids: string) => `뜻을 찾을 수 없습니다: ${ids}`, badQuestions: 'AI 문제 검증에 실패했습니다', badReply: 'AI 응답 검증에 실패했습니다', badCards: 'AI 카드 검증에 실패했습니다', notQuarantined: (path: string) => `수정 필요 목록에서 파일을 찾을 수 없습니다: ${path}`, stillBroken: '이 파일에 아직 문제가 있습니다', duplicateOf: (kind: string, key: string) => `다른 파일과 중복: ${kind} ${key}`, duplicates: '이 파일의 내용이 다른 파일과 중복됩니다', refCheck: '참조 검사에 실패했습니다', noFinding: '제안을 찾을 수 없습니다', invalidFile: '파일 검증에 실패했습니다', noRelation: '관계를 찾을 수 없습니다', badPractice: '잘못된 연습 기록 형식', noPractice: (id: string) => `연습 기록을 찾을 수 없습니다: ${id}`, staleReview: '복습 진도가 변경되었습니다. 다시 동기화하세요.', noItem: (type: string, id: string) => `찾을 수 없음: ${type} ${id}`, mergeMissing: '병합할 단어를 찾을 수 없습니다', mergeSame: '단어를 자기 자신과 병합할 수 없습니다', mergeLang: '같은 언어의 단어만 병합할 수 있습니다', mergeSenseMissing: '병합할 뜻을 찾을 수 없습니다', mergeSenseSame: '뜻을 자기 자신과 병합할 수 없습니다', mergeSenseLexeme: '같은 단어의 뜻만 병합할 수 있습니다', listSep: ', ' },
+  id: { noAi: 'API LLM belum dikonfigurasi (NOEMA_AI_BASE_URL dan NOEMA_AI_MODEL di .env.local)', badRequest: 'Format permintaan salah', noPack: 'Paket konten tidak ditemukan', noSenses: (ids: string) => `Makna tidak ditemukan: ${ids}`, badQuestions: 'Validasi soal AI gagal', badReply: 'Validasi jawaban AI gagal', badCards: 'Validasi kartu AI gagal', notQuarantined: (path: string) => `Berkas tidak ada di Perlu diperbaiki: ${path}`, stillBroken: 'Berkas ini masih bermasalah', duplicateOf: (kind: string, key: string) => `Duplikat berkas lain: ${kind} ${key}`, duplicates: 'Isi berkas ini menduplikasi berkas lain', refCheck: 'Pemeriksaan rujukan gagal', noFinding: 'Saran tidak ditemukan', invalidFile: 'Validasi berkas gagal', noRelation: 'Hubungan tidak ditemukan', badPractice: 'Format sesi latihan salah', noPractice: (id: string) => `Sesi latihan tidak ditemukan: ${id}`, staleReview: 'Progres ulasan telah berubah. Sinkronkan ulang.', noItem: (type: string, id: string) => `Tidak ditemukan: ${type} ${id}`, mergeMissing: 'Kata yang akan digabung tidak ditemukan', mergeSame: 'Kata tidak dapat digabung dengan dirinya sendiri', mergeLang: 'Hanya kata dalam bahasa yang sama dapat digabung', mergeSenseMissing: 'Makna yang akan digabung tidak ditemukan', mergeSenseSame: 'Makna tidak dapat digabung dengan dirinya sendiri', mergeSenseLexeme: 'Hanya makna dari kata yang sama dapat digabung', listSep: ', ' },
+  ko: { noAi: 'LLM API가 설정되지 않았습니다 (.env.local의 NOEMA_AI_BASE_URL과 NOEMA_AI_MODEL)', badRequest: '잘못된 요청 형식', noPack: '콘텐츠 팩을 찾을 수 없습니다', noSenses: (ids: string) => `뜻을 찾을 수 없습니다: ${ids}`, badQuestions: 'AI 문제 검증에 실패했습니다', badReply: 'AI 응답 검증에 실패했습니다', badCards: 'AI 카드 검증에 실패했습니다', notQuarantined: (path: string) => `수정 필요 목록에서 파일을 찾을 수 없습니다: ${path}`, stillBroken: '이 파일에 아직 문제가 있습니다', duplicateOf: (kind: string, key: string) => `다른 파일과 중복: ${kind} ${key}`, duplicates: '이 파일의 내용이 다른 파일과 중복됩니다', refCheck: '참조 검사에 실패했습니다', noFinding: '제안을 찾을 수 없습니다', invalidFile: '파일 검증에 실패했습니다', noRelation: '관계를 찾을 수 없습니다', badPractice: '잘못된 연습 기록 형식', noPractice: (id: string) => `연습 기록을 찾을 수 없습니다: ${id}`, staleReview: '복습 진도가 변경되었습니다. 다시 동기화하세요.', noItem: (type: string, id: string) => `찾을 수 없음: ${type} ${id}`, mergeMissing: '병합할 단어를 찾을 수 없습니다', mergeSame: '단어를 자기 자신과 병합할 수 없습니다', mergeLang: '같은 언어의 단어만 병합할 수 있습니다', mergeSenseMissing: '병합할 뜻을 찾을 수 없습니다', mergeSenseSame: '뜻을 자기 자신과 병합할 수 없습니다', mergeSenseLexeme: '같은 단어의 뜻만 병합할 수 있습니다', listSep: ', ' },
 })
 
 const practiceSessionCreateSchema = z.object({
@@ -236,6 +240,8 @@ export interface AppOptions {
   fetch?: FetchLike
   /** 除了 localhost 與 IP 之外允許的 Host（預設讀 NOEMA_ALLOWED_HOSTS），見 localGuard.ts */
   allowedHosts?: readonly string[]
+  /** 內建擴充包的資料夾（字庫與名單） */
+  contentDir?: string
 }
 
 /** 這個請求的介面語言的訊息 */
@@ -254,6 +260,25 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   })
 
   app.get('/api/health', (c) => c.json({ ok: true }))
+
+  /** 內建擴充包（shared/packLibrary.ts）：每次對照目前的 Vault，卡庫已有的字直接用使用者的卡 */
+  const library = contentLibrary(options.contentDir ?? 'content')
+  const packView = async (c: Context) => {
+    const [source, content] = [await library(), await vault.loadContent()]
+    return { ...source, vault: content, view: packBuilder(source, content, c.req.header('x-noema-lang') ?? 'zh-Hant') }
+  }
+  app.get('/api/packs', async (c) => {
+    const { packs, vault: own, view } = await packView(c)
+    return c.json(packs.map((p) => packSummary(p, view(p), own)))
+  })
+  /** 一包的內容；?only=<字庫的詞義 id> 只取那一張，而且不對應到使用者的卡（「仍要加入」） */
+  app.get('/api/packs/:id', async (c) => {
+    const { packs, view } = await packView(c)
+    const pack = packs.find((p) => p.id === c.req.param('id'))
+    const only = c.req.query('only')
+    if (!pack || (only && !pack.senses.includes(only))) return c.json({ error: t(c).noPack }, 404)
+    return c.json(only ? view({ ...pack, senses: [only] }, new Set([only])) : view(pack))
+  })
 
   /** AI（Mode B / C）是否設定好；只回傳模型名稱，不回傳端點與 API Key。 */
   app.get('/api/ai/status', (c) => c.json({ available: Boolean(options.ai), model: options.ai?.model }))

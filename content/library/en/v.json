@@ -1,0 +1,1038 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.39d84882e63ccc",
+      "lang": "en",
+      "form": "volubility",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 volvere（滾動）→ volubilis（流利的）+ -ity（名詞後綴）。"
+    },
+    {
+      "id": "en.notes.6e75c8bb40b2f8",
+      "lang": "en",
+      "form": "venality",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 venum（出售）→ venalis（可買賣的）+ -ity（名詞後綴）。"
+    },
+    {
+      "id": "en.notes.b50e693e84ffad",
+      "lang": "en",
+      "form": "venerate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 venerari（崇敬），與 Venus（維納斯、愛）同源。"
+    },
+    {
+      "id": "en.notes.c0136982524cb7",
+      "lang": "en",
+      "form": "veracious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 verus（真實）→ verax（說實話的）。"
+    },
+    {
+      "id": "en.notes.d54a66c5a5c6b7",
+      "lang": "en",
+      "form": "vociferous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 vox（聲音）+ ferre（攜帶）。"
+    },
+    {
+      "id": "en.gre.vacillate",
+      "lang": "en",
+      "form": "vacillate",
+      "etymology": "拉丁文 vacillare（搖晃）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vehement",
+      "lang": "en",
+      "form": "vehement",
+      "etymology": "拉丁文 vehemens（猛烈的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vilify",
+      "lang": "en",
+      "form": "vilify",
+      "etymology": "拉丁文 vilis（低賤的）+ facere（使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vindicate",
+      "lang": "en",
+      "form": "vindicate",
+      "etymology": "拉丁文 vindicare（主張權利、辯護）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vacuous",
+      "lang": "en",
+      "form": "vacuous",
+      "etymology": "拉丁文 vacuus（空的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vanquish",
+      "lang": "en",
+      "form": "vanquish",
+      "etymology": "拉丁文 vincere（征服）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.variance",
+      "lang": "en",
+      "form": "variance",
+      "etymology": "拉丁文 variare（變化）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.veneer",
+      "lang": "en",
+      "form": "veneer",
+      "etymology": "德文 Furnier（薄木片）← 法文 fournir（供應）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vicarious",
+      "lang": "en",
+      "form": "vicarious",
+      "etymology": "拉丁文 vicarius（代替者）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vie",
+      "lang": "en",
+      "form": "vie",
+      "etymology": "拉丁文 invitare（邀請）→ 古法文 envier（挑戰加注）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vindictive",
+      "lang": "en",
+      "form": "vindictive",
+      "etymology": "拉丁文 vindicta（復仇）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.virago",
+      "lang": "en",
+      "form": "virago",
+      "etymology": "拉丁文 vir（男人）→ virago（女戰士）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.voracious",
+      "lang": "en",
+      "form": "voracious",
+      "etymology": "拉丁文 vorare（吞食）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vaunted",
+      "lang": "en",
+      "form": "vaunted",
+      "etymology": "拉丁文 vanus（空的、虛榮的）→ vanitare（誇耀）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.venial",
+      "lang": "en",
+      "form": "venial",
+      "etymology": "拉丁文 venia（寬恕）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.verisimilitude",
+      "lang": "en",
+      "form": "verisimilitude",
+      "etymology": "拉丁文 verus（真實）+ similis（相似）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.veritable",
+      "lang": "en",
+      "form": "veritable",
+      "etymology": "拉丁文 veritas（真實）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vicissitude",
+      "lang": "en",
+      "form": "vicissitude",
+      "etymology": "拉丁文 vicissim（輪流）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vitriol",
+      "lang": "en",
+      "form": "vitriol",
+      "etymology": "拉丁文 vitrum（玻璃），原指玻璃狀的硫酸鹽、硫酸。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vitriolic",
+      "lang": "en",
+      "form": "vitriolic",
+      "etymology": "vitriol（硫酸、尖酸言詞）+ -ic。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.vituperate",
+      "lang": "en",
+      "form": "vituperate",
+      "etymology": "拉丁文 vitium（過錯）+ parare（準備）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.39d84882e63ccc.0",
+      "lexemeId": "en.notes.39d84882e63ccc",
+      "definition": "the quality of talking or writing easily and continuously",
+      "definitionTranslations": {
+        "zh-Hant": "健談、滔滔不絕的特質，說話或寫作流暢不斷"
+      },
+      "note": "The adjective is \"voluble\". It can be neutral or mildly critical (talking too much).",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 voluble；可中性，也可略帶「話太多」的批評。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌvɑːljəˈbɪləti/",
+      "register": "formal",
+      "collocations": [
+        "known for his volubility",
+        "usual volubility",
+        "the volubility of"
+      ],
+      "examples": [
+        {
+          "text": "The professor's volubility knows no bounds; he could talk through a hurricane and elaborate a point from one St. Patrick's Day to the next.",
+          "translations": {
+            "zh-Hant": "那位教授滔滔不絕的功力沒有極限；颶風來了他也能照講，一個論點能從今年聖派翠克節闡述到明年。"
+          }
+        },
+        {
+          "text": "He has a reputation for his volubility.",
+          "translations": {
+            "zh-Hant": "他以健談出名。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6e75c8bb40b2f8.0",
+      "lexemeId": "en.notes.6e75c8bb40b2f8",
+      "definition": "the state or quality of being venal (= willing to behave dishonestly in exchange for money)",
+      "definitionTranslations": {
+        "zh-Hant": "貪贓枉法、見錢眼開的特質或狀態"
+      },
+      "note": "Refers to being open to bribery. Don't confuse \"venal\" with \"venial\" (minor and forgivable).",
+      "noteTranslations": {
+        "zh-Hant": "指容易被收買。別把 venal（貪贓的）和 venial（輕微可寬恕的）搞混。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/viːˈnæləti/",
+      "register": "formal",
+      "collocations": [
+        "political venality",
+        "venality and corruption",
+        "the venality of officials"
+      ],
+      "examples": [
+        {
+          "text": "Even some of the most sacred sporting events are not immune to venality, as many of the officials have received substantial bribes to make biased calls.",
+          "translations": {
+            "zh-Hant": "就連最神聖的體育賽事也難免貪腐，許多裁判收受巨額賄賂，做出偏頗的判決。"
+          }
+        },
+        {
+          "text": "His reputation has been defined by allegations of corruption and venality.",
+          "translations": {
+            "zh-Hant": "貪腐與見錢眼開的指控，決定了他在世人眼中的名聲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b50e693e84ffad.0",
+      "lexemeId": "en.notes.b50e693e84ffad",
+      "definition": "to honour or very much respect a person or thing",
+      "definitionTranslations": {
+        "zh-Hant": "崇敬、非常尊敬某人或某事物"
+      },
+      "note": "Suggests deep, almost religious respect, often for age, wisdom or holiness.",
+      "noteTranslations": {
+        "zh-Hant": "指近乎宗教般的深厚敬意，常因年長、智慧或神聖而生。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈvenəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "venerate one's ancestors",
+        "be venerated as a saint",
+        "widely venerated"
+      ],
+      "examples": [
+        {
+          "text": "The professor, despite his sleep-inducing lectures, was venerated amongst his colleagues, publishing more papers yearly than all of his peers combined.",
+          "translations": {
+            "zh-Hant": "這位教授的課雖然令人昏昏欲睡，卻很受同事敬重，每年發表的論文比所有同儕加起來還多。"
+          }
+        },
+        {
+          "text": "Robert Burns is Scotland's most venerated poet.",
+          "translations": {
+            "zh-Hant": "羅伯特・伯恩斯是蘇格蘭最受崇敬的詩人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c0136982524cb7.0",
+      "lexemeId": "en.notes.c0136982524cb7",
+      "definition": "honest and not telling or containing any lies",
+      "definitionTranslations": {
+        "zh-Hant": "誠實的、不說謊或不含謊言的"
+      },
+      "note": "Don't confuse it with \"voracious\" (having a huge appetite). \"Truthful\" is the everyday word.",
+      "noteTranslations": {
+        "zh-Hant": "別和 voracious（貪吃的、求知若渴的）搞混；日常用語是 truthful。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/vəˈreɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a veracious account",
+        "a veracious witness",
+        "veracious reporting"
+      ],
+      "examples": [
+        {
+          "text": "While we elect our leaders in the hope that every word they speak will be veracious, history has shown that such a hope is naive.",
+          "translations": {
+            "zh-Hant": "我們選出領導人時，希望他們說的每句話都誠實，但歷史證明這種希望太天真。"
+          }
+        },
+        {
+          "text": "His works generally received high acclaim from critics for their thoughtful description and veracious reflection of the society in the 1945 era.",
+          "translations": {
+            "zh-Hant": "他的作品普遍受到評論家高度讚揚，因為描寫細膩，並真實反映了 1945 年代的社會。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d54a66c5a5c6b7.0",
+      "lexemeId": "en.notes.d54a66c5a5c6b7",
+      "definition": "Vociferous people express their opinions and complaints loudly and repeatedly in speech, and vociferous demands, etc. are made repeatedly and loudly.",
+      "definitionTranslations": {
+        "zh-Hant": "大聲疾呼的、大聲而反覆表達意見或要求的"
+      },
+      "note": "Used of protest, support and criticism; it stresses both loudness and persistence.",
+      "noteTranslations": {
+        "zh-Hant": "用於抗議、支持或批評，兼具大聲與持續不斷的意思。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/voʊˈsɪfərəs/",
+      "register": "formal",
+      "collocations": [
+        "a vociferous critic",
+        "vociferous opposition",
+        "vociferous protests"
+      ],
+      "examples": [
+        {
+          "text": "Local activist groups have become increasingly vociferous as the volume of traffic passing through the village has increased.",
+          "translations": {
+            "zh-Hant": "隨著穿越村莊的車流量增加，當地的倡議團體抗議聲也越來越大。"
+          }
+        },
+        {
+          "text": "A vociferous opponent of gay rights, he is well-known for his right-wing views.",
+          "translations": {
+            "zh-Hant": "他大力反對同志權利，以右翼觀點聞名。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vacillate.0",
+      "lexemeId": "en.gre.vacillate",
+      "definition": "to keep changing one's opinion or choice",
+      "definitionTranslations": {
+        "zh-Hant": "猶豫不決、搖擺不定"
+      },
+      "note": "Pattern: \"vacillate between A and B\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 vacillate between A and B。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈvæsəleɪt/",
+      "register": "formal",
+      "collocations": [
+        "vacillate between",
+        "vacillate on"
+      ],
+      "examples": [
+        {
+          "text": "He vacillated between law school and a career in music.",
+          "translations": {
+            "zh-Hant": "他在念法學院與投身音樂之間搖擺不定。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vehement.0",
+      "lexemeId": "en.gre.vehement",
+      "definition": "showing very strong feelings",
+      "definitionTranslations": {
+        "zh-Hant": "激烈的、強烈的"
+      },
+      "note": "Typical with \"opposition\", \"denial\" and \"protest\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 opposition、denial、protest。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈviːəmənt/",
+      "register": "formal",
+      "collocations": [
+        "a vehement denial",
+        "vehement opposition",
+        "vehement protests"
+      ],
+      "examples": [
+        {
+          "text": "The proposal met with vehement opposition from farmers.",
+          "translations": {
+            "zh-Hant": "這項提案遭到農民強烈反對。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vilify.0",
+      "lexemeId": "en.gre.vilify",
+      "definition": "to say very bad things about someone so that others hate them",
+      "definitionTranslations": {
+        "zh-Hant": "誹謗、醜化"
+      },
+      "note": "Often passive: \"be vilified by the press\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，例如 be vilified by the press。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈvɪlɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "be vilified for",
+        "vilified in the press",
+        "publicly vilify"
+      ],
+      "examples": [
+        {
+          "text": "The coach was vilified in the press after the defeat.",
+          "translations": {
+            "zh-Hant": "輸球後，教練在媒體上遭到猛烈抨擊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vindicate.0",
+      "lexemeId": "en.gre.vindicate",
+      "definition": "to prove that someone or something was right or not guilty",
+      "definitionTranslations": {
+        "zh-Hant": "證明……正確或清白"
+      },
+      "note": "The proof usually comes later, after doubt.",
+      "noteTranslations": {
+        "zh-Hant": "通常是在遭質疑之後才獲得證明。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈvɪndɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "be vindicated by",
+        "feel vindicated",
+        "vindicate a decision"
+      ],
+      "examples": [
+        {
+          "text": "Later discoveries vindicated the scientist's unpopular theory.",
+          "translations": {
+            "zh-Hant": "後來的發現證明了這位科學家不受歡迎的理論是對的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vacuous.0",
+      "lexemeId": "en.gre.vacuous",
+      "definition": "showing no thought or intelligence",
+      "definitionTranslations": {
+        "zh-Hant": "空洞的、茫然的"
+      },
+      "note": "Of remarks, faces and lyrics.",
+      "noteTranslations": {
+        "zh-Hant": "形容言論、神情或歌詞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈvækjuəs/",
+      "register": "formal",
+      "collocations": [
+        "a vacuous remark",
+        "a vacuous smile",
+        "vacuous slogans"
+      ],
+      "examples": [
+        {
+          "text": "The speech was a string of vacuous slogans.",
+          "translations": {
+            "zh-Hant": "那場演說不過是一連串空洞的口號。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vanquish.0",
+      "lexemeId": "en.gre.vanquish",
+      "definition": "to defeat completely",
+      "definitionTranslations": {
+        "zh-Hant": "徹底擊敗、征服"
+      },
+      "note": "Literary; also of fears.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，也可用於克服恐懼。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈvæŋkwɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "vanquish an enemy",
+        "the vanquished",
+        "vanquish one's fears"
+      ],
+      "examples": [
+        {
+          "text": "In a single battle he vanquished all his rivals.",
+          "translations": {
+            "zh-Hant": "他一役就擊敗了所有對手。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.variance.0",
+      "lexemeId": "en.gre.variance",
+      "definition": "the amount by which things differ",
+      "definitionTranslations": {
+        "zh-Hant": "差異、變動"
+      },
+      "note": "\"At variance with\" means in disagreement with; also a statistics term.",
+      "noteTranslations": {
+        "zh-Hant": "at variance with 指「與……不符」；也是統計學的「變異數」。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈveriəns/",
+      "register": "formal",
+      "collocations": [
+        "at variance with",
+        "variance in",
+        "wide variance"
+      ],
+      "examples": [
+        {
+          "text": "His story was at variance with the evidence.",
+          "translations": {
+            "zh-Hant": "他的說法與證據不符。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.veneer.0",
+      "lexemeId": "en.gre.veneer",
+      "definition": "a pleasant appearance that hides the real nature of something",
+      "definitionTranslations": {
+        "zh-Hant": "虛飾、表面的偽裝"
+      },
+      "note": "Literally a thin layer of fine wood.",
+      "noteTranslations": {
+        "zh-Hant": "本義是貼在表面的薄木皮。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/vəˈnɪr/",
+      "register": "formal",
+      "collocations": [
+        "a veneer of",
+        "a thin veneer",
+        "beneath the veneer"
+      ],
+      "examples": [
+        {
+          "text": "Beneath a veneer of politeness, they despised each other.",
+          "translations": {
+            "zh-Hant": "在禮貌的表象下，他們彼此鄙視。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vicarious.0",
+      "lexemeId": "en.gre.vicarious",
+      "definition": "felt by watching or reading about someone else's experience",
+      "definitionTranslations": {
+        "zh-Hant": "感同身受的、間接體驗的"
+      },
+      "note": "Often \"vicarious pleasure\" or \"live vicariously through\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 vicarious pleasure、live vicariously through。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/vaɪˈkeriəs/",
+      "register": "formal",
+      "collocations": [
+        "vicarious pleasure",
+        "vicarious experience",
+        "a vicarious thrill"
+      ],
+      "examples": [
+        {
+          "text": "He gets vicarious pleasure from other people's travel photos.",
+          "translations": {
+            "zh-Hant": "他從別人的旅遊照中間接享受樂趣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vie.0",
+      "lexemeId": "en.gre.vie",
+      "definition": "to compete hard for something",
+      "definitionTranslations": {
+        "zh-Hant": "競爭、爭奪"
+      },
+      "note": "The \"-ing\" form is \"vying\"; followed by \"for\" or \"with\".",
+      "noteTranslations": {
+        "zh-Hant": "現在分詞為 vying，後接 for 或 with。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/vaɪ/",
+      "register": "formal",
+      "collocations": [
+        "vie for attention",
+        "vie with",
+        "vie for control"
+      ],
+      "examples": [
+        {
+          "text": "Six cities are vying to host the games.",
+          "translations": {
+            "zh-Hant": "六座城市正爭取主辦這場賽事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vindictive.0",
+      "lexemeId": "en.gre.vindictive",
+      "definition": "wanting to hurt someone who has hurt you",
+      "definitionTranslations": {
+        "zh-Hant": "報復心強的、懷恨的"
+      },
+      "note": "Compare \"vindicate\" (to prove right).",
+      "noteTranslations": {
+        "zh-Hant": "對照 vindicate（證明清白）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/vɪnˈdɪktɪv/",
+      "register": "formal",
+      "collocations": [
+        "a vindictive ex-husband",
+        "vindictive behavior",
+        "feel vindictive"
+      ],
+      "examples": [
+        {
+          "text": "The firing was a vindictive act, not a business decision.",
+          "translations": {
+            "zh-Hant": "那次解僱是報復行為，不是商業決定。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.virago.0",
+      "lexemeId": "en.gre.virago",
+      "definition": "an ill-tempered, domineering woman",
+      "definitionTranslations": {
+        "zh-Hant": "潑婦、悍婦"
+      },
+      "note": "Offensive to many; originally it meant a heroic woman.",
+      "noteTranslations": {
+        "zh-Hant": "對許多人來說具冒犯性；原本指英勇女性。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/vɪˈrɑːɡoʊ/",
+      "register": "formal",
+      "collocations": [
+        "a notorious virago"
+      ],
+      "examples": [
+        {
+          "text": "The play portrays the landlady as a virago who terrifies her tenants.",
+          "translations": {
+            "zh-Hant": "劇中把女房東描寫成讓房客害怕的悍婦。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.voracious.0",
+      "lexemeId": "en.gre.voracious",
+      "definition": "wanting great amounts of food or of something enjoyable",
+      "definitionTranslations": {
+        "zh-Hant": "食量大的；如飢似渴的"
+      },
+      "note": "\"A voracious reader\" is very common.",
+      "noteTranslations": {
+        "zh-Hant": "常用 a voracious reader（酷愛閱讀的人）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/vəˈreɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a voracious reader",
+        "a voracious appetite",
+        "voracious demand"
+      ],
+      "examples": [
+        {
+          "text": "A voracious reader, she used three library cards.",
+          "translations": {
+            "zh-Hant": "她求知若渴，用了三張借書證。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vaunted.0",
+      "lexemeId": "en.gre.vaunted",
+      "definition": "often praised or boasted about",
+      "definitionTranslations": {
+        "zh-Hant": "備受吹噓的"
+      },
+      "note": "Often ironic: \"much-vaunted\".",
+      "noteTranslations": {
+        "zh-Hant": "常帶反諷，例如 much-vaunted。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈvɔːntɪd/",
+      "register": "formal",
+      "collocations": [
+        "the much-vaunted",
+        "vaunted reputation"
+      ],
+      "examples": [
+        {
+          "text": "The much-vaunted security system failed on its first night.",
+          "translations": {
+            "zh-Hant": "那套備受吹噓的保全系統第一晚就失靈。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.venial.0",
+      "lexemeId": "en.gre.venial",
+      "definition": "(of a fault) not serious and easily forgiven",
+      "definitionTranslations": {
+        "zh-Hant": "（過錯）輕微可寬恕的"
+      },
+      "note": "Often religious: \"venial sin\"; compare \"venal\" (open to bribery).",
+      "noteTranslations": {
+        "zh-Hant": "常用於宗教 venial sin（小罪）；對照 venal（貪贓的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈviːniəl/",
+      "register": "formal",
+      "collocations": [
+        "a venial sin",
+        "a venial fault"
+      ],
+      "examples": [
+        {
+          "text": "Arriving five minutes late is a venial fault.",
+          "translations": {
+            "zh-Hant": "遲到五分鐘是可以原諒的小過失。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.verisimilitude.0",
+      "lexemeId": "en.gre.verisimilitude",
+      "definition": "the quality of seeming true or real",
+      "definitionTranslations": {
+        "zh-Hant": "逼真、貌似真實"
+      },
+      "note": "Mostly of fiction, film and art.",
+      "noteTranslations": {
+        "zh-Hant": "多用於小說、電影或藝術。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌverɪsɪˈmɪlɪtuːd/",
+      "register": "formal",
+      "collocations": [
+        "lend verisimilitude to",
+        "a sense of verisimilitude"
+      ],
+      "examples": [
+        {
+          "text": "Real street sounds lend verisimilitude to the film.",
+          "translations": {
+            "zh-Hant": "真實的街頭聲響讓電影更逼真。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.veritable.0",
+      "lexemeId": "en.gre.veritable",
+      "definition": "used to stress how well a description fits",
+      "definitionTranslations": {
+        "zh-Hant": "名副其實的、十足的"
+      },
+      "note": "Emphasizes a metaphor: \"a veritable feast\".",
+      "noteTranslations": {
+        "zh-Hant": "用來加強比喻，例如 a veritable feast。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈverɪtəbl/",
+      "register": "formal",
+      "collocations": [
+        "a veritable feast",
+        "a veritable army of"
+      ],
+      "examples": [
+        {
+          "text": "The attic was a veritable museum of old toys.",
+          "translations": {
+            "zh-Hant": "閣樓簡直是座名副其實的舊玩具博物館。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vicissitude.0",
+      "lexemeId": "en.gre.vicissitude",
+      "definition": "a change in circumstances, often for the worse",
+      "definitionTranslations": {
+        "zh-Hant": "（境遇的）變遷、起伏"
+      },
+      "note": "Usually plural: \"the vicissitudes of life\".",
+      "noteTranslations": {
+        "zh-Hant": "常用複數，例如 the vicissitudes of life。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/vɪˈsɪsɪtuːd/",
+      "register": "formal",
+      "collocations": [
+        "the vicissitudes of life",
+        "the vicissitudes of fortune"
+      ],
+      "examples": [
+        {
+          "text": "Their friendship survived the vicissitudes of forty years.",
+          "translations": {
+            "zh-Hant": "他們的友誼經歷四十年的起伏依然不變。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vitriol.0",
+      "lexemeId": "en.gre.vitriol",
+      "definition": "very cruel and bitter criticism",
+      "definitionTranslations": {
+        "zh-Hant": "刻薄尖酸的言詞"
+      },
+      "note": "Originally sulfuric acid.",
+      "noteTranslations": {
+        "zh-Hant": "原指硫酸。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈvɪtriəl/",
+      "register": "formal",
+      "collocations": [
+        "pour vitriol on",
+        "full of vitriol"
+      ],
+      "examples": [
+        {
+          "text": "The comments under the video were full of vitriol.",
+          "translations": {
+            "zh-Hant": "影片底下的留言滿是惡毒的話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vitriolic.0",
+      "lexemeId": "en.gre.vitriolic",
+      "definition": "full of hatred and anger",
+      "definitionTranslations": {
+        "zh-Hant": "尖酸刻薄的、惡毒的"
+      },
+      "note": "Of attacks, letters and language.",
+      "noteTranslations": {
+        "zh-Hant": "形容抨擊、信件或言詞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌvɪtriˈɑːlɪk/",
+      "register": "formal",
+      "collocations": [
+        "a vitriolic attack",
+        "vitriolic criticism"
+      ],
+      "examples": [
+        {
+          "text": "The senator launched a vitriolic attack on the press.",
+          "translations": {
+            "zh-Hant": "參議員對媒體發動惡毒的抨擊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.vituperate.0",
+      "lexemeId": "en.gre.vituperate",
+      "definition": "to criticize or insult someone harshly",
+      "definitionTranslations": {
+        "zh-Hant": "辱罵、嚴厲斥責"
+      },
+      "note": "Rare; the adjective \"vituperative\" is commoner.",
+      "noteTranslations": {
+        "zh-Hant": "少見；形容詞 vituperative 較常見。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/vaɪˈtuːpəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "vituperate against"
+      ],
+      "examples": [
+        {
+          "text": "He vituperated against his former partners in every interview.",
+          "translations": {
+            "zh-Hant": "他每次受訪都痛罵前合夥人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

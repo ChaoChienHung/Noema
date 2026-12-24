@@ -1,0 +1,3920 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.306bf327033c80",
+      "lang": "en",
+      "form": "commensurate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 com-（共同）+ mensura（度量）。"
+    },
+    {
+      "id": "en.notes.32202e9f9fb627",
+      "lang": "en",
+      "form": "castigate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 castus（純潔）+ agere（使做），即「使歸正」。"
+    },
+    {
+      "id": "en.notes.412d4e9a47579a",
+      "lang": "en",
+      "form": "construe",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 com-（一起）+ struere（堆疊、建造）。"
+    },
+    {
+      "id": "en.notes.61a04afa229b6d",
+      "lang": "en",
+      "form": "chastise",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "與 castigate 同源，來自拉丁文 castigare（糾正、懲戒）。"
+    },
+    {
+      "id": "en.notes.6a839466e8a378",
+      "lang": "en",
+      "form": "chortle",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "路易斯・卡洛爾（Lewis Carroll）在《鏡中奇遇》創造的混成詞：chuckle（咯咯笑）+ snort（噴鼻息）。"
+    },
+    {
+      "id": "en.notes.9b6942633ee6b6",
+      "lang": "en",
+      "form": "conspicuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 com-（加強）+ specere（看）。"
+    },
+    {
+      "id": "en.notes.a5ff2bcf640cfa",
+      "lang": "en",
+      "form": "contrive",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古法文 controver（想像、發明）。"
+    },
+    {
+      "id": "en.notes.af3f0c6a9ce914",
+      "lang": "en",
+      "form": "calumny",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 calumnia（誣告、詐騙）。"
+    },
+    {
+      "id": "en.notes.b805c837914e7a",
+      "lang": "en",
+      "form": "circumvent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 circum（環繞）+ venire（來），即「繞過去」。"
+    },
+    {
+      "id": "en.notes.b838d9497a90f5",
+      "lang": "en",
+      "form": "copious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 copia（豐富、大量）。"
+    },
+    {
+      "id": "en.notes.d13c0dfe520c5f",
+      "lang": "en",
+      "form": "culminate in/with something",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 culmen（頂點）。"
+    },
+    {
+      "id": "en.notes.d8308e7cd00b2d",
+      "lang": "en",
+      "form": "culpability",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 culpa（過錯）+ -ability（名詞後綴）。"
+    },
+    {
+      "id": "en.notes.ea95765f4997e5",
+      "lang": "en",
+      "form": "confound",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:19.416Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 com-（一起）+ fundere（傾倒），即「混在一起」。"
+    },
+    {
+      "id": "en.gre.capricious",
+      "lang": "en",
+      "form": "capricious",
+      "etymology": "義大利文 capriccio（突然的衝動、顫慄）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.censure",
+      "lang": "en",
+      "form": "censure",
+      "etymology": "拉丁文 censere（評估、判斷）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.circumscribe",
+      "lang": "en",
+      "form": "circumscribe",
+      "etymology": "拉丁文 circum（環繞）+ scribere（寫、畫），即「畫圈圍住」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.concede",
+      "lang": "en",
+      "form": "concede",
+      "etymology": "拉丁文 com-（完全）+ cedere（讓步）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.constituent",
+      "lang": "en",
+      "form": "constituent",
+      "etymology": "拉丁文 constituere（建立、組成）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.contingent",
+      "lang": "en",
+      "form": "contingent",
+      "etymology": "拉丁文 com-（一起）+ tangere（接觸），即「碰巧發生」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.contrition",
+      "lang": "en",
+      "form": "contrition",
+      "etymology": "拉丁文 com-（完全）+ terere（磨碎），即「內心破碎」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.craven",
+      "lang": "en",
+      "form": "craven",
+      "etymology": "可能源自古法文 cravanter（壓垮、擊敗）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cryptic",
+      "lang": "en",
+      "form": "cryptic",
+      "etymology": "希臘文 kryptos（隱藏的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cadaverous",
+      "lang": "en",
+      "form": "cadaverous",
+      "etymology": "拉丁文 cadaver（屍體）+ -ous。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.candid",
+      "lang": "en",
+      "form": "candid",
+      "etymology": "拉丁文 candidus（潔白的），引申為純正坦白。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.candidness",
+      "lang": "en",
+      "form": "candidness",
+      "etymology": "candid（坦率的）+ -ness（名詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cardinal",
+      "lang": "en",
+      "form": "cardinal",
+      "etymology": "拉丁文 cardo（鉸鏈），即「關鍵所在」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.carping",
+      "lang": "en",
+      "form": "carping",
+      "etymology": "古諾斯文 karpa（吹噓），後受拉丁文 carpere（摘取、挑剔）影響。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.catalyst",
+      "lang": "en",
+      "form": "catalyst",
+      "etymology": "希臘文 kata-（向下）+ lyein（鬆開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cavalier",
+      "lang": "en",
+      "form": "cavalier",
+      "etymology": "義大利文 cavaliere（騎士），指貴族般的傲慢。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.censor",
+      "lang": "en",
+      "form": "censor",
+      "etymology": "拉丁文 censor（古羅馬的監察官）← censere（評估）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cerebral",
+      "lang": "en",
+      "form": "cerebral",
+      "etymology": "拉丁文 cerebrum（大腦）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.champion",
+      "lang": "en",
+      "form": "champion",
+      "etymology": "拉丁文 campus（戰場）→ campio（鬥士）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.chauvinist",
+      "lang": "en",
+      "form": "chauvinist",
+      "etymology": "源自狂熱崇拜拿破崙的法國士兵 Nicolas Chauvin。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.check",
+      "lang": "en",
+      "form": "check",
+      "etymology": "源自西洋棋的「將軍」← 波斯文 shāh（國王）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.checkered",
+      "lang": "en",
+      "form": "checkered",
+      "etymology": "check（棋盤格）+ -ed，像棋盤般黑白交錯。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.chivalrous",
+      "lang": "en",
+      "form": "chivalrous",
+      "etymology": "古法文 chevalerie（騎士精神）← 拉丁文 caballus（馬）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.clemency",
+      "lang": "en",
+      "form": "clemency",
+      "etymology": "拉丁文 clemens（溫和的、仁慈的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.coalesce",
+      "lang": "en",
+      "form": "coalesce",
+      "etymology": "拉丁文 com-（一起）+ alescere（成長）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cogent",
+      "lang": "en",
+      "form": "cogent",
+      "etymology": "拉丁文 cogere（驅使、迫使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cohesive",
+      "lang": "en",
+      "form": "cohesive",
+      "etymology": "拉丁文 com-（一起）+ haerere（黏附）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.collusion",
+      "lang": "en",
+      "form": "collusion",
+      "etymology": "拉丁文 com-（一起）+ ludere（玩、演戲）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.colossal",
+      "lang": "en",
+      "form": "colossal",
+      "etymology": "希臘文 kolossos（巨像）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.commendable",
+      "lang": "en",
+      "form": "commendable",
+      "etymology": "拉丁文 commendare（稱讚、託付）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.complacent",
+      "lang": "en",
+      "form": "complacent",
+      "etymology": "拉丁文 com-（完全）+ placere（使高興）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.complementary",
+      "lang": "en",
+      "form": "complementary",
+      "etymology": "拉丁文 complere（填滿、完成）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.compound",
+      "lang": "en",
+      "form": "compound",
+      "etymology": "拉丁文 com-（一起）+ ponere（放置）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.conducive",
+      "lang": "en",
+      "form": "conducive",
+      "etymology": "拉丁文 com-（一起）+ ducere（引導）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.conniving",
+      "lang": "en",
+      "form": "conniving",
+      "etymology": "拉丁文 conivere（閉眼、假裝沒看見）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.consecrate",
+      "lang": "en",
+      "form": "consecrate",
+      "etymology": "拉丁文 com-（完全）+ sacer（神聖的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.constraint",
+      "lang": "en",
+      "form": "constraint",
+      "etymology": "拉丁文 com-（一起）+ stringere（拉緊）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.consummate",
+      "lang": "en",
+      "form": "consummate",
+      "etymology": "拉丁文 com-（一起）+ summa（總和、頂點）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.contemptuous",
+      "lang": "en",
+      "form": "contemptuous",
+      "etymology": "拉丁文 contemnere（輕視）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.contrite",
+      "lang": "en",
+      "form": "contrite",
+      "etymology": "拉丁文 conterere（磨碎）的分詞，即「心碎的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.conundrum",
+      "lang": "en",
+      "form": "conundrum",
+      "etymology": "來源不明，十六世紀末牛津大學的仿拉丁文戲謔詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.convivial",
+      "lang": "en",
+      "form": "convivial",
+      "etymology": "拉丁文 com-（一起）+ vivere（生活）→ convivium（宴會）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.convoluted",
+      "lang": "en",
+      "form": "convoluted",
+      "etymology": "拉丁文 com-（一起）+ volvere（捲）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cornucopia",
+      "lang": "en",
+      "form": "cornucopia",
+      "etymology": "拉丁文 cornu copiae（豐饒之角）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.corroborate",
+      "lang": "en",
+      "form": "corroborate",
+      "etymology": "拉丁文 com-（一起）+ robur（力量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cosmopolitan",
+      "lang": "en",
+      "form": "cosmopolitan",
+      "etymology": "希臘文 kosmos（世界）+ politēs（公民）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.credence",
+      "lang": "en",
+      "form": "credence",
+      "etymology": "拉丁文 credere（相信）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.creditable",
+      "lang": "en",
+      "form": "creditable",
+      "etymology": "拉丁文 credere（相信）→ credit + -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.credulity",
+      "lang": "en",
+      "form": "credulity",
+      "etymology": "拉丁文 credulus（輕信的）← credere。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cumbersome",
+      "lang": "en",
+      "form": "cumbersome",
+      "etymology": "cumber（阻礙）+ -some（形容詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.callow",
+      "lang": "en",
+      "form": "callow",
+      "etymology": "古英文 calu（光禿的），引申為羽毛未豐。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.canard",
+      "lang": "en",
+      "form": "canard",
+      "etymology": "法文 canard（鴨子），源自「半賣鴨子」的騙局俗語。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.capitulate",
+      "lang": "en",
+      "form": "capitulate",
+      "etymology": "拉丁文 capitulum（章節），指按條款投降。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cataclysm",
+      "lang": "en",
+      "form": "cataclysm",
+      "etymology": "希臘文 kata-（向下）+ klyzein（沖洗），即「大洪水」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.catholic",
+      "lang": "en",
+      "form": "catholic",
+      "etymology": "希臘文 kata-（關於）+ holos（整體）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cede",
+      "lang": "en",
+      "form": "cede",
+      "etymology": "拉丁文 cedere（走開、讓步）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.celerity",
+      "lang": "en",
+      "form": "celerity",
+      "etymology": "拉丁文 celer（快速的），與 accelerate 同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.chagrin",
+      "lang": "en",
+      "form": "chagrin",
+      "etymology": "法文 chagrin（悲傷、懊惱）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.charlatan",
+      "lang": "en",
+      "form": "charlatan",
+      "etymology": "義大利文 ciarlare（喋喋不休），指賣假藥的人。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.chary",
+      "lang": "en",
+      "form": "chary",
+      "etymology": "古英文 cearig（憂慮的）← caru（憂慮，同 care）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.chauvinism",
+      "lang": "en",
+      "form": "chauvinism",
+      "etymology": "源自狂熱崇拜拿破崙的法國士兵 Nicolas Chauvin。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.chimera",
+      "lang": "en",
+      "form": "chimera",
+      "etymology": "希臘神話中獅頭羊身蛇尾的怪獸 Khimaira。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.choleric",
+      "lang": "en",
+      "form": "choleric",
+      "etymology": "希臘文 kholē（膽汁），古人認為黃膽汁使人易怒。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.churlish",
+      "lang": "en",
+      "form": "churlish",
+      "etymology": "古英文 ceorl（平民、農夫）+ -ish。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.complaisant",
+      "lang": "en",
+      "form": "complaisant",
+      "etymology": "拉丁文 complacere（使愉快）→ 法文 complaisant。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.complicit",
+      "lang": "en",
+      "form": "complicit",
+      "etymology": "拉丁文 com-（一起）+ plicare（摺疊）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.conciliate",
+      "lang": "en",
+      "form": "conciliate",
+      "etymology": "拉丁文 concilium（會議），即「聚在一起」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.concomitant",
+      "lang": "en",
+      "form": "concomitant",
+      "etymology": "拉丁文 com-（一起）+ comitari（陪伴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.conflagration",
+      "lang": "en",
+      "form": "conflagration",
+      "etymology": "拉丁文 com-（完全）+ flagrare（燃燒）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.conflate",
+      "lang": "en",
+      "form": "conflate",
+      "etymology": "拉丁文 com-（一起）+ flare（吹），即「熔合」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.contentious",
+      "lang": "en",
+      "form": "contentious",
+      "etymology": "拉丁文 contendere（競爭、努力）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.corollary",
+      "lang": "en",
+      "form": "corollary",
+      "etymology": "拉丁文 corollarium（花環賞金）← corolla（小花環）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cosset",
+      "lang": "en",
+      "form": "cosset",
+      "etymology": "可能源自古英文 cotsǣta（住農舍的人），指家養小羊。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.coterminous",
+      "lang": "en",
+      "form": "coterminous",
+      "etymology": "拉丁文 com-（一起）+ terminus（邊界）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.countermand",
+      "lang": "en",
+      "form": "countermand",
+      "etymology": "拉丁文 contra（相反）+ mandare（命令）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cow",
+      "lang": "en",
+      "form": "cow",
+      "etymology": "可能源自古諾斯文 kúga（壓迫），和「母牛」不同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.crestfallen",
+      "lang": "en",
+      "form": "crestfallen",
+      "etymology": "crest（冠）+ fallen（垂下），像鬥敗公雞垂下雞冠。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.crystallize",
+      "lang": "en",
+      "form": "crystallize",
+      "etymology": "希臘文 krystallos（冰、水晶）+ -ize。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.cupidity",
+      "lang": "en",
+      "form": "cupidity",
+      "etymology": "拉丁文 cupere（渴望），與 Cupid（丘比特）同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.curmudgeon",
+      "lang": "en",
+      "form": "curmudgeon",
+      "etymology": "來源不明，十六世紀末見於英文。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.306bf327033c80.0",
+      "lexemeId": "en.notes.306bf327033c80",
+      "definition": "in a correct and suitable amount compared to something else",
+      "definitionTranslations": {
+        "zh-Hant": "與某事物相稱的、比例適當的"
+      },
+      "note": "Usually followed by \"with\"; very common in job ads: \"salary commensurate with experience\".",
+      "noteTranslations": {
+        "zh-Hant": "通常接 with，徵才廣告常見 salary commensurate with experience（薪資依經驗而定）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəˈmenʃərət/",
+      "register": "formal",
+      "collocations": [
+        "commensurate with experience",
+        "a commensurate increase",
+        "commensurate salary"
+      ],
+      "examples": [
+        {
+          "text": "The convicted felon’s life sentence was commensurate with the heinousness of his crime.",
+          "translations": {
+            "zh-Hant": "這名重罪犯被判處終身監禁，與他罪行的惡劣程度相稱。"
+          }
+        },
+        {
+          "text": "a salary that is commensurate with skills and experience",
+          "translations": {
+            "zh-Hant": "與技能及經驗相稱的薪資"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.32202e9f9fb627.0",
+      "lexemeId": "en.notes.32202e9f9fb627",
+      "definition": "to criticize someone or something severely",
+      "definitionTranslations": {
+        "zh-Hant": "嚴厲批評、斥責某人或某事物"
+      },
+      "note": "Very formal; common in written reports of public criticism. The pattern is \"castigate someone for something\".",
+      "noteTranslations": {
+        "zh-Hant": "非常正式，常見於書面報導的公開批評，句型為 castigate someone for something。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkæstɪɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "castigate someone for",
+        "publicly castigate",
+        "castigate the government"
+      ],
+      "examples": [
+        {
+          "text": "Drill sergeants are known to castigate new recruits so mercilessly that the latter often break down during their first week in training.",
+          "translations": {
+            "zh-Hant": "眾所周知，教育班長會毫不留情地痛斥新兵，新兵常在受訓第一週就崩潰。"
+          }
+        },
+        {
+          "text": "Health inspectors castigated the kitchen staff for poor standards of cleanliness.",
+          "translations": {
+            "zh-Hant": "衛生稽查員嚴厲批評廚房員工清潔標準太差。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.412d4e9a47579a.0",
+      "lexemeId": "en.notes.412d4e9a47579a",
+      "definition": "to understand the meaning, especially of other people's actions and statements, in a particular way",
+      "definitionTranslations": {
+        "zh-Hant": "以特定方式理解、解讀（尤指他人的言行）"
+      },
+      "note": "Common in the passive: \"be construed as\". The opposite is \"misconstrue\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be construed as（被解讀為）；相反的是 misconstrue（誤解）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈstruː/",
+      "register": "formal",
+      "collocations": [
+        "be construed as",
+        "construe as a threat",
+        "construe someone's silence"
+      ],
+      "examples": [
+        {
+          "text": "The author's inability to take a side on the issue was construed by both his opponents and supporters as a sign of weakness.",
+          "translations": {
+            "zh-Hant": "作者無法在這個議題上選邊站，支持者和反對者都解讀為軟弱的表現。"
+          }
+        },
+        {
+          "text": "Any changes to the plan would be construed as indecision.",
+          "translations": {
+            "zh-Hant": "對計畫的任何更動都會被解讀為猶豫不決。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.61a04afa229b6d.0",
+      "lexemeId": "en.notes.61a04afa229b6d",
+      "definition": "to criticize someone severely",
+      "definitionTranslations": {
+        "zh-Hant": "嚴厲責備某人"
+      },
+      "note": "In older usage it also meant physical punishment. Less formal and more personal than \"castigate\".",
+      "noteTranslations": {
+        "zh-Hant": "舊用法也指體罰；比 castigate 稍不正式，也較常用於個人之間。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/tʃæsˈtaɪz/",
+      "register": "formal",
+      "collocations": [
+        "chastise someone for",
+        "be chastised by",
+        "publicly chastise"
+      ],
+      "examples": [
+        {
+          "text": "Though chastised for eating the snacks for the party, Lawrence shrugged off his mother’s harsh words, and continued to plow through jars of cookies and boxes of donuts.",
+          "translations": {
+            "zh-Hant": "勞倫斯因為吃了派對的點心而被罵，但他對媽媽的嚴厲責備不以為意，繼續大吃一罐罐餅乾和一盒盒甜甜圈。"
+          }
+        },
+        {
+          "text": "Charity organizations have chastised the government for not doing enough to prevent the latest famine in Africa.",
+          "translations": {
+            "zh-Hant": "慈善組織嚴厲批評政府沒有盡力防止非洲最近一次的饑荒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6a839466e8a378.0",
+      "lexemeId": "en.notes.6a839466e8a378",
+      "definition": "to laugh, showing pleasure and satisfaction, often at someone else's bad luck",
+      "definitionTranslations": {
+        "zh-Hant": "得意開心地笑，常是因為別人倒楣"
+      },
+      "note": "Lighter in tone than \"laugh\"; \"chortle with glee\" is a set phrase.",
+      "noteTranslations": {
+        "zh-Hant": "語氣比 laugh 輕鬆俏皮，chortle with glee 是固定說法。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈtʃɔːrtl/",
+      "register": "informal",
+      "collocations": [
+        "chortle with glee",
+        "chortle with delight",
+        "chortle at"
+      ],
+      "examples": [
+        {
+          "text": "Walking into the cafe, I could hear happy, chortling people and smell the rich aroma of roasted coffee beans.",
+          "translations": {
+            "zh-Hant": "走進咖啡館，我聽見人們開心的笑聲，也聞到烘焙咖啡豆的濃郁香氣。"
+          }
+        },
+        {
+          "text": "She chortled with glee at the news.",
+          "translations": {
+            "zh-Hant": "她聽到消息後得意地咯咯笑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9b6942633ee6b6.0",
+      "lexemeId": "en.notes.9b6942633ee6b6",
+      "definition": "very noticeable or attracting attention, often in a way that is not wanted",
+      "definitionTranslations": {
+        "zh-Hant": "顯眼的、引人注目的（常是不想要的關注）"
+      },
+      "note": "\"Conspicuous by one's absence\" is a set phrase meaning noticeably missing.",
+      "noteTranslations": {
+        "zh-Hant": "固定說法 conspicuous by one's absence 指「因缺席而引人注意」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈspɪkjuəs/",
+      "register": "formal",
+      "collocations": [
+        "a conspicuous absence",
+        "conspicuous consumption",
+        "feel conspicuous"
+      ],
+      "examples": [
+        {
+          "text": "In China, her blonde hair was conspicuous.",
+          "translations": {
+            "zh-Hant": "在中國，她的金髮很顯眼。"
+          }
+        },
+        {
+          "text": "Among the tall trees and flower fields, the building seemed out of place with its conspicuous, cold concrete and angular steel exterior.",
+          "translations": {
+            "zh-Hant": "在高大的樹木與花田之間，那棟建築冰冷醒目的水泥與有稜有角的鋼鐵外觀顯得格格不入。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a5ff2bcf640cfa.0",
+      "lexemeId": "en.notes.a5ff2bcf640cfa",
+      "definition": "to arrange a situation or event, or arrange for something to happen, using clever planning",
+      "definitionTranslations": {
+        "zh-Hant": "（用巧妙的計畫）設法安排、促成某事"
+      },
+      "note": "Often \"contrive to do something\", sometimes with irony. The adjective \"contrived\" means artificial.",
+      "noteTranslations": {
+        "zh-Hant": "常用 contrive to do something，有時帶反諷；形容詞 contrived 指「造作的」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈtraɪv/",
+      "register": "formal",
+      "collocations": [
+        "contrive to do",
+        "contrive a meeting",
+        "contrive a way"
+      ],
+      "examples": [
+        {
+          "text": "Despite a low GPA, he contrived to get into college, going so far as to write his own glowing letters of recommendation.",
+          "translations": {
+            "zh-Hant": "儘管 GPA 很低，他還是設法進了大學，甚至自己寫了滿是讚美的推薦信。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a5ff2bcf640cfa.1",
+      "lexemeId": "en.notes.a5ff2bcf640cfa",
+      "definition": "to invent and/or make a device or other object in a clever and possibly unusual way",
+      "definitionTranslations": {
+        "zh-Hant": "巧妙地發明或製作（裝置等物品）"
+      },
+      "note": "Suggests ingenuity with limited or unusual materials; the noun is \"contrivance\".",
+      "noteTranslations": {
+        "zh-Hant": "暗示用有限或特別的材料發揮巧思；名詞是 contrivance。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈtraɪv/",
+      "register": "formal",
+      "collocations": [
+        "contrive a device",
+        "contrive a shelter",
+        "contrive a makeshift"
+      ],
+      "examples": [
+        {
+          "text": "The stranded sailors contrived a sail from old blankets and a broken oar.",
+          "translations": {
+            "zh-Hant": "受困的水手用舊毯子和斷掉的船槳巧妙做出一面帆。"
+          }
+        },
+        {
+          "text": "Couldn't you contrive a meeting between them? I think they'd really like each other.",
+          "translations": {
+            "zh-Hant": "你就不能想辦法安排他們見個面嗎？我覺得他們會很喜歡對方。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.af3f0c6a9ce914.0",
+      "lexemeId": "en.notes.af3f0c6a9ce914",
+      "definition": "(the act of making) a statement about someone that is not true and is intended to damage the reputation of that person",
+      "definitionTranslations": {
+        "zh-Hant": "誹謗；為損害他人名譽而作的不實言論"
+      },
+      "note": "Literary; \"slander\" and \"libel\" are the legal terms for spoken and written defamation.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩；法律上口頭誹謗用 slander，書面誹謗用 libel。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkæləmni/",
+      "register": "formal",
+      "collocations": [
+        "vicious calumny",
+        "a victim of calumny",
+        "spread calumnies"
+      ],
+      "examples": [
+        {
+          "text": "He was subjected to the most vicious calumny, but he never complained and never sued.",
+          "translations": {
+            "zh-Hant": "他遭受最惡毒的誹謗，卻從不抱怨，也從不提告。"
+          }
+        },
+        {
+          "text": "With the presidential primaries well under way, the air is thick with calumny, and the mud already waist-high.",
+          "translations": {
+            "zh-Hant": "隨著總統初選如火如荼展開，空氣中瀰漫著毀謗，抹黑的泥巴已經淹到腰際。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b805c837914e7a.0",
+      "lexemeId": "en.notes.b805c837914e7a",
+      "definition": "to avoid something, especially cleverly or illegally",
+      "definitionTranslations": {
+        "zh-Hant": "（尤指巧妙或非法地）規避、繞過某事物"
+      },
+      "note": "The object is usually a rule, a restriction or an obstacle.",
+      "noteTranslations": {
+        "zh-Hant": "受詞通常是規定、限制或障礙。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌsɜːrkəmˈvent/",
+      "register": "formal",
+      "collocations": [
+        "circumvent the law",
+        "circumvent the rules",
+        "circumvent restrictions"
+      ],
+      "examples": [
+        {
+          "text": "Ships were registered abroad to circumvent employment and safety regulations.",
+          "translations": {
+            "zh-Hant": "船隻在國外註冊，以規避勞動與安全法規。"
+          }
+        },
+        {
+          "text": "The company found a way to circumvent the import taxes by establishing offshore manufacturing facilities.",
+          "translations": {
+            "zh-Hant": "這家公司設立海外製造廠，找到了規避進口稅的方法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b838d9497a90f5.0",
+      "lexemeId": "en.notes.b838d9497a90f5",
+      "definition": "in large amounts, or more than enough",
+      "definitionTranslations": {
+        "zh-Hant": "大量的、豐富的"
+      },
+      "note": "Common with \"notes\", \"amounts\" and \"quantities\". It modifies things produced or supplied, not people.",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 notes、amounts、quantities，修飾事物而不修飾人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkoʊpiəs/",
+      "register": "formal",
+      "collocations": [
+        "copious notes",
+        "copious amounts of",
+        "copious quantities"
+      ],
+      "examples": [
+        {
+          "text": "They drank copious amounts of wine.",
+          "translations": {
+            "zh-Hant": "他們喝了大量的葡萄酒。"
+          }
+        },
+        {
+          "text": "In midsummer, there are copious popsicle stands at the beach; in the winter, there are none.",
+          "translations": {
+            "zh-Hant": "仲夏時海灘上有很多冰棒攤，到了冬天一個也沒有。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d13c0dfe520c5f.0",
+      "lexemeId": "en.notes.d13c0dfe520c5f",
+      "definition": "If an event or series of events culminates in something, it ends with it, having developed until it reaches this point.",
+      "definitionTranslations": {
+        "zh-Hant": "（一連串事件）最終以……告終，發展到最後達到某結果"
+      },
+      "note": "Intransitive; the result follows \"in\" or \"with\". The result can be good or bad.",
+      "noteTranslations": {
+        "zh-Hant": "不及物動詞，結果接在 in 或 with 之後，好壞皆可。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkʌlmɪneɪt/",
+      "register": "formal",
+      "collocations": [
+        "culminate in victory",
+        "culminate in disaster",
+        "culminate with a concert"
+      ],
+      "examples": [
+        {
+          "text": "My arguments with the boss got worse and worse, and finally culminated in my resignation.",
+          "translations": {
+            "zh-Hant": "我和老闆的爭執越來越嚴重，最後以我辭職收場。"
+          }
+        },
+        {
+          "text": "Their many years of research have finally culminated in a cure for the disease.",
+          "translations": {
+            "zh-Hant": "他們多年的研究終於有了成果，找到這種疾病的療法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d8308e7cd00b2d.0",
+      "lexemeId": "en.notes.d8308e7cd00b2d",
+      "definition": "the fact that someone deserves to be blamed or considered responsible for something bad",
+      "definitionTranslations": {
+        "zh-Hant": "應受責備、應對壞事負責的事實，罪責"
+      },
+      "note": "Broader than legal \"guilt\": it covers moral blame as well.",
+      "noteTranslations": {
+        "zh-Hant": "範圍比法律上的 guilt 廣，也包含道德上的責任。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌkʌlpəˈbɪləti/",
+      "register": "formal",
+      "collocations": [
+        "accept culpability",
+        "deny culpability",
+        "moral culpability"
+      ],
+      "examples": [
+        {
+          "text": "After the accident, the company refused to accept culpability.",
+          "translations": {
+            "zh-Hant": "事故發生後，該公司拒絕承擔罪責。"
+          }
+        },
+        {
+          "text": "Since John had left his banana peel at the top of the stairwell, he accepted culpability for Martha's broken leg.",
+          "translations": {
+            "zh-Hant": "約翰把香蕉皮留在樓梯頂端，因此承認瑪莎摔斷腿是他的責任。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ea95765f4997e5.0",
+      "lexemeId": "en.notes.ea95765f4997e5",
+      "definition": "to confuse and very much surprise someone, so that they are unable to explain or deal with a situation",
+      "definitionTranslations": {
+        "zh-Hant": "使人困惑驚訝，以致無法解釋或應對"
+      },
+      "note": "Often with \"critics\", \"experts\" or \"expectations\" as the object, meaning to prove them wrong.",
+      "noteTranslations": {
+        "zh-Hant": "受詞常是 critics、experts、expectations，指「跌破眼鏡、證明其錯誤」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈfaʊnd/",
+      "register": "formal",
+      "collocations": [
+        "confound the critics",
+        "confound expectations",
+        "confound the experts"
+      ],
+      "examples": [
+        {
+          "text": "An elderly man from Hull has confounded doctors by recovering after he was officially declared dead.",
+          "translations": {
+            "zh-Hant": "赫爾市一名年長男子在正式宣告死亡後又恢復過來，讓醫生大惑不解。"
+          }
+        },
+        {
+          "text": "The singer confounded her critics with a remarkable follow-up album.",
+          "translations": {
+            "zh-Hant": "這位歌手推出出色的後續專輯，讓批評者跌破眼鏡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.capricious.0",
+      "lexemeId": "en.gre.capricious",
+      "definition": "changing suddenly and without good reason",
+      "definitionTranslations": {
+        "zh-Hant": "反覆無常的、任性善變的"
+      },
+      "note": "Used of people, decisions and weather.",
+      "noteTranslations": {
+        "zh-Hant": "可形容人、決定或天氣。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəˈprɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a capricious ruler",
+        "capricious weather",
+        "a capricious decision"
+      ],
+      "examples": [
+        {
+          "text": "Sailors learned never to trust the capricious winds of the strait.",
+          "translations": {
+            "zh-Hant": "水手學會絕不信任海峽裡變幻莫測的風。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.censure.0",
+      "lexemeId": "en.gre.censure",
+      "definition": "to criticize someone formally and publicly",
+      "definitionTranslations": {
+        "zh-Hant": "（正式公開地）譴責"
+      },
+      "note": "Don't confuse it with \"censor\" (to remove banned material).",
+      "noteTranslations": {
+        "zh-Hant": "別和 censor（審查刪除）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈsenʃər/",
+      "register": "formal",
+      "collocations": [
+        "be censured for",
+        "vote to censure",
+        "formally censure"
+      ],
+      "examples": [
+        {
+          "text": "The senate voted to censure the member for accepting gifts.",
+          "translations": {
+            "zh-Hant": "參議院投票譴責那名收受禮物的議員。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.circumscribe.0",
+      "lexemeId": "en.gre.circumscribe",
+      "definition": "to limit the range or power of something",
+      "definitionTranslations": {
+        "zh-Hant": "限制、約束（範圍或權力）"
+      },
+      "note": "Often passive. In geometry it means to draw around a shape.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動；幾何學中指「外接」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈsɜːrkəmskraɪb/",
+      "register": "formal",
+      "collocations": [
+        "circumscribe someone's power",
+        "severely circumscribed",
+        "narrowly circumscribed"
+      ],
+      "examples": [
+        {
+          "text": "The new constitution circumscribed the powers of the king.",
+          "translations": {
+            "zh-Hant": "新憲法限制了國王的權力。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.concede.0",
+      "lexemeId": "en.gre.concede",
+      "definition": "to admit that one has lost a contest",
+      "definitionTranslations": {
+        "zh-Hant": "認輸、承認落敗"
+      },
+      "note": "Used in elections, games and debates: \"concede defeat\".",
+      "noteTranslations": {
+        "zh-Hant": "用於選舉、比賽或辯論，例如 concede defeat。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈsiːd/",
+      "register": "formal",
+      "collocations": [
+        "concede defeat",
+        "concede the election",
+        "concede a match"
+      ],
+      "examples": [
+        {
+          "text": "The candidate conceded defeat shortly after midnight.",
+          "translations": {
+            "zh-Hant": "候選人在午夜過後不久承認敗選。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.concede.1",
+      "lexemeId": "en.gre.concede",
+      "definition": "to admit, often unwillingly, that something is true",
+      "definitionTranslations": {
+        "zh-Hant": "（不情願地）承認"
+      },
+      "note": "Followed by a \"that\" clause or \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 that 子句或 to。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈsiːd/",
+      "register": "formal",
+      "collocations": [
+        "concede that",
+        "concede a point",
+        "reluctantly concede"
+      ],
+      "examples": [
+        {
+          "text": "Even his rivals conceded that the design was brilliant.",
+          "translations": {
+            "zh-Hant": "連他的對手都承認那個設計很出色。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.concede.2",
+      "lexemeId": "en.gre.concede",
+      "definition": "to give up land, rights or control to someone else",
+      "definitionTranslations": {
+        "zh-Hant": "割讓、讓出（土地、權利或控制權）"
+      },
+      "note": "Suggests giving way under pressure.",
+      "noteTranslations": {
+        "zh-Hant": "暗示在壓力下讓步。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈsiːd/",
+      "register": "formal",
+      "collocations": [
+        "concede territory",
+        "concede control",
+        "concede rights"
+      ],
+      "examples": [
+        {
+          "text": "Under the treaty, the defeated kingdom conceded two provinces.",
+          "translations": {
+            "zh-Hant": "依據條約，戰敗的王國割讓了兩個省份。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.constituent.0",
+      "lexemeId": "en.gre.constituent",
+      "definition": "a voter in the area that an elected official represents",
+      "definitionTranslations": {
+        "zh-Hant": "選區的選民"
+      },
+      "note": "The area itself is a \"constituency\".",
+      "noteTranslations": {
+        "zh-Hant": "選區本身叫 constituency。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kənˈstɪtʃuənt/",
+      "register": "formal",
+      "collocations": [
+        "local constituents",
+        "meet with constituents",
+        "serve one's constituents"
+      ],
+      "examples": [
+        {
+          "text": "The senator spends every Friday meeting constituents in her home state.",
+          "translations": {
+            "zh-Hant": "這位參議員每週五都在家鄉州會見選民。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.constituent.1",
+      "lexemeId": "en.gre.constituent",
+      "definition": "one of the parts that make up a whole",
+      "definitionTranslations": {
+        "zh-Hant": "成分、組成部分"
+      },
+      "note": "Common in science; also an adjective: \"constituent parts\".",
+      "noteTranslations": {
+        "zh-Hant": "常見於科學；也可當形容詞，例如 constituent parts。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kənˈstɪtʃuənt/",
+      "register": "formal",
+      "collocations": [
+        "a key constituent",
+        "the main constituent of",
+        "chemical constituents"
+      ],
+      "examples": [
+        {
+          "text": "Water is the main constituent of the human body.",
+          "translations": {
+            "zh-Hant": "水是人體的主要成分。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.contingent.0",
+      "lexemeId": "en.gre.contingent",
+      "definition": "a group representing a larger body, such as a country",
+      "definitionTranslations": {
+        "zh-Hant": "代表團、分遣隊"
+      },
+      "note": "Often of soldiers, athletes or delegates.",
+      "noteTranslations": {
+        "zh-Hant": "常指軍隊、運動員或代表。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kənˈtɪndʒənt/",
+      "register": "formal",
+      "collocations": [
+        "a large contingent of",
+        "a military contingent",
+        "send a contingent"
+      ],
+      "examples": [
+        {
+          "text": "A contingent of Canadian doctors flew to the disaster zone.",
+          "translations": {
+            "zh-Hant": "一支加拿大醫療團飛往災區。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.contingent.1",
+      "lexemeId": "en.gre.contingent",
+      "definition": "depending on something else that may or may not happen",
+      "definitionTranslations": {
+        "zh-Hant": "視情況而定的、取決於……的"
+      },
+      "note": "Followed by \"on\" or \"upon\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 on 或 upon。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈtɪndʒənt/",
+      "register": "formal",
+      "collocations": [
+        "contingent on",
+        "contingent upon approval",
+        "a contingent offer"
+      ],
+      "examples": [
+        {
+          "text": "The job offer is contingent on a successful background check.",
+          "translations": {
+            "zh-Hant": "這份錄取通知以通過背景調查為條件。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.contrition.0",
+      "lexemeId": "en.gre.contrition",
+      "definition": "deep and sincere regret for having done wrong",
+      "definitionTranslations": {
+        "zh-Hant": "悔恨、懺悔"
+      },
+      "note": "Stronger than \"regret\" and often religious in tone.",
+      "noteTranslations": {
+        "zh-Hant": "比 regret 強烈，常帶宗教意味。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kənˈtrɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "show contrition",
+        "an act of contrition",
+        "genuine contrition"
+      ],
+      "examples": [
+        {
+          "text": "His tears seemed less like contrition than fear of punishment.",
+          "translations": {
+            "zh-Hant": "他的眼淚似乎不是悔恨，而是害怕受罰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.craven.0",
+      "lexemeId": "en.gre.craven",
+      "definition": "shamefully lacking courage",
+      "definitionTranslations": {
+        "zh-Hant": "膽小懦弱的、怯懦可恥的"
+      },
+      "note": "Stronger and more contemptuous than \"cowardly\".",
+      "noteTranslations": {
+        "zh-Hant": "比 cowardly 更強烈、更輕蔑。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkreɪvn/",
+      "register": "formal",
+      "collocations": [
+        "craven cowardice",
+        "a craven surrender",
+        "a craven act"
+      ],
+      "examples": [
+        {
+          "text": "The newspaper called the minister's silence a craven surrender to big business.",
+          "translations": {
+            "zh-Hant": "報紙稱部長的沉默是對大企業的懦弱屈服。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cryptic.0",
+      "lexemeId": "en.gre.cryptic",
+      "definition": "having a hidden or puzzling meaning",
+      "definitionTranslations": {
+        "zh-Hant": "隱晦的、令人費解的"
+      },
+      "note": "Often implies the vagueness is deliberate.",
+      "noteTranslations": {
+        "zh-Hant": "常暗示是故意說得含糊。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkrɪptɪk/",
+      "register": "formal",
+      "collocations": [
+        "a cryptic message",
+        "a cryptic remark",
+        "a cryptic clue"
+      ],
+      "examples": [
+        {
+          "text": "All he left behind was a cryptic note with three numbers on it.",
+          "translations": {
+            "zh-Hant": "他只留下一張神祕字條，上面寫著三個數字。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cadaverous.0",
+      "lexemeId": "en.gre.cadaverous",
+      "definition": "extremely pale and thin, like a dead body",
+      "definitionTranslations": {
+        "zh-Hant": "形容枯槁的、蒼白如死屍的"
+      },
+      "note": "Literary; describes faces and figures.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，形容臉或身形。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəˈdævərəs/",
+      "register": "formal",
+      "collocations": [
+        "a cadaverous face",
+        "cadaverous cheeks",
+        "a cadaverous figure"
+      ],
+      "examples": [
+        {
+          "text": "The prisoner's cadaverous face shocked his family.",
+          "translations": {
+            "zh-Hant": "囚犯枯槁的面容讓家人震驚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.candid.0",
+      "lexemeId": "en.gre.candid",
+      "definition": "honest and direct, even about difficult things",
+      "definitionTranslations": {
+        "zh-Hant": "坦率的、直言不諱的"
+      },
+      "note": "A \"candid photo\" is taken without posing.",
+      "noteTranslations": {
+        "zh-Hant": "candid photo 指沒有擺姿勢的抓拍照。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkændɪd/",
+      "register": "formal",
+      "collocations": [
+        "a candid interview",
+        "be candid about",
+        "a candid photo"
+      ],
+      "examples": [
+        {
+          "text": "She was candid about the mistakes she had made.",
+          "translations": {
+            "zh-Hant": "她坦承自己犯過的錯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.candidness.0",
+      "lexemeId": "en.gre.candidness",
+      "definition": "the quality of being honest and direct",
+      "definitionTranslations": {
+        "zh-Hant": "坦率、直率"
+      },
+      "note": "\"Candor\" is the more common noun.",
+      "noteTranslations": {
+        "zh-Hant": "更常用的名詞是 candor。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkændɪdnəs/",
+      "register": "formal",
+      "collocations": [
+        "appreciate someone's candidness",
+        "refreshing candidness"
+      ],
+      "examples": [
+        {
+          "text": "Voters appreciated the candidness of his answers.",
+          "translations": {
+            "zh-Hant": "選民欣賞他回答時的坦率。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cardinal.0",
+      "lexemeId": "en.gre.cardinal",
+      "definition": "most important; fundamental",
+      "definitionTranslations": {
+        "zh-Hant": "最重要的、基本的"
+      },
+      "note": "Set phrases: \"cardinal rule\", \"cardinal sin\".",
+      "noteTranslations": {
+        "zh-Hant": "固定搭配：cardinal rule、cardinal sin。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkɑːrdɪnl/",
+      "register": "formal",
+      "collocations": [
+        "a cardinal rule",
+        "a cardinal sin",
+        "cardinal importance"
+      ],
+      "examples": [
+        {
+          "text": "The cardinal rule of diving is never to hold your breath.",
+          "translations": {
+            "zh-Hant": "潛水最重要的規則是絕不憋氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.carping.0",
+      "lexemeId": "en.gre.carping",
+      "definition": "constantly complaining about small things",
+      "definitionTranslations": {
+        "zh-Hant": "吹毛求疵的、挑剔的"
+      },
+      "note": "Usually with \"criticism\"; the verb is \"carp at\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 criticism；動詞為 carp at。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkɑːrpɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "carping criticism",
+        "carping critics",
+        "constant carping"
+      ],
+      "examples": [
+        {
+          "text": "He grew tired of the carping criticism from his in-laws.",
+          "translations": {
+            "zh-Hant": "他厭倦了岳家吹毛求疵的批評。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.catalyst.0",
+      "lexemeId": "en.gre.catalyst",
+      "definition": "something that causes or speeds up change",
+      "definitionTranslations": {
+        "zh-Hant": "催化劑、促成改變的事物"
+      },
+      "note": "In chemistry it speeds a reaction without being used up.",
+      "noteTranslations": {
+        "zh-Hant": "化學上指加速反應但本身不消耗的物質。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkætəlɪst/",
+      "register": "formal",
+      "collocations": [
+        "a catalyst for change",
+        "act as a catalyst",
+        "serve as a catalyst"
+      ],
+      "examples": [
+        {
+          "text": "The fire became a catalyst for new safety laws.",
+          "translations": {
+            "zh-Hant": "那場火災促成了新的安全法規。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cavalier.0",
+      "lexemeId": "en.gre.cavalier",
+      "definition": "showing too little concern for something serious",
+      "definitionTranslations": {
+        "zh-Hant": "漫不經心的、輕率傲慢的"
+      },
+      "note": "Usually with \"attitude\" or \"approach\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 attitude、approach。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌkævəˈlɪr/",
+      "register": "formal",
+      "collocations": [
+        "a cavalier attitude",
+        "cavalier about",
+        "a cavalier disregard for"
+      ],
+      "examples": [
+        {
+          "text": "His cavalier attitude toward safety worried the crew.",
+          "translations": {
+            "zh-Hant": "他對安全漫不經心的態度讓船員擔心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.censor.0",
+      "lexemeId": "en.gre.censor",
+      "definition": "to remove parts of a text or film considered unacceptable",
+      "definitionTranslations": {
+        "zh-Hant": "審查、刪除（不當內容）"
+      },
+      "note": "Compare \"censure\" (to criticize formally).",
+      "noteTranslations": {
+        "zh-Hant": "對照 censure（正式譴責）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈsensər/",
+      "register": "formal",
+      "collocations": [
+        "be censored by",
+        "censor the press",
+        "heavily censored"
+      ],
+      "examples": [
+        {
+          "text": "Letters from the front were censored before delivery.",
+          "translations": {
+            "zh-Hant": "前線寄來的信在投遞前會先經過審查。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cerebral.0",
+      "lexemeId": "en.gre.cerebral",
+      "definition": "involving thought instead of emotion",
+      "definitionTranslations": {
+        "zh-Hant": "理智的、訴諸思考的"
+      },
+      "note": "In medicine it means \"relating to the brain\".",
+      "noteTranslations": {
+        "zh-Hant": "醫學上指「大腦的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/səˈriːbrəl/",
+      "register": "formal",
+      "collocations": [
+        "a cerebral film",
+        "a cerebral approach",
+        "cerebral humor"
+      ],
+      "examples": [
+        {
+          "text": "It is a cerebral thriller, with more talk than action.",
+          "translations": {
+            "zh-Hant": "這是一部燒腦的驚悚片，對白多過動作。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.champion.0",
+      "lexemeId": "en.gre.champion",
+      "definition": "to support or fight for a cause publicly",
+      "definitionTranslations": {
+        "zh-Hant": "捍衛、聲援"
+      },
+      "note": "The verb has nothing to do with winning a contest.",
+      "noteTranslations": {
+        "zh-Hant": "動詞和贏得比賽無關。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈtʃæmpiən/",
+      "register": "formal",
+      "collocations": [
+        "champion the cause of",
+        "champion the rights of",
+        "champion reform"
+      ],
+      "examples": [
+        {
+          "text": "She championed the rights of factory workers for forty years.",
+          "translations": {
+            "zh-Hant": "她四十年來一直捍衛工廠工人的權利。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chauvinist.0",
+      "lexemeId": "en.gre.chauvinist",
+      "definition": "a person who believes their own group is superior",
+      "definitionTranslations": {
+        "zh-Hant": "沙文主義者"
+      },
+      "note": "Without context it is often understood as \"male chauvinist\".",
+      "noteTranslations": {
+        "zh-Hant": "沒有上下文時常被理解為大男人主義者。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈʃoʊvɪnɪst/",
+      "register": "formal",
+      "collocations": [
+        "a male chauvinist",
+        "a cultural chauvinist"
+      ],
+      "examples": [
+        {
+          "text": "Only a chauvinist would claim that one nation invented good food.",
+          "translations": {
+            "zh-Hant": "只有沙文主義者才會說美食是某個國家發明的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.check.0",
+      "lexemeId": "en.gre.check",
+      "definition": "to stop or limit the growth or progress of something",
+      "definitionTranslations": {
+        "zh-Hant": "抑制、遏止"
+      },
+      "note": "A common GRE secondary meaning.",
+      "noteTranslations": {
+        "zh-Hant": "GRE 常考的次要義。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/tʃek/",
+      "register": "neutral",
+      "collocations": [
+        "check the spread of",
+        "check one's anger",
+        "check the growth of"
+      ],
+      "examples": [
+        {
+          "text": "Quarantine helped check the spread of the disease.",
+          "translations": {
+            "zh-Hant": "隔離有助於遏止疾病蔓延。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.check.1",
+      "lexemeId": "en.gre.check",
+      "definition": "something that limits or controls something else",
+      "definitionTranslations": {
+        "zh-Hant": "抑制、制衡"
+      },
+      "note": "Set phrases: \"keep in check\", \"checks and balances\".",
+      "noteTranslations": {
+        "zh-Hant": "固定說法：keep in check（控制住）、checks and balances（制衡）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/tʃek/",
+      "register": "neutral",
+      "collocations": [
+        "keep in check",
+        "checks and balances",
+        "a check on power"
+      ],
+      "examples": [
+        {
+          "text": "A free press acts as a check on those in power.",
+          "translations": {
+            "zh-Hant": "新聞自由能制衡當權者。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.checkered.0",
+      "lexemeId": "en.gre.checkered",
+      "definition": "(of a past or career) having both good and bad periods",
+      "definitionTranslations": {
+        "zh-Hant": "有起有落、不甚光彩的（過去或經歷）"
+      },
+      "note": "Usually \"a checkered past/history\"; it hints at something shady.",
+      "noteTranslations": {
+        "zh-Hant": "常用 a checkered past／history，暗示有不光彩之處。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtʃekərd/",
+      "register": "neutral",
+      "collocations": [
+        "a checkered past",
+        "a checkered career",
+        "a checkered history"
+      ],
+      "examples": [
+        {
+          "text": "The building has a checkered history as a theater, a jail and a bank.",
+          "translations": {
+            "zh-Hant": "這棟建築的歷史起起落落，當過劇院、監獄和銀行。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chivalrous.0",
+      "lexemeId": "en.gre.chivalrous",
+      "definition": "polite, honorable and kind, especially (of a man) toward women",
+      "definitionTranslations": {
+        "zh-Hant": "有騎士風度的、彬彬有禮的"
+      },
+      "note": "May sound old-fashioned today.",
+      "noteTranslations": {
+        "zh-Hant": "現在聽起來可能有點老派。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈʃɪvəlrəs/",
+      "register": "formal",
+      "collocations": [
+        "a chivalrous gesture",
+        "chivalrous behavior"
+      ],
+      "examples": [
+        {
+          "text": "In a chivalrous gesture, he gave his coat to a shivering stranger.",
+          "translations": {
+            "zh-Hant": "他很有風度地把外套給了發抖的陌生人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.clemency.0",
+      "lexemeId": "en.gre.clemency",
+      "definition": "mercy shown by someone with the power to punish",
+      "definitionTranslations": {
+        "zh-Hant": "仁慈、寬恕（減刑）"
+      },
+      "note": "Mainly legal: \"appeal for clemency\".",
+      "noteTranslations": {
+        "zh-Hant": "多用於法律，例如 appeal for clemency（請求寬赦）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈklemənsi/",
+      "register": "formal",
+      "collocations": [
+        "appeal for clemency",
+        "grant clemency",
+        "a plea for clemency"
+      ],
+      "examples": [
+        {
+          "text": "The governor granted clemency two hours before the execution.",
+          "translations": {
+            "zh-Hant": "州長在行刑前兩小時給予寬赦。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.coalesce.0",
+      "lexemeId": "en.gre.coalesce",
+      "definition": "to come together to form one larger whole",
+      "definitionTranslations": {
+        "zh-Hant": "聚合、合併"
+      },
+      "note": "Intransitive: \"coalesce into\", \"coalesce around\".",
+      "noteTranslations": {
+        "zh-Hant": "不及物，常用 coalesce into／around。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌkoʊəˈles/",
+      "register": "formal",
+      "collocations": [
+        "coalesce into",
+        "coalesce around"
+      ],
+      "examples": [
+        {
+          "text": "Several small protest groups coalesced into one movement.",
+          "translations": {
+            "zh-Hant": "幾個小型抗議團體合併成一場運動。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cogent.0",
+      "lexemeId": "en.gre.cogent",
+      "definition": "(of an argument) clear, logical and convincing",
+      "definitionTranslations": {
+        "zh-Hant": "有說服力的、令人信服的"
+      },
+      "note": "Approving; used with \"argument\", \"reason\", \"case\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，常搭配 argument、reason、case。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkoʊdʒənt/",
+      "register": "formal",
+      "collocations": [
+        "a cogent argument",
+        "cogent reasons",
+        "a cogent case for"
+      ],
+      "examples": [
+        {
+          "text": "She made a cogent case for lowering the speed limit.",
+          "translations": {
+            "zh-Hant": "她提出有力的理由支持降低速限。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cohesive.0",
+      "lexemeId": "en.gre.cohesive",
+      "definition": "forming a united whole",
+      "definitionTranslations": {
+        "zh-Hant": "有凝聚力的、緊密結合的"
+      },
+      "note": "\"Coherent\" is about logic; \"cohesive\" is about unity.",
+      "noteTranslations": {
+        "zh-Hant": "coherent 指條理分明，cohesive 指團結緊密。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/koʊˈhiːsɪv/",
+      "register": "formal",
+      "collocations": [
+        "a cohesive group",
+        "a cohesive team",
+        "socially cohesive"
+      ],
+      "examples": [
+        {
+          "text": "Training together turned them into a cohesive team.",
+          "translations": {
+            "zh-Hant": "一起訓練讓他們成為有凝聚力的團隊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.collusion.0",
+      "lexemeId": "en.gre.collusion",
+      "definition": "secret cooperation in order to do something dishonest",
+      "definitionTranslations": {
+        "zh-Hant": "共謀、勾結"
+      },
+      "note": "Followed by \"with\" or \"between\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 with 或 between。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kəˈluːʒn/",
+      "register": "formal",
+      "collocations": [
+        "in collusion with",
+        "collusion between",
+        "evidence of collusion"
+      ],
+      "examples": [
+        {
+          "text": "The airlines were accused of collusion to keep fares high.",
+          "translations": {
+            "zh-Hant": "航空公司被控勾結以維持高票價。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.colossal.0",
+      "lexemeId": "en.gre.colossal",
+      "definition": "extremely large",
+      "definitionTranslations": {
+        "zh-Hant": "巨大的"
+      },
+      "note": "Often for emphasis: \"a colossal waste of time\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於加強語氣，例如 a colossal waste of time。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəˈlɑːsl/",
+      "register": "neutral",
+      "collocations": [
+        "a colossal statue",
+        "a colossal waste",
+        "a colossal mistake"
+      ],
+      "examples": [
+        {
+          "text": "Launching the product too early was a colossal mistake.",
+          "translations": {
+            "zh-Hant": "太早推出產品是個天大的錯誤。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.commendable.0",
+      "lexemeId": "en.gre.commendable",
+      "definition": "deserving praise",
+      "definitionTranslations": {
+        "zh-Hant": "值得稱讚的"
+      },
+      "note": "Close to \"laudable\"; often of effort.",
+      "noteTranslations": {
+        "zh-Hant": "接近 laudable，常形容努力。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəˈmendəbl/",
+      "register": "formal",
+      "collocations": [
+        "a commendable effort",
+        "commendable honesty",
+        "highly commendable"
+      ],
+      "examples": [
+        {
+          "text": "The students showed commendable patience during the delay.",
+          "translations": {
+            "zh-Hant": "學生在延誤期間展現了值得稱許的耐心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.complacent.0",
+      "lexemeId": "en.gre.complacent",
+      "definition": "too satisfied with oneself or a situation to see dangers",
+      "definitionTranslations": {
+        "zh-Hant": "自滿的、安於現狀的"
+      },
+      "note": "Don't confuse it with \"complaisant\" (eager to please).",
+      "noteTranslations": {
+        "zh-Hant": "別和 complaisant（殷勤順從的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəmˈpleɪsnt/",
+      "register": "formal",
+      "collocations": [
+        "become complacent",
+        "complacent about",
+        "a complacent attitude"
+      ],
+      "examples": [
+        {
+          "text": "After three wins, the team grew complacent and stopped training hard.",
+          "translations": {
+            "zh-Hant": "三連勝後，球隊變得自滿，不再努力訓練。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.complementary.0",
+      "lexemeId": "en.gre.complementary",
+      "definition": "combining well because each adds what the other lacks",
+      "definitionTranslations": {
+        "zh-Hant": "互補的"
+      },
+      "note": "Not \"complimentary\" (praising, or free of charge).",
+      "noteTranslations": {
+        "zh-Hant": "別和 complimentary（讚美的、免費贈送的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌkɑːmplɪˈmentri/",
+      "register": "formal",
+      "collocations": [
+        "complementary skills",
+        "complementary to",
+        "complementary colors"
+      ],
+      "examples": [
+        {
+          "text": "The founders had complementary skills: one coded, the other sold.",
+          "translations": {
+            "zh-Hant": "兩位創辦人技能互補：一個寫程式，一個做銷售。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.compound.0",
+      "lexemeId": "en.gre.compound",
+      "definition": "to make a problem worse by adding to it",
+      "definitionTranslations": {
+        "zh-Hant": "使（問題）惡化、加重"
+      },
+      "note": "Often passive: \"be compounded by\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be compounded by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kəmˈpaʊnd/",
+      "register": "formal",
+      "collocations": [
+        "compound the problem",
+        "be compounded by",
+        "compound an error"
+      ],
+      "examples": [
+        {
+          "text": "The shortage was compounded by a strike at the port.",
+          "translations": {
+            "zh-Hant": "港口罷工使短缺更加嚴重。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.conducive.0",
+      "lexemeId": "en.gre.conducive",
+      "definition": "making something likely to happen",
+      "definitionTranslations": {
+        "zh-Hant": "有助於……的"
+      },
+      "note": "Always followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "一定接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈduːsɪv/",
+      "register": "formal",
+      "collocations": [
+        "conducive to learning",
+        "conducive to sleep",
+        "not conducive to"
+      ],
+      "examples": [
+        {
+          "text": "A noisy café is not conducive to serious study.",
+          "translations": {
+            "zh-Hant": "吵雜的咖啡館不利於認真讀書。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.conniving.0",
+      "lexemeId": "en.gre.conniving",
+      "definition": "secretly planning to harm or deceive others",
+      "definitionTranslations": {
+        "zh-Hant": "陰險的、耍心機的"
+      },
+      "note": "Disapproving; describes people.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəˈnaɪvɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a conniving politician",
+        "a conniving scheme"
+      ],
+      "examples": [
+        {
+          "text": "The conniving nephew persuaded her to change her will.",
+          "translations": {
+            "zh-Hant": "那個工於心計的姪子說服她改了遺囑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.consecrate.0",
+      "lexemeId": "en.gre.consecrate",
+      "definition": "to declare something holy in a religious ceremony",
+      "definitionTranslations": {
+        "zh-Hant": "祝聖、使神聖化"
+      },
+      "note": "The opposite is \"desecrate\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 desecrate（褻瀆）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkɑːnsɪkreɪt/",
+      "register": "formal",
+      "collocations": [
+        "consecrate a church",
+        "consecrated ground",
+        "be consecrated as"
+      ],
+      "examples": [
+        {
+          "text": "The new church was consecrated by the bishop in May.",
+          "translations": {
+            "zh-Hant": "新教堂在五月由主教祝聖。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.constraint.0",
+      "lexemeId": "en.gre.constraint",
+      "definition": "something that limits what one can do",
+      "definitionTranslations": {
+        "zh-Hant": "限制、約束"
+      },
+      "note": "Common plural: \"time constraints\", \"budget constraints\".",
+      "noteTranslations": {
+        "zh-Hant": "常用複數，例如 time constraints、budget constraints。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kənˈstreɪnt/",
+      "register": "formal",
+      "collocations": [
+        "time constraints",
+        "budget constraints",
+        "a constraint on"
+      ],
+      "examples": [
+        {
+          "text": "Budget constraints forced us to cancel the trip.",
+          "translations": {
+            "zh-Hant": "預算限制迫使我們取消行程。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.consummate.0",
+      "lexemeId": "en.gre.consummate",
+      "definition": "extremely skilled; perfect",
+      "definitionTranslations": {
+        "zh-Hant": "技藝精湛的、完美的"
+      },
+      "note": "Used before a noun: \"a consummate professional\".",
+      "noteTranslations": {
+        "zh-Hant": "放在名詞前，例如 a consummate professional。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkɑːnsəmət/",
+      "register": "formal",
+      "collocations": [
+        "a consummate professional",
+        "consummate skill",
+        "consummate ease"
+      ],
+      "examples": [
+        {
+          "text": "She handled the angry crowd with consummate skill.",
+          "translations": {
+            "zh-Hant": "她以高超的技巧應付憤怒的群眾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.consummate.1",
+      "lexemeId": "en.gre.consummate",
+      "definition": "to make something complete",
+      "definitionTranslations": {
+        "zh-Hant": "使圓滿、完成"
+      },
+      "note": "Often of deals; \"consummate a marriage\" means through sexual union.",
+      "noteTranslations": {
+        "zh-Hant": "常用於交易；consummate a marriage 指圓房。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkɑːnsəmeɪt/",
+      "register": "formal",
+      "collocations": [
+        "consummate a deal",
+        "consummate a marriage"
+      ],
+      "examples": [
+        {
+          "text": "It took lawyers six months to consummate the merger.",
+          "translations": {
+            "zh-Hant": "律師花了六個月才完成這樁合併案。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.contemptuous.0",
+      "lexemeId": "en.gre.contemptuous",
+      "definition": "showing that one thinks someone or something is worthless",
+      "definitionTranslations": {
+        "zh-Hant": "輕蔑的、鄙視的"
+      },
+      "note": "\"Contemptible\" means deserving contempt.",
+      "noteTranslations": {
+        "zh-Hant": "contemptible 則是「可鄙的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈtemptʃuəs/",
+      "register": "formal",
+      "collocations": [
+        "contemptuous of",
+        "a contemptuous look",
+        "openly contemptuous"
+      ],
+      "examples": [
+        {
+          "text": "He gave a contemptuous laugh and tore up the letter.",
+          "translations": {
+            "zh-Hant": "他輕蔑地笑了一聲，把信撕掉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.contrite.0",
+      "lexemeId": "en.gre.contrite",
+      "definition": "feeling very sorry for having done wrong",
+      "definitionTranslations": {
+        "zh-Hant": "悔悟的、深感愧疚的"
+      },
+      "note": "Stronger than \"sorry\"; the noun is \"contrition\".",
+      "noteTranslations": {
+        "zh-Hant": "比 sorry 強烈；名詞是 contrition。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈtraɪt/",
+      "register": "formal",
+      "collocations": [
+        "a contrite apology",
+        "look contrite",
+        "genuinely contrite"
+      ],
+      "examples": [
+        {
+          "text": "The contrite boy offered to pay for the window.",
+          "translations": {
+            "zh-Hant": "那個愧疚的男孩主動提出賠償窗戶。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.conundrum.0",
+      "lexemeId": "en.gre.conundrum",
+      "definition": "a confusing and difficult problem",
+      "definitionTranslations": {
+        "zh-Hant": "難題、謎題"
+      },
+      "note": "Suggests there is no easy answer.",
+      "noteTranslations": {
+        "zh-Hant": "暗示沒有簡單的答案。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kəˈnʌndrəm/",
+      "register": "formal",
+      "collocations": [
+        "face a conundrum",
+        "solve a conundrum",
+        "an ethical conundrum"
+      ],
+      "examples": [
+        {
+          "text": "How to cut costs without losing staff remains a conundrum.",
+          "translations": {
+            "zh-Hant": "如何削減成本又不流失員工，仍是個難題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.convivial.0",
+      "lexemeId": "en.gre.convivial",
+      "definition": "friendly and lively, especially with food and drink",
+      "definitionTranslations": {
+        "zh-Hant": "歡樂的、熱鬧友好的"
+      },
+      "note": "Of atmospheres, evenings and companions.",
+      "noteTranslations": {
+        "zh-Hant": "形容氣氛、聚會或友伴。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈvɪviəl/",
+      "register": "formal",
+      "collocations": [
+        "a convivial atmosphere",
+        "a convivial evening",
+        "convivial company"
+      ],
+      "examples": [
+        {
+          "text": "They spent a convivial evening around the kitchen table.",
+          "translations": {
+            "zh-Hant": "他們圍著餐桌度過歡樂的夜晚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.convoluted.0",
+      "lexemeId": "en.gre.convoluted",
+      "definition": "very complicated and difficult to follow",
+      "definitionTranslations": {
+        "zh-Hant": "錯綜複雜的、費解的"
+      },
+      "note": "Mildly disapproving; of plots, sentences, reasoning.",
+      "noteTranslations": {
+        "zh-Hant": "略帶貶義，形容情節、句子或推理。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkɑːnvəluːtɪd/",
+      "register": "formal",
+      "collocations": [
+        "a convoluted plot",
+        "a convoluted explanation",
+        "convoluted logic"
+      ],
+      "examples": [
+        {
+          "text": "The form was so convoluted that most people gave up.",
+          "translations": {
+            "zh-Hant": "表格太過複雜，大多數人都放棄了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cornucopia.0",
+      "lexemeId": "en.gre.cornucopia",
+      "definition": "a large and varied supply of good things",
+      "definitionTranslations": {
+        "zh-Hant": "豐富、大量（的好東西）"
+      },
+      "note": "Usually \"a cornucopia of\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 a cornucopia of。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌkɔːrnjuˈkoʊpiə/",
+      "register": "formal",
+      "collocations": [
+        "a cornucopia of",
+        "a veritable cornucopia"
+      ],
+      "examples": [
+        {
+          "text": "The market offers a cornucopia of tropical fruit.",
+          "translations": {
+            "zh-Hant": "市場上有琳瑯滿目的熱帶水果。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.corroborate.0",
+      "lexemeId": "en.gre.corroborate",
+      "definition": "to give evidence that supports a statement",
+      "definitionTranslations": {
+        "zh-Hant": "證實、佐證"
+      },
+      "note": "The object is a claim, story or finding.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是說法、陳述或發現。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kəˈrɑːbəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "corroborate a story",
+        "corroborating evidence",
+        "be corroborated by"
+      ],
+      "examples": [
+        {
+          "text": "Two witnesses corroborated her account of the accident.",
+          "translations": {
+            "zh-Hant": "兩名證人證實了她對事故的說法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cosmopolitan.0",
+      "lexemeId": "en.gre.cosmopolitan",
+      "definition": "including people from many countries, or having wide experience of the world",
+      "definitionTranslations": {
+        "zh-Hant": "國際化的、見多識廣的"
+      },
+      "note": "The opposite is \"provincial\" or \"parochial\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 provincial、parochial。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌkɑːzməˈpɑːlɪtən/",
+      "register": "formal",
+      "collocations": [
+        "a cosmopolitan city",
+        "a cosmopolitan outlook",
+        "cosmopolitan tastes"
+      ],
+      "examples": [
+        {
+          "text": "Singapore is a cosmopolitan city with food from everywhere.",
+          "translations": {
+            "zh-Hant": "新加坡是個國際化城市，各地美食應有盡有。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.credence.0",
+      "lexemeId": "en.gre.credence",
+      "definition": "belief that something is true",
+      "definitionTranslations": {
+        "zh-Hant": "相信、可信性"
+      },
+      "note": "Used in \"give/lend credence to\" and \"gain credence\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 give／lend credence to、gain credence。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkriːdns/",
+      "register": "formal",
+      "collocations": [
+        "lend credence to",
+        "give credence to",
+        "gain credence"
+      ],
+      "examples": [
+        {
+          "text": "The leaked emails lent credence to the rumors.",
+          "translations": {
+            "zh-Hant": "外流的電子郵件使傳聞更為可信。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.creditable.0",
+      "lexemeId": "en.gre.creditable",
+      "definition": "deserving some praise, though not outstanding",
+      "definitionTranslations": {
+        "zh-Hant": "值得稱許的、不錯的"
+      },
+      "note": "Not the same as \"credible\" (believable).",
+      "noteTranslations": {
+        "zh-Hant": "別和 credible（可信的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkredɪtəbl/",
+      "register": "formal",
+      "collocations": [
+        "a creditable performance",
+        "a creditable effort",
+        "a creditable result"
+      ],
+      "examples": [
+        {
+          "text": "The beginners gave a creditable performance.",
+          "translations": {
+            "zh-Hant": "那些初學者的表現還不錯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.credulity.0",
+      "lexemeId": "en.gre.credulity",
+      "definition": "a tendency to believe things too easily",
+      "definitionTranslations": {
+        "zh-Hant": "輕信"
+      },
+      "note": "\"Strain credulity\" means to be hard to believe.",
+      "noteTranslations": {
+        "zh-Hant": "strain credulity 指「令人難以置信」。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/krɪˈduːləti/",
+      "register": "formal",
+      "collocations": [
+        "strain credulity",
+        "stretch credulity",
+        "public credulity"
+      ],
+      "examples": [
+        {
+          "text": "The swindler relied on the credulity of lonely people.",
+          "translations": {
+            "zh-Hant": "那名騙子利用孤獨者的輕信。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cumbersome.0",
+      "lexemeId": "en.gre.cumbersome",
+      "definition": "large, heavy or complicated and so difficult to use",
+      "definitionTranslations": {
+        "zh-Hant": "笨重的、繁瑣的"
+      },
+      "note": "Applies to objects and to procedures.",
+      "noteTranslations": {
+        "zh-Hant": "可形容物品，也可形容程序。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkʌmbərsəm/",
+      "register": "formal",
+      "collocations": [
+        "cumbersome equipment",
+        "a cumbersome process",
+        "cumbersome to carry"
+      ],
+      "examples": [
+        {
+          "text": "Early mobile phones were cumbersome and expensive.",
+          "translations": {
+            "zh-Hant": "早期的手機笨重又昂貴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.callow.0",
+      "lexemeId": "en.gre.callow",
+      "definition": "young and inexperienced",
+      "definitionTranslations": {
+        "zh-Hant": "稚嫩的、乳臭未乾的"
+      },
+      "note": "Disapproving; often \"callow youth\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常用 callow youth。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkæloʊ/",
+      "register": "formal",
+      "collocations": [
+        "a callow youth",
+        "callow and naive"
+      ],
+      "examples": [
+        {
+          "text": "I was a callow youth who thought he knew everything.",
+          "translations": {
+            "zh-Hant": "當年我是個自以為什麼都懂的毛頭小子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.canard.0",
+      "lexemeId": "en.gre.canard",
+      "definition": "a false report or story",
+      "definitionTranslations": {
+        "zh-Hant": "謠言、不實傳聞"
+      },
+      "note": "Often \"the old canard that\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 the old canard that。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kəˈnɑːrd/",
+      "register": "formal",
+      "collocations": [
+        "an old canard",
+        "a familiar canard"
+      ],
+      "examples": [
+        {
+          "text": "He repeated the old canard that bulls hate red.",
+          "translations": {
+            "zh-Hant": "他又搬出公牛討厭紅色的陳年謠言。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.capitulate.0",
+      "lexemeId": "en.gre.capitulate",
+      "definition": "to stop resisting and accept defeat or demands",
+      "definitionTranslations": {
+        "zh-Hant": "投降、屈服"
+      },
+      "note": "Followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kəˈpɪtʃuleɪt/",
+      "register": "formal",
+      "collocations": [
+        "capitulate to demands",
+        "finally capitulate",
+        "refuse to capitulate"
+      ],
+      "examples": [
+        {
+          "text": "After a ten-week strike, the owners capitulated.",
+          "translations": {
+            "zh-Hant": "罷工十週後，業主屈服了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cataclysm.0",
+      "lexemeId": "en.gre.cataclysm",
+      "definition": "a sudden and violent disaster or change",
+      "definitionTranslations": {
+        "zh-Hant": "大災難、劇變"
+      },
+      "note": "The adjective is \"cataclysmic\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 cataclysmic。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkætəklɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "the cataclysm of war",
+        "a global cataclysm"
+      ],
+      "examples": [
+        {
+          "text": "Few buildings survived the cataclysm of 1755.",
+          "translations": {
+            "zh-Hant": "1755 年的大災難中，很少建築倖存。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.catholic.0",
+      "lexemeId": "en.gre.catholic",
+      "definition": "including many different kinds of things",
+      "definitionTranslations": {
+        "zh-Hant": "（興趣、品味）廣泛的"
+      },
+      "note": "Lowercase in this sense; \"Catholic\" refers to the church.",
+      "noteTranslations": {
+        "zh-Hant": "此義小寫；大寫 Catholic 指天主教的。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkæθlɪk/",
+      "register": "formal",
+      "collocations": [
+        "catholic tastes",
+        "catholic interests"
+      ],
+      "examples": [
+        {
+          "text": "Her taste in music is catholic, from opera to punk.",
+          "translations": {
+            "zh-Hant": "她的音樂品味很廣，從歌劇到龐克都聽。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cede.0",
+      "lexemeId": "en.gre.cede",
+      "definition": "to give up land, power or control to another",
+      "definitionTranslations": {
+        "zh-Hant": "割讓、放棄（權力）"
+      },
+      "note": "More formal than \"give up\"; pattern \"cede something to\".",
+      "noteTranslations": {
+        "zh-Hant": "比 give up 正式，句型為 cede something to。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/siːd/",
+      "register": "formal",
+      "collocations": [
+        "cede control to",
+        "cede territory",
+        "cede power"
+      ],
+      "examples": [
+        {
+          "text": "Spain ceded the islands to the United States in 1898.",
+          "translations": {
+            "zh-Hant": "西班牙在 1898 年將群島割讓給美國。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.celerity.0",
+      "lexemeId": "en.gre.celerity",
+      "definition": "quickness of action",
+      "definitionTranslations": {
+        "zh-Hant": "敏捷、迅速"
+      },
+      "note": "Rare and literary.",
+      "noteTranslations": {
+        "zh-Hant": "少見的文學用語。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/səˈlerəti/",
+      "register": "formal",
+      "collocations": [
+        "with celerity",
+        "act with celerity"
+      ],
+      "examples": [
+        {
+          "text": "The clerks worked with unusual celerity before the holiday.",
+          "translations": {
+            "zh-Hant": "假期前，職員工作異常迅速。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chagrin.0",
+      "lexemeId": "en.gre.chagrin",
+      "definition": "annoyance or embarrassment at failing or being wrong",
+      "definitionTranslations": {
+        "zh-Hant": "懊惱、難堪"
+      },
+      "note": "Usually \"to one's chagrin\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 to one's chagrin。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ʃəˈɡrɪn/",
+      "register": "formal",
+      "collocations": [
+        "to one's chagrin",
+        "much to my chagrin"
+      ],
+      "examples": [
+        {
+          "text": "Much to his chagrin, his little sister won the race.",
+          "translations": {
+            "zh-Hant": "令他懊惱的是，妹妹贏了賽跑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chagrin.1",
+      "lexemeId": "en.gre.chagrin",
+      "definition": "to make someone feel annoyed or embarrassed",
+      "definitionTranslations": {
+        "zh-Hant": "使懊惱、使難堪"
+      },
+      "note": "Almost always passive: \"be chagrined at/by\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都用被動 be chagrined at／by。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ʃəˈɡrɪn/",
+      "register": "formal",
+      "collocations": [
+        "be chagrined at",
+        "be chagrined by"
+      ],
+      "examples": [
+        {
+          "text": "She was chagrined to find that she had misspelled her own title.",
+          "translations": {
+            "zh-Hant": "她發現自己把職稱拼錯，懊惱不已。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.charlatan.0",
+      "lexemeId": "en.gre.charlatan",
+      "definition": "a person who pretends to have knowledge or skill",
+      "definitionTranslations": {
+        "zh-Hant": "江湖騙子、冒充內行者"
+      },
+      "note": "Often of false healers.",
+      "noteTranslations": {
+        "zh-Hant": "常指假醫生。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈʃɑːrlətən/",
+      "register": "formal",
+      "collocations": [
+        "expose as a charlatan",
+        "a medical charlatan"
+      ],
+      "examples": [
+        {
+          "text": "The \"doctor\" was exposed as a charlatan.",
+          "translations": {
+            "zh-Hant": "那名「醫生」被揭穿是江湖騙子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chary.0",
+      "lexemeId": "en.gre.chary",
+      "definition": "cautious and unwilling to take risks",
+      "definitionTranslations": {
+        "zh-Hant": "謹慎的、小心翼翼的"
+      },
+      "note": "Followed by \"of\" or \"about\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of 或 about。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtʃeri/",
+      "register": "formal",
+      "collocations": [
+        "chary of",
+        "chary about"
+      ],
+      "examples": [
+        {
+          "text": "Banks are chary of lending to new businesses.",
+          "translations": {
+            "zh-Hant": "銀行對貸款給新企業很謹慎。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chauvinism.0",
+      "lexemeId": "en.gre.chauvinism",
+      "definition": "the unreasonable belief that one's own group is best",
+      "definitionTranslations": {
+        "zh-Hant": "沙文主義"
+      },
+      "note": "\"Male chauvinism\" is the belief that men are superior.",
+      "noteTranslations": {
+        "zh-Hant": "male chauvinism 指大男人主義。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈʃoʊvɪnɪzəm/",
+      "register": "formal",
+      "collocations": [
+        "male chauvinism",
+        "national chauvinism",
+        "cultural chauvinism"
+      ],
+      "examples": [
+        {
+          "text": "The speech mixed honest pride with crude chauvinism.",
+          "translations": {
+            "zh-Hant": "那場演說混雜了真誠的自豪與粗鄙的沙文主義。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.chimera.0",
+      "lexemeId": "en.gre.chimera",
+      "definition": "a hope or dream that will never come true",
+      "definitionTranslations": {
+        "zh-Hant": "妄想、不可能實現的幻想"
+      },
+      "note": "In biology, an organism with cells from different sources.",
+      "noteTranslations": {
+        "zh-Hant": "生物學上指嵌合體。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kaɪˈmɪrə/",
+      "register": "formal",
+      "collocations": [
+        "a mere chimera",
+        "pursue a chimera"
+      ],
+      "examples": [
+        {
+          "text": "Perfect safety is a chimera.",
+          "translations": {
+            "zh-Hant": "絕對的安全是不可能實現的幻想。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.choleric.0",
+      "lexemeId": "en.gre.choleric",
+      "definition": "easily made angry",
+      "definitionTranslations": {
+        "zh-Hant": "易怒的、暴躁的"
+      },
+      "note": "Literary; close to \"irascible\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，接近 irascible。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkɑːlərɪk/",
+      "register": "formal",
+      "collocations": [
+        "a choleric temper",
+        "a choleric old man"
+      ],
+      "examples": [
+        {
+          "text": "The choleric colonel shouted at the waiters.",
+          "translations": {
+            "zh-Hant": "那位暴躁的上校對服務生大吼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.churlish.0",
+      "lexemeId": "en.gre.churlish",
+      "definition": "rude and unfriendly",
+      "definitionTranslations": {
+        "zh-Hant": "粗魯無禮的"
+      },
+      "note": "Often \"it would be churlish to refuse\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 it would be churlish to refuse。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtʃɜːrlɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "it would be churlish to",
+        "churlish behavior"
+      ],
+      "examples": [
+        {
+          "text": "It would be churlish to refuse such a kind offer.",
+          "translations": {
+            "zh-Hant": "拒絕這麼好心的提議就太失禮了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.complaisant.0",
+      "lexemeId": "en.gre.complaisant",
+      "definition": "willing to please others and accept their wishes",
+      "definitionTranslations": {
+        "zh-Hant": "殷勤順從的"
+      },
+      "note": "Not \"complacent\" (self-satisfied).",
+      "noteTranslations": {
+        "zh-Hant": "別和 complacent（自滿的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəmˈpleɪsnt/",
+      "register": "formal",
+      "collocations": [
+        "a complaisant husband",
+        "complaisant officials"
+      ],
+      "examples": [
+        {
+          "text": "Complaisant officials looked the other way.",
+          "translations": {
+            "zh-Hant": "順從的官員對此視而不見。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.complicit.0",
+      "lexemeId": "en.gre.complicit",
+      "definition": "involved in or knowing about something wrong",
+      "definitionTranslations": {
+        "zh-Hant": "共謀的、串通的"
+      },
+      "note": "Followed by \"in\"; the noun is \"complicity\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 in；名詞是 complicity。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kəmˈplɪsɪt/",
+      "register": "formal",
+      "collocations": [
+        "complicit in",
+        "complicit in the crime"
+      ],
+      "examples": [
+        {
+          "text": "By staying silent, the managers were complicit in the fraud.",
+          "translations": {
+            "zh-Hant": "主管保持沉默，等於是詐欺的共犯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.conciliate.0",
+      "lexemeId": "en.gre.conciliate",
+      "definition": "to make angry people friendly again",
+      "definitionTranslations": {
+        "zh-Hant": "安撫、調解"
+      },
+      "note": "The adjective is \"conciliatory\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 conciliatory。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈsɪlieɪt/",
+      "register": "formal",
+      "collocations": [
+        "conciliate the opposition",
+        "an attempt to conciliate"
+      ],
+      "examples": [
+        {
+          "text": "The offer was meant to conciliate the striking workers.",
+          "translations": {
+            "zh-Hant": "那項提議是為了安撫罷工的工人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.concomitant.0",
+      "lexemeId": "en.gre.concomitant",
+      "definition": "happening together with something else",
+      "definitionTranslations": {
+        "zh-Hant": "伴隨的、同時發生的"
+      },
+      "note": "Followed by \"with\"; also a noun.",
+      "noteTranslations": {
+        "zh-Hant": "後接 with；也可當名詞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈkɑːmɪtənt/",
+      "register": "formal",
+      "collocations": [
+        "concomitant with",
+        "concomitant changes",
+        "a concomitant increase"
+      ],
+      "examples": [
+        {
+          "text": "The city grew, with a concomitant rise in pollution.",
+          "translations": {
+            "zh-Hant": "城市擴張，污染也隨之增加。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.conflagration.0",
+      "lexemeId": "en.gre.conflagration",
+      "definition": "a large and destructive fire",
+      "definitionTranslations": {
+        "zh-Hant": "大火災"
+      },
+      "note": "Also figurative, of war.",
+      "noteTranslations": {
+        "zh-Hant": "也可比喻戰火。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌkɑːnfləˈɡreɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "a great conflagration",
+        "a global conflagration"
+      ],
+      "examples": [
+        {
+          "text": "The conflagration destroyed half of the old city.",
+          "translations": {
+            "zh-Hant": "那場大火燒毀了半座舊城。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.conflate.0",
+      "lexemeId": "en.gre.conflate",
+      "definition": "to treat two different things as if they were one",
+      "definitionTranslations": {
+        "zh-Hant": "混為一談、合併"
+      },
+      "note": "Often critical: \"conflate A with B\".",
+      "noteTranslations": {
+        "zh-Hant": "常帶批評，句型為 conflate A with B。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kənˈfleɪt/",
+      "register": "formal",
+      "collocations": [
+        "conflate with",
+        "conflate two issues",
+        "wrongly conflate"
+      ],
+      "examples": [
+        {
+          "text": "The article conflates correlation with cause.",
+          "translations": {
+            "zh-Hant": "那篇文章把相關和因果混為一談。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.contentious.0",
+      "lexemeId": "en.gre.contentious",
+      "definition": "causing disagreement, or fond of arguing",
+      "definitionTranslations": {
+        "zh-Hant": "有爭議的；愛爭論的"
+      },
+      "note": "Of issues and of people.",
+      "noteTranslations": {
+        "zh-Hant": "可形容議題，也可形容人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kənˈtenʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a contentious issue",
+        "a contentious debate",
+        "highly contentious"
+      ],
+      "examples": [
+        {
+          "text": "Water rights are a contentious issue in the region.",
+          "translations": {
+            "zh-Hant": "水權在該地區是爭議性議題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.corollary.0",
+      "lexemeId": "en.gre.corollary",
+      "definition": "something that follows naturally from something else",
+      "definitionTranslations": {
+        "zh-Hant": "必然的結果；推論"
+      },
+      "note": "In mathematics, a result that follows from a theorem.",
+      "noteTranslations": {
+        "zh-Hant": "數學上指由定理直接得出的推論。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkɔːrəleri/",
+      "register": "formal",
+      "collocations": [
+        "a corollary of",
+        "a natural corollary"
+      ],
+      "examples": [
+        {
+          "text": "Longer lives are a corollary of better medicine.",
+          "translations": {
+            "zh-Hant": "壽命延長是醫學進步的必然結果。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cosset.0",
+      "lexemeId": "en.gre.cosset",
+      "definition": "to give someone too much care and protection",
+      "definitionTranslations": {
+        "zh-Hant": "寵愛、嬌養"
+      },
+      "note": "Usually passive or \"cosseted\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動或形容詞 cosseted。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkɑːsɪt/",
+      "register": "formal",
+      "collocations": [
+        "be cosseted by",
+        "a cosseted child",
+        "a cosseted life"
+      ],
+      "examples": [
+        {
+          "text": "The young prince was cosseted by a dozen servants.",
+          "translations": {
+            "zh-Hant": "小王子由十二名僕人嬌寵著。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.coterminous.0",
+      "lexemeId": "en.gre.coterminous",
+      "definition": "having the same limits in space or time",
+      "definitionTranslations": {
+        "zh-Hant": "範圍（或期限）相同的"
+      },
+      "note": "Also spelled \"conterminous\"; followed by \"with\".",
+      "noteTranslations": {
+        "zh-Hant": "也拼作 conterminous，後接 with。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/koʊˈtɜːrmɪnəs/",
+      "register": "formal",
+      "collocations": [
+        "coterminous with"
+      ],
+      "examples": [
+        {
+          "text": "The city is coterminous with the county.",
+          "translations": {
+            "zh-Hant": "該市與該縣範圍完全相同。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.countermand.0",
+      "lexemeId": "en.gre.countermand",
+      "definition": "to cancel an order by giving a different one",
+      "definitionTranslations": {
+        "zh-Hant": "撤銷（命令）、下反令"
+      },
+      "note": "Common in military contexts.",
+      "noteTranslations": {
+        "zh-Hant": "常見於軍事語境。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkaʊntərmænd/",
+      "register": "formal",
+      "collocations": [
+        "countermand an order",
+        "be countermanded by"
+      ],
+      "examples": [
+        {
+          "text": "The general countermanded the order to retreat.",
+          "translations": {
+            "zh-Hant": "將軍撤銷了撤退的命令。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cow.0",
+      "lexemeId": "en.gre.cow",
+      "definition": "to frighten someone into obeying",
+      "definitionTranslations": {
+        "zh-Hant": "恐嚇、嚇唬"
+      },
+      "note": "Usually passive: \"be cowed by/into\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be cowed by／into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kaʊ/",
+      "register": "formal",
+      "collocations": [
+        "be cowed by threats",
+        "be cowed into silence",
+        "refuse to be cowed"
+      ],
+      "examples": [
+        {
+          "text": "The journalists refused to be cowed by threats.",
+          "translations": {
+            "zh-Hant": "記者拒絕在威脅下屈服。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.crestfallen.0",
+      "lexemeId": "en.gre.crestfallen",
+      "definition": "sad and disappointed",
+      "definitionTranslations": {
+        "zh-Hant": "垂頭喪氣的"
+      },
+      "note": "Used of people after a failure.",
+      "noteTranslations": {
+        "zh-Hant": "形容人在失敗後的樣子。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkrestfɔːlən/",
+      "register": "formal",
+      "collocations": [
+        "look crestfallen",
+        "a crestfallen expression"
+      ],
+      "examples": [
+        {
+          "text": "He looked crestfallen when no one laughed at his joke.",
+          "translations": {
+            "zh-Hant": "沒有人因他的笑話而笑，他看起來垂頭喪氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.crystallize.0",
+      "lexemeId": "en.gre.crystallize",
+      "definition": "to become or make clear and definite",
+      "definitionTranslations": {
+        "zh-Hant": "使明確、具體成形"
+      },
+      "note": "Of ideas, plans and feelings.",
+      "noteTranslations": {
+        "zh-Hant": "用於想法、計畫或情感。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkrɪstəlaɪz/",
+      "register": "formal",
+      "collocations": [
+        "crystallize one's thoughts",
+        "crystallize into"
+      ],
+      "examples": [
+        {
+          "text": "Writing helped crystallize her thoughts.",
+          "translations": {
+            "zh-Hant": "寫作幫助她把想法具體成形。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.cupidity.0",
+      "lexemeId": "en.gre.cupidity",
+      "definition": "strong greed for money or possessions",
+      "definitionTranslations": {
+        "zh-Hant": "貪財、貪婪"
+      },
+      "note": "About money, not love.",
+      "noteTranslations": {
+        "zh-Hant": "指貪財，與愛情無關。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kjuːˈpɪdəti/",
+      "register": "formal",
+      "collocations": [
+        "sheer cupidity",
+        "the cupidity of"
+      ],
+      "examples": [
+        {
+          "text": "The scheme exploited the cupidity of small investors.",
+          "translations": {
+            "zh-Hant": "那個騙局利用了小額投資人的貪念。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.curmudgeon.0",
+      "lexemeId": "en.gre.curmudgeon",
+      "definition": "a bad-tempered, often old, person",
+      "definitionTranslations": {
+        "zh-Hant": "脾氣壞的（老）人"
+      },
+      "note": "Often affectionate; the adjective is \"curmudgeonly\".",
+      "noteTranslations": {
+        "zh-Hant": "常帶親切感；形容詞是 curmudgeonly。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kərˈmʌdʒən/",
+      "register": "formal",
+      "collocations": [
+        "an old curmudgeon",
+        "a lovable curmudgeon"
+      ],
+      "examples": [
+        {
+          "text": "Grandpa plays the curmudgeon, but he spoils us all.",
+          "translations": {
+            "zh-Hant": "爺爺裝得脾氣很壞，其實最寵我們。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

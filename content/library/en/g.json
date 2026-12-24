@@ -1,0 +1,1054 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.2fb2610ebacaf5",
+      "lang": "en",
+      "form": "gall",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古英文 gealla（膽汁），由「苦味」引申為怨恨與厚顏。"
+    },
+    {
+      "id": "en.notes.5ef21a7db8ab27",
+      "lang": "en",
+      "form": "galvanize",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "源自研究生物電的義大利科學家 Luigi Galvani + -ize（使……化）。"
+    },
+    {
+      "id": "en.notes.aa7b74b7ac24c7",
+      "lang": "en",
+      "form": "germane",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 germanus（同父母的），由「血緣相近」引申為相關。"
+    },
+    {
+      "id": "en.notes.ce63c4d57098fa",
+      "lang": "en",
+      "form": "gainsay",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "中古英文 gain-（反對，同 against）+ say（說）。"
+    },
+    {
+      "id": "en.notes.e1e59c14294010",
+      "lang": "en",
+      "form": "gossamer",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "中古英文 gos（鵝）+ somer（夏天），可能指秋天暖和時節飄飛的蛛絲。"
+    },
+    {
+      "id": "en.notes.f27d550877f533",
+      "lang": "en",
+      "form": "gregarious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 grex（群體）。"
+    },
+    {
+      "id": "en.notes.f7f1b4ddb55788",
+      "lang": "en",
+      "form": "guileless",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "guile（狡詐）+ -less（沒有）。"
+    },
+    {
+      "id": "en.gre.garrulous",
+      "lang": "en",
+      "form": "garrulous",
+      "etymology": "拉丁文 garrire（喋喋不休）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.gauche",
+      "lang": "en",
+      "form": "gauche",
+      "etymology": "法文 gauche（左邊的），引申為笨拙。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.glut",
+      "lang": "en",
+      "form": "glut",
+      "etymology": "拉丁文 gluttire（吞嚥）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.genial",
+      "lang": "en",
+      "form": "genial",
+      "etymology": "拉丁文 genialis（婚慶的、歡樂的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.genteel",
+      "lang": "en",
+      "form": "genteel",
+      "etymology": "法文 gentil（出身良好的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.glean",
+      "lang": "en",
+      "form": "glean",
+      "etymology": "晚期拉丁文 glennare（拾穗）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.glib",
+      "lang": "en",
+      "form": "glib",
+      "etymology": "可能源自低地德語 glibberig（滑溜的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.goad",
+      "lang": "en",
+      "form": "goad",
+      "etymology": "古英文 gād（趕牛的刺棒）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.grovel",
+      "lang": "en",
+      "form": "grovel",
+      "etymology": "中古英文 grovelinge（臉朝下地）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.guffaw",
+      "lang": "en",
+      "form": "guffaw",
+      "etymology": "蘇格蘭語擬聲詞，模仿大笑聲。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.gaffe",
+      "lang": "en",
+      "form": "gaffe",
+      "etymology": "法文 gaffe（鉤竿），俗語引申為失言。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.gambit",
+      "lang": "en",
+      "form": "gambit",
+      "etymology": "義大利文 gambetto（絆腿）← gamba（腿）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.gerrymander",
+      "lang": "en",
+      "form": "gerrymander",
+      "etymology": "麻州州長 Elbridge Gerry + salamander（蠑螈），因其劃分的選區形似蠑螈。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.graft",
+      "lang": "en",
+      "form": "graft",
+      "etymology": "十九世紀美國俚語，來源不明。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.grandiloquent",
+      "lang": "en",
+      "form": "grandiloquent",
+      "etymology": "拉丁文 grandis（宏大）+ loqui（說話）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.gumption",
+      "lang": "en",
+      "form": "gumption",
+      "etymology": "蘇格蘭語，十八世紀初見於文獻，來源不明。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.2fb2610ebacaf5.0",
+      "lexemeId": "en.notes.2fb2610ebacaf5",
+      "definition": "rudeness and the quality of being unable to understand that your behaviour or what you say is not acceptable to other people",
+      "definitionTranslations": {
+        "zh-Hant": "厚臉皮、無禮，且不自覺言行令人無法接受"
+      },
+      "note": "Usually in the pattern \"have the gall to do something\", expressing outrage.",
+      "noteTranslations": {
+        "zh-Hant": "常用句型 have the gall to do something（竟然有臉做某事），表達憤慨。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɡɔːl/",
+      "register": "neutral",
+      "collocations": [
+        "have the gall to",
+        "the sheer gall",
+        "the gall of someone"
+      ],
+      "examples": [
+        {
+          "text": "Considering that he never even bothers to visit my parents, I'm amazed that Tim has the gall to ask them for money!",
+          "translations": {
+            "zh-Hant": "提姆連去探望我爸媽都懶，竟然還有臉跟他們要錢，真讓我吃驚！"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2fb2610ebacaf5.1",
+      "lexemeId": "en.notes.2fb2610ebacaf5",
+      "definition": "to make someone feel annoyed",
+      "definitionTranslations": {
+        "zh-Hant": "使人惱怒、感到不平"
+      },
+      "note": "Often in \"it galls me to…\" or \"it galls me that…\"; stronger than \"annoy\", with a sense of unfairness.",
+      "noteTranslations": {
+        "zh-Hant": "常用 it galls me to…／that…；比 annoy 強烈，帶有不甘心、覺得不公平的意味。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɡɔːl/",
+      "register": "formal",
+      "collocations": [
+        "it galls me that",
+        "galled by",
+        "a galling defeat"
+      ],
+      "examples": [
+        {
+          "text": "I think it galls him to take orders from a younger and less experienced colleague.",
+          "translations": {
+            "zh-Hant": "要聽從一個比自己年輕、經驗也較少的同事，我想讓他很不是滋味。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5ef21a7db8ab27.0",
+      "lexemeId": "en.notes.5ef21a7db8ab27",
+      "definition": "to cause someone to suddenly take action, especially by shocking or exciting them in some way",
+      "definitionTranslations": {
+        "zh-Hant": "（以驚嚇或激勵）使某人突然採取行動"
+      },
+      "note": "Often \"galvanize someone into action\". In industry it also means coating metal with zinc.",
+      "noteTranslations": {
+        "zh-Hant": "常用 galvanize someone into action；工業上另指「鍍鋅」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɡælvənaɪz/",
+      "register": "formal",
+      "collocations": [
+        "galvanize into action",
+        "galvanize support",
+        "galvanize public opinion"
+      ],
+      "examples": [
+        {
+          "text": "At mile 23 of his first marathon, Kyle had all but given up, until he noticed his friends and family holding a banner that read, “Go Kyle”; galvanized, he broke into a gallop, finishing the last three miles in less than 20 minutes.",
+          "translations": {
+            "zh-Hant": "凱爾第一次跑馬拉松，到第 23 英里幾乎要放棄，直到看見親友舉著「凱爾加油」的布條；他大受激勵，拔腿快跑，不到 20 分鐘就跑完最後三英里。"
+          }
+        },
+        {
+          "text": "The prospect of his mother coming to stay galvanized him into action and he started cleaning the house.",
+          "translations": {
+            "zh-Hant": "媽媽要來住的消息讓他立刻動了起來，開始打掃房子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.aa7b74b7ac24c7.0",
+      "lexemeId": "en.notes.aa7b74b7ac24c7",
+      "definition": "Ideas or information that is germane to a particular subject or situation is connected with and important to it.",
+      "definitionTranslations": {
+        "zh-Hant": "（想法或資訊）與某主題密切相關而重要的"
+      },
+      "note": "Usually \"germane to\". More formal than \"relevant\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 germane to，比 relevant 更正式。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dʒɜːrˈmeɪn/",
+      "register": "formal",
+      "collocations": [
+        "germane to the discussion",
+        "germane to the case",
+        "highly germane"
+      ],
+      "examples": [
+        {
+          "text": "Her remarks could not have been more germane to the discussion.",
+          "translations": {
+            "zh-Hant": "她的發言和這場討論再切題不過了。"
+          }
+        },
+        {
+          "text": "The professor wanted to tell the jury in detail about his new book, but the lawyer said it wasn't germane to the charges in the cases.",
+          "translations": {
+            "zh-Hant": "教授想向陪審團詳細介紹自己的新書，但律師說那和案件的指控無關。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ce63c4d57098fa.0",
+      "lexemeId": "en.notes.ce63c4d57098fa",
+      "definition": "to refuse to accept something as the truth",
+      "definitionTranslations": {
+        "zh-Hant": "否認、反駁，拒絕承認某事為真"
+      },
+      "note": "Rather literary and mostly negative: \"there is no gainsaying…\", \"no one can gainsay…\".",
+      "noteTranslations": {
+        "zh-Hant": "偏文學用語，多用於否定句，例如 there is no gainsaying…（無可否認）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌɡeɪnˈseɪ/",
+      "register": "formal",
+      "collocations": [
+        "there is no gainsaying",
+        "gainsay the fact that",
+        "no one can gainsay"
+      ],
+      "examples": [
+        {
+          "text": "Certainly there's no gainsaying (= it is not possible to doubt) the technical brilliance of his performance.",
+          "translations": {
+            "zh-Hant": "他的演出技巧精湛，這點無可否認。"
+          }
+        },
+        {
+          "text": "His expertise was so respected that no one dared to gainsay his opinions in the scientific community.",
+          "translations": {
+            "zh-Hant": "他的專業備受尊崇，科學界沒有人敢反駁他的意見。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e1e59c14294010.0",
+      "lexemeId": "en.notes.e1e59c14294010",
+      "definition": "the very thin thread that spiders produce to make webs",
+      "definitionTranslations": {
+        "zh-Hant": "蜘蛛吐出用來結網的極細蛛絲"
+      },
+      "note": "Uncountable; also used of any very thin, light fabric.",
+      "noteTranslations": {
+        "zh-Hant": "不可數，也可指任何輕薄的織物。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɡɑːsəmər/",
+      "register": "formal",
+      "collocations": [
+        "threads of gossamer",
+        "as light as gossamer",
+        "fine gossamer"
+      ],
+      "examples": [
+        {
+          "text": "Threads of gossamer glittered with dew between the blades of grass.",
+          "translations": {
+            "zh-Hant": "草葉間的蛛絲沾滿露水，閃閃發亮。"
+          }
+        },
+        {
+          "text": "The answer, of course, is under a very thin gossamer veil.",
+          "translations": {
+            "zh-Hant": "答案當然就藏在一層極薄的輕紗底下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e1e59c14294010.1",
+      "lexemeId": "en.notes.e1e59c14294010",
+      "definition": "very delicate and light",
+      "definitionTranslations": {
+        "zh-Hant": "輕薄纖細的、如薄紗般的"
+      },
+      "note": "Literary; used before a noun such as \"wings\", \"fabric\" or \"thread\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，放在 wings、fabric、thread 等名詞前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɡɑːsəmər/",
+      "register": "formal",
+      "collocations": [
+        "gossamer wings",
+        "gossamer fabric",
+        "a gossamer veil"
+      ],
+      "examples": [
+        {
+          "text": "The gossamer wings of a butterfly, which allow it to fly, are also a curse, so delicate that they are often damaged.",
+          "translations": {
+            "zh-Hant": "蝴蝶薄如輕紗的翅膀讓牠能飛，卻也是詛咒，因為太脆弱而常常受損。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f27d550877f533.0",
+      "lexemeId": "en.notes.f27d550877f533",
+      "definition": "(of people) liking to be with other people",
+      "definitionTranslations": {
+        "zh-Hant": "（人）愛交際的、喜歡與人相處的"
+      },
+      "note": "Approving; more formal than \"sociable\" or \"outgoing\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，比 sociable、outgoing 正式。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɡrɪˈɡeriəs/",
+      "register": "formal",
+      "collocations": [
+        "a gregarious person",
+        "naturally gregarious",
+        "gregarious and outgoing"
+      ],
+      "examples": [
+        {
+          "text": "Often we think that great leaders are those who are gregarious, always in the middle of a large group of people; yet, as Mahatma Gandhi and many others have shown us, leaders can also be introverted.",
+          "translations": {
+            "zh-Hant": "我們常以為偉大的領袖都愛交際，總是在人群的中心；然而甘地和許多人證明，領袖也可以是內向的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f27d550877f533.1",
+      "lexemeId": "en.notes.f27d550877f533",
+      "definition": "(especially of animals) living in groups",
+      "definitionTranslations": {
+        "zh-Hant": "（尤指動物）群居的"
+      },
+      "note": "The original, zoological sense.",
+      "noteTranslations": {
+        "zh-Hant": "動物學上的原義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɡrɪˈɡeriəs/",
+      "register": "formal",
+      "collocations": [
+        "gregarious animals",
+        "gregarious birds",
+        "a gregarious species"
+      ],
+      "examples": [
+        {
+          "text": "Elephants are gregarious animals that travel in close family groups.",
+          "translations": {
+            "zh-Hant": "大象是群居動物，會以緊密的家族為單位移動。"
+          }
+        },
+        {
+          "text": "Emma's a gregarious, outgoing sort of person.",
+          "translations": {
+            "zh-Hant": "艾瑪個性外向，很愛交際。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f7f1b4ddb55788.0",
+      "lexemeId": "en.notes.f7f1b4ddb55788",
+      "definition": "honest, not able to deceive",
+      "definitionTranslations": {
+        "zh-Hant": "坦誠單純的、不會騙人的"
+      },
+      "note": "Approving, stressing absence of deceit; \"naive\" stresses lack of experience.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，強調沒有心機；naive 則強調缺乏經驗。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɡaɪlləs/",
+      "register": "formal",
+      "collocations": [
+        "a guileless smile",
+        "guileless eyes",
+        "a guileless child"
+      ],
+      "examples": [
+        {
+          "text": "She regarded him with wide, guileless blue eyes.",
+          "translations": {
+            "zh-Hant": "她用一雙大而純真的藍眼睛看著他。"
+          }
+        },
+        {
+          "text": "At first I thought my niece was guileless, but I then found myself buying her ice cream every time we passed a shop.",
+          "translations": {
+            "zh-Hant": "起初我以為姪女沒什麼心機，後來卻發現每次經過店家我都會買冰淇淋給她。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.garrulous.0",
+      "lexemeId": "en.gre.garrulous",
+      "definition": "talking too much, especially about unimportant things",
+      "definitionTranslations": {
+        "zh-Hant": "囉嗦的、喋喋不休的"
+      },
+      "note": "The opposite is \"taciturn\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 taciturn（沉默寡言的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɡærələs/",
+      "register": "formal",
+      "collocations": [
+        "a garrulous old man",
+        "a garrulous neighbor",
+        "become garrulous"
+      ],
+      "examples": [
+        {
+          "text": "Our garrulous guide barely paused for breath all afternoon.",
+          "translations": {
+            "zh-Hant": "我們那位囉嗦的導遊整個下午幾乎沒停下來喘口氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.gauche.0",
+      "lexemeId": "en.gre.gauche",
+      "definition": "socially awkward and lacking grace",
+      "definitionTranslations": {
+        "zh-Hant": "不善社交的、舉止笨拙的"
+      },
+      "note": "About manners, not physical clumsiness (\"maladroit\" covers both).",
+      "noteTranslations": {
+        "zh-Hant": "指社交上的失禮，不是肢體笨拙。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɡoʊʃ/",
+      "register": "formal",
+      "collocations": [
+        "a gauche remark",
+        "gauche manners",
+        "it is gauche to"
+      ],
+      "examples": [
+        {
+          "text": "It would be gauche to ask how much the gift cost.",
+          "translations": {
+            "zh-Hant": "問禮物花了多少錢會很失禮。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.glut.0",
+      "lexemeId": "en.gre.glut",
+      "definition": "a supply that is much larger than needed",
+      "definitionTranslations": {
+        "zh-Hant": "供過於求、過剩"
+      },
+      "note": "Mostly economic: \"an oil glut\".",
+      "noteTranslations": {
+        "zh-Hant": "多用於經濟，例如 an oil glut（石油供過於求）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɡlʌt/",
+      "register": "formal",
+      "collocations": [
+        "a glut of",
+        "an oil glut",
+        "a glut on the market"
+      ],
+      "examples": [
+        {
+          "text": "A glut of apples drove prices to a ten-year low.",
+          "translations": {
+            "zh-Hant": "蘋果供過於求，使價格跌到十年來最低。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.glut.1",
+      "lexemeId": "en.gre.glut",
+      "definition": "to supply a market with more than is needed",
+      "definitionTranslations": {
+        "zh-Hant": "使（市場）供應過剩"
+      },
+      "note": "Usually passive or with \"market\" as its object.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，或以 market 為受詞。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɡlʌt/",
+      "register": "formal",
+      "collocations": [
+        "glut the market",
+        "be glutted with"
+      ],
+      "examples": [
+        {
+          "text": "Cheap imports glutted the market and ruined local makers.",
+          "translations": {
+            "zh-Hant": "廉價進口品充斥市場，毀了當地業者。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.genial.0",
+      "lexemeId": "en.gre.genial",
+      "definition": "friendly and cheerful",
+      "definitionTranslations": {
+        "zh-Hant": "親切友善的"
+      },
+      "note": "Of people and moods; not related to \"genius\" in meaning.",
+      "noteTranslations": {
+        "zh-Hant": "形容人或氣氛；和 genius（天才）的意思無關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdʒiːniəl/",
+      "register": "formal",
+      "collocations": [
+        "a genial host",
+        "a genial smile",
+        "genial company"
+      ],
+      "examples": [
+        {
+          "text": "The genial host refilled every glass himself.",
+          "translations": {
+            "zh-Hant": "親切的主人親自為大家斟酒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.genteel.0",
+      "lexemeId": "en.gre.genteel",
+      "definition": "polite and refined, sometimes in an exaggerated way",
+      "definitionTranslations": {
+        "zh-Hant": "文雅的、有教養的（有時做作）"
+      },
+      "note": "Can be ironic; \"genteel poverty\" is a set phrase.",
+      "noteTranslations": {
+        "zh-Hant": "可能帶反諷；genteel poverty 指「窮而維持體面」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dʒenˈtiːl/",
+      "register": "formal",
+      "collocations": [
+        "genteel manners",
+        "genteel poverty",
+        "a genteel neighborhood"
+      ],
+      "examples": [
+        {
+          "text": "They lived in genteel poverty, with silver spoons and no heating.",
+          "translations": {
+            "zh-Hant": "他們窮而體面，有銀湯匙卻沒有暖氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.glean.0",
+      "lexemeId": "en.gre.glean",
+      "definition": "to gather information little by little, often with effort",
+      "definitionTranslations": {
+        "zh-Hant": "（一點一滴地）蒐集（資訊）"
+      },
+      "note": "Pattern: \"glean something from\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 glean something from。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɡliːn/",
+      "register": "formal",
+      "collocations": [
+        "glean from",
+        "glean information",
+        "glean insights"
+      ],
+      "examples": [
+        {
+          "text": "From old letters she gleaned details of her grandmother's youth.",
+          "translations": {
+            "zh-Hant": "她從舊信件中一點一滴拼湊出祖母年輕時的點滴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.glib.0",
+      "lexemeId": "en.gre.glib",
+      "definition": "speaking easily and confidently but without sincerity or depth",
+      "definitionTranslations": {
+        "zh-Hant": "油嘴滑舌的、流於表面的"
+      },
+      "note": "Disapproving; of people, answers and promises.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容人、回答或承諾。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɡlɪb/",
+      "register": "formal",
+      "collocations": [
+        "a glib answer",
+        "a glib salesman",
+        "glib promises"
+      ],
+      "examples": [
+        {
+          "text": "A glib answer will not satisfy the families of the victims.",
+          "translations": {
+            "zh-Hant": "敷衍圓滑的回答無法讓受害者家屬滿意。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.goad.0",
+      "lexemeId": "en.gre.goad",
+      "definition": "to provoke someone into doing something by annoying them",
+      "definitionTranslations": {
+        "zh-Hant": "激怒、刺激（某人去做）"
+      },
+      "note": "Pattern: \"goad someone into\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 goad someone into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɡoʊd/",
+      "register": "formal",
+      "collocations": [
+        "goad someone into",
+        "goad on",
+        "be goaded by"
+      ],
+      "examples": [
+        {
+          "text": "His brothers goaded him into jumping off the bridge.",
+          "translations": {
+            "zh-Hant": "他的兄弟用激將法讓他從橋上跳下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.grovel.0",
+      "lexemeId": "en.gre.grovel",
+      "definition": "to behave too humbly in order to gain forgiveness or favor",
+      "definitionTranslations": {
+        "zh-Hant": "卑躬屈膝、低聲下氣"
+      },
+      "note": "Disapproving; also literally \"to crawl on the ground\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義；本義為趴在地上爬。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɡrɑːvl/",
+      "register": "neutral",
+      "collocations": [
+        "grovel to",
+        "grovel for forgiveness",
+        "grovel before"
+      ],
+      "examples": [
+        {
+          "text": "I will apologize, but I won't grovel.",
+          "translations": {
+            "zh-Hant": "我會道歉，但不會低聲下氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.guffaw.0",
+      "lexemeId": "en.gre.guffaw",
+      "definition": "to laugh loudly and heartily",
+      "definitionTranslations": {
+        "zh-Hant": "哄堂大笑、放聲大笑"
+      },
+      "note": "Also a noun; compare the quieter \"chuckle\".",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞；較輕的笑是 chuckle。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɡəˈfɔː/",
+      "register": "neutral",
+      "collocations": [
+        "guffaw at",
+        "guffaw loudly",
+        "let out a guffaw"
+      ],
+      "examples": [
+        {
+          "text": "The audience guffawed when the actor's wig fell off.",
+          "translations": {
+            "zh-Hant": "演員的假髮掉下來時，觀眾哈哈大笑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.gaffe.0",
+      "lexemeId": "en.gre.gaffe",
+      "definition": "an embarrassing social mistake",
+      "definitionTranslations": {
+        "zh-Hant": "失言、失態"
+      },
+      "note": "Often of politicians: \"make a gaffe\".",
+      "noteTranslations": {
+        "zh-Hant": "常指政治人物，用 make a gaffe。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɡæf/",
+      "register": "formal",
+      "collocations": [
+        "make a gaffe",
+        "a diplomatic gaffe",
+        "an embarrassing gaffe"
+      ],
+      "examples": [
+        {
+          "text": "The mayor's gaffe was shown on every news channel.",
+          "translations": {
+            "zh-Hant": "市長的失言在每家新聞台播出。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.gambit.0",
+      "lexemeId": "en.gre.gambit",
+      "definition": "something said or done early on to gain an advantage",
+      "definitionTranslations": {
+        "zh-Hant": "開局策略、開場白"
+      },
+      "note": "From chess; \"opening gambit\" is a set phrase.",
+      "noteTranslations": {
+        "zh-Hant": "源自西洋棋，常用 opening gambit。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɡæmbɪt/",
+      "register": "formal",
+      "collocations": [
+        "an opening gambit",
+        "a risky gambit",
+        "a conversational gambit"
+      ],
+      "examples": [
+        {
+          "text": "His opening gambit was to praise her latest book.",
+          "translations": {
+            "zh-Hant": "他的開場策略是稱讚她的新書。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.gerrymander.0",
+      "lexemeId": "en.gre.gerrymander",
+      "definition": "to change voting districts unfairly to help one party",
+      "definitionTranslations": {
+        "zh-Hant": "不公正地劃分（選區）"
+      },
+      "note": "Also a noun.",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdʒerimændər/",
+      "register": "formal",
+      "collocations": [
+        "gerrymander a district",
+        "gerrymandered districts"
+      ],
+      "examples": [
+        {
+          "text": "The district was gerrymandered into the shape of a snake.",
+          "translations": {
+            "zh-Hant": "那個選區被不公正地劃成蛇的形狀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.graft.0",
+      "lexemeId": "en.gre.graft",
+      "definition": "the use of a public position to get money dishonestly",
+      "definitionTranslations": {
+        "zh-Hant": "貪污、瀆職"
+      },
+      "note": "In medicine or gardening it means transplanted tissue.",
+      "noteTranslations": {
+        "zh-Hant": "醫學或園藝上指「移植物、嫁接」。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɡræft/",
+      "register": "formal",
+      "collocations": [
+        "graft and corruption",
+        "political graft"
+      ],
+      "examples": [
+        {
+          "text": "The mayor promised to end graft at city hall.",
+          "translations": {
+            "zh-Hant": "市長承諾終結市政府的貪污。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.grandiloquent.0",
+      "lexemeId": "en.gre.grandiloquent",
+      "definition": "using long or complicated words to impress people",
+      "definitionTranslations": {
+        "zh-Hant": "浮誇的、辭藻華麗的"
+      },
+      "note": "Disapproving; of speech and style.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容言談或文風。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɡrænˈdɪləkwənt/",
+      "register": "formal",
+      "collocations": [
+        "a grandiloquent speech",
+        "grandiloquent language"
+      ],
+      "examples": [
+        {
+          "text": "His grandiloquent toast lasted longer than the meal.",
+          "translations": {
+            "zh-Hant": "他浮誇的祝酒辭比那頓飯還久。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.gumption.0",
+      "lexemeId": "en.gre.gumption",
+      "definition": "courage and determination to do something",
+      "definitionTranslations": {
+        "zh-Hant": "膽識、進取心"
+      },
+      "note": "Approving; often \"have the gumption to\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，常用 have the gumption to。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɡʌmpʃn/",
+      "register": "informal",
+      "collocations": [
+        "have the gumption to",
+        "show some gumption"
+      ],
+      "examples": [
+        {
+          "text": "She had the gumption to ask the boss for a raise.",
+          "translations": {
+            "zh-Hant": "她有膽識向老闆要求加薪。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

@@ -73,19 +73,19 @@ export function useImporter(onChange: () => Promise<void>, onCommitted?: () => v
     }
   }
 
-  /** 回傳 true 表示已經寫入 Vault */
-  async function preview(file: unknown): Promise<boolean> {
+  /** 回傳 true 表示已經寫入 Vault；resolved 是已經知道怎麼處理的衝突，不再問 */
+  async function preview(file: unknown, resolved: Record<string, Resolution> = {}): Promise<boolean> {
     setIssues([])
     setMessage(undefined)
-    setResolutions({})
+    setResolutions(resolved)
     try {
-      const { report } = await api.importContent(file, { dryRun: true })
-      if (report.conflicts.length) {
+      const { report } = await api.importContent(file, { dryRun: true, resolutions: resolved })
+      if (report.conflicts.some((c) => !resolved[`${c.kind}:${c.key}`])) {
         setPending({ file, report })
         setMessage(m.preview(summarize(report, lang)))
         return false
       }
-      return await commit(file, {})
+      return await commit(file, resolved)
     } catch (err) {
       fail(err)
       return false

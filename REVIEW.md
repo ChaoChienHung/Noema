@@ -2,6 +2,12 @@
 
 ## Awaiting review
 
+- [ ] 內建擴充包共用字庫、對應卡庫已有的卡（2026-12-24）
+  - **Delivered:** 字庫與名單（`content/library/`、`content/packs/`），GRE 搬入；內建包打開時才向本機伺服器取；卡庫已有的字用自己的卡、鎖定的卡只補空欄、「仍要加入」；`pack` 工具寫進字庫，新增 `add` 與 `export`。規則見 `docs/specs/data-model-spec.md`。
+  - **Evidence:** 搬移前後 1,000 詞、1,074 詞義、322 條關係逐筆相同；`tests/packLibrary.test.ts`、`tests/packEdit.test.ts`、`tests/content.test.ts`；暫存 Vault 在桌面與 375px 實際按過挑選、補卡、仍要加入、全部加入。網頁程式由 1.89 MB 降到 0.96 MB。
+  - **Not verified:** 真的有兩包以上的內容（目前只有 GRE，跨包只在測試裡驗證）；瀏覽器列出 4,000 字的包順不順（伺服器以 9,000 字的假資料量過，各步都在 0.1 秒內）。
+  - **Review focus:** 兩邊都只有一個意思就當成同一張卡，可能誤判，靠「仍要加入」補救（只在列表樣式顯示）。
+
 - [ ] 用手機連電腦使用 Noema：手機版面、加入主畫面、Tailscale（2026-12-23，不含離線）
   - **Delivered:**
     - 手機版面：上方列由約 155px 縮成 56px；設定視窗不再跑出畫面；修正篩選選單重疊、實戰頁橫向溢出、目標詞彙清單過寬、卡庫列表釋義被擠掉；放大按鈕與可點範圍；輸入框 16px；安全區；複習的卡片與評分按鈕同一畫面。規則見 `docs/specs/ui-design-spec.md`。

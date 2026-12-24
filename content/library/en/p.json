@@ -1,0 +1,4374 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.1b7933d4d7febf",
+      "lang": "en",
+      "form": "petulant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 petulans（無禮的）← petere（衝向、攻擊）。"
+    },
+    {
+      "id": "en.notes.2144dd6d274368",
+      "lang": "en",
+      "form": "provincial",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 provincia（行省）+ -al（形容詞後綴），由「外省的」引申為見識不廣。"
+    },
+    {
+      "id": "en.notes.2ace9a03fe9b72",
+      "lang": "en",
+      "form": "prevaricate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 praevaricari（歪斜地走），引申為「說話拐彎抹角」。"
+    },
+    {
+      "id": "en.notes.336f234eb7f9e6",
+      "lang": "en",
+      "form": "profligate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 profligare（擊倒、毀壞），引申為「放縱敗壞」。"
+    },
+    {
+      "id": "en.notes.486bf169d5e09a",
+      "lang": "en",
+      "form": "perfidy",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 per-（偏離）+ fides（信任）。"
+    },
+    {
+      "id": "en.notes.518f713855ef39",
+      "lang": "en",
+      "form": "pedantic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "義大利文 pedante（教師）+ -ic（形容詞後綴）。"
+    },
+    {
+      "id": "en.notes.5ae0240e728c63",
+      "lang": "en",
+      "form": "panache",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "義大利文 pennacchio（羽飾），源自頭盔上的華麗羽毛。"
+    },
+    {
+      "id": "en.notes.5f6b4b5b741b42",
+      "lang": "en",
+      "form": "parsimonious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 parsimonia（節儉）← parcere（節省）。"
+    },
+    {
+      "id": "en.notes.750cfe5c94c6b2",
+      "lang": "en",
+      "form": "pedestrian",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 pes（腳）→ pedester（步行的；平淡的）。"
+    },
+    {
+      "id": "en.notes.762052d10492ea",
+      "lang": "en",
+      "form": "platitude",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "法文 plat（平的）+ -itude（狀態），即「平淡」。"
+    },
+    {
+      "id": "en.notes.9483b5dcd574d4",
+      "lang": "en",
+      "form": "predilection",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 prae-（在前）+ diligere（喜愛、選擇）。"
+    },
+    {
+      "id": "en.notes.a18c144ec62286",
+      "lang": "en",
+      "form": "prodigal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 prodigere（揮霍、驅散）。"
+    },
+    {
+      "id": "en.notes.b1fde5ced3ab19",
+      "lang": "en",
+      "form": "prodigious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 prodigium（預兆、奇事），與 prodigy（神童）同源。"
+    },
+    {
+      "id": "en.notes.ccfb81db758cb4",
+      "lang": "en",
+      "form": "precocious",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 prae-（在前）+ coquere（煮熟、成熟），即「早熟」。"
+    },
+    {
+      "id": "en.notes.d6a8837c2a7cce",
+      "lang": "en",
+      "form": "poignant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 pungere（刺）→ 古法文 poignant（刺痛的）。"
+    },
+    {
+      "id": "en.notes.f783eb4f874c0c",
+      "lang": "en",
+      "form": "pundit",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "梵文 paṇḍita（有學問的人），經印地語傳入英文。"
+    },
+    {
+      "id": "en.notes.ff9592d1c519e1",
+      "lang": "en",
+      "form": "preclude",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 prae-（在前）+ claudere（關閉）。"
+    },
+    {
+      "id": "en.gre.parochial",
+      "lang": "en",
+      "form": "parochial",
+      "etymology": "拉丁文 parochia（教區）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pejorative",
+      "lang": "en",
+      "form": "pejorative",
+      "etymology": "拉丁文 peior（更壞）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pernicious",
+      "lang": "en",
+      "form": "pernicious",
+      "etymology": "拉丁文 per-（徹底）+ nex（死亡、毀滅）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.placate",
+      "lang": "en",
+      "form": "placate",
+      "etymology": "拉丁文 placare（安撫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.polemic",
+      "lang": "en",
+      "form": "polemic",
+      "etymology": "希臘文 polemos（戰爭）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.posit",
+      "lang": "en",
+      "form": "posit",
+      "etymology": "拉丁文 ponere（放置）的分詞 positus。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pragmatic",
+      "lang": "en",
+      "form": "pragmatic",
+      "etymology": "希臘文 pragma（行為、事務）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.precipitous",
+      "lang": "en",
+      "form": "precipitous",
+      "etymology": "拉丁文 praeceps（頭朝下的）：prae-（前）+ caput（頭）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.prescience",
+      "lang": "en",
+      "form": "prescience",
+      "etymology": "拉丁文 prae-（在前）+ scire（知道）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.prolific",
+      "lang": "en",
+      "form": "prolific",
+      "etymology": "拉丁文 proles（後代）+ facere（產生）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.propitious",
+      "lang": "en",
+      "form": "propitious",
+      "etymology": "拉丁文 propitius（有利的、仁慈的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.paradoxical",
+      "lang": "en",
+      "form": "paradoxical",
+      "etymology": "希臘文 para-（違反）+ doxa（意見）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pastoral",
+      "lang": "en",
+      "form": "pastoral",
+      "etymology": "拉丁文 pastor（牧羊人）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.patronize",
+      "lang": "en",
+      "form": "patronize",
+      "etymology": "拉丁文 patronus（保護者）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.paucity",
+      "lang": "en",
+      "form": "paucity",
+      "etymology": "拉丁文 paucus（少的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.peevish",
+      "lang": "en",
+      "form": "peevish",
+      "etymology": "中古英文 pevysh（愚蠢的、惡意的），來源不明。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.perennial",
+      "lang": "en",
+      "form": "perennial",
+      "etymology": "拉丁文 per-（貫穿）+ annus（年）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.perpetuate",
+      "lang": "en",
+      "form": "perpetuate",
+      "etymology": "拉丁文 perpetuus（連續不斷的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.perquisite",
+      "lang": "en",
+      "form": "perquisite",
+      "etymology": "拉丁文 per-（徹底）+ quaerere（尋求）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pertinent",
+      "lang": "en",
+      "form": "pertinent",
+      "etymology": "拉丁文 per-（徹底）+ tenere（握持）→ pertinere（有關）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.perturb",
+      "lang": "en",
+      "form": "perturb",
+      "etymology": "拉丁文 per-（徹底）+ turbare（擾亂）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.peruse",
+      "lang": "en",
+      "form": "peruse",
+      "etymology": "中古英文 per-（徹底）+ use（使用）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pine",
+      "lang": "en",
+      "form": "pine",
+      "etymology": "古英文 pīnian（使受苦）← 拉丁文 poena（懲罰）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pinnacle",
+      "lang": "en",
+      "form": "pinnacle",
+      "etymology": "拉丁文 pinnaculum（小尖頂）← pinna（羽翼）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.piquant",
+      "lang": "en",
+      "form": "piquant",
+      "etymology": "法文 piquer（刺）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pithy",
+      "lang": "en",
+      "form": "pithy",
+      "etymology": "pith（精髓）+ -y。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pittance",
+      "lang": "en",
+      "form": "pittance",
+      "etymology": "古法文 pitance（施捨的食物）← 拉丁文 pietas（虔敬、憐憫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.placid",
+      "lang": "en",
+      "form": "placid",
+      "etymology": "拉丁文 placere（使愉快）→ placidus（平靜的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.plodding",
+      "lang": "en",
+      "form": "plodding",
+      "etymology": "plod（沉重地走），可能為擬聲詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ploy",
+      "lang": "en",
+      "form": "ploy",
+      "etymology": "蘇格蘭語，可能源自 employ（使用）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.powwow",
+      "lang": "en",
+      "form": "powwow",
+      "etymology": "納拉甘西特語 powwaw（巫醫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.precarious",
+      "lang": "en",
+      "form": "precarious",
+      "etymology": "拉丁文 precarius（靠祈求得來的）← prex（祈禱）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.precedent",
+      "lang": "en",
+      "form": "precedent",
+      "etymology": "拉丁文 prae-（在前）+ cedere（走）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.preempt",
+      "lang": "en",
+      "form": "preempt",
+      "etymology": "拉丁文 prae-（在前）+ emere（購買）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.preemptive",
+      "lang": "en",
+      "form": "preemptive",
+      "etymology": "preempt（先發制人）+ -ive。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.presumption",
+      "lang": "en",
+      "form": "presumption",
+      "etymology": "拉丁文 prae-（在前）+ sumere（拿取）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.presumptuous",
+      "lang": "en",
+      "form": "presumptuous",
+      "etymology": "拉丁文 praesumere（預先拿取）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.prevail",
+      "lang": "en",
+      "form": "prevail",
+      "etymology": "拉丁文 prae-（在前）+ valere（有力量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pristine",
+      "lang": "en",
+      "form": "pristine",
+      "etymology": "拉丁文 pristinus（從前的、原始的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.profuse",
+      "lang": "en",
+      "form": "profuse",
+      "etymology": "拉丁文 pro-（向前）+ fundere（傾倒）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.profusion",
+      "lang": "en",
+      "form": "profusion",
+      "etymology": "拉丁文 profundere（傾瀉）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.proponent",
+      "lang": "en",
+      "form": "proponent",
+      "etymology": "拉丁文 pro-（向前）+ ponere（放置）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.provisional",
+      "lang": "en",
+      "form": "provisional",
+      "etymology": "拉丁文 providere（預見、準備）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pugnacious",
+      "lang": "en",
+      "form": "pugnacious",
+      "etymology": "拉丁文 pugnare（打鬥）← pugnus（拳頭）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.palatable",
+      "lang": "en",
+      "form": "palatable",
+      "etymology": "拉丁文 palatum（上顎、味覺）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.palaver",
+      "lang": "en",
+      "form": "palaver",
+      "etymology": "葡萄牙文 palavra（話語）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.palimpsest",
+      "lang": "en",
+      "form": "palimpsest",
+      "etymology": "希臘文 palin（再次）+ psēn（磨擦），指刮去重寫的羊皮紙。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.panacea",
+      "lang": "en",
+      "form": "panacea",
+      "etymology": "希臘文 pan-（全部）+ akos（治療）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.panegyric",
+      "lang": "en",
+      "form": "panegyric",
+      "etymology": "希臘文 pan-（全部）+ agyris（集會），即「在大會上的演說」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.paragon",
+      "lang": "en",
+      "form": "paragon",
+      "etymology": "義大利文 paragone（試金石）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pariah",
+      "lang": "en",
+      "form": "pariah",
+      "etymology": "坦米爾文 paraiyar（鼓手，低種姓群體）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.parvenu",
+      "lang": "en",
+      "form": "parvenu",
+      "etymology": "法文 parvenir（到達）的過去分詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.patent",
+      "lang": "en",
+      "form": "patent",
+      "etymology": "拉丁文 patere（敞開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pecuniary",
+      "lang": "en",
+      "form": "pecuniary",
+      "etymology": "拉丁文 pecunia（錢）← pecus（牛群，古時的財富）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pellucid",
+      "lang": "en",
+      "form": "pellucid",
+      "etymology": "拉丁文 per-（完全）+ lucere（發光）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.penurious",
+      "lang": "en",
+      "form": "penurious",
+      "etymology": "拉丁文 penuria（缺乏）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.percipient",
+      "lang": "en",
+      "form": "percipient",
+      "etymology": "拉丁文 percipere（察覺）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.peremptory",
+      "lang": "en",
+      "form": "peremptory",
+      "etymology": "拉丁文 perimere（徹底取消、了結）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.perfunctory",
+      "lang": "en",
+      "form": "perfunctory",
+      "etymology": "拉丁文 per-（完成）+ fungi（執行），即「應付了事」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.peripatetic",
+      "lang": "en",
+      "form": "peripatetic",
+      "etymology": "希臘文 peri-（周圍）+ patein（走），亞里斯多德邊走邊教學。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.perspicacious",
+      "lang": "en",
+      "form": "perspicacious",
+      "etymology": "拉丁文 per-（穿透）+ specere（看）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.phantasmagorical",
+      "lang": "en",
+      "form": "phantasmagorical",
+      "etymology": "法文 fantasmagorie（幻燈秀）← 希臘文 phantasma（幻影）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.philistine",
+      "lang": "en",
+      "form": "philistine",
+      "etymology": "源自聖經中的非利士人；十七世紀德國大學生以此稱外行人。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.phlegmatic",
+      "lang": "en",
+      "form": "phlegmatic",
+      "etymology": "希臘文 phlegma（黏液），古人認為黏液多的人冷靜。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.picayune",
+      "lang": "en",
+      "form": "picayune",
+      "etymology": "普羅旺斯文 picaioun（小銅幣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pillory",
+      "lang": "en",
+      "form": "pillory",
+      "etymology": "古法文 pilori（枷刑架）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pith",
+      "lang": "en",
+      "form": "pith",
+      "etymology": "古英文 pitha（植物的髓）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.plucky",
+      "lang": "en",
+      "form": "plucky",
+      "etymology": "pluck（內臟，引申為勇氣）+ -y。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pollyannaish",
+      "lang": "en",
+      "form": "Pollyannaish",
+      "etymology": "源自 Eleanor Porter 1913 年小說的樂觀女主角 Pollyanna。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ponderous",
+      "lang": "en",
+      "form": "ponderous",
+      "etymology": "拉丁文 pondus（重量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pontificate",
+      "lang": "en",
+      "form": "pontificate",
+      "etymology": "拉丁文 pontifex（大祭司、教宗）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.portentous",
+      "lang": "en",
+      "form": "portentous",
+      "etymology": "拉丁文 portentum（預兆）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.precipitate",
+      "lang": "en",
+      "form": "precipitate",
+      "etymology": "拉丁文 praeceps（頭朝下的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.presentiment",
+      "lang": "en",
+      "form": "presentiment",
+      "etymology": "拉丁文 prae-（在前）+ sentire（感覺）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.primacy",
+      "lang": "en",
+      "form": "primacy",
+      "etymology": "拉丁文 primus（第一）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.probity",
+      "lang": "en",
+      "form": "probity",
+      "etymology": "拉丁文 probus（正直的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.prognostication",
+      "lang": "en",
+      "form": "prognostication",
+      "etymology": "希臘文 pro-（在前）+ gignōskein（知道）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.prolixity",
+      "lang": "en",
+      "form": "prolixity",
+      "etymology": "拉丁文 prolixus（傾瀉而出的、冗長的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.promulgate",
+      "lang": "en",
+      "form": "promulgate",
+      "etymology": "拉丁文 promulgare（公布）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.propitiate",
+      "lang": "en",
+      "form": "propitiate",
+      "etymology": "拉丁文 propitius（仁慈的、有利的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.prosaic",
+      "lang": "en",
+      "form": "prosaic",
+      "etymology": "拉丁文 prosa（散文），相對於詩。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.proscribe",
+      "lang": "en",
+      "form": "proscribe",
+      "etymology": "拉丁文 pro-（公開）+ scribere（寫），指公布罪犯名單。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.proselytize",
+      "lang": "en",
+      "form": "proselytize",
+      "etymology": "希臘文 prosēlytos（新來者、改宗者）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.protean",
+      "lang": "en",
+      "form": "protean",
+      "etymology": "源自能隨意變形的希臘海神 Proteus。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.provident",
+      "lang": "en",
+      "form": "provident",
+      "etymology": "拉丁文 pro-（在前）+ videre（看）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.puerile",
+      "lang": "en",
+      "form": "puerile",
+      "etymology": "拉丁文 puer（男孩）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.puissant",
+      "lang": "en",
+      "form": "puissant",
+      "etymology": "古法文 puissant（強大的）← 拉丁文 posse（能夠）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.punctilious",
+      "lang": "en",
+      "form": "punctilious",
+      "etymology": "義大利文 puntiglio（細節）← 拉丁文 punctum（點）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.pyrrhic",
+      "lang": "en",
+      "form": "pyrrhic",
+      "etymology": "源自伊庇魯斯國王 Pyrrhus，他慘勝羅馬人。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.1b7933d4d7febf.0",
+      "lexemeId": "en.notes.1b7933d4d7febf",
+      "definition": "easily annoyed and complaining in a rude way like a child",
+      "definitionTranslations": {
+        "zh-Hant": "任性易怒的，像小孩一樣鬧脾氣、無禮抱怨的"
+      },
+      "note": "Disapproving. It stresses childish sulkiness over small things, usually when someone doesn't get their way.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，強調因小事或不順己意而像孩子般鬧脾氣。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpetʃələnt/",
+      "register": "formal",
+      "collocations": [
+        "a petulant child",
+        "a petulant outburst",
+        "a petulant tone"
+      ],
+      "examples": [
+        {
+          "text": "Although the three year old was often described as mature for his age, he was petulant and whiny whenever his father forgot to remove the crust from his sandwiches.",
+          "translations": {
+            "zh-Hant": "雖然大家常說這個三歲孩子比同齡人成熟，但每次爸爸忘了切掉三明治的吐司邊，他就會鬧脾氣、哭哭啼啼。"
+          }
+        },
+        {
+          "text": "It was an arrogant and petulant display of contempt for the ratepayers.",
+          "translations": {
+            "zh-Hant": "這是對納稅人傲慢又任性的蔑視。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2144dd6d274368.0",
+      "lexemeId": "en.notes.2144dd6d274368",
+      "definition": "characteristic of a limited perspective; not fashionable or sophisticated.",
+      "definitionTranslations": {
+        "zh-Hant": "眼界狹隘的、土氣而不夠見多識廣的"
+      },
+      "note": "Disapproving in this sense. The neutral sense simply means \"relating to a province\".",
+      "noteTranslations": {
+        "zh-Hant": "此義帶貶義；另有中性用法，單純指「省的、地方的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prəˈvɪnʃl/",
+      "register": "formal",
+      "collocations": [
+        "provincial attitudes",
+        "a provincial outlook",
+        "seem provincial"
+      ],
+      "examples": [
+        {
+          "text": "Maggie's enthusiasm about her high school teams seemed provincial to her college classmates, all of whom were following a nationally ranked college team.",
+          "translations": {
+            "zh-Hant": "瑪姬對高中校隊的熱情，在大學同學眼中顯得很小家子氣，因為他們關注的都是全國排名的大學球隊。"
+          }
+        },
+        {
+          "text": "Despite the fact that he is widely travelled, he has very provincial attitudes(狹隘的想法).",
+          "translations": {
+            "zh-Hant": "儘管他去過很多地方，想法卻非常狹隘。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2ace9a03fe9b72.0",
+      "lexemeId": "en.notes.2ace9a03fe9b72",
+      "definition": "to avoid telling the truth or saying exactly what you think",
+      "definitionTranslations": {
+        "zh-Hant": "說話閃爍其詞，不說實話或不直說想法"
+      },
+      "note": "Milder than \"lie\": the speaker evades or misleads. Don't confuse it with \"procrastinate\" (to delay).",
+      "noteTranslations": {
+        "zh-Hant": "比 lie 委婉，重點是迴避或誤導。別和 procrastinate（拖延）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/prɪˈværɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "prevaricate about",
+        "prevaricate on the issue",
+        "stop prevaricating"
+      ],
+      "examples": [
+        {
+          "text": "He accused the minister of prevaricating.",
+          "translations": {
+            "zh-Hant": "他指責部長閃爍其詞。"
+          }
+        },
+        {
+          "text": "The cynic quipped, “There is not much variance in politicians; they all seem to prevaricate”.",
+          "translations": {
+            "zh-Hant": "那個憤世嫉俗的人打趣說：「政客都差不多，似乎全都愛閃爍其詞。」"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.336f234eb7f9e6.0",
+      "lexemeId": "en.notes.336f234eb7f9e6",
+      "definition": "spending money in a way that wastes it and is not wise",
+      "definitionTranslations": {
+        "zh-Hant": "揮霍無度的、浪費錢的"
+      },
+      "note": "Disapproving; often used of governments or rich people. In older usage it can also mean \"immoral\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常形容政府或富人；較舊的用法也指「放蕩的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈprɑːflɪɡət/",
+      "register": "formal",
+      "collocations": [
+        "profligate spending",
+        "a profligate lifestyle",
+        "profligate use of"
+      ],
+      "examples": [
+        {
+          "text": "She is well-known for her profligate spending habits.",
+          "translations": {
+            "zh-Hant": "她以揮霍無度的花錢習慣出名。"
+          }
+        },
+        {
+          "text": "The composer Wagner, while living on a limited salary, was so profligate as to line all the walls of his apartment with pure silk.",
+          "translations": {
+            "zh-Hant": "作曲家華格納雖然靠有限的薪水過活，卻揮霍到用純絲綢鋪滿公寓的牆面。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.486bf169d5e09a.0",
+      "lexemeId": "en.notes.486bf169d5e09a",
+      "definition": "behaviour that is not loyal",
+      "definitionTranslations": {
+        "zh-Hant": "背信棄義、不忠的行為"
+      },
+      "note": "Literary and very strong: a deliberate breach of trust. The adjective is \"perfidious\".",
+      "noteTranslations": {
+        "zh-Hant": "文學用語，語氣很重，指蓄意背棄信任。形容詞是 perfidious。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpɜːrfədi/",
+      "register": "formal",
+      "collocations": [
+        "an act of perfidy",
+        "accuse someone of perfidy",
+        "the ultimate perfidy"
+      ],
+      "examples": [
+        {
+          "text": "Sure, he was the best salesman in the company; but Michael had abused the trust of the firm, sharing product secrets with a competitor, and for such perfidy he was terminated.",
+          "translations": {
+            "zh-Hant": "沒錯，他是公司最優秀的業務，但麥可濫用公司的信任，把產品機密洩漏給競爭對手，因為這種背信行為而遭開除。"
+          }
+        },
+        {
+          "text": "The betrayal of their closest allies was considered the ultimate perfidy by the spy agency.",
+          "translations": {
+            "zh-Hant": "該情報機構認為，背叛最親密的盟友是最嚴重的背信棄義。"
+          }
+        },
+        {
+          "text": "The king was furious when he discovered the perfidy of his advisor, who had been secretly plotting against him and planning to overthrow the kingdom.",
+          "translations": {
+            "zh-Hant": "國王發現顧問背信棄義、暗中密謀推翻王國後，勃然大怒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.518f713855ef39.0",
+      "lexemeId": "en.notes.518f713855ef39",
+      "definition": "giving too much attention to formal rules or small details",
+      "definitionTranslations": {
+        "zh-Hant": "賣弄學問的、過度拘泥規則或細節的"
+      },
+      "note": "Disapproving: it suggests fussing over trivial correctness and missing what matters.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，指計較瑣碎的正確性而忽略重點。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pɪˈdæntɪk/",
+      "register": "formal",
+      "collocations": [
+        "a pedantic insistence on",
+        "overly pedantic",
+        "pedantic about grammar"
+      ],
+      "examples": [
+        {
+          "text": "Professor Thompson was regarded as an expert in his field, but his lectures were utterly pedantic, focused on rigorous details of the most trivial conventions in the field.",
+          "translations": {
+            "zh-Hant": "湯普森教授被視為該領域的專家，但他的講課極為學究氣，執著於最瑣碎的慣例細節。"
+          }
+        },
+        {
+          "text": "They were being unnecessarily pedantic by insisting that Berry himself, and not his wife, should have made the announcement.",
+          "translations": {
+            "zh-Hant": "他們過度拘泥，堅持必須由貝瑞本人而不是他太太來宣布。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5ae0240e728c63.0",
+      "lexemeId": "en.notes.5ae0240e728c63",
+      "definition": "a stylish, original, and very confident way of doing things that makes people admire you",
+      "definitionTranslations": {
+        "zh-Hant": "令人欣賞的瀟灑自信、獨特有型的風格"
+      },
+      "note": "Approving and uncountable; usually in \"with panache\".",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，不可數，常用 with panache。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/pəˈnæʃ/",
+      "register": "formal",
+      "collocations": [
+        "with great panache",
+        "have panache",
+        "with style and panache"
+      ],
+      "examples": [
+        {
+          "text": "The orchestra played with great panache.",
+          "translations": {
+            "zh-Hant": "管弦樂團的演奏充滿神采。"
+          }
+        },
+        {
+          "text": "He dressed with panache.",
+          "translations": {
+            "zh-Hant": "他的穿著很有風格。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.5f6b4b5b741b42.0",
+      "lexemeId": "en.notes.5f6b4b5b741b42",
+      "definition": "not willing to spend money or give something",
+      "definitionTranslations": {
+        "zh-Hant": "極度吝嗇的、不願花錢或付出的"
+      },
+      "note": "Usually disapproving, unlike \"frugal\". In science, though, a \"parsimonious\" theory is a favourably simple one.",
+      "noteTranslations": {
+        "zh-Hant": "通常帶貶義，和 frugal 不同；但在科學上，parsimonious 的理論是指簡潔，屬正面。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌpɑːrsəˈmoʊniəs/",
+      "register": "formal",
+      "collocations": [
+        "parsimonious with money",
+        "a parsimonious employer",
+        "a parsimonious explanation"
+      ],
+      "examples": [
+        {
+          "text": "She's too parsimonious to heat the house properly.",
+          "translations": {
+            "zh-Hant": "她太小氣了，捨不得把房子弄得夠暖。"
+          }
+        },
+        {
+          "text": "Katie is so parsimonious that she only buys a pair of socks if all of her other socks have holes in them.",
+          "translations": {
+            "zh-Hant": "凱蒂非常吝嗇，要等其他襪子全都破洞了才會買一雙新的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.750cfe5c94c6b2.0",
+      "lexemeId": "en.notes.750cfe5c94c6b2",
+      "definition": "a person who is walking, especially in an area where vehicles go",
+      "definitionTranslations": {
+        "zh-Hant": "行人，尤指走在車輛通行區域的人"
+      },
+      "note": "The everyday sense, common in traffic contexts and road signs.",
+      "noteTranslations": {
+        "zh-Hant": "日常用法，常見於交通情境與路標。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/pəˈdestriən/",
+      "register": "neutral",
+      "collocations": [
+        "a pedestrian crossing",
+        "pedestrians and cyclists",
+        "a pedestrian zone"
+      ],
+      "examples": [
+        {
+          "text": "Drivers must stop when a pedestrian steps onto the crossing.",
+          "translations": {
+            "zh-Hant": "行人踏上斑馬線時，駕駛必須停車。"
+          }
+        },
+        {
+          "text": "Her books, with few exceptions, are workmanlike but pedestrian.",
+          "translations": {
+            "zh-Hant": "她的書除了少數例外，都寫得中規中矩卻平淡無奇。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.750cfe5c94c6b2.1",
+      "lexemeId": "en.notes.750cfe5c94c6b2",
+      "definition": "not interesting; showing very little imagination",
+      "definitionTranslations": {
+        "zh-Hant": "平淡乏味的、缺乏想像力的"
+      },
+      "note": "Disapproving; this is the sense tested on the GRE. It often describes writing, style or performance.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，GRE 考的就是這個意思；常形容文筆、風格或表現。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈdestriən/",
+      "register": "formal",
+      "collocations": [
+        "pedestrian prose",
+        "a pedestrian performance",
+        "pedestrian concerns"
+      ],
+      "examples": [
+        {
+          "text": "While Nan was always engaged in philosophical speculation, her brother was occupied with far more pedestrian concerns: how to earn a salary and run a household.",
+          "translations": {
+            "zh-Hant": "南總是沉浸在哲學思辨中，她弟弟關心的事則平凡得多：怎麼賺錢、怎麼持家。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.762052d10492ea.0",
+      "lexemeId": "en.notes.762052d10492ea",
+      "definition": "a remark or statement that may be true but is boring and has no meaning because it has been said so many times before",
+      "definitionTranslations": {
+        "zh-Hant": "陳腔濫調；因為說過太多次而變得無趣、空洞的話"
+      },
+      "note": "Disapproving; often used of politicians or empty comfort. Usually plural.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常指政治人物的空話或沒有誠意的安慰，多用複數。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈplætɪtuːd/",
+      "register": "formal",
+      "collocations": [
+        "mouth platitudes",
+        "empty platitudes",
+        "vague platitudes"
+      ],
+      "examples": [
+        {
+          "text": "He doesn't mouth platitudes about it not mattering who scores as long as the team wins.",
+          "translations": {
+            "zh-Hant": "他不會說只要球隊贏了、誰得分都無所謂這種陳腔濫調。"
+          }
+        },
+        {
+          "text": "During the meeting, Sarah was frustrated by the CEO's reliance on vague platitudes instead of providing concrete strategies to address the company's challenges.",
+          "translations": {
+            "zh-Hant": "會議中，執行長只會講空泛的場面話，沒有提出解決公司困境的具體策略，讓莎拉很灰心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9483b5dcd574d4.0",
+      "lexemeId": "en.notes.9483b5dcd574d4",
+      "definition": "If someone has a predilection for something, they like it a lot.",
+      "definitionTranslations": {
+        "zh-Hant": "對某事物的特別喜好、偏愛"
+      },
+      "note": "Followed by \"for\"; stronger and more lasting than \"preference\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 for，比 preference 更強烈、更持久。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌpredlˈekʃn/",
+      "register": "formal",
+      "collocations": [
+        "a predilection for",
+        "a strong predilection",
+        "a personal predilection"
+      ],
+      "examples": [
+        {
+          "text": "She has a predilection for classical music and attends every orchestra performance in town.",
+          "translations": {
+            "zh-Hant": "她特別喜愛古典音樂，城裡的每場管弦樂演出都會去聽。"
+          }
+        },
+        {
+          "text": "His predilection for spicy food is evident in his choice of cuisine at every meal.",
+          "translations": {
+            "zh-Hant": "他偏愛辛辣食物，從每餐選的菜就看得出來。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a18c144ec62286.0",
+      "lexemeId": "en.notes.a18c144ec62286",
+      "definition": "spending large amounts of money without thinking of the future, in a way that is not wise",
+      "definitionTranslations": {
+        "zh-Hant": "揮霍無度的、不為將來打算的"
+      },
+      "note": "From the biblical \"prodigal son\", the noun is often misread as \"someone who returns\"; it really means \"wasteful\".",
+      "noteTranslations": {
+        "zh-Hant": "因聖經的 prodigal son（浪子），常被誤解為「回頭的人」，其實原意是揮霍。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈprɑːdɪɡl/",
+      "register": "formal",
+      "collocations": [
+        "the prodigal son",
+        "prodigal with money",
+        "prodigal spending"
+      ],
+      "examples": [
+        {
+          "text": "Successful professional athletes who do not fall prey to prodigality seem to be the exception—most live decadent lives.",
+          "translations": {
+            "zh-Hant": "能不陷入揮霍的成功職業運動員似乎是例外，大多數人都過著奢靡的生活。"
+          }
+        },
+        {
+          "text": "There have been rumours that he has been prodigal with company funds.",
+          "translations": {
+            "zh-Hant": "一直有傳言說他揮霍公司資金。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b1fde5ced3ab19.0",
+      "lexemeId": "en.notes.b1fde5ced3ab19",
+      "definition": "extremely great in ability, amount, or strength",
+      "definitionTranslations": {
+        "zh-Hant": "（能力、數量或力量）驚人的、巨大的"
+      },
+      "note": "Usually admiring. Don't confuse it with \"prodigal\" (wasteful).",
+      "noteTranslations": {
+        "zh-Hant": "通常帶讚嘆。別和 prodigal（揮霍的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prəˈdɪdʒəs/",
+      "register": "formal",
+      "collocations": [
+        "a prodigious talent",
+        "a prodigious amount of",
+        "a prodigious memory"
+      ],
+      "examples": [
+        {
+          "text": "She has a prodigious memory and can recite whole chapters after a single reading.",
+          "translations": {
+            "zh-Hant": "她的記憶力驚人，讀過一遍就能背出整章內容。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ccfb81db758cb4.0",
+      "lexemeId": "en.notes.ccfb81db758cb4",
+      "definition": "(especially of children) showing mental development or achievement much earlier than usual",
+      "definitionTranslations": {
+        "zh-Hant": "（尤指兒童）智力或成就早熟的、超齡的"
+      },
+      "note": "Usually admiring in this sense.",
+      "noteTranslations": {
+        "zh-Hant": "此義通常帶讚賞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prɪˈkoʊʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a precocious child",
+        "precocious talent",
+        "intellectually precocious"
+      ],
+      "examples": [
+        {
+          "text": "A precocious child, she went to university at the age of 15.",
+          "translations": {
+            "zh-Hant": "她是個早慧的孩子，十五歲就上大學。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ccfb81db758cb4.1",
+      "lexemeId": "en.notes.ccfb81db758cb4",
+      "definition": "A precocious child behaves as if they are much older than they are.",
+      "definitionTranslations": {
+        "zh-Hant": "（兒童）舉止老成、像小大人的"
+      },
+      "note": "Can be mildly disapproving here, suggesting a child who acts too grown-up.",
+      "noteTranslations": {
+        "zh-Hant": "此義可能略帶貶義，指孩子表現得過於老成。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prɪˈkoʊʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a precocious manner",
+        "precocious behavior",
+        "an annoyingly precocious child"
+      ],
+      "examples": [
+        {
+          "text": "She recorded her first CD at the precocious age of twelve.",
+          "translations": {
+            "zh-Hant": "她才十二歲就錄製了第一張 CD，相當早熟。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d6a8837c2a7cce.0",
+      "lexemeId": "en.notes.d6a8837c2a7cce",
+      "definition": "causing or having a very sharp feeling of sadness",
+      "definitionTranslations": {
+        "zh-Hant": "令人深感悲傷的、辛酸動人的"
+      },
+      "note": "The \"g\" is silent. Often describes memories, scenes and reminders that move people.",
+      "noteTranslations": {
+        "zh-Hant": "g 不發音。常形容令人動容的回憶、場景或提醒。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpɔɪnjənt/",
+      "register": "formal",
+      "collocations": [
+        "a poignant reminder",
+        "poignant memories",
+        "a poignant moment"
+      ],
+      "examples": [
+        {
+          "text": "The photograph awakens poignant memories of happier days.",
+          "translations": {
+            "zh-Hant": "這張照片喚起了往日快樂時光的辛酸回憶。"
+          }
+        },
+        {
+          "text": "It is especially poignant that he died on the day before the wedding.",
+          "translations": {
+            "zh-Hant": "他在婚禮前一天過世，格外令人心酸。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f783eb4f874c0c.0",
+      "lexemeId": "en.notes.f783eb4f874c0c",
+      "definition": "a person who knows a lot about a particular subject and is therefore often asked to give an opinion about it",
+      "definitionTranslations": {
+        "zh-Hant": "（常受邀發表意見的）專家、權威評論員"
+      },
+      "note": "Common in the media; it can be slightly ironic about people who comment on everything.",
+      "noteTranslations": {
+        "zh-Hant": "媒體常用語，有時略帶諷刺，指什麼都要評論的人。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpʌndɪt/",
+      "register": "neutral",
+      "collocations": [
+        "a political pundit",
+        "TV pundits",
+        "according to pundits"
+      ],
+      "examples": [
+        {
+          "text": "Steven Pinker's credentials are unquestioned as a pundit; he has taught at MIT and Stanford, teaches at Harvard, and has published a number of influential books on cognition, language, and psychology.",
+          "translations": {
+            "zh-Hant": "史迪芬・平克的專家資歷無庸置疑；他曾任教於麻省理工與史丹佛，現於哈佛任教，並出版多本關於認知、語言與心理學的重要著作。"
+          }
+        },
+        {
+          "text": "I find that pundits strategically adopt their language to satisfy audience demands.",
+          "translations": {
+            "zh-Hant": "我發現名嘴會策略性地調整用語，以滿足觀眾的需求。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.ff9592d1c519e1.0",
+      "lexemeId": "en.notes.ff9592d1c519e1",
+      "definition": "to prevent something or make it impossible, or prevent someone from doing something",
+      "definitionTranslations": {
+        "zh-Hant": "阻止、排除某事的可能，或使某人無法做某事"
+      },
+      "note": "Subjects are usually facts, rules or conditions, not people. The pattern is \"preclude someone from doing\".",
+      "noteTranslations": {
+        "zh-Hant": "主詞通常是事實、規定或條件，而不是人；句型為 preclude someone from doing。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/prɪˈkluːd/",
+      "register": "formal",
+      "collocations": [
+        "preclude someone from",
+        "preclude the possibility of",
+        "not preclude"
+      ],
+      "examples": [
+        {
+          "text": "His contract precludes him from discussing his work with anyone outside the company.",
+          "translations": {
+            "zh-Hant": "合約規定他不得和公司以外的人討論工作內容。"
+          }
+        },
+        {
+          "text": "The fact that your application was not successful this time does not preclude the possibility of you applying again next time.",
+          "translations": {
+            "zh-Hant": "你這次申請沒有成功，不代表下次就不能再申請。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.parochial.0",
+      "lexemeId": "en.gre.parochial",
+      "definition": "concerned only with local matters; narrow in outlook",
+      "definitionTranslations": {
+        "zh-Hant": "狹隘的、眼界侷限於地方的"
+      },
+      "note": "Disapproving; a \"parochial school\" is simply a church-run school.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義；但 parochial school 只是指教會學校。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈroʊkiəl/",
+      "register": "formal",
+      "collocations": [
+        "a parochial view",
+        "parochial interests",
+        "parochial attitudes"
+      ],
+      "examples": [
+        {
+          "text": "The paper's parochial coverage ignored events beyond the county.",
+          "translations": {
+            "zh-Hant": "那份報紙眼界狹隘，忽略了縣外發生的事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pejorative.0",
+      "lexemeId": "en.gre.pejorative",
+      "definition": "expressing criticism or a low opinion",
+      "definitionTranslations": {
+        "zh-Hant": "貶義的、輕蔑的"
+      },
+      "note": "Describes words or uses of words.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞語或其用法。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pɪˈdʒɔːrətɪv/",
+      "register": "formal",
+      "collocations": [
+        "a pejorative term",
+        "a pejorative sense",
+        "use pejoratively"
+      ],
+      "examples": [
+        {
+          "text": "\"Bureaucrat\" is often used as a pejorative term.",
+          "translations": {
+            "zh-Hant": "bureaucrat（官僚）一詞常帶貶義。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pernicious.0",
+      "lexemeId": "en.gre.pernicious",
+      "definition": "very harmful, often in a way that is not easily noticed",
+      "definitionTranslations": {
+        "zh-Hant": "有害的、惡性的（常不易察覺）"
+      },
+      "note": "Close to \"insidious\", but stresses the degree of harm.",
+      "noteTranslations": {
+        "zh-Hant": "接近 insidious，但更強調傷害的程度。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pərˈnɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a pernicious influence",
+        "pernicious effects",
+        "a pernicious myth"
+      ],
+      "examples": [
+        {
+          "text": "The report warns of the pernicious effects of online rumors.",
+          "translations": {
+            "zh-Hant": "報告警告網路謠言的惡劣影響。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.placate.0",
+      "lexemeId": "en.gre.placate",
+      "definition": "to make someone less angry",
+      "definitionTranslations": {
+        "zh-Hant": "安撫、平息（某人的怒氣）"
+      },
+      "note": "Close to \"mollify\" and \"appease\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 mollify、appease。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈpleɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "placate critics",
+        "placate an angry customer",
+        "an attempt to placate"
+      ],
+      "examples": [
+        {
+          "text": "The airline offered free meals to placate the delayed passengers.",
+          "translations": {
+            "zh-Hant": "航空公司提供免費餐點以安撫班機延誤的旅客。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.polemic.0",
+      "lexemeId": "en.gre.polemic",
+      "definition": "a strongly worded speech or text attacking or defending an opinion",
+      "definitionTranslations": {
+        "zh-Hant": "論戰文章、激烈的抨擊"
+      },
+      "note": "The adjective is \"polemical\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 polemical。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/pəˈlemɪk/",
+      "register": "formal",
+      "collocations": [
+        "a political polemic",
+        "a polemic against",
+        "a fierce polemic"
+      ],
+      "examples": [
+        {
+          "text": "Her book is less a history than a polemic against the war.",
+          "translations": {
+            "zh-Hant": "她的書與其說是歷史，不如說是反戰檄文。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.posit.0",
+      "lexemeId": "en.gre.posit",
+      "definition": "to put forward an idea as a basis for argument",
+      "definitionTranslations": {
+        "zh-Hant": "假定、提出（作為論證前提）"
+      },
+      "note": "Academic; followed by \"that\" or a noun.",
+      "noteTranslations": {
+        "zh-Hant": "學術用語，後接 that 子句或名詞。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈpɑːzɪt/",
+      "register": "formal",
+      "collocations": [
+        "posit that",
+        "posit the existence of",
+        "posit a theory"
+      ],
+      "examples": [
+        {
+          "text": "The theory posits that all languages share a common structure.",
+          "translations": {
+            "zh-Hant": "這個理論假定所有語言都有共同的結構。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pragmatic.0",
+      "lexemeId": "en.gre.pragmatic",
+      "definition": "dealing with problems in a practical way and not by fixed ideas",
+      "definitionTranslations": {
+        "zh-Hant": "務實的"
+      },
+      "note": "Usually approving; the opposite is \"idealistic\" or \"dogmatic\".",
+      "noteTranslations": {
+        "zh-Hant": "通常帶褒義；相對的是 idealistic、dogmatic。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/præɡˈmætɪk/",
+      "register": "formal",
+      "collocations": [
+        "a pragmatic approach",
+        "a pragmatic solution",
+        "pragmatic reasons"
+      ],
+      "examples": [
+        {
+          "text": "They took a pragmatic approach and repaired the old engine.",
+          "translations": {
+            "zh-Hant": "他們採取務實的做法，修理了舊引擎。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.precipitous.0",
+      "lexemeId": "en.gre.precipitous",
+      "definition": "very sudden and steep, or done too hastily",
+      "definitionTranslations": {
+        "zh-Hant": "急遽的、陡峭的；倉促的"
+      },
+      "note": "Mainly of drops and slopes; \"precipitate\" is preferred for hasty acts.",
+      "noteTranslations": {
+        "zh-Hant": "多形容驟降或陡坡；形容行動倉促時多用 precipitate。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prɪˈsɪpɪtəs/",
+      "register": "formal",
+      "collocations": [
+        "a precipitous decline",
+        "a precipitous drop",
+        "a precipitous cliff"
+      ],
+      "examples": [
+        {
+          "text": "The scandal caused a precipitous drop in the company's share price.",
+          "translations": {
+            "zh-Hant": "醜聞使公司股價急遽下跌。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prescience.0",
+      "lexemeId": "en.gre.prescience",
+      "definition": "the ability to know what will happen in the future",
+      "definitionTranslations": {
+        "zh-Hant": "先見之明"
+      },
+      "note": "The adjective is \"prescient\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 prescient。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpreʃəns/",
+      "register": "formal",
+      "collocations": [
+        "remarkable prescience",
+        "show prescience",
+        "the prescience of"
+      ],
+      "examples": [
+        {
+          "text": "With remarkable prescience, she sold her shares a week before the crash.",
+          "translations": {
+            "zh-Hant": "她極有先見之明，在崩盤前一週賣掉了股票。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prolific.0",
+      "lexemeId": "en.gre.prolific",
+      "definition": "producing a large number of works, offspring or results",
+      "definitionTranslations": {
+        "zh-Hant": "多產的"
+      },
+      "note": "Refers to quantity, not quality.",
+      "noteTranslations": {
+        "zh-Hant": "指數量多，不代表品質好。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prəˈlɪfɪk/",
+      "register": "formal",
+      "collocations": [
+        "a prolific writer",
+        "a prolific scorer",
+        "prolific output"
+      ],
+      "examples": [
+        {
+          "text": "A prolific writer, he published more than ninety novels.",
+          "translations": {
+            "zh-Hant": "他是多產的作家，出版了九十多本小說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.propitious.0",
+      "lexemeId": "en.gre.propitious",
+      "definition": "likely to lead to success; favorable",
+      "definitionTranslations": {
+        "zh-Hant": "有利的、吉利的"
+      },
+      "note": "Followed by \"for\"; often describes a moment.",
+      "noteTranslations": {
+        "zh-Hant": "後接 for，常形容時機。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prəˈpɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a propitious moment",
+        "propitious circumstances",
+        "propitious for"
+      ],
+      "examples": [
+        {
+          "text": "They waited for a more propitious moment to ask for a loan.",
+          "translations": {
+            "zh-Hant": "他們等待更有利的時機再申請貸款。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.paradoxical.0",
+      "lexemeId": "en.gre.paradoxical",
+      "definition": "seeming impossible because it contains two opposite facts",
+      "definitionTranslations": {
+        "zh-Hant": "自相矛盾（卻可能為真）的"
+      },
+      "note": "Often \"it seems paradoxical that\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 it seems paradoxical that。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌpærəˈdɑːksɪkl/",
+      "register": "formal",
+      "collocations": [
+        "a paradoxical effect",
+        "it seems paradoxical that",
+        "a paradoxical situation"
+      ],
+      "examples": [
+        {
+          "text": "It seems paradoxical that drinking hot tea can cool you down.",
+          "translations": {
+            "zh-Hant": "喝熱茶能消暑，似乎自相矛盾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pastoral.0",
+      "lexemeId": "en.gre.pastoral",
+      "definition": "showing the peaceful side of country life",
+      "definitionTranslations": {
+        "zh-Hant": "田園的"
+      },
+      "note": "Also used of a priest's or teacher's care for people.",
+      "noteTranslations": {
+        "zh-Hant": "也指牧師或老師對人的關懷。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpæstərəl/",
+      "register": "formal",
+      "collocations": [
+        "a pastoral scene",
+        "pastoral poetry",
+        "pastoral care"
+      ],
+      "examples": [
+        {
+          "text": "The hotel wall shows a pastoral scene of sheep and streams.",
+          "translations": {
+            "zh-Hant": "飯店牆上畫著羊群與溪流的田園風光。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.patronize.0",
+      "lexemeId": "en.gre.patronize",
+      "definition": "to treat someone as if they were less intelligent",
+      "definitionTranslations": {
+        "zh-Hant": "以高人一等的態度對待"
+      },
+      "note": "It can also mean \"to be a customer of\".",
+      "noteTranslations": {
+        "zh-Hant": "也可指「光顧」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈpeɪtrənaɪz/",
+      "register": "formal",
+      "collocations": [
+        "patronize someone",
+        "a patronizing tone",
+        "feel patronized"
+      ],
+      "examples": [
+        {
+          "text": "Don't patronize me; I know how to change a tire.",
+          "translations": {
+            "zh-Hant": "別一副高高在上的樣子，我知道怎麼換輪胎。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.paucity.0",
+      "lexemeId": "en.gre.paucity",
+      "definition": "a very small amount, less than is needed",
+      "definitionTranslations": {
+        "zh-Hant": "缺乏、少量"
+      },
+      "note": "Always \"a paucity of\"; close to \"dearth\".",
+      "noteTranslations": {
+        "zh-Hant": "固定用 a paucity of，接近 dearth。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpɔːsəti/",
+      "register": "formal",
+      "collocations": [
+        "a paucity of evidence",
+        "a paucity of information",
+        "a paucity of data"
+      ],
+      "examples": [
+        {
+          "text": "The case was dropped because of a paucity of evidence.",
+          "translations": {
+            "zh-Hant": "由於證據不足，案件遭撤銷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.peevish.0",
+      "lexemeId": "en.gre.peevish",
+      "definition": "easily annoyed by unimportant things",
+      "definitionTranslations": {
+        "zh-Hant": "易怒的、愛鬧彆扭的"
+      },
+      "note": "Close to \"petulant\" and \"querulous\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 petulant、querulous。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpiːvɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "a peevish tone",
+        "a peevish child",
+        "grow peevish"
+      ],
+      "examples": [
+        {
+          "text": "Lack of sleep made everyone peevish.",
+          "translations": {
+            "zh-Hant": "睡眠不足讓大家都很容易發脾氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.perennial.0",
+      "lexemeId": "en.gre.perennial",
+      "definition": "lasting or happening again and again over a long time",
+      "definitionTranslations": {
+        "zh-Hant": "長久的、反覆出現的"
+      },
+      "note": "Of plants, it means living for more than two years.",
+      "noteTranslations": {
+        "zh-Hant": "形容植物時指「多年生的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈreniəl/",
+      "register": "formal",
+      "collocations": [
+        "a perennial problem",
+        "a perennial favorite",
+        "perennial plants"
+      ],
+      "examples": [
+        {
+          "text": "Lack of parking is a perennial problem downtown.",
+          "translations": {
+            "zh-Hant": "停車位不足是市中心長年的問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.perpetuate.0",
+      "lexemeId": "en.gre.perpetuate",
+      "definition": "to make something, usually bad, continue",
+      "definitionTranslations": {
+        "zh-Hant": "使持續、使延續"
+      },
+      "note": "Don't confuse it with \"perpetrate\" (to commit a crime).",
+      "noteTranslations": {
+        "zh-Hant": "別和 perpetrate（犯下）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/pərˈpetʃueɪt/",
+      "register": "formal",
+      "collocations": [
+        "perpetuate a myth",
+        "perpetuate stereotypes",
+        "perpetuate the cycle"
+      ],
+      "examples": [
+        {
+          "text": "Such jokes perpetuate old stereotypes.",
+          "translations": {
+            "zh-Hant": "這類笑話會助長陳舊的刻板印象。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.perquisite.0",
+      "lexemeId": "en.gre.perquisite",
+      "definition": "a special benefit or right connected with a position",
+      "definitionTranslations": {
+        "zh-Hant": "特權、額外福利"
+      },
+      "note": "Informally \"perk\"; don't confuse it with \"prerequisite\".",
+      "noteTranslations": {
+        "zh-Hant": "口語縮為 perk；別和 prerequisite（先決條件）搞混。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpɜːrkwɪzɪt/",
+      "register": "formal",
+      "collocations": [
+        "a perquisite of",
+        "the perquisites of office"
+      ],
+      "examples": [
+        {
+          "text": "A private driver was one of the perquisites of the post.",
+          "translations": {
+            "zh-Hant": "專屬司機是那個職位的福利之一。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pertinent.0",
+      "lexemeId": "en.gre.pertinent",
+      "definition": "directly related to the matter being discussed",
+      "definitionTranslations": {
+        "zh-Hant": "切題的、相關的"
+      },
+      "note": "Followed by \"to\"; close to \"germane\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to，接近 germane。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpɜːrtnənt/",
+      "register": "formal",
+      "collocations": [
+        "a pertinent question",
+        "pertinent to",
+        "pertinent information"
+      ],
+      "examples": [
+        {
+          "text": "She asked the only pertinent question of the evening.",
+          "translations": {
+            "zh-Hant": "她問了當晚唯一切題的問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.perturb.0",
+      "lexemeId": "en.gre.perturb",
+      "definition": "to make someone worried",
+      "definitionTranslations": {
+        "zh-Hant": "使不安、使煩惱"
+      },
+      "note": "Usually passive; the opposite is \"unperturbed\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動；反義是 unperturbed（鎮定的）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/pərˈtɜːrb/",
+      "register": "formal",
+      "collocations": [
+        "be perturbed by",
+        "deeply perturbed",
+        "seem perturbed"
+      ],
+      "examples": [
+        {
+          "text": "She was perturbed by the strange noises upstairs.",
+          "translations": {
+            "zh-Hant": "樓上奇怪的聲響讓她感到不安。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.peruse.0",
+      "lexemeId": "en.gre.peruse",
+      "definition": "to read something carefully",
+      "definitionTranslations": {
+        "zh-Hant": "細讀、仔細閱讀"
+      },
+      "note": "Many people use it to mean \"skim\"; on the GRE it means \"read thoroughly\".",
+      "noteTranslations": {
+        "zh-Hant": "許多人誤用為「瀏覽」，GRE 取「細讀」義。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/pəˈruːz/",
+      "register": "formal",
+      "collocations": [
+        "peruse a document",
+        "peruse the contract",
+        "peruse the menu"
+      ],
+      "examples": [
+        {
+          "text": "He perused the contract for an hour before signing.",
+          "translations": {
+            "zh-Hant": "他把合約細讀了一小時才簽名。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pine.0",
+      "lexemeId": "en.gre.pine",
+      "definition": "to miss someone or something very much and feel sad",
+      "definitionTranslations": {
+        "zh-Hant": "思念、渴望；憔悴"
+      },
+      "note": "Followed by \"for\"; \"pine away\" means to grow weak from sorrow.",
+      "noteTranslations": {
+        "zh-Hant": "後接 for；pine away 指因悲傷而憔悴。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/paɪn/",
+      "register": "formal",
+      "collocations": [
+        "pine for",
+        "pine away"
+      ],
+      "examples": [
+        {
+          "text": "The dog pined for its owner for weeks.",
+          "translations": {
+            "zh-Hant": "那隻狗思念主人好幾個星期。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pinnacle.0",
+      "lexemeId": "en.gre.pinnacle",
+      "definition": "the most successful point",
+      "definitionTranslations": {
+        "zh-Hant": "頂峰、頂點"
+      },
+      "note": "Also literally a pointed rock or tower.",
+      "noteTranslations": {
+        "zh-Hant": "本義為尖峰或尖塔。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpɪnəkl/",
+      "register": "formal",
+      "collocations": [
+        "the pinnacle of",
+        "reach the pinnacle",
+        "at the pinnacle"
+      ],
+      "examples": [
+        {
+          "text": "Winning the medal was the pinnacle of her career.",
+          "translations": {
+            "zh-Hant": "贏得獎牌是她生涯的巔峰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.piquant.0",
+      "lexemeId": "en.gre.piquant",
+      "definition": "pleasantly spicy; interesting and exciting",
+      "definitionTranslations": {
+        "zh-Hant": "開胃辛香的；有趣引人的"
+      },
+      "note": "Of food and also of stories or details.",
+      "noteTranslations": {
+        "zh-Hant": "可形容食物，也可形容故事或細節。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpiːkənt/",
+      "register": "formal",
+      "collocations": [
+        "a piquant sauce",
+        "a piquant detail",
+        "piquant flavors"
+      ],
+      "examples": [
+        {
+          "text": "A piquant sauce lifted the plain fish.",
+          "translations": {
+            "zh-Hant": "辛香的醬汁讓平淡的魚更有滋味。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pithy.0",
+      "lexemeId": "en.gre.pithy",
+      "definition": "short and full of meaning",
+      "definitionTranslations": {
+        "zh-Hant": "言簡意賅的、精闢的"
+      },
+      "note": "Approving; of comments and sayings.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，形容評論或格言。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpɪθi/",
+      "register": "formal",
+      "collocations": [
+        "a pithy remark",
+        "a pithy summary",
+        "pithy advice"
+      ],
+      "examples": [
+        {
+          "text": "Her pithy reviews rarely exceed fifty words.",
+          "translations": {
+            "zh-Hant": "她精闢的評論很少超過五十字。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pittance.0",
+      "lexemeId": "en.gre.pittance",
+      "definition": "a very small amount of money",
+      "definitionTranslations": {
+        "zh-Hant": "微薄的收入、少得可憐的錢"
+      },
+      "note": "Usually \"work for a pittance\" or \"a mere pittance\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 work for a pittance、a mere pittance。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpɪtns/",
+      "register": "formal",
+      "collocations": [
+        "work for a pittance",
+        "a mere pittance",
+        "earn a pittance"
+      ],
+      "examples": [
+        {
+          "text": "The weavers were paid a pittance for their work.",
+          "translations": {
+            "zh-Hant": "織工的工資微薄得可憐。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.placid.0",
+      "lexemeId": "en.gre.placid",
+      "definition": "calm and not easily excited",
+      "definitionTranslations": {
+        "zh-Hant": "平靜的、溫和的"
+      },
+      "note": "Of people, animals and water.",
+      "noteTranslations": {
+        "zh-Hant": "可形容人、動物或水面。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈplæsɪd/",
+      "register": "formal",
+      "collocations": [
+        "a placid lake",
+        "a placid temperament",
+        "a placid baby"
+      ],
+      "examples": [
+        {
+          "text": "The placid lake reflected every cloud.",
+          "translations": {
+            "zh-Hant": "平靜的湖面映照著每朵雲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.plodding.0",
+      "lexemeId": "en.gre.plodding",
+      "definition": "slow, steady and dull",
+      "definitionTranslations": {
+        "zh-Hant": "緩慢沉重的、沉悶的"
+      },
+      "note": "Of pace, prose or a person's style.",
+      "noteTranslations": {
+        "zh-Hant": "形容步調、文章或做事風格。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈplɑːdɪŋ/",
+      "register": "neutral",
+      "collocations": [
+        "a plodding pace",
+        "plodding prose",
+        "a plodding investigation"
+      ],
+      "examples": [
+        {
+          "text": "The film's plodding pace put half the audience to sleep.",
+          "translations": {
+            "zh-Hant": "電影拖沓的節奏讓一半觀眾睡著了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ploy.0",
+      "lexemeId": "en.gre.ploy",
+      "definition": "a clever, often dishonest plan to gain an advantage",
+      "definitionTranslations": {
+        "zh-Hant": "計謀、手段"
+      },
+      "note": "Often \"a marketing ploy\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 a marketing ploy（行銷手法）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/plɔɪ/",
+      "register": "neutral",
+      "collocations": [
+        "a marketing ploy",
+        "a clever ploy",
+        "a ploy to"
+      ],
+      "examples": [
+        {
+          "text": "His sudden illness was just a ploy to avoid the exam.",
+          "translations": {
+            "zh-Hant": "他突然生病只是逃避考試的手段。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.powwow.0",
+      "lexemeId": "en.gre.powwow",
+      "definition": "a meeting to discuss something",
+      "definitionTranslations": {
+        "zh-Hant": "會議、商議"
+      },
+      "note": "For Native Americans it is a cultural gathering, so the casual sense may offend.",
+      "noteTranslations": {
+        "zh-Hant": "原指北美原住民的文化聚會，隨意用作「開會」可能冒犯他人。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpaʊwaʊ/",
+      "register": "informal",
+      "collocations": [
+        "hold a powwow",
+        "a family powwow"
+      ],
+      "examples": [
+        {
+          "text": "The managers held a quick powwow in the hallway.",
+          "translations": {
+            "zh-Hant": "主管們在走廊快速開了個會。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.precarious.0",
+      "lexemeId": "en.gre.precarious",
+      "definition": "not safe or certain; likely to get worse or fall",
+      "definitionTranslations": {
+        "zh-Hant": "不穩定的、岌岌可危的"
+      },
+      "note": "Of positions, finances and physical balance.",
+      "noteTranslations": {
+        "zh-Hant": "形容處境、財務或實際的平衡。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prɪˈkeriəs/",
+      "register": "formal",
+      "collocations": [
+        "a precarious position",
+        "a precarious balance",
+        "precarious finances"
+      ],
+      "examples": [
+        {
+          "text": "The ladder stood in a precarious position on the ice.",
+          "translations": {
+            "zh-Hant": "梯子岌岌可危地立在冰上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.precedent.0",
+      "lexemeId": "en.gre.precedent",
+      "definition": "an earlier case used as an example for later ones",
+      "definitionTranslations": {
+        "zh-Hant": "先例、判例"
+      },
+      "note": "Common phrases: \"set a precedent\", \"without precedent\".",
+      "noteTranslations": {
+        "zh-Hant": "常用片語：set a precedent、without precedent。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpresɪdənt/",
+      "register": "formal",
+      "collocations": [
+        "set a precedent",
+        "without precedent",
+        "legal precedent"
+      ],
+      "examples": [
+        {
+          "text": "The ruling set a precedent for future privacy cases.",
+          "translations": {
+            "zh-Hant": "這項判決為日後的隱私案件立下先例。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.preempt.0",
+      "lexemeId": "en.gre.preempt",
+      "definition": "to act before someone else so that their action is prevented; to take priority over",
+      "definitionTranslations": {
+        "zh-Hant": "先發制人；取代、優先於"
+      },
+      "note": "Also \"pre-empt\".",
+      "noteTranslations": {
+        "zh-Hant": "也寫作 pre-empt。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/priˈempt/",
+      "register": "formal",
+      "collocations": [
+        "preempt criticism",
+        "preempt an attack",
+        "be preempted by"
+      ],
+      "examples": [
+        {
+          "text": "She published the figures early to preempt criticism.",
+          "translations": {
+            "zh-Hant": "她提早公布數據，以先堵住批評。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.preemptive.0",
+      "lexemeId": "en.gre.preemptive",
+      "definition": "done to stop something before it happens",
+      "definitionTranslations": {
+        "zh-Hant": "先發制人的、預防性的"
+      },
+      "note": "Often military: \"a preemptive strike\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於軍事，例如 a preemptive strike。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/priˈemptɪv/",
+      "register": "formal",
+      "collocations": [
+        "a preemptive strike",
+        "preemptive action",
+        "a preemptive measure"
+      ],
+      "examples": [
+        {
+          "text": "The bank took preemptive action to stop the fraud.",
+          "translations": {
+            "zh-Hant": "銀行採取預防措施以阻止詐騙。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.presumption.0",
+      "lexemeId": "en.gre.presumption",
+      "definition": "something believed to be true without proof",
+      "definitionTranslations": {
+        "zh-Hant": "推定、假定"
+      },
+      "note": "Legal phrase: \"the presumption of innocence\".",
+      "noteTranslations": {
+        "zh-Hant": "法律用語 the presumption of innocence（無罪推定）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/prɪˈzʌmpʃn/",
+      "register": "formal",
+      "collocations": [
+        "the presumption of innocence",
+        "on the presumption that",
+        "a presumption that"
+      ],
+      "examples": [
+        {
+          "text": "The plan rests on the presumption that prices will rise.",
+          "translations": {
+            "zh-Hant": "這個計畫建立在價格會上漲的假定上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.presumption.1",
+      "lexemeId": "en.gre.presumption",
+      "definition": "behavior that is too confident and shows no respect",
+      "definitionTranslations": {
+        "zh-Hant": "冒昧、放肆"
+      },
+      "note": "Uncountable in this sense.",
+      "noteTranslations": {
+        "zh-Hant": "此義不可數。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/prɪˈzʌmpʃn/",
+      "register": "formal",
+      "collocations": [
+        "have the presumption to",
+        "forgive my presumption"
+      ],
+      "examples": [
+        {
+          "text": "He had the presumption to give the professor advice.",
+          "translations": {
+            "zh-Hant": "他竟冒昧地給教授建議。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.presumptuous.0",
+      "lexemeId": "en.gre.presumptuous",
+      "definition": "too confident, doing things one has no right to do",
+      "definitionTranslations": {
+        "zh-Hant": "冒昧的、自以為是的"
+      },
+      "note": "Often a polite apology: \"It may be presumptuous of me, but\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於客套，例如 It may be presumptuous of me, but…。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prɪˈzʌmptʃuəs/",
+      "register": "formal",
+      "collocations": [
+        "it would be presumptuous to",
+        "presumptuous of",
+        "a presumptuous request"
+      ],
+      "examples": [
+        {
+          "text": "It would be presumptuous to speak for all my colleagues.",
+          "translations": {
+            "zh-Hant": "我若代表所有同事發言，就太冒昧了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prevail.0",
+      "lexemeId": "en.gre.prevail",
+      "definition": "to be common or widespread at a particular time or place",
+      "definitionTranslations": {
+        "zh-Hant": "盛行、普遍存在"
+      },
+      "note": "The adjectives are \"prevailing\" and \"prevalent\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞為 prevailing、prevalent。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/prɪˈveɪl/",
+      "register": "formal",
+      "collocations": [
+        "prevail in",
+        "the prevailing view",
+        "conditions that prevail"
+      ],
+      "examples": [
+        {
+          "text": "Silence prevailed in the reading room.",
+          "translations": {
+            "zh-Hant": "閱覽室裡一片寂靜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prevail.1",
+      "lexemeId": "en.gre.prevail",
+      "definition": "to win, especially after a long struggle",
+      "definitionTranslations": {
+        "zh-Hant": "獲勝、戰勝"
+      },
+      "note": "Followed by \"over\"; \"prevail on\" means to persuade.",
+      "noteTranslations": {
+        "zh-Hant": "後接 over；prevail on 則是「說服」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/prɪˈveɪl/",
+      "register": "formal",
+      "collocations": [
+        "justice will prevail",
+        "prevail over",
+        "common sense prevailed"
+      ],
+      "examples": [
+        {
+          "text": "After hours of argument, common sense prevailed.",
+          "translations": {
+            "zh-Hant": "爭論數小時後，常識終於占了上風。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pristine.0",
+      "lexemeId": "en.gre.pristine",
+      "definition": "in its original condition; perfectly clean and unspoiled",
+      "definitionTranslations": {
+        "zh-Hant": "原始純淨的；嶄新潔淨的"
+      },
+      "note": "Of nature or of objects \"in pristine condition\".",
+      "noteTranslations": {
+        "zh-Hant": "可形容自然環境，或用 in pristine condition 形容物品。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈprɪstiːn/",
+      "register": "formal",
+      "collocations": [
+        "pristine beaches",
+        "in pristine condition",
+        "pristine white"
+      ],
+      "examples": [
+        {
+          "text": "The island's pristine beaches draw few tourists.",
+          "translations": {
+            "zh-Hant": "那座島原始純淨的海灘很少有觀光客。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.profuse.0",
+      "lexemeId": "en.gre.profuse",
+      "definition": "produced or given in large amounts",
+      "definitionTranslations": {
+        "zh-Hant": "大量的、毫不吝惜的"
+      },
+      "note": "With \"apologies\", \"thanks\", \"bleeding\", \"sweating\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 apologies、thanks、bleeding、sweating。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prəˈfjuːs/",
+      "register": "formal",
+      "collocations": [
+        "profuse apologies",
+        "profuse sweating",
+        "profuse in one's thanks"
+      ],
+      "examples": [
+        {
+          "text": "He offered profuse apologies for spilling the wine.",
+          "translations": {
+            "zh-Hant": "他為打翻酒再三道歉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.profusion.0",
+      "lexemeId": "en.gre.profusion",
+      "definition": "a very large quantity",
+      "definitionTranslations": {
+        "zh-Hant": "大量、豐富"
+      },
+      "note": "Patterns: \"a profusion of\", \"in profusion\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 a profusion of、in profusion。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/prəˈfjuːʒn/",
+      "register": "formal",
+      "collocations": [
+        "a profusion of",
+        "in profusion",
+        "a profusion of color"
+      ],
+      "examples": [
+        {
+          "text": "Wildflowers grew in profusion along the road.",
+          "translations": {
+            "zh-Hant": "路旁野花繁盛。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.proponent.0",
+      "lexemeId": "en.gre.proponent",
+      "definition": "a person who supports an idea or plan",
+      "definitionTranslations": {
+        "zh-Hant": "支持者、倡議者"
+      },
+      "note": "The opposite is \"opponent\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 opponent。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/prəˈpoʊnənt/",
+      "register": "formal",
+      "collocations": [
+        "a leading proponent of",
+        "a strong proponent",
+        "proponents argue that"
+      ],
+      "examples": [
+        {
+          "text": "Proponents argue that the tunnel will cut travel time in half.",
+          "translations": {
+            "zh-Hant": "支持者主張這條隧道能讓行車時間減半。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.provisional.0",
+      "lexemeId": "en.gre.provisional",
+      "definition": "temporary and likely to change",
+      "definitionTranslations": {
+        "zh-Hant": "臨時的、暫定的"
+      },
+      "note": "Of governments, licenses and bookings.",
+      "noteTranslations": {
+        "zh-Hant": "常形容政府、執照或預訂。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prəˈvɪʒənl/",
+      "register": "formal",
+      "collocations": [
+        "a provisional government",
+        "a provisional date",
+        "provisional results"
+      ],
+      "examples": [
+        {
+          "text": "The date is provisional until the hall confirms.",
+          "translations": {
+            "zh-Hant": "在會場確認之前，日期都是暫定的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pugnacious.0",
+      "lexemeId": "en.gre.pugnacious",
+      "definition": "eager to argue or fight",
+      "definitionTranslations": {
+        "zh-Hant": "好鬥的、愛爭論的"
+      },
+      "note": "Describes a lasting character; close to \"bellicose\".",
+      "noteTranslations": {
+        "zh-Hant": "指一貫性格，接近 bellicose。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pʌɡˈneɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a pugnacious style",
+        "pugnacious by nature",
+        "a pugnacious politician"
+      ],
+      "examples": [
+        {
+          "text": "The pugnacious little terrier barked at every truck.",
+          "translations": {
+            "zh-Hant": "那隻好鬥的小㹴犬見到卡車就吠。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.palatable.0",
+      "lexemeId": "en.gre.palatable",
+      "definition": "pleasant to taste; acceptable",
+      "definitionTranslations": {
+        "zh-Hant": "美味的；可接受的"
+      },
+      "note": "Often negative: \"not a palatable option\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於否定，例如 not a palatable option。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpælətəbl/",
+      "register": "formal",
+      "collocations": [
+        "a palatable solution",
+        "make more palatable",
+        "barely palatable"
+      ],
+      "examples": [
+        {
+          "text": "Sugar made the medicine more palatable.",
+          "translations": {
+            "zh-Hant": "加糖讓藥比較容易入口。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.palaver.0",
+      "lexemeId": "en.gre.palaver",
+      "definition": "to talk for a long time about unimportant things",
+      "definitionTranslations": {
+        "zh-Hant": "閒扯、囉嗦"
+      },
+      "note": "In British English the noun means \"fuss\".",
+      "noteTranslations": {
+        "zh-Hant": "英式名詞用法指「麻煩、折騰」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/pəˈlævər/",
+      "register": "formal",
+      "collocations": [
+        "palaver about"
+      ],
+      "examples": [
+        {
+          "text": "The old men palavered on the porch until sunset.",
+          "translations": {
+            "zh-Hant": "老人們在門廊閒扯到日落。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.palimpsest.0",
+      "lexemeId": "en.gre.palimpsest",
+      "definition": "something changed many times but still showing traces of its past",
+      "definitionTranslations": {
+        "zh-Hant": "層層覆寫而留有舊痕的事物"
+      },
+      "note": "Originally a reused manuscript page.",
+      "noteTranslations": {
+        "zh-Hant": "原指刮去舊字再利用的手稿。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpælɪmpsest/",
+      "register": "formal",
+      "collocations": [
+        "a palimpsest of",
+        "a cultural palimpsest"
+      ],
+      "examples": [
+        {
+          "text": "Rome is a palimpsest of two thousand years of building.",
+          "translations": {
+            "zh-Hant": "羅馬是兩千年建築層層堆疊的痕跡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.panacea.0",
+      "lexemeId": "en.gre.panacea",
+      "definition": "something believed to solve every problem",
+      "definitionTranslations": {
+        "zh-Hant": "萬靈丹"
+      },
+      "note": "Usually negative: \"no panacea\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於否定，例如 no panacea。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌpænəˈsiːə/",
+      "register": "formal",
+      "collocations": [
+        "no panacea for",
+        "a universal panacea"
+      ],
+      "examples": [
+        {
+          "text": "Technology is no panacea for the ills of education.",
+          "translations": {
+            "zh-Hant": "科技不是解決教育弊病的萬靈丹。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.panegyric.0",
+      "lexemeId": "en.gre.panegyric",
+      "definition": "a speech or text praising someone highly",
+      "definitionTranslations": {
+        "zh-Hant": "頌詞、讚美文"
+      },
+      "note": "Compare \"eulogy\" (often for the dead).",
+      "noteTranslations": {
+        "zh-Hant": "對照 eulogy（多為悼詞）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌpænəˈdʒɪrɪk/",
+      "register": "formal",
+      "collocations": [
+        "a panegyric to",
+        "deliver a panegyric"
+      ],
+      "examples": [
+        {
+          "text": "The poet wrote a panegyric to the new king.",
+          "translations": {
+            "zh-Hant": "詩人為新國王寫了頌詞。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.paragon.0",
+      "lexemeId": "en.gre.paragon",
+      "definition": "a person or thing that is a perfect example of a quality",
+      "definitionTranslations": {
+        "zh-Hant": "典範、完美的模範"
+      },
+      "note": "Often \"a paragon of virtue\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 a paragon of virtue。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpærəɡɑːn/",
+      "register": "formal",
+      "collocations": [
+        "a paragon of virtue",
+        "a paragon of",
+        "a paragon of patience"
+      ],
+      "examples": [
+        {
+          "text": "Compared with his brother, he is a paragon of patience.",
+          "translations": {
+            "zh-Hant": "和他弟弟相比，他是耐心的典範。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pariah.0",
+      "lexemeId": "en.gre.pariah",
+      "definition": "a person who is avoided by others",
+      "definitionTranslations": {
+        "zh-Hant": "受排斥的人、賤民"
+      },
+      "note": "\"A pariah state\" is a country shunned by others.",
+      "noteTranslations": {
+        "zh-Hant": "a pariah state 指遭國際孤立的國家。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/pəˈraɪə/",
+      "register": "formal",
+      "collocations": [
+        "a social pariah",
+        "a pariah state",
+        "treat as a pariah"
+      ],
+      "examples": [
+        {
+          "text": "After the scandal he became a social pariah.",
+          "translations": {
+            "zh-Hant": "醜聞之後，他成了人人避之唯恐不及的人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.parvenu.0",
+      "lexemeId": "en.gre.parvenu",
+      "definition": "a newly rich person who is not accepted by the upper class",
+      "definitionTranslations": {
+        "zh-Hant": "暴發戶"
+      },
+      "note": "Disapproving; close to \"arriviste\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，接近 arriviste。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpɑːrvənuː/",
+      "register": "formal",
+      "collocations": [
+        "a wealthy parvenu"
+      ],
+      "examples": [
+        {
+          "text": "The duchess refused to dine with a parvenu.",
+          "translations": {
+            "zh-Hant": "公爵夫人拒絕和暴發戶共進晚餐。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.patent.0",
+      "lexemeId": "en.gre.patent",
+      "definition": "very obvious",
+      "definitionTranslations": {
+        "zh-Hant": "顯而易見的"
+      },
+      "note": "Usually of something bad: \"patent nonsense\".",
+      "noteTranslations": {
+        "zh-Hant": "多用於負面，例如 patent nonsense。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpeɪtnt/",
+      "register": "formal",
+      "collocations": [
+        "patent nonsense",
+        "a patent lie",
+        "patently obvious"
+      ],
+      "examples": [
+        {
+          "text": "His excuse was a patent lie.",
+          "translations": {
+            "zh-Hant": "他的藉口顯然是謊言。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pecuniary.0",
+      "lexemeId": "en.gre.pecuniary",
+      "definition": "relating to money",
+      "definitionTranslations": {
+        "zh-Hant": "金錢上的"
+      },
+      "note": "Mostly legal: \"pecuniary loss\".",
+      "noteTranslations": {
+        "zh-Hant": "多見於法律，例如 pecuniary loss。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pɪˈkjuːnieri/",
+      "register": "formal",
+      "collocations": [
+        "pecuniary interest",
+        "pecuniary loss",
+        "pecuniary gain"
+      ],
+      "examples": [
+        {
+          "text": "She had no pecuniary interest in the outcome.",
+          "translations": {
+            "zh-Hant": "結果和她沒有任何金錢利害關係。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pellucid.0",
+      "lexemeId": "en.gre.pellucid",
+      "definition": "very clear; easy to understand",
+      "definitionTranslations": {
+        "zh-Hant": "清澈透明的；明白易懂的"
+      },
+      "note": "Literary; close to \"limpid\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，接近 limpid。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈluːsɪd/",
+      "register": "formal",
+      "collocations": [
+        "pellucid water",
+        "pellucid prose"
+      ],
+      "examples": [
+        {
+          "text": "Fish darted through the pellucid water.",
+          "translations": {
+            "zh-Hant": "魚兒在清澈的水中穿梭。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.penurious.0",
+      "lexemeId": "en.gre.penurious",
+      "definition": "extremely poor",
+      "definitionTranslations": {
+        "zh-Hant": "貧困的"
+      },
+      "note": "The noun is \"penury\".",
+      "noteTranslations": {
+        "zh-Hant": "名詞是 penury。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈnʊriəs/",
+      "register": "formal",
+      "collocations": [
+        "penurious circumstances",
+        "a penurious childhood"
+      ],
+      "examples": [
+        {
+          "text": "He never spoke of his penurious childhood.",
+          "translations": {
+            "zh-Hant": "他從不提起自己貧困的童年。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.penurious.1",
+      "lexemeId": "en.gre.penurious",
+      "definition": "unwilling to spend money",
+      "definitionTranslations": {
+        "zh-Hant": "吝嗇的"
+      },
+      "note": "Close to \"parsimonious\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 parsimonious。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈnʊriəs/",
+      "register": "formal",
+      "collocations": [
+        "a penurious landlord",
+        "penurious habits"
+      ],
+      "examples": [
+        {
+          "text": "The penurious landlord would not replace a single light bulb.",
+          "translations": {
+            "zh-Hant": "那個吝嗇的房東連一顆燈泡都不肯換。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.percipient.0",
+      "lexemeId": "en.gre.percipient",
+      "definition": "quick to notice and understand things",
+      "definitionTranslations": {
+        "zh-Hant": "敏銳的、有洞察力的"
+      },
+      "note": "More formal than \"perceptive\".",
+      "noteTranslations": {
+        "zh-Hant": "比 perceptive 更正式。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pərˈsɪpiənt/",
+      "register": "formal",
+      "collocations": [
+        "a percipient critic",
+        "a percipient comment"
+      ],
+      "examples": [
+        {
+          "text": "A percipient editor saw promise in the clumsy draft.",
+          "translations": {
+            "zh-Hant": "一位敏銳的編輯在粗糙的草稿中看出潛力。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.peremptory.0",
+      "lexemeId": "en.gre.peremptory",
+      "definition": "expecting immediate obedience; not allowing refusal",
+      "definitionTranslations": {
+        "zh-Hant": "專橫的、不容置辯的"
+      },
+      "note": "Of tones, orders and gestures.",
+      "noteTranslations": {
+        "zh-Hant": "形容語氣、命令或手勢。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pəˈremptəri/",
+      "register": "formal",
+      "collocations": [
+        "a peremptory tone",
+        "a peremptory command"
+      ],
+      "examples": [
+        {
+          "text": "In a peremptory tone he told us to leave.",
+          "translations": {
+            "zh-Hant": "他以不容置辯的語氣叫我們離開。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.perfunctory.0",
+      "lexemeId": "en.gre.perfunctory",
+      "definition": "done quickly and without interest or care",
+      "definitionTranslations": {
+        "zh-Hant": "敷衍的、例行公事的"
+      },
+      "note": "Of greetings, inspections and applause.",
+      "noteTranslations": {
+        "zh-Hant": "形容問候、檢查或掌聲。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pərˈfʌŋktəri/",
+      "register": "formal",
+      "collocations": [
+        "a perfunctory nod",
+        "a perfunctory inspection",
+        "a perfunctory apology"
+      ],
+      "examples": [
+        {
+          "text": "He gave the report a perfunctory glance and signed it.",
+          "translations": {
+            "zh-Hant": "他草草看了報告一眼就簽名。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.peripatetic.0",
+      "lexemeId": "en.gre.peripatetic",
+      "definition": "traveling from place to place, especially for work",
+      "definitionTranslations": {
+        "zh-Hant": "四處奔走的、巡迴的"
+      },
+      "note": "Close to \"itinerant\".",
+      "noteTranslations": {
+        "zh-Hant": "接近 itinerant。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌperɪpəˈtetɪk/",
+      "register": "formal",
+      "collocations": [
+        "a peripatetic teacher",
+        "a peripatetic life"
+      ],
+      "examples": [
+        {
+          "text": "As a diplomat's child, she had a peripatetic youth.",
+          "translations": {
+            "zh-Hant": "身為外交官的孩子，她年少時四處遷徙。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.perspicacious.0",
+      "lexemeId": "en.gre.perspicacious",
+      "definition": "quick to understand people and situations",
+      "definitionTranslations": {
+        "zh-Hant": "有洞察力的、明察秋毫的"
+      },
+      "note": "Of people; \"perspicuous\" describes clear writing.",
+      "noteTranslations": {
+        "zh-Hant": "形容人；perspicuous 則形容文字清楚。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌpɜːrspɪˈkeɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a perspicacious observer",
+        "a perspicacious analysis"
+      ],
+      "examples": [
+        {
+          "text": "A perspicacious observer noticed that the smile was forced.",
+          "translations": {
+            "zh-Hant": "觀察敏銳的人注意到那個笑容很勉強。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.phantasmagorical.0",
+      "lexemeId": "en.gre.phantasmagorical",
+      "definition": "strange and changing, like something in a dream",
+      "definitionTranslations": {
+        "zh-Hant": "光怪陸離的、如幻影般的"
+      },
+      "note": "Of images, scenes and stories.",
+      "noteTranslations": {
+        "zh-Hant": "形容影像、場景或故事。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌfæntæzməˈɡɔːrɪkl/",
+      "register": "formal",
+      "collocations": [
+        "phantasmagorical images",
+        "a phantasmagorical scene"
+      ],
+      "examples": [
+        {
+          "text": "The fever brought phantasmagorical visions of dancing furniture.",
+          "translations": {
+            "zh-Hant": "發燒讓他看見家具跳舞的離奇幻象。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.philistine.0",
+      "lexemeId": "en.gre.philistine",
+      "definition": "not interested in or not understanding art and culture",
+      "definitionTranslations": {
+        "zh-Hant": "沒有文化素養的、庸俗的"
+      },
+      "note": "Also a noun; disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞，帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfɪlɪstiːn/",
+      "register": "formal",
+      "collocations": [
+        "a philistine attitude",
+        "philistine tastes"
+      ],
+      "examples": [
+        {
+          "text": "Critics attacked the philistine decision to close the museum.",
+          "translations": {
+            "zh-Hant": "評論家抨擊關閉博物館這個沒有文化素養的決定。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.phlegmatic.0",
+      "lexemeId": "en.gre.phlegmatic",
+      "definition": "calm and not easily excited",
+      "definitionTranslations": {
+        "zh-Hant": "冷靜的、不易激動的"
+      },
+      "note": "The \"g\" is pronounced here, unlike in \"phlegm\".",
+      "noteTranslations": {
+        "zh-Hant": "這裡的 g 要發音，phlegm 則不發音。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fleɡˈmætɪk/",
+      "register": "formal",
+      "collocations": [
+        "a phlegmatic temperament",
+        "a phlegmatic captain"
+      ],
+      "examples": [
+        {
+          "text": "The phlegmatic pilot announced the engine failure as if it were rain.",
+          "translations": {
+            "zh-Hant": "那位冷靜的機長宣布引擎故障，語氣像在說下雨。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.picayune.0",
+      "lexemeId": "en.gre.picayune",
+      "definition": "of little value or importance",
+      "definitionTranslations": {
+        "zh-Hant": "瑣碎的、微不足道的"
+      },
+      "note": "American.",
+      "noteTranslations": {
+        "zh-Hant": "美式用法。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌpɪkəˈjuːn/",
+      "register": "informal",
+      "collocations": [
+        "picayune details",
+        "picayune complaints"
+      ],
+      "examples": [
+        {
+          "text": "Don't waste the meeting on picayune details.",
+          "translations": {
+            "zh-Hant": "別把會議浪費在瑣碎的細節上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pillory.0",
+      "lexemeId": "en.gre.pillory",
+      "definition": "to criticize someone severely in public",
+      "definitionTranslations": {
+        "zh-Hant": "公開抨擊、使受公眾羞辱"
+      },
+      "note": "Usually passive: \"be pilloried in the press\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be pilloried in the press。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈpɪləri/",
+      "register": "formal",
+      "collocations": [
+        "be pilloried for",
+        "pilloried in the press"
+      ],
+      "examples": [
+        {
+          "text": "She was pilloried in the press for a single joke.",
+          "translations": {
+            "zh-Hant": "她只因一個笑話就遭媒體公審。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pith.0",
+      "lexemeId": "en.gre.pith",
+      "definition": "the most important part of an idea or argument",
+      "definitionTranslations": {
+        "zh-Hant": "精髓、要旨"
+      },
+      "note": "Also the white layer under orange peel.",
+      "noteTranslations": {
+        "zh-Hant": "也指柑橘皮下的白色部分。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/pɪθ/",
+      "register": "formal",
+      "collocations": [
+        "the pith of",
+        "pith and marrow"
+      ],
+      "examples": [
+        {
+          "text": "The pith of her argument fits in one sentence.",
+          "translations": {
+            "zh-Hant": "她論點的精髓一句話就能說完。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.plucky.0",
+      "lexemeId": "en.gre.plucky",
+      "definition": "brave and determined, especially against stronger opponents",
+      "definitionTranslations": {
+        "zh-Hant": "勇敢不屈的、有膽量的"
+      },
+      "note": "Approving; often of underdogs.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，常形容弱勢一方。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈplʌki/",
+      "register": "informal",
+      "collocations": [
+        "a plucky underdog",
+        "a plucky little girl"
+      ],
+      "examples": [
+        {
+          "text": "The plucky underdogs nearly beat the champions.",
+          "translations": {
+            "zh-Hant": "那支不服輸的弱隊差點擊敗冠軍。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pollyannaish.0",
+      "lexemeId": "en.gre.pollyannaish",
+      "definition": "too optimistic, in a foolish way",
+      "definitionTranslations": {
+        "zh-Hant": "過度樂觀的、天真樂觀的"
+      },
+      "note": "Disapproving; also written \"Pollyanna-ish\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，也寫作 Pollyanna-ish。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌpɑːliˈænəɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "a Pollyannaish view",
+        "sound Pollyannaish"
+      ],
+      "examples": [
+        {
+          "text": "It may sound Pollyannaish, but I think we can still win.",
+          "translations": {
+            "zh-Hant": "聽起來也許過度樂觀，但我認為我們還能贏。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ponderous.0",
+      "lexemeId": "en.gre.ponderous",
+      "definition": "slow and heavy; dull and too serious",
+      "definitionTranslations": {
+        "zh-Hant": "笨重緩慢的；沉悶的"
+      },
+      "note": "Of movement, speech and writing.",
+      "noteTranslations": {
+        "zh-Hant": "形容動作、言談或文字。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpɑːndərəs/",
+      "register": "formal",
+      "collocations": [
+        "ponderous steps",
+        "a ponderous style",
+        "a ponderous speech"
+      ],
+      "examples": [
+        {
+          "text": "The elephant moved with ponderous grace.",
+          "translations": {
+            "zh-Hant": "大象以沉重而優雅的步伐移動。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pontificate.0",
+      "lexemeId": "en.gre.pontificate",
+      "definition": "to give opinions as if one were always right",
+      "definitionTranslations": {
+        "zh-Hant": "自以為是地大發議論"
+      },
+      "note": "Followed by \"about\" or \"on\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 about 或 on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/pɑːnˈtɪfɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "pontificate about",
+        "pontificate on"
+      ],
+      "examples": [
+        {
+          "text": "He pontificated about parenting, though he had no children.",
+          "translations": {
+            "zh-Hant": "他沒有孩子，卻對教養大發議論。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.portentous.0",
+      "lexemeId": "en.gre.portentous",
+      "definition": "suggesting that something bad will happen; too solemn",
+      "definitionTranslations": {
+        "zh-Hant": "預示凶兆的；故作嚴肅的"
+      },
+      "note": "Compare \"pretentious\" (showing off).",
+      "noteTranslations": {
+        "zh-Hant": "對照 pretentious（做作的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pɔːrˈtentəs/",
+      "register": "formal",
+      "collocations": [
+        "a portentous silence",
+        "portentous events",
+        "a portentous tone"
+      ],
+      "examples": [
+        {
+          "text": "A portentous silence fell before the storm.",
+          "translations": {
+            "zh-Hant": "暴風雨來臨前是一片不祥的寂靜。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.precipitate.0",
+      "lexemeId": "en.gre.precipitate",
+      "definition": "done too quickly, without enough thought",
+      "definitionTranslations": {
+        "zh-Hant": "倉促的、貿然的"
+      },
+      "note": "Ends in /ət/; the verb ends in /eɪt/.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞字尾讀 /ət/，動詞讀 /eɪt/。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/prɪˈsɪpɪtət/",
+      "register": "formal",
+      "collocations": [
+        "a precipitate decision",
+        "a precipitate retreat"
+      ],
+      "examples": [
+        {
+          "text": "He regretted his precipitate resignation.",
+          "translations": {
+            "zh-Hant": "他後悔自己貿然辭職。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.precipitate.1",
+      "lexemeId": "en.gre.precipitate",
+      "definition": "to make something, usually bad, happen suddenly",
+      "definitionTranslations": {
+        "zh-Hant": "促使、加速（壞事）發生"
+      },
+      "note": "In chemistry, to separate as a solid from a liquid.",
+      "noteTranslations": {
+        "zh-Hant": "化學上指「沉澱」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/prɪˈsɪpɪteɪt/",
+      "register": "formal",
+      "collocations": [
+        "precipitate a crisis",
+        "precipitate a war"
+      ],
+      "examples": [
+        {
+          "text": "The bank's collapse precipitated a national crisis.",
+          "translations": {
+            "zh-Hant": "銀行倒閉引發了全國危機。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.presentiment.0",
+      "lexemeId": "en.gre.presentiment",
+      "definition": "a feeling that something bad is going to happen",
+      "definitionTranslations": {
+        "zh-Hant": "（不祥的）預感"
+      },
+      "note": "Compare \"presentment\" (a legal term).",
+      "noteTranslations": {
+        "zh-Hant": "對照 presentment（法律用語）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/prɪˈzentɪmənt/",
+      "register": "formal",
+      "collocations": [
+        "a presentiment of danger",
+        "a presentiment that"
+      ],
+      "examples": [
+        {
+          "text": "She had a presentiment of danger and turned back.",
+          "translations": {
+            "zh-Hant": "她有不祥的預感，於是折返。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.primacy.0",
+      "lexemeId": "en.gre.primacy",
+      "definition": "the state of being most important",
+      "definitionTranslations": {
+        "zh-Hant": "首要地位"
+      },
+      "note": "Followed by \"of\" or \"over\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of 或 over。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈpraɪməsi/",
+      "register": "formal",
+      "collocations": [
+        "the primacy of",
+        "establish primacy",
+        "primacy over"
+      ],
+      "examples": [
+        {
+          "text": "The court confirmed the primacy of federal law.",
+          "translations": {
+            "zh-Hant": "法院確認了聯邦法律的優先地位。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.probity.0",
+      "lexemeId": "en.gre.probity",
+      "definition": "complete honesty",
+      "definitionTranslations": {
+        "zh-Hant": "正直、誠實"
+      },
+      "note": "Of public officials and financial conduct.",
+      "noteTranslations": {
+        "zh-Hant": "常用於公職人員或財務操守。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈproʊbəti/",
+      "register": "formal",
+      "collocations": [
+        "financial probity",
+        "a man of probity"
+      ],
+      "examples": [
+        {
+          "text": "She was a judge of unquestioned probity.",
+          "translations": {
+            "zh-Hant": "她是操守無可置疑的法官。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prognostication.0",
+      "lexemeId": "en.gre.prognostication",
+      "definition": "a statement about what will happen",
+      "definitionTranslations": {
+        "zh-Hant": "預測、預言"
+      },
+      "note": "More formal and often mocking compared with \"prediction\".",
+      "noteTranslations": {
+        "zh-Hant": "比 prediction 正式，常略帶嘲諷。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/prɑːɡˌnɑːstɪˈkeɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "gloomy prognostications",
+        "a prognostication about"
+      ],
+      "examples": [
+        {
+          "text": "Despite gloomy prognostications, the shop thrived.",
+          "translations": {
+            "zh-Hant": "儘管有各種悲觀的預測，那家店仍生意興隆。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prolixity.0",
+      "lexemeId": "en.gre.prolixity",
+      "definition": "the use of too many words",
+      "definitionTranslations": {
+        "zh-Hant": "冗長、囉嗦"
+      },
+      "note": "The adjective is \"prolix\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 prolix。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/proʊˈlɪksəti/",
+      "register": "formal",
+      "collocations": [
+        "the prolixity of",
+        "notorious prolixity"
+      ],
+      "examples": [
+        {
+          "text": "Editors cut a third of the book because of its prolixity.",
+          "translations": {
+            "zh-Hant": "編輯因內容冗長而刪去全書三分之一。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.promulgate.0",
+      "lexemeId": "en.gre.promulgate",
+      "definition": "to announce a law officially, or spread an idea",
+      "definitionTranslations": {
+        "zh-Hant": "頒布（法令）；傳播（思想）"
+      },
+      "note": "Objects: laws, decrees, doctrines.",
+      "noteTranslations": {
+        "zh-Hant": "受詞常為 laws、decrees、doctrines。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈprɑːmlɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "promulgate a law",
+        "promulgate a doctrine",
+        "promulgate regulations"
+      ],
+      "examples": [
+        {
+          "text": "The new constitution was promulgated in 1947.",
+          "translations": {
+            "zh-Hant": "新憲法於 1947 年頒布。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.propitiate.0",
+      "lexemeId": "en.gre.propitiate",
+      "definition": "to calm someone's anger by doing something to please them",
+      "definitionTranslations": {
+        "zh-Hant": "撫慰、使息怒"
+      },
+      "note": "Often of gods.",
+      "noteTranslations": {
+        "zh-Hant": "常用於對神明。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/prəˈpɪʃieɪt/",
+      "register": "formal",
+      "collocations": [
+        "propitiate the gods",
+        "propitiate the spirits"
+      ],
+      "examples": [
+        {
+          "text": "They offered rice to propitiate the river spirits.",
+          "translations": {
+            "zh-Hant": "他們獻上米飯，以平息河神的怒氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.prosaic.0",
+      "lexemeId": "en.gre.prosaic",
+      "definition": "ordinary and lacking imagination",
+      "definitionTranslations": {
+        "zh-Hant": "平淡無奇的"
+      },
+      "note": "The opposite is \"poetic\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 poetic。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/proʊˈzeɪɪk/",
+      "register": "formal",
+      "collocations": [
+        "a prosaic explanation",
+        "prosaic reality",
+        "more prosaic"
+      ],
+      "examples": [
+        {
+          "text": "The truth was more prosaic: the cat had knocked it over.",
+          "translations": {
+            "zh-Hant": "真相平淡得多：是貓把它打翻的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.proscribe.0",
+      "lexemeId": "en.gre.proscribe",
+      "definition": "to forbid something officially",
+      "definitionTranslations": {
+        "zh-Hant": "明令禁止"
+      },
+      "note": "Nearly the opposite of \"prescribe\" (to recommend or order).",
+      "noteTranslations": {
+        "zh-Hant": "和 prescribe（規定、開處方）幾乎相反。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/proʊˈskraɪb/",
+      "register": "formal",
+      "collocations": [
+        "be proscribed by law",
+        "a proscribed organization"
+      ],
+      "examples": [
+        {
+          "text": "The use of the drug is proscribed by law.",
+          "translations": {
+            "zh-Hant": "法律明令禁止使用該藥物。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.proselytize.0",
+      "lexemeId": "en.gre.proselytize",
+      "definition": "to try to make others join one's religion or belief",
+      "definitionTranslations": {
+        "zh-Hant": "傳教、勸人改變信仰"
+      },
+      "note": "Can sound critical.",
+      "noteTranslations": {
+        "zh-Hant": "可能帶批評意味。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈprɑːsələtaɪz/",
+      "register": "formal",
+      "collocations": [
+        "proselytize for",
+        "be forbidden to proselytize"
+      ],
+      "examples": [
+        {
+          "text": "Volunteers may not proselytize while serving meals.",
+          "translations": {
+            "zh-Hant": "志工供餐時不得傳教。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.protean.0",
+      "lexemeId": "en.gre.protean",
+      "definition": "able to change easily and often",
+      "definitionTranslations": {
+        "zh-Hant": "變化多端的、多才多藝的"
+      },
+      "note": "Usually admiring, of artists and talents.",
+      "noteTranslations": {
+        "zh-Hant": "通常帶讚賞，形容藝術家或才華。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈproʊtiən/",
+      "register": "formal",
+      "collocations": [
+        "a protean talent",
+        "a protean actor"
+      ],
+      "examples": [
+        {
+          "text": "The protean actor played nine roles in one film.",
+          "translations": {
+            "zh-Hant": "那位千變萬化的演員在一部電影裡演了九個角色。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.provident.0",
+      "lexemeId": "en.gre.provident",
+      "definition": "careful to plan and save for the future",
+      "definitionTranslations": {
+        "zh-Hant": "有遠見的、未雨綢繆的"
+      },
+      "note": "The opposite is \"improvident\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 improvident。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈprɑːvɪdənt/",
+      "register": "formal",
+      "collocations": [
+        "provident planning",
+        "a provident family"
+      ],
+      "examples": [
+        {
+          "text": "Provident farmers store grain for bad years.",
+          "translations": {
+            "zh-Hant": "有遠見的農夫會為荒年儲糧。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.puerile.0",
+      "lexemeId": "en.gre.puerile",
+      "definition": "silly and childish",
+      "definitionTranslations": {
+        "zh-Hant": "幼稚的"
+      },
+      "note": "Disapproving; of humor and behavior.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容幽默或行為。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpjʊrəl/",
+      "register": "formal",
+      "collocations": [
+        "puerile humor",
+        "a puerile joke",
+        "puerile behavior"
+      ],
+      "examples": [
+        {
+          "text": "The comedy relies on puerile jokes about underwear.",
+          "translations": {
+            "zh-Hant": "那部喜劇靠的是有關內褲的幼稚笑話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.puissant.0",
+      "lexemeId": "en.gre.puissant",
+      "definition": "powerful",
+      "definitionTranslations": {
+        "zh-Hant": "強大的、有權勢的"
+      },
+      "note": "Archaic or literary.",
+      "noteTranslations": {
+        "zh-Hant": "古語或文學用語。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpwɪsnt/",
+      "register": "formal",
+      "collocations": [
+        "a puissant king",
+        "a puissant army"
+      ],
+      "examples": [
+        {
+          "text": "The puissant duke commanded ten thousand men.",
+          "translations": {
+            "zh-Hant": "那位權勢強大的公爵統領一萬人馬。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.punctilious.0",
+      "lexemeId": "en.gre.punctilious",
+      "definition": "very careful about correct behavior and small details",
+      "definitionTranslations": {
+        "zh-Hant": "一絲不苟的、拘泥細節禮節的"
+      },
+      "note": "Usually neutral or positive.",
+      "noteTranslations": {
+        "zh-Hant": "通常中性或正面。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/pʌŋkˈtɪliəs/",
+      "register": "formal",
+      "collocations": [
+        "punctilious about",
+        "punctilious attention"
+      ],
+      "examples": [
+        {
+          "text": "He was punctilious about answering every letter.",
+          "translations": {
+            "zh-Hant": "他一絲不苟，每封信都回。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.pyrrhic.0",
+      "lexemeId": "en.gre.pyrrhic",
+      "definition": "(of a victory) won at too great a cost",
+      "definitionTranslations": {
+        "zh-Hant": "得不償失的（勝利）、慘勝的"
+      },
+      "note": "Almost only \"a Pyrrhic victory\"; usually capitalized.",
+      "noteTranslations": {
+        "zh-Hant": "幾乎只用於 a Pyrrhic victory，通常大寫。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈpɪrɪk/",
+      "register": "formal",
+      "collocations": [
+        "a Pyrrhic victory"
+      ],
+      "examples": [
+        {
+          "text": "The lawsuit was a pyrrhic victory: the fees exceeded the award.",
+          "translations": {
+            "zh-Hant": "那場官司贏得得不償失：律師費比賠償金還高。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

@@ -1,0 +1,396 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.4d84a65ffc715b",
+      "lang": "en",
+      "form": "quotidian",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 quotus（第幾）+ dies（日）→ quotidianus（每日的）。"
+    },
+    {
+      "id": "en.notes.6309483dac1911",
+      "lang": "en",
+      "form": "querulous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 queri（抱怨），與 quarrel（爭吵）同源。"
+    },
+    {
+      "id": "en.gre.qualify",
+      "lang": "en",
+      "form": "qualify",
+      "etymology": "拉丁文 qualis（什麼樣的）+ facere（使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.qualm",
+      "lang": "en",
+      "form": "qualm",
+      "etymology": "來源不明，十六世紀初指突然的噁心或昏眩。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.quandary",
+      "lang": "en",
+      "form": "quandary",
+      "etymology": "來源不明，十六世紀末出現。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.quip",
+      "lang": "en",
+      "form": "quip",
+      "etymology": "可能源自拉丁文 quippe（的確，用於反諷）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.quail",
+      "lang": "en",
+      "form": "quail",
+      "etymology": "中古英文 quailen（衰退），和「鵪鶉」不同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.quisling",
+      "lang": "en",
+      "form": "quisling",
+      "etymology": "源自二戰時與納粹合作的挪威政客 Vidkun Quisling。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.quixotic",
+      "lang": "en",
+      "form": "quixotic",
+      "etymology": "源自塞萬提斯筆下的唐吉訶德（Don Quixote）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.4d84a65ffc715b.0",
+      "lexemeId": "en.notes.4d84a65ffc715b",
+      "definition": "ordinary",
+      "definitionTranslations": {
+        "zh-Hant": "日常的、平凡的"
+      },
+      "note": "A literary alternative to \"daily\" or \"everyday\"; often hints at dullness.",
+      "noteTranslations": {
+        "zh-Hant": "daily、everyday 的文雅說法，常帶平淡乏味的意味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kwoʊˈtɪdiən/",
+      "register": "formal",
+      "collocations": [
+        "quotidian life",
+        "quotidian concerns",
+        "quotidian tasks"
+      ],
+      "examples": [
+        {
+          "text": "Television has become part of our quotidian existence.",
+          "translations": {
+            "zh-Hant": "電視已經成為我們日常生活的一部分。"
+          }
+        },
+        {
+          "text": "Phil gets so involved thinking about Aristotle's arguments that he totally forgets quotidian concerns, such as exercising and eating regularly.",
+          "translations": {
+            "zh-Hant": "菲爾太沉浸於思考亞里斯多德的論證，完全忘了運動和正常飲食等日常事務。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6309483dac1911.0",
+      "lexemeId": "en.notes.6309483dac1911",
+      "definition": "often complaining, especially in a weak high voice",
+      "definitionTranslations": {
+        "zh-Hant": "老愛抱怨的，尤指用微弱高亢的聲音發牢騷的"
+      },
+      "note": "Often describes a voice. It means whining, not quarrelsome.",
+      "noteTranslations": {
+        "zh-Hant": "常形容聲音；意思是愛發牢騷，不是愛吵架。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈkwerələs/",
+      "register": "formal",
+      "collocations": [
+        "a querulous voice",
+        "a querulous tone",
+        "querulous complaints"
+      ],
+      "examples": [
+        {
+          "text": "He became increasingly dissatisfied and querulous in his old age.",
+          "translations": {
+            "zh-Hant": "他年老之後越來越不滿，老是發牢騷。"
+          }
+        },
+        {
+          "text": "Despite the beautiful weather, Susan maintained a querulous tone, complaining about the slightest inconveniences during the picnic.",
+          "translations": {
+            "zh-Hant": "儘管天氣很好，蘇珊野餐時仍是一副抱怨的口氣，連最小的不便也要嘮叨。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.qualify.0",
+      "lexemeId": "en.gre.qualify",
+      "definition": "to have the skills, conditions or right needed for something",
+      "definitionTranslations": {
+        "zh-Hant": "具備資格、符合條件"
+      },
+      "note": "Followed by \"for\" or \"as\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 for 或 as。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkwɑːlɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "qualify for",
+        "qualify as",
+        "qualify for a loan"
+      ],
+      "examples": [
+        {
+          "text": "Students must earn less than this amount to qualify for the grant.",
+          "translations": {
+            "zh-Hant": "學生收入必須低於這個金額才符合補助資格。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.qualify.1",
+      "lexemeId": "en.gre.qualify",
+      "definition": "to limit a statement so that it is less strong or general",
+      "definitionTranslations": {
+        "zh-Hant": "對（說法）加以限定、保留"
+      },
+      "note": "The key GRE sense: a \"qualified success\" is only a partial one.",
+      "noteTranslations": {
+        "zh-Hant": "GRE 重點義：qualified success 是「有限的成功」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈkwɑːlɪfaɪ/",
+      "register": "formal",
+      "collocations": [
+        "qualify a statement",
+        "a qualified success",
+        "qualified praise"
+      ],
+      "examples": [
+        {
+          "text": "She qualified her praise by noting that the sample was small.",
+          "translations": {
+            "zh-Hant": "她在稱讚時加上保留，指出樣本數很小。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.qualm.0",
+      "lexemeId": "en.gre.qualm",
+      "definition": "a feeling of doubt about whether something is right",
+      "definitionTranslations": {
+        "zh-Hant": "良心不安、疑慮"
+      },
+      "note": "Usually plural and negative: \"have no qualms about\".",
+      "noteTranslations": {
+        "zh-Hant": "常用複數否定 have no qualms about。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kwɑːm/",
+      "register": "formal",
+      "collocations": [
+        "have no qualms about",
+        "have qualms",
+        "without a qualm"
+      ],
+      "examples": [
+        {
+          "text": "He had no qualms about reading her diary.",
+          "translations": {
+            "zh-Hant": "他偷看她的日記，絲毫不覺得良心不安。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.quandary.0",
+      "lexemeId": "en.gre.quandary",
+      "definition": "a state of not knowing what to do in a difficult situation",
+      "definitionTranslations": {
+        "zh-Hant": "左右為難、困惑"
+      },
+      "note": "Usually \"in a quandary about/over\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 in a quandary about／over。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkwɑːndəri/",
+      "register": "formal",
+      "collocations": [
+        "in a quandary",
+        "a moral quandary",
+        "be in a quandary over"
+      ],
+      "examples": [
+        {
+          "text": "She was in a quandary over which job to accept.",
+          "translations": {
+            "zh-Hant": "她不知該接受哪份工作，左右為難。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.quip.0",
+      "lexemeId": "en.gre.quip",
+      "definition": "a short, clever remark",
+      "definitionTranslations": {
+        "zh-Hant": "俏皮話、妙語"
+      },
+      "note": "Also a verb: \"he quipped\".",
+      "noteTranslations": {
+        "zh-Hant": "也可當動詞，例如 he quipped。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/kwɪp/",
+      "register": "formal",
+      "collocations": [
+        "a clever quip",
+        "make a quip",
+        "a quick quip"
+      ],
+      "examples": [
+        {
+          "text": "She answered the heckler with a quick quip.",
+          "translations": {
+            "zh-Hant": "她用一句機智的俏皮話回應鬧場的人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.quail.0",
+      "lexemeId": "en.gre.quail",
+      "definition": "to feel or show fear",
+      "definitionTranslations": {
+        "zh-Hant": "膽怯、畏縮"
+      },
+      "note": "Followed by \"at\" or \"before\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 at 或 before。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/kweɪl/",
+      "register": "formal",
+      "collocations": [
+        "quail at the thought",
+        "quail before"
+      ],
+      "examples": [
+        {
+          "text": "She quailed at the thought of singing in public.",
+          "translations": {
+            "zh-Hant": "一想到要當眾唱歌，她就膽怯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.quisling.0",
+      "lexemeId": "en.gre.quisling",
+      "definition": "a traitor who helps an enemy occupying the country",
+      "definitionTranslations": {
+        "zh-Hant": "賣國賊、通敵者"
+      },
+      "note": "Strongly insulting.",
+      "noteTranslations": {
+        "zh-Hant": "侮辱意味很強。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkwɪzlɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a quisling government",
+        "brand as a quisling"
+      ],
+      "examples": [
+        {
+          "text": "After the war, the quislings were put on trial.",
+          "translations": {
+            "zh-Hant": "戰後，通敵者受到審判。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.quixotic.0",
+      "lexemeId": "en.gre.quixotic",
+      "definition": "full of ideas that are noble but not practical",
+      "definitionTranslations": {
+        "zh-Hant": "不切實際的、理想化的"
+      },
+      "note": "Often half admiring.",
+      "noteTranslations": {
+        "zh-Hant": "常帶幾分讚賞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/kwɪkˈsɑːtɪk/",
+      "register": "formal",
+      "collocations": [
+        "a quixotic quest",
+        "a quixotic attempt"
+      ],
+      "examples": [
+        {
+          "text": "He spent his savings on a quixotic attempt to save the cinema.",
+          "translations": {
+            "zh-Hant": "他花光積蓄，不切實際地想拯救那家戲院。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

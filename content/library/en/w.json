@@ -1,0 +1,201 @@
+{
+  "lexemes": [
+    {
+      "id": "en.gre.wanting",
+      "lang": "en",
+      "form": "wanting",
+      "etymology": "古諾斯文 vanta（缺乏）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.winsome",
+      "lang": "en",
+      "form": "winsome",
+      "etymology": "古英文 wynn（喜悅）+ -sum（形容詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.wanton",
+      "lang": "en",
+      "form": "wanton",
+      "etymology": "中古英文 wan-（缺乏）+ towen（管教）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.wax",
+      "lang": "en",
+      "form": "wax",
+      "etymology": "古英文 weaxan（生長）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.whimsical",
+      "lang": "en",
+      "form": "whimsical",
+      "etymology": "whim（突發的念頭）← whim-wham（小玩意）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.gre.wanting.0",
+      "lexemeId": "en.gre.wanting",
+      "definition": "lacking something needed; not good enough",
+      "definitionTranslations": {
+        "zh-Hant": "欠缺的、不夠好的"
+      },
+      "note": "Not used before a noun: \"be found wanting\", \"wanting in\".",
+      "noteTranslations": {
+        "zh-Hant": "不放在名詞前，常用 be found wanting、wanting in。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈwɑːntɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "be found wanting",
+        "wanting in",
+        "sadly wanting"
+      ],
+      "examples": [
+        {
+          "text": "The safety plan was tested and found wanting.",
+          "translations": {
+            "zh-Hant": "安全計畫經過檢驗，結果並不合格。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.winsome.0",
+      "lexemeId": "en.gre.winsome",
+      "definition": "attractive in a fresh, innocent way",
+      "definitionTranslations": {
+        "zh-Hant": "（天真而）迷人的、討喜的"
+      },
+      "note": "Often with \"smile\"; unrelated to winning.",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 smile；和「贏」無關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈwɪnsəm/",
+      "register": "formal",
+      "collocations": [
+        "a winsome smile",
+        "a winsome manner",
+        "winsome charm"
+      ],
+      "examples": [
+        {
+          "text": "The child's winsome smile made it hard to say no.",
+          "translations": {
+            "zh-Hant": "那孩子討喜的笑容讓人難以拒絕。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.wanton.0",
+      "lexemeId": "en.gre.wanton",
+      "definition": "cruel or destructive for no reason",
+      "definitionTranslations": {
+        "zh-Hant": "恣意的、肆無忌憚的"
+      },
+      "note": "Common with \"destruction\", \"violence\" and \"cruelty\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 destruction、violence、cruelty。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈwɑːntən/",
+      "register": "formal",
+      "collocations": [
+        "wanton destruction",
+        "wanton cruelty",
+        "wanton violence"
+      ],
+      "examples": [
+        {
+          "text": "The attack was an act of wanton destruction.",
+          "translations": {
+            "zh-Hant": "那次攻擊是恣意破壞的行為。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.wax.0",
+      "lexemeId": "en.gre.wax",
+      "definition": "to increase gradually in size or strength",
+      "definitionTranslations": {
+        "zh-Hant": "漸增、（月亮）漸圓"
+      },
+      "note": "Opposite of \"wane\"; \"wax lyrical\" means to talk enthusiastically.",
+      "noteTranslations": {
+        "zh-Hant": "反義是 wane；wax lyrical 指滔滔不絕地讚美。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/wæks/",
+      "register": "formal",
+      "collocations": [
+        "wax and wane",
+        "wax lyrical",
+        "a waxing moon"
+      ],
+      "examples": [
+        {
+          "text": "Public interest in the case waxed and waned.",
+          "translations": {
+            "zh-Hant": "大眾對此案的關注時高時低。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.whimsical.0",
+      "lexemeId": "en.gre.whimsical",
+      "definition": "unusual in a playful and imaginative way",
+      "definitionTranslations": {
+        "zh-Hant": "異想天開的、奇趣的"
+      },
+      "note": "Usually pleasant, unlike \"capricious\".",
+      "noteTranslations": {
+        "zh-Hant": "通常是討喜的，和 capricious 不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈwɪmzɪkl/",
+      "register": "formal",
+      "collocations": [
+        "a whimsical design",
+        "whimsical humor",
+        "a whimsical idea"
+      ],
+      "examples": [
+        {
+          "text": "The café has whimsical lamps shaped like jellyfish.",
+          "translations": {
+            "zh-Hant": "咖啡館有水母造型的奇趣燈飾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

@@ -33,7 +33,7 @@
 - **Review State（複習狀態）**：個人的複習進度（FSRS 排程，見 [docs/specs/fsrs-spec.md](docs/specs/fsrs-spec.md)），和內容分開儲存、分開匯出；封存的項目不進複習。
 - **Vault**：存放內容與進度的資料夾，一個詞一個 JSON 檔（詞義與關係跟著詞）；預設 `./vault/`，可指到獨立的 Git repo。
 - **Exchange Format（交換格式）**：匯入/匯出用的 JSON 格式，帶 `version` 欄位；也是 Prompt Bridge 貼回的格式。
-- **Content Pack（內容包）**：交換格式的檔案，放在 `content/` 可直接匯入。
+- **Content Pack（內容包）**：可以加入卡庫的一組內容。內建擴充包共用一份字庫（`content/library/`），每包是一張名單（`content/packs/`）；自訂的是獨立的交換格式檔案，從「匯入」加入。
 - **Static Module / Dynamic Module**：靜態模組由資料驅動、不需要 AI；動態模組需要 AI。
 - **LearningTaskRequest**：動態模組送給 AI Provider 層的統一請求格式。
 - **Mode A / B / C**：Prompt Bridge（複製到 Web App）、Cloud API（OpenAI 相容端點）、Local LLM（Ollama、LM Studio）。
@@ -51,7 +51,7 @@ noema/
 │   └── styles/                # design tokens 與樣式
 ├── server/                    # 本機 API 伺服器（Hono）與 Vault 檔案存取
 ├── shared/                    # 前後端共用：schema、交換格式、SRS、語言註冊表
-├── content/                   # 內容包（交換格式 JSON），可直接匯入；stories/ 是故事，languages/<lang>/ 是各語言的課程
+├── content/                   # 內容包：library/ 是字庫，packs/ 是內建包名單，stories/ 是故事，languages/<lang>/ 是各語言的課程
 ├── tools/                     # Noema CLI 與資料遷移工具
 ├── tests/                     # 自動化測試（`npm test`）
 ├── vault/                     # 預設 Vault（個人資料，不提交；首次執行時建立）
@@ -130,7 +130,7 @@ npm run -s noema -- enrich --sense "$SENSE_ID" --system zh-Hant --definition 平
 
 ### 內容包工具
 
-`npm run -s pack -- help`：批次替 `content/` 的內容包補卡片、出題或新增詞（產生 Prompt、解析回答、預覽後寫入）。流程見 [docs/workflows/pack-enrichment-workflow.md](docs/workflows/pack-enrichment-workflow.md)。
+`npm run -s pack -- help`：批次替內建擴充包補卡片、出題、新增詞或整理名單，也能把一包匯出成獨立的檔案（產生 Prompt、解析回答、預覽後寫入）。流程見 [docs/workflows/pack-enrichment-workflow.md](docs/workflows/pack-enrichment-workflow.md)。
 
 ## AI 模式
 

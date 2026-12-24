@@ -1,0 +1,1510 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.275b35853ca199",
+      "lang": "en",
+      "form": "foment",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 fomentum（熱敷、溫敷），由「加溫」引申為「煽動」。"
+    },
+    {
+      "id": "en.notes.325fb36971ddb1",
+      "lang": "en",
+      "form": "forlorn",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:19.416Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古英文 forlēosan（完全失去）的過去分詞。"
+    },
+    {
+      "id": "en.notes.d6cc2c9c88bec2",
+      "lang": "en",
+      "form": "frugal",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 frugalis（節儉的）← frux（果實、利益）。"
+    },
+    {
+      "id": "en.gre.fallacious",
+      "lang": "en",
+      "form": "fallacious",
+      "etymology": "拉丁文 fallere（欺騙）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fastidious",
+      "lang": "en",
+      "form": "fastidious",
+      "etymology": "拉丁文 fastidium（厭惡、嫌棄）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.flux",
+      "lang": "en",
+      "form": "flux",
+      "etymology": "拉丁文 fluere（流動）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.forthcoming",
+      "lang": "en",
+      "form": "forthcoming",
+      "etymology": "forth（向前）+ coming（到來）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fortuitous",
+      "lang": "en",
+      "form": "fortuitous",
+      "etymology": "拉丁文 fors（機運）→ forte（偶然）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.frivolous",
+      "lang": "en",
+      "form": "frivolous",
+      "etymology": "拉丁文 frivolus（瑣碎的、愚蠢的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.frustrate",
+      "lang": "en",
+      "form": "frustrate",
+      "etymology": "拉丁文 frustra（徒勞）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.furtive",
+      "lang": "en",
+      "form": "furtive",
+      "etymology": "拉丁文 fur（小偷）→ furtivus（偷來的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.facetious",
+      "lang": "en",
+      "form": "facetious",
+      "etymology": "拉丁文 facetia（玩笑）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fawn",
+      "lang": "en",
+      "form": "fawn",
+      "etymology": "古英文 fagnian（歡喜），形容狗搖尾示好。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ferret",
+      "lang": "en",
+      "form": "ferret",
+      "etymology": "源自名詞 ferret（雪貂），用於獵兔；← 拉丁文 fur（小偷）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fete",
+      "lang": "en",
+      "form": "fete",
+      "etymology": "法文 fête（節慶）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fickle",
+      "lang": "en",
+      "form": "fickle",
+      "etymology": "古英文 ficol（欺騙的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.finagle",
+      "lang": "en",
+      "form": "finagle",
+      "etymology": "英國方言 fainaigue（欺騙）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fledgling",
+      "lang": "en",
+      "form": "fledgling",
+      "etymology": "fledge（長出羽毛）+ -ling（幼小者）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fleece",
+      "lang": "en",
+      "form": "fleece",
+      "etymology": "源自名詞 fleece（羊毛），即「剪光羊毛」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.flounder",
+      "lang": "en",
+      "form": "flounder",
+      "etymology": "可能是 founder（沉沒）與 blunder（跌撞）的混合。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.flush",
+      "lang": "en",
+      "form": "flush",
+      "etymology": "可能與 flush（湧流）同源，即「滿溢的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.foible",
+      "lang": "en",
+      "form": "foible",
+      "etymology": "古法文 foible（虛弱的），同 feeble。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.foolhardy",
+      "lang": "en",
+      "form": "foolhardy",
+      "etymology": "古法文 fol（愚蠢）+ hardi（大膽）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.forthright",
+      "lang": "en",
+      "form": "forthright",
+      "etymology": "forth（向前）+ right（直接）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.futile",
+      "lang": "en",
+      "form": "futile",
+      "etymology": "拉丁文 futilis（易漏的、無用的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.facile",
+      "lang": "en",
+      "form": "facile",
+      "etymology": "拉丁文 facilis（容易的）← facere（做）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.factious",
+      "lang": "en",
+      "form": "factious",
+      "etymology": "拉丁文 factio（派系）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.factitious",
+      "lang": "en",
+      "form": "factitious",
+      "etymology": "拉丁文 facticius（人造的）← facere（製作）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.feckless",
+      "lang": "en",
+      "form": "feckless",
+      "etymology": "蘇格蘭語 feck（effect 的縮略）+ -less。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fecund",
+      "lang": "en",
+      "form": "fecund",
+      "etymology": "拉丁文 fecundus（多產的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fell",
+      "lang": "en",
+      "form": "fell",
+      "etymology": "古法文 fel（殘忍的），與 felon（重罪犯）同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.firebrand",
+      "lang": "en",
+      "form": "firebrand",
+      "etymology": "fire（火）+ brand（燃燒的木頭）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.flag",
+      "lang": "en",
+      "form": "flag",
+      "etymology": "可能與 flaccid（鬆弛的）或舊義「下垂」有關，和「旗子」不同。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.flippant",
+      "lang": "en",
+      "form": "flippant",
+      "etymology": "可能源自 flip（彈、輕拋）+ -ant。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.flummox",
+      "lang": "en",
+      "form": "flummox",
+      "etymology": "英國方言，十九世紀見於文獻，來源不明。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.fractious",
+      "lang": "en",
+      "form": "fractious",
+      "etymology": "fraction（舊義：不和）+ -ous。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.275b35853ca199.0",
+      "lexemeId": "en.notes.275b35853ca199",
+      "definition": "to cause trouble to develop",
+      "definitionTranslations": {
+        "zh-Hant": "煽動、挑起（動亂或麻煩）"
+      },
+      "note": "The object is nearly always something bad, such as unrest, rebellion or hatred.",
+      "noteTranslations": {
+        "zh-Hant": "受詞幾乎都是負面的事，例如動盪、叛亂或仇恨。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/foʊˈment/",
+      "register": "formal",
+      "collocations": [
+        "foment unrest",
+        "foment rebellion",
+        "foment hatred",
+        "foment discord"
+      ],
+      "examples": [
+        {
+          "text": "The song was banned on the grounds that it might foment racial tension.",
+          "translations": {
+            "zh-Hant": "這首歌遭禁，理由是可能挑起種族對立。"
+          }
+        },
+        {
+          "text": "The leaders of the rebellion fomented unrest among the population.",
+          "translations": {
+            "zh-Hant": "叛亂的領導人在民眾間煽動不滿。"
+          }
+        },
+        {
+          "text": "The dictator used propaganda to foment hatred towards the minority group.",
+          "translations": {
+            "zh-Hant": "那名獨裁者利用宣傳煽動對少數族群的仇恨。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.325fb36971ddb1.0",
+      "lexemeId": "en.notes.325fb36971ddb1",
+      "definition": "alone and unhappy; left alone and not cared for",
+      "definitionTranslations": {
+        "zh-Hant": "孤單而不快樂的；遭遺棄、無人照顧的"
+      },
+      "note": "Literary in tone; stronger than \"lonely\" and evokes pity.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，比 lonely 強烈，令人憐憫。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fərˈlɔːrn/",
+      "register": "formal",
+      "collocations": [
+        "look forlorn",
+        "a forlorn figure",
+        "a forlorn child"
+      ],
+      "examples": [
+        {
+          "text": "She looked so forlorn, sitting alone at the station long after the last train had left.",
+          "translations": {
+            "zh-Hant": "末班車早已開走，她獨自坐在車站，看起來孤單又可憐。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.325fb36971ddb1.1",
+      "lexemeId": "en.notes.325fb36971ddb1",
+      "definition": "A forlorn place feels empty and sad.",
+      "definitionTranslations": {
+        "zh-Hant": "（地方）荒涼冷清、令人感傷的"
+      },
+      "note": "Used of buildings and landscapes that seem abandoned.",
+      "noteTranslations": {
+        "zh-Hant": "用來形容看似遭人遺棄的建築或景色。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fərˈlɔːrn/",
+      "register": "formal",
+      "collocations": [
+        "a forlorn building",
+        "a forlorn landscape",
+        "empty and forlorn"
+      ],
+      "examples": [
+        {
+          "text": "The once-busy seaside resort now stands forlorn, its hotels boarded up.",
+          "translations": {
+            "zh-Hant": "曾經熱鬧的海濱度假勝地如今一片荒涼，旅館都釘上了木板。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.325fb36971ddb1.2",
+      "lexemeId": "en.notes.325fb36971ddb1",
+      "definition": "very unlikely to be achieved or to succeed",
+      "definitionTranslations": {
+        "zh-Hant": "幾乎不可能實現或成功的"
+      },
+      "note": "Used almost only with nouns such as \"hope\" and \"attempt\": \"in the forlorn hope that…\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎只搭配 hope、attempt 等名詞，例如 in the forlorn hope that…（抱著渺茫的希望）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fərˈlɔːrn/",
+      "register": "formal",
+      "collocations": [
+        "a forlorn hope",
+        "a forlorn attempt",
+        "in the forlorn hope of"
+      ],
+      "examples": [
+        {
+          "text": "He kept calling her number in the forlorn hope that she would answer.",
+          "translations": {
+            "zh-Hant": "他不斷撥她的電話，抱著她會接聽的渺茫希望。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d6cc2c9c88bec2.0",
+      "lexemeId": "en.notes.d6cc2c9c88bec2",
+      "definition": "careful when using money or food, or (of a meal) cheap or small in amount",
+      "definitionTranslations": {
+        "zh-Hant": "節儉的、省吃儉用的；（餐點）簡單便宜的"
+      },
+      "note": "Neutral or approving, unlike \"stingy\" or \"parsimonious\".",
+      "noteTranslations": {
+        "zh-Hant": "中性或帶褒義，和 stingy、parsimonious（吝嗇的）不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfruːɡl/",
+      "register": "formal",
+      "collocations": [
+        "a frugal lifestyle",
+        "a frugal meal",
+        "frugal with money"
+      ],
+      "examples": [
+        {
+          "text": "Despite his wealth, he maintained a frugal lifestyle, choosing simple meals and modest clothing.",
+          "translations": {
+            "zh-Hant": "儘管很富有，他仍維持節儉的生活，選擇簡單的餐點與樸素的衣服。"
+          }
+        },
+        {
+          "text": "The frugal shopper carefully compares prices and looks for discounts to save money on groceries.",
+          "translations": {
+            "zh-Hant": "這位節儉的購物者會仔細比價、尋找折扣，以節省買菜錢。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fallacious.0",
+      "lexemeId": "en.gre.fallacious",
+      "definition": "based on a mistaken belief or faulty reasoning",
+      "definitionTranslations": {
+        "zh-Hant": "謬誤的、推理錯誤的"
+      },
+      "note": "The noun \"fallacy\" names a specific error in logic.",
+      "noteTranslations": {
+        "zh-Hant": "名詞 fallacy 指特定的邏輯謬誤。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fəˈleɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a fallacious argument",
+        "fallacious reasoning",
+        "a fallacious belief"
+      ],
+      "examples": [
+        {
+          "text": "It is fallacious to assume that expensive wine is always better.",
+          "translations": {
+            "zh-Hant": "認為貴的酒一定比較好是謬誤的推論。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fastidious.0",
+      "lexemeId": "en.gre.fastidious",
+      "definition": "very careful about details or cleanliness; hard to please",
+      "definitionTranslations": {
+        "zh-Hant": "一絲不苟的、愛乾淨挑剔的"
+      },
+      "note": "More critical than \"meticulous\", hinting at fussiness.",
+      "noteTranslations": {
+        "zh-Hant": "比 meticulous 更帶挑剔、吹毛求疵的意味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fæˈstɪdiəs/",
+      "register": "formal",
+      "collocations": [
+        "fastidious about",
+        "a fastidious dresser",
+        "fastidious attention"
+      ],
+      "examples": [
+        {
+          "text": "He is so fastidious that he irons his socks.",
+          "translations": {
+            "zh-Hant": "他講究到連襪子都要燙。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.flux.0",
+      "lexemeId": "en.gre.flux",
+      "definition": "a state of continuous change",
+      "definitionTranslations": {
+        "zh-Hant": "不斷變動、不穩定的狀態"
+      },
+      "note": "Usually \"in flux\" or \"in a state of flux\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 in flux 或 in a state of flux。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/flʌks/",
+      "register": "formal",
+      "collocations": [
+        "in a state of flux",
+        "constant flux",
+        "in flux"
+      ],
+      "examples": [
+        {
+          "text": "With three new owners in a year, the club was in constant flux.",
+          "translations": {
+            "zh-Hant": "一年內換了三任老闆，俱樂部處於不斷變動之中。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.forthcoming.0",
+      "lexemeId": "en.gre.forthcoming",
+      "definition": "available or given when needed",
+      "definitionTranslations": {
+        "zh-Hant": "可得到的、如期提供的"
+      },
+      "note": "Usually negative: \"no answer was forthcoming\". It can also mean \"about to appear\".",
+      "noteTranslations": {
+        "zh-Hant": "多用於否定，例如 no answer was forthcoming；也可指「即將出現的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌfɔːrθˈkʌmɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "help was not forthcoming",
+        "no explanation was forthcoming",
+        "be forthcoming"
+      ],
+      "examples": [
+        {
+          "text": "The team asked for more money, but none was forthcoming.",
+          "translations": {
+            "zh-Hant": "團隊要求增加經費，但一毛錢也沒等到。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.forthcoming.1",
+      "lexemeId": "en.gre.forthcoming",
+      "definition": "willing to talk and share information",
+      "definitionTranslations": {
+        "zh-Hant": "樂於提供資訊的、坦率健談的"
+      },
+      "note": "Followed by \"about\". The opposite is \"reticent\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 about；反義是 reticent。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌfɔːrθˈkʌmɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "forthcoming about",
+        "more than forthcoming",
+        "less than forthcoming"
+      ],
+      "examples": [
+        {
+          "text": "She was not very forthcoming about her reasons for leaving.",
+          "translations": {
+            "zh-Hant": "她不太願意透露離開的原因。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fortuitous.0",
+      "lexemeId": "en.gre.fortuitous",
+      "definition": "happening by chance, especially by lucky chance",
+      "definitionTranslations": {
+        "zh-Hant": "偶然的、幸運巧合的"
+      },
+      "note": "Strictly \"by chance\"; \"fortunate\" means \"lucky\" in general.",
+      "noteTranslations": {
+        "zh-Hant": "嚴格來說強調偶然；fortunate 泛指幸運。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fɔːrˈtuːɪtəs/",
+      "register": "formal",
+      "collocations": [
+        "a fortuitous meeting",
+        "a fortuitous coincidence",
+        "entirely fortuitous"
+      ],
+      "examples": [
+        {
+          "text": "A fortuitous delay kept them off the flight that crashed.",
+          "translations": {
+            "zh-Hant": "一次幸運的延誤，讓他們沒搭上那班失事的飛機。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.frivolous.0",
+      "lexemeId": "en.gre.frivolous",
+      "definition": "not serious or sensible",
+      "definitionTranslations": {
+        "zh-Hant": "輕浮的、無聊瑣碎的"
+      },
+      "note": "A \"frivolous lawsuit\" is one without legal merit.",
+      "noteTranslations": {
+        "zh-Hant": "frivolous lawsuit 指沒有法律依據的濫訴。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfrɪvələs/",
+      "register": "formal",
+      "collocations": [
+        "a frivolous lawsuit",
+        "frivolous spending",
+        "a frivolous remark"
+      ],
+      "examples": [
+        {
+          "text": "The judge fined him for filing a frivolous lawsuit.",
+          "translations": {
+            "zh-Hant": "法官因他濫訴而對他罰款。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.frustrate.0",
+      "lexemeId": "en.gre.frustrate",
+      "definition": "to prevent plans or efforts from succeeding",
+      "definitionTranslations": {
+        "zh-Hant": "阻撓、使（計畫或努力）落空"
+      },
+      "note": "On the GRE this sense is likelier than \"to annoy\".",
+      "noteTranslations": {
+        "zh-Hant": "GRE 較常考這個意思，而不是「使人沮喪」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈfrʌstreɪt/",
+      "register": "neutral",
+      "collocations": [
+        "frustrate an attempt",
+        "frustrate someone's plans",
+        "frustrate efforts to"
+      ],
+      "examples": [
+        {
+          "text": "Heavy fog frustrated every attempt to reach the stranded ship.",
+          "translations": {
+            "zh-Hant": "濃霧使每次接近受困船隻的嘗試都落空。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.furtive.0",
+      "lexemeId": "en.gre.furtive",
+      "definition": "done quietly and secretly to avoid being noticed",
+      "definitionTranslations": {
+        "zh-Hant": "偷偷摸摸的、鬼祟的"
+      },
+      "note": "Suggests guilt or nervousness.",
+      "noteTranslations": {
+        "zh-Hant": "暗示心虛或緊張。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfɜːrtɪv/",
+      "register": "formal",
+      "collocations": [
+        "a furtive glance",
+        "a furtive look",
+        "furtive movements"
+      ],
+      "examples": [
+        {
+          "text": "With a furtive glance at the door, he slipped the letter into his coat.",
+          "translations": {
+            "zh-Hant": "他偷瞄了門口一眼，把信塞進外套。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.facetious.0",
+      "lexemeId": "en.gre.facetious",
+      "definition": "joking about something in a way that is not appropriate",
+      "definitionTranslations": {
+        "zh-Hant": "（不合時宜地）開玩笑的、打趣的"
+      },
+      "note": "Often shows annoyance: \"Don't be facetious\".",
+      "noteTranslations": {
+        "zh-Hant": "常帶不悅，例如 Don't be facetious（別嬉皮笑臉）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fəˈsiːʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a facetious remark",
+        "be facetious",
+        "sound facetious"
+      ],
+      "examples": [
+        {
+          "text": "I was being facetious when I said I'd quit tomorrow.",
+          "translations": {
+            "zh-Hant": "我說明天要辭職是在開玩笑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fawn.0",
+      "lexemeId": "en.gre.fawn",
+      "definition": "to flatter someone in order to gain favor",
+      "definitionTranslations": {
+        "zh-Hant": "奉承、巴結"
+      },
+      "note": "Followed by \"over\" or \"on\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 over 或 on。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/fɔːn/",
+      "register": "formal",
+      "collocations": [
+        "fawn over",
+        "fawn on",
+        "fawning praise"
+      ],
+      "examples": [
+        {
+          "text": "Reporters fawned over the star and asked nothing serious.",
+          "translations": {
+            "zh-Hant": "記者忙著奉承那位明星，沒問半個正經問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ferret.0",
+      "lexemeId": "en.gre.ferret",
+      "definition": "to search for something persistently",
+      "definitionTranslations": {
+        "zh-Hant": "搜尋、挖出"
+      },
+      "note": "Usually \"ferret out\" information.",
+      "noteTranslations": {
+        "zh-Hant": "常用 ferret out（挖出情報）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈferɪt/",
+      "register": "neutral",
+      "collocations": [
+        "ferret out",
+        "ferret around"
+      ],
+      "examples": [
+        {
+          "text": "It took her a month to ferret out the truth.",
+          "translations": {
+            "zh-Hant": "她花了一個月才挖出真相。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fete.0",
+      "lexemeId": "en.gre.fete",
+      "definition": "to honor someone with public celebrations",
+      "definitionTranslations": {
+        "zh-Hant": "盛情款待、公開慶賀"
+      },
+      "note": "Usually passive.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/feɪt/",
+      "register": "formal",
+      "collocations": [
+        "be feted by",
+        "be feted as"
+      ],
+      "examples": [
+        {
+          "text": "The returning astronauts were feted in every city.",
+          "translations": {
+            "zh-Hant": "返航的太空人在每座城市都受到盛大歡迎。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fickle.0",
+      "lexemeId": "en.gre.fickle",
+      "definition": "changing opinions or feelings often and without reason",
+      "definitionTranslations": {
+        "zh-Hant": "善變的、反覆無常的"
+      },
+      "note": "Often of fans, fashion, fate and weather.",
+      "noteTranslations": {
+        "zh-Hant": "常形容粉絲、流行、命運或天氣。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfɪkl/",
+      "register": "neutral",
+      "collocations": [
+        "fickle fans",
+        "fickle weather",
+        "fickle fate"
+      ],
+      "examples": [
+        {
+          "text": "Fashion is fickle; last year's favorite is this year's joke.",
+          "translations": {
+            "zh-Hant": "時尚是善變的，去年的最愛成了今年的笑話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.finagle.0",
+      "lexemeId": "en.gre.finagle",
+      "definition": "to get something by clever or slightly dishonest means",
+      "definitionTranslations": {
+        "zh-Hant": "耍手段取得、哄騙到手"
+      },
+      "note": "Informal, chiefly American; often humorous.",
+      "noteTranslations": {
+        "zh-Hant": "口語，主要為美式，常帶幽默。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/fɪˈneɪɡl/",
+      "register": "informal",
+      "collocations": [
+        "finagle a ticket",
+        "finagle one's way into"
+      ],
+      "examples": [
+        {
+          "text": "Somehow he finagled two tickets to the sold-out show.",
+          "translations": {
+            "zh-Hant": "他不知用什麼手段弄到兩張完售演出的票。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fledgling.0",
+      "lexemeId": "en.gre.fledgling",
+      "definition": "new and inexperienced",
+      "definitionTranslations": {
+        "zh-Hant": "剛起步的、初出茅廬的"
+      },
+      "note": "As a noun it means a young bird that has just learned to fly.",
+      "noteTranslations": {
+        "zh-Hant": "當名詞指剛會飛的雛鳥。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfledʒlɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a fledgling company",
+        "a fledgling democracy",
+        "a fledgling writer"
+      ],
+      "examples": [
+        {
+          "text": "The fledgling company could not afford a lawyer.",
+          "translations": {
+            "zh-Hant": "那家剛起步的公司請不起律師。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fleece.0",
+      "lexemeId": "en.gre.fleece",
+      "definition": "to cheat someone by charging too much money",
+      "definitionTranslations": {
+        "zh-Hant": "敲竹槓、詐取錢財"
+      },
+      "note": "Suggests taking nearly everything.",
+      "noteTranslations": {
+        "zh-Hant": "暗示幾乎洗劫一空。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/fliːs/",
+      "register": "informal",
+      "collocations": [
+        "fleece tourists",
+        "be fleeced by",
+        "fleece someone out of"
+      ],
+      "examples": [
+        {
+          "text": "Taxi drivers at the port fleece unwary tourists.",
+          "translations": {
+            "zh-Hant": "港口的計程車司機會敲不知情觀光客的竹槓。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.flounder.0",
+      "lexemeId": "en.gre.flounder",
+      "definition": "to struggle or be in serious difficulty",
+      "definitionTranslations": {
+        "zh-Hant": "掙扎、陷入困境；不知所措"
+      },
+      "note": "Compare \"founder\" (to fail completely or sink).",
+      "noteTranslations": {
+        "zh-Hant": "對照 founder（徹底失敗、沉沒）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈflaʊndər/",
+      "register": "neutral",
+      "collocations": [
+        "flounder in",
+        "leave someone floundering",
+        "a floundering economy"
+      ],
+      "examples": [
+        {
+          "text": "The actor forgot his line and floundered for several seconds.",
+          "translations": {
+            "zh-Hant": "演員忘詞，慌亂了好幾秒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.flush.0",
+      "lexemeId": "en.gre.flush",
+      "definition": "having plenty of something, especially money",
+      "definitionTranslations": {
+        "zh-Hant": "富足的、手頭寬裕的"
+      },
+      "note": "Often \"flush with cash\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 flush with cash。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/flʌʃ/",
+      "register": "informal",
+      "collocations": [
+        "flush with cash",
+        "feel flush",
+        "flush with success"
+      ],
+      "examples": [
+        {
+          "text": "Flush with cash from the sale, they booked a world tour.",
+          "translations": {
+            "zh-Hant": "賣掉後手頭寬裕，他們訂了環球旅行。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.foible.0",
+      "lexemeId": "en.gre.foible",
+      "definition": "a small, harmless weakness or odd habit",
+      "definitionTranslations": {
+        "zh-Hant": "（性格上的）小缺點、怪癖"
+      },
+      "note": "Usually plural and affectionate.",
+      "noteTranslations": {
+        "zh-Hant": "常用複數，語氣親切。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈfɔɪbl/",
+      "register": "formal",
+      "collocations": [
+        "human foibles",
+        "little foibles",
+        "someone's foibles"
+      ],
+      "examples": [
+        {
+          "text": "After fifty years, she loved even his foibles.",
+          "translations": {
+            "zh-Hant": "五十年後，她連他的小毛病都愛。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.foolhardy.0",
+      "lexemeId": "en.gre.foolhardy",
+      "definition": "brave in a silly way; taking needless risks",
+      "definitionTranslations": {
+        "zh-Hant": "有勇無謀的、魯莽的"
+      },
+      "note": "Disapproving, unlike \"brave\" or \"intrepid\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，和 brave、intrepid 不同。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfuːlhɑːrdi/",
+      "register": "formal",
+      "collocations": [
+        "a foolhardy attempt",
+        "foolhardy enough to",
+        "it would be foolhardy to"
+      ],
+      "examples": [
+        {
+          "text": "It would be foolhardy to sail in this weather.",
+          "translations": {
+            "zh-Hant": "在這種天氣出航是有勇無謀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.forthright.0",
+      "lexemeId": "en.gre.forthright",
+      "definition": "saying clearly and directly what one thinks",
+      "definitionTranslations": {
+        "zh-Hant": "直率的、坦白的"
+      },
+      "note": "Usually approving.",
+      "noteTranslations": {
+        "zh-Hant": "通常帶褒義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfɔːrθraɪt/",
+      "register": "formal",
+      "collocations": [
+        "a forthright manner",
+        "forthright views",
+        "forthright about"
+      ],
+      "examples": [
+        {
+          "text": "I admire her forthright manner, even when I disagree.",
+          "translations": {
+            "zh-Hant": "即使意見不同，我還是欣賞她直率的作風。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.futile.0",
+      "lexemeId": "en.gre.futile",
+      "definition": "having no chance of success or no useful result",
+      "definitionTranslations": {
+        "zh-Hant": "徒勞的、無效的"
+      },
+      "note": "Common with \"attempt\", \"effort\" and \"exercise\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 attempt、effort、exercise。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfjuːtl/",
+      "register": "formal",
+      "collocations": [
+        "a futile attempt",
+        "futile efforts",
+        "prove futile"
+      ],
+      "examples": [
+        {
+          "text": "They made a futile attempt to push the truck uphill.",
+          "translations": {
+            "zh-Hant": "他們徒勞地想把卡車推上坡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.facile.0",
+      "lexemeId": "en.gre.facile",
+      "definition": "too simple and not carefully thought out",
+      "definitionTranslations": {
+        "zh-Hant": "膚淺的、輕率的"
+      },
+      "note": "Disapproving; of arguments, solutions, comparisons.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容論點、解方或比較。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfæsl/",
+      "register": "formal",
+      "collocations": [
+        "a facile argument",
+        "a facile solution",
+        "facile comparisons"
+      ],
+      "examples": [
+        {
+          "text": "Avoid facile comparisons between the two wars.",
+          "translations": {
+            "zh-Hant": "別對兩場戰爭作膚淺的比較。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.factious.0",
+      "lexemeId": "en.gre.factious",
+      "definition": "causing or marked by division within a group",
+      "definitionTranslations": {
+        "zh-Hant": "鬧派系的、分裂的"
+      },
+      "note": "Compare \"factitious\" (artificial) and \"fractious\" (bad-tempered).",
+      "noteTranslations": {
+        "zh-Hant": "對照 factitious（人為的）、fractious（暴躁的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfækʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a factious party",
+        "factious disputes"
+      ],
+      "examples": [
+        {
+          "text": "The factious party could not agree on a leader.",
+          "translations": {
+            "zh-Hant": "那個派系林立的政黨無法就黨魁人選達成共識。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.factitious.0",
+      "lexemeId": "en.gre.factitious",
+      "definition": "artificial and not real",
+      "definitionTranslations": {
+        "zh-Hant": "人為的、虛假的"
+      },
+      "note": "Compare \"fictitious\" (invented, as in stories).",
+      "noteTranslations": {
+        "zh-Hant": "對照 fictitious（虛構的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fækˈtɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "factitious enthusiasm",
+        "a factitious demand"
+      ],
+      "examples": [
+        {
+          "text": "Advertising created a factitious demand for the toy.",
+          "translations": {
+            "zh-Hant": "廣告為那個玩具製造了虛假的需求。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.feckless.0",
+      "lexemeId": "en.gre.feckless",
+      "definition": "lacking energy, ability or responsibility",
+      "definitionTranslations": {
+        "zh-Hant": "沒出息的、不負責任的"
+      },
+      "note": "Disapproving; of people.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfekləs/",
+      "register": "formal",
+      "collocations": [
+        "a feckless youth",
+        "a feckless husband",
+        "feckless and lazy"
+      ],
+      "examples": [
+        {
+          "text": "Her feckless brother lost his third job this year.",
+          "translations": {
+            "zh-Hant": "她那沒出息的弟弟今年丟了第三份工作。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fecund.0",
+      "lexemeId": "en.gre.fecund",
+      "definition": "producing many offspring, crops or ideas",
+      "definitionTranslations": {
+        "zh-Hant": "多產的、肥沃的；創造力豐富的"
+      },
+      "note": "Literary; the noun is \"fecundity\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩；名詞是 fecundity。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfiːkənd/",
+      "register": "formal",
+      "collocations": [
+        "a fecund imagination",
+        "fecund soil",
+        "a fecund period"
+      ],
+      "examples": [
+        {
+          "text": "Her fecund imagination produced a story every week.",
+          "translations": {
+            "zh-Hant": "她豐富的想像力每週都產出一個故事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fell.0",
+      "lexemeId": "en.gre.fell",
+      "definition": "cruel and terrible",
+      "definitionTranslations": {
+        "zh-Hant": "凶殘的、致命的"
+      },
+      "note": "Literary; survives in \"in one fell swoop\" (all at once).",
+      "noteTranslations": {
+        "zh-Hant": "文學用語，現多見於 in one fell swoop（一舉）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/fel/",
+      "register": "formal",
+      "collocations": [
+        "in one fell swoop",
+        "a fell deed"
+      ],
+      "examples": [
+        {
+          "text": "The company cut four hundred jobs in one fell swoop.",
+          "translations": {
+            "zh-Hant": "公司一口氣裁掉了四百個職位。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.firebrand.0",
+      "lexemeId": "en.gre.firebrand",
+      "definition": "a person who stirs up political trouble",
+      "definitionTranslations": {
+        "zh-Hant": "煽動者、激進分子"
+      },
+      "note": "Neutral to negative; often of politicians.",
+      "noteTranslations": {
+        "zh-Hant": "中性偏負面，常指政治人物。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈfaɪərbrænd/",
+      "register": "formal",
+      "collocations": [
+        "a political firebrand",
+        "a young firebrand"
+      ],
+      "examples": [
+        {
+          "text": "The young firebrand urged the crowd to occupy the square.",
+          "translations": {
+            "zh-Hant": "那名年輕的煽動者鼓動群眾占領廣場。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.flag.0",
+      "lexemeId": "en.gre.flag",
+      "definition": "to become tired or weaker",
+      "definitionTranslations": {
+        "zh-Hant": "衰退、減弱"
+      },
+      "note": "Often \"flagging\"; \"unflagging\" means tireless.",
+      "noteTranslations": {
+        "zh-Hant": "常見 flagging；unflagging 指不倦的。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/flæɡ/",
+      "register": "formal",
+      "collocations": [
+        "energy flags",
+        "flagging interest",
+        "flagging spirits"
+      ],
+      "examples": [
+        {
+          "text": "Interest in the show began to flag after an hour.",
+          "translations": {
+            "zh-Hant": "一小時後，觀眾對節目的興趣開始減退。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.flippant.0",
+      "lexemeId": "en.gre.flippant",
+      "definition": "not serious enough about something important",
+      "definitionTranslations": {
+        "zh-Hant": "輕率的、不正經的"
+      },
+      "note": "Disapproving; of remarks and attitudes.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容言論或態度。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈflɪpənt/",
+      "register": "formal",
+      "collocations": [
+        "a flippant remark",
+        "a flippant answer",
+        "don't be flippant"
+      ],
+      "examples": [
+        {
+          "text": "His flippant remark about the accident shocked us.",
+          "translations": {
+            "zh-Hant": "他對事故說的風涼話讓我們很震驚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.flummox.0",
+      "lexemeId": "en.gre.flummox",
+      "definition": "to confuse someone completely",
+      "definitionTranslations": {
+        "zh-Hant": "使困惑、難倒"
+      },
+      "note": "Usually passive.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈflʌməks/",
+      "register": "informal",
+      "collocations": [
+        "be flummoxed by",
+        "completely flummoxed"
+      ],
+      "examples": [
+        {
+          "text": "The last question flummoxed the entire class.",
+          "translations": {
+            "zh-Hant": "最後一題難倒了全班。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.fractious.0",
+      "lexemeId": "en.gre.fractious",
+      "definition": "easily upset and difficult to control",
+      "definitionTranslations": {
+        "zh-Hant": "易怒難纏的、不聽話的"
+      },
+      "note": "Of tired children and quarrelsome groups.",
+      "noteTranslations": {
+        "zh-Hant": "形容疲倦的孩子或爭吵不休的團體。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈfrækʃəs/",
+      "register": "formal",
+      "collocations": [
+        "a fractious child",
+        "a fractious coalition"
+      ],
+      "examples": [
+        {
+          "text": "The baby was fractious after the long flight.",
+          "translations": {
+            "zh-Hant": "長途飛行後，寶寶變得很難纏。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

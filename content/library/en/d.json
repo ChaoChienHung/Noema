@@ -1,0 +1,3295 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.153ff679b647fb",
+      "lang": "en",
+      "form": "decorous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 decor（得體、優雅）+ -ous（形容詞後綴）。"
+    },
+    {
+      "id": "en.notes.238bdbf8444354",
+      "lang": "en",
+      "form": "delineate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 de-（完全）+ linea（線）。"
+    },
+    {
+      "id": "en.notes.317089329ce7e1",
+      "lang": "en",
+      "form": "denigrate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 de-（完全）+ niger（黑），即「抹黑」。"
+    },
+    {
+      "id": "en.notes.3254ec63fde17d",
+      "lang": "en",
+      "form": "demur",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 demorari（延遲）→ 古法文 demorer（停留、遲疑）。"
+    },
+    {
+      "id": "en.notes.b84895f94b67ba",
+      "lang": "en",
+      "form": "decorum",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 decorus（得體的）的中性形。"
+    },
+    {
+      "id": "en.notes.b9a4d975112ab8",
+      "lang": "en",
+      "form": "deferential",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 deferre（呈上、交付）→ defer（服從）+ -ential。"
+    },
+    {
+      "id": "en.notes.c02aadcb59e738",
+      "lang": "en",
+      "form": "diffident",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 dis-（不）+ fidere（信任），即「不信任自己」。"
+    },
+    {
+      "id": "en.notes.dd63c701c8458d",
+      "lang": "en",
+      "form": "didactic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 didaskein（教導）。"
+    },
+    {
+      "id": "en.notes.e3bf64fc4559cf",
+      "lang": "en",
+      "form": "disaffected",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "dis-（失去）+ affected（有好感的）。"
+    },
+    {
+      "id": "en.notes.e67e4a1b8eb6f9",
+      "lang": "en",
+      "form": "dilettante",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "義大利文 dilettare（使愉快）的現在分詞，原指「以藝術為樂的人」。"
+    },
+    {
+      "id": "en.notes.fa4d813638ceb1",
+      "lang": "en",
+      "form": "dogmatic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 dogma（信條、意見）← dokein（認為）。"
+    },
+    {
+      "id": "en.gre.deleterious",
+      "lang": "en",
+      "form": "deleterious",
+      "etymology": "希臘文 dēlētērios（有害的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.denote",
+      "lang": "en",
+      "form": "denote",
+      "etymology": "拉丁文 de-（完全）+ notare（標記）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.derivative",
+      "lang": "en",
+      "form": "derivative",
+      "etymology": "拉丁文 derivare（引水、衍生）+ -ive（形容詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.derive",
+      "lang": "en",
+      "form": "derive",
+      "etymology": "拉丁文 de-（從）+ rivus（溪流），即「從源頭引出」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dictatorial",
+      "lang": "en",
+      "form": "dictatorial",
+      "etymology": "拉丁文 dictare（命令、口述）→ dictator（獨裁者）+ -ial。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dilatory",
+      "lang": "en",
+      "form": "dilatory",
+      "etymology": "拉丁文 differre（延遲）的分詞 dilatus。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.discrete",
+      "lang": "en",
+      "form": "discrete",
+      "etymology": "拉丁文 discernere（分開、辨別）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disinterested",
+      "lang": "en",
+      "form": "disinterested",
+      "etymology": "dis-（無）+ interested（有利害關係的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dispassionate",
+      "lang": "en",
+      "form": "dispassionate",
+      "etymology": "dis-（無）+ passionate（充滿激情的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disseminate",
+      "lang": "en",
+      "form": "disseminate",
+      "etymology": "拉丁文 dis-（分散）+ semen（種子），即「撒種」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.duress",
+      "lang": "en",
+      "form": "duress",
+      "etymology": "拉丁文 durus（堅硬的）→ duritia（嚴苛）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dearth",
+      "lang": "en",
+      "form": "dearth",
+      "etymology": "dear（昂貴的）+ -th，因稀少而昂貴。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.debase",
+      "lang": "en",
+      "form": "debase",
+      "etymology": "de-（向下）+ base（低劣的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.debunk",
+      "lang": "en",
+      "form": "debunk",
+      "etymology": "de-（去除）+ bunk（胡扯，源自 Buncombe 郡議員的空談）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.decimation",
+      "lang": "en",
+      "form": "decimation",
+      "etymology": "拉丁文 decem（十），羅馬軍隊處死十分之一士兵的刑罰。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.degrade",
+      "lang": "en",
+      "form": "degrade",
+      "etymology": "拉丁文 de-（向下）+ gradus（階級）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.delegate",
+      "lang": "en",
+      "form": "delegate",
+      "etymology": "拉丁文 de-（離）+ legare（派遣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.deliberate",
+      "lang": "en",
+      "form": "deliberate",
+      "etymology": "拉丁文 de-（完全）+ librare（衡量）← libra（天平）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.demean",
+      "lang": "en",
+      "form": "demean",
+      "etymology": "de-（向下）+ mean（低賤的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.demure",
+      "lang": "en",
+      "form": "demure",
+      "etymology": "古法文 meur（成熟穩重）← 拉丁文 maturus。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.deride",
+      "lang": "en",
+      "form": "deride",
+      "etymology": "拉丁文 de-（向下）+ ridere（笑）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.derisive",
+      "lang": "en",
+      "form": "derisive",
+      "etymology": "拉丁文 deridere（嘲笑）+ -ive。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.derogative",
+      "lang": "en",
+      "form": "derogative",
+      "etymology": "拉丁文 de-（離）+ rogare（請求、提案）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.desecrate",
+      "lang": "en",
+      "form": "desecrate",
+      "etymology": "de-（相反）+ consecrate（使神聖）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.destitute",
+      "lang": "en",
+      "form": "destitute",
+      "etymology": "拉丁文 destituere（拋棄）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.deter",
+      "lang": "en",
+      "form": "deter",
+      "etymology": "拉丁文 de-（離開）+ terrere（使恐懼）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.detrimental",
+      "lang": "en",
+      "form": "detrimental",
+      "etymology": "拉丁文 detrimentum（損害）← de- + terere（磨損）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.devolve",
+      "lang": "en",
+      "form": "devolve",
+      "etymology": "拉丁文 de-（向下）+ volvere（滾）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.diabolical",
+      "lang": "en",
+      "form": "diabolical",
+      "etymology": "希臘文 diabolos（毀謗者、魔鬼）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.differentiate",
+      "lang": "en",
+      "form": "differentiate",
+      "etymology": "拉丁文 differre（分開、不同）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dilapidated",
+      "lang": "en",
+      "form": "dilapidated",
+      "etymology": "拉丁文 dis-（分散）+ lapis（石頭）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.diligent",
+      "lang": "en",
+      "form": "diligent",
+      "etymology": "拉丁文 diligere（珍視、喜愛）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.discord",
+      "lang": "en",
+      "form": "discord",
+      "etymology": "拉丁文 dis-（分開）+ cor（心）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.discreet",
+      "lang": "en",
+      "form": "discreet",
+      "etymology": "拉丁文 discernere（分辨），與 discrete 同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.discriminate",
+      "lang": "en",
+      "form": "discriminate",
+      "etymology": "拉丁文 discrimen（區別）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disenfranchise",
+      "lang": "en",
+      "form": "disenfranchise",
+      "etymology": "dis-（剝奪）+ enfranchise（給予選舉權）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disheartened",
+      "lang": "en",
+      "form": "disheartened",
+      "etymology": "dis-（失去）+ heart（勇氣）+ -en + -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disparate",
+      "lang": "en",
+      "form": "disparate",
+      "etymology": "拉丁文 dis-（分開）+ parare（準備），受 dispar（不相等）影響。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dispatch",
+      "lang": "en",
+      "form": "dispatch",
+      "etymology": "義大利文 dispacciare（派遣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.docile",
+      "lang": "en",
+      "form": "docile",
+      "etymology": "拉丁文 docere（教導）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dog",
+      "lang": "en",
+      "form": "dog",
+      "etymology": "源自名詞 dog（狗），像獵犬般緊追。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dupe",
+      "lang": "en",
+      "form": "dupe",
+      "etymology": "法文 dupe（受騙者），可能源自 huppe（戴勝鳥，被視為愚笨）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.debonair",
+      "lang": "en",
+      "form": "debonair",
+      "etymology": "古法文 de bon aire（氣質好的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.decry",
+      "lang": "en",
+      "form": "decry",
+      "etymology": "法文 dé-（向下）+ crier（喊叫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.defray",
+      "lang": "en",
+      "form": "defray",
+      "etymology": "古法文 des-（去除）+ frai（費用）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.deign",
+      "lang": "en",
+      "form": "deign",
+      "etymology": "拉丁文 dignus（值得的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.demonstrative",
+      "lang": "en",
+      "form": "demonstrative",
+      "etymology": "拉丁文 demonstrare（顯示）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.denouement",
+      "lang": "en",
+      "form": "denouement",
+      "etymology": "法文 dénouer（解開結）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.derelict",
+      "lang": "en",
+      "form": "derelict",
+      "etymology": "拉丁文 de-（完全）+ relinquere（拋棄）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.desiccated",
+      "lang": "en",
+      "form": "desiccated",
+      "etymology": "拉丁文 de-（完全）+ siccus（乾的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.desideratum",
+      "lang": "en",
+      "form": "desideratum",
+      "etymology": "拉丁文 desiderare（渴望）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.despot",
+      "lang": "en",
+      "form": "despot",
+      "etymology": "希臘文 despotēs（主人、君主）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.diatribe",
+      "lang": "en",
+      "form": "diatribe",
+      "etymology": "希臘文 diatribē（消磨時間、論述）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.diminutive",
+      "lang": "en",
+      "form": "diminutive",
+      "etymology": "拉丁文 deminuere（減少）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disabuse",
+      "lang": "en",
+      "form": "disabuse",
+      "etymology": "dis-（去除）+ abuse（舊義：欺騙）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.discursive",
+      "lang": "en",
+      "form": "discursive",
+      "etymology": "拉丁文 dis-（分散）+ currere（跑）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.disingenuous",
+      "lang": "en",
+      "form": "disingenuous",
+      "etymology": "dis-（不）+ ingenuous（天真坦率的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dispensation",
+      "lang": "en",
+      "form": "dispensation",
+      "etymology": "拉丁文 dispensare（分配、管理）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dissemble",
+      "lang": "en",
+      "form": "dissemble",
+      "etymology": "拉丁文 dis-（相反）+ simulare（假裝）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dissipate",
+      "lang": "en",
+      "form": "dissipate",
+      "etymology": "拉丁文 dis-（分散）+ supare（拋擲）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dissolution",
+      "lang": "en",
+      "form": "dissolution",
+      "etymology": "拉丁文 dis-（分開）+ solvere（鬆開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.doleful",
+      "lang": "en",
+      "form": "doleful",
+      "etymology": "拉丁文 dolere（悲痛）+ -ful。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dolorous",
+      "lang": "en",
+      "form": "dolorous",
+      "etymology": "拉丁文 dolor（痛苦）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.doughty",
+      "lang": "en",
+      "form": "doughty",
+      "etymology": "古英文 dohtig（有能力的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.dovetail",
+      "lang": "en",
+      "form": "dovetail",
+      "etymology": "源自木工的鳩尾榫（形如鴿尾）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.duplicity",
+      "lang": "en",
+      "form": "duplicity",
+      "etymology": "拉丁文 duplex（雙重的），即「兩面」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.153ff679b647fb.0",
+      "lexemeId": "en.notes.153ff679b647fb",
+      "definition": "behaving politely and in a controlled way",
+      "definitionTranslations": {
+        "zh-Hant": "舉止有禮而克制的、端莊得體的"
+      },
+      "note": "Can sound slightly old-fashioned; it describes manners, behaviour or social events.",
+      "noteTranslations": {
+        "zh-Hant": "略帶老派語感，形容舉止、行為或社交場合。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdekərəs/",
+      "register": "formal",
+      "collocations": [
+        "decorous behavior",
+        "a decorous manner",
+        "a decorous silence"
+      ],
+      "examples": [
+        {
+          "text": "His manner, as ever, was decorous.",
+          "translations": {
+            "zh-Hant": "他的舉止一如往常地端莊得體。"
+          }
+        },
+        {
+          "text": "Sally's parties are decorous affairs, and instead of the usual beer and music, there is tea and intellectual conversation.",
+          "translations": {
+            "zh-Hant": "莎莉的派對都很端莊，沒有常見的啤酒和音樂，而是喝茶和知性的談話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.238bdbf8444354.0",
+      "lexemeId": "en.notes.238bdbf8444354",
+      "definition": "to describe or mark the edge of something",
+      "definitionTranslations": {
+        "zh-Hant": "詳細描述某事物，或標示出其邊界"
+      },
+      "note": "Used both literally (marking a border) and figuratively (defining roles, plans or characters precisely).",
+      "noteTranslations": {
+        "zh-Hant": "可用於具體的劃界，也可用於抽象地明確界定角色、計畫或人物。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈlɪnieɪt/",
+      "register": "formal",
+      "collocations": [
+        "clearly delineate",
+        "delineate the boundaries",
+        "delineate responsibilities"
+      ],
+      "examples": [
+        {
+          "text": "The main characters are clearly delineated in the first chapter.",
+          "translations": {
+            "zh-Hant": "主要人物在第一章就描繪得很清楚。"
+          }
+        },
+        {
+          "text": "The boundary of the car park is delineated by a low brick wall.",
+          "translations": {
+            "zh-Hant": "停車場的邊界以一道低矮的磚牆標示。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.317089329ce7e1.0",
+      "lexemeId": "en.notes.317089329ce7e1",
+      "definition": "to say that someone or something is not good or important",
+      "definitionTranslations": {
+        "zh-Hant": "貶低、詆毀某人或某事物"
+      },
+      "note": "Suggests unfair criticism that belittles someone's worth or achievements.",
+      "noteTranslations": {
+        "zh-Hant": "指不公平地貶損他人的價值或成就。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdenɪɡreɪt/",
+      "register": "formal",
+      "collocations": [
+        "denigrate someone's achievements",
+        "denigrate women",
+        "constantly denigrate"
+      ],
+      "examples": [
+        {
+          "text": "You shouldn't denigrate people just because they have different beliefs from you.",
+          "translations": {
+            "zh-Hant": "你不該只因為別人的信仰和你不同就貶低他們。"
+          }
+        },
+        {
+          "text": "It is inappropriate and unfair to denigrate someone based on their appearance or physical characteristics.",
+          "translations": {
+            "zh-Hant": "因為外貌或身體特徵而詆毀別人，既不恰當也不公平。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3254ec63fde17d.0",
+      "lexemeId": "en.notes.3254ec63fde17d",
+      "definition": "to express disagreement or refuse to do something",
+      "definitionTranslations": {
+        "zh-Hant": "表示異議或拒絕做某事"
+      },
+      "note": "A mild, polite kind of objection. Don't confuse it with \"demure\" (modest and quiet).",
+      "noteTranslations": {
+        "zh-Hant": "指溫和有禮地表示反對。別和 demure（端莊文靜的）搞混。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈmɜːr/",
+      "register": "formal",
+      "collocations": [
+        "demur at",
+        "without demur",
+        "politely demur"
+      ],
+      "examples": [
+        {
+          "text": "Wallace disliked the cold, so he demurred when his friends suggested they go skiing in the Alps.",
+          "translations": {
+            "zh-Hant": "華勒斯不喜歡寒冷，所以朋友提議去阿爾卑斯山滑雪時，他推辭了。"
+          }
+        },
+        {
+          "text": "The lawyer requested a break in the court case, but the judge demurred.",
+          "translations": {
+            "zh-Hant": "律師請求在庭審中暫時休庭，但法官不同意。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b84895f94b67ba.0",
+      "lexemeId": "en.notes.b84895f94b67ba",
+      "definition": "behaviour that is controlled, calm, and polite",
+      "definitionTranslations": {
+        "zh-Hant": "端莊得體、冷靜有禮的舉止"
+      },
+      "note": "Refers to socially expected behaviour on formal occasions, such as in court.",
+      "noteTranslations": {
+        "zh-Hant": "指正式場合（例如法庭）應有的舉止規範。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/dɪˈkɔːrəm/",
+      "register": "formal",
+      "collocations": [
+        "maintain decorum",
+        "a sense of decorum",
+        "proper decorum",
+        "a breach of decorum"
+      ],
+      "examples": [
+        {
+          "text": "As young ladies we were expected to act/behave with proper decorum.",
+          "translations": {
+            "zh-Hant": "身為年輕女士，我們必須舉止端莊得體。"
+          }
+        },
+        {
+          "text": "\"You will obey the rules of decorum for this courtroom or spend the night in a jail cell,\" said the judge to the prosecutor.",
+          "translations": {
+            "zh-Hant": "「你要遵守本法庭的秩序規範，否則今晚就在牢房過夜。」法官對檢察官說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.b9a4d975112ab8.0",
+      "lexemeId": "en.notes.b9a4d975112ab8",
+      "definition": "polite and showing respect",
+      "definitionTranslations": {
+        "zh-Hant": "恭敬的、表示尊重的"
+      },
+      "note": "Followed by \"to\" or \"toward(s)\"; can hint at excessive submissiveness.",
+      "noteTranslations": {
+        "zh-Hant": "後接 to 或 toward(s)，有時暗示過度順從。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdefəˈrenʃl/",
+      "register": "formal",
+      "collocations": [
+        "deferential to authority",
+        "a deferential manner",
+        "a deferential bow"
+      ],
+      "examples": [
+        {
+          "text": "If you ever have the chance to meet the president, stand up straight and be deferential.",
+          "translations": {
+            "zh-Hant": "如果有機會見到總統，要站直並表現得恭敬。"
+          }
+        },
+        {
+          "text": "She is always extremely deferential towards anyone in authority.",
+          "translations": {
+            "zh-Hant": "她對任何有權威的人總是畢恭畢敬。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c02aadcb59e738.0",
+      "lexemeId": "en.notes.c02aadcb59e738",
+      "definition": "shy and not confident of your abilities",
+      "definitionTranslations": {
+        "zh-Hant": "害羞的、對自己的能力缺乏自信的"
+      },
+      "note": "The opposite is \"confident\", from the same root. Don't confuse it with \"indifferent\".",
+      "noteTranslations": {
+        "zh-Hant": "反義詞 confident 與它同字根。別和 indifferent（漠不關心的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdɪfɪdənt/",
+      "register": "formal",
+      "collocations": [
+        "diffident about",
+        "a diffident manner",
+        "a diffident smile"
+      ],
+      "examples": [
+        {
+          "text": "You shouldn't be so diffident about your achievements - you've done really well!",
+          "translations": {
+            "zh-Hant": "你不該對自己的成就這麼沒自信，你做得真的很好！"
+          }
+        },
+        {
+          "text": "Sarah's diffident nature prevented her from speaking up in meetings, even when she had valuable insights to contribute.",
+          "translations": {
+            "zh-Hant": "莎拉缺乏自信的個性讓她在會議中不敢發言，即使她有寶貴的見解。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.dd63c701c8458d.0",
+      "lexemeId": "en.notes.dd63c701c8458d",
+      "definition": "intended to teach, especially in a way that is too determined or eager, and often fixed and unwilling to change",
+      "definitionTranslations": {
+        "zh-Hant": "說教的、以教導為目的的（常顯得過於刻意或固執）"
+      },
+      "note": "Often disapproving when used of a person's manner or a work of art.",
+      "noteTranslations": {
+        "zh-Hant": "形容人的態度或藝術作品時常帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/daɪˈdæktɪk/",
+      "register": "formal",
+      "collocations": [
+        "a didactic tone",
+        "a didactic novel",
+        "overly didactic"
+      ],
+      "examples": [
+        {
+          "text": "Tolstoy's The Death of Ivan Ilyich is a didactic novel, instructing the reader on how to live a good life.",
+          "translations": {
+            "zh-Hant": "托爾斯泰的《伊凡・伊里奇之死》是一部說教小說，教導讀者如何過美好的人生。"
+          }
+        },
+        {
+          "text": "He is more didactic in his approach to the learning process.",
+          "translations": {
+            "zh-Hant": "他在學習過程中採取較重教誨的方式。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e3bf64fc4559cf.0",
+      "lexemeId": "en.notes.e3bf64fc4559cf",
+      "definition": "no longer supporting or being satisfied with an organization or idea",
+      "definitionTranslations": {
+        "zh-Hant": "（對組織或理念）不滿而不再支持的"
+      },
+      "note": "Implies that the person used to be loyal. Common with \"voters\" and \"members\".",
+      "noteTranslations": {
+        "zh-Hant": "暗示曾經忠誠；常搭配 voters、members。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdɪsəˈfektɪd/",
+      "register": "formal",
+      "collocations": [
+        "disaffected voters",
+        "disaffected members",
+        "become disaffected with",
+        "disaffected youth"
+      ],
+      "examples": [
+        {
+          "text": "The party needs to take steps to attract disaffected voters.",
+          "translations": {
+            "zh-Hant": "該黨必須採取措施，吸引心懷不滿的選民。"
+          }
+        },
+        {
+          "text": "After watching his superior take rations from the soldiers, he quickly became disaffected and rebelled.",
+          "translations": {
+            "zh-Hant": "他看到上級拿走士兵的口糧後，很快就心生不滿而反抗。"
+          }
+        },
+        {
+          "text": "The youth center offers disaffected teenagers music classes and job training.",
+          "translations": {
+            "zh-Hant": "青年中心為對社會不滿的青少年提供音樂課與職業訓練。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e67e4a1b8eb6f9.0",
+      "lexemeId": "en.notes.e67e4a1b8eb6f9",
+      "definition": "a person who is or seems to be interested in a subject, but whose understanding of it is not very deep or serious",
+      "definitionTranslations": {
+        "zh-Hant": "半吊子；對某領域看似有興趣，但了解不深或不認真的人"
+      },
+      "note": "Disapproving; suggests dabbling. \"Amateur\" can be neutral.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，指淺嘗輒止；amateur 則可以是中性的。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌdɪləˈtænti/",
+      "register": "formal",
+      "collocations": [
+        "a mere dilettante",
+        "a wealthy dilettante",
+        "dismissed as a dilettante"
+      ],
+      "examples": [
+        {
+          "text": "He's a bit of a dilettante as far as wine is concerned.",
+          "translations": {
+            "zh-Hant": "說到葡萄酒，他有點半吊子。"
+          }
+        },
+        {
+          "text": "Although he claimed to be knowledgeable in many areas, John was often dismissed as a dilettante due to his lack of substantial expertise in any particular field.",
+          "translations": {
+            "zh-Hant": "約翰雖然自稱在許多領域很有見識，卻因為在任何一個領域都沒有扎實的專業，常被當成半吊子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.fa4d813638ceb1.0",
+      "lexemeId": "en.notes.fa4d813638ceb1",
+      "definition": "If you are dogmatic, you are certain that you are right and that everyone else is wrong.",
+      "definitionTranslations": {
+        "zh-Hant": "武斷的、堅信自己正確而別人都錯的"
+      },
+      "note": "Disapproving; suggests asserting beliefs without considering evidence.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，指不顧證據地堅持己見。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɔːɡˈmætɪk/",
+      "register": "formal",
+      "collocations": [
+        "a dogmatic approach",
+        "dogmatic about",
+        "dogmatic beliefs"
+      ],
+      "examples": [
+        {
+          "text": "Bryan is dogmatic in his belief that the earth is flat, claiming that all pictures of a spherical earth are computer generated.",
+          "translations": {
+            "zh-Hant": "布萊恩武斷地深信地球是平的，聲稱所有球形地球的照片都是電腦合成的。"
+          }
+        },
+        {
+          "text": "The professor's dogmatic approach to teaching left little room for discussion or debate in the classroom.",
+          "translations": {
+            "zh-Hant": "那位教授武斷的教學方式，讓課堂上幾乎沒有討論或辯論的空間。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.deleterious.0",
+      "lexemeId": "en.gre.deleterious",
+      "definition": "harmful, especially in a gradual or unexpected way",
+      "definitionTranslations": {
+        "zh-Hant": "有害的"
+      },
+      "note": "Common in scientific writing: \"deleterious effects on\".",
+      "noteTranslations": {
+        "zh-Hant": "常見於科學寫作，例如 deleterious effects on。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdeləˈtɪriəs/",
+      "register": "formal",
+      "collocations": [
+        "deleterious effects",
+        "deleterious to health",
+        "a deleterious impact"
+      ],
+      "examples": [
+        {
+          "text": "Long-term lack of sleep has a deleterious effect on memory.",
+          "translations": {
+            "zh-Hant": "長期睡眠不足對記憶力有害。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.denote.0",
+      "lexemeId": "en.gre.denote",
+      "definition": "to mean or be a sign of something",
+      "definitionTranslations": {
+        "zh-Hant": "表示、意指"
+      },
+      "note": "\"Denote\" gives the literal meaning; \"connote\" gives the associations.",
+      "noteTranslations": {
+        "zh-Hant": "denote 指字面意義，connote 指聯想的含義。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈnoʊt/",
+      "register": "formal",
+      "collocations": [
+        "denote a change",
+        "a symbol denoting",
+        "denote respect"
+      ],
+      "examples": [
+        {
+          "text": "On this map, a blue line denotes a river.",
+          "translations": {
+            "zh-Hant": "在這張地圖上，藍線代表河流。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.derivative.0",
+      "lexemeId": "en.gre.derivative",
+      "definition": "copied from or too much like someone else's work",
+      "definitionTranslations": {
+        "zh-Hant": "缺乏原創性的、模仿他人的"
+      },
+      "note": "Disapproving when applied to art, music or writing.",
+      "noteTranslations": {
+        "zh-Hant": "形容藝術、音樂或寫作時帶貶義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈrɪvətɪv/",
+      "register": "formal",
+      "collocations": [
+        "derivative work",
+        "highly derivative",
+        "derivative of"
+      ],
+      "examples": [
+        {
+          "text": "Critics found the novel entertaining but derivative.",
+          "translations": {
+            "zh-Hant": "評論家覺得這本小說有趣，但缺乏原創性。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.derive.0",
+      "lexemeId": "en.gre.derive",
+      "definition": "to come from a particular source",
+      "definitionTranslations": {
+        "zh-Hant": "源自、來自"
+      },
+      "note": "Usually \"derive from\" or \"be derived from\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 derive from 或 be derived from。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈraɪv/",
+      "register": "formal",
+      "collocations": [
+        "derive from",
+        "be derived from",
+        "derive pleasure from"
+      ],
+      "examples": [
+        {
+          "text": "The town's name derives from an old word for \"bridge\".",
+          "translations": {
+            "zh-Hant": "這個鎮的名稱源自一個意為「橋」的古字。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.derive.1",
+      "lexemeId": "en.gre.derive",
+      "definition": "to reach a conclusion or formula by reasoning",
+      "definitionTranslations": {
+        "zh-Hant": "推導出、推論得到"
+      },
+      "note": "Common in mathematics and logic.",
+      "noteTranslations": {
+        "zh-Hant": "常見於數學與邏輯。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈraɪv/",
+      "register": "formal",
+      "collocations": [
+        "derive a formula",
+        "derive a conclusion",
+        "derive an equation"
+      ],
+      "examples": [
+        {
+          "text": "From these two facts, she derived the exact age of the tree.",
+          "translations": {
+            "zh-Hant": "她從這兩項事實推導出那棵樹的確切樹齡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dictatorial.0",
+      "lexemeId": "en.gre.dictatorial",
+      "definition": "expecting others to obey without question",
+      "definitionTranslations": {
+        "zh-Hant": "獨裁的、專橫的"
+      },
+      "note": "Used of rulers and also of bosses, parents and coaches.",
+      "noteTranslations": {
+        "zh-Hant": "可形容統治者，也可形容上司、父母或教練。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdɪktəˈtɔːriəl/",
+      "register": "formal",
+      "collocations": [
+        "dictatorial powers",
+        "a dictatorial manner",
+        "a dictatorial regime"
+      ],
+      "examples": [
+        {
+          "text": "Staff resigned in protest at the manager's dictatorial style.",
+          "translations": {
+            "zh-Hant": "員工辭職抗議經理專橫的作風。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dilatory.0",
+      "lexemeId": "en.gre.dilatory",
+      "definition": "slow to act, or intended to cause delay",
+      "definitionTranslations": {
+        "zh-Hant": "拖延的、拖拖拉拉的"
+      },
+      "note": "\"Dilatory tactics\" is a common legal and political phrase.",
+      "noteTranslations": {
+        "zh-Hant": "dilatory tactics（拖延戰術）常見於法律與政治。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdɪlətɔːri/",
+      "register": "formal",
+      "collocations": [
+        "dilatory tactics",
+        "dilatory in responding",
+        "a dilatory response"
+      ],
+      "examples": [
+        {
+          "text": "The agency was dilatory in answering letters, often taking months.",
+          "translations": {
+            "zh-Hant": "該機構回信拖拖拉拉，常常要好幾個月。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.discrete.0",
+      "lexemeId": "en.gre.discrete",
+      "definition": "separate and distinct from others",
+      "definitionTranslations": {
+        "zh-Hant": "分離的、各自獨立的"
+      },
+      "note": "Same sound as \"discreet\" (careful not to attract attention).",
+      "noteTranslations": {
+        "zh-Hant": "和 discreet（謹慎低調的）同音，別搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈskriːt/",
+      "register": "formal",
+      "collocations": [
+        "discrete units",
+        "discrete categories",
+        "discrete steps"
+      ],
+      "examples": [
+        {
+          "text": "The process can be broken into five discrete steps.",
+          "translations": {
+            "zh-Hant": "這個流程可以分成五個獨立的步驟。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disinterested.0",
+      "lexemeId": "en.gre.disinterested",
+      "definition": "not influenced by personal advantage; impartial",
+      "definitionTranslations": {
+        "zh-Hant": "無私的、公正無利害關係的"
+      },
+      "note": "Careful writers keep it separate from \"uninterested\" (bored).",
+      "noteTranslations": {
+        "zh-Hant": "嚴謹的寫作會和 uninterested（沒興趣的）區分。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪsˈɪntrəstɪd/",
+      "register": "formal",
+      "collocations": [
+        "a disinterested observer",
+        "disinterested advice",
+        "a disinterested party"
+      ],
+      "examples": [
+        {
+          "text": "We need a disinterested judge who knows neither family.",
+          "translations": {
+            "zh-Hant": "我們需要一位和兩家都不認識的公正裁判。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dispassionate.0",
+      "lexemeId": "en.gre.dispassionate",
+      "definition": "calm and not affected by emotion or bias",
+      "definitionTranslations": {
+        "zh-Hant": "冷靜客觀的、不帶情感的"
+      },
+      "note": "Approving; \"impassive\" only means showing no emotion.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義；impassive 則只指不露感情。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪsˈpæʃənət/",
+      "register": "formal",
+      "collocations": [
+        "a dispassionate analysis",
+        "a dispassionate observer",
+        "dispassionate judgment"
+      ],
+      "examples": [
+        {
+          "text": "Her report gives a dispassionate account of what went wrong.",
+          "translations": {
+            "zh-Hant": "她的報告冷靜客觀地說明了問題出在哪裡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disseminate.0",
+      "lexemeId": "en.gre.disseminate",
+      "definition": "to spread information or ideas widely",
+      "definitionTranslations": {
+        "zh-Hant": "散播、傳播（資訊或思想）"
+      },
+      "note": "The object is information, knowledge or ideas, not objects.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是資訊、知識或思想，不是實物。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈsemɪneɪt/",
+      "register": "formal",
+      "collocations": [
+        "disseminate information",
+        "widely disseminated",
+        "disseminate knowledge"
+      ],
+      "examples": [
+        {
+          "text": "The internet allows research to be disseminated within hours.",
+          "translations": {
+            "zh-Hant": "網路讓研究成果在數小時內就能傳播出去。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.duress.0",
+      "lexemeId": "en.gre.duress",
+      "definition": "threats or force used to make someone do something",
+      "definitionTranslations": {
+        "zh-Hant": "脅迫、強迫"
+      },
+      "note": "Nearly always in the phrase \"under duress\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都用於 under duress（在脅迫下）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/duˈres/",
+      "register": "formal",
+      "collocations": [
+        "under duress",
+        "sign under duress",
+        "a claim of duress"
+      ],
+      "examples": [
+        {
+          "text": "A confession made under duress cannot be used in court.",
+          "translations": {
+            "zh-Hant": "在脅迫下作的供詞不能在法庭上使用。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dearth.0",
+      "lexemeId": "en.gre.dearth",
+      "definition": "a lack of something",
+      "definitionTranslations": {
+        "zh-Hant": "缺乏、不足"
+      },
+      "note": "Always \"a dearth of\"; the opposite is \"glut\" or \"plethora\".",
+      "noteTranslations": {
+        "zh-Hant": "固定用 a dearth of；反義是 glut、plethora。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/dɜːrθ/",
+      "register": "formal",
+      "collocations": [
+        "a dearth of",
+        "a dearth of information",
+        "suffer a dearth"
+      ],
+      "examples": [
+        {
+          "text": "There is a dearth of affordable housing near the campus.",
+          "translations": {
+            "zh-Hant": "校園附近缺乏負擔得起的住宅。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.debase.0",
+      "lexemeId": "en.gre.debase",
+      "definition": "to lower the quality, value or dignity of something",
+      "definitionTranslations": {
+        "zh-Hant": "貶低、降低（品質或價值）"
+      },
+      "note": "Historically, to put less precious metal in coins.",
+      "noteTranslations": {
+        "zh-Hant": "歷史上指降低錢幣的貴金屬含量。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈbeɪs/",
+      "register": "formal",
+      "collocations": [
+        "debase the currency",
+        "debase oneself",
+        "debase the language"
+      ],
+      "examples": [
+        {
+          "text": "Some critics say advertising debases the language.",
+          "translations": {
+            "zh-Hant": "有些評論家說廣告使語言變得低俗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.debunk.0",
+      "lexemeId": "en.gre.debunk",
+      "definition": "to show that a belief or claim is false",
+      "definitionTranslations": {
+        "zh-Hant": "揭穿、破除（迷思）"
+      },
+      "note": "Objects: \"myth\", \"theory\", \"claim\".",
+      "noteTranslations": {
+        "zh-Hant": "受詞常為 myth、theory、claim。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌdiːˈbʌŋk/",
+      "register": "neutral",
+      "collocations": [
+        "debunk a myth",
+        "debunk a theory",
+        "thoroughly debunked"
+      ],
+      "examples": [
+        {
+          "text": "The article debunks the myth that we use only ten percent of our brains.",
+          "translations": {
+            "zh-Hant": "文章破除了人類只用到大腦百分之十的迷思。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.decimation.0",
+      "lexemeId": "en.gre.decimation",
+      "definition": "the killing or destruction of a large part of something",
+      "definitionTranslations": {
+        "zh-Hant": "大量殺害、大規模毀滅"
+      },
+      "note": "Now means a large proportion, not exactly one tenth.",
+      "noteTranslations": {
+        "zh-Hant": "現在指很大一部分，不限十分之一。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌdesɪˈmeɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "the decimation of",
+        "lead to the decimation of"
+      ],
+      "examples": [
+        {
+          "text": "Overfishing led to the decimation of the cod population.",
+          "translations": {
+            "zh-Hant": "過度捕撈導致鱈魚數量銳減。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.degrade.0",
+      "lexemeId": "en.gre.degrade",
+      "definition": "to treat someone without respect, or lower the quality of something",
+      "definitionTranslations": {
+        "zh-Hant": "貶低、使喪失尊嚴；使劣化"
+      },
+      "note": "The adjective \"degrading\" is very common.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞 degrading 很常見。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈɡreɪd/",
+      "register": "formal",
+      "collocations": [
+        "degrade women",
+        "degrade oneself",
+        "degrade the environment"
+      ],
+      "examples": [
+        {
+          "text": "No employee should be degraded in front of customers.",
+          "translations": {
+            "zh-Hant": "任何員工都不該在顧客面前受到羞辱。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.delegate.0",
+      "lexemeId": "en.gre.delegate",
+      "definition": "to give part of one's work or power to someone else",
+      "definitionTranslations": {
+        "zh-Hant": "委派、授權"
+      },
+      "note": "Pattern: \"delegate something to someone\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 delegate something to someone。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdelɪɡeɪt/",
+      "register": "formal",
+      "collocations": [
+        "delegate tasks",
+        "delegate responsibility",
+        "delegate to"
+      ],
+      "examples": [
+        {
+          "text": "Good managers know how to delegate tasks.",
+          "translations": {
+            "zh-Hant": "好的主管懂得分派工作。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.deliberate.0",
+      "lexemeId": "en.gre.deliberate",
+      "definition": "to think about or discuss something very carefully",
+      "definitionTranslations": {
+        "zh-Hant": "仔細考慮、商議"
+      },
+      "note": "The adjective /dɪˈlɪbərət/ means \"intentional\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞讀 /dɪˈlɪbərət/，意為「故意的」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈlɪbəreɪt/",
+      "register": "formal",
+      "collocations": [
+        "deliberate on",
+        "deliberate over",
+        "the jury deliberated"
+      ],
+      "examples": [
+        {
+          "text": "The jury deliberated for nine hours.",
+          "translations": {
+            "zh-Hant": "陪審團商議了九個小時。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.demean.0",
+      "lexemeId": "en.gre.demean",
+      "definition": "to make people have less respect for someone",
+      "definitionTranslations": {
+        "zh-Hant": "貶低、使失去尊嚴"
+      },
+      "note": "Often \"demean oneself\" or \"demeaning\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 demean oneself 或形容詞 demeaning。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈmiːn/",
+      "register": "formal",
+      "collocations": [
+        "demean oneself",
+        "demeaning work",
+        "demean women"
+      ],
+      "examples": [
+        {
+          "text": "She refused to demean herself by begging for the job.",
+          "translations": {
+            "zh-Hant": "她不願為了求得工作而貶低自己。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.demure.0",
+      "lexemeId": "en.gre.demure",
+      "definition": "quiet, modest and reserved",
+      "definitionTranslations": {
+        "zh-Hant": "端莊的、嫻靜的"
+      },
+      "note": "Traditionally used of women; compare \"demur\" (to object).",
+      "noteTranslations": {
+        "zh-Hant": "傳統上形容女性；對照 demur（提出異議）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈmjʊr/",
+      "register": "formal",
+      "collocations": [
+        "a demure smile",
+        "a demure dress",
+        "look demure"
+      ],
+      "examples": [
+        {
+          "text": "Behind her demure manner was a sharp business mind.",
+          "translations": {
+            "zh-Hant": "她端莊的外表下，有著精明的商業頭腦。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.deride.0",
+      "lexemeId": "en.gre.deride",
+      "definition": "to laugh at someone or something as worthless",
+      "definitionTranslations": {
+        "zh-Hant": "嘲笑、嘲弄"
+      },
+      "note": "Often passive: \"derided as\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 derided as。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈraɪd/",
+      "register": "formal",
+      "collocations": [
+        "be derided as",
+        "deride an idea",
+        "widely derided"
+      ],
+      "examples": [
+        {
+          "text": "The plan was derided as a waste of public money.",
+          "translations": {
+            "zh-Hant": "這項計畫被嘲笑為浪費公帑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.derisive.0",
+      "lexemeId": "en.gre.derisive",
+      "definition": "showing scorn or mockery",
+      "definitionTranslations": {
+        "zh-Hant": "嘲弄的"
+      },
+      "note": "\"Derisory\" means ridiculously small.",
+      "noteTranslations": {
+        "zh-Hant": "derisory 則指「少得可笑的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈraɪsɪv/",
+      "register": "formal",
+      "collocations": [
+        "derisive laughter",
+        "a derisive snort",
+        "a derisive comment"
+      ],
+      "examples": [
+        {
+          "text": "His prediction was met with derisive laughter.",
+          "translations": {
+            "zh-Hant": "他的預測引來一陣嘲笑。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.derogative.0",
+      "lexemeId": "en.gre.derogative",
+      "definition": "showing disrespect or a low opinion",
+      "definitionTranslations": {
+        "zh-Hant": "貶損的、輕蔑的"
+      },
+      "note": "\"Derogatory\" is far more common.",
+      "noteTranslations": {
+        "zh-Hant": "更常用的是 derogatory。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈrɑːɡətɪv/",
+      "register": "formal",
+      "collocations": [
+        "derogative remarks",
+        "a derogative term"
+      ],
+      "examples": [
+        {
+          "text": "The coach apologized for his derogative remarks about the rival team.",
+          "translations": {
+            "zh-Hant": "教練為自己貶低對手球隊的言論道歉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.desecrate.0",
+      "lexemeId": "en.gre.desecrate",
+      "definition": "to damage or disrespect something holy",
+      "definitionTranslations": {
+        "zh-Hant": "褻瀆、玷污（聖物）"
+      },
+      "note": "Objects: graves, temples, flags.",
+      "noteTranslations": {
+        "zh-Hant": "受詞常為墳墓、寺廟、旗幟。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdesɪkreɪt/",
+      "register": "formal",
+      "collocations": [
+        "desecrate a grave",
+        "desecrate a temple",
+        "desecrate the memory of"
+      ],
+      "examples": [
+        {
+          "text": "Vandals desecrated several graves during the night.",
+          "translations": {
+            "zh-Hant": "破壞者在夜裡褻瀆了好幾座墳墓。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.destitute.0",
+      "lexemeId": "en.gre.destitute",
+      "definition": "without money, food or a home",
+      "definitionTranslations": {
+        "zh-Hant": "一貧如洗的、赤貧的"
+      },
+      "note": "Stronger than \"poor\".",
+      "noteTranslations": {
+        "zh-Hant": "比 poor 強烈。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdestɪtuːt/",
+      "register": "formal",
+      "collocations": [
+        "leave someone destitute",
+        "destitute families"
+      ],
+      "examples": [
+        {
+          "text": "The flood left hundreds of families destitute.",
+          "translations": {
+            "zh-Hant": "洪水使數百戶人家一貧如洗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.destitute.1",
+      "lexemeId": "en.gre.destitute",
+      "definition": "completely lacking something",
+      "definitionTranslations": {
+        "zh-Hant": "完全缺乏……的"
+      },
+      "note": "Always \"destitute of\" in this sense; literary.",
+      "noteTranslations": {
+        "zh-Hant": "此義固定用 destitute of，帶文學色彩。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdestɪtuːt/",
+      "register": "formal",
+      "collocations": [
+        "destitute of hope",
+        "destitute of feeling"
+      ],
+      "examples": [
+        {
+          "text": "The planet is cold, dark and destitute of life.",
+          "translations": {
+            "zh-Hant": "那顆行星寒冷黑暗，毫無生命。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.deter.0",
+      "lexemeId": "en.gre.deter",
+      "definition": "to make someone decide not to do something",
+      "definitionTranslations": {
+        "zh-Hant": "阻止、嚇阻"
+      },
+      "note": "Pattern: \"deter someone from doing\"; note the double \"r\" in \"deterred\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 deter someone from doing；過去式 deterred 要雙寫 r。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈtɜːr/",
+      "register": "formal",
+      "collocations": [
+        "deter from",
+        "deter crime",
+        "not be deterred by"
+      ],
+      "examples": [
+        {
+          "text": "High fees deter many students from applying.",
+          "translations": {
+            "zh-Hant": "高昂的費用使許多學生不敢申請。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.detrimental.0",
+      "lexemeId": "en.gre.detrimental",
+      "definition": "causing harm",
+      "definitionTranslations": {
+        "zh-Hant": "有害的、不利的"
+      },
+      "note": "Followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdetrɪˈmentl/",
+      "register": "formal",
+      "collocations": [
+        "detrimental to",
+        "a detrimental effect",
+        "detrimental to health"
+      ],
+      "examples": [
+        {
+          "text": "Too much screen time can be detrimental to sleep.",
+          "translations": {
+            "zh-Hant": "看螢幕時間過長可能對睡眠不利。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.devolve.0",
+      "lexemeId": "en.gre.devolve",
+      "definition": "to pass power or duties to a lower level or another person",
+      "definitionTranslations": {
+        "zh-Hant": "下放、移交（權力或職責）"
+      },
+      "note": "Often political: power is devolved to regions.",
+      "noteTranslations": {
+        "zh-Hant": "常用於政治，指中央把權力下放地方。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈvɑːlv/",
+      "register": "formal",
+      "collocations": [
+        "devolve power to",
+        "devolve responsibility",
+        "devolve on"
+      ],
+      "examples": [
+        {
+          "text": "Central government devolved control of schools to the regions.",
+          "translations": {
+            "zh-Hant": "中央政府把學校管理權下放給各地區。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.devolve.1",
+      "lexemeId": "en.gre.devolve",
+      "definition": "to become worse, step by step",
+      "definitionTranslations": {
+        "zh-Hant": "惡化、淪為"
+      },
+      "note": "Followed by \"into\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈvɑːlv/",
+      "register": "formal",
+      "collocations": [
+        "devolve into",
+        "devolve into chaos"
+      ],
+      "examples": [
+        {
+          "text": "The meeting quickly devolved into a shouting match.",
+          "translations": {
+            "zh-Hant": "會議很快淪為互相叫罵。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.diabolical.0",
+      "lexemeId": "en.gre.diabolical",
+      "definition": "extremely evil or cruel",
+      "definitionTranslations": {
+        "zh-Hant": "惡魔般的、極其邪惡的"
+      },
+      "note": "In informal British English it can mean \"very bad\".",
+      "noteTranslations": {
+        "zh-Hant": "英式口語也可指「糟透的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdaɪəˈbɑːlɪkl/",
+      "register": "formal",
+      "collocations": [
+        "a diabolical plan",
+        "a diabolical scheme",
+        "diabolical cruelty"
+      ],
+      "examples": [
+        {
+          "text": "The villain's diabolical plan was to poison the city's water.",
+          "translations": {
+            "zh-Hant": "反派的惡毒計畫是在城市水源下毒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.differentiate.0",
+      "lexemeId": "en.gre.differentiate",
+      "definition": "to be the feature that makes something different; to see a difference",
+      "definitionTranslations": {
+        "zh-Hant": "區別、使有所不同"
+      },
+      "note": "Patterns: \"differentiate A from B\", \"differentiate between\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 differentiate A from B、differentiate between。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌdɪfəˈrenʃieɪt/",
+      "register": "formal",
+      "collocations": [
+        "differentiate from",
+        "differentiate between"
+      ],
+      "examples": [
+        {
+          "text": "Its long tail differentiates this species from its relatives.",
+          "translations": {
+            "zh-Hant": "長尾巴使這個物種有別於近親。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.differentiate.1",
+      "lexemeId": "en.gre.differentiate",
+      "definition": "(of cells or species) to develop into a distinct form",
+      "definitionTranslations": {
+        "zh-Hant": "（細胞或物種）分化"
+      },
+      "note": "A biology term; followed by \"into\".",
+      "noteTranslations": {
+        "zh-Hant": "生物學用語，後接 into。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌdɪfəˈrenʃieɪt/",
+      "register": "formal",
+      "collocations": [
+        "differentiate into",
+        "cells differentiate"
+      ],
+      "examples": [
+        {
+          "text": "Stem cells can differentiate into many kinds of tissue.",
+          "translations": {
+            "zh-Hant": "幹細胞可以分化成多種組織。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dilapidated.0",
+      "lexemeId": "en.gre.dilapidated",
+      "definition": "old, broken and in very bad condition",
+      "definitionTranslations": {
+        "zh-Hant": "破舊的、年久失修的"
+      },
+      "note": "Of buildings, furniture and vehicles.",
+      "noteTranslations": {
+        "zh-Hant": "形容建築、家具或車輛。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈlæpɪdeɪtɪd/",
+      "register": "formal",
+      "collocations": [
+        "a dilapidated house",
+        "a dilapidated barn",
+        "badly dilapidated"
+      ],
+      "examples": [
+        {
+          "text": "They bought a dilapidated farmhouse and rebuilt it by hand.",
+          "translations": {
+            "zh-Hant": "他們買下一棟破舊的農舍，親手重建。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.diligent.0",
+      "lexemeId": "en.gre.diligent",
+      "definition": "working hard and with care",
+      "definitionTranslations": {
+        "zh-Hant": "勤奮的、認真的"
+      },
+      "note": "Stresses steady care, not just hard work.",
+      "noteTranslations": {
+        "zh-Hant": "強調持續而細心，不只是努力。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdɪlɪdʒənt/",
+      "register": "formal",
+      "collocations": [
+        "a diligent student",
+        "diligent research",
+        "diligent in"
+      ],
+      "examples": [
+        {
+          "text": "Diligent record-keeping saved the firm during the audit.",
+          "translations": {
+            "zh-Hant": "認真的紀錄工作讓公司順利通過稽核。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.discord.0",
+      "lexemeId": "en.gre.discord",
+      "definition": "lack of agreement or harmony",
+      "definitionTranslations": {
+        "zh-Hant": "不和、紛爭"
+      },
+      "note": "In music it means notes that sound unpleasant together.",
+      "noteTranslations": {
+        "zh-Hant": "音樂上指不和諧音。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdɪskɔːrd/",
+      "register": "formal",
+      "collocations": [
+        "marital discord",
+        "sow discord",
+        "family discord"
+      ],
+      "examples": [
+        {
+          "text": "Money was the main source of discord in the family.",
+          "translations": {
+            "zh-Hant": "錢是這個家庭不和的主因。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.discreet.0",
+      "lexemeId": "en.gre.discreet",
+      "definition": "careful not to attract attention or reveal secrets",
+      "definitionTranslations": {
+        "zh-Hant": "謹慎的、低調的"
+      },
+      "note": "Same sound as \"discrete\" (separate).",
+      "noteTranslations": {
+        "zh-Hant": "和 discrete（分離的）同音。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈskriːt/",
+      "register": "formal",
+      "collocations": [
+        "discreet inquiries",
+        "a discreet distance",
+        "be discreet about"
+      ],
+      "examples": [
+        {
+          "text": "He made discreet inquiries about the owner's debts.",
+          "translations": {
+            "zh-Hant": "他低調地打聽屋主的債務。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.discriminate.0",
+      "lexemeId": "en.gre.discriminate",
+      "definition": "to notice or understand the difference between things",
+      "definitionTranslations": {
+        "zh-Hant": "辨別、區分"
+      },
+      "note": "Neutral here; \"discriminate against\" means to treat unfairly.",
+      "noteTranslations": {
+        "zh-Hant": "此義為中性；discriminate against 則是「歧視」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈskrɪmɪneɪt/",
+      "register": "formal",
+      "collocations": [
+        "discriminate between",
+        "discriminate from"
+      ],
+      "examples": [
+        {
+          "text": "Newborns can discriminate between their mother's voice and a stranger's.",
+          "translations": {
+            "zh-Hant": "新生兒能辨別母親和陌生人的聲音。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disenfranchise.0",
+      "lexemeId": "en.gre.disenfranchise",
+      "definition": "to take away someone's right to vote",
+      "definitionTranslations": {
+        "zh-Hant": "剝奪（投票權）"
+      },
+      "note": "Also used more widely of people without power.",
+      "noteTranslations": {
+        "zh-Hant": "也可泛指使人失去權利與地位。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌdɪsɪnˈfræntʃaɪz/",
+      "register": "formal",
+      "collocations": [
+        "be disenfranchised",
+        "disenfranchise voters",
+        "disenfranchised groups"
+      ],
+      "examples": [
+        {
+          "text": "The new ID law could disenfranchise thousands of voters.",
+          "translations": {
+            "zh-Hant": "新的身分證件法可能剝奪數千名選民的投票權。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disheartened.0",
+      "lexemeId": "en.gre.disheartened",
+      "definition": "having lost hope or confidence",
+      "definitionTranslations": {
+        "zh-Hant": "灰心的、氣餒的"
+      },
+      "note": "Followed by \"by\" or \"at\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 by 或 at。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪsˈhɑːrtnd/",
+      "register": "neutral",
+      "collocations": [
+        "feel disheartened",
+        "disheartened by",
+        "deeply disheartened"
+      ],
+      "examples": [
+        {
+          "text": "Don't be disheartened by one bad result.",
+          "translations": {
+            "zh-Hant": "別因為一次不好的結果就灰心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disparate.0",
+      "lexemeId": "en.gre.disparate",
+      "definition": "completely different from each other",
+      "definitionTranslations": {
+        "zh-Hant": "迥異的、截然不同的"
+      },
+      "note": "Usually before a plural noun: \"disparate groups\".",
+      "noteTranslations": {
+        "zh-Hant": "通常放在複數名詞前，例如 disparate groups。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdɪspərət/",
+      "register": "formal",
+      "collocations": [
+        "disparate groups",
+        "disparate elements",
+        "widely disparate"
+      ],
+      "examples": [
+        {
+          "text": "The museum unites disparate objects under one theme.",
+          "translations": {
+            "zh-Hant": "博物館把截然不同的物品統整在同一主題下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dispatch.0",
+      "lexemeId": "en.gre.dispatch",
+      "definition": "speed and efficiency",
+      "definitionTranslations": {
+        "zh-Hant": "迅速、敏捷"
+      },
+      "note": "Only in \"with dispatch\" for this sense.",
+      "noteTranslations": {
+        "zh-Hant": "此義只用於 with dispatch（迅速地）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/dɪˈspætʃ/",
+      "register": "formal",
+      "collocations": [
+        "with dispatch",
+        "act with dispatch"
+      ],
+      "examples": [
+        {
+          "text": "The clerk handled the complaint with dispatch.",
+          "translations": {
+            "zh-Hant": "職員迅速處理了那件投訴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dispatch.1",
+      "lexemeId": "en.gre.dispatch",
+      "definition": "to finish or deal with something quickly",
+      "definitionTranslations": {
+        "zh-Hant": "迅速處理、解決"
+      },
+      "note": "It more often means \"to send\"; it can also mean \"to kill\".",
+      "noteTranslations": {
+        "zh-Hant": "更常見的意思是「派遣」，也可指「殺死」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈspætʃ/",
+      "register": "formal",
+      "collocations": [
+        "dispatch a task",
+        "quickly dispatch",
+        "dispatch an opponent"
+      ],
+      "examples": [
+        {
+          "text": "The champion dispatched her opponent in under an hour.",
+          "translations": {
+            "zh-Hant": "冠軍不到一小時就解決了對手。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.docile.0",
+      "lexemeId": "en.gre.docile",
+      "definition": "quiet and easy to control",
+      "definitionTranslations": {
+        "zh-Hant": "溫順的、聽話的"
+      },
+      "note": "Of animals and people; of people it may seem critical.",
+      "noteTranslations": {
+        "zh-Hant": "可形容動物或人；形容人時可能帶批評。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdɑːsl/",
+      "register": "formal",
+      "collocations": [
+        "a docile animal",
+        "docile and obedient",
+        "a docile child"
+      ],
+      "examples": [
+        {
+          "text": "Despite its size, the horse is remarkably docile.",
+          "translations": {
+            "zh-Hant": "那匹馬體型雖大，卻非常溫順。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dog.0",
+      "lexemeId": "en.gre.dog",
+      "definition": "to follow or trouble someone constantly",
+      "definitionTranslations": {
+        "zh-Hant": "緊跟、不斷困擾"
+      },
+      "note": "Often passive: \"dogged by injury\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動，例如 dogged by injury（受傷不斷）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɔːɡ/",
+      "register": "neutral",
+      "collocations": [
+        "be dogged by",
+        "dogged by bad luck",
+        "dogged by scandal"
+      ],
+      "examples": [
+        {
+          "text": "Her career was dogged by injuries.",
+          "translations": {
+            "zh-Hant": "她的職業生涯一直受傷勢困擾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dupe.0",
+      "lexemeId": "en.gre.dupe",
+      "definition": "to trick someone into believing or doing something",
+      "definitionTranslations": {
+        "zh-Hant": "欺騙、愚弄"
+      },
+      "note": "Pattern: \"be duped into doing\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 be duped into doing。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/duːp/",
+      "register": "formal",
+      "collocations": [
+        "be duped into",
+        "dupe customers",
+        "easily duped"
+      ],
+      "examples": [
+        {
+          "text": "Thousands were duped into investing in a fake company.",
+          "translations": {
+            "zh-Hant": "數千人受騙投資一家假公司。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dupe.1",
+      "lexemeId": "en.gre.dupe",
+      "definition": "a person who is easily tricked",
+      "definitionTranslations": {
+        "zh-Hant": "容易受騙的人"
+      },
+      "note": "Suggests the person was used without realizing it.",
+      "noteTranslations": {
+        "zh-Hant": "暗示被利用卻不自知。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/duːp/",
+      "register": "formal",
+      "collocations": [
+        "an unwitting dupe",
+        "an innocent dupe"
+      ],
+      "examples": [
+        {
+          "text": "The courier was an innocent dupe who knew nothing of the drugs.",
+          "translations": {
+            "zh-Hant": "那名快遞員是不知情的受騙者，對毒品一無所知。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.debonair.0",
+      "lexemeId": "en.gre.debonair",
+      "definition": "(of a man) stylish, charming and confident",
+      "definitionTranslations": {
+        "zh-Hant": "（男子）溫文瀟灑的"
+      },
+      "note": "Slightly old-fashioned.",
+      "noteTranslations": {
+        "zh-Hant": "略帶老派。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdebəˈner/",
+      "register": "formal",
+      "collocations": [
+        "a debonair gentleman",
+        "look debonair"
+      ],
+      "examples": [
+        {
+          "text": "He looked debonair in his white dinner jacket.",
+          "translations": {
+            "zh-Hant": "他穿著白色晚宴外套，風度翩翩。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.decry.0",
+      "lexemeId": "en.gre.decry",
+      "definition": "to criticize something openly and strongly",
+      "definitionTranslations": {
+        "zh-Hant": "公開譴責、抨擊"
+      },
+      "note": "Compare \"descry\" (to catch sight of).",
+      "noteTranslations": {
+        "zh-Hant": "對照 descry（望見）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈkraɪ/",
+      "register": "formal",
+      "collocations": [
+        "decry the lack of",
+        "widely decried",
+        "decry as"
+      ],
+      "examples": [
+        {
+          "text": "Doctors decried the cuts to the ambulance service.",
+          "translations": {
+            "zh-Hant": "醫生們譴責削減救護車服務。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.defray.0",
+      "lexemeId": "en.gre.defray",
+      "definition": "to pay all or part of the cost of something",
+      "definitionTranslations": {
+        "zh-Hant": "支付、分擔（費用）"
+      },
+      "note": "Objects are \"costs\" and \"expenses\".",
+      "noteTranslations": {
+        "zh-Hant": "受詞是 costs、expenses。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈfreɪ/",
+      "register": "formal",
+      "collocations": [
+        "defray the cost of",
+        "defray expenses"
+      ],
+      "examples": [
+        {
+          "text": "A small fee helps defray the cost of printing.",
+          "translations": {
+            "zh-Hant": "小額費用有助分擔印刷成本。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.deign.0",
+      "lexemeId": "en.gre.deign",
+      "definition": "to do something as if one were too important for it",
+      "definitionTranslations": {
+        "zh-Hant": "屈尊、紆尊降貴"
+      },
+      "note": "Pattern: \"deign to do\"; usually ironic.",
+      "noteTranslations": {
+        "zh-Hant": "句型為 deign to do，通常帶反諷。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/deɪn/",
+      "register": "formal",
+      "collocations": [
+        "deign to reply",
+        "not deign to"
+      ],
+      "examples": [
+        {
+          "text": "She did not even deign to answer my letter.",
+          "translations": {
+            "zh-Hant": "她甚至不屑回我的信。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.demonstrative.0",
+      "lexemeId": "en.gre.demonstrative",
+      "definition": "showing feelings, especially affection, openly",
+      "definitionTranslations": {
+        "zh-Hant": "感情外露的"
+      },
+      "note": "In grammar, \"this\" and \"that\" are demonstratives.",
+      "noteTranslations": {
+        "zh-Hant": "文法上指指示詞（this、that）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈmɑːnstrətɪv/",
+      "register": "formal",
+      "collocations": [
+        "openly demonstrative",
+        "a demonstrative family",
+        "not very demonstrative"
+      ],
+      "examples": [
+        {
+          "text": "My father is not demonstrative, but he never misses a game.",
+          "translations": {
+            "zh-Hant": "我爸不善表達感情，但從不錯過任何一場比賽。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.denouement.0",
+      "lexemeId": "en.gre.denouement",
+      "definition": "the end of a story, when everything is explained",
+      "definitionTranslations": {
+        "zh-Hant": "（故事的）結局、收場"
+      },
+      "note": "Comes after the climax.",
+      "noteTranslations": {
+        "zh-Hant": "出現在高潮之後。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌdeɪnuːˈmɑːn/",
+      "register": "formal",
+      "collocations": [
+        "a surprising denouement",
+        "the denouement of"
+      ],
+      "examples": [
+        {
+          "text": "In the denouement, the butler turns out to be the heir.",
+          "translations": {
+            "zh-Hant": "在結局中，管家原來才是繼承人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.derelict.0",
+      "lexemeId": "en.gre.derelict",
+      "definition": "failing to do one's duty; (of a building) abandoned and in bad condition",
+      "definitionTranslations": {
+        "zh-Hant": "怠忽職守的；（建築）荒廢的"
+      },
+      "note": "\"Derelict in one's duty\" is chiefly American.",
+      "noteTranslations": {
+        "zh-Hant": "derelict in one's duty 多為美式用法。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈderəlɪkt/",
+      "register": "formal",
+      "collocations": [
+        "derelict in one's duty",
+        "a derelict building"
+      ],
+      "examples": [
+        {
+          "text": "The inspector was derelict in his duty.",
+          "translations": {
+            "zh-Hant": "那名檢查員怠忽職守。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.desiccated.0",
+      "lexemeId": "en.gre.desiccated",
+      "definition": "dried out; lacking energy or interest",
+      "definitionTranslations": {
+        "zh-Hant": "乾燥脫水的；枯燥無生氣的"
+      },
+      "note": "Note the spelling: one \"s\", double \"c\".",
+      "noteTranslations": {
+        "zh-Hant": "注意拼法：一個 s、兩個 c。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdesɪkeɪtɪd/",
+      "register": "formal",
+      "collocations": [
+        "desiccated coconut",
+        "desiccated leaves",
+        "desiccated prose"
+      ],
+      "examples": [
+        {
+          "text": "His desiccated lectures drained all life from the subject.",
+          "translations": {
+            "zh-Hant": "他枯燥的講課讓這門學科毫無生氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.desideratum.0",
+      "lexemeId": "en.gre.desideratum",
+      "definition": "something that is needed or wanted",
+      "definitionTranslations": {
+        "zh-Hant": "迫切需要之物"
+      },
+      "note": "Plural \"desiderata\"; academic.",
+      "noteTranslations": {
+        "zh-Hant": "複數為 desiderata，學術用語。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/dɪˌzɪdəˈrɑːtəm/",
+      "register": "formal",
+      "collocations": [
+        "a key desideratum",
+        "the chief desideratum"
+      ],
+      "examples": [
+        {
+          "text": "For a long hike, a light tent is the chief desideratum.",
+          "translations": {
+            "zh-Hant": "長途健行最需要的是輕便的帳篷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.despot.0",
+      "lexemeId": "en.gre.despot",
+      "definition": "a ruler with total power who uses it cruelly",
+      "definitionTranslations": {
+        "zh-Hant": "暴君、專制君主"
+      },
+      "note": "The adjective is \"despotic\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 despotic。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdespət/",
+      "register": "formal",
+      "collocations": [
+        "a cruel despot",
+        "an enlightened despot"
+      ],
+      "examples": [
+        {
+          "text": "The despot jailed anyone who laughed at him.",
+          "translations": {
+            "zh-Hant": "那個暴君把嘲笑他的人都關進牢裡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.diatribe.0",
+      "lexemeId": "en.gre.diatribe",
+      "definition": "a long and bitter attack in speech or writing",
+      "definitionTranslations": {
+        "zh-Hant": "激烈的長篇抨擊"
+      },
+      "note": "Followed by \"against\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 against。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈdaɪətraɪb/",
+      "register": "formal",
+      "collocations": [
+        "a diatribe against",
+        "launch into a diatribe"
+      ],
+      "examples": [
+        {
+          "text": "The letter was a six-page diatribe against his landlord.",
+          "translations": {
+            "zh-Hant": "那封信長達六頁，全在痛罵房東。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.diminutive.0",
+      "lexemeId": "en.gre.diminutive",
+      "definition": "a word formed to show that something is small or dear",
+      "definitionTranslations": {
+        "zh-Hant": "指小詞、暱稱"
+      },
+      "note": "Example: \"booklet\" from \"book\".",
+      "noteTranslations": {
+        "zh-Hant": "例如由 book 構成的 booklet。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/dɪˈmɪnjətɪv/",
+      "register": "formal",
+      "collocations": [
+        "a diminutive of",
+        "a diminutive form"
+      ],
+      "examples": [
+        {
+          "text": "\"Kitty\" is a diminutive of \"Katherine\".",
+          "translations": {
+            "zh-Hant": "Kitty 是 Katherine 的暱稱。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.diminutive.1",
+      "lexemeId": "en.gre.diminutive",
+      "definition": "very small",
+      "definitionTranslations": {
+        "zh-Hant": "極小的、矮小的"
+      },
+      "note": "Often of people; note the spelling \"dimin-\".",
+      "noteTranslations": {
+        "zh-Hant": "常形容人；注意拼法為 dimin-。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈmɪnjətɪv/",
+      "register": "formal",
+      "collocations": [
+        "a diminutive figure",
+        "diminutive in stature"
+      ],
+      "examples": [
+        {
+          "text": "The diminutive gymnast was the strongest on the team.",
+          "translations": {
+            "zh-Hant": "那位嬌小的體操選手是隊上最強壯的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disabuse.0",
+      "lexemeId": "en.gre.disabuse",
+      "definition": "to show someone that their belief is wrong",
+      "definitionTranslations": {
+        "zh-Hant": "使醒悟、糾正錯誤觀念"
+      },
+      "note": "Pattern: \"disabuse someone of the notion\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 disabuse someone of the notion。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌdɪsəˈbjuːz/",
+      "register": "formal",
+      "collocations": [
+        "disabuse someone of",
+        "disabuse of the notion"
+      ],
+      "examples": [
+        {
+          "text": "Let me disabuse you of the idea that this will be easy.",
+          "translations": {
+            "zh-Hant": "讓我糾正你一下，這可不會輕鬆。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.discursive.0",
+      "lexemeId": "en.gre.discursive",
+      "definition": "moving from one subject to another without order",
+      "definitionTranslations": {
+        "zh-Hant": "離題的、東拉西扯的"
+      },
+      "note": "In academic use it can also mean \"relating to discourse\".",
+      "noteTranslations": {
+        "zh-Hant": "學術上也可指「論述的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/dɪˈskɜːrsɪv/",
+      "register": "formal",
+      "collocations": [
+        "a discursive style",
+        "a discursive essay"
+      ],
+      "examples": [
+        {
+          "text": "His discursive letters wander from politics to gardening.",
+          "translations": {
+            "zh-Hant": "他的信東拉西扯，從政治談到園藝。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.disingenuous.0",
+      "lexemeId": "en.gre.disingenuous",
+      "definition": "not sincere; pretending to know less than one does",
+      "definitionTranslations": {
+        "zh-Hant": "不真誠的、裝糊塗的"
+      },
+      "note": "Milder than \"lying\".",
+      "noteTranslations": {
+        "zh-Hant": "比直指說謊委婉。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌdɪsɪnˈdʒenjuəs/",
+      "register": "formal",
+      "collocations": [
+        "it is disingenuous to",
+        "a disingenuous claim",
+        "slightly disingenuous"
+      ],
+      "examples": [
+        {
+          "text": "It is disingenuous to claim that you never saw the warning.",
+          "translations": {
+            "zh-Hant": "聲稱從沒看到警告，實在是裝糊塗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dispensation.0",
+      "lexemeId": "en.gre.dispensation",
+      "definition": "special permission to ignore a rule",
+      "definitionTranslations": {
+        "zh-Hant": "特許、豁免"
+      },
+      "note": "Often religious or official.",
+      "noteTranslations": {
+        "zh-Hant": "常見於宗教或官方語境。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌdɪspenˈseɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "special dispensation",
+        "grant a dispensation",
+        "dispensation from"
+      ],
+      "examples": [
+        {
+          "text": "She was given special dispensation to take the exam early.",
+          "translations": {
+            "zh-Hant": "她獲得特許，可以提早考試。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dissemble.0",
+      "lexemeId": "en.gre.dissemble",
+      "definition": "to hide one's real feelings or intentions",
+      "definitionTranslations": {
+        "zh-Hant": "掩飾、隱瞞真意"
+      },
+      "note": "Compare \"disassemble\" (to take apart).",
+      "noteTranslations": {
+        "zh-Hant": "對照 disassemble（拆解）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈsembl/",
+      "register": "formal",
+      "collocations": [
+        "dissemble one's feelings",
+        "try to dissemble"
+      ],
+      "examples": [
+        {
+          "text": "He is too honest to dissemble.",
+          "translations": {
+            "zh-Hant": "他太老實，不會掩飾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dissipate.0",
+      "lexemeId": "en.gre.dissipate",
+      "definition": "to waste money or energy foolishly",
+      "definitionTranslations": {
+        "zh-Hant": "揮霍、浪費"
+      },
+      "note": "The adjective \"dissipated\" describes an immoral life.",
+      "noteTranslations": {
+        "zh-Hant": "形容詞 dissipated 指放蕩的。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdɪsɪpeɪt/",
+      "register": "formal",
+      "collocations": [
+        "dissipate one's fortune",
+        "dissipate one's energy"
+      ],
+      "examples": [
+        {
+          "text": "He dissipated his fortune on horses and wine.",
+          "translations": {
+            "zh-Hant": "他把財產揮霍在賽馬和酒上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dissipate.1",
+      "lexemeId": "en.gre.dissipate",
+      "definition": "to disappear gradually, or make something do so",
+      "definitionTranslations": {
+        "zh-Hant": "（使）消散"
+      },
+      "note": "Of fog, heat, anger and crowds.",
+      "noteTranslations": {
+        "zh-Hant": "用於霧、熱、怒氣或人群。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdɪsɪpeɪt/",
+      "register": "formal",
+      "collocations": [
+        "fog dissipates",
+        "tension dissipated",
+        "dissipate heat"
+      ],
+      "examples": [
+        {
+          "text": "By noon the fog had dissipated.",
+          "translations": {
+            "zh-Hant": "到了中午，霧已經散去。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dissolution.0",
+      "lexemeId": "en.gre.dissolution",
+      "definition": "the formal ending of something; an immoral way of life",
+      "definitionTranslations": {
+        "zh-Hant": "解散；放蕩的生活"
+      },
+      "note": "The first sense is commoner; the adjective \"dissolute\" fits the second.",
+      "noteTranslations": {
+        "zh-Hant": "第一義較常見；形容詞 dissolute 對應第二義。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌdɪsəˈluːʃn/",
+      "register": "formal",
+      "collocations": [
+        "the dissolution of parliament",
+        "a life of dissolution",
+        "the dissolution of a marriage"
+      ],
+      "examples": [
+        {
+          "text": "He drank heavily and sank into a life of dissolution.",
+          "translations": {
+            "zh-Hant": "他酗酒成性，陷入放蕩的生活。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.doleful.0",
+      "lexemeId": "en.gre.doleful",
+      "definition": "very sad",
+      "definitionTranslations": {
+        "zh-Hant": "悲傷的、愁眉苦臉的"
+      },
+      "note": "Often of faces, voices and music.",
+      "noteTranslations": {
+        "zh-Hant": "常形容神情、聲音或音樂。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdoʊlfl/",
+      "register": "formal",
+      "collocations": [
+        "a doleful expression",
+        "a doleful tune",
+        "doleful eyes"
+      ],
+      "examples": [
+        {
+          "text": "The dog watched us eat with doleful eyes.",
+          "translations": {
+            "zh-Hant": "那隻狗用哀怨的眼神看著我們吃飯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dolorous.0",
+      "lexemeId": "en.gre.dolorous",
+      "definition": "causing or showing great sadness",
+      "definitionTranslations": {
+        "zh-Hant": "悲痛的"
+      },
+      "note": "Literary; stronger than \"doleful\".",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，比 doleful 強烈。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdoʊlərəs/",
+      "register": "formal",
+      "collocations": [
+        "a dolorous song",
+        "a dolorous cry"
+      ],
+      "examples": [
+        {
+          "text": "A dolorous melody drifted from the church.",
+          "translations": {
+            "zh-Hant": "教堂傳來悲痛的旋律。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.doughty.0",
+      "lexemeId": "en.gre.doughty",
+      "definition": "brave and determined",
+      "definitionTranslations": {
+        "zh-Hant": "勇敢堅毅的"
+      },
+      "note": "Old-fashioned or humorous; rhymes with \"outie\".",
+      "noteTranslations": {
+        "zh-Hant": "老派或帶幽默；讀音如 /ˈdaʊti/。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈdaʊti/",
+      "register": "formal",
+      "collocations": [
+        "a doughty fighter",
+        "a doughty opponent"
+      ],
+      "examples": [
+        {
+          "text": "The doughty widow fought the council and won.",
+          "translations": {
+            "zh-Hant": "那位剛毅的寡婦和議會抗爭並獲勝。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.dovetail.0",
+      "lexemeId": "en.gre.dovetail",
+      "definition": "to fit together perfectly",
+      "definitionTranslations": {
+        "zh-Hant": "吻合、緊密配合"
+      },
+      "note": "Followed by \"with\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 with。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈdʌvteɪl/",
+      "register": "formal",
+      "collocations": [
+        "dovetail with",
+        "dovetail neatly"
+      ],
+      "examples": [
+        {
+          "text": "Her plans dovetail neatly with ours.",
+          "translations": {
+            "zh-Hant": "她的計畫和我們的完美配合。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.duplicity.0",
+      "lexemeId": "en.gre.duplicity",
+      "definition": "dishonest behavior meant to deceive",
+      "definitionTranslations": {
+        "zh-Hant": "口是心非、表裡不一"
+      },
+      "note": "The adjective is \"duplicitous\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 duplicitous。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/duːˈplɪsəti/",
+      "register": "formal",
+      "collocations": [
+        "accuse someone of duplicity",
+        "the duplicity of"
+      ],
+      "examples": [
+        {
+          "text": "His duplicity came to light when the two clients met.",
+          "translations": {
+            "zh-Hant": "兩名客戶碰面後，他的兩面手法就曝光了。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

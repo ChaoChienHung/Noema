@@ -1,0 +1,1024 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.631b0d50a032cf",
+      "lang": "en",
+      "form": "upbraid",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古英文 upbregdan（提出來責備）：up（向上）+ bregdan（揮、編）。"
+    },
+    {
+      "id": "en.notes.cd0f0e6603f094",
+      "lang": "en",
+      "form": "unscrupulous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "un-（沒有）+ 拉丁文 scrupulus（小尖石，引申為良心不安）+ -ous。"
+    },
+    {
+      "id": "en.gre.undermine",
+      "lang": "en",
+      "form": "undermine",
+      "etymology": "under（在下）+ mine（挖掘），原指挖空城牆地基。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.underscore",
+      "lang": "en",
+      "form": "underscore",
+      "etymology": "under（在下）+ score（劃線）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unequivocal",
+      "lang": "en",
+      "form": "unequivocal",
+      "etymology": "un-（不）+ equivocal（模稜兩可的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.uncanny",
+      "lang": "en",
+      "form": "uncanny",
+      "etymology": "un-（不）+ 蘇格蘭語 canny（安全的、熟悉的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.uncompromising",
+      "lang": "en",
+      "form": "uncompromising",
+      "etymology": "un-（不）+ compromise（妥協）+ -ing。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unconscionable",
+      "lang": "en",
+      "form": "unconscionable",
+      "etymology": "un-（不）+ conscience（良心）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.underwrite",
+      "lang": "en",
+      "form": "underwrite",
+      "etymology": "under（在下）+ write（寫），即「在文件底下簽名擔保」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unnerve",
+      "lang": "en",
+      "form": "unnerve",
+      "etymology": "un-（奪去）+ nerve（膽量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unprecedented",
+      "lang": "en",
+      "form": "unprecedented",
+      "etymology": "un-（無）+ precedent（先例）+ -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unruly",
+      "lang": "en",
+      "form": "unruly",
+      "etymology": "un-（不）+ rule（規則）+ -ly。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unseemly",
+      "lang": "en",
+      "form": "unseemly",
+      "etymology": "un-（不）+ seemly（得體的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.urbane",
+      "lang": "en",
+      "form": "urbane",
+      "etymology": "拉丁文 urbs（城市）→ urbanus（城市的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.umbrage",
+      "lang": "en",
+      "form": "umbrage",
+      "etymology": "拉丁文 umbra（陰影）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unassailable",
+      "lang": "en",
+      "form": "unassailable",
+      "etymology": "un-（不）+ assail（攻擊）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unflappable",
+      "lang": "en",
+      "form": "unflappable",
+      "etymology": "un-（不）+ flap（慌亂）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unforthcoming",
+      "lang": "en",
+      "form": "unforthcoming",
+      "etymology": "un-（不）+ forthcoming（樂於提供資訊的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unimpeachable",
+      "lang": "en",
+      "form": "unimpeachable",
+      "etymology": "un-（不）+ impeach（彈劾、質疑）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unprepossessing",
+      "lang": "en",
+      "form": "unprepossessing",
+      "etymology": "un-（不）+ prepossessing（討人喜歡的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unpropitious",
+      "lang": "en",
+      "form": "unpropitious",
+      "etymology": "un-（不）+ propitious（有利的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unstinting",
+      "lang": "en",
+      "form": "unstinting",
+      "etymology": "un-（不）+ stint（吝惜）+ -ing。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.untenable",
+      "lang": "en",
+      "form": "untenable",
+      "etymology": "un-（不）+ 拉丁文 tenere（守住）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.untoward",
+      "lang": "en",
+      "form": "untoward",
+      "etymology": "un-（不）+ toward（舊義：順利的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.untrammeled",
+      "lang": "en",
+      "form": "untrammeled",
+      "etymology": "un-（無）+ trammel（束縛）← 拉丁文 tres macula（三層網）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.unviable",
+      "lang": "en",
+      "form": "unviable",
+      "etymology": "un-（不）+ viable（可行的）← 拉丁文 vita（生命）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.631b0d50a032cf.0",
+      "lexemeId": "en.notes.631b0d50a032cf",
+      "definition": "to forcefully or angrily tell someone they should not have done a particular thing and criticize them for having done it",
+      "definitionTranslations": {
+        "zh-Hant": "憤怒而強烈地責備某人不該做某事"
+      },
+      "note": "Usually spoken face to face; the pattern is \"upbraid someone for something\".",
+      "noteTranslations": {
+        "zh-Hant": "通常是當面責罵，句型為 upbraid someone for something。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌʌpˈbreɪd/",
+      "register": "formal",
+      "collocations": [
+        "upbraid someone for",
+        "be sharply upbraided",
+        "upbraid one's children"
+      ],
+      "examples": [
+        {
+          "text": "Bob took a risk walking into the \"Students Barbershop\"—in the end he had to upbraid the apparently drunk barber for giving him an uneven bowl cut.",
+          "translations": {
+            "zh-Hant": "鮑伯冒險走進「學生理髮店」，結果不得不痛罵那個顯然喝醉、把他剪成歪斜西瓜皮的理髮師。"
+          }
+        },
+        {
+          "text": "In newspaper articles she consistently upbraided those in authority who overstepped their limits.",
+          "translations": {
+            "zh-Hant": "她在報紙文章中不斷抨擊那些越權的當權者。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.cd0f0e6603f094.0",
+      "lexemeId": "en.notes.cd0f0e6603f094",
+      "definition": "behaving in a way that is dishonest or unfair in order to get what you want",
+      "definitionTranslations": {
+        "zh-Hant": "不擇手段的、為達目的而不誠實或不公平的"
+      },
+      "note": "Strongly disapproving; common with business people, landlords and politicians.",
+      "noteTranslations": {
+        "zh-Hant": "貶義很重，常形容商人、房東或政客。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈskruːpjələs/",
+      "register": "formal",
+      "collocations": [
+        "unscrupulous companies",
+        "unscrupulous landlords",
+        "unscrupulous methods"
+      ],
+      "examples": [
+        {
+          "text": "In the courtroom, the lawyer was unscrupulous, using every manner of deceit and manipulation to secure a victory for himself.",
+          "translations": {
+            "zh-Hant": "那名律師在法庭上不擇手段，用盡各種欺騙與操弄來為自己贏得勝訴。"
+          }
+        },
+        {
+          "text": "Many unscrupulous companies haven't hesitated to imitate the shape of the bottle and the label.",
+          "translations": {
+            "zh-Hant": "許多不肖廠商毫不猶豫地仿造瓶身與標籤。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.undermine.0",
+      "lexemeId": "en.gre.undermine",
+      "definition": "to make something weaker, especially gradually or secretly",
+      "definitionTranslations": {
+        "zh-Hant": "逐漸削弱、暗中破壞"
+      },
+      "note": "Objects are usually abstract: authority, trust, confidence.",
+      "noteTranslations": {
+        "zh-Hant": "受詞多為抽象事物，例如 authority、trust、confidence。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌʌndərˈmaɪn/",
+      "register": "neutral",
+      "collocations": [
+        "undermine confidence",
+        "undermine authority",
+        "undermine trust"
+      ],
+      "examples": [
+        {
+          "text": "Constant criticism undermined her confidence.",
+          "translations": {
+            "zh-Hant": "不斷的批評逐漸削弱了她的自信。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.underscore.0",
+      "lexemeId": "en.gre.underscore",
+      "definition": "to emphasize something or show that it is important",
+      "definitionTranslations": {
+        "zh-Hant": "強調、突顯"
+      },
+      "note": "\"Underline\" is the usual British choice.",
+      "noteTranslations": {
+        "zh-Hant": "英式英語較常用 underline。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌʌndərˈskɔːr/",
+      "register": "formal",
+      "collocations": [
+        "underscore the importance of",
+        "underscore the need for",
+        "underscore the fact that"
+      ],
+      "examples": [
+        {
+          "text": "The accident underscores the need for better lighting.",
+          "translations": {
+            "zh-Hant": "這起事故突顯了改善照明的必要。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unequivocal.0",
+      "lexemeId": "en.gre.unequivocal",
+      "definition": "completely clear, with no doubt about the meaning",
+      "definitionTranslations": {
+        "zh-Hant": "明確的、毫不含糊的"
+      },
+      "note": "Common with \"answer\", \"support\" and \"evidence\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 answer、support、evidence。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌʌnɪˈkwɪvəkl/",
+      "register": "formal",
+      "collocations": [
+        "an unequivocal answer",
+        "unequivocal support",
+        "unequivocal evidence"
+      ],
+      "examples": [
+        {
+          "text": "Her answer was an unequivocal no.",
+          "translations": {
+            "zh-Hant": "她的回答是明確的「不」。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.uncanny.0",
+      "lexemeId": "en.gre.uncanny",
+      "definition": "strange and difficult to explain",
+      "definitionTranslations": {
+        "zh-Hant": "離奇的、不可思議的"
+      },
+      "note": "Common with \"resemblance\" and \"ability\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 resemblance、ability。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈkæni/",
+      "register": "neutral",
+      "collocations": [
+        "an uncanny resemblance",
+        "an uncanny ability to",
+        "an uncanny feeling"
+      ],
+      "examples": [
+        {
+          "text": "She bears an uncanny resemblance to the queen.",
+          "translations": {
+            "zh-Hant": "她和女王有著驚人的相似之處。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.uncompromising.0",
+      "lexemeId": "en.gre.uncompromising",
+      "definition": "refusing to change one's ideas or standards",
+      "definitionTranslations": {
+        "zh-Hant": "不妥協的、堅決的"
+      },
+      "note": "Can be admiring or critical.",
+      "noteTranslations": {
+        "zh-Hant": "褒貶皆可。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈkɑːmprəmaɪzɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "an uncompromising stance",
+        "uncompromising standards",
+        "uncompromising in"
+      ],
+      "examples": [
+        {
+          "text": "She is uncompromising about food safety.",
+          "translations": {
+            "zh-Hant": "她對食品安全絕不妥協。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unconscionable.0",
+      "lexemeId": "en.gre.unconscionable",
+      "definition": "morally wrong or far beyond what is reasonable",
+      "definitionTranslations": {
+        "zh-Hant": "昧著良心的、過分的"
+      },
+      "note": "In law, an \"unconscionable contract\" is grossly unfair.",
+      "noteTranslations": {
+        "zh-Hant": "法律上 unconscionable contract 指顯失公平的契約。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈkɑːnʃənəbl/",
+      "register": "formal",
+      "collocations": [
+        "it is unconscionable that",
+        "unconscionable delay",
+        "unconscionable behavior"
+      ],
+      "examples": [
+        {
+          "text": "It is unconscionable to charge the sick such prices.",
+          "translations": {
+            "zh-Hant": "向病人收這種價錢簡直沒良心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.underwrite.0",
+      "lexemeId": "en.gre.underwrite",
+      "definition": "to support something by agreeing to pay its costs",
+      "definitionTranslations": {
+        "zh-Hant": "資助、承擔費用"
+      },
+      "note": "In finance it also means to insure or guarantee shares.",
+      "noteTranslations": {
+        "zh-Hant": "金融上也指承保或承銷。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌʌndərˈraɪt/",
+      "register": "formal",
+      "collocations": [
+        "underwrite the cost of",
+        "underwrite a project",
+        "be underwritten by"
+      ],
+      "examples": [
+        {
+          "text": "A local bank underwrote the cost of the festival.",
+          "translations": {
+            "zh-Hant": "當地一家銀行贊助了藝術節的費用。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unnerve.0",
+      "lexemeId": "en.gre.unnerve",
+      "definition": "to make someone lose confidence or feel nervous",
+      "definitionTranslations": {
+        "zh-Hant": "使膽怯、使不安"
+      },
+      "note": "Often \"unnerving\".",
+      "noteTranslations": {
+        "zh-Hant": "常見形容詞 unnerving。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌʌnˈnɜːrv/",
+      "register": "neutral",
+      "collocations": [
+        "be unnerved by",
+        "an unnerving silence"
+      ],
+      "examples": [
+        {
+          "text": "The long silence on the phone unnerved him.",
+          "translations": {
+            "zh-Hant": "電話裡長時間的沉默讓他心慌。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unprecedented.0",
+      "lexemeId": "en.gre.unprecedented",
+      "definition": "never having happened before",
+      "definitionTranslations": {
+        "zh-Hant": "史無前例的、空前的"
+      },
+      "note": "An absolute word; avoid \"very unprecedented\".",
+      "noteTranslations": {
+        "zh-Hant": "屬絕對概念，不說 very unprecedented。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈpresɪdentɪd/",
+      "register": "formal",
+      "collocations": [
+        "on an unprecedented scale",
+        "unprecedented growth",
+        "an unprecedented move"
+      ],
+      "examples": [
+        {
+          "text": "The city faced flooding on an unprecedented scale.",
+          "translations": {
+            "zh-Hant": "該市面臨規模空前的水災。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unruly.0",
+      "lexemeId": "en.gre.unruly",
+      "definition": "difficult to control",
+      "definitionTranslations": {
+        "zh-Hant": "難以管束的、不守規矩的"
+      },
+      "note": "Of children, crowds and hair.",
+      "noteTranslations": {
+        "zh-Hant": "可形容孩子、群眾或頭髮。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈruːli/",
+      "register": "neutral",
+      "collocations": [
+        "unruly children",
+        "an unruly crowd",
+        "unruly hair"
+      ],
+      "examples": [
+        {
+          "text": "Two teachers struggled with thirty unruly children.",
+          "translations": {
+            "zh-Hant": "兩名老師費力地應付三十個不守規矩的孩子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unseemly.0",
+      "lexemeId": "en.gre.unseemly",
+      "definition": "not polite or suitable for the situation",
+      "definitionTranslations": {
+        "zh-Hant": "不得體的、不合宜的"
+      },
+      "note": "Of behavior: \"unseemly haste\".",
+      "noteTranslations": {
+        "zh-Hant": "形容行為，例如 unseemly haste。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈsiːmli/",
+      "register": "formal",
+      "collocations": [
+        "unseemly behavior",
+        "unseemly haste",
+        "an unseemly squabble"
+      ],
+      "examples": [
+        {
+          "text": "The heirs began an unseemly squabble at the funeral.",
+          "translations": {
+            "zh-Hant": "繼承人在喪禮上就開始難看地爭吵。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.urbane.0",
+      "lexemeId": "en.gre.urbane",
+      "definition": "polite, confident and sophisticated",
+      "definitionTranslations": {
+        "zh-Hant": "溫文儒雅的、有教養的"
+      },
+      "note": "Usually of men; compare \"urban\" (of a city).",
+      "noteTranslations": {
+        "zh-Hant": "多形容男性；對照 urban（都市的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɜːrˈbeɪn/",
+      "register": "formal",
+      "collocations": [
+        "an urbane gentleman",
+        "urbane wit",
+        "urbane charm"
+      ],
+      "examples": [
+        {
+          "text": "The urbane diplomat put everyone at ease.",
+          "translations": {
+            "zh-Hant": "那位儒雅的外交官讓大家都很自在。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.umbrage.0",
+      "lexemeId": "en.gre.umbrage",
+      "definition": "a feeling of being offended",
+      "definitionTranslations": {
+        "zh-Hant": "不悅、生氣"
+      },
+      "note": "Used only in \"take umbrage at\".",
+      "noteTranslations": {
+        "zh-Hant": "只用於 take umbrage at。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈʌmbrɪdʒ/",
+      "register": "formal",
+      "collocations": [
+        "take umbrage at"
+      ],
+      "examples": [
+        {
+          "text": "He took umbrage at the suggestion that he was too old.",
+          "translations": {
+            "zh-Hant": "有人暗示他太老，讓他很不高興。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unassailable.0",
+      "lexemeId": "en.gre.unassailable",
+      "definition": "impossible to attack, defeat or doubt",
+      "definitionTranslations": {
+        "zh-Hant": "無懈可擊的、不可動搖的"
+      },
+      "note": "Of leads, positions and arguments.",
+      "noteTranslations": {
+        "zh-Hant": "形容領先、地位或論點。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌʌnəˈseɪləbl/",
+      "register": "formal",
+      "collocations": [
+        "an unassailable lead",
+        "an unassailable position",
+        "unassailable logic"
+      ],
+      "examples": [
+        {
+          "text": "With two races left, she had an unassailable lead.",
+          "translations": {
+            "zh-Hant": "只剩兩場比賽，她的領先已無法撼動。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unflappable.0",
+      "lexemeId": "en.gre.unflappable",
+      "definition": "always calm in difficult situations",
+      "definitionTranslations": {
+        "zh-Hant": "處變不驚的"
+      },
+      "note": "Approving.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈflæpəbl/",
+      "register": "informal",
+      "collocations": [
+        "an unflappable manner",
+        "calm and unflappable"
+      ],
+      "examples": [
+        {
+          "text": "Our unflappable guide led us out of the storm.",
+          "translations": {
+            "zh-Hant": "我們處變不驚的嚮導帶我們走出暴風雨。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unforthcoming.0",
+      "lexemeId": "en.gre.unforthcoming",
+      "definition": "not willing to give information",
+      "definitionTranslations": {
+        "zh-Hant": "不願透露的"
+      },
+      "note": "Followed by \"about\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 about。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌʌnfɔːrθˈkʌmɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "unforthcoming about",
+        "remain unforthcoming"
+      ],
+      "examples": [
+        {
+          "text": "The airline was unforthcoming about the cause of the delay.",
+          "translations": {
+            "zh-Hant": "航空公司不願透露延誤的原因。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unimpeachable.0",
+      "lexemeId": "en.gre.unimpeachable",
+      "definition": "completely honest and reliable",
+      "definitionTranslations": {
+        "zh-Hant": "無可指摘的、完全可信的"
+      },
+      "note": "Of sources, character and integrity.",
+      "noteTranslations": {
+        "zh-Hant": "形容消息來源、品格或操守。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌʌnɪmˈpiːtʃəbl/",
+      "register": "formal",
+      "collocations": [
+        "an unimpeachable source",
+        "unimpeachable integrity",
+        "unimpeachable evidence"
+      ],
+      "examples": [
+        {
+          "text": "The story came from an unimpeachable source.",
+          "translations": {
+            "zh-Hant": "這則消息來自完全可靠的來源。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unprepossessing.0",
+      "lexemeId": "en.gre.unprepossessing",
+      "definition": "not attractive or noticeable at first sight",
+      "definitionTranslations": {
+        "zh-Hant": "不起眼的、其貌不揚的"
+      },
+      "note": "Often contrasted with hidden quality.",
+      "noteTranslations": {
+        "zh-Hant": "常和內在的優點對比。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌʌnˌpriːpəˈzesɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "an unprepossessing appearance",
+        "an unprepossessing building"
+      ],
+      "examples": [
+        {
+          "text": "The best noodles in town are sold in an unprepossessing alley shop.",
+          "translations": {
+            "zh-Hant": "鎮上最好吃的麵在一家不起眼的巷弄小店裡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unpropitious.0",
+      "lexemeId": "en.gre.unpropitious",
+      "definition": "not likely to lead to success",
+      "definitionTranslations": {
+        "zh-Hant": "不利的、不吉的"
+      },
+      "note": "Of moments and circumstances.",
+      "noteTranslations": {
+        "zh-Hant": "形容時機或情況。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌʌnprəˈpɪʃəs/",
+      "register": "formal",
+      "collocations": [
+        "an unpropitious start",
+        "unpropitious circumstances"
+      ],
+      "examples": [
+        {
+          "text": "They opened the shop at an unpropitious time.",
+          "translations": {
+            "zh-Hant": "他們在不利的時機開店。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unstinting.0",
+      "lexemeId": "en.gre.unstinting",
+      "definition": "given generously, without limit",
+      "definitionTranslations": {
+        "zh-Hant": "慷慨的、毫不吝惜的"
+      },
+      "note": "Of support, praise and effort.",
+      "noteTranslations": {
+        "zh-Hant": "形容支持、讚美或努力。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈstɪntɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "unstinting support",
+        "unstinting praise",
+        "unstinting in"
+      ],
+      "examples": [
+        {
+          "text": "She thanked her parents for their unstinting support.",
+          "translations": {
+            "zh-Hant": "她感謝父母毫無保留的支持。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.untenable.0",
+      "lexemeId": "en.gre.untenable",
+      "definition": "impossible to defend or continue",
+      "definitionTranslations": {
+        "zh-Hant": "站不住腳的、難以維持的"
+      },
+      "note": "Of positions, theories and situations.",
+      "noteTranslations": {
+        "zh-Hant": "形容立場、理論或處境。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈtenəbl/",
+      "register": "formal",
+      "collocations": [
+        "an untenable position",
+        "become untenable",
+        "an untenable theory"
+      ],
+      "examples": [
+        {
+          "text": "The scandal made the minister's position untenable.",
+          "translations": {
+            "zh-Hant": "醜聞讓部長的職位難以保住。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.untoward.0",
+      "lexemeId": "en.gre.untoward",
+      "definition": "unexpected and unpleasant or improper",
+      "definitionTranslations": {
+        "zh-Hant": "意外的、不當的"
+      },
+      "note": "Usually negative: \"nothing untoward\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於否定 nothing untoward。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈtɔːrd/",
+      "register": "formal",
+      "collocations": [
+        "nothing untoward",
+        "an untoward incident",
+        "untoward effects"
+      ],
+      "examples": [
+        {
+          "text": "The guard noticed nothing untoward that night.",
+          "translations": {
+            "zh-Hant": "警衛那晚沒發現任何異狀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.untrammeled.0",
+      "lexemeId": "en.gre.untrammeled",
+      "definition": "not limited by rules or restrictions",
+      "definitionTranslations": {
+        "zh-Hant": "不受拘束的、自由的"
+      },
+      "note": "British spelling: \"untrammelled\".",
+      "noteTranslations": {
+        "zh-Hant": "英式拼作 untrammelled。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈtræmld/",
+      "register": "formal",
+      "collocations": [
+        "untrammeled freedom",
+        "untrammeled by",
+        "untrammeled power"
+      ],
+      "examples": [
+        {
+          "text": "She wanted a life untrammeled by schedules.",
+          "translations": {
+            "zh-Hant": "她想要不受行程束縛的生活。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.unviable.0",
+      "lexemeId": "en.gre.unviable",
+      "definition": "not able to succeed or continue",
+      "definitionTranslations": {
+        "zh-Hant": "不可行的、無法存續的"
+      },
+      "note": "Also \"inviable\" (mostly biology) and \"nonviable\".",
+      "noteTranslations": {
+        "zh-Hant": "也作 inviable（多用於生物學）、nonviable。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ʌnˈvaɪəbl/",
+      "register": "formal",
+      "collocations": [
+        "financially unviable",
+        "economically unviable"
+      ],
+      "examples": [
+        {
+          "text": "High rents made the bookshop financially unviable.",
+          "translations": {
+            "zh-Hant": "高昂的租金讓那家書店財務上難以為繼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

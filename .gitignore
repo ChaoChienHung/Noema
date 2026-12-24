@@ -15,3 +15,8 @@ coverage/
 
 # 本機 Agent 與工具設定
 .claude/
+
+# 單字表與內建包名單：來源字表的授權確認前只留在本機（GRE 除外）
+/wordlists/
+/content/packs/*
+!/content/packs/gre.json

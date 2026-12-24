@@ -264,8 +264,30 @@ export function adoptPlaceholders(content: ContentData): { content: ContentData;
     if (target.length !== 1) continue
     moves.set(own[0].id, target[0].id)
   }
-  if (!moves.size) return { content, adopted: 0 }
-  return { content: repoint(content, moves), adopted: moves.size }
+  const settled = dropSettled(content, registered, sensesOf)
+  if (!moves.size) return { content: settled, adopted: 0 }
+  return { content: repoint(settled, moves), adopted: moves.size }
+}
+
+/**
+ * 「待確認」已經有答案的關係拿掉：同一張卡已經用同一種關係接到那個詞的某個意思
+ * （從內建擴充包加入多義詞時，字庫知道要接哪一個），就不用再問。
+ */
+function dropSettled(content: ContentData, registered: ReadonlyMap<string, Lexeme[]>, sensesOf: ReadonlyMap<string, Sense[]>): ContentData {
+  const targets = new Map<string, string[]>()
+  for (const l of content.lexemes) {
+    const own = sensesOf.get(l.id) ?? []
+    if (!isUnregistered(l, own)) continue
+    const same = registered.get(`${l.lang}\u0000${formKey(l.form)}`)
+    if (same) targets.set(own[0].id, same.flatMap((x) => (sensesOf.get(x.id) ?? []).map((s) => s.id)))
+  }
+  if (!targets.size) return content
+  const keys = new Set(content.relations.map((r) => relationKey(r.from, r.type, r.to)))
+  const relations = content.relations.filter((r) => {
+    const [pending, own] = targets.has(r.from) ? [r.from, r.to] : [r.to, r.from]
+    return !targets.get(pending)?.some((id) => keys.has(relationKey(own, r.type, id)))
+  })
+  return relations.length === content.relations.length ? content : { ...content, relations }
 }
 
 /** 使用者選了意思：把連到某個未註冊詞的關係改接到 senseId。有給 only 時只接那一條；沒有關係連著時未註冊的詞拿掉。 */

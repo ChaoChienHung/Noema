@@ -1,0 +1,44 @@
+{
+  "lexemes": [
+    {
+      "id": "en.gre.kowtow",
+      "lang": "en",
+      "form": "kowtow",
+      "etymology": "源自中文「叩頭」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.gre.kowtow.0",
+      "lexemeId": "en.gre.kowtow",
+      "definition": "to obey someone too eagerly",
+      "definitionTranslations": {
+        "zh-Hant": "卑躬屈膝、唯命是從"
+      },
+      "note": "Followed by \"to\"; disapproving.",
+      "noteTranslations": {
+        "zh-Hant": "後接 to，帶貶義。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌkaʊˈtaʊ/",
+      "register": "informal",
+      "collocations": [
+        "kowtow to",
+        "refuse to kowtow"
+      ],
+      "examples": [
+        {
+          "text": "She refuses to kowtow to rich donors.",
+          "translations": {
+            "zh-Hant": "她拒絕對有錢的捐款人卑躬屈膝。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

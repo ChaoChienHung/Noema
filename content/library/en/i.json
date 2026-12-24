@@ -1,0 +1,3766 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.0367cabcb3380e",
+      "lang": "en",
+      "form": "ingenuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（內）+ gignere（生）→ ingenuus（天生自由的、坦率的）。"
+    },
+    {
+      "id": "en.notes.17d2c607d6b429",
+      "lang": "en",
+      "form": "incongruous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ congruere（一致）。"
+    },
+    {
+      "id": "en.notes.217bce07b1c5ce",
+      "lang": "en",
+      "form": "ingratiate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（進入）+ gratia（恩惠、好感）。"
+    },
+    {
+      "id": "en.notes.2bc031147f75a9",
+      "lang": "en",
+      "form": "idiosyncrasy",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 idios（自己的）+ syn-（一起）+ krasis（混合），指個人獨特的體質組合。"
+    },
+    {
+      "id": "en.notes.4778a7c9d98e28",
+      "lang": "en",
+      "form": "insolent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ solere（習慣），即「不合慣例的」。"
+    },
+    {
+      "id": "en.notes.4cc03e587a40ee",
+      "lang": "en",
+      "form": "itinerant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 iter（旅程），與 itinerary（行程）同源。"
+    },
+    {
+      "id": "en.notes.6815addd957fb4",
+      "lang": "en",
+      "form": "impudent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ pudere（感到羞恥）。"
+    },
+    {
+      "id": "en.notes.6d164bc9617305",
+      "lang": "en",
+      "form": "iconoclastic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 eikōn（聖像）+ klan（打破），原指反對崇拜聖像者。"
+    },
+    {
+      "id": "en.notes.789f10157df65f",
+      "lang": "en",
+      "form": "intransigent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ transigere（達成協議）。"
+    },
+    {
+      "id": "en.notes.87e87ad1820bfc",
+      "lang": "en",
+      "form": "incorrigible",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ corrigere（糾正）+ -ible（可……的）。"
+    },
+    {
+      "id": "en.notes.90e8905f4951ac",
+      "lang": "en",
+      "form": "inexorable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ exorare（以懇求打動）。"
+    },
+    {
+      "id": "en.notes.9207e62ddd73f7",
+      "lang": "en",
+      "form": "iconoclast",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 eikōn（聖像）+ klan（打破），即「打破聖像的人」。"
+    },
+    {
+      "id": "en.notes.a3a748111699ed",
+      "lang": "en",
+      "form": "implacable",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ placare（安撫）+ -able（可……的）。"
+    },
+    {
+      "id": "en.notes.c370f4e5287e29",
+      "lang": "en",
+      "form": "intimate",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 intimus（最內在的）；動詞則來自 intimare（告知）。"
+    },
+    {
+      "id": "en.notes.e281f391a06a27",
+      "lang": "en",
+      "form": "ignoble",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ gnobilis（高貴、著名）。"
+    },
+    {
+      "id": "en.notes.f0fce54488e68f",
+      "lang": "en",
+      "form": "innocuous",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（不）+ nocere（傷害）。"
+    },
+    {
+      "id": "en.notes.feb760b414238f",
+      "lang": "en",
+      "form": "incisive",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 in-（進入）+ caedere（切）。"
+    },
+    {
+      "id": "en.gre.ignominious",
+      "lang": "en",
+      "form": "ignominious",
+      "etymology": "拉丁文 in-（無）+ nomen（名聲）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.immutable",
+      "lang": "en",
+      "form": "immutable",
+      "etymology": "拉丁文 in-（不）+ mutare（改變）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impartial",
+      "lang": "en",
+      "form": "impartial",
+      "etymology": "im-（不）+ partial（偏袒的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impertinent",
+      "lang": "en",
+      "form": "impertinent",
+      "etymology": "拉丁文 in-（不）+ pertinere（相關），原指「不相干的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.implausible",
+      "lang": "en",
+      "form": "implausible",
+      "etymology": "im-（不）+ 拉丁文 plaudere（鼓掌），原指「不值得贊同的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.imprudent",
+      "lang": "en",
+      "form": "imprudent",
+      "etymology": "im-（不）+ prudent（審慎的）← 拉丁文 providere（預見）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.indecorous",
+      "lang": "en",
+      "form": "indecorous",
+      "etymology": "in-（不）+ decorous（得體的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.indifference",
+      "lang": "en",
+      "form": "indifference",
+      "etymology": "拉丁文 in-（不）+ differre（區別），即「覺得沒有差別」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inimical",
+      "lang": "en",
+      "form": "inimical",
+      "etymology": "拉丁文 in-（不）+ amicus（朋友）→ inimicus（敵人）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inscrutable",
+      "lang": "en",
+      "form": "inscrutable",
+      "etymology": "拉丁文 in-（不）+ scrutari（仔細搜尋）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.insidious",
+      "lang": "en",
+      "form": "insidious",
+      "etymology": "拉丁文 insidiae（埋伏）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.intrepid",
+      "lang": "en",
+      "form": "intrepid",
+      "etymology": "拉丁文 in-（不）+ trepidus（驚慌的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inveterate",
+      "lang": "en",
+      "form": "inveterate",
+      "etymology": "拉丁文 in-（進入）+ vetus（老的），即「因年久而根深蒂固」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.involved",
+      "lang": "en",
+      "form": "involved",
+      "etymology": "拉丁文 in-（入）+ volvere（捲），即「捲在一起的」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.irrevocable",
+      "lang": "en",
+      "form": "irrevocable",
+      "etymology": "拉丁文 in-（不）+ re-（回）+ vocare（呼喚）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.illicit",
+      "lang": "en",
+      "form": "illicit",
+      "etymology": "拉丁文 in-（不）+ licere（被允許）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.immaterial",
+      "lang": "en",
+      "form": "immaterial",
+      "etymology": "im-（不）+ material（重要的、物質的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impeccable",
+      "lang": "en",
+      "form": "impeccable",
+      "etymology": "拉丁文 in-（不）+ peccare（犯罪、犯錯）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impede",
+      "lang": "en",
+      "form": "impede",
+      "etymology": "拉丁文 in-（在內）+ pes（腳），即「絆住腳」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impending",
+      "lang": "en",
+      "form": "impending",
+      "etymology": "拉丁文 in-（在上）+ pendere（懸掛），即「懸在頭上」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impermeable",
+      "lang": "en",
+      "form": "impermeable",
+      "etymology": "拉丁文 in-（不）+ per-（穿過）+ meare（通行）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.implicate",
+      "lang": "en",
+      "form": "implicate",
+      "etymology": "拉丁文 in-（在內）+ plicare（摺疊、纏繞）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.imponderable",
+      "lang": "en",
+      "form": "imponderable",
+      "etymology": "拉丁文 in-（不）+ ponderare（秤重、衡量）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impregnable",
+      "lang": "en",
+      "form": "impregnable",
+      "etymology": "古法文 in-（不）+ prendre（奪取）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inadvertent",
+      "lang": "en",
+      "form": "inadvertent",
+      "etymology": "拉丁文 in-（不）+ advertere（注意）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inarticulate",
+      "lang": "en",
+      "form": "inarticulate",
+      "etymology": "拉丁文 in-（不）+ articulare（清楚發音）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.incense",
+      "lang": "en",
+      "form": "incense",
+      "etymology": "拉丁文 incendere（點燃）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.incessant",
+      "lang": "en",
+      "form": "incessant",
+      "etymology": "拉丁文 in-（不）+ cessare（停止）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inclement",
+      "lang": "en",
+      "form": "inclement",
+      "etymology": "拉丁文 in-（不）+ clemens（溫和的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.incumbent",
+      "lang": "en",
+      "form": "incumbent",
+      "etymology": "拉丁文 in-（在上）+ cumbere（躺），即「壓在身上」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.indict",
+      "lang": "en",
+      "form": "indict",
+      "etymology": "拉丁文 in-（向）+ dictare（宣布）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.indigenous",
+      "lang": "en",
+      "form": "indigenous",
+      "etymology": "拉丁文 indigena（本地出生的人）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.indignant",
+      "lang": "en",
+      "form": "indignant",
+      "etymology": "拉丁文 in-（不）+ dignus（值得的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.industrious",
+      "lang": "en",
+      "form": "industrious",
+      "etymology": "拉丁文 industria（勤勉）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inflammable",
+      "lang": "en",
+      "form": "inflammable",
+      "etymology": "拉丁文 in-（使）+ flamma（火焰）；這裡的 in- 不是「不」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ingenuity",
+      "lang": "en",
+      "form": "ingenuity",
+      "etymology": "拉丁文 ingenium（天賦、才智）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inkling",
+      "lang": "en",
+      "form": "inkling",
+      "etymology": "中古英文 inklen（低聲提及）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.insipid",
+      "lang": "en",
+      "form": "insipid",
+      "etymology": "拉丁文 in-（無）+ sapidus（有滋味的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.insolvent",
+      "lang": "en",
+      "form": "insolvent",
+      "etymology": "拉丁文 in-（不）+ solvere（償還、解開）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.intermittent",
+      "lang": "en",
+      "form": "intermittent",
+      "etymology": "拉丁文 inter-（之間）+ mittere（送出）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inundate",
+      "lang": "en",
+      "form": "inundate",
+      "etymology": "拉丁文 in-（進入）+ unda（波浪）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.irascible",
+      "lang": "en",
+      "form": "irascible",
+      "etymology": "拉丁文 ira（憤怒）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.irk",
+      "lang": "en",
+      "form": "irk",
+      "etymology": "中古英文 irken（厭倦）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.irresolute",
+      "lang": "en",
+      "form": "irresolute",
+      "etymology": "ir-（不）+ resolute（堅決的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.illustrious",
+      "lang": "en",
+      "form": "illustrious",
+      "etymology": "拉丁文 in-（在上）+ lustrare（照亮）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.imbibe",
+      "lang": "en",
+      "form": "imbibe",
+      "etymology": "拉丁文 in-（入）+ bibere（喝）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.imbroglio",
+      "lang": "en",
+      "form": "imbroglio",
+      "etymology": "義大利文 imbrogliare（使糾纏）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.immure",
+      "lang": "en",
+      "form": "immure",
+      "etymology": "拉丁文 in-（在內）+ murus（牆）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impecunious",
+      "lang": "en",
+      "form": "impecunious",
+      "etymology": "拉丁文 in-（無）+ pecunia（錢）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.imperious",
+      "lang": "en",
+      "form": "imperious",
+      "etymology": "拉丁文 imperium（統治權）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impervious",
+      "lang": "en",
+      "form": "impervious",
+      "etymology": "拉丁文 in-（不）+ per（穿過）+ via（路）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impetuous",
+      "lang": "en",
+      "form": "impetuous",
+      "etymology": "拉丁文 impetus（衝力）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.importune",
+      "lang": "en",
+      "form": "importune",
+      "etymology": "拉丁文 importunus（不合時宜的、煩人的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.improvident",
+      "lang": "en",
+      "form": "improvident",
+      "etymology": "拉丁文 in-（不）+ providere（預見）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impugn",
+      "lang": "en",
+      "form": "impugn",
+      "etymology": "拉丁文 in-（向）+ pugnare（戰鬥）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.impute",
+      "lang": "en",
+      "form": "impute",
+      "etymology": "拉丁文 in-（向）+ putare（計算、認為）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inanity",
+      "lang": "en",
+      "form": "inanity",
+      "etymology": "拉丁文 inanis（空洞的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inchoate",
+      "lang": "en",
+      "form": "inchoate",
+      "etymology": "拉丁文 inchoare（開始）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.incontrovertible",
+      "lang": "en",
+      "form": "incontrovertible",
+      "etymology": "in-（不）+ controvert（爭辯）+ -ible。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.indigent",
+      "lang": "en",
+      "form": "indigent",
+      "etymology": "拉丁文 indigere（缺乏、需要）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ineffable",
+      "lang": "en",
+      "form": "ineffable",
+      "etymology": "拉丁文 in-（不）+ effari（說出）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.ineluctable",
+      "lang": "en",
+      "form": "ineluctable",
+      "etymology": "拉丁文 in-（不）+ eluctari（掙脫）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inequity",
+      "lang": "en",
+      "form": "inequity",
+      "etymology": "in-（不）+ equity（公平）← 拉丁文 aequus。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.infelicitous",
+      "lang": "en",
+      "form": "infelicitous",
+      "etymology": "in-（不）+ 拉丁文 felix（幸福的、恰當的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inimitable",
+      "lang": "en",
+      "form": "inimitable",
+      "etymology": "拉丁文 in-（不）+ imitari（模仿）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.insouciance",
+      "lang": "en",
+      "form": "insouciance",
+      "etymology": "法文 in-（不）+ souci（擔憂）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.insufferable",
+      "lang": "en",
+      "form": "insufferable",
+      "etymology": "in-（不）+ suffer（忍受）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.internecine",
+      "lang": "en",
+      "form": "internecine",
+      "etymology": "拉丁文 inter-（完全）+ necare（殺死），後來誤解為「互相」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.intimation",
+      "lang": "en",
+      "form": "intimation",
+      "etymology": "拉丁文 intimare（告知）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inure",
+      "lang": "en",
+      "form": "inure",
+      "etymology": "中古英文 in ure（在使用中、習慣）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.invective",
+      "lang": "en",
+      "form": "invective",
+      "etymology": "拉丁文 invehi（攻擊、衝向）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.invidious",
+      "lang": "en",
+      "form": "invidious",
+      "etymology": "拉丁文 invidia（嫉妒），與 envy 同源。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inviolable",
+      "lang": "en",
+      "form": "inviolable",
+      "etymology": "拉丁文 in-（不）+ violare（侵犯）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.inviolate",
+      "lang": "en",
+      "form": "inviolate",
+      "etymology": "拉丁文 in-（未）+ violatus（被侵犯的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.irrefutable",
+      "lang": "en",
+      "form": "irrefutable",
+      "etymology": "ir-（不）+ refute（駁倒）+ -able。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.0367cabcb3380e.0",
+      "lexemeId": "en.notes.0367cabcb3380e",
+      "definition": "honest, sincere, and trusting, sometimes in a way that seems silly",
+      "definitionTranslations": {
+        "zh-Hant": "天真坦率、容易相信別人的，有時顯得有點傻"
+      },
+      "note": "Often implies a childlike lack of suspicion. Don't confuse it with \"ingenious\" (clever and inventive).",
+      "noteTranslations": {
+        "zh-Hant": "常帶有孩子般不設防的意味。別和 ingenious（巧妙、有創意的）搞混。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈdʒenjuəs/",
+      "register": "formal",
+      "collocations": [
+        "an ingenuous smile",
+        "an ingenuous remark",
+        "ingenuous enough to believe"
+      ],
+      "examples": [
+        {
+          "text": "It has to be said it was rather ingenuous of him to ask a complete stranger to take care of his luggage.",
+          "translations": {
+            "zh-Hant": "不得不說，他請一個完全陌生的人幫忙看行李，實在有點天真。"
+          }
+        },
+        {
+          "text": "Two-years in Manhattan had changed Jenna from an ingenuous girl from the suburbs to a jaded urbanite, unlikely to fall for any ruse, regardless of how elaborate.",
+          "translations": {
+            "zh-Hant": "在曼哈頓的兩年，讓珍娜從郊區來的天真女孩變成世故的都市人，再精密的騙局也很難讓她上當。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.17d2c607d6b429.0",
+      "lexemeId": "en.notes.17d2c607d6b429",
+      "definition": "unusual or different from what is around or from what is generally happening",
+      "definitionTranslations": {
+        "zh-Hant": "與周圍事物或一般情況格格不入的、不協調的"
+      },
+      "note": "Suggests that something looks or feels out of place in its setting, sometimes to comic effect.",
+      "noteTranslations": {
+        "zh-Hant": "指某事物在所處環境中顯得突兀，有時帶點滑稽感。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈkɑːŋɡruəs/",
+      "register": "formal",
+      "collocations": [
+        "seem incongruous",
+        "look incongruous",
+        "an incongruous mix",
+        "incongruous with"
+      ],
+      "examples": [
+        {
+          "text": "The new computer looked incongruous in the dark book-filled library.",
+          "translations": {
+            "zh-Hant": "那台新電腦在昏暗、滿是書的圖書館裡顯得格格不入。"
+          }
+        },
+        {
+          "text": "It seems incongruous to have a woman as the editor of a men's magazine.",
+          "translations": {
+            "zh-Hant": "由女性擔任男性雜誌的主編，似乎有點不協調。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.217bce07b1c5ce.0",
+      "lexemeId": "en.notes.217bce07b1c5ce",
+      "definition": "to make someone like you by praising or trying to please them",
+      "definitionTranslations": {
+        "zh-Hant": "藉由讚美或迎合來討好某人，以博取好感"
+      },
+      "note": "Disapproving, and almost always reflexive: \"ingratiate oneself with someone\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，幾乎都用反身形式：ingratiate oneself with someone。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈɡreɪʃieɪt/",
+      "register": "formal",
+      "collocations": [
+        "ingratiate oneself with the boss",
+        "try to ingratiate oneself",
+        "an ingratiating smile"
+      ],
+      "examples": [
+        {
+          "text": "He's always trying to ingratiate himself with his boss.",
+          "translations": {
+            "zh-Hant": "他老是想討好老闆。"
+          }
+        },
+        {
+          "text": "Even though Tom didn't like his new boss, he decided to ingratiate himself to her in order to advance his career.",
+          "translations": {
+            "zh-Hant": "雖然湯姆不喜歡新老闆，他還是決定討好她，好讓自己升遷更順利。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.2bc031147f75a9.0",
+      "lexemeId": "en.notes.2bc031147f75a9",
+      "definition": "a strange or unusual habit, way of behaving, or feature that someone or something has",
+      "definitionTranslations": {
+        "zh-Hant": "某人或某事物特有的怪癖、習性或特點"
+      },
+      "note": "Not strongly negative; it often suggests a harmless, even endearing quirk. Note the ending \"-crasy\", not \"-cracy\".",
+      "noteTranslations": {
+        "zh-Hant": "貶義不重，常指無傷大雅甚至可愛的怪癖。注意字尾是 -crasy，不是 -cracy。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌɪdiəˈsɪŋkrəsi/",
+      "register": "formal",
+      "collocations": [
+        "personal idiosyncrasies",
+        "a little idiosyncrasy",
+        "the idiosyncrasies of"
+      ],
+      "examples": [
+        {
+          "text": "She often cracks her knuckles when she's speaking - it's one of her little idiosyncrasies.",
+          "translations": {
+            "zh-Hant": "她說話時常常扳手指關節，這是她的小怪癖之一。"
+          }
+        },
+        {
+          "text": "One of the idiosyncrasies of this printer is that you can't stop it once it has started.",
+          "translations": {
+            "zh-Hant": "這台印表機有個怪毛病：一旦開始列印就停不下來。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4778a7c9d98e28.0",
+      "lexemeId": "en.notes.4778a7c9d98e28",
+      "definition": "rude and not showing respect",
+      "definitionTranslations": {
+        "zh-Hant": "傲慢無禮的、不尊重人的"
+      },
+      "note": "Suggests deliberate contempt, especially toward someone in authority.",
+      "noteTranslations": {
+        "zh-Hant": "指刻意的輕蔑，尤其是對有權威的人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɪnsələnt/",
+      "register": "formal",
+      "collocations": [
+        "an insolent tone",
+        "insolent behavior",
+        "an insolent child"
+      ],
+      "examples": [
+        {
+          "text": "The insolent student rolled his eyes and walked out while the teacher was still speaking.",
+          "translations": {
+            "zh-Hant": "老師話還沒說完，那個無禮的學生就翻白眼走了出去。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.4cc03e587a40ee.0",
+      "lexemeId": "en.notes.4cc03e587a40ee",
+      "definition": "travelling from one place to another, usually to work for a short period",
+      "definitionTranslations": {
+        "zh-Hant": "四處遊走的，通常指為短期工作而到各地的"
+      },
+      "note": "Used mostly before a noun naming a job: an itinerant worker, preacher or musician.",
+      "noteTranslations": {
+        "zh-Hant": "多放在職業名詞前，例如 itinerant worker（流動工人）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/aɪˈtɪnərənt/",
+      "register": "formal",
+      "collocations": [
+        "itinerant workers",
+        "an itinerant preacher",
+        "an itinerant lifestyle"
+      ],
+      "examples": [
+        {
+          "text": "The itinerant musician traveled from town to town, performing his music on the streets.",
+          "translations": {
+            "zh-Hant": "那位巡迴樂手走過一座又一座城鎮，在街頭表演音樂。"
+          }
+        },
+        {
+          "text": "The itinerant preacher delivered inspiring sermons at various churches across the country.",
+          "translations": {
+            "zh-Hant": "那位巡迴傳道人在全國各地的教堂發表振奮人心的講道。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6815addd957fb4.0",
+      "lexemeId": "en.notes.6815addd957fb4",
+      "definition": "rude and not showing respect, especially towards someone who is older or in a more important position",
+      "definitionTranslations": {
+        "zh-Hant": "放肆無禮的，尤指對長輩或地位較高者不敬的"
+      },
+      "note": "Stresses boldness and lack of shame; typically used of younger or lower-ranking people.",
+      "noteTranslations": {
+        "zh-Hant": "強調大膽、不知羞恥，多用於年紀較輕或地位較低的人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɪmpjədənt/",
+      "register": "formal",
+      "collocations": [
+        "an impudent child",
+        "an impudent remark",
+        "impudent enough to"
+      ],
+      "examples": [
+        {
+          "text": "In an impudent move, the defendant spoke out of order to say terribly insulting things to the judge.",
+          "translations": {
+            "zh-Hant": "被告放肆地擅自發言，對法官說了極其侮辱的話。"
+          }
+        },
+        {
+          "text": "The impudent child talked back to his teacher and was sent to the principal's office.",
+          "translations": {
+            "zh-Hant": "那個無禮的孩子跟老師頂嘴，被送到校長室。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.6d164bc9617305.0",
+      "lexemeId": "en.notes.6d164bc9617305",
+      "definition": "strongly opposing generally accepted beliefs and traditions",
+      "definitionTranslations": {
+        "zh-Hant": "強烈反對公認信念與傳統的、打破成規的"
+      },
+      "note": "Often admiring in the arts, where it suggests boldness and originality.",
+      "noteTranslations": {
+        "zh-Hant": "在藝術領域常帶讚賞，暗示大膽創新。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/aɪˌkɑːnəˈklæstɪk/",
+      "register": "formal",
+      "collocations": [
+        "an iconoclastic artist",
+        "iconoclastic views",
+        "an iconoclastic approach"
+      ],
+      "examples": [
+        {
+          "text": "Jackson Pollock was an iconoclastic artist, totally breaking with tradition by splashing paint on a blank canvas.",
+          "translations": {
+            "zh-Hant": "傑克森・波洛克是打破傳統的藝術家，把顏料潑灑在空白畫布上，徹底顛覆了傳統。"
+          }
+        },
+        {
+          "text": "His plays were fairly iconoclastic in their day.",
+          "translations": {
+            "zh-Hant": "他的劇作在當時算是相當離經叛道。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.789f10157df65f.0",
+      "lexemeId": "en.notes.789f10157df65f",
+      "definition": "unwilling to change one's beliefs or course of action",
+      "definitionTranslations": {
+        "zh-Hant": "不肯妥協的、拒絕改變信念或做法的"
+      },
+      "note": "Disapproving; common in political and labour disputes.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，常見於政治與勞資爭議。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈtrænzɪdʒənt/",
+      "register": "formal",
+      "collocations": [
+        "an intransigent attitude",
+        "remain intransigent",
+        "intransigent opposition"
+      ],
+      "examples": [
+        {
+          "text": "Despite many calls for mercy, the judge remained intransigent, citing strict legal precedence.",
+          "translations": {
+            "zh-Hant": "儘管許多人請求寬恕，法官仍不肯讓步，並引用嚴格的判例。"
+          }
+        },
+        {
+          "text": "Unions claim that the management continues to maintain an intransigent position.",
+          "translations": {
+            "zh-Hant": "工會聲稱資方依然堅持不肯妥協的立場。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.87e87ad1820bfc.0",
+      "lexemeId": "en.notes.87e87ad1820bfc",
+      "definition": "an incorrigible person or incorrigible behaviour is bad and impossible to change or improve.",
+      "definitionTranslations": {
+        "zh-Hant": "（人或行為）積習難改的、無可救藥的"
+      },
+      "note": "Often humorous or affectionate: \"an incorrigible flirt\", \"an incorrigible optimist\".",
+      "noteTranslations": {
+        "zh-Hant": "常帶幽默或親暱，例如 an incorrigible optimist（無可救藥的樂觀主義者）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈkɔːrɪdʒəbl/",
+      "register": "formal",
+      "collocations": [
+        "an incorrigible liar",
+        "an incorrigible optimist",
+        "an incorrigible flirt"
+      ],
+      "examples": [
+        {
+          "text": "Tom Sawyer seems like an incorrigible youth until Huck Finn enters the novel; even Sawyer can't match his fierce individual spirit.",
+          "translations": {
+            "zh-Hant": "湯姆・索耶似乎是個無可救藥的少年，直到哈克・芬登場；連索耶也比不上他狂放不羈的個性。"
+          }
+        },
+        {
+          "text": "Those prisoners regarded as ' incorrigible ' often faced the harsh conditions on stage one during their entire sentence.",
+          "translations": {
+            "zh-Hant": "被視為「無法矯正」的囚犯，往往整個刑期都要面對第一階段的嚴苛環境。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.90e8905f4951ac.0",
+      "lexemeId": "en.notes.90e8905f4951ac",
+      "definition": "continuing without any possibility of being stopped",
+      "definitionTranslations": {
+        "zh-Hant": "勢不可擋的、無法阻止的"
+      },
+      "note": "Used of processes and trends: \"the inexorable rise/march of\". Of people it means \"impossible to persuade\".",
+      "noteTranslations": {
+        "zh-Hant": "多形容過程或趨勢，例如 the inexorable rise of；形容人時指「不為所動」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈeksərəbl/",
+      "register": "formal",
+      "collocations": [
+        "the inexorable rise of",
+        "the inexorable march of time",
+        "inexorable decline"
+      ],
+      "examples": [
+        {
+          "text": "The rise of the computer was an inexorable shift in technology and culture.",
+          "translations": {
+            "zh-Hant": "電腦的興起是科技與文化上勢不可擋的轉變。"
+          }
+        },
+        {
+          "text": "The march of time is inexorable, and we cannot stop it.",
+          "translations": {
+            "zh-Hant": "時間的腳步無法阻擋，我們停不下它。"
+          }
+        },
+        {
+          "text": "The rise of the internet and social media seems to be an inexorable trend in modern society.",
+          "translations": {
+            "zh-Hant": "網路與社群媒體的興起，似乎是現代社會無法逆轉的趨勢。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9207e62ddd73f7.0",
+      "lexemeId": "en.notes.9207e62ddd73f7",
+      "definition": "a person who strongly opposes generally accepted beliefs and traditions",
+      "definitionTranslations": {
+        "zh-Hant": "強烈反對公認信念與傳統的人、打破成規者"
+      },
+      "note": "Can be admiring or critical, depending on how the speaker views the tradition under attack.",
+      "noteTranslations": {
+        "zh-Hant": "褒貶皆可，看說話者如何看待被挑戰的傳統。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/aɪˈkɑːnəklæst/",
+      "register": "formal",
+      "collocations": [
+        "a cultural iconoclast",
+        "an iconoclast in the field",
+        "a reputation as an iconoclast"
+      ],
+      "examples": [
+        {
+          "text": "Rogers, an iconoclast in architecture, is sometimes described as putting the insides of buildings on the outside.",
+          "translations": {
+            "zh-Hant": "羅傑斯是建築界的反傳統者，有人形容他把建築物的內部放到外面。"
+          }
+        },
+        {
+          "text": "Lady Gaga, in challenging what it means to be clothed, is an iconoclast for wearing a \"meat dress\" to a prominent awards show.",
+          "translations": {
+            "zh-Hant": "女神卡卡挑戰衣著的意義，穿著「生肉裝」出席知名頒獎典禮，是打破成規的人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a3a748111699ed.0",
+      "lexemeId": "en.notes.a3a748111699ed",
+      "definition": "used to describe (someone who has) strong opinions or feelings that are impossible to change",
+      "definitionTranslations": {
+        "zh-Hant": "（人或其看法、情感）堅決而無法改變的、無法平息的"
+      },
+      "note": "Typical with \"opposition\", \"enemy\" and \"hatred\"; it stresses that nothing can soften the feeling.",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 opposition、enemy、hatred，強調怎麼都軟化不了。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈplækəbl/",
+      "register": "formal",
+      "collocations": [
+        "an implacable enemy",
+        "implacable opposition",
+        "implacable hatred"
+      ],
+      "examples": [
+        {
+          "text": "Despite numerous attempts at negotiation, the two parties remained implacable in their opposing views.",
+          "translations": {
+            "zh-Hant": "儘管多次嘗試協商，雙方的對立立場仍絲毫不變。"
+          }
+        },
+        {
+          "text": "The prosecutor displayed an implacable determination to secure a conviction for the accused.",
+          "translations": {
+            "zh-Hant": "檢察官展現出要將被告定罪的堅定決心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.0",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "having, or being likely to cause, a very close friendship or personal or sexual relationship",
+      "definitionTranslations": {
+        "zh-Hant": "關係親密的，或容易促成親密友誼、私人關係或性關係的"
+      },
+      "note": "It can imply a sexual relationship, so \"close friends\" is often safer than \"intimate friends\".",
+      "noteTranslations": {
+        "zh-Hant": "可能暗示性關係，所以說「好朋友」時用 close friends 比 intimate friends 保險。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɪntɪmət/",
+      "register": "neutral",
+      "collocations": [
+        "an intimate relationship",
+        "an intimate conversation",
+        "intimate friends"
+      ],
+      "examples": [
+        {
+          "text": "Over the years, the two families developed an intimate friendship.",
+          "translations": {
+            "zh-Hant": "多年來，這兩家人建立了親密的友誼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.1",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "(of knowledge or understanding) detailed, and obtained from a lot of studying or experience",
+      "definitionTranslations": {
+        "zh-Hant": "（知識或理解）透徹詳盡的，來自大量研究或經驗的"
+      },
+      "note": "Nearly always in \"an intimate knowledge/understanding of\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都用於 an intimate knowledge／understanding of。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɪntɪmət/",
+      "register": "formal",
+      "collocations": [
+        "an intimate knowledge of",
+        "an intimate understanding of",
+        "intimate familiarity with"
+      ],
+      "examples": [
+        {
+          "text": "The guide's intimate knowledge of the mountains kept the climbers safe.",
+          "translations": {
+            "zh-Hant": "嚮導對這片山區瞭若指掌，保障了登山者的安全。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.2",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "a friend you know very well",
+      "definitionTranslations": {
+        "zh-Hant": "密友、非常熟識的朋友"
+      },
+      "note": "Formal and usually plural: \"his intimates\".",
+      "noteTranslations": {
+        "zh-Hant": "正式用語，多用複數，例如 his intimates（他的密友們）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɪntɪmət/",
+      "register": "formal",
+      "collocations": [
+        "a close intimate",
+        "known to his intimates as",
+        "a circle of intimates"
+      ],
+      "examples": [
+        {
+          "text": "Only a few intimates knew that the author was seriously ill.",
+          "translations": {
+            "zh-Hant": "只有幾位密友知道這位作者病得很重。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.c370f4e5287e29.3",
+      "lexemeId": "en.notes.c370f4e5287e29",
+      "definition": "to make clear what you think or want without saying it directly",
+      "definitionTranslations": {
+        "zh-Hant": "暗示、間接表明想法或意願"
+      },
+      "note": "Pronounced differently from the adjective: the ending is /eɪt/. More formal than \"hint\".",
+      "noteTranslations": {
+        "zh-Hant": "發音和形容詞不同，字尾讀 /eɪt/；比 hint 正式。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɪntɪmeɪt/",
+      "register": "formal",
+      "collocations": [
+        "intimate that",
+        "strongly intimate",
+        "intimate one's intentions"
+      ],
+      "examples": [
+        {
+          "text": "She intimated that she might resign if the policy was not changed.",
+          "translations": {
+            "zh-Hant": "她暗示，如果政策不改，她可能會辭職。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.e281f391a06a27.0",
+      "lexemeId": "en.notes.e281f391a06a27",
+      "definition": "morally bad and making you feel ashamed",
+      "definitionTranslations": {
+        "zh-Hant": "卑鄙可恥的、不光彩的"
+      },
+      "note": "The opposite of \"noble\"; used of acts and motives.",
+      "noteTranslations": {
+        "zh-Hant": "noble（高尚的）的反義，形容行為或動機。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪɡˈnoʊbl/",
+      "register": "formal",
+      "collocations": [
+        "an ignoble act",
+        "ignoble motives",
+        "an ignoble end"
+      ],
+      "examples": [
+        {
+          "text": "In 1919, the World Series was rigged--an ignoble act which baseball took decades to recover from.",
+          "translations": {
+            "zh-Hant": "1919 年的世界大賽遭到操縱，這種卑劣行徑讓棒球界花了幾十年才恢復元氣。"
+          }
+        },
+        {
+          "text": "It is not an ignoble and inglorious thing that we are discussing.",
+          "translations": {
+            "zh-Hant": "我們在討論的並不是卑鄙可恥的事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.f0fce54488e68f.0",
+      "lexemeId": "en.notes.f0fce54488e68f",
+      "definition": "completely harmless (= causing no harm)",
+      "definitionTranslations": {
+        "zh-Hant": "完全無害的"
+      },
+      "note": "Used both of substances and of remarks not meant to offend.",
+      "noteTranslations": {
+        "zh-Hant": "可形容物質，也可形容無意冒犯的言語。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈnɑːkjuəs/",
+      "register": "formal",
+      "collocations": [
+        "an innocuous remark",
+        "seemingly innocuous",
+        "an innocuous substance"
+      ],
+      "examples": [
+        {
+          "text": "Everyone found Nancy’s banter innocuous—except for Mike, who felt like she was intentionally picking on him.",
+          "translations": {
+            "zh-Hant": "大家都覺得南西的玩笑話無傷大雅，只有麥克例外，他覺得她是故意針對他。"
+          }
+        },
+        {
+          "text": "Some mushrooms look innocuous but are in fact poisonous",
+          "translations": {
+            "zh-Hant": "有些蘑菇看起來無害，其實有毒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.feb760b414238f.0",
+      "lexemeId": "en.notes.feb760b414238f",
+      "definition": "expressing an idea or opinion in a clear and direct way that shows good understanding of what is important",
+      "definitionTranslations": {
+        "zh-Hant": "一針見血的、表達清楚直接且見解深刻的"
+      },
+      "note": "Approving; describes analysis, comments and minds that cut to the point.",
+      "noteTranslations": {
+        "zh-Hant": "帶褒義，形容切中要點的分析、評論或思維。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈsaɪsɪv/",
+      "register": "formal",
+      "collocations": [
+        "an incisive analysis",
+        "incisive questions",
+        "an incisive mind"
+      ],
+      "examples": [
+        {
+          "text": "We have all been the beneficiaries of his incisive, profound, original thinking.",
+          "translations": {
+            "zh-Hant": "我們都受惠於他敏銳、深刻又有原創性的思考。"
+          }
+        },
+        {
+          "text": "The lawyer had an incisive mind, able in a flash to dissect a hopelessly tangled issue and isolate the essential laws at play.",
+          "translations": {
+            "zh-Hant": "那名律師思維敏銳，轉眼就能剖析糾結難解的問題，找出關鍵的法條。"
+          }
+        },
+        {
+          "text": "The surgeon's incisive precision ensured that the operation was successful and the patient recovered quickly.",
+          "translations": {
+            "zh-Hant": "外科醫生精準俐落，確保手術成功，病人也很快康復。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ignominious.0",
+      "lexemeId": "en.gre.ignominious",
+      "definition": "causing public shame or disgrace",
+      "definitionTranslations": {
+        "zh-Hant": "可恥的、丟臉的"
+      },
+      "note": "Typical with \"defeat\", \"end\" and \"retreat\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 defeat、end、retreat。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪɡnəˈmɪniəs/",
+      "register": "formal",
+      "collocations": [
+        "an ignominious defeat",
+        "an ignominious end",
+        "an ignominious retreat"
+      ],
+      "examples": [
+        {
+          "text": "The champions suffered an ignominious defeat to a village team.",
+          "translations": {
+            "zh-Hant": "冠軍隊丟臉地輸給了一支村隊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.immutable.0",
+      "lexemeId": "en.gre.immutable",
+      "definition": "never changing or unable to be changed",
+      "definitionTranslations": {
+        "zh-Hant": "不變的、不可改變的"
+      },
+      "note": "Common with \"law\", \"truth\" and \"fact\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 law、truth、fact。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈmjuːtəbl/",
+      "register": "formal",
+      "collocations": [
+        "immutable laws",
+        "an immutable truth",
+        "fixed and immutable"
+      ],
+      "examples": [
+        {
+          "text": "Few customs are as immutable as they appear.",
+          "translations": {
+            "zh-Hant": "很少有習俗像看起來那樣一成不變。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impartial.0",
+      "lexemeId": "en.gre.impartial",
+      "definition": "treating all sides equally",
+      "definitionTranslations": {
+        "zh-Hant": "公正的、不偏袒的"
+      },
+      "note": "Used of judges, advice and reporting.",
+      "noteTranslations": {
+        "zh-Hant": "形容法官、建議或報導。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpɑːrʃl/",
+      "register": "neutral",
+      "collocations": [
+        "impartial advice",
+        "an impartial judge",
+        "fair and impartial"
+      ],
+      "examples": [
+        {
+          "text": "Journalists are expected to remain impartial during elections.",
+          "translations": {
+            "zh-Hant": "選舉期間，記者應該保持公正。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impertinent.0",
+      "lexemeId": "en.gre.impertinent",
+      "definition": "rude and not showing proper respect",
+      "definitionTranslations": {
+        "zh-Hant": "無禮的、莽撞冒犯的"
+      },
+      "note": "Often of questions that are too personal.",
+      "noteTranslations": {
+        "zh-Hant": "常形容過於私人的問題。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpɜːrtɪnənt/",
+      "register": "formal",
+      "collocations": [
+        "an impertinent question",
+        "an impertinent child",
+        "impertinent enough to"
+      ],
+      "examples": [
+        {
+          "text": "Would it be impertinent to ask how old you are?",
+          "translations": {
+            "zh-Hant": "請問您貴庚，會不會太冒昧？"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.implausible.0",
+      "lexemeId": "en.gre.implausible",
+      "definition": "difficult to believe",
+      "definitionTranslations": {
+        "zh-Hant": "難以置信的、不合情理的"
+      },
+      "note": "About likelihood; \"impossible\" is stronger.",
+      "noteTranslations": {
+        "zh-Hant": "指可能性低，impossible 語氣更強。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈplɔːzəbl/",
+      "register": "formal",
+      "collocations": [
+        "an implausible excuse",
+        "highly implausible",
+        "an implausible plot"
+      ],
+      "examples": [
+        {
+          "text": "His story about the stolen homework was wildly implausible.",
+          "translations": {
+            "zh-Hant": "他說作業被偷的故事非常不合情理。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.imprudent.0",
+      "lexemeId": "en.gre.imprudent",
+      "definition": "unwise because possible results were not considered",
+      "definitionTranslations": {
+        "zh-Hant": "輕率的、不明智的"
+      },
+      "note": "Common for financial or political decisions.",
+      "noteTranslations": {
+        "zh-Hant": "常形容財務或政治決定。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpruːdnt/",
+      "register": "formal",
+      "collocations": [
+        "imprudent investments",
+        "it would be imprudent to",
+        "financially imprudent"
+      ],
+      "examples": [
+        {
+          "text": "It would be imprudent to spend the money before it arrives.",
+          "translations": {
+            "zh-Hant": "錢還沒到手就先花掉很不明智。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.indecorous.0",
+      "lexemeId": "en.gre.indecorous",
+      "definition": "not polite or proper for the occasion",
+      "definitionTranslations": {
+        "zh-Hant": "不得體的、失禮的"
+      },
+      "note": "Milder and more old-fashioned than \"indecent\".",
+      "noteTranslations": {
+        "zh-Hant": "比 indecent（猥褻的）溫和，也較老派。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈdekərəs/",
+      "register": "formal",
+      "collocations": [
+        "indecorous behavior",
+        "indecorous haste",
+        "an indecorous remark"
+      ],
+      "examples": [
+        {
+          "text": "They left the funeral with indecorous haste.",
+          "translations": {
+            "zh-Hant": "他們匆匆離開喪禮，相當失禮。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.indifference.0",
+      "lexemeId": "en.gre.indifference",
+      "definition": "a lack of interest or concern",
+      "definitionTranslations": {
+        "zh-Hant": "冷淡、漠不關心"
+      },
+      "note": "Followed by \"to\" or \"toward\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to 或 toward。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪnˈdɪfrəns/",
+      "register": "neutral",
+      "collocations": [
+        "indifference to",
+        "complete indifference",
+        "treat with indifference"
+      ],
+      "examples": [
+        {
+          "text": "What hurt her most was not his anger but his indifference.",
+          "translations": {
+            "zh-Hant": "最讓她受傷的不是他的憤怒，而是他的冷漠。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inimical.0",
+      "lexemeId": "en.gre.inimical",
+      "definition": "harmful or unfavorable to something",
+      "definitionTranslations": {
+        "zh-Hant": "有害的、不利的；懷有敵意的"
+      },
+      "note": "Followed by \"to\"; usually describes conditions, not people.",
+      "noteTranslations": {
+        "zh-Hant": "後接 to，通常形容條件而不是人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈnɪmɪkl/",
+      "register": "formal",
+      "collocations": [
+        "inimical to",
+        "inimical forces",
+        "conditions inimical to life"
+      ],
+      "examples": [
+        {
+          "text": "Constant noise is inimical to clear thinking.",
+          "translations": {
+            "zh-Hant": "持續的噪音不利於清晰思考。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inscrutable.0",
+      "lexemeId": "en.gre.inscrutable",
+      "definition": "impossible to understand or interpret",
+      "definitionTranslations": {
+        "zh-Hant": "難以理解的、高深莫測的"
+      },
+      "note": "Typically describes a face, smile or motive.",
+      "noteTranslations": {
+        "zh-Hant": "常形容神情、微笑或動機。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈskruːtəbl/",
+      "register": "formal",
+      "collocations": [
+        "an inscrutable smile",
+        "an inscrutable expression",
+        "inscrutable motives"
+      ],
+      "examples": [
+        {
+          "text": "The card player's face remained inscrutable all evening.",
+          "translations": {
+            "zh-Hant": "那名牌手整晚面無表情，讓人猜不透。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.insidious.0",
+      "lexemeId": "en.gre.insidious",
+      "definition": "spreading gradually and unnoticed while causing serious harm",
+      "definitionTranslations": {
+        "zh-Hant": "潛伏為害的、暗中滋長的"
+      },
+      "note": "Often of diseases, habits and prejudice.",
+      "noteTranslations": {
+        "zh-Hant": "常形容疾病、習慣或偏見。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈsɪdiəs/",
+      "register": "formal",
+      "collocations": [
+        "an insidious disease",
+        "insidious effects",
+        "an insidious influence"
+      ],
+      "examples": [
+        {
+          "text": "High blood pressure is insidious because it shows few early signs.",
+          "translations": {
+            "zh-Hant": "高血壓會暗中為害，因為早期幾乎沒有症狀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.intrepid.0",
+      "lexemeId": "en.gre.intrepid",
+      "definition": "brave and willing to face danger",
+      "definitionTranslations": {
+        "zh-Hant": "無畏的、勇敢的"
+      },
+      "note": "Often of explorers and travelers, sometimes playfully.",
+      "noteTranslations": {
+        "zh-Hant": "常形容探險家或旅人，有時帶玩笑意味。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈtrepɪd/",
+      "register": "formal",
+      "collocations": [
+        "an intrepid explorer",
+        "intrepid travelers",
+        "an intrepid reporter"
+      ],
+      "examples": [
+        {
+          "text": "The intrepid reporter followed the storm in a borrowed van.",
+          "translations": {
+            "zh-Hant": "那位無畏的記者開著借來的廂型車追蹤風暴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inveterate.0",
+      "lexemeId": "en.gre.inveterate",
+      "definition": "having a long-established habit that is unlikely to change",
+      "definitionTranslations": {
+        "zh-Hant": "積習已深的、根深蒂固的"
+      },
+      "note": "Placed before nouns such as \"liar\", \"gambler\", \"traveler\".",
+      "noteTranslations": {
+        "zh-Hant": "放在 liar、gambler、traveler 等名詞前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈvetərət/",
+      "register": "formal",
+      "collocations": [
+        "an inveterate liar",
+        "an inveterate gambler",
+        "an inveterate traveler"
+      ],
+      "examples": [
+        {
+          "text": "An inveterate collector, he owns more than four hundred clocks.",
+          "translations": {
+            "zh-Hant": "他收藏成癖，擁有四百多個時鐘。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.involved.0",
+      "lexemeId": "en.gre.involved",
+      "definition": "complicated and hard to follow",
+      "definitionTranslations": {
+        "zh-Hant": "複雜難懂的"
+      },
+      "note": "In this sense it describes plots, explanations or processes.",
+      "noteTranslations": {
+        "zh-Hant": "此義形容情節、說明或流程。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈvɑːlvd/",
+      "register": "neutral",
+      "collocations": [
+        "an involved explanation",
+        "a long and involved story",
+        "an involved process"
+      ],
+      "examples": [
+        {
+          "text": "The plot is so involved that I drew a chart to follow it.",
+          "translations": {
+            "zh-Hant": "情節太複雜了，我得畫圖表才跟得上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.irrevocable.0",
+      "lexemeId": "en.gre.irrevocable",
+      "definition": "impossible to change or undo",
+      "definitionTranslations": {
+        "zh-Hant": "無法挽回的、不可撤銷的"
+      },
+      "note": "Stress falls on the second syllable.",
+      "noteTranslations": {
+        "zh-Hant": "重音在第二音節。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈrevəkəbl/",
+      "register": "formal",
+      "collocations": [
+        "an irrevocable decision",
+        "irrevocable damage",
+        "an irrevocable step"
+      ],
+      "examples": [
+        {
+          "text": "Selling the family farm was an irrevocable step.",
+          "translations": {
+            "zh-Hant": "賣掉家族農場是無法挽回的一步。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.illicit.0",
+      "lexemeId": "en.gre.illicit",
+      "definition": "not allowed by law or social rules",
+      "definitionTranslations": {
+        "zh-Hant": "違法的、不正當的"
+      },
+      "note": "Compare \"elicit\" (to draw out).",
+      "noteTranslations": {
+        "zh-Hant": "對照 elicit（引出）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈlɪsɪt/",
+      "register": "formal",
+      "collocations": [
+        "illicit drugs",
+        "an illicit affair",
+        "illicit trade"
+      ],
+      "examples": [
+        {
+          "text": "Customs officers seized an illicit shipment of ivory.",
+          "translations": {
+            "zh-Hant": "海關人員查獲一批非法象牙。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.immaterial.0",
+      "lexemeId": "en.gre.immaterial",
+      "definition": "not important or relevant",
+      "definitionTranslations": {
+        "zh-Hant": "無關緊要的"
+      },
+      "note": "Followed by \"to\"; it can also mean \"not physical\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to；也可指「非物質的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪməˈtɪriəl/",
+      "register": "formal",
+      "collocations": [
+        "immaterial to",
+        "be largely immaterial",
+        "legally immaterial"
+      ],
+      "examples": [
+        {
+          "text": "Whether he meant it is immaterial; the damage is done.",
+          "translations": {
+            "zh-Hant": "他是不是故意的並不重要，傷害已經造成。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impeccable.0",
+      "lexemeId": "en.gre.impeccable",
+      "definition": "perfect, with no mistakes",
+      "definitionTranslations": {
+        "zh-Hant": "無瑕疵的、無懈可擊的"
+      },
+      "note": "Of manners, taste, timing and records.",
+      "noteTranslations": {
+        "zh-Hant": "常形容禮儀、品味、時機或紀錄。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpekəbl/",
+      "register": "formal",
+      "collocations": [
+        "impeccable manners",
+        "impeccable taste",
+        "impeccable timing"
+      ],
+      "examples": [
+        {
+          "text": "Her French is impeccable, though she has never left Texas.",
+          "translations": {
+            "zh-Hant": "她的法文無懈可擊，雖然她從沒離開過德州。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impede.0",
+      "lexemeId": "en.gre.impede",
+      "definition": "to slow down or block progress or movement",
+      "definitionTranslations": {
+        "zh-Hant": "阻礙、妨礙"
+      },
+      "note": "The noun is \"impediment\".",
+      "noteTranslations": {
+        "zh-Hant": "名詞是 impediment。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪmˈpiːd/",
+      "register": "formal",
+      "collocations": [
+        "impede progress",
+        "impede the flow of",
+        "be impeded by"
+      ],
+      "examples": [
+        {
+          "text": "Fallen trees impeded the rescue vehicles.",
+          "translations": {
+            "zh-Hant": "倒下的樹木妨礙了救援車輛通行。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impending.0",
+      "lexemeId": "en.gre.impending",
+      "definition": "about to happen soon, usually something unpleasant",
+      "definitionTranslations": {
+        "zh-Hant": "即將發生的、逼近的"
+      },
+      "note": "Usually before a noun: \"impending doom\".",
+      "noteTranslations": {
+        "zh-Hant": "通常放在名詞前，例如 impending doom。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpendɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "impending doom",
+        "an impending crisis",
+        "impending danger"
+      ],
+      "examples": [
+        {
+          "text": "Animals seemed to sense the impending earthquake.",
+          "translations": {
+            "zh-Hant": "動物似乎察覺到即將發生的地震。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impermeable.0",
+      "lexemeId": "en.gre.impermeable",
+      "definition": "not allowing liquid or gas to pass through",
+      "definitionTranslations": {
+        "zh-Hant": "不可滲透的、防水的"
+      },
+      "note": "Followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpɜːrmiəbl/",
+      "register": "formal",
+      "collocations": [
+        "impermeable to water",
+        "an impermeable layer",
+        "an impermeable membrane"
+      ],
+      "examples": [
+        {
+          "text": "Clay forms an impermeable layer beneath the lake.",
+          "translations": {
+            "zh-Hant": "黏土在湖底形成不透水層。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.implicate.0",
+      "lexemeId": "en.gre.implicate",
+      "definition": "to show that someone is involved in a crime or that something is a cause",
+      "definitionTranslations": {
+        "zh-Hant": "使涉入、顯示有牽連"
+      },
+      "note": "Usually \"be implicated in\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 be implicated in。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɪmplɪkeɪt/",
+      "register": "formal",
+      "collocations": [
+        "be implicated in",
+        "implicate someone in",
+        "implicated in the murder"
+      ],
+      "examples": [
+        {
+          "text": "The documents implicated two ministers in the scandal.",
+          "translations": {
+            "zh-Hant": "文件顯示兩名部長涉入醜聞。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.imponderable.0",
+      "lexemeId": "en.gre.imponderable",
+      "definition": "impossible to measure or judge exactly",
+      "definitionTranslations": {
+        "zh-Hant": "難以估量的、無法評估的"
+      },
+      "note": "Also a noun, usually plural.",
+      "noteTranslations": {
+        "zh-Hant": "也可當名詞，常用複數。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpɑːndərəbl/",
+      "register": "formal",
+      "collocations": [
+        "imponderable questions",
+        "imponderable factors",
+        "life's imponderables"
+      ],
+      "examples": [
+        {
+          "text": "The outcome depends on imponderable factors such as luck.",
+          "translations": {
+            "zh-Hant": "結果取決於運氣等難以估量的因素。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impregnable.0",
+      "lexemeId": "en.gre.impregnable",
+      "definition": "too strong to be captured, defeated or shaken",
+      "definitionTranslations": {
+        "zh-Hant": "堅不可摧的、固若金湯的"
+      },
+      "note": "Unrelated to \"pregnant\".",
+      "noteTranslations": {
+        "zh-Hant": "和 pregnant（懷孕的）無關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpreɡnəbl/",
+      "register": "formal",
+      "collocations": [
+        "an impregnable fortress",
+        "an impregnable position",
+        "an impregnable lead"
+      ],
+      "examples": [
+        {
+          "text": "The castle, built on a cliff, was thought to be impregnable.",
+          "translations": {
+            "zh-Hant": "那座建在懸崖上的城堡被認為固若金湯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inadvertent.0",
+      "lexemeId": "en.gre.inadvertent",
+      "definition": "not done on purpose",
+      "definitionTranslations": {
+        "zh-Hant": "無意的、不小心的"
+      },
+      "note": "The adverb \"inadvertently\" is more common.",
+      "noteTranslations": {
+        "zh-Hant": "副詞 inadvertently 更常用。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪnədˈvɜːrtnt/",
+      "register": "formal",
+      "collocations": [
+        "an inadvertent error",
+        "an inadvertent omission"
+      ],
+      "examples": [
+        {
+          "text": "The omission of her name was inadvertent.",
+          "translations": {
+            "zh-Hant": "漏掉她的名字是無心之過。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inarticulate.0",
+      "lexemeId": "en.gre.inarticulate",
+      "definition": "unable to express oneself clearly in words",
+      "definitionTranslations": {
+        "zh-Hant": "口齒不清的、無法清楚表達的"
+      },
+      "note": "Can describe the person or the sound.",
+      "noteTranslations": {
+        "zh-Hant": "可形容人，也可形容聲音。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪnɑːrˈtɪkjələt/",
+      "register": "formal",
+      "collocations": [
+        "inarticulate with rage",
+        "an inarticulate cry",
+        "shy and inarticulate"
+      ],
+      "examples": [
+        {
+          "text": "He was inarticulate with rage and simply slammed the door.",
+          "translations": {
+            "zh-Hant": "他氣得說不出話來，只是砰地關上門。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.incense.0",
+      "lexemeId": "en.gre.incense",
+      "definition": "to make someone extremely angry",
+      "definitionTranslations": {
+        "zh-Hant": "激怒、使勃然大怒"
+      },
+      "note": "Usually passive; the noun /ˈɪnsens/ means scented smoke.",
+      "noteTranslations": {
+        "zh-Hant": "常用被動；名詞讀 /ˈɪnsens/，指「薰香」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈsens/",
+      "register": "formal",
+      "collocations": [
+        "be incensed by",
+        "be incensed at",
+        "incense the public"
+      ],
+      "examples": [
+        {
+          "text": "Residents were incensed by the plan to close the library.",
+          "translations": {
+            "zh-Hant": "居民對關閉圖書館的計畫非常憤怒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.incessant.0",
+      "lexemeId": "en.gre.incessant",
+      "definition": "never stopping, in an annoying way",
+      "definitionTranslations": {
+        "zh-Hant": "不停的、沒完沒了的"
+      },
+      "note": "Usually of something unpleasant: noise, rain, complaints.",
+      "noteTranslations": {
+        "zh-Hant": "通常指惱人的事物，例如噪音、雨、抱怨。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈsesnt/",
+      "register": "formal",
+      "collocations": [
+        "incessant noise",
+        "incessant rain",
+        "incessant demands"
+      ],
+      "examples": [
+        {
+          "text": "The incessant barking kept the whole street awake.",
+          "translations": {
+            "zh-Hant": "不停的狗吠聲讓整條街的人都睡不著。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inclement.0",
+      "lexemeId": "en.gre.inclement",
+      "definition": "(of weather) cold, wet or stormy",
+      "definitionTranslations": {
+        "zh-Hant": "（天氣）惡劣的"
+      },
+      "note": "Almost always \"inclement weather\"; rarely of people, meaning \"merciless\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都用 inclement weather；少數形容人，指「無情的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈklemənt/",
+      "register": "formal",
+      "collocations": [
+        "inclement weather",
+        "inclement conditions"
+      ],
+      "examples": [
+        {
+          "text": "The match was postponed because of inclement weather.",
+          "translations": {
+            "zh-Hant": "比賽因天候惡劣而延期。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.incumbent.0",
+      "lexemeId": "en.gre.incumbent",
+      "definition": "necessary as a duty",
+      "definitionTranslations": {
+        "zh-Hant": "有責任的、義不容辭的"
+      },
+      "note": "Pattern: \"it is incumbent on someone to\". As a noun: a current office holder.",
+      "noteTranslations": {
+        "zh-Hant": "句型 it is incumbent on someone to；名詞指「現任者」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈkʌmbənt/",
+      "register": "formal",
+      "collocations": [
+        "it is incumbent upon",
+        "incumbent on"
+      ],
+      "examples": [
+        {
+          "text": "It is incumbent upon doctors to explain the risks.",
+          "translations": {
+            "zh-Hant": "醫生有責任說明風險。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.indict.0",
+      "lexemeId": "en.gre.indict",
+      "definition": "to charge someone officially with a serious crime",
+      "definitionTranslations": {
+        "zh-Hant": "起訴、控告"
+      },
+      "note": "The \"c\" is silent.",
+      "noteTranslations": {
+        "zh-Hant": "c 不發音。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪnˈdaɪt/",
+      "register": "formal",
+      "collocations": [
+        "be indicted for",
+        "be indicted on charges of"
+      ],
+      "examples": [
+        {
+          "text": "The former governor was indicted on charges of bribery.",
+          "translations": {
+            "zh-Hant": "前州長因賄賂罪遭起訴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.indigenous.0",
+      "lexemeId": "en.gre.indigenous",
+      "definition": "originally from a particular place",
+      "definitionTranslations": {
+        "zh-Hant": "本土的、原住民的"
+      },
+      "note": "Often capitalized for peoples: \"Indigenous communities\". Followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "指族群時常大寫 Indigenous；後接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈdɪdʒənəs/",
+      "register": "formal",
+      "collocations": [
+        "indigenous to",
+        "indigenous peoples",
+        "indigenous plants"
+      ],
+      "examples": [
+        {
+          "text": "The potato is indigenous to South America.",
+          "translations": {
+            "zh-Hant": "馬鈴薯原產於南美洲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.indignant.0",
+      "lexemeId": "en.gre.indignant",
+      "definition": "angry because something is unfair",
+      "definitionTranslations": {
+        "zh-Hant": "憤慨的、義憤填膺的"
+      },
+      "note": "Followed by \"at\", \"about\" or \"that\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 at、about 或 that 子句。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈdɪɡnənt/",
+      "register": "formal",
+      "collocations": [
+        "indignant at",
+        "an indignant letter",
+        "righteously indignant"
+      ],
+      "examples": [
+        {
+          "text": "She was indignant at being accused of cheating.",
+          "translations": {
+            "zh-Hant": "被指控作弊讓她憤慨不已。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.industrious.0",
+      "lexemeId": "en.gre.industrious",
+      "definition": "hard-working",
+      "definitionTranslations": {
+        "zh-Hant": "勤勞的"
+      },
+      "note": "\"Industrial\" relates to industry.",
+      "noteTranslations": {
+        "zh-Hant": "industrial 則是「工業的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈdʌstriəs/",
+      "register": "formal",
+      "collocations": [
+        "an industrious worker",
+        "an industrious student",
+        "quiet and industrious"
+      ],
+      "examples": [
+        {
+          "text": "The industrious twins ran a farm and a bakery at once.",
+          "translations": {
+            "zh-Hant": "那對勤勞的雙胞胎同時經營農場和麵包店。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inflammable.0",
+      "lexemeId": "en.gre.inflammable",
+      "definition": "easily set on fire; easily roused to anger or violence",
+      "definitionTranslations": {
+        "zh-Hant": "易燃的；易激動的、一觸即發的"
+      },
+      "note": "Means the same as \"flammable\"; the opposite is \"nonflammable\".",
+      "noteTranslations": {
+        "zh-Hant": "和 flammable 同義；反義是 nonflammable。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈflæməbl/",
+      "register": "formal",
+      "collocations": [
+        "highly inflammable",
+        "inflammable material",
+        "an inflammable situation"
+      ],
+      "examples": [
+        {
+          "text": "With both armies at the border, the situation was highly inflammable.",
+          "translations": {
+            "zh-Hant": "兩軍都在邊界，情勢一觸即發。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ingenuity.0",
+      "lexemeId": "en.gre.ingenuity",
+      "definition": "skill at inventing things or solving problems in new ways",
+      "definitionTranslations": {
+        "zh-Hant": "巧思、獨創力"
+      },
+      "note": "The adjective is \"ingenious\", not \"ingenuous\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 ingenious，不是 ingenuous（天真的）。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌɪndʒəˈnuːəti/",
+      "register": "formal",
+      "collocations": [
+        "human ingenuity",
+        "show ingenuity",
+        "the ingenuity of"
+      ],
+      "examples": [
+        {
+          "text": "With great ingenuity, they built a radio from scrap metal.",
+          "translations": {
+            "zh-Hant": "他們發揮巧思，用廢金屬做出收音機。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inkling.0",
+      "lexemeId": "en.gre.inkling",
+      "definition": "a slight idea or suspicion",
+      "definitionTranslations": {
+        "zh-Hant": "些微的察覺、模糊的概念"
+      },
+      "note": "Usually negative: \"I had no inkling that\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於否定，例如 I had no inkling that…。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈɪŋklɪŋ/",
+      "register": "neutral",
+      "collocations": [
+        "have an inkling",
+        "have no inkling",
+        "the first inkling of"
+      ],
+      "examples": [
+        {
+          "text": "I had no inkling that they were planning a party.",
+          "translations": {
+            "zh-Hant": "我完全沒察覺他們在籌辦派對。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.insipid.0",
+      "lexemeId": "en.gre.insipid",
+      "definition": "lacking flavor, interest or energy",
+      "definitionTranslations": {
+        "zh-Hant": "乏味的、淡而無味的"
+      },
+      "note": "Of food, drinks, people and art.",
+      "noteTranslations": {
+        "zh-Hant": "可形容食物、飲料、人或藝術。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈsɪpɪd/",
+      "register": "formal",
+      "collocations": [
+        "insipid coffee",
+        "an insipid film",
+        "insipid conversation"
+      ],
+      "examples": [
+        {
+          "text": "The soup was as insipid as the conversation.",
+          "translations": {
+            "zh-Hant": "那碗湯和席間的談話一樣乏味。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.insolvent.0",
+      "lexemeId": "en.gre.insolvent",
+      "definition": "not having enough money to pay what one owes",
+      "definitionTranslations": {
+        "zh-Hant": "無力償債的、破產的"
+      },
+      "note": "The opposite is \"solvent\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 solvent。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈsɑːlvənt/",
+      "register": "formal",
+      "collocations": [
+        "become insolvent",
+        "declare insolvent",
+        "an insolvent company"
+      ],
+      "examples": [
+        {
+          "text": "The airline was declared insolvent after a year of losses.",
+          "translations": {
+            "zh-Hant": "該航空公司虧損一年後被宣告破產。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.intermittent.0",
+      "lexemeId": "en.gre.intermittent",
+      "definition": "stopping and starting repeatedly",
+      "definitionTranslations": {
+        "zh-Hant": "斷斷續續的、間歇的"
+      },
+      "note": "Of rain, pain, signals; \"intermittent fasting\" is common.",
+      "noteTranslations": {
+        "zh-Hant": "形容雨、疼痛、訊號；常見 intermittent fasting（間歇性斷食）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪntərˈmɪtənt/",
+      "register": "formal",
+      "collocations": [
+        "intermittent rain",
+        "intermittent pain",
+        "intermittent fasting"
+      ],
+      "examples": [
+        {
+          "text": "The forecast is for intermittent rain all day.",
+          "translations": {
+            "zh-Hant": "預報說整天會有間歇性降雨。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inundate.0",
+      "lexemeId": "en.gre.inundate",
+      "definition": "to give someone so much that they cannot deal with it; to flood",
+      "definitionTranslations": {
+        "zh-Hant": "使應接不暇；淹沒"
+      },
+      "note": "Usually \"be inundated with\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 be inundated with。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈɪnʌndeɪt/",
+      "register": "formal",
+      "collocations": [
+        "be inundated with calls",
+        "be inundated by",
+        "inundate the valley"
+      ],
+      "examples": [
+        {
+          "text": "The office was inundated with calls after the broadcast.",
+          "translations": {
+            "zh-Hant": "節目播出後，辦公室電話接不完。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.irascible.0",
+      "lexemeId": "en.gre.irascible",
+      "definition": "becoming angry very easily",
+      "definitionTranslations": {
+        "zh-Hant": "易怒的、暴躁的"
+      },
+      "note": "Describes a lasting trait, not a mood.",
+      "noteTranslations": {
+        "zh-Hant": "指性格特質，不是一時情緒。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈræsəbl/",
+      "register": "formal",
+      "collocations": [
+        "an irascible old man",
+        "an irascible temper",
+        "an irascible boss"
+      ],
+      "examples": [
+        {
+          "text": "The irascible chef threw a pan at the wall.",
+          "translations": {
+            "zh-Hant": "那位暴躁的主廚把鍋子砸向牆壁。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.irk.0",
+      "lexemeId": "en.gre.irk",
+      "definition": "to annoy someone",
+      "definitionTranslations": {
+        "zh-Hant": "使惱怒、使厭煩"
+      },
+      "note": "Often \"it irks me that\"; the adjective is \"irksome\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 it irks me that；形容詞是 irksome。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɜːrk/",
+      "register": "formal",
+      "collocations": [
+        "it irks me that",
+        "be irked by"
+      ],
+      "examples": [
+        {
+          "text": "It irks her that nobody washes their own cup.",
+          "translations": {
+            "zh-Hant": "沒有人洗自己的杯子，讓她很惱火。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.irresolute.0",
+      "lexemeId": "en.gre.irresolute",
+      "definition": "unable to decide what to do",
+      "definitionTranslations": {
+        "zh-Hant": "猶豫不決的"
+      },
+      "note": "The opposite is \"resolute\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 resolute。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈrezəluːt/",
+      "register": "formal",
+      "collocations": [
+        "an irresolute leader",
+        "stand irresolute"
+      ],
+      "examples": [
+        {
+          "text": "He stood irresolute at the crossroads.",
+          "translations": {
+            "zh-Hant": "他站在十字路口猶豫不決。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.illustrious.0",
+      "lexemeId": "en.gre.illustrious",
+      "definition": "famous and admired for great achievements",
+      "definitionTranslations": {
+        "zh-Hant": "傑出的、赫赫有名的"
+      },
+      "note": "Of careers, families and predecessors.",
+      "noteTranslations": {
+        "zh-Hant": "形容事業、家族或前輩。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈlʌstriəs/",
+      "register": "formal",
+      "collocations": [
+        "an illustrious career",
+        "an illustrious family",
+        "an illustrious predecessor"
+      ],
+      "examples": [
+        {
+          "text": "The hall bears the name of its most illustrious graduate.",
+          "translations": {
+            "zh-Hant": "禮堂以該校最傑出的校友命名。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.imbibe.0",
+      "lexemeId": "en.gre.imbibe",
+      "definition": "to drink, especially alcohol; to absorb ideas",
+      "definitionTranslations": {
+        "zh-Hant": "飲（酒）；吸收（思想）"
+      },
+      "note": "Often humorous when it refers to alcohol.",
+      "noteTranslations": {
+        "zh-Hant": "指喝酒時常帶幽默。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪmˈbaɪb/",
+      "register": "formal",
+      "collocations": [
+        "imbibe knowledge",
+        "imbibe too much",
+        "imbibe ideas"
+      ],
+      "examples": [
+        {
+          "text": "He imbibed a love of music from his grandmother.",
+          "translations": {
+            "zh-Hant": "他從祖母那裡耳濡目染，愛上了音樂。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.imbroglio.0",
+      "lexemeId": "en.gre.imbroglio",
+      "definition": "a complicated and embarrassing situation",
+      "definitionTranslations": {
+        "zh-Hant": "錯綜複雜的糾紛、尷尬局面"
+      },
+      "note": "The \"g\" is silent; plural \"imbroglios\".",
+      "noteTranslations": {
+        "zh-Hant": "g 不發音；複數為 imbroglios。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪmˈbroʊlioʊ/",
+      "register": "formal",
+      "collocations": [
+        "a political imbroglio",
+        "a legal imbroglio"
+      ],
+      "examples": [
+        {
+          "text": "The minister resigned over the housing imbroglio.",
+          "translations": {
+            "zh-Hant": "部長因住宅風波而辭職。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.immure.0",
+      "lexemeId": "en.gre.immure",
+      "definition": "to shut someone inside a place",
+      "definitionTranslations": {
+        "zh-Hant": "監禁、幽禁"
+      },
+      "note": "Literary; often reflexive or passive.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，常用反身或被動。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈmjʊr/",
+      "register": "formal",
+      "collocations": [
+        "be immured in",
+        "immure oneself in"
+      ],
+      "examples": [
+        {
+          "text": "He immured himself in his study to finish the book.",
+          "translations": {
+            "zh-Hant": "他把自己關在書房裡，好把書寫完。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impecunious.0",
+      "lexemeId": "en.gre.impecunious",
+      "definition": "having very little money",
+      "definitionTranslations": {
+        "zh-Hant": "貧窮的、身無分文的"
+      },
+      "note": "Formal, often slightly humorous.",
+      "noteTranslations": {
+        "zh-Hant": "正式用語，常略帶幽默。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪmpɪˈkjuːniəs/",
+      "register": "formal",
+      "collocations": [
+        "an impecunious student",
+        "an impecunious artist"
+      ],
+      "examples": [
+        {
+          "text": "The impecunious artist paid his rent with paintings.",
+          "translations": {
+            "zh-Hant": "那位窮困的藝術家用畫作抵房租。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.imperious.0",
+      "lexemeId": "en.gre.imperious",
+      "definition": "proud and expecting to be obeyed",
+      "definitionTranslations": {
+        "zh-Hant": "專橫的、傲慢的"
+      },
+      "note": "Compare \"imperial\" (of an empire).",
+      "noteTranslations": {
+        "zh-Hant": "對照 imperial（帝國的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpɪriəs/",
+      "register": "formal",
+      "collocations": [
+        "an imperious tone",
+        "an imperious gesture",
+        "an imperious manner"
+      ],
+      "examples": [
+        {
+          "text": "With an imperious wave, she dismissed the waiter.",
+          "translations": {
+            "zh-Hant": "她傲慢地揮手，要服務生退下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impervious.0",
+      "lexemeId": "en.gre.impervious",
+      "definition": "not affected by something; not letting liquid through",
+      "definitionTranslations": {
+        "zh-Hant": "不受影響的；不透水的"
+      },
+      "note": "Followed by \"to\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpɜːrviəs/",
+      "register": "formal",
+      "collocations": [
+        "impervious to criticism",
+        "impervious to water",
+        "impervious to pain"
+      ],
+      "examples": [
+        {
+          "text": "She seems impervious to criticism.",
+          "translations": {
+            "zh-Hant": "她似乎不受批評影響。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impetuous.0",
+      "lexemeId": "en.gre.impetuous",
+      "definition": "acting quickly without thinking",
+      "definitionTranslations": {
+        "zh-Hant": "衝動的、魯莽的"
+      },
+      "note": "Of people and acts; \"impulsive\" is commoner.",
+      "noteTranslations": {
+        "zh-Hant": "形容人或行為；較常用的是 impulsive。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈpetʃuəs/",
+      "register": "formal",
+      "collocations": [
+        "an impetuous decision",
+        "an impetuous youth",
+        "rash and impetuous"
+      ],
+      "examples": [
+        {
+          "text": "Their impetuous marriage lasted only a month.",
+          "translations": {
+            "zh-Hant": "他們衝動的婚姻只維持了一個月。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.importune.0",
+      "lexemeId": "en.gre.importune",
+      "definition": "to ask someone for something again and again",
+      "definitionTranslations": {
+        "zh-Hant": "再三懇求、糾纏"
+      },
+      "note": "More formal than \"pester\".",
+      "noteTranslations": {
+        "zh-Hant": "比 pester 正式。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˌɪmpɔːrˈtuːn/",
+      "register": "formal",
+      "collocations": [
+        "importune someone for",
+        "be importuned by beggars"
+      ],
+      "examples": [
+        {
+          "text": "Tourists were importuned by sellers of cheap watches.",
+          "translations": {
+            "zh-Hant": "觀光客被賣廉價手錶的小販糾纏不休。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.improvident.0",
+      "lexemeId": "en.gre.improvident",
+      "definition": "not saving or planning for the future",
+      "definitionTranslations": {
+        "zh-Hant": "不顧將來的、浪費的"
+      },
+      "note": "The opposite is \"provident\" or \"thrifty\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 provident、thrifty。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪmˈprɑːvɪdənt/",
+      "register": "formal",
+      "collocations": [
+        "improvident spending",
+        "an improvident heir"
+      ],
+      "examples": [
+        {
+          "text": "His improvident habits left the family in debt.",
+          "translations": {
+            "zh-Hant": "他不為將來打算的習慣讓家裡負債。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impugn.0",
+      "lexemeId": "en.gre.impugn",
+      "definition": "to cast doubt on someone's honesty or quality",
+      "definitionTranslations": {
+        "zh-Hant": "質疑、抨擊（誠信等）"
+      },
+      "note": "Objects: \"motives\", \"integrity\", \"character\".",
+      "noteTranslations": {
+        "zh-Hant": "受詞常為 motives、integrity、character。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪmˈpjuːn/",
+      "register": "formal",
+      "collocations": [
+        "impugn someone's motives",
+        "impugn someone's integrity"
+      ],
+      "examples": [
+        {
+          "text": "I don't mean to impugn your motives, only your method.",
+          "translations": {
+            "zh-Hant": "我無意質疑你的動機，只是質疑你的方法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.impute.0",
+      "lexemeId": "en.gre.impute",
+      "definition": "to say that someone is responsible for something, often bad",
+      "definitionTranslations": {
+        "zh-Hant": "歸咎於、歸因於"
+      },
+      "note": "Pattern: \"impute something to someone\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 impute something to someone。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪmˈpjuːt/",
+      "register": "formal",
+      "collocations": [
+        "impute blame to",
+        "impute motives to"
+      ],
+      "examples": [
+        {
+          "text": "He imputed the failure to bad weather.",
+          "translations": {
+            "zh-Hant": "他把失敗歸咎於天氣不好。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inanity.0",
+      "lexemeId": "en.gre.inanity",
+      "definition": "silliness, or a silly remark",
+      "definitionTranslations": {
+        "zh-Hant": "空洞、愚蠢（的言行）"
+      },
+      "note": "The adjective is \"inane\".",
+      "noteTranslations": {
+        "zh-Hant": "形容詞是 inane。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪˈnænəti/",
+      "register": "formal",
+      "collocations": [
+        "the inanity of",
+        "sheer inanity"
+      ],
+      "examples": [
+        {
+          "text": "The inanity of the quiz show amazed him.",
+          "translations": {
+            "zh-Hant": "那個益智節目愚蠢的程度讓他吃驚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inchoate.0",
+      "lexemeId": "en.gre.inchoate",
+      "definition": "just beginning and not fully formed",
+      "definitionTranslations": {
+        "zh-Hant": "初步的、尚未成形的"
+      },
+      "note": "Compare \"incoherent\" (not logical).",
+      "noteTranslations": {
+        "zh-Hant": "對照 incoherent（語無倫次的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈkoʊət/",
+      "register": "formal",
+      "collocations": [
+        "inchoate ideas",
+        "an inchoate feeling",
+        "an inchoate plan"
+      ],
+      "examples": [
+        {
+          "text": "He had an inchoate sense that something was wrong.",
+          "translations": {
+            "zh-Hant": "他隱約覺得有些不對勁。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.incontrovertible.0",
+      "lexemeId": "en.gre.incontrovertible",
+      "definition": "so clearly true that it cannot be argued with",
+      "definitionTranslations": {
+        "zh-Hant": "無可爭辯的、不容置疑的"
+      },
+      "note": "Typical with \"evidence\" and \"proof\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 evidence、proof。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪnkɑːntrəˈvɜːrtəbl/",
+      "register": "formal",
+      "collocations": [
+        "incontrovertible evidence",
+        "incontrovertible proof"
+      ],
+      "examples": [
+        {
+          "text": "The video is incontrovertible proof that he was there.",
+          "translations": {
+            "zh-Hant": "影片是他在場的鐵證。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.indigent.0",
+      "lexemeId": "en.gre.indigent",
+      "definition": "very poor",
+      "definitionTranslations": {
+        "zh-Hant": "貧困的"
+      },
+      "note": "Mostly legal and official; also a noun for a poor person.",
+      "noteTranslations": {
+        "zh-Hant": "多見於法律與官方文書；也可當名詞指貧民。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈɪndɪdʒənt/",
+      "register": "formal",
+      "collocations": [
+        "indigent patients",
+        "indigent families"
+      ],
+      "examples": [
+        {
+          "text": "The clinic treats indigent patients free of charge.",
+          "translations": {
+            "zh-Hant": "那家診所免費為貧困病人看診。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ineffable.0",
+      "lexemeId": "en.gre.ineffable",
+      "definition": "too great to be described in words",
+      "definitionTranslations": {
+        "zh-Hant": "難以言喻的"
+      },
+      "note": "Usually positive; of joy, beauty and mystery.",
+      "noteTranslations": {
+        "zh-Hant": "通常正面，形容喜悅、美或神祕。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈefəbl/",
+      "register": "formal",
+      "collocations": [
+        "ineffable joy",
+        "ineffable beauty",
+        "an ineffable sadness"
+      ],
+      "examples": [
+        {
+          "text": "Holding the newborn, she felt an ineffable joy.",
+          "translations": {
+            "zh-Hant": "抱著新生兒，她感到難以言喻的喜悅。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.ineluctable.0",
+      "lexemeId": "en.gre.ineluctable",
+      "definition": "impossible to avoid",
+      "definitionTranslations": {
+        "zh-Hant": "不可避免的"
+      },
+      "note": "Literary synonym of \"inevitable\".",
+      "noteTranslations": {
+        "zh-Hant": "inevitable 的文雅同義詞。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪnɪˈlʌktəbl/",
+      "register": "formal",
+      "collocations": [
+        "an ineluctable fate",
+        "ineluctable conclusion"
+      ],
+      "examples": [
+        {
+          "text": "Death is the ineluctable end of every story.",
+          "translations": {
+            "zh-Hant": "死亡是每個故事不可避免的結局。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inequity.0",
+      "lexemeId": "en.gre.inequity",
+      "definition": "lack of fairness, or something unfair",
+      "definitionTranslations": {
+        "zh-Hant": "不公平、不公正"
+      },
+      "note": "\"Inequality\" is a difference; \"inequity\" is an unfair one; \"iniquity\" is wickedness.",
+      "noteTranslations": {
+        "zh-Hant": "inequality 指不平等，inequity 強調不公；iniquity 則是邪惡。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪnˈekwəti/",
+      "register": "formal",
+      "collocations": [
+        "social inequity",
+        "inequities in",
+        "address inequity"
+      ],
+      "examples": [
+        {
+          "text": "The report exposes inequities in school funding.",
+          "translations": {
+            "zh-Hant": "報告揭露了學校經費分配的不公。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.infelicitous.0",
+      "lexemeId": "en.gre.infelicitous",
+      "definition": "not suitable for the situation",
+      "definitionTranslations": {
+        "zh-Hant": "不恰當的、不得體的"
+      },
+      "note": "Usually of words and phrasing.",
+      "noteTranslations": {
+        "zh-Hant": "多形容措辭。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪnfəˈlɪsɪtəs/",
+      "register": "formal",
+      "collocations": [
+        "an infelicitous remark",
+        "an infelicitous choice of words"
+      ],
+      "examples": [
+        {
+          "text": "\"Dead end\" was an infelicitous phrase for a hospital sign.",
+          "translations": {
+            "zh-Hant": "「死路」用在醫院告示上是很不恰當的措辭。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inimitable.0",
+      "lexemeId": "en.gre.inimitable",
+      "definition": "so special that no one can copy it",
+      "definitionTranslations": {
+        "zh-Hant": "獨一無二的、無法模仿的"
+      },
+      "note": "Often \"in his/her own inimitable way\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 in his／her own inimitable way。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈnɪmɪtəbl/",
+      "register": "formal",
+      "collocations": [
+        "an inimitable style",
+        "in her own inimitable way"
+      ],
+      "examples": [
+        {
+          "text": "He told the story in his own inimitable style.",
+          "translations": {
+            "zh-Hant": "他以獨樹一格的方式說了那個故事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.insouciance.0",
+      "lexemeId": "en.gre.insouciance",
+      "definition": "a relaxed lack of worry",
+      "definitionTranslations": {
+        "zh-Hant": "漫不在乎、無憂無慮"
+      },
+      "note": "Can be charming or irritating.",
+      "noteTranslations": {
+        "zh-Hant": "可以是迷人，也可以是惱人。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪnˈsuːsiəns/",
+      "register": "formal",
+      "collocations": [
+        "with insouciance",
+        "youthful insouciance",
+        "an air of insouciance"
+      ],
+      "examples": [
+        {
+          "text": "He faced the exam with youthful insouciance.",
+          "translations": {
+            "zh-Hant": "他帶著年輕人的漫不在乎面對考試。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.insufferable.0",
+      "lexemeId": "en.gre.insufferable",
+      "definition": "extremely annoying and impossible to bear",
+      "definitionTranslations": {
+        "zh-Hant": "令人難以忍受的"
+      },
+      "note": "Usually of proud people.",
+      "noteTranslations": {
+        "zh-Hant": "常形容驕傲自大的人。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈsʌfrəbl/",
+      "register": "formal",
+      "collocations": [
+        "an insufferable bore",
+        "insufferable arrogance",
+        "insufferable heat"
+      ],
+      "examples": [
+        {
+          "text": "Since the promotion he has become insufferable.",
+          "translations": {
+            "zh-Hant": "升遷之後，他變得令人難以忍受。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.internecine.0",
+      "lexemeId": "en.gre.internecine",
+      "definition": "happening between members of the same group",
+      "definitionTranslations": {
+        "zh-Hant": "內訌的、自相殘殺的"
+      },
+      "note": "Of conflict, war and quarrels.",
+      "noteTranslations": {
+        "zh-Hant": "形容衝突、戰爭或爭執。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪntərˈniːsn/",
+      "register": "formal",
+      "collocations": [
+        "internecine warfare",
+        "internecine conflict",
+        "internecine strife"
+      ],
+      "examples": [
+        {
+          "text": "Internecine quarrels cost the party the election.",
+          "translations": {
+            "zh-Hant": "內訌讓該黨輸掉了選舉。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.intimation.0",
+      "lexemeId": "en.gre.intimation",
+      "definition": "an indirect hint or sign",
+      "definitionTranslations": {
+        "zh-Hant": "暗示、跡象"
+      },
+      "note": "Followed by \"of\" or \"that\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 of 或 that。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌɪntɪˈmeɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "the first intimation of",
+        "an intimation that"
+      ],
+      "examples": [
+        {
+          "text": "We had no intimation that the factory would close.",
+          "translations": {
+            "zh-Hant": "我們完全不知道工廠要關閉的跡象。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inure.0",
+      "lexemeId": "en.gre.inure",
+      "definition": "to make someone used to something unpleasant",
+      "definitionTranslations": {
+        "zh-Hant": "使習慣（不愉快的事）"
+      },
+      "note": "Usually \"be/become inured to\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 be／become inured to。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈnjʊr/",
+      "register": "formal",
+      "collocations": [
+        "become inured to",
+        "inured to hardship",
+        "inured to pain"
+      ],
+      "examples": [
+        {
+          "text": "Nurses never become fully inured to suffering.",
+          "translations": {
+            "zh-Hant": "護理師永遠無法完全對苦難習以為常。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.invective.0",
+      "lexemeId": "en.gre.invective",
+      "definition": "rude and angry words used to attack someone",
+      "definitionTranslations": {
+        "zh-Hant": "辱罵、謾罵"
+      },
+      "note": "Uncountable; \"a stream of invective\".",
+      "noteTranslations": {
+        "zh-Hant": "不可數，常用 a stream of invective。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ɪnˈvektɪv/",
+      "register": "formal",
+      "collocations": [
+        "a stream of invective",
+        "hurl invective",
+        "political invective"
+      ],
+      "examples": [
+        {
+          "text": "The driver let out a stream of invective.",
+          "translations": {
+            "zh-Hant": "那名司機罵了一連串難聽的話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.invidious.0",
+      "lexemeId": "en.gre.invidious",
+      "definition": "likely to cause anger or resentment because it is unfair",
+      "definitionTranslations": {
+        "zh-Hant": "惹人反感的、招怨的"
+      },
+      "note": "Compare \"insidious\" (secretly harmful).",
+      "noteTranslations": {
+        "zh-Hant": "對照 insidious（潛伏為害的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈvɪdiəs/",
+      "register": "formal",
+      "collocations": [
+        "an invidious comparison",
+        "an invidious position",
+        "invidious distinctions"
+      ],
+      "examples": [
+        {
+          "text": "It would be invidious to single out one volunteer.",
+          "translations": {
+            "zh-Hant": "單獨點名一位志工會招人反感。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inviolable.0",
+      "lexemeId": "en.gre.inviolable",
+      "definition": "that must be respected and never broken",
+      "definitionTranslations": {
+        "zh-Hant": "不可侵犯的、神聖的"
+      },
+      "note": "Of rights, rules and borders.",
+      "noteTranslations": {
+        "zh-Hant": "形容權利、規則或邊界。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈvaɪələbl/",
+      "register": "formal",
+      "collocations": [
+        "an inviolable right",
+        "an inviolable rule",
+        "sacred and inviolable"
+      ],
+      "examples": [
+        {
+          "text": "The secrecy of the ballot is inviolable.",
+          "translations": {
+            "zh-Hant": "投票的祕密不可侵犯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.inviolate.0",
+      "lexemeId": "en.gre.inviolate",
+      "definition": "not harmed or broken; kept pure",
+      "definitionTranslations": {
+        "zh-Hant": "未受侵犯的、完好的"
+      },
+      "note": "\"Inviolable\" must not be broken; \"inviolate\" has not been.",
+      "noteTranslations": {
+        "zh-Hant": "inviolable 是「不可侵犯」，inviolate 是「未遭侵犯」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪnˈvaɪələt/",
+      "register": "formal",
+      "collocations": [
+        "remain inviolate",
+        "keep inviolate"
+      ],
+      "examples": [
+        {
+          "text": "For centuries the tomb remained inviolate.",
+          "translations": {
+            "zh-Hant": "數百年來，那座墓完好無損。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.irrefutable.0",
+      "lexemeId": "en.gre.irrefutable",
+      "definition": "impossible to prove wrong",
+      "definitionTranslations": {
+        "zh-Hant": "無法反駁的"
+      },
+      "note": "Of evidence, logic and arguments.",
+      "noteTranslations": {
+        "zh-Hant": "形容證據、邏輯或論點。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌɪrɪˈfjuːtəbl/",
+      "register": "formal",
+      "collocations": [
+        "irrefutable evidence",
+        "irrefutable logic",
+        "irrefutable proof"
+      ],
+      "examples": [
+        {
+          "text": "The fingerprints were irrefutable evidence.",
+          "translations": {
+            "zh-Hant": "指紋是無法反駁的證據。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}

@@ -6,6 +6,7 @@ import type { LexemeMerge } from '../shared/mergeLexemes.ts'
 import type { SenseMerge } from '../shared/mergeSenses.ts'
 import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
+import type { PackSummary, PackView } from '../shared/packLibrary.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
 import type { ContentData, ExchangeFile, Note, NoteCreate, NoteUpdate, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Grade, ReviewAnchor } from '../shared/srs.ts'
@@ -71,6 +72,12 @@ export interface VaultSnapshot {
 export const api = {
   loadVault: () => request<VaultSnapshot>('/api/vault'),
   loadReviewLog: () => request<ReviewLogEntry[]>('/api/review-log'),
+
+  /** 內建擴充包的清單與數量（對照目前的卡庫） */
+  packs: () => request<PackSummary[]>('/api/packs'),
+  /** 一個內建包的卡片；only 只取字庫的那一張，照原樣（「仍要加入」） */
+  pack: (id: string, only?: string) =>
+    request<PackView>(`/api/packs/${encodeURIComponent(id)}${only ? `?only=${encodeURIComponent(only)}` : ''}`),
 
   importContent: (
     file: unknown,

@@ -1,0 +1,2120 @@
+{
+  "lexemes": [
+    {
+      "id": "en.notes.3111838a257096",
+      "lang": "en",
+      "form": "blatant",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "詩人史賓塞（Edmund Spenser）十六世紀所創，原指「喧鬧的」。"
+    },
+    {
+      "id": "en.notes.3fff1513949cbf",
+      "lang": "en",
+      "form": "betray",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "be-（加強）+ 古法文 trair（背叛）← 拉丁文 tradere（交出）。"
+    },
+    {
+      "id": "en.notes.44e970f9d2b960",
+      "lang": "en",
+      "form": "bucolic",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "希臘文 boukolos（牧牛人）。"
+    },
+    {
+      "id": "en.notes.562b1ce4c56d32",
+      "lang": "en",
+      "form": "brazen",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "古英文 bræsen（黃銅製的）← bræs（黃銅），由「硬如黃銅」引申為厚顏。"
+    },
+    {
+      "id": "en.notes.9c27dadbc7d8f4",
+      "lang": "en",
+      "form": "bumbling",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "bumble（笨拙行事、含糊說話，擬聲詞）+ -ing。"
+    },
+    {
+      "id": "en.notes.a2d2493ab37475",
+      "lang": "en",
+      "form": "belligerent",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "拉丁文 bellum（戰爭）+ gerere（進行）。"
+    },
+    {
+      "id": "en.notes.d63a12086f7157",
+      "lang": "en",
+      "form": "belie",
+      "tags": [],
+      "createdAt": "2026-12-21T15:54:12.727Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z",
+      "etymology": "be-（使）+ lie（說謊），即「以謊言掩飾」。"
+    },
+    {
+      "id": "en.gre.banal",
+      "lang": "en",
+      "form": "banal",
+      "etymology": "古法文 ban（領主公告），原指全體佃農「共用的」，引申為平庸。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.banality",
+      "lang": "en",
+      "form": "banality",
+      "etymology": "banal（平庸的）+ -ity（名詞後綴）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bolster",
+      "lang": "en",
+      "form": "bolster",
+      "etymology": "古英文 bolster（長枕），引申為「墊高、支撐」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.burgeon",
+      "lang": "en",
+      "form": "burgeon",
+      "etymology": "古法文 burjon（芽）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.badger",
+      "lang": "en",
+      "form": "badger",
+      "etymology": "源自名詞 badger（獾），舊時有放狗騷擾獾的活動。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.balk",
+      "lang": "en",
+      "form": "balk",
+      "etymology": "古英文 balca（田埂、橫木），引申為阻礙。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.banish",
+      "lang": "en",
+      "form": "banish",
+      "etymology": "古法文 banir（宣告放逐）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.beatific",
+      "lang": "en",
+      "form": "beatific",
+      "etymology": "拉丁文 beatus（有福的）+ facere（使）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.becoming",
+      "lang": "en",
+      "form": "becoming",
+      "etymology": "動詞 become 的舊義「適合」+ -ing。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.begrudge",
+      "lang": "en",
+      "form": "begrudge",
+      "etymology": "be-（加強）+ grudge（怨恨）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.behoove",
+      "lang": "en",
+      "form": "behoove",
+      "etymology": "古英文 behōfian（需要）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.belittle",
+      "lang": "en",
+      "form": "belittle",
+      "etymology": "be-（使）+ little（小），據信為傑佛遜（Thomas Jefferson）所創。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bellicose",
+      "lang": "en",
+      "form": "bellicose",
+      "etymology": "拉丁文 bellum（戰爭）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.benign",
+      "lang": "en",
+      "form": "benign",
+      "etymology": "拉丁文 benignus（仁慈的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.besiege",
+      "lang": "en",
+      "form": "besiege",
+      "etymology": "be-（加強）+ siege（圍攻）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.besmirch",
+      "lang": "en",
+      "form": "besmirch",
+      "etymology": "be-（使）+ smirch（弄髒）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bleak",
+      "lang": "en",
+      "form": "bleak",
+      "etymology": "古諾斯文 bleikr（蒼白的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.boon",
+      "lang": "en",
+      "form": "boon",
+      "etymology": "古諾斯文 bón（請求、祈禱）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.boorish",
+      "lang": "en",
+      "form": "boorish",
+      "etymology": "荷蘭文 boer（農夫）+ -ish。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.brusquely",
+      "lang": "en",
+      "form": "brusquely",
+      "etymology": "義大利文 brusco（酸澀的、粗暴的）+ -ly。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.buck",
+      "lang": "en",
+      "form": "buck",
+      "etymology": "源自名詞 buck（公羊、雄鹿），形容馬弓背跳起甩人。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.buttress",
+      "lang": "en",
+      "form": "buttress",
+      "etymology": "古法文 bouter（推頂）；名詞指「扶壁」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.baleful",
+      "lang": "en",
+      "form": "baleful",
+      "etymology": "古英文 bealu（邪惡）+ -ful。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.base",
+      "lang": "en",
+      "form": "base",
+      "etymology": "晚期拉丁文 bassus（低矮的）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bastardization",
+      "lang": "en",
+      "form": "bastardization",
+      "etymology": "bastard（私生子、不純正的）+ -ize + -ation。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.beg",
+      "lang": "en",
+      "form": "beg",
+      "etymology": "中古英文 beggen；「beg the question」譯自拉丁文 petitio principii。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bemoan",
+      "lang": "en",
+      "form": "bemoan",
+      "etymology": "be-（加強）+ moan（呻吟）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.benighted",
+      "lang": "en",
+      "form": "benighted",
+      "etymology": "be-（使）+ night（黑夜）+ -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bereft",
+      "lang": "en",
+      "form": "bereft",
+      "etymology": "古英文 berēafian（奪走）的過去分詞。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.besotted",
+      "lang": "en",
+      "form": "besotted",
+      "etymology": "be-（使）+ sot（傻瓜、酒鬼）+ -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bilious",
+      "lang": "en",
+      "form": "bilious",
+      "etymology": "拉丁文 bilis（膽汁）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.blinkered",
+      "lang": "en",
+      "form": "blinkered",
+      "etymology": "blinkers（馬的眼罩）+ -ed。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bowdlerize",
+      "lang": "en",
+      "form": "bowdlerize",
+      "etymology": "源自 Thomas Bowdler，他在 1818 年出版刪除不雅內容的莎士比亞全集。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bridle",
+      "lang": "en",
+      "form": "bridle",
+      "etymology": "古英文 brīdel（馬勒）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bristle",
+      "lang": "en",
+      "form": "bristle",
+      "etymology": "古英文 byrst（剛毛），指動物發怒時豎毛。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.broadside",
+      "lang": "en",
+      "form": "broadside",
+      "etymology": "broad（寬的）+ side（側），指軍艦側舷齊射。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.bromide",
+      "lang": "en",
+      "form": "bromide",
+      "etymology": "源自溴化物鎮靜劑，引申為令人昏昏欲睡的話。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.brook",
+      "lang": "en",
+      "form": "brook",
+      "etymology": "古英文 brūcan（使用、享受）。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.browbeat",
+      "lang": "en",
+      "form": "browbeat",
+      "etymology": "brow（眉頭）+ beat（打），即「以怒目相逼」。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.gre.byzantine",
+      "lang": "en",
+      "form": "byzantine",
+      "etymology": "源自以繁複官僚與宮廷陰謀聞名的拜占庭（Byzantium）帝國。",
+      "tags": [],
+      "createdAt": "2026-12-23T02:00:00.000Z",
+      "updatedAt": "2026-12-23T02:00:00.000Z"
+    }
+  ],
+  "senses": [
+    {
+      "id": "s.en.notes.3111838a257096.0",
+      "lexemeId": "en.notes.3111838a257096",
+      "definition": "very obvious and intentional, when this is a bad thing",
+      "definitionTranslations": {
+        "zh-Hant": "明目張膽的、公然的（用於壞事）"
+      },
+      "note": "Always negative: it stresses that a wrong is done openly and without shame.",
+      "noteTranslations": {
+        "zh-Hant": "一律用於負面的事，強調公然犯錯、毫不羞恥。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbleɪtnt/",
+      "register": "neutral",
+      "collocations": [
+        "a blatant lie",
+        "blatant discrimination",
+        "blatant disregard for"
+      ],
+      "examples": [
+        {
+          "text": "The whole episode was a blatant attempt to gain publicity.",
+          "translations": {
+            "zh-Hant": "整件事是為了博取曝光而明目張膽的炒作。"
+          }
+        },
+        {
+          "text": "Allen was often punished in school for blatantly disrespecting teachers.",
+          "translations": {
+            "zh-Hant": "艾倫在學校常因公然對老師不敬而受罰。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3fff1513949cbf.0",
+      "lexemeId": "en.notes.3fff1513949cbf",
+      "definition": "to not be loyal to your country or a person, often by doing something harmful such as helping their enemies",
+      "definitionTranslations": {
+        "zh-Hant": "背叛國家或某人，常指做出幫助敵人等有害的事"
+      },
+      "note": "The nouns are \"betrayal\" (the act) and \"betrayer\" (the person).",
+      "noteTranslations": {
+        "zh-Hant": "名詞為 betrayal（背叛行為）與 betrayer（背叛者）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈtreɪ/",
+      "register": "neutral",
+      "collocations": [
+        "betray one's country",
+        "betray a friend",
+        "feel betrayed"
+      ],
+      "examples": [
+        {
+          "text": "He was accused of betraying his country by passing secrets to the enemy.",
+          "translations": {
+            "zh-Hant": "他被控向敵方洩漏機密，背叛國家。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3fff1513949cbf.1",
+      "lexemeId": "en.notes.3fff1513949cbf",
+      "definition": "If someone betrays something such as a promise, they do not do what they promised.",
+      "definitionTranslations": {
+        "zh-Hant": "違背（承諾、信任、原則等）"
+      },
+      "note": "The object is something abstract, such as a promise, trust or one's principles.",
+      "noteTranslations": {
+        "zh-Hant": "受詞是抽象的事物，例如承諾、信任或原則。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈtreɪ/",
+      "register": "neutral",
+      "collocations": [
+        "betray a promise",
+        "betray someone's trust",
+        "betray one's principles"
+      ],
+      "examples": [
+        {
+          "text": "Voters feel the government has betrayed its promise to cut taxes.",
+          "translations": {
+            "zh-Hant": "選民覺得政府違背了減稅的承諾。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.3fff1513949cbf.2",
+      "lexemeId": "en.notes.3fff1513949cbf",
+      "definition": "to show feelings, thoughts, or a particular characteristic without intending to",
+      "definitionTranslations": {
+        "zh-Hant": "無意間流露出情感、想法或特質"
+      },
+      "note": "The subject is often a face, voice or gesture; common in fiction and in GRE passages.",
+      "noteTranslations": {
+        "zh-Hant": "主詞常是表情、聲音或動作，常見於小說與 GRE 文章。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈtreɪ/",
+      "register": "formal",
+      "collocations": [
+        "betray no emotion",
+        "betray one's nervousness",
+        "her voice betrayed"
+      ],
+      "examples": [
+        {
+          "text": "His voice was calm, but his trembling hands betrayed his anxiety.",
+          "translations": {
+            "zh-Hant": "他的聲音很平靜，顫抖的雙手卻洩漏了內心的焦慮。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.44e970f9d2b960.0",
+      "lexemeId": "en.notes.44e970f9d2b960",
+      "definition": "relating to the countryside",
+      "definitionTranslations": {
+        "zh-Hant": "鄉村的、有田園風光的"
+      },
+      "note": "Literary; it suggests an idealized, peaceful countryside, while \"rural\" is purely factual.",
+      "noteTranslations": {
+        "zh-Hant": "帶文學色彩，指理想化的寧靜鄉村；rural 則只是客觀描述。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bjuːˈkɑːlɪk/",
+      "register": "formal",
+      "collocations": [
+        "a bucolic scene",
+        "a bucolic setting",
+        "bucolic charm"
+      ],
+      "examples": [
+        {
+          "text": "The noble families of England once owned vast expanses of beautiful, bucolic land.",
+          "translations": {
+            "zh-Hant": "英國的貴族家庭曾擁有大片美麗的田園土地。"
+          }
+        },
+        {
+          "text": "The painting shows a typically bucolic scene with peasants.",
+          "translations": {
+            "zh-Hant": "這幅畫描繪了典型的田園景象，畫中有農民。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.562b1ce4c56d32.0",
+      "lexemeId": "en.notes.562b1ce4c56d32",
+      "definition": "obvious, without any attempt to be hidden",
+      "definitionTranslations": {
+        "zh-Hant": "明目張膽的、毫不掩飾的"
+      },
+      "note": "Disapproving; it adds shamelessness to \"obvious\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，除了明顯，還強調不知羞恥。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbreɪzn/",
+      "register": "neutral",
+      "collocations": [
+        "a brazen lie",
+        "a brazen attempt",
+        "brazen disregard"
+      ],
+      "examples": [
+        {
+          "text": "He told me a brazen lie.",
+          "translations": {
+            "zh-Hant": "他當著我的面說了個明目張膽的謊。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.562b1ce4c56d32.1",
+      "lexemeId": "en.notes.562b1ce4c56d32",
+      "definition": "made of or covered in brass (= a bright yellow metal)",
+      "definitionTranslations": {
+        "zh-Hant": "黃銅製的、覆有黃銅的"
+      },
+      "note": "Literary or archaic in this literal sense; \"brass\" is normal today.",
+      "noteTranslations": {
+        "zh-Hant": "這個字面義屬於文學或古舊用法，現代一般直接用 brass。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbreɪzn/",
+      "register": "formal",
+      "collocations": [
+        "a brazen statue",
+        "brazen gates",
+        "a brazen bowl"
+      ],
+      "examples": [
+        {
+          "text": "The temple was guarded by two brazen lions, polished until they shone like gold.",
+          "translations": {
+            "zh-Hant": "神廟由兩隻黃銅獅子守護，擦得像黃金一樣閃亮。"
+          }
+        },
+        {
+          "text": "He has almost been brazen about the way in which he has taken it.",
+          "translations": {
+            "zh-Hant": "他拿走它的方式簡直稱得上厚顏無恥。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.562b1ce4c56d32.2",
+      "lexemeId": "en.notes.562b1ce4c56d32",
+      "definition": "unrestrained by convention or propriety",
+      "definitionTranslations": {
+        "zh-Hant": "不受習俗或禮教約束的、放肆的"
+      },
+      "note": "Close to \"shameless\"; applied to people and their conduct.",
+      "noteTranslations": {
+        "zh-Hant": "接近 shameless（無恥的），形容人或其行為。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbreɪzn/",
+      "register": "formal",
+      "collocations": [
+        "brazen behavior",
+        "brazen defiance",
+        "a brazen flirt"
+      ],
+      "examples": [
+        {
+          "text": "Her brazen behavior at the funeral shocked even her closest friends.",
+          "translations": {
+            "zh-Hant": "她在喪禮上放肆的舉止，連最親近的朋友都感到震驚。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.9c27dadbc7d8f4.0",
+      "lexemeId": "en.notes.9c27dadbc7d8f4",
+      "definition": "confused and showing no skill",
+      "definitionTranslations": {
+        "zh-Hant": "糊里糊塗、笨手笨腳的"
+      },
+      "note": "Often mildly humorous; usually placed before the noun.",
+      "noteTranslations": {
+        "zh-Hant": "常帶點幽默，通常放在名詞前。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbʌmblɪŋ/",
+      "register": "neutral",
+      "collocations": [
+        "a bumbling fool",
+        "a bumbling detective",
+        "bumbling incompetence"
+      ],
+      "examples": [
+        {
+          "text": "I've never seen such bumbling incompetence!",
+          "translations": {
+            "zh-Hant": "我從沒見過這麼笨拙無能的人！"
+          }
+        },
+        {
+          "text": "He may seem like a bumbling fool, but not much gets past him.",
+          "translations": {
+            "zh-Hant": "他看起來也許像個糊塗的傻瓜，但沒什麼事瞞得過他。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a2d2493ab37475.0",
+      "lexemeId": "en.notes.a2d2493ab37475",
+      "definition": "wishing to fight or argue",
+      "definitionTranslations": {
+        "zh-Hant": "好鬥的、愛爭吵的"
+      },
+      "note": "Describes a hostile mood, tone or person; stronger than \"argumentative\".",
+      "noteTranslations": {
+        "zh-Hant": "形容有敵意的情緒、語氣或人，比 argumentative 更強烈。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bəˈlɪdʒərənt/",
+      "register": "formal",
+      "collocations": [
+        "a belligerent tone",
+        "belligerent behavior",
+        "become belligerent"
+      ],
+      "examples": [
+        {
+          "text": "Tom said that he was arguing the matter purely for philosophical reasons, but his belligerent tone indicated an underlying anger about the issue.",
+          "translations": {
+            "zh-Hant": "湯姆說他爭論這件事純粹出於哲學理由，但他好鬥的語氣透露出內心的憤怒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.a2d2493ab37475.1",
+      "lexemeId": "en.notes.a2d2493ab37475",
+      "definition": "fighting a war",
+      "definitionTranslations": {
+        "zh-Hant": "交戰中的"
+      },
+      "note": "Only before a noun in this sense; also a noun meaning a country or person at war.",
+      "noteTranslations": {
+        "zh-Hant": "此義只放在名詞前；也可當名詞，指交戰國或交戰者。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bəˈlɪdʒərənt/",
+      "register": "formal",
+      "collocations": [
+        "belligerent countries",
+        "the belligerent powers",
+        "belligerent nations"
+      ],
+      "examples": [
+        {
+          "text": "The belligerent countries are having difficulties funding the war.",
+          "translations": {
+            "zh-Hant": "交戰國在籌措戰費上遇到困難。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.notes.d63a12086f7157.0",
+      "lexemeId": "en.notes.d63a12086f7157",
+      "definition": "to show something to be false, or to hide something such as an emotion",
+      "definitionTranslations": {
+        "zh-Hant": "與事實不符、掩飾（情感等），或顯示某事為假"
+      },
+      "note": "The subject gives a false impression: \"her calm face belied her fear\" means she was afraid.",
+      "noteTranslations": {
+        "zh-Hant": "主詞給人錯誤的印象：her calm face belied her fear 表示她其實很害怕。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈlaɪ/",
+      "register": "formal",
+      "collocations": [
+        "belie the fact that",
+        "belie one's age",
+        "belie one's true feelings"
+      ],
+      "examples": [
+        {
+          "text": "The smile on her face belies the pain she must feel after the death of her husband.",
+          "translations": {
+            "zh-Hant": "她臉上的笑容掩蓋了丈夫過世後必定承受的痛苦。"
+          }
+        },
+        {
+          "text": "Her calm face belied the terror she was feeling.",
+          "translations": {
+            "zh-Hant": "她平靜的臉掩飾了內心的恐懼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.banal.0",
+      "lexemeId": "en.gre.banal",
+      "definition": "so ordinary and unoriginal that it is boring",
+      "definitionTranslations": {
+        "zh-Hant": "平庸的、陳腐乏味的"
+      },
+      "note": "Disapproving; applied to remarks, lyrics and plots.",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，形容言論、歌詞或情節。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bəˈnæl/",
+      "register": "formal",
+      "collocations": [
+        "banal remarks",
+        "a banal conversation",
+        "banal lyrics"
+      ],
+      "examples": [
+        {
+          "text": "The melody is lovely, but the lyrics are painfully banal.",
+          "translations": {
+            "zh-Hant": "旋律很美，歌詞卻平庸得令人難受。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.banality.0",
+      "lexemeId": "en.gre.banality",
+      "definition": "a boring, unoriginal remark or quality",
+      "definitionTranslations": {
+        "zh-Hant": "陳腔濫調；平庸"
+      },
+      "note": "Countable for a remark, uncountable for the quality.",
+      "noteTranslations": {
+        "zh-Hant": "指言論時可數，指特質時不可數。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/bəˈnæləti/",
+      "register": "formal",
+      "collocations": [
+        "exchange banalities",
+        "the banality of",
+        "utter banality"
+      ],
+      "examples": [
+        {
+          "text": "They exchanged banalities about the weather until the bus arrived.",
+          "translations": {
+            "zh-Hant": "他們聊著天氣之類的無聊客套話，直到公車來。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bolster.0",
+      "lexemeId": "en.gre.bolster",
+      "definition": "to support or strengthen something",
+      "definitionTranslations": {
+        "zh-Hant": "支持、加強"
+      },
+      "note": "Common with \"confidence\", \"case\", \"argument\" and \"economy\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 confidence、case、argument、economy。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈboʊlstər/",
+      "register": "formal",
+      "collocations": [
+        "bolster confidence",
+        "bolster the economy",
+        "bolster an argument"
+      ],
+      "examples": [
+        {
+          "text": "New data bolstered her theory that the river had changed course.",
+          "translations": {
+            "zh-Hant": "新數據支持了她認為河流曾改道的理論。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.burgeon.0",
+      "lexemeId": "en.gre.burgeon",
+      "definition": "to grow or develop quickly",
+      "definitionTranslations": {
+        "zh-Hant": "迅速成長、蓬勃發展"
+      },
+      "note": "Most often seen as the adjective \"burgeoning\".",
+      "noteTranslations": {
+        "zh-Hant": "最常以形容詞 burgeoning 出現。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbɜːrdʒən/",
+      "register": "formal",
+      "collocations": [
+        "a burgeoning industry",
+        "a burgeoning population",
+        "burgeoning demand"
+      ],
+      "examples": [
+        {
+          "text": "The town's population burgeoned after the railway opened.",
+          "translations": {
+            "zh-Hant": "鐵路通車後，鎮上人口迅速增加。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.badger.0",
+      "lexemeId": "en.gre.badger",
+      "definition": "to ask someone for something again and again",
+      "definitionTranslations": {
+        "zh-Hant": "糾纏、再三要求"
+      },
+      "note": "Patterns: \"badger someone into doing\", \"badger someone to do\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 badger someone into doing／to do。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbædʒər/",
+      "register": "neutral",
+      "collocations": [
+        "badger someone into",
+        "badger someone with questions",
+        "stop badgering"
+      ],
+      "examples": [
+        {
+          "text": "The children badgered their parents into buying a puppy.",
+          "translations": {
+            "zh-Hant": "孩子們纏著爸媽，直到他們買了小狗。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.balk.0",
+      "lexemeId": "en.gre.balk",
+      "definition": "to be unwilling to do something or refuse to go on",
+      "definitionTranslations": {
+        "zh-Hant": "畏縮不前、拒絕"
+      },
+      "note": "Followed by \"at\"; also spelled \"baulk\" in British English.",
+      "noteTranslations": {
+        "zh-Hant": "後接 at；英式也拼作 baulk。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɔːk/",
+      "register": "neutral",
+      "collocations": [
+        "balk at",
+        "balk at the price",
+        "balk at paying"
+      ],
+      "examples": [
+        {
+          "text": "Many customers balked at paying extra for a bag.",
+          "translations": {
+            "zh-Hant": "許多顧客不願意多付錢買袋子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.banish.0",
+      "lexemeId": "en.gre.banish",
+      "definition": "to send someone away, especially from a country, as punishment",
+      "definitionTranslations": {
+        "zh-Hant": "放逐、驅逐；驅除（念頭等）"
+      },
+      "note": "Also figurative: \"banish all doubts\".",
+      "noteTranslations": {
+        "zh-Hant": "也可作比喻，例如 banish all doubts（打消一切疑慮）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbænɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "be banished from",
+        "banish to",
+        "banish the thought"
+      ],
+      "examples": [
+        {
+          "text": "The king banished his brother to a remote island.",
+          "translations": {
+            "zh-Hant": "國王把弟弟放逐到偏遠的島嶼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.beatific.0",
+      "lexemeId": "en.gre.beatific",
+      "definition": "showing complete happiness and peace",
+      "definitionTranslations": {
+        "zh-Hant": "幸福安詳的"
+      },
+      "note": "Nearly always with \"smile\" or \"expression\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都搭配 smile、expression。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˌbiːəˈtɪfɪk/",
+      "register": "formal",
+      "collocations": [
+        "a beatific smile",
+        "a beatific expression"
+      ],
+      "examples": [
+        {
+          "text": "The baby slept with a beatific smile.",
+          "translations": {
+            "zh-Hant": "寶寶帶著幸福安詳的微笑睡著。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.becoming.0",
+      "lexemeId": "en.gre.becoming",
+      "definition": "attractive on, or suitable for, a particular person",
+      "definitionTranslations": {
+        "zh-Hant": "合適的、相襯的"
+      },
+      "note": "Slightly old-fashioned; the opposite is \"unbecoming\".",
+      "noteTranslations": {
+        "zh-Hant": "略顯老派；反義是 unbecoming。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bɪˈkʌmɪŋ/",
+      "register": "formal",
+      "collocations": [
+        "a becoming dress",
+        "becoming modesty",
+        "very becoming on"
+      ],
+      "examples": [
+        {
+          "text": "That shade of green is very becoming on you.",
+          "translations": {
+            "zh-Hant": "那種綠色很適合你。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.begrudge.0",
+      "lexemeId": "en.gre.begrudge",
+      "definition": "to feel envy or resentment that someone has something",
+      "definitionTranslations": {
+        "zh-Hant": "嫉妒、眼紅"
+      },
+      "note": "Often negative: \"I don't begrudge him his success\".",
+      "noteTranslations": {
+        "zh-Hant": "常用於否定，例如 I don't begrudge him his success。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈɡrʌdʒ/",
+      "register": "formal",
+      "collocations": [
+        "begrudge someone something",
+        "not begrudge"
+      ],
+      "examples": [
+        {
+          "text": "No one begrudged her the prize after so much hard work.",
+          "translations": {
+            "zh-Hant": "她這麼努力，沒有人眼紅她得獎。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.begrudge.1",
+      "lexemeId": "en.gre.begrudge",
+      "definition": "to give or spend something unwillingly",
+      "definitionTranslations": {
+        "zh-Hant": "捨不得給、勉強付出"
+      },
+      "note": "Followed by a noun or \"-ing\" form.",
+      "noteTranslations": {
+        "zh-Hant": "後接名詞或動名詞。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈɡrʌdʒ/",
+      "register": "formal",
+      "collocations": [
+        "begrudge paying",
+        "begrudge the time",
+        "begrudge every penny"
+      ],
+      "examples": [
+        {
+          "text": "He begrudged every minute spent in meetings.",
+          "translations": {
+            "zh-Hant": "他很不甘願把每一分鐘花在會議上。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.behoove.0",
+      "lexemeId": "en.gre.behoove",
+      "definition": "to be right or necessary for someone to do",
+      "definitionTranslations": {
+        "zh-Hant": "理應、對……是必要的"
+      },
+      "note": "Impersonal: \"it behooves someone to do\". British spelling: \"behove\".",
+      "noteTranslations": {
+        "zh-Hant": "非人稱句型：it behooves someone to do；英式拼作 behove。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈhuːv/",
+      "register": "formal",
+      "collocations": [
+        "it behooves someone to"
+      ],
+      "examples": [
+        {
+          "text": "It behooves every voter to read the proposal carefully.",
+          "translations": {
+            "zh-Hant": "每位選民都理應仔細閱讀這項提案。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.belittle.0",
+      "lexemeId": "en.gre.belittle",
+      "definition": "to make someone or something seem unimportant",
+      "definitionTranslations": {
+        "zh-Hant": "貶低、小看"
+      },
+      "note": "The object may be a person or an achievement.",
+      "noteTranslations": {
+        "zh-Hant": "受詞可以是人或成就。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈlɪtl/",
+      "register": "neutral",
+      "collocations": [
+        "belittle someone's efforts",
+        "feel belittled",
+        "belittle the importance of"
+      ],
+      "examples": [
+        {
+          "text": "He belittled her idea in front of the whole team.",
+          "translations": {
+            "zh-Hant": "他在整個團隊面前貶低她的想法。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bellicose.0",
+      "lexemeId": "en.gre.bellicose",
+      "definition": "eager to fight or start a war",
+      "definitionTranslations": {
+        "zh-Hant": "好戰的"
+      },
+      "note": "Mostly of nations, leaders and speeches.",
+      "noteTranslations": {
+        "zh-Hant": "多形容國家、領導人或言論。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbelɪkoʊs/",
+      "register": "formal",
+      "collocations": [
+        "bellicose rhetoric",
+        "a bellicose speech",
+        "a bellicose nation"
+      ],
+      "examples": [
+        {
+          "text": "The general's bellicose speech alarmed neighboring countries.",
+          "translations": {
+            "zh-Hant": "將軍好戰的演說讓鄰國感到不安。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.benign.0",
+      "lexemeId": "en.gre.benign",
+      "definition": "kind and gentle, or causing no harm",
+      "definitionTranslations": {
+        "zh-Hant": "和善的、無害的"
+      },
+      "note": "The opposite is \"malign\".",
+      "noteTranslations": {
+        "zh-Hant": "反義是 malign。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bɪˈnaɪn/",
+      "register": "formal",
+      "collocations": [
+        "a benign smile",
+        "a benign influence",
+        "relatively benign"
+      ],
+      "examples": [
+        {
+          "text": "His benign expression put the nervous students at ease.",
+          "translations": {
+            "zh-Hant": "他和善的神情讓緊張的學生安心。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.benign.1",
+      "lexemeId": "en.gre.benign",
+      "definition": "(of a tumor or illness) not dangerous to life",
+      "definitionTranslations": {
+        "zh-Hant": "（腫瘤或疾病）良性的"
+      },
+      "note": "The medical opposite is \"malignant\".",
+      "noteTranslations": {
+        "zh-Hant": "醫學上的反義是 malignant（惡性的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bɪˈnaɪn/",
+      "register": "formal",
+      "collocations": [
+        "a benign tumor",
+        "a benign growth",
+        "prove benign"
+      ],
+      "examples": [
+        {
+          "text": "To everyone's relief, the tumor proved to be benign.",
+          "translations": {
+            "zh-Hant": "腫瘤證實是良性的，大家都鬆了一口氣。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.besiege.0",
+      "lexemeId": "en.gre.besiege",
+      "definition": "to surround someone with many requests, questions or attacks",
+      "definitionTranslations": {
+        "zh-Hant": "圍攻；以大量請求或問題包圍"
+      },
+      "note": "Usually passive: \"be besieged by/with\".",
+      "noteTranslations": {
+        "zh-Hant": "常用被動 be besieged by／with。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈsiːdʒ/",
+      "register": "formal",
+      "collocations": [
+        "be besieged by reporters",
+        "be besieged with requests",
+        "besiege a city"
+      ],
+      "examples": [
+        {
+          "text": "The actor was besieged by reporters outside his hotel.",
+          "translations": {
+            "zh-Hant": "那位演員在飯店外被記者團團包圍。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.besmirch.0",
+      "lexemeId": "en.gre.besmirch",
+      "definition": "to damage someone's reputation",
+      "definitionTranslations": {
+        "zh-Hant": "玷污（名聲）"
+      },
+      "note": "Objects are \"name\", \"reputation\" and \"honor\".",
+      "noteTranslations": {
+        "zh-Hant": "受詞是 name、reputation、honor。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈsmɜːrtʃ/",
+      "register": "formal",
+      "collocations": [
+        "besmirch someone's reputation",
+        "besmirch the name of"
+      ],
+      "examples": [
+        {
+          "text": "He sued the paper for besmirching his good name.",
+          "translations": {
+            "zh-Hant": "他控告那家報紙玷污他的名聲。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bleak.0",
+      "lexemeId": "en.gre.bleak",
+      "definition": "without hope, or cold and empty",
+      "definitionTranslations": {
+        "zh-Hant": "黯淡的、荒涼的"
+      },
+      "note": "Of the future, weather or landscape.",
+      "noteTranslations": {
+        "zh-Hant": "可形容前景、天氣或景色。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bliːk/",
+      "register": "neutral",
+      "collocations": [
+        "a bleak future",
+        "a bleak landscape",
+        "a bleak outlook"
+      ],
+      "examples": [
+        {
+          "text": "The outlook for small shops is bleak.",
+          "translations": {
+            "zh-Hant": "小商店的前景黯淡。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.boon.0",
+      "lexemeId": "en.gre.boon",
+      "definition": "something very helpful that makes life better",
+      "definitionTranslations": {
+        "zh-Hant": "恩惠、有益的事物"
+      },
+      "note": "Followed by \"to\" or \"for\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 to 或 for。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/buːn/",
+      "register": "formal",
+      "collocations": [
+        "a boon to",
+        "a great boon",
+        "prove a boon"
+      ],
+      "examples": [
+        {
+          "text": "The new bus line is a boon to elderly residents.",
+          "translations": {
+            "zh-Hant": "新的公車路線對年長居民是一大福音。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.boon.1",
+      "lexemeId": "en.gre.boon",
+      "definition": "close and jolly (of a companion)",
+      "definitionTranslations": {
+        "zh-Hant": "親密歡樂的（友伴）"
+      },
+      "note": "Used only in \"boon companion\".",
+      "noteTranslations": {
+        "zh-Hant": "只用於 boon companion（知心好友）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/buːn/",
+      "register": "formal",
+      "collocations": [
+        "a boon companion"
+      ],
+      "examples": [
+        {
+          "text": "The two sailors had been boon companions since childhood.",
+          "translations": {
+            "zh-Hant": "那兩名水手從小就是知心好友。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.boorish.0",
+      "lexemeId": "en.gre.boorish",
+      "definition": "rude and insensitive toward others",
+      "definitionTranslations": {
+        "zh-Hant": "粗野無禮的"
+      },
+      "note": "About lack of manners, not anger.",
+      "noteTranslations": {
+        "zh-Hant": "指沒有教養，不是發怒。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbʊrɪʃ/",
+      "register": "formal",
+      "collocations": [
+        "boorish behavior",
+        "a boorish guest",
+        "boorish manners"
+      ],
+      "examples": [
+        {
+          "text": "His boorish jokes embarrassed everyone at the table.",
+          "translations": {
+            "zh-Hant": "他粗俗的笑話讓全桌人都很尷尬。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.brusquely.0",
+      "lexemeId": "en.gre.brusquely",
+      "definition": "in a quick, blunt and slightly rude way",
+      "definitionTranslations": {
+        "zh-Hant": "唐突地、簡慢無禮地"
+      },
+      "note": "Often with verbs of speaking.",
+      "noteTranslations": {
+        "zh-Hant": "常搭配表示說話的動詞。"
+      },
+      "partOfSpeech": "adverb",
+      "pronunciation": "/ˈbrʌskli/",
+      "register": "formal",
+      "collocations": [
+        "reply brusquely",
+        "brusquely dismiss",
+        "say brusquely"
+      ],
+      "examples": [
+        {
+          "text": "\"Not now,\" she said brusquely, without looking up.",
+          "translations": {
+            "zh-Hant": "「現在不行。」她頭也不抬，沒好氣地說。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.buck.0",
+      "lexemeId": "en.gre.buck",
+      "definition": "to resist or go against something",
+      "definitionTranslations": {
+        "zh-Hant": "抗拒、違抗"
+      },
+      "note": "Common in \"buck the trend\" and \"buck the system\".",
+      "noteTranslations": {
+        "zh-Hant": "常見於 buck the trend（逆勢）、buck the system。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bʌk/",
+      "register": "neutral",
+      "collocations": [
+        "buck the trend",
+        "buck the system"
+      ],
+      "examples": [
+        {
+          "text": "One small shop bucked the trend and doubled its sales.",
+          "translations": {
+            "zh-Hant": "有一家小店逆勢成長，營業額翻倍。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.buttress.0",
+      "lexemeId": "en.gre.buttress",
+      "definition": "to give support to an argument, system or building",
+      "definitionTranslations": {
+        "zh-Hant": "支持、鞏固"
+      },
+      "note": "Often \"buttressed by evidence\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 buttressed by evidence。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbʌtrəs/",
+      "register": "formal",
+      "collocations": [
+        "buttress an argument",
+        "buttressed by",
+        "buttress a claim"
+      ],
+      "examples": [
+        {
+          "text": "He buttressed his argument with recent statistics.",
+          "translations": {
+            "zh-Hant": "他用最新的統計數據鞏固論點。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.baleful.0",
+      "lexemeId": "en.gre.baleful",
+      "definition": "threatening harm or evil",
+      "definitionTranslations": {
+        "zh-Hant": "凶惡的、不祥的"
+      },
+      "note": "Usually of looks or influence; compare \"baneful\" (harmful).",
+      "noteTranslations": {
+        "zh-Hant": "常形容眼神或影響；對照 baneful（有害的）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbeɪlfl/",
+      "register": "formal",
+      "collocations": [
+        "a baleful glare",
+        "a baleful influence",
+        "a baleful look"
+      ],
+      "examples": [
+        {
+          "text": "The guard gave us a baleful glare and locked the gate.",
+          "translations": {
+            "zh-Hant": "警衛惡狠狠地瞪了我們一眼，鎖上大門。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.base.0",
+      "lexemeId": "en.gre.base",
+      "definition": "having no honor or morals",
+      "definitionTranslations": {
+        "zh-Hant": "卑鄙的、下流的"
+      },
+      "note": "Common with \"motives\" and \"instincts\".",
+      "noteTranslations": {
+        "zh-Hant": "常搭配 motives、instincts。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/beɪs/",
+      "register": "formal",
+      "collocations": [
+        "base motives",
+        "base instincts",
+        "base desires"
+      ],
+      "examples": [
+        {
+          "text": "He acted from the basest of motives: envy.",
+          "translations": {
+            "zh-Hant": "他的動機極為卑劣，就是嫉妒。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bastardization.0",
+      "lexemeId": "en.gre.bastardization",
+      "definition": "a changed version that lowers the quality of the original",
+      "definitionTranslations": {
+        "zh-Hant": "劣化的變體、使走樣"
+      },
+      "note": "May offend because of its root; \"corruption\" is safer.",
+      "noteTranslations": {
+        "zh-Hant": "字根可能冒犯人，用 corruption 較保險。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˌbæstərdəˈzeɪʃn/",
+      "register": "formal",
+      "collocations": [
+        "a bastardization of",
+        "the bastardization of the language"
+      ],
+      "examples": [
+        {
+          "text": "Purists call the film a bastardization of the novel.",
+          "translations": {
+            "zh-Hant": "純粹派說那部電影是糟蹋原著。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.beg.0",
+      "lexemeId": "en.gre.beg",
+      "definition": "(in \"beg the question\") to assume what one is supposed to prove; to avoid the real issue",
+      "definitionTranslations": {
+        "zh-Hant": "（用於 beg the question）以未證明的假設為前提、迴避問題"
+      },
+      "note": "Many people now use \"beg the question\" to mean \"raise the question\".",
+      "noteTranslations": {
+        "zh-Hant": "現在很多人用 beg the question 表示「引出疑問」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/beɡ/",
+      "register": "formal",
+      "collocations": [
+        "beg the question"
+      ],
+      "examples": [
+        {
+          "text": "To say he is guilty because he is a criminal begs the question.",
+          "translations": {
+            "zh-Hant": "說他是罪犯所以有罪，等於拿結論當前提。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bemoan.0",
+      "lexemeId": "en.gre.bemoan",
+      "definition": "to complain or express sadness about something",
+      "definitionTranslations": {
+        "zh-Hant": "哀嘆、抱怨"
+      },
+      "note": "Takes a direct object: \"bemoan the lack of\".",
+      "noteTranslations": {
+        "zh-Hant": "直接接受詞，例如 bemoan the lack of。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/bɪˈmoʊn/",
+      "register": "formal",
+      "collocations": [
+        "bemoan the lack of",
+        "bemoan one's fate",
+        "bemoan the fact that"
+      ],
+      "examples": [
+        {
+          "text": "Teachers bemoan the lack of time for reading.",
+          "translations": {
+            "zh-Hant": "老師們感嘆沒有時間閱讀。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.benighted.0",
+      "lexemeId": "en.gre.benighted",
+      "definition": "lacking knowledge or culture",
+      "definitionTranslations": {
+        "zh-Hant": "愚昧無知的、未開化的"
+      },
+      "note": "Condescending; often used ironically.",
+      "noteTranslations": {
+        "zh-Hant": "帶優越感，常用於反諷。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bɪˈnaɪtɪd/",
+      "register": "formal",
+      "collocations": [
+        "benighted souls",
+        "a benighted age",
+        "a benighted country"
+      ],
+      "examples": [
+        {
+          "text": "He spoke of the villagers as benighted souls in need of rescue.",
+          "translations": {
+            "zh-Hant": "他把村民說成需要拯救的愚昧之人。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bereft.0",
+      "lexemeId": "en.gre.bereft",
+      "definition": "having lost something; sad and lonely because of a loss",
+      "definitionTranslations": {
+        "zh-Hant": "喪失……的；失落悲傷的"
+      },
+      "note": "\"Bereft of hope\"; \"bereaved\" is used when someone has died.",
+      "noteTranslations": {
+        "zh-Hant": "常用 bereft of；親人過世時用 bereaved。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bɪˈreft/",
+      "register": "formal",
+      "collocations": [
+        "bereft of hope",
+        "feel bereft",
+        "bereft of ideas"
+      ],
+      "examples": [
+        {
+          "text": "When her children left home, she felt utterly bereft.",
+          "translations": {
+            "zh-Hant": "孩子離家後，她覺得無比失落。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.besotted.0",
+      "lexemeId": "en.gre.besotted",
+      "definition": "so in love that one acts foolishly",
+      "definitionTranslations": {
+        "zh-Hant": "痴迷的、神魂顛倒的"
+      },
+      "note": "Followed by \"with\"; an older sense is \"drunk\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 with；舊義為「爛醉的」。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/bɪˈsɑːtɪd/",
+      "register": "formal",
+      "collocations": [
+        "besotted with",
+        "completely besotted"
+      ],
+      "examples": [
+        {
+          "text": "He is completely besotted with his baby daughter.",
+          "translations": {
+            "zh-Hant": "他完全為剛出生的女兒著迷。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bilious.0",
+      "lexemeId": "en.gre.bilious",
+      "definition": "bad-tempered; unpleasantly greenish or sickly",
+      "definitionTranslations": {
+        "zh-Hant": "脾氣暴躁的；（顏色）令人作嘔的"
+      },
+      "note": "In medicine it relates to bile or nausea.",
+      "noteTranslations": {
+        "zh-Hant": "醫學上與膽汁或噁心有關。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbɪliəs/",
+      "register": "formal",
+      "collocations": [
+        "a bilious mood",
+        "a bilious green",
+        "a bilious attack"
+      ],
+      "examples": [
+        {
+          "text": "His bilious reviews made him the most feared critic in town.",
+          "translations": {
+            "zh-Hant": "他火氣十足的評論讓他成為城裡最令人生畏的評論家。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.blinkered.0",
+      "lexemeId": "en.gre.blinkered",
+      "definition": "unable or unwilling to consider other views",
+      "definitionTranslations": {
+        "zh-Hant": "眼光狹隘的、偏狹的"
+      },
+      "note": "Chiefly British; close to \"narrow-minded\".",
+      "noteTranslations": {
+        "zh-Hant": "多為英式用法，接近 narrow-minded。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈblɪŋkərd/",
+      "register": "formal",
+      "collocations": [
+        "a blinkered view",
+        "a blinkered approach",
+        "blinkered attitudes"
+      ],
+      "examples": [
+        {
+          "text": "A blinkered focus on test scores harms children.",
+          "translations": {
+            "zh-Hant": "狹隘地只重視考試成績會傷害孩子。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bowdlerize.0",
+      "lexemeId": "en.gre.bowdlerize",
+      "definition": "to remove parts of a text considered offensive, weakening it",
+      "definitionTranslations": {
+        "zh-Hant": "刪改（不雅內容）"
+      },
+      "note": "Disapproving; close to \"expurgate\".",
+      "noteTranslations": {
+        "zh-Hant": "帶貶義，接近 expurgate。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbaʊdləraɪz/",
+      "register": "formal",
+      "collocations": [
+        "a bowdlerized version",
+        "bowdlerize a novel"
+      ],
+      "examples": [
+        {
+          "text": "As children we read a bowdlerized version of the tales.",
+          "translations": {
+            "zh-Hant": "小時候我們讀的是刪節過的故事。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bridle.0",
+      "lexemeId": "en.gre.bridle",
+      "definition": "to control or hold back",
+      "definitionTranslations": {
+        "zh-Hant": "抑制、約束"
+      },
+      "note": "The opposite is \"unbridled\".",
+      "noteTranslations": {
+        "zh-Hant": "反義形容詞是 unbridled（不受約束的）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbraɪdl/",
+      "register": "formal",
+      "collocations": [
+        "bridle one's temper",
+        "bridle one's tongue"
+      ],
+      "examples": [
+        {
+          "text": "You must learn to bridle your tongue in meetings.",
+          "translations": {
+            "zh-Hant": "開會時你得學會管住自己的嘴。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bridle.1",
+      "lexemeId": "en.gre.bridle",
+      "definition": "to show sudden anger or offense",
+      "definitionTranslations": {
+        "zh-Hant": "動怒、昂首表示不滿"
+      },
+      "note": "Followed by \"at\".",
+      "noteTranslations": {
+        "zh-Hant": "後接 at。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbraɪdl/",
+      "register": "formal",
+      "collocations": [
+        "bridle at the suggestion",
+        "bridle at"
+      ],
+      "examples": [
+        {
+          "text": "She bridled at the suggestion that she had been lazy.",
+          "translations": {
+            "zh-Hant": "有人暗示她偷懶，讓她很不高興。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bristle.0",
+      "lexemeId": "en.gre.bristle",
+      "definition": "to react angrily",
+      "definitionTranslations": {
+        "zh-Hant": "惱怒、發火"
+      },
+      "note": "Followed by \"at\"; \"bristle with\" means to be full of.",
+      "noteTranslations": {
+        "zh-Hant": "後接 at；bristle with 指「充滿」。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbrɪsl/",
+      "register": "formal",
+      "collocations": [
+        "bristle at",
+        "bristle with anger"
+      ],
+      "examples": [
+        {
+          "text": "He bristled at being called an amateur.",
+          "translations": {
+            "zh-Hant": "被稱為業餘人士讓他很火大。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.broadside.0",
+      "lexemeId": "en.gre.broadside",
+      "definition": "a strong written or spoken attack",
+      "definitionTranslations": {
+        "zh-Hant": "猛烈抨擊"
+      },
+      "note": "Often \"launch/deliver a broadside against\".",
+      "noteTranslations": {
+        "zh-Hant": "常用 launch／deliver a broadside against。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈbrɔːdsaɪd/",
+      "register": "formal",
+      "collocations": [
+        "launch a broadside",
+        "a broadside against"
+      ],
+      "examples": [
+        {
+          "text": "The bishop launched a broadside against the gambling industry.",
+          "translations": {
+            "zh-Hant": "主教猛烈抨擊博弈業。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.bromide.0",
+      "lexemeId": "en.gre.bromide",
+      "definition": "a dull remark that has been used too often",
+      "definitionTranslations": {
+        "zh-Hant": "陳腔濫調、老套的安慰話"
+      },
+      "note": "In chemistry, a compound of bromine.",
+      "noteTranslations": {
+        "zh-Hant": "化學上指溴化物。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈbroʊmaɪd/",
+      "register": "formal",
+      "collocations": [
+        "a familiar bromide",
+        "offer bromides"
+      ],
+      "examples": [
+        {
+          "text": "He offered the usual bromides about hard work.",
+          "translations": {
+            "zh-Hant": "他又說了那套努力就會成功的老話。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.brook.0",
+      "lexemeId": "en.gre.brook",
+      "definition": "to allow or tolerate",
+      "definitionTranslations": {
+        "zh-Hant": "容忍、允許"
+      },
+      "note": "Nearly always negative: \"brook no\".",
+      "noteTranslations": {
+        "zh-Hant": "幾乎都用於否定 brook no。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/brʊk/",
+      "register": "formal",
+      "collocations": [
+        "brook no delay",
+        "brook no interference",
+        "brook no argument"
+      ],
+      "examples": [
+        {
+          "text": "Her tone brooked no argument.",
+          "translations": {
+            "zh-Hant": "她的語氣不容爭辯。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.browbeat.0",
+      "lexemeId": "en.gre.browbeat",
+      "definition": "to force someone by threats or stern words",
+      "definitionTranslations": {
+        "zh-Hant": "威嚇、恫嚇"
+      },
+      "note": "Pattern: \"browbeat someone into\"; past participle \"browbeaten\".",
+      "noteTranslations": {
+        "zh-Hant": "句型為 browbeat someone into；過去分詞為 browbeaten。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ˈbraʊbiːt/",
+      "register": "formal",
+      "collocations": [
+        "browbeat someone into",
+        "browbeat a witness"
+      ],
+      "examples": [
+        {
+          "text": "They browbeat him into signing the confession.",
+          "translations": {
+            "zh-Hant": "他們威逼他簽下自白書。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    },
+    {
+      "id": "s.en.gre.byzantine.0",
+      "lexemeId": "en.gre.byzantine",
+      "definition": "very complicated and difficult to understand",
+      "definitionTranslations": {
+        "zh-Hant": "錯綜複雜的"
+      },
+      "note": "Often of rules or bureaucracy; capitalized for the empire.",
+      "noteTranslations": {
+        "zh-Hant": "常形容法規或官僚體系；指帝國時須大寫。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈbɪzəntiːn/",
+      "register": "formal",
+      "collocations": [
+        "byzantine rules",
+        "a byzantine bureaucracy",
+        "byzantine tax laws"
+      ],
+      "examples": [
+        {
+          "text": "Few people understand the byzantine rules of the pension system.",
+          "translations": {
+            "zh-Hant": "很少人了解年金制度錯綜複雜的規定。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "import"
+    }
+  ]
+}
