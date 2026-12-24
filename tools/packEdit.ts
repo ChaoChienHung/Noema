@@ -11,6 +11,7 @@ import { checkReferences, mergeContent, parseExchangeFile, toExchangeFile, type 
 import { ContentGraph, relationTypeOf, type RelationKind, type WordSense } from '../shared/graph.ts'
 import { EXCHANGE_VERSION, emptyContent, lexemeSchema, senseSchema, type ContentData, type Lexeme, type Question, type Sense } from '../shared/model.ts'
 import { buildQuestionPrompt, extractJson, parseQuestionReply, type QuestionType } from '../shared/questionBridge.ts'
+import { adoptPlaceholders, placeholderIds } from '../shared/placeholders.ts'
 import { normalizeForm } from '../shared/similarForms.ts'
 
 export interface PackInfo {
@@ -67,8 +68,9 @@ export function packText(content: ContentData, raw: LoadedPack['raw'], now: stri
   return `${JSON.stringify({ ...file, ...kept }, null, 2)}\n`
 }
 
+/** 內容包自己的卡；只為了連結而存在的包外詞（未註冊，shared/placeholders.ts）不算 */
 const wordsOf = (graph: ContentGraph): WordSense[] =>
-  graph.content.lexemes.flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
+  graph.content.lexemes.filter((l) => !graph.isUnregistered(l.id)).flatMap((lexeme) => graph.sensesOf(lexeme.id).map((sense) => ({ lexeme, sense })))
 
 const questionedSenses = (content: ContentData) => new Set(content.questions.flatMap((q) => q.senseIds))
 
@@ -78,10 +80,11 @@ export function packStats(content: ContentData, system: string) {
   const questioned = questionedSenses(content)
   const count = (test: (w: WordSense) => boolean) => words.filter(test).length
   return {
-    words: content.lexemes.length,
+    words: new Set(words.map((w) => w.lexeme.id)).size,
     cards: words.length,
     questions: content.questions.length,
     relations: content.relations.length,
+    outsideWords: content.lexemes.filter((l) => graph.isUnregistered(l.id)).length,
     locked: count((w) => graph.missing(w.sense.id, system).length > 0),
     withoutRelations: count((w) => graph.neighbors(w.sense.id).length === 0),
     fewerThan2Examples: count((w) => w.sense.examples.length < 2),
@@ -124,10 +127,13 @@ export function selectSenses(content: ContentData, info: PackInfo, kind: 'cards'
   return list.slice(skip, skip + opts.limit)
 }
 
+/** 難字要有比較簡單的字可以依靠 */
+const ANCHOR = '關係先寫比這個詞更簡單、更常見的詞（最好意思單純）；沒有真的同義或反義就不要硬寫。'
+
 export function cardsPrompt(content: ContentData, info: PackInfo, opts: SelectOptions & { notes?: string }): string {
   const senseIds = selectSenses(content, info, 'cards', opts).map((w) => w.sense.id)
   if (!senseIds.length) throw new PackError('沒有要補的卡')
-  return buildEnrichPrompt(new ContentGraph(content), { senseIds, learnLang: info.lang, systemLang: opts.system, notes: opts.notes })
+  return buildEnrichPrompt(new ContentGraph(content), { senseIds, learnLang: info.lang, systemLang: opts.system, notes: [ANCHOR, opts.notes].filter(Boolean).join('\n') })
 }
 
 export function questionsPrompt(
@@ -144,13 +150,13 @@ export function questionsPrompt(
 
 /** 新增詞的 Prompt；內容包已有的詞略過 */
 export function wordsPrompt(content: ContentData, info: PackInfo, opts: { system: string; words: string[]; limit: number; notes?: string }): string {
-  const have = new Set(content.lexemes.map((l) => normalizeForm(l.form)))
+  const have = new Set(wordsOf(new ContentGraph(content)).map((w) => normalizeForm(w.lexeme.form)))
   const fresh = [...new Set(opts.words)].filter((w) => !have.has(normalizeForm(w)))
   if (!fresh.length) throw new PackError('這些詞都已經在內容包裡')
   if (fresh.length > opts.limit) throw new PackError(`一次最多 ${opts.limit} 個新詞，這次有 ${fresh.length} 個，請分批`)
   const required = info.lang === opts.system ? '每張卡至少一句例句。' : '每張卡都要寫 originalDefinition，且至少一句有翻譯的例句。'
   return buildCardPrompt({
-    cardLang: info.lang, systemLang: opts.system, topic: fresh.join('\n'), count: opts.limit, notes: [required, opts.notes].filter(Boolean).join('\n'),
+    cardLang: info.lang, systemLang: opts.system, topic: fresh.join('\n'), count: opts.limit, notes: [required, ANCHOR, opts.notes].filter(Boolean).join('\n'),
   })
 }
 
@@ -195,7 +201,9 @@ export function dumpEdits(content: ContentData, info: PackInfo, opts: SelectOpti
 export interface ApplyResult {
   content: ContentData
   report: Pick<MergeReport, 'added' | 'replaced'>
-  /** 沒接上的關係：另一端不在內容包裡，或有好幾個意思 */
+  /** 連到內容包沒有的詞：只留拼法（未註冊的詞），匯入後由卡庫裡同拼法的詞接上 */
+  outsideLinks: { word: string; kind: RelationKind; form: string }[]
+  /** 沒接上的關係：另一端在內容包裡有好幾個意思 */
   skippedRelations: { word: string; kind: RelationKind; form: string; reason: string }[]
   /** 已有的詞多了一個意思，請確認不是同一個意思換句話說 */
   newMeanings: string[]
@@ -231,6 +239,7 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
   const issues: ValidationIssue[] = []
   const links: { from: string; word: string; kind: RelationKind; form: string }[] = []
   const graph = new ContentGraph(existing)
+  const ownSenses = new Set(wordsOf(graph).map((w) => w.sense.id))
   const senseOf = (id: string) => senses.get(id) ?? graph.word(id)?.sense
   const wordOf = (id: string): WordSense => ({ lexeme: graph.word(id)!.lexeme, sense: senseOf(id)! })
   const link = (from: string, word: string, item: Partial<Pick<AiCard, 'synonyms' | 'antonyms' | 'contrasts' | 'family'>>) => {
@@ -247,13 +256,13 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
       }
       const { word, senseId, etymology, ...fields } = parsed.data
       const fail = (message: string) => issues.push({ path: `edits.${i}`, message })
-      const matches = word ? graph.lexemesByForm(info.lang, word).flatMap((l) => graph.sensesOf(l.id)) : []
+      const matches = word ? graph.registeredForms(info.lang, word).flatMap((l) => graph.sensesOf(l.id)) : []
       if (!senseId && matches.length > 1) {
         fail(`${word} 有 ${matches.length} 個意思，請加上 senseId：${matches.map((s) => s.id).join('、')}`)
         return
       }
       const id = senseId ?? matches[0]?.id
-      const target = id ? graph.word(id) : undefined
+      const target = id && ownSenses.has(id) ? graph.word(id) : undefined
       if (!target) return void fail(`找不到 ${senseId ?? word ?? '（word 或 senseId 至少要有一個）'}`)
       if (word && normalizeForm(word) !== normalizeForm(target.lexeme.form)) return void fail(`${senseId} 是 ${target.lexeme.form}，不是 ${word}`)
       const next: Record<string, unknown> = { ...senseOf(target.sense.id)! }
@@ -270,7 +279,7 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
   }
 
   if (has('senses')) {
-    const allowed = new Set(existing.senses.map((s) => s.id))
+    const allowed = ownSenses
     const parsed = parseEnrichReply(JSON.stringify({ senses: data.senses }), allowed, lockedSenseIds(graph, [...allowed], system))
     if (!parsed.ok) issues.push(...parsed.issues)
     else for (const item of parsed.items) {
@@ -298,7 +307,7 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
       }
       for (const card of parsed.cards) {
         const formId = normalizeForm(card.form)
-        const old = graph.lexemesByForm(info.lang, card.form)[0]
+        const old = graph.registeredForms(info.lang, card.form)[0]
         const definitionOf = (s: Sense) => (mono ? s.definition : s.definitionTranslations?.[system])
         const same = old && graph.sensesOf(old.id).find((s) => definitionOf(s) === card.definition)
         // 同一份回答貼兩次：卡已經在了，只補還沒接上的關係
@@ -338,7 +347,7 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
   const duplicateQuestions: string[] = []
   if (has('questions')) {
     const parsed = parseQuestionReply({ questions: data.questions }, {
-      learnLang: info.lang, systemLang: system, tags: [info.tag], knownSenseIds: new Set([...existing.senses.map((s) => s.id), ...senses.keys()]),
+      learnLang: info.lang, systemLang: system, tags: [info.tag], knownSenseIds: new Set([...ownSenses, ...senses.keys()]),
     })
     if (!parsed.ok) issues.push(...parsed.issues)
     else {
@@ -360,11 +369,13 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
   incoming.lexemes = [...lexemes.values()]
   incoming.senses = [...senses.values()]
 
-  // 關係只接內容包裡有的詞：接到不存在的詞會讓內容包多出沒有定義的卡
+  // 內容包裡有的詞直接接；沒有的詞只留拼法（未註冊的詞，不是卡），難字才連得到別的包裡比較簡單的詞
+  const outsideLinks: ApplyResult['outsideLinks'] = []
   const skippedRelations: ApplyResult['skippedRelations'] = []
   const all = new Map([...existing.lexemes, ...incoming.lexemes].map((l) => [l.id, l]))
   const sensesByForm = new Map<string, string[]>()
   for (const s of new Map([...existing.senses, ...incoming.senses].map((x) => [x.id, x])).values()) {
+    if (graph.isUnregistered(s.lexemeId)) continue
     const form = normalizeForm(all.get(s.lexemeId)!.form)
     sensesByForm.set(form, [...(sensesByForm.get(form) ?? []), s.id])
   }
@@ -372,19 +383,33 @@ export function applyInput(existing: ContentData, key: string, info: PackInfo, i
   const linked = new Set(existing.relations.map((r) => pairKey(r.from, r.to)))
   for (const { from, word, kind, form } of links) {
     const targets = sensesByForm.get(normalizeForm(form)) ?? []
+    const outside = placeholderIds(info.lang, form)
+    if (linked.has(pairKey(from, outside.senseId))) continue
     if (targets.includes(from) || targets.some((to) => linked.has(pairKey(from, to)))) continue
-    if (targets.length !== 1) {
-      skippedRelations.push({ word, kind, form, reason: targets.length ? `有 ${targets.length} 個意思` : '不在內容包裡' })
+    if (targets.length > 1) {
+      skippedRelations.push({ word, kind, form, reason: `有 ${targets.length} 個意思` })
       continue
     }
-    linked.add(pairKey(from, targets[0]))
-    incoming.relations.push({ from, type: relationTypeOf(kind), to: targets[0] })
+    const to = targets[0] ?? outside.senseId
+    if (!targets.length) {
+      outsideLinks.push({ word, kind, form })
+      if (!all.has(outside.lexemeId)) {
+        const lexeme: Lexeme = { id: outside.lexemeId, lang: info.lang, form: form.trim(), tags: [], createdAt: now, updatedAt: now }
+        all.set(lexeme.id, lexeme)
+        incoming.lexemes.push(lexeme)
+        incoming.senses.push({ id: outside.senseId, lexemeId: lexeme.id, examples: [], tags: [], source: 'ai' })
+      }
+    }
+    linked.add(pairKey(from, to))
+    incoming.relations.push({ from, type: relationTypeOf(kind), to })
   }
 
   const parsed = parseExchangeFile({ format: 'noema', version: EXCHANGE_VERSION, ...incoming }, now)
   if (!parsed.ok) throw new PackError('沒通過驗證，沒有套用任何內容', parsed.issues)
-  const { result, report } = mergeContent(existing, parsed.value, {}, 'incoming')
+  const { result: merged, report } = mergeContent(existing, parsed.value, {}, 'incoming')
+  // 之前留的包外詞這次成了內容包的卡：連到它的關係接過去
+  const result = adoptPlaceholders(merged).content
   const refs = checkReferences(result)
   if (refs.length) throw new PackError('參照錯誤，沒有套用任何內容', refs)
-  return { content: result, report: { added: report.added, replaced: report.replaced }, skippedRelations, newMeanings, duplicateQuestions }
+  return { content: result, report: { added: report.added, replaced: report.replaced }, outsideLinks, skippedRelations, newMeanings, duplicateQuestions }
 }

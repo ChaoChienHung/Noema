@@ -8,7 +8,7 @@ import { CONTENT_PACKS, packLabel, type ContentPack } from '../contentPacks.ts'
 import { defineMessages, messagesFor, type UiLang } from '../../shared/i18n.ts'
 import type { Settings } from '../settings.ts'
 import { PackDetail } from './PackDetail.tsx'
-import { existingIdsOf, remainingCounts, type ExistingIds } from '../../shared/packSelect.ts'
+import { existingIdsOf, packUnregistered, remainingCounts, type ExistingIds } from '../../shared/packSelect.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
 
 const M = defineMessages({
@@ -65,9 +65,10 @@ function packSummary(data: unknown, uiLang: UiLang, existing: ExistingIds, lang?
   return parts.join(' · ') || '—'
 }
 
-/** 內容包裡的項目有多少已經在 Vault 裡（用 id 比對） */
+/** 內容包裡的項目有多少已經在 Vault 裡（用 id 比對）；未註冊的詞不算，接上卡庫的詞之後它的 id 就不在了 */
 function packStatus(pack: ContentPack, snapshot: VaultSnapshot): 'added' | 'partial' | 'new' {
   const file = pack.data as PackFile
+  const outside = packUnregistered(pack.data)
   let total = 0
   let present = 0
   for (const kind of ENTITY_KINDS) {
@@ -75,7 +76,7 @@ function packStatus(pack: ContentPack, snapshot: VaultSnapshot): 'added' | 'part
     if (pack.lang && kind === 'stories') continue
     const existing = new Set((snapshot.content[kind] as { id?: string }[]).map((item) => item.id))
     for (const item of file[kind] ?? []) {
-      if (!item.id) continue
+      if (!item.id || outside.has(item.id) || outside.has((item as { lexemeId?: string }).lexemeId ?? '')) continue
       total++
       if (existing.has(item.id)) present++
     }

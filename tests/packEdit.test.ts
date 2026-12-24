@@ -3,7 +3,8 @@ import { existsSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from 'no
 import { tmpdir } from 'node:os'
 import { join } from 'node:path'
 import { afterEach, describe, expect, it } from 'vitest'
-import { applyInput, cardsPrompt, dumpEdits, loadPack, packText, PackError, PACKS, questionsPrompt, selectSenses, wordsPrompt } from '../tools/packEdit.ts'
+import { placeholderIds } from '../shared/placeholders.ts'
+import { applyInput, cardsPrompt, dumpEdits, loadPack, packStats, packText, PackError, PACKS, questionsPrompt, selectSenses, wordsPrompt } from '../tools/packEdit.ts'
 
 const NOW = '2026-12-23T00:00:00.000Z'
 const TS = { createdAt: NOW, updatedAt: NOW }
@@ -60,13 +61,25 @@ describe('內容包批次充實', () => {
     expect(issuesOf(() => apply({ edits: [{ word: 'apex', partOfSpeech: 'nuon' }] }))).toContain('edits.0.partOfSpeech')
   })
 
-  it('補充：例句接在後面，關係只接內容包裡單一意思的詞，其他列出來', () => {
+  it('補充：例句接在後面；包內單一意思的詞直接接，包外的詞只留拼法，多義的列出來', () => {
     const reply = { senses: [{ senseId: 's.apex', examples: [{ text: 'New.', translation: '新。' }], synonyms: ['acme', 'zenith'], contrasts: ['bank'] }] }
     const r = apply(reply)
     expect(senseIn(r, 's.apex').examples).toEqual([{ text: 'top.' }, { text: 'New.', translations: { [zh]: '新。' } }])
-    expect(r.content.relations).toEqual([{ from: 's.acme', type: 'synonym', to: 's.apex' }])
-    expect(r.skippedRelations.map((s) => [s.form, s.reason])).toEqual([['zenith', '不在內容包裡'], ['bank', '有 2 個意思']])
-    expect(r.content.lexemes).toHaveLength(3)
+    const zenith = placeholderIds('en', 'zenith')
+    expect(r.content.relations).toHaveLength(2)
+    expect(r.content.relations).toContainEqual({ from: 's.acme', type: 'synonym', to: 's.apex' })
+    expect(r.content.relations.some((x) => [x.from, x.to].includes(zenith.senseId))).toBe(true)
+    expect(r.outsideLinks).toEqual([{ word: 'apex', kind: 'synonym', form: 'zenith' }])
+    expect(r.skippedRelations.map((s) => [s.form, s.reason])).toEqual([['bank', '有 2 個意思']])
+    // 包外的詞不是卡：不計數、不出題、不能改；之後新增它時連結自動接過去
+    expect(packStats(r.content, zh)).toMatchObject({ words: 3, cards: 4, outsideWords: 1 })
+    expect(selectSenses(r.content, PACKS.gre, 'questions', { system: zh, limit: 9 })).toHaveLength(4)
+    expect(issuesOf(() => apply({ edits: [{ word: 'zenith', note: 'x' }] }, r.content))).toContain('找不到 zenith')
+    expect(wordsPrompt(r.content, PACKS.gre, { system: zh, words: ['zenith'], limit: 9 })).toContain('zenith')
+    const added = apply({ cards: [{ form: 'zenith', definition: '頂點' }] }, r.content)
+    expect(added.newMeanings).toEqual([])
+    expect(packStats(added.content, zh)).toMatchObject({ words: 4, outsideWords: 0, relations: 2 })
+    expect(added.content.relations.some((x) => [x.from, x.to].includes('s.en.gre.zenith.0'))).toBe(true)
     const again = apply(reply, r.content)
     expect([...Object.values(again.report.added), ...Object.values(again.report.replaced)].every((n) => n === 0)).toBe(true)
   })

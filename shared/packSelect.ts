@@ -2,7 +2,10 @@
  * 內容包的挑選匯入：內容包是原始 JSON（content/），使用者只挑一部分卡（詞義）、字母與題目加進 Vault。
  * 已經在 Vault 裡（同 id）的項目不能再挑，畫面上排在最底下；挑出來的部分補齊參照（詞、題目用到的詞義、文章、故事），
  * 再交給一般的匯入流程（shared/exchange.ts）驗證與合併。
+ * 內容包裡未註冊的詞（只有拼法，讓卡片連到包外的詞；shared/placeholders.ts）不是卡：不列、不計數，跟著連到它的卡一起帶進去。
  */
+import type { ContentData } from './model.ts'
+import { unregisteredIds } from './placeholders.ts'
 
 /** 可以挑的三種項目：卡（詞義）、字母／音標、題目 */
 export const PACK_PICK_KINDS = ['senses', 'symbols', 'questions'] as const
@@ -12,6 +15,22 @@ type Item = Record<string, unknown> & { id?: string }
 type PackData = Record<string, unknown>
 
 const list = (data: PackData, key: string): Item[] => (Array.isArray(data[key]) ? (data[key] as Item[]) : [])
+
+/** 內容包裡未註冊的詞 id；原始 JSON 可能省略 tags */
+export function packUnregistered(data: PackData): Set<string> {
+  const lexemes = list(data, 'lexemes').map((l) => ({ ...l, tags: l.tags ?? [] }))
+  return unregisteredIds({ lexemes, senses: list(data, 'senses') } as unknown as ContentData)
+}
+
+/** 可以挑的項目：卡要扣掉未註冊的詞 */
+function pickable(data: PackData): Record<PackPickKind, Item[]> {
+  const outside = packUnregistered(data)
+  return {
+    senses: list(data, 'senses').filter((s) => !outside.has(s.lexemeId as string)),
+    symbols: list(data, 'symbols'),
+    questions: list(data, 'questions'),
+  }
+}
 
 /** Vault 裡已有的 id（各種類分開） */
 export interface ExistingIds {
@@ -24,13 +43,15 @@ export interface ExistingIds {
 
 /** 內容包裡還沒進 Vault 的卡、字母與題目 */
 export function remainingItems(data: PackData, existing: ExistingIds): Record<PackPickKind, Item[]> {
-  const left = (kind: PackPickKind) => list(data, kind).filter((item) => typeof item.id === 'string' && !existing[kind].has(item.id))
+  const all = pickable(data)
+  const left = (kind: PackPickKind) => all[kind].filter((item) => typeof item.id === 'string' && !existing[kind].has(item.id))
   return { senses: left('senses'), symbols: left('symbols'), questions: left('questions') }
 }
 
 /** 內容包裡已經在 Vault 的卡、字母與題目 */
 export function addedItems(data: PackData, existing: ExistingIds): Record<PackPickKind, Item[]> {
-  const added = (kind: PackPickKind) => list(data, kind).filter((item) => typeof item.id === 'string' && existing[kind].has(item.id))
+  const all = pickable(data)
+  const added = (kind: PackPickKind) => all[kind].filter((item) => typeof item.id === 'string' && existing[kind].has(item.id))
   return { senses: added('senses'), symbols: added('symbols'), questions: added('questions') }
 }
 
@@ -39,6 +60,7 @@ export function addedItems(data: PackData, existing: ExistingIds): Record<PackPi
  * - 卡帶上它的詞（Vault 已有的詞不帶，免得覆蓋使用者改過的詞）；
  * - 題目用到、Vault 又沒有的詞義一起帶上（連同詞），題目的文章也帶上；
  * - 關係只帶兩端都在（Vault 或這次匯入）、且至少一端是這次新加的；
+ * - 挑到的卡連到包外的詞時，連同那個未註冊的詞一起帶上（存檔時同拼法的詞已經在卡庫就自動接上）；
  * - 挑到的字母或題目屬於某一集時，帶上內容包的故事。
  */
 export function pickFromPack(data: PackData, picked: Record<PackPickKind, ReadonlySet<string>>, existing: ExistingIds): PackData {
@@ -50,6 +72,13 @@ export function pickFromPack(data: PackData, picked: Record<PackPickKind, Readon
   for (const q of questions) {
     for (const id of Array.isArray(q.senseIds) ? (q.senseIds as string[]) : []) {
       if (!existing.senses.has(id) && senseById.has(id)) senseIds.add(id)
+    }
+  }
+  const outside = packUnregistered(data)
+  const isOutside = (id: unknown) => outside.has(senseById.get(id as string)?.lexemeId as string)
+  for (const r of list(data, 'relations')) {
+    for (const [own, other] of [[r.from, r.to], [r.to, r.from]] as string[][]) {
+      if (senseIds.has(own) && !isOutside(own) && isOutside(other) && !existing.senses.has(other)) senseIds.add(other)
     }
   }
   const senses = [...senseIds].map((id) => senseById.get(id)!)

@@ -24,10 +24,19 @@
    pbpaste | npm run -s pack -- apply gre - --write
    ```
 
-4. 看預覽裡的 `skippedRelations`（另一端不在內容包或有好幾個意思，沒有接）、`newMeanings`（已有的詞多了一個意思，確認不是同義改寫）、`duplicateQuestions`（同題幹，已略過）。
+4. 看預覽裡的 `outsideLinks`（連到內容包沒有的詞，見下方〈包外的連結〉）、`skippedRelations`（另一端在內容包裡有好幾個意思，沒有接）、`newMeanings`（已有的詞多了一個意思，確認不是同義改寫）、`duplicateQuestions`（同題幹，已略過）。
 5. 用 `git diff content/` 檢查內容，跑 `npx vitest run tests/content.test.ts`。
 
-`prompt … questions` 會自動跳過已有題目的卡，寫入後重跑同一個指令就是下一批。`prompt … cards` 不加 `--min-examples` 時列出缺欄位或沒有關係的卡；有些詞在內容包裡找不到可連的對象，會一直留在清單，用 `--skip` 往後翻。
+`prompt … questions` 會自動跳過已有題目的卡，寫入後重跑同一個指令就是下一批。`prompt … cards` 不加 `--min-examples` 時列出缺欄位或沒有關係的卡；有些詞沒有適合連的對象，會一直留在清單，用 `--skip` 往後翻。
+
+## 包外的連結
+
+關係的另一端不在這個內容包時（例：高中的 enormous 連到國中的 big），連結照樣保留，讓難字有比較簡單的字可以依靠：
+
+- 內容包只多一筆 big 的拼法（未註冊的詞，`shared/placeholders.ts`），不是卡：挑選頁不列、不計數，`stats` 算在 `outsideWords`。
+- 匯入後，卡庫有同拼法、只有一個意思的詞就自動接上；有好幾個意思時是「待確認」；沒有時在卡片上顯示「未新增」。
+- 之後把 big 加進同一個內容包時，連到它的關係自動接過去。
+- 補卡片與新增詞的 Prompt 都要求優先連到比較簡單、意思單純的詞；沒有真的同義或反義就不硬寫。寫入前看 `outsideLinks`，太難或太冷僻的詞從回答裡刪掉。
 
 ## 直接批次修改
 

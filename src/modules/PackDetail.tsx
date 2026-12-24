@@ -246,7 +246,8 @@ export function PackDetail({
           settings={settings} focusSenseId={current.senseId} onlySense={current.only} showPreviewLock
           onNavigate={(senseId) => {
             const sense = packGraph.sense(senseId)
-            if (sense) setTrail((previous) => follow(previous, { lexemeId: sense.lexemeId, senseId }))
+            // 包外的詞（未註冊）在內容包裡沒有卡可看
+            if (sense && !packGraph.isUnregistered(sense.lexemeId)) setTrail((previous) => follow(previous, { lexemeId: sense.lexemeId, senseId }))
           }} />}
       </Modal>
       <div className="pack-page-body">

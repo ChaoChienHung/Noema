@@ -881,7 +881,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {onChange && missing.length > 0 && !locked && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
         </>
       )}
-      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} fixed />
+      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact ? undefined : onChange} preview={showPreviewLock} fixed />
       {/* 局部圖只在卡庫看；複習卡（compact）不放，卡片才不會太長 */}
       {!compact && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
       </div>
@@ -908,13 +908,15 @@ interface RelationProps {
   /** 提供時可以新增、刪除關係，並顯示推薦單字 */
   onChange?: () => Promise<void>
   fixed?: boolean
+  /** 內容包預覽：未註冊的詞沒有卡可看、也不能在這裡新增，只顯示拼法 */
+  preview?: boolean
 }
 
 /**
  * 一個詞義的關係清單，依同義、翻譯、反義、容易混淆分組。
  * 可編輯時每組下面有「推薦單字」（只走一層的圖譜推薦，點了才連上）與新增按鈕；刪除時兩邊一起消失。
  */
-function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: RelationProps) {
+function RelationList({ graph, word, settings, onNavigate, onChange, fixed, preview }: RelationProps) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
   const [adding, setAdding] = useState<RelationKind>()
@@ -983,7 +985,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
     )
   }
   const link = (w: WordSense) =>
-    onNavigate ? (
+    onNavigate && !(preview && graph.isUnregistered(w.lexeme.id)) ? (
       <button type="button" className="link" onClick={() => onNavigate(w.sense.id)}>
         {label(w)}
       </button>
@@ -1003,7 +1005,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed }: Re
                 {items.map((n) => (
                   <span key={n.sense.id} className={`chip has-card relation-${kind}${graph.unsureWord(n.lexeme.id) ? ' unsure' : graph.isUnregistered(n.lexeme.id) ? ' unregistered' : ''}`}>
                     {link(n)}
-                    {card(n, graph.unsureWord(n.lexeme.id) ? m.unsureHint : graph.isUnregistered(n.lexeme.id) ? m.notAddedHint : undefined)}
+                    {card(n, graph.unsureWord(n.lexeme.id) ? m.unsureHint : graph.isUnregistered(n.lexeme.id) && !preview ? m.notAddedHint : undefined)}
                     {onChange && (
                       <button
                         type="button"

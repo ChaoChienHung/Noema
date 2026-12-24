@@ -370,6 +370,8 @@ export function mergeContent(
   const report: MergeReport = { added: zeroCounts(), unchanged: zeroCounts(), replaced: zeroCounts(), conflicts: [] }
   report.unchanged.lexemes += absorbedLexemes
   report.unchanged.senses += absorbedSenses
+  // 未註冊的詞沒有內容可比（來源、大小寫不同不算衝突），也不能蓋掉已經補了內容的同 id 詞
+  const unregistered = unregisteredIds(aligned)
 
   for (const kind of ENTITY_KINDS) {
     const merged = new Map<string, ContentData[typeof kind][number]>()
@@ -383,7 +385,11 @@ export function mergeContent(
       if (!current) {
         merged.set(key, item)
         report.added[kind]++
-      } else if (sameContent(current, item)) {
+      } else if (
+        sameContent(current, item) ||
+        (kind === 'lexemes' && unregistered.has(key)) ||
+        (kind === 'senses' && unregistered.has((item as ContentData['senses'][number]).lexemeId))
+      ) {
         report.unchanged[kind]++
       } else {
         report.conflicts.push({ kind, key, existing: current, incoming: item })
