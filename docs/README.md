@@ -8,6 +8,7 @@
 - 完成涉及行為、介面、資料、工作流程或文件的變更時：依 [workflows/documentation-sync-workflow.md](workflows/documentation-sync-workflow.md) 檢查需要同步的文件。
 - 交付前：依 [rules/verification-rules.md](rules/verification-rules.md) 驗證。
 - 修改功能或子系統前：依下方功能導覽閱讀對應契約。
+- 批次充實內容包（GRE、IELTS、TOEFL、國高中單字的卡片與題目）：依 [workflows/pack-enrichment-workflow.md](workflows/pack-enrichment-workflow.md)。
 - 尋找本 repo 的操作流程：查 `docs/workflows/`；尋找可攜的 skill：查 [skills/README.md](../skills/README.md)。
 
 ## 功能導覽（Feature navigation）

@@ -18,8 +18,20 @@ export interface ContentPack {
 }
 
 const PACK_LABELS = defineMessages<Readonly<Record<string, string>>>({
-  'zh-Hant': { 'gre-vocabulary.json': 'Graduate Record Examination (GRE) Vocabulary' },
-  en: { 'gre-vocabulary.json': 'Graduate Record Examination (GRE) Vocabulary' },
+  'zh-Hant': {
+    'gre-vocabulary.json': 'Graduate Record Examination (GRE) Vocabulary',
+    'ielts-vocabulary.json': 'IELTS Vocabulary',
+    'toefl-vocabulary.json': 'TOEFL Vocabulary',
+    'junior-high-vocabulary.json': '國中核心單字',
+    'senior-high-vocabulary.json': '高中核心單字',
+  },
+  en: {
+    'gre-vocabulary.json': 'Graduate Record Examination (GRE) Vocabulary',
+    'ielts-vocabulary.json': 'IELTS Vocabulary',
+    'toefl-vocabulary.json': 'TOEFL Vocabulary',
+    'junior-high-vocabulary.json': 'Junior High Core Vocabulary',
+    'senior-high-vocabulary.json': 'Senior High Core Vocabulary',
+  },
 })
 
 /** 主題內容包的名稱（跟著介面語言）；語言包顯示語言名稱 */

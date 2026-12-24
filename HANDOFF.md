@@ -2,6 +2,8 @@
 
 ## Snapshot
 
+- 2026-12-23：新增內容包批次工具 `npm run -s pack`（`tools/pack.ts`，流程見 `docs/workflows/pack-enrichment-workflow.md`）。只在 GRE 複本上試寫過；GRE 目前 0 題，其他四包尚未建立。
+
 - 2026-12-23：手機連電腦使用（不含離線）完成：手機版面、加入主畫面、Tailscale 主機名單；詳見 `REVIEW.md` 第一項與 `README.md`。真手機與真 Tailscale 尚未驗證。離線版見 `TODO.md`，要先寫設計頁。
 
 - 2026-12-23：新增「待確認」關係：連到多義詞、不知道是哪個意思時先連上，點進那個詞逐條選（`ContentGraph.unsureWord` 推導，Vault 與交換格式不變；規則見 `docs/specs/vault-spec.md`）。推薦單字的做法寫進 `docs/tech/word-recommendation.md`。

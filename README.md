@@ -128,6 +128,10 @@ npm run -s noema -- enrich --sense "$SENSE_ID" --system zh-Hant --definition 平
 - `import` 接受 Noema 交換格式 JSON。預覽檢查 `report.conflicts` 和 `adoptedForms`（會改接關係的佔位詞）。同 ID 有衝突會拒絕整批寫入。
 - `enrich` 預設系統語言為繁中。從查詢結果取詞義 ID 作為 `SENSE_ID`，只給 ID 可取得填寫提示詞，提供定義可補缺，不會覆蓋已有定義。CLI 不會呼叫外部 AI。
 
+### 內容包工具
+
+`npm run -s pack -- help`：批次替 `content/` 的內容包補卡片、出題或新增詞（產生 Prompt、解析回答、預覽後寫入）。流程見 [docs/workflows/pack-enrichment-workflow.md](docs/workflows/pack-enrichment-workflow.md)。
+
 ## AI 模式
 
 | 模式 | 說明 | 適用 |
