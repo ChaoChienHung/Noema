@@ -106,6 +106,7 @@ button {
   background: transparent;
   font-weight: 600;
   cursor: pointer;
+  touch-action: manipulation; /* 連點（例：評分）時不要觸發點兩下放大 */
   transition:
     background 0.15s var(--ease),
     border-color 0.15s var(--ease),
@@ -604,6 +605,8 @@ input[type='radio']:focus-visible {
   flex-direction: column;
   gap: var(--space-5);
   height: 100vh;
+  height: 100dvh;
+  overflow-y: auto;
   padding: var(--space-5) var(--space-3) var(--space-4);
   border-right: 1px solid var(--border-subtle);
   background: var(--bg-sidebar);
@@ -1423,6 +1426,7 @@ button.ghost-button.small {
   color: var(--text-muted);
   font-size: 0.7em;
   font-weight: 500;
+  white-space: nowrap;
 }
 
 /* 詞義：詞（多義時帶 ①②）＋ 簡短釋義 */
@@ -2329,7 +2333,8 @@ button.chip.recommend:hover:not(:disabled) {
 
 @media (max-width: 760px) {
   .flashcard {
-    height: clamp(300px, 46vh, 440px);
+    /* 扣掉上下固定列、篩選、進度與評分列，剩下的給卡片 */
+    height: clamp(260px, calc(100dvh - 430px - env(safe-area-inset-top) - env(safe-area-inset-bottom)), 440px);
   }
 }
 
@@ -3690,7 +3695,7 @@ button.bookmark:hover {
 
 .modal.card-peek .modal-head {
   position: sticky;
-  top: calc(-1 * var(--space-4));
+  top: 0;
   z-index: 1;
   align-items: center;
   margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-4)) 0;
@@ -4195,6 +4200,7 @@ button.bookmark:hover {
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
   list-style: none;
+  grid-template-columns: minmax(0, 1fr);
 }
 
 .word-pick {
@@ -4385,7 +4391,7 @@ button.bookmark:hover {
 @media (max-width: 760px) {
   .app {
     display: block;
-    padding-bottom: 72px;
+    padding-bottom: calc(var(--tabbar-height) + var(--space-2));
   }
 
   .sidebar {
@@ -4395,7 +4401,8 @@ button.bookmark:hover {
     align-items: center;
     justify-content: space-between;
     height: auto;
-    padding: var(--space-3) var(--space-4);
+    overflow: visible;
+    padding: calc(6px + env(safe-area-inset-top)) var(--space-2) 6px var(--space-4);
     border-right: none;
     border-bottom: 1px solid var(--border-subtle);
     background: var(--bg-overlay);
@@ -4403,7 +4410,25 @@ button.bookmark:hover {
   }
 
   .brand {
+    min-height: 44px;
     padding: 0;
+  }
+
+  /* 筆記、說明、設定：手機上排成一列、只留圖示（文字給螢幕閱讀器） */
+  .sidebar-footer .side-item {
+    justify-content: center;
+    width: 44px;
+    height: 44px;
+    padding: 0;
+  }
+
+  .sidebar-footer .nav-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
   }
 
   .side-nav {
@@ -4423,8 +4448,19 @@ button.bookmark:hover {
     width: min(320px, calc(100vw - 2 * var(--space-4)));
   }
 
+  /* clip：換卡動畫會往右位移，不能把整頁撐寬（不用 hidden，否則 sticky 會失效） */
   .main {
-    padding: var(--space-5) var(--space-4) var(--space-6);
+    overflow-x: clip;
+    padding: var(--space-4) var(--space-4) var(--space-6);
+  }
+
+  /* 複習途中收起頁面標題（分頁列已標示在哪一頁），讓卡片和評分按鈕留在同一個畫面；標題留給螢幕閱讀器 */
+  .main:has(.review > :is(.flashcard, .exercise)) .page-head {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
   }
 
   .page-head h1 {
@@ -4566,7 +4602,19 @@ button.bookmark:hover {
   }
 
   .rating {
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+
+  .rate {
+    padding-inline: 2px;
+  }
+
+  .rate-label {
+    font-size: 0.9rem;
+  }
+
+  .rate-label::before {
+    margin-right: 5px;
   }
 
   .rate kbd,
@@ -6028,7 +6076,7 @@ button.danger {
 
   /* 手機：動作列只佔一行、矮一點，少擋卡片（放不下就在列裡橫捲）；確認列的說明才換行 */
   .library-bulk {
-    bottom: calc(var(--tabbar-height, 64px) + var(--space-2));
+    bottom: calc(var(--tabbar-height) + var(--space-2));
     flex-wrap: nowrap;
     gap: 0;
     padding: 2px var(--space-1);
@@ -6515,7 +6563,7 @@ button.danger {
   }
 
   .help-modal {
-    height: 92vh;
+    height: 92dvh;
   }
 
   .help-mobile-tabs {
@@ -6558,7 +6606,7 @@ button.danger {
   display: flex;
   flex-direction: column;
   width: min(28rem, 100%);
-  max-height: 86vh;
+  max-height: 86dvh;
   overflow: visible;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -6760,7 +6808,7 @@ button.danger {
   display: flex;
   flex-direction: column;
   width: min(56rem, 100%);
-  max-height: 88vh;
+  max-height: 88dvh;
   overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-lg);
@@ -7553,7 +7601,7 @@ button.danger {
 
 @media (max-width: 760px) {
   .toast-host {
-    bottom: calc(76px + env(safe-area-inset-bottom));
+    bottom: calc(var(--tabbar-height) + var(--space-3));
   }
 }
 
@@ -8071,7 +8119,7 @@ button.danger-solid:hover:not(:disabled) {
   display: flex;
   align-items: flex-end;
   justify-content: flex-end;
-  padding: 0 var(--space-3) calc(var(--tabbar-height, 64px) + var(--space-2));
+  padding: 0 var(--space-3) calc(var(--tabbar-height) + var(--space-2));
 }
 
 .tabbar-more-menu {
@@ -8134,5 +8182,205 @@ button.danger-solid:hover:not(:disabled) {
 
   .notes-pane {
     padding: var(--space-4);
+  }
+}
+
+/* ---------- 手機與加入主畫面（放在最後，蓋過上面各元件的尺寸） ---------- */
+:root {
+  --tabbar-height: calc(64px + env(safe-area-inset-bottom));
+}
+
+/* 橫放時避開瀏海；全螢幕的抽屜與彈出視窗另外避開上下 */
+body {
+  padding-right: env(safe-area-inset-right);
+  padding-left: env(safe-area-inset-left);
+}
+
+.notes-drawer {
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
+}
+
+/* iOS 聚焦字級小於 16px 的輸入框時會放大整頁；各元件自己設了較小的字級，所以用 !important */
+@media (max-width: 760px), (pointer: coarse) {
+  input:not([type='checkbox']):not([type='radio']),
+  textarea,
+  select {
+    font-size: 16px !important;
+  }
+}
+
+/* 橫放的手機：設定視窗比畫面高時要能捲 */
+@media (max-height: 560px) {
+  .settings-modal {
+    overflow-y: auto;
+  }
+}
+
+@media (max-width: 760px) {
+  .tabbar {
+    padding-right: calc(var(--space-1) + env(safe-area-inset-right));
+    padding-left: calc(var(--space-1) + env(safe-area-inset-left));
+  }
+
+  .sidebar-footer {
+    flex-direction: row;
+    gap: 0;
+    margin: 0;
+  }
+
+  /* 可以點的東西至少 36–40px 高 */
+  .icon-button,
+  .open-llm-button,
+  .notes-inline-new {
+    flex: none;
+    width: 40px;
+    height: 40px;
+  }
+
+  .segmented button,
+  .select .select-trigger,
+  .pill,
+  .lg-key,
+  .help-quick .chip,
+  .mastered-toggle,
+  button.small:not(.link),
+  button.ghost-button,
+  .library-open {
+    min-height: 36px;
+  }
+
+  .mastery-select .select-trigger {
+    height: 36px;
+  }
+
+  .segmented .count {
+    line-height: 1.5;
+  }
+
+  .tag-add {
+    min-height: 32px;
+  }
+
+  .pack-action,
+  .pack-toolbar button,
+  .back-button,
+  .card-status-toggle {
+    min-height: 40px;
+  }
+
+  summary {
+    padding-block: var(--space-2);
+  }
+
+  /* 行內的小連結、移除鈕、勾選框：外觀不變，只把可以點的範圍往外擴 */
+  button.link,
+  .link-button,
+  .chip-remove,
+  input[type='checkbox'],
+  input[type='radio'] {
+    position: relative;
+    flex: none;
+  }
+
+  button.link::before,
+  .link-button::before,
+  .chip-remove::before,
+  .library-list.grid .sense-pick::before,
+  input[type='checkbox']::before,
+  input[type='radio']::before {
+    content: '';
+    position: absolute;
+    inset: -8px -4px;
+  }
+
+  .chip-remove::before,
+  input[type='checkbox']::before,
+  input[type='radio']::before {
+    inset: -10px;
+  }
+
+  /* 分段按鈕放不下時在裡面橫捲，不要把整頁撐寬 */
+  .segmented {
+    max-width: 100%;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .segmented button {
+    flex-shrink: 0;
+    white-space: nowrap;
+  }
+
+  /* 實戰的練習方式：標題一行、按鈕一行 */
+  .practice-intro .practice-tracks:not(.segmented) {
+    display: flex;
+    flex-direction: column;
+    align-items: flex-start;
+    gap: var(--space-2);
+  }
+
+  /* 篩選一列兩個：選單縮到欄寬，不要疊到隔壁 */
+  .library-filter-row .select {
+    min-width: 0;
+  }
+
+  /* 列表模式的詞義：釋義自己一行，不和詞性、讀音搶寬度 */
+  .library-list.list .library-row.sense .library-open {
+    flex-wrap: wrap;
+  }
+
+  .library-list.list .library-row.sense .library-gloss {
+    flex: 1 1 100%;
+  }
+
+  .word-pick-form {
+    max-width: 100%;
+  }
+
+  /* 批次動作列在裡面橫捲時，取消鈕固定在右邊 */
+  .library-bulk-close {
+    position: sticky;
+    right: 0;
+  }
+
+  .library-bulk .library-bulk-close,
+  .library-bulk .library-bulk-close:hover:not(:disabled) {
+    background: var(--text-primary);
+  }
+
+  dialog.modal,
+  .modal.card-peek {
+    width: calc(100vw - 2 * var(--space-2));
+    max-width: none;
+    max-height: calc(100dvh - 2 * var(--space-4) - env(safe-area-inset-top) - env(safe-area-inset-bottom));
+  }
+
+  /* 說明視窗：標題列只留標題與分頁，檔案路徑不顯示 */
+  .help-head {
+    gap: var(--space-2);
+    padding: var(--space-2) var(--space-3);
+  }
+
+  .help-head-icon,
+  .help-head-title p {
+    display: none;
+  }
+
+  /* 局部圖縮到手機寬度後字會太小：放大詞；釋義放不下，點了看卡片 */
+  .local-graph text {
+    font-size: 20px;
+  }
+
+  .local-graph .lg-center .lg-form {
+    font-size: 24px;
+  }
+
+  .local-graph .lg-gloss {
+    display: none;
+  }
+
+  .local-graph .unsure .lg-gloss {
+    display: inline;
+    font-size: 16px;
   }
 }

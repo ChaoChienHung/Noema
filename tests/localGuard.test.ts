@@ -3,6 +3,7 @@ import { tmpdir } from 'node:os'
 import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
+import { allowedHostsFromEnv } from '../server/localGuard.ts'
 import { Vault } from '../server/vault.ts'
 
 describe('本機 API 擋跨站請求與 DNS rebinding', () => {
@@ -41,5 +42,41 @@ describe('本機 API 擋跨站請求與 DNS rebinding', () => {
     expect(cross.status).toBe(403)
     const rebound = await app.request('http://evil.example:5174/api/vault')
     expect(rebound.status).toBe(403)
+  })
+
+  it('經 tailscale serve 的 HTTPS 頁面可以讀寫，但只限設定的那一台', async () => {
+    const post = (host: string, origin: string) =>
+      app.request(`http://${host}/api/import`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Origin: origin, 'Sec-Fetch-Site': 'same-origin' },
+        body,
+      })
+    expect((await post('laptop.tail1234.ts.net', 'https://laptop.tail1234.ts.net')).status).toBe(200)
+    expect((await post('other.tail1234.ts.net', 'https://other.tail1234.ts.net')).status).toBe(403)
+    expect((await post('laptop.tail1234.ts.net', 'https://other.tail1234.ts.net')).status).toBe(403)
+    expect((await post('laptop.tail1234.ts.net.evil.example', 'https://laptop.tail1234.ts.net')).status).toBe(403)
+  })
+
+  it('沒設定時不放行任何 ts.net 主機', async () => {
+    const vault = new Vault(dir)
+    await vault.init()
+    const strict = createApp(vault, { allowedHosts: allowedHostsFromEnv({}) })
+    expect((await strict.request('http://laptop.tail1234.ts.net/api/vault')).status).toBe(403)
+  })
+})
+
+describe('NOEMA_ALLOWED_HOSTS', () => {
+  const parse = (value?: string) => allowedHostsFromEnv({ NOEMA_ALLOWED_HOSTS: value })
+
+  it('取出主機名稱：可以有空白、大寫、結尾的點，或貼整個網址', () => {
+    expect(parse(undefined)).toEqual([])
+    expect(parse(' Laptop.tail1234.ts.net. , https://mac.tail1234.ts.net:443/review ')).toEqual([
+      'laptop.tail1234.ts.net',
+      'mac.tail1234.ts.net',
+    ])
+  })
+
+  it('忽略萬用寫法，不會放行所有主機或整個網域', () => {
+    expect(parse('*, .ts.net, *.ts.net, , true!, https://')).toEqual([])
   })
 })

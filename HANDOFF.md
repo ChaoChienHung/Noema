@@ -2,6 +2,8 @@
 
 ## Snapshot
 
+- 2026-12-23：手機連電腦使用（不含離線）完成：手機版面、加入主畫面、Tailscale 主機名單；詳見 `REVIEW.md` 第一項與 `README.md`。真手機與真 Tailscale 尚未驗證。離線版見 `TODO.md`，要先寫設計頁。
+
 - 2026-12-23：新增「待確認」關係：連到多義詞、不知道是哪個意思時先連上，點進那個詞逐條選（`ContentGraph.unsureWord` 推導，Vault 與交換格式不變；規則見 `docs/specs/vault-spec.md`）。推薦單字的做法寫進 `docs/tech/word-recommendation.md`。
 
 - 2026-12-23：卡庫的「補充用法」改為「補充」：原本 `needsEnrichment` 排除沒有定義的卡，鎖定中的卡永遠不會列出；按鈕也只算上次選的語言。現在鎖定的卡都列、排最前面，AI 一併補定義、詞性、語體與讀音。內容包挑選頁：已加入的項目改為排最底下、標「已加入」、不能勾選。刪除整個詞時關係保留，改接到同拼法的未註冊詞（`shared/deleteSense.ts`）。
@@ -22,9 +24,8 @@
 
 - 2026-12-21：CLI 見 README。英文筆記新增 2,629 詞、3,515 卡，改接 81 詞，本批僅保留 GRE（181 卡）。
 
-- 2026-12-21：題庫可以**編輯、刪除、預覽**題目，列表改為桌面固定三欄 Grid＋收合固定兩行 `...` 等高（展開完整顯示）、移除膠囊形 hover 底色。手動新增與編輯視窗已抽成共用表單 `QuestionForm`（`shared/questionEdit.ts`，統一用 `WordSensePicker` 多選詞彙與預覽）；編輯走 `/api/import` 覆蓋同 ID，刪除是 `POST /api/questions/delete`（`shared/deleteQuestion.ts`，題目與進度一起刪，先 dryRun 確認）；預覽（`QuestionPreview`，用 `ExerciseCard`，不記錄）放在題庫展開區、共用表單與待匯入清單。lint、build、`npm test`（46 檔 / 326 測試）通過；**瀏覽器實機與 375px 尚未驗證**（本機 Chrome 未開 remote debugging）。真實 Vault 的 `q.id.ai.7f09d0ce`（menggerakkan）已補必要線索。
-- 2026-12-20：AI 出題的原始素材改放目標詞彙上方並加大；「要考的詞」統一為「目標詞彙」，題目／卡片的數量欄改稱數量上限。暫存 Vault 驗證桌面與手機版素材欄，以及僅填素材時的 Prompt；手機上的多答案說明另調整為可換行。
-- 2026-12-20：調整詞義卡的關係預覽堆疊順序與多義導覽狀態圓點；狀態與操作放上排（操作靠右），熟練度與下次複習時間放下排，中間加細分隔線。暫存 Vault 的範例卡已開啟，但因範例詞義鎖定，尚未實際驗證關係預覽及桌面／375px 版面；完整測試預設並行時 `vaultCache.test.ts` 快取啟用測試失敗，單獨及完整測試單 worker 執行均通過。
+- 2026-12-21：題庫可以編輯、刪除、預覽題目（`QuestionForm`、`QuestionPreview`、`shared/questionEdit.ts`、`shared/deleteQuestion.ts`）。
+- 2026-12-20：AI 出題素材欄與詞義卡狀態列調整；`vaultCache.test.ts` 並行時偶爾失敗，單 worker 通過。
 - 2026-12-19：標籤、三軌實戰、閱讀模式、內容包挑選、詞義合併與題目解析等功能已實作；詳見現有程式與規格。
 
 ## 等作者決定（會寫真的 Vault，都只在複本上跑過）

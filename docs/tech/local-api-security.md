@@ -63,8 +63,13 @@ fetch('http://localhost:5174/api/senses/delete-many', {
 NOEMA_ALLOWED_HOSTS=laptop.tail1234.ts.net
 ```
 
+- `tailscale serve` 在本機把 `https://laptop.tail1234.ts.net` 轉到 `127.0.0.1:5174`，所以伺服器仍只聽本機。瀏覽器送來的 `Origin`（以及轉發時保留的 `Host`）是 ts.net 名稱，要在名單裡守門才放行。設定步驟見根目錄 `README.md`。
+- 名單由 `allowedHostsFromEnv` 解析，API 守門與 Vite 的 `server.allowedHosts` 共用同一份。可以貼整個網址，只取主機名稱；`*`、`.ts.net` 這類萬用寫法一律忽略，每一台都要明確列出。
+- 不要用 `tailscale funnel`：它會把沒有登入的 Noema 公開到網際網路。
+
 ## 守門擋不住的事
 
+- **同一個 tailnet 裡的人**：開了 `tailscale serve` 後，tailnet 裡的其他裝置都能讀寫 Vault。
 - **同一個網路裡的人**：`npm run dev:lan` 讓 Vite 對區網開放，區網裡的人用你的 IP 打開就能讀寫 Vault（IP 位址是允許的 Host）。只在自己的熱點或信任的網路使用，見根目錄 `README.md`。
 - **本機上的其他程式**：任何能在你電腦上執行的程式都能直接呼叫 API 或讀 Vault 檔案。守門只防瀏覽器裡的網頁。
 - **API Key**：只放 `.env.local`，不回傳給前端、不寫進 Vault 或匯出檔（AGENTS.md 的 Never）。

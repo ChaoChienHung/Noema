@@ -86,7 +86,26 @@ npm run build     # 產生 dist/
 npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 ```
 
-用手機連（同一個網路，例如手機開熱點、電腦連上）：跑 `npm run dev:lan`，手機瀏覽器開 Vite 印出的 `Network: http://<電腦區網 IP>:5173/`。API 伺服器仍只聽 `127.0.0.1`，手機的 `/api` 由 Vite 轉發，不需要 CORS。沒有登入機制，同一網路上的人都能讀寫 Vault，只在自己的熱點或信任的網路使用；外出連線（Tailscale）見 `TODO.md` 的 Discussion。
+用手機連（同一個網路，例如手機開熱點、電腦連上）：跑 `npm run dev:lan`，手機瀏覽器開 Vite 印出的 `Network: http://<電腦區網 IP>:5173/`。API 伺服器仍只聽 `127.0.0.1`，手機的 `/api` 由 Vite 轉發，不需要 CORS。沒有登入機制，同一網路上的人都能讀寫 Vault，只在自己的熱點或信任的網路使用；在外面用手機連，改用下面的 Tailscale。
+
+### 用手機連回電腦（Tailscale）
+
+電腦要開著、不能睡眠，手機要有網路（還不支援離線）。Tailscale 把你自己的裝置連成私人網路，並提供 HTTPS 網址；外人連不到。
+
+第一次設定：
+
+1. 電腦和手機都安裝 [Tailscale](https://tailscale.com/download)，登入同一個帳號。在 [管理頁的 DNS](https://login.tailscale.com/admin/dns) 啟用 MagicDNS 與 HTTPS Certificates。啟用 HTTPS 後，機器名稱與 tailnet 名稱會出現在公開的憑證紀錄裡（只有名稱，別人仍連不進來），不想公開真名就先改機器名稱。
+2. 在電腦查出自己的主機名稱（`<機器>.<tailnet>.ts.net`）：`tailscale status --json` 裡 `Self` 的 `DNSName`，或在 Tailscale App 裡看。
+3. 在 `.env.local` 加一行，只放行這一台：`NOEMA_ALLOWED_HOSTS=<機器>.<tailnet>.ts.net`。
+4. 建置並啟動：`npm run build && npm start`。
+5. 讓 Tailscale 轉到本機的 5174：`tailscale serve --bg 5174`。設定會保留，重開機後不用再下一次；停用是 `tailscale serve reset`。
+6. 手機打開 `https://<機器>.<tailnet>.ts.net`。iPhone 用 Safari 的「分享 → 加入主畫面」，Android 用 Chrome 選單的「加到主畫面」，之後從圖示開就是全螢幕。
+
+之後只要電腦上的 Noema 開著就能用。注意：
+
+- 給手機用的是建置好的版本（:5174），不是 Vite 開發伺服器：檔案少、有壓縮，改程式時也不會一直重新整理。`npm run dev` 時 5174 也會提供上次 build 的畫面，所以平常開發不用另外切換，改完要給手機用時再跑一次 `npm run build`。
+- 只用 `tailscale serve`，不要用 `tailscale funnel`：funnel 會公開到網際網路，而 Noema 沒有登入。你的 tailnet 裡其他裝置（包含你邀請的人）也能讀寫 Vault。
+- 手機出現「Host not allowed」：`NOEMA_ALLOWED_HOSTS` 和網址的主機名稱不同，或改了 `.env.local` 之後沒有重新啟動。
 
 ### Noema CLI
 

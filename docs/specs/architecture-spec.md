@@ -21,7 +21,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 ```
 
 - `shared/` 前後端共用，不得 import `node:*` 或瀏覽器專屬 API。
-- 開發時 Vite（:5173）把 `/api` 轉到本機伺服器；`npm start` 時伺服器同時提供 `dist/` 與 `/api`。
+- 開發時 Vite（:5173）把 `/api` 轉到本機伺服器；`npm start` 時伺服器同時提供 `dist/` 與 `/api`（回應有 gzip 壓縮；`dist/assets/` 長期快取，其他檔案每次確認，重新 build 後手機才拿得到新版）。
+- 可以加入手機主畫面（`public/manifest.webmanifest` 與 PNG 圖示，來源是 `public/favicon.svg`）；沒有 service worker，不支援離線。
 - 伺服器只綁 `127.0.0.1`，不對外開放。
 - 沒有登入，所以 `/api` 有守門（`server/localGuard.ts`）：POST 一定要 `Content-Type: application/json`（別的網站不能免預檢送出寫入請求）；Host 與 Origin 只能是 localhost、`*.localhost`、IP 位址或 `NOEMA_ALLOWED_HOSTS` 列出的名稱（擋 DNS rebinding）；`Sec-Fetch-Site: cross-site` 一律拒絕。原理見 [local-api-security.md](../tech/local-api-security.md)。
 - 本機伺服器預設快取 Vault 並監看檔案變更，`NOEMA_CACHE=0` 可停用快取。伺服器的寫入操作由 `Vault.exclusive` 排隊執行。複習頁另以[前端佇列](../tech/optimistic-update.md)依序送出評分。

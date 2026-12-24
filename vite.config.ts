@@ -1,6 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { loadEnv } from 'vite'
 import { defineConfig } from 'vitest/config'
+import { allowedHostsFromEnv } from './server/localGuard.ts'
 
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'NOEMA_')
@@ -8,6 +9,8 @@ export default defineConfig(({ mode }) => {
   return {
     plugins: [react()],
     server: {
+      // 只多放行 NOEMA_ALLOWED_HOSTS 明確列出的主機，和 API 守門同一份
+      allowedHosts: allowedHostsFromEnv(env),
       proxy: { '/api': `http://127.0.0.1:${serverPort}` },
     },
     test: {

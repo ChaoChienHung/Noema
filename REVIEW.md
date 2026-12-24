@@ -2,6 +2,15 @@
 
 ## Awaiting review
 
+- [ ] 用手機連電腦使用 Noema：手機版面、加入主畫面、Tailscale（2026-12-23，不含離線）
+  - **Delivered:**
+    - 手機版面：上方列由約 155px 縮成 56px；設定視窗不再跑出畫面；修正篩選選單重疊、實戰頁橫向溢出、目標詞彙清單過寬、卡庫列表釋義被擠掉；放大按鈕與可點範圍；輸入框 16px；安全區；複習的卡片與評分按鈕同一畫面。規則見 `docs/specs/ui-design-spec.md`。
+    - 加入主畫面：`public/manifest.webmanifest`、四個 PNG 圖示、`index.html` 的 meta；沒有 service worker。
+    - Tailscale：`NOEMA_ALLOWED_HOSTS` 同時套用到 API 守門與 Vite，忽略萬用寫法；`npm start` 加上壓縮與快取標頭。步驟見 `README.md`。
+  - **Evidence:** 測試（`localGuard`、`webManifest`）、lint、build 通過；暫存 Vault 在 375px 與 1280px 逐頁看過；用假的 `Host` 標頭確認只放行設定的主機。
+  - **Not verified:** 真的手機、iOS Safari 的全螢幕與安全區、真的 Tailscale 連線。
+  - **Review focus:** 手機上評分改成一列四個、複習途中不顯示頁面標題、局部圖不畫釋義；主畫面圖示沿用綠色 favicon，和介面的赤陶色不同。
+
 - [ ] 本機伺服器 + Vault + 匯入/匯出 + 字卡 SRS（第一版可執行的 App）
   - **Delivered:**
     - 架構：TypeScript 全端（React + Hono + zod），資料存在 Vault 資料夾的 JSON 檔，一個概念一個檔案；`NOEMA_VAULT` 可指向獨立 Git repo。

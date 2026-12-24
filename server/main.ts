@@ -6,6 +6,8 @@
 import { existsSync } from 'node:fs'
 import { serve } from '@hono/node-server'
 import { serveStatic } from '@hono/node-server/serve-static'
+import { Hono } from 'hono'
+import { compress } from 'hono/compress'
 import { aiConfigFromEnv } from './ai.ts'
 import { createApp } from './app.ts'
 import { Vault } from './vault.ts'
@@ -29,10 +31,20 @@ if (vault.splitForms) {
 }
 
 const ai = aiConfigFromEnv()
-const app = createApp(vault, { ai })
+const app = new Hono()
+// 手機經 Tailscale 連進來時走行動網路：Vault 快照與 JS 都有數 MB，壓縮後約剩四分之一
+app.use(compress())
+app.route('/', createApp(vault, { ai }))
 if (existsSync('dist/index.html')) {
-  app.use('/*', serveStatic({ root: './dist' }))
-  app.get('*', serveStatic({ path: './dist/index.html' }))
+  // 檔名帶雜湊的 assets 可以一直快取；其他（index.html、manifest）每次都要確認，重新 build 後手機才會拿到新版
+  app.use(
+    '/*',
+    serveStatic({
+      root: './dist',
+      onFound: (file, c) => c.header('Cache-Control', /[\\/]assets[\\/]/.test(file) ? 'public, max-age=31536000, immutable' : 'no-cache'),
+    }),
+  )
+  app.get('*', serveStatic({ path: './dist/index.html', onFound: (_, c) => c.header('Cache-Control', 'no-cache') }))
 }
 
 const server = serve({ fetch: app.fetch, port, hostname: '127.0.0.1' }, (info) => {

@@ -45,7 +45,21 @@ export function localGuard(allowedHosts: readonly string[] = []): MiddlewareHand
   }
 }
 
-/** 環境變數 `NOEMA_ALLOWED_HOSTS`（逗號分隔）裡額外允許的主機名稱 */
+/**
+ * 環境變數 `NOEMA_ALLOWED_HOSTS`（逗號分隔）裡額外允許的主機名稱；API 守門與 Vite 開發伺服器（vite.config.ts）共用。
+ * 貼整個網址也可以，只取主機名稱。每一項只允許那一台：萬用寫法（`*`、`.ts.net`）與不像主機名稱的內容一律忽略，
+ * 因為 Vite 會把開頭的 `.` 當成「所有子網域」。
+ */
 export function allowedHostsFromEnv(env: Record<string, string | undefined> = process.env): string[] {
-  return (env.NOEMA_ALLOWED_HOSTS ?? '').split(',').map((h) => h.trim()).filter(Boolean)
+  return (env.NOEMA_ALLOWED_HOSTS ?? '')
+    .split(',')
+    .map((h) =>
+      h
+        .trim()
+        .toLowerCase()
+        .replace(/^https?:\/\//, '')
+        .replace(/[/:].*$/, '')
+        .replace(/\.$/, ''),
+    )
+    .filter((h) => /^[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)*$/.test(h))
 }

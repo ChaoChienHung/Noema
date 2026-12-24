@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useMemo, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { vaultErrorHints } from './vaultHints.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { LANGUAGES, languageName } from '../shared/languages.ts'
@@ -276,6 +277,20 @@ export function App() {
   useEffect(() => {
     if (settings.theme === 'system') document.documentElement.removeAttribute('data-theme')
     else document.documentElement.setAttribute('data-theme', settings.theme)
+    // 瀏覽器與狀態列的底色跟著頁面底色（--bg-page），顏色仍只定義在 tokens.css
+    const sync = () => {
+      let meta = document.querySelector<HTMLMetaElement>('meta[name="theme-color"]')
+      if (!meta) {
+        meta = document.createElement('meta')
+        meta.name = 'theme-color'
+        document.head.append(meta)
+      }
+      meta.content = getComputedStyle(document.documentElement).getPropertyValue('--bg-page').trim()
+    }
+    sync()
+    const dark = window.matchMedia('(prefers-color-scheme: dark)')
+    dark.addEventListener('change', sync)
+    return () => dark.removeEventListener('change', sync)
   }, [settings.theme])
 
   const reload = useCallback(async () => {
@@ -648,7 +663,8 @@ function SettingsMenu({
         </span>
         <span className="nav-label">{m.settings}</span>
       </button>
-      {open && (
+      {/* 放到 body：手機的頂部列有 backdrop-filter，會變成 position: fixed 的定位基準，視窗會跑出畫面 */}
+      {open && createPortal(
         <div className="modal-backdrop settings-backdrop" onClick={() => setOpen(false)}>
           <div
             className="modal settings-modal"
@@ -726,7 +742,8 @@ function SettingsMenu({
               )}
             </div>
           </div>
-        </div>
+        </div>,
+        document.body,
       )}
     </>
   )
