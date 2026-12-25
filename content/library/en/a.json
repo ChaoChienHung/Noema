@@ -863,6 +863,89 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.abandon",
+      "lang": "en",
+      "form": "abandon",
+      "etymology": "來自古法語 à bandon（交由他人控制）。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "en.adapt",
+      "lang": "en",
+      "form": "adapt",
+      "etymology": "拉丁文 ad-（向）+ aptus（適合）：使之適合。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "en.abundant",
+      "lang": "en",
+      "form": "abundant",
+      "etymology": "拉丁文 ab-（離開）+ unda（波浪）：多得滿溢出來。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-f3dcbbb621966e54",
+      "lang": "en",
+      "form": "abandoned",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-98cfb3a59518cd80",
+      "lang": "en",
+      "form": "adjust",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-9c3f24e0d0e9847e",
+      "lang": "en",
+      "form": "adopt",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-da70d7ab3271f1c8",
+      "lang": "en",
+      "form": "adaptation",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-4e4de175c3c54177",
+      "lang": "en",
+      "form": "abundance",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-454b070e20f85098",
+      "lang": "en",
+      "form": "accept",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-095100b826be1a00",
+      "lang": "en",
+      "form": "assess",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -4145,6 +4228,227 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.abandon.0",
+      "lexemeId": "en.abandon",
+      "definition": "to leave a person, thing or place, with no intention of returning",
+      "definitionTranslations": {
+        "zh-Hant": "離開某人、某物或某地，不再回來照顧"
+      },
+      "noteTranslations": {
+        "zh-Hant": "語氣比 leave 重，暗示本來有責任照顧卻丟下不管。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈbændən/",
+      "register": "neutral",
+      "collocations": [
+        "abandon a car",
+        "abandon a child",
+        "an abandoned house"
+      ],
+      "examples": [
+        {
+          "text": "They had to abandon the car in the snow.",
+          "translations": {
+            "zh-Hant": "他們只好把車丟在雪地裡。"
+          }
+        },
+        {
+          "text": "The puppy was abandoned near the park.",
+          "translations": {
+            "zh-Hant": "那隻小狗被遺棄在公園附近。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.abandon.1",
+      "lexemeId": "en.abandon",
+      "definition": "to stop doing or supporting something before it is finished",
+      "definitionTranslations": {
+        "zh-Hant": "中途停止進行某個計畫或想法"
+      },
+      "noteTranslations": {
+        "zh-Hant": "主詞常是計畫、希望或原則，比 give up 正式。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈbændən/",
+      "register": "neutral",
+      "collocations": [
+        "abandon a plan",
+        "abandon hope"
+      ],
+      "examples": [
+        {
+          "text": "Bad weather forced us to abandon the plan.",
+          "translations": {
+            "zh-Hant": "惡劣的天氣迫使我們放棄計畫。"
+          }
+        },
+        {
+          "text": "She never abandoned hope of finding her brother.",
+          "translations": {
+            "zh-Hant": "她從未放棄找到弟弟的希望。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.adapt.0",
+      "lexemeId": "en.adapt",
+      "definition": "to change your behavior so that you can deal with a new situation",
+      "definitionTranslations": {
+        "zh-Hant": "改變自己的做法或習慣，以配合新的環境"
+      },
+      "noteTranslations": {
+        "zh-Hant": "後面常接 to；強調為了生存或做得更好而調整。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈdæpt/",
+      "register": "neutral",
+      "collocations": [
+        "adapt to change",
+        "adapt quickly"
+      ],
+      "examples": [
+        {
+          "text": "It took him a month to adapt to the new school.",
+          "translations": {
+            "zh-Hant": "他花了一個月才適應新學校。"
+          }
+        },
+        {
+          "text": "Some animals adapt easily to city life.",
+          "translations": {
+            "zh-Hant": "有些動物很容易適應城市生活。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.adapt.1",
+      "lexemeId": "en.adapt",
+      "definition": "to change a book or play so that it can be made into a film, show, etc.",
+      "definitionTranslations": {
+        "zh-Hant": "把書或戲劇改寫成另一種形式的作品"
+      },
+      "noteTranslations": {
+        "zh-Hant": "多用被動：be adapted from（改編自）、be adapted for（改編成）。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/əˈdæpt/",
+      "register": "neutral",
+      "collocations": [
+        "be adapted from a novel",
+        "be adapted for television"
+      ],
+      "examples": [
+        {
+          "text": "The film was adapted from a popular novel.",
+          "translations": {
+            "zh-Hant": "這部電影改編自一本暢銷小說。"
+          }
+        },
+        {
+          "text": "She adapted the story for children.",
+          "translations": {
+            "zh-Hant": "她把這個故事改寫給兒童看。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.abundant.0",
+      "lexemeId": "en.abundant",
+      "definition": "existing in large quantities; more than enough",
+      "definitionTranslations": {
+        "zh-Hant": "數量很多、用不完的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "比 plenty of 正式，常形容自然資源、食物或證據。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/əˈbʌndənt/",
+      "register": "formal",
+      "collocations": [
+        "abundant rainfall",
+        "abundant resources",
+        "an abundant supply"
+      ],
+      "examples": [
+        {
+          "text": "The island has abundant rainfall all year.",
+          "translations": {
+            "zh-Hant": "這座島全年雨量充沛。"
+          }
+        },
+        {
+          "text": "Fish are abundant in this lake.",
+          "translations": {
+            "zh-Hant": "這座湖裡魚很多。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-f3dcbbb621966e54",
+      "lexemeId": "lex.en.p-f3dcbbb621966e54",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-98cfb3a59518cd80",
+      "lexemeId": "lex.en.p-98cfb3a59518cd80",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-9c3f24e0d0e9847e",
+      "lexemeId": "lex.en.p-9c3f24e0d0e9847e",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-da70d7ab3271f1c8",
+      "lexemeId": "lex.en.p-da70d7ab3271f1c8",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-4e4de175c3c54177",
+      "lexemeId": "lex.en.p-4e4de175c3c54177",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-454b070e20f85098",
+      "lexemeId": "lex.en.p-454b070e20f85098",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-095100b826be1a00",
+      "lexemeId": "lex.en.p-095100b826be1a00",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

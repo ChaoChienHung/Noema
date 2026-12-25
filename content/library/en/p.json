@@ -953,6 +953,38 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "lex.en.p-4fbb15254575910b",
+      "lang": "en",
+      "form": "plentiful",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-167c50e8f30e73aa",
+      "lang": "en",
+      "form": "proof",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-750331145dd64072",
+      "lang": "en",
+      "form": "permanent",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-b9ebef7366cc942d",
+      "lang": "en",
+      "form": "physical",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -4369,6 +4401,34 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "sense.en.p-4fbb15254575910b",
+      "lexemeId": "lex.en.p-4fbb15254575910b",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-167c50e8f30e73aa",
+      "lexemeId": "lex.en.p-167c50e8f30e73aa",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-750331145dd64072",
+      "lexemeId": "lex.en.p-750331145dd64072",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-b9ebef7366cc942d",
+      "lexemeId": "lex.en.p-b9ebef7366cc942d",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

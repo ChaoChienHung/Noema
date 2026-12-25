@@ -233,6 +233,38 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.vast",
+      "lang": "en",
+      "form": "vast",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "en.virtual",
+      "lang": "en",
+      "form": "virtual",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-e55e5ba776b1eb6d",
+      "lang": "en",
+      "form": "varied",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-b1cb25de132283d3",
+      "lang": "en",
+      "form": "virtually",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -1033,6 +1065,124 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.vast.0",
+      "lexemeId": "en.vast",
+      "definition": "extremely large in area, amount or degree",
+      "definitionTranslations": {
+        "zh-Hant": "面積、數量或程度非常大的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "比 big、large 強烈；常形容沙漠、海洋或 the vast majority（絕大多數）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/væst/",
+      "register": "neutral",
+      "collocations": [
+        "a vast desert",
+        "the vast majority",
+        "a vast amount of"
+      ],
+      "examples": [
+        {
+          "text": "A vast desert covers the north of the country.",
+          "translations": {
+            "zh-Hant": "廣大的沙漠覆蓋了該國北部。"
+          }
+        },
+        {
+          "text": "The vast majority of students agreed.",
+          "translations": {
+            "zh-Hant": "絕大多數學生都同意。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.virtual.0",
+      "lexemeId": "en.virtual",
+      "definition": "made to exist or happen by computers or the internet, not in the physical world",
+      "definitionTranslations": {
+        "zh-Hant": "由電腦或網路呈現，不是實際存在於現場的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "最常見的搭配是 virtual reality（虛擬實境，VR）。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈvɜːrtʃuəl/",
+      "register": "neutral",
+      "collocations": [
+        "virtual reality",
+        "a virtual meeting",
+        "a virtual tour"
+      ],
+      "examples": [
+        {
+          "text": "We took a virtual tour of the museum.",
+          "translations": {
+            "zh-Hant": "我們參加了博物館的線上導覽。"
+          }
+        },
+        {
+          "text": "The class held a virtual meeting with students in Japan.",
+          "translations": {
+            "zh-Hant": "全班和日本的學生開了線上會議。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.virtual.1",
+      "lexemeId": "en.virtual",
+      "definition": "almost the same as the thing described, although not exactly",
+      "definitionTranslations": {
+        "zh-Hant": "幾乎就是，雖然不完全符合名稱的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "只放在名詞前面；副詞 virtually（幾乎）更常用。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈvɜːrtʃuəl/",
+      "register": "neutral",
+      "collocations": [
+        "a virtual certainty",
+        "a virtual stranger"
+      ],
+      "examples": [
+        {
+          "text": "After ten years apart, he was a virtual stranger to me.",
+          "translations": {
+            "zh-Hant": "分開十年後，他對我來說幾乎是陌生人。"
+          }
+        },
+        {
+          "text": "Heavy snow brought the city to a virtual standstill.",
+          "translations": {
+            "zh-Hant": "大雪使整座城市幾乎停擺。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-e55e5ba776b1eb6d",
+      "lexemeId": "lex.en.p-e55e5ba776b1eb6d",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-b1cb25de132283d3",
+      "lexemeId": "lex.en.p-b1cb25de132283d3",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

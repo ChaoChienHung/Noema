@@ -692,6 +692,48 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.decline",
+      "lang": "en",
+      "form": "decline",
+      "etymology": "拉丁文 de-（向下）+ clinare（傾斜）。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "en.diverse",
+      "lang": "en",
+      "form": "diverse",
+      "etymology": "拉丁文 di-（分開）+ vertere（轉）：轉往不同方向。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-318313b6565bb02f",
+      "lang": "en",
+      "form": "decrease",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-41ee9f054e0ea071",
+      "lang": "en",
+      "form": "diversity",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-c452f3c11f5c79f8",
+      "lang": "en",
+      "form": "delicate",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -3290,6 +3332,132 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.decline.0",
+      "lexemeId": "en.decline",
+      "definition": "to gradually become smaller, weaker or worse",
+      "definitionTranslations": {
+        "zh-Hant": "數量、品質或力量逐漸變少或變差"
+      },
+      "noteTranslations": {
+        "zh-Hant": "比 decrease 更常用在品質、健康或影響力，強調一段時間的慢慢下滑。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈklaɪn/",
+      "register": "neutral",
+      "collocations": [
+        "decline sharply",
+        "decline in value",
+        "declining birth rate"
+      ],
+      "examples": [
+        {
+          "text": "The birth rate has declined for ten years.",
+          "translations": {
+            "zh-Hant": "出生率已經連續下降十年。"
+          }
+        },
+        {
+          "text": "His health began to decline last winter.",
+          "translations": {
+            "zh-Hant": "他的健康去年冬天開始惡化。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.decline.1",
+      "lexemeId": "en.decline",
+      "definition": "to politely say no to an offer or invitation",
+      "definitionTranslations": {
+        "zh-Hant": "有禮貌地拒絕邀請或提議"
+      },
+      "noteTranslations": {
+        "zh-Hant": "比 refuse 客氣，常用在正式場合或書信。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/dɪˈklaɪn/",
+      "register": "formal",
+      "collocations": [
+        "decline an invitation",
+        "decline an offer",
+        "politely decline"
+      ],
+      "examples": [
+        {
+          "text": "She politely declined the invitation to dinner.",
+          "translations": {
+            "zh-Hant": "她婉拒了晚餐的邀請。"
+          }
+        },
+        {
+          "text": "He declined to answer the question.",
+          "translations": {
+            "zh-Hant": "他拒絕回答那個問題。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.diverse.0",
+      "lexemeId": "en.diverse",
+      "definition": "including many different types of people or things",
+      "definitionTranslations": {
+        "zh-Hant": "包含許多不同種類的人或事物的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "形容整體的組成多樣；只說兩樣東西不同時用 different。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/daɪˈvɜːrs/",
+      "register": "neutral",
+      "collocations": [
+        "a diverse group",
+        "culturally diverse",
+        "diverse interests"
+      ],
+      "examples": [
+        {
+          "text": "Our city has a diverse population.",
+          "translations": {
+            "zh-Hant": "我們的城市人口組成很多元。"
+          }
+        },
+        {
+          "text": "The club attracts students with diverse interests.",
+          "translations": {
+            "zh-Hant": "這個社團吸引了興趣各異的學生。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-318313b6565bb02f",
+      "lexemeId": "lex.en.p-318313b6565bb02f",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-41ee9f054e0ea071",
+      "lexemeId": "lex.en.p-41ee9f054e0ea071",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-c452f3c11f5c79f8",
+      "lexemeId": "lex.en.p-c452f3c11f5c79f8",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

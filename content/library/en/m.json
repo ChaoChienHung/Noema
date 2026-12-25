@@ -467,6 +467,14 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "lex.en.p-681e4301db23f0ed",
+      "lang": "en",
+      "form": "maintenance",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -799,6 +807,41 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.gre.maintain.1",
+      "lexemeId": "en.gre.maintain",
+      "definition": "to make something continue at the same level or standard",
+      "definitionTranslations": {
+        "zh-Hant": "讓某種狀態或水準持續下去"
+      },
+      "noteTranslations": {
+        "zh-Hant": "比 keep 正式，受詞常是關係、速度、秩序或標準。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/meɪnˈteɪn/",
+      "register": "neutral",
+      "collocations": [
+        "maintain order",
+        "maintain a balance",
+        "maintain contact"
+      ],
+      "examples": [
+        {
+          "text": "It is hard to maintain a balance between work and study.",
+          "translations": {
+            "zh-Hant": "要維持工作和讀書的平衡很難。"
+          }
+        },
+        {
+          "text": "The two families have maintained a close friendship.",
+          "translations": {
+            "zh-Hant": "兩家人一直維持著親近的友誼。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
     },
     {
       "id": "s.en.gre.maladroit.0",
@@ -2180,6 +2223,13 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "sense.en.p-681e4301db23f0ed",
+      "lexemeId": "lex.en.p-681e4301db23f0ed",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

@@ -359,6 +359,31 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.temporary",
+      "lang": "en",
+      "form": "temporary",
+      "etymology": "拉丁文 tempus（時間）。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-95a501feefda01bf",
+      "lang": "en",
+      "form": "temporarily",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-f0e98d2833e84e7a",
+      "lang": "en",
+      "form": "tiny",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -1621,6 +1646,55 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.temporary.0",
+      "lexemeId": "en.temporary",
+      "definition": "lasting for only a short time; not permanent",
+      "definitionTranslations": {
+        "zh-Hant": "只持續一小段時間、不是永久的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "常形容工作、住處或解決辦法，暗示之後會被取代。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ˈtempəreri/",
+      "register": "neutral",
+      "collocations": [
+        "a temporary job",
+        "temporary housing",
+        "a temporary solution"
+      ],
+      "examples": [
+        {
+          "text": "She found a temporary job for the summer.",
+          "translations": {
+            "zh-Hant": "她找到一份暑期的臨時工作。"
+          }
+        },
+        {
+          "text": "The pain is only temporary.",
+          "translations": {
+            "zh-Hant": "疼痛只是暫時的。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-95a501feefda01bf",
+      "lexemeId": "lex.en.p-95a501feefda01bf",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-f0e98d2833e84e7a",
+      "lexemeId": "lex.en.p-f0e98d2833e84e7a",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

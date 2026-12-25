@@ -215,6 +215,14 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "lex.en.p-a4227109dbb3d58b",
+      "lang": "en",
+      "form": "huge",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -1008,6 +1016,13 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "sense.en.p-a4227109dbb3d58b",
+      "lexemeId": "lex.en.p-a4227109dbb3d58b",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

@@ -1609,6 +1609,221 @@
       "from": "s.en.notes.e67e4a1b8eb6f9.0",
       "type": "antonym",
       "to": "s.en.notes.f783eb4f874c0c.0"
+    },
+    {
+      "from": "s.en.abandon.0",
+      "type": "synonym",
+      "to": "sense.en.p-7f6e50fdb7b03aec"
+    },
+    {
+      "from": "s.en.abandon.0",
+      "type": "antonym",
+      "to": "sense.en.p-fdd32283e670c23c"
+    },
+    {
+      "from": "s.en.abandon.0",
+      "type": "family",
+      "to": "sense.en.p-f3dcbbb621966e54"
+    },
+    {
+      "from": "s.en.abandon.1",
+      "type": "synonym",
+      "to": "sense.en.p-d8785c9507dd08b2"
+    },
+    {
+      "from": "s.en.abandon.1",
+      "type": "antonym",
+      "to": "sense.en.p-eee935b791fb933d"
+    },
+    {
+      "from": "s.en.adapt.0",
+      "type": "synonym",
+      "to": "sense.en.p-98cfb3a59518cd80"
+    },
+    {
+      "from": "s.en.adapt.0",
+      "type": "contrast",
+      "to": "sense.en.p-9c3f24e0d0e9847e"
+    },
+    {
+      "from": "s.en.adapt.0",
+      "type": "family",
+      "to": "sense.en.p-da70d7ab3271f1c8"
+    },
+    {
+      "from": "s.en.adapt.1",
+      "type": "family",
+      "to": "sense.en.p-da70d7ab3271f1c8"
+    },
+    {
+      "from": "s.en.abundant.0",
+      "type": "synonym",
+      "to": "sense.en.p-4fbb15254575910b"
+    },
+    {
+      "from": "s.en.abundant.0",
+      "type": "antonym",
+      "to": "sense.en.p-35e38cb3c27b1bd0"
+    },
+    {
+      "from": "s.en.abundant.0",
+      "type": "family",
+      "to": "sense.en.p-4e4de175c3c54177"
+    },
+    {
+      "from": "s.en.consequence.0",
+      "type": "synonym",
+      "to": "sense.en.p-c440a4d786fedb5d"
+    },
+    {
+      "from": "s.en.consequence.0",
+      "type": "antonym",
+      "to": "sense.en.p-e89fa1e5679380fe"
+    },
+    {
+      "from": "s.en.consequence.0",
+      "type": "family",
+      "to": "sense.en.p-b37401c9a0c8668d"
+    },
+    {
+      "from": "s.en.decline.0",
+      "type": "synonym",
+      "to": "sense.en.p-318313b6565bb02f"
+    },
+    {
+      "from": "s.en.decline.0",
+      "type": "antonym",
+      "to": "sense.en.p-8bac56a64b1b75f8"
+    },
+    {
+      "from": "s.en.decline.1",
+      "type": "synonym",
+      "to": "sense.en.p-aa465a666d3a979b"
+    },
+    {
+      "from": "s.en.decline.1",
+      "type": "antonym",
+      "to": "sense.en.p-454b070e20f85098"
+    },
+    {
+      "from": "s.en.diverse.0",
+      "type": "synonym",
+      "to": "sense.en.p-e55e5ba776b1eb6d"
+    },
+    {
+      "from": "s.en.diverse.0",
+      "type": "antonym",
+      "to": "sense.en.p-63298dead9c275bb"
+    },
+    {
+      "from": "s.en.diverse.0",
+      "type": "family",
+      "to": "sense.en.p-41ee9f054e0ea071"
+    },
+    {
+      "from": "s.en.efficient.0",
+      "type": "antonym",
+      "to": "sense.en.p-24922ab8867fcd2b"
+    },
+    {
+      "from": "s.en.efficient.0",
+      "type": "contrast",
+      "to": "sense.en.p-2d6de09708392269"
+    },
+    {
+      "from": "s.en.efficient.0",
+      "type": "family",
+      "to": "sense.en.p-369fd0dba430eb27"
+    },
+    {
+      "from": "s.en.evaluate.0",
+      "type": "synonym",
+      "to": "sense.en.p-095100b826be1a00"
+    },
+    {
+      "from": "s.en.evaluate.0",
+      "type": "family",
+      "to": "sense.en.p-1dcb4704a75de554"
+    },
+    {
+      "from": "s.en.evidence.0",
+      "type": "contrast",
+      "to": "sense.en.p-167c50e8f30e73aa"
+    },
+    {
+      "from": "s.en.evidence.0",
+      "type": "family",
+      "to": "sense.en.p-f49d844599a545d5"
+    },
+    {
+      "from": "s.en.fragile.0",
+      "type": "synonym",
+      "to": "sense.en.p-c452f3c11f5c79f8"
+    },
+    {
+      "from": "s.en.fragile.0",
+      "type": "antonym",
+      "to": "sense.en.p-4d49ee11e659cbe1"
+    },
+    {
+      "from": "s.en.gre.maintain.1",
+      "type": "synonym",
+      "to": "sense.en.p-fdd32283e670c23c"
+    },
+    {
+      "from": "s.en.gre.maintain.1",
+      "type": "family",
+      "to": "sense.en.p-681e4301db23f0ed"
+    },
+    {
+      "from": "s.en.reluctant.0",
+      "type": "synonym",
+      "to": "sense.en.p-ef937b1b0216ccbd"
+    },
+    {
+      "from": "s.en.reluctant.0",
+      "type": "antonym",
+      "to": "sense.en.p-eb1eecba74efdcab"
+    },
+    {
+      "from": "s.en.reluctant.0",
+      "type": "family",
+      "to": "sense.en.p-188671982d165b9f"
+    },
+    {
+      "from": "s.en.temporary.0",
+      "type": "antonym",
+      "to": "sense.en.p-750331145dd64072"
+    },
+    {
+      "from": "s.en.temporary.0",
+      "type": "contrast",
+      "to": "sense.en.p-06e064b995aeb3fb"
+    },
+    {
+      "from": "s.en.temporary.0",
+      "type": "family",
+      "to": "sense.en.p-95a501feefda01bf"
+    },
+    {
+      "from": "s.en.vast.0",
+      "type": "synonym",
+      "to": "sense.en.p-a4227109dbb3d58b"
+    },
+    {
+      "from": "s.en.vast.0",
+      "type": "antonym",
+      "to": "sense.en.p-f0e98d2833e84e7a"
+    },
+    {
+      "from": "s.en.virtual.0",
+      "type": "antonym",
+      "to": "sense.en.p-b9ebef7366cc942d"
+    },
+    {
+      "from": "s.en.virtual.1",
+      "type": "family",
+      "to": "sense.en.p-b1cb25de132283d3"
     }
   ]
 }

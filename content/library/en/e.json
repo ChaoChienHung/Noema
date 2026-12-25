@@ -710,6 +710,65 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.efficient",
+      "lang": "en",
+      "form": "efficient",
+      "etymology": "拉丁文 ex-（出）+ facere（做）：做得出成果。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "en.evaluate",
+      "lang": "en",
+      "form": "evaluate",
+      "etymology": "法語 évaluer：é-（出）+ value（價值），找出價值。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "en.evidence",
+      "lang": "en",
+      "form": "evidence",
+      "etymology": "拉丁文 e-（出）+ videre（看）：看得出來的東西。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-2d6de09708392269",
+      "lang": "en",
+      "form": "effective",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-369fd0dba430eb27",
+      "lang": "en",
+      "form": "efficiency",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-1dcb4704a75de554",
+      "lang": "en",
+      "form": "evaluation",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-f49d844599a545d5",
+      "lang": "en",
+      "form": "evident",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -3195,6 +3254,139 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.efficient.0",
+      "lexemeId": "en.efficient",
+      "definition": "working well without wasting time, money or energy",
+      "definitionTranslations": {
+        "zh-Hant": "不浪費時間、金錢或力氣就能把事情做好的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "和 effective 不同：effective 是有效果，efficient 是省時省力。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/ɪˈfɪʃnt/",
+      "register": "neutral",
+      "collocations": [
+        "highly efficient",
+        "fuel-efficient",
+        "an efficient way"
+      ],
+      "examples": [
+        {
+          "text": "The new machine is faster and more efficient.",
+          "translations": {
+            "zh-Hant": "新機器更快、效率也更高。"
+          }
+        },
+        {
+          "text": "Taking the subway is the most efficient way to get there.",
+          "translations": {
+            "zh-Hant": "搭地鐵是到那裡最有效率的方式。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.evaluate.0",
+      "lexemeId": "en.evaluate",
+      "definition": "to judge how good, useful or successful something is after careful thought",
+      "definitionTranslations": {
+        "zh-Hant": "仔細考量後，判斷某事物的品質、價值或效果"
+      },
+      "noteTranslations": {
+        "zh-Hant": "偏正式，常見於學術與工作場合；重點是依標準判斷，不是隨口評論。"
+      },
+      "partOfSpeech": "verb",
+      "pronunciation": "/ɪˈvæljueɪt/",
+      "register": "formal",
+      "collocations": [
+        "evaluate the results",
+        "evaluate a program",
+        "evaluate performance"
+      ],
+      "examples": [
+        {
+          "text": "Teachers use tests to evaluate student progress.",
+          "translations": {
+            "zh-Hant": "老師用測驗來評量學生的進步。"
+          }
+        },
+        {
+          "text": "We need time to evaluate the results.",
+          "translations": {
+            "zh-Hant": "我們需要時間評估結果。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "s.en.evidence.0",
+      "lexemeId": "en.evidence",
+      "definition": "facts or objects that make you believe something is true",
+      "definitionTranslations": {
+        "zh-Hant": "讓人相信某件事是真的的事實或物品"
+      },
+      "noteTranslations": {
+        "zh-Hant": "不可數，不說 an evidence，要說 a piece of evidence。proof 是足以確定的證明，evidence 只是支持的依據。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈevɪdəns/",
+      "register": "neutral",
+      "collocations": [
+        "strong evidence",
+        "find evidence",
+        "a piece of evidence"
+      ],
+      "examples": [
+        {
+          "text": "There is strong evidence that exercise improves sleep.",
+          "translations": {
+            "zh-Hant": "有力的證據顯示運動能改善睡眠。"
+          }
+        },
+        {
+          "text": "The police found no evidence against him.",
+          "translations": {
+            "zh-Hant": "警方沒有找到對他不利的證據。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-2d6de09708392269",
+      "lexemeId": "lex.en.p-2d6de09708392269",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-369fd0dba430eb27",
+      "lexemeId": "lex.en.p-369fd0dba430eb27",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-1dcb4704a75de554",
+      "lexemeId": "lex.en.p-1dcb4704a75de554",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-f49d844599a545d5",
+      "lexemeId": "lex.en.p-f49d844599a545d5",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

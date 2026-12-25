@@ -233,6 +233,22 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "lex.en.p-63298dead9c275bb",
+      "lang": "en",
+      "form": "uniform",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-ef937b1b0216ccbd",
+      "lang": "en",
+      "form": "unwilling",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -1019,6 +1035,20 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "sense.en.p-63298dead9c275bb",
+      "lexemeId": "lex.en.p-63298dead9c275bb",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-ef937b1b0216ccbd",
+      "lexemeId": "lex.en.p-ef937b1b0216ccbd",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

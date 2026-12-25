@@ -44,6 +44,14 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "lex.en.p-eb1eecba74efdcab",
+      "lang": "en",
+      "form": "willing",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -196,6 +204,13 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "sense.en.p-eb1eecba74efdcab",
+      "lexemeId": "lex.en.p-eb1eecba74efdcab",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

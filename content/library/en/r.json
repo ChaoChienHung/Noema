@@ -413,6 +413,39 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.reluctant",
+      "lang": "en",
+      "form": "reluctant",
+      "etymology": "拉丁文 re-（反對）+ luctari（掙扎）：抗拒。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-c440a4d786fedb5d",
+      "lang": "en",
+      "form": "result",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-aa465a666d3a979b",
+      "lang": "en",
+      "form": "refuse",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-188671982d165b9f",
+      "lang": "en",
+      "form": "reluctance",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -1825,6 +1858,61 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.reluctant.0",
+      "lexemeId": "en.reluctant",
+      "definition": "not wanting to do something and therefore slow to do it",
+      "definitionTranslations": {
+        "zh-Hant": "不太願意做某件事，因此猶豫或拖延的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "常接 to V。最後可能還是會做，只是心裡不情願；unwilling 則較接近不肯。"
+      },
+      "partOfSpeech": "adjective",
+      "pronunciation": "/rɪˈlʌktənt/",
+      "register": "neutral",
+      "collocations": [
+        "reluctant to admit",
+        "a reluctant smile"
+      ],
+      "examples": [
+        {
+          "text": "He was reluctant to admit his mistake.",
+          "translations": {
+            "zh-Hant": "他不太願意承認自己的錯誤。"
+          }
+        },
+        {
+          "text": "She gave a reluctant smile.",
+          "translations": {
+            "zh-Hant": "她勉強笑了一下。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-c440a4d786fedb5d",
+      "lexemeId": "lex.en.p-c440a4d786fedb5d",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-aa465a666d3a979b",
+      "lexemeId": "lex.en.p-aa465a666d3a979b",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-188671982d165b9f",
+      "lexemeId": "lex.en.p-188671982d165b9f",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

@@ -827,6 +827,22 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "lex.en.p-8bac56a64b1b75f8",
+      "lang": "en",
+      "form": "increase",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-24922ab8867fcd2b",
+      "lang": "en",
+      "form": "inefficient",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -3761,6 +3777,20 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "sense.en.p-8bac56a64b1b75f8",
+      "lexemeId": "lex.en.p-8bac56a64b1b75f8",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-24922ab8867fcd2b",
+      "lexemeId": "lex.en.p-24922ab8867fcd2b",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }

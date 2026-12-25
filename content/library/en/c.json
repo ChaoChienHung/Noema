@@ -836,6 +836,47 @@
       "tags": [],
       "createdAt": "2026-12-23T02:00:00.000Z",
       "updatedAt": "2026-12-23T02:00:00.000Z"
+    },
+    {
+      "id": "en.consequence",
+      "lang": "en",
+      "form": "consequence",
+      "etymology": "拉丁文 con-（一起）+ sequi（跟隨）：跟著發生的事。",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-eee935b791fb933d",
+      "lang": "en",
+      "form": "continue",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-e89fa1e5679380fe",
+      "lang": "en",
+      "form": "cause",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-b37401c9a0c8668d",
+      "lang": "en",
+      "form": "consequent",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
+    },
+    {
+      "id": "lex.en.p-06e064b995aeb3fb",
+      "lang": "en",
+      "form": "contemporary",
+      "tags": [],
+      "createdAt": "2026-12-24T13:02:47.841Z",
+      "updatedAt": "2026-12-24T13:02:47.841Z"
     }
   ],
   "senses": [
@@ -3915,6 +3956,69 @@
       ],
       "tags": [],
       "source": "import"
+    },
+    {
+      "id": "s.en.consequence.0",
+      "lexemeId": "en.consequence",
+      "definition": "a result of something that has happened, especially a bad one",
+      "definitionTranslations": {
+        "zh-Hant": "某個行為或情況所造成的結果，通常是不好的"
+      },
+      "noteTranslations": {
+        "zh-Hant": "result 好壞都可以，consequence 多半是不好的；常用複數。"
+      },
+      "partOfSpeech": "noun",
+      "pronunciation": "/ˈkɑːnsəkwens/",
+      "register": "neutral",
+      "collocations": [
+        "serious consequences",
+        "face the consequences",
+        "as a consequence"
+      ],
+      "examples": [
+        {
+          "text": "You must face the consequences of your choice.",
+          "translations": {
+            "zh-Hant": "你必須面對自己選擇的後果。"
+          }
+        },
+        {
+          "text": "Skipping sleep can have serious consequences for your health.",
+          "translations": {
+            "zh-Hant": "不睡覺可能對健康造成嚴重後果。"
+          }
+        }
+      ],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-eee935b791fb933d",
+      "lexemeId": "lex.en.p-eee935b791fb933d",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-e89fa1e5679380fe",
+      "lexemeId": "lex.en.p-e89fa1e5679380fe",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-b37401c9a0c8668d",
+      "lexemeId": "lex.en.p-b37401c9a0c8668d",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
+    },
+    {
+      "id": "sense.en.p-06e064b995aeb3fb",
+      "lexemeId": "lex.en.p-06e064b995aeb3fb",
+      "examples": [],
+      "tags": [],
+      "source": "ai"
     }
   ]
 }
