@@ -2,6 +2,8 @@
 
 ## Snapshot
 
+- 2026-12-25：彈出視窗（編輯卡片等）開著時，⌘. 的隨手筆記會疊在上面並可操作（`src/modalLayer.ts`）；桌面與 375px 看過。刪關係不刪卡補了測試。
+
 - 2026-12-24：內建擴充包改成共用字庫加名單（`content/library/`、`content/packs/`，規則見 `docs/specs/data-model-spec.md`，由來見 `docs/design/content-pack-library-design.md`），GRE 已搬入、ID 不變；`pack` 工具改寫字庫（`docs/workflows/pack-enrichment-workflow.md`）。**下一步**：重新標記 `wordlists/單字總表.csv`（國高中字裡 TOEFL、IELTS、GRE 也用的一起標、總數重湊），再試做 20 張高中卡給作者看，之後才大量產生。單字總表與 GRE 以外的名單由 `.gitignore` 擋住，只在本機；TOEFL、IELTS 自選的字作者還沒看過。
 
 - 2026-12-23：手機連電腦使用（不含離線）完成：手機版面、加入主畫面、Tailscale 主機名單；詳見 `REVIEW.md` 第一項與 `README.md`。真手機與真 Tailscale 尚未驗證。離線版見 `TODO.md`，要先寫設計頁。

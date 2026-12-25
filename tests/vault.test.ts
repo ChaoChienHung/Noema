@@ -4,6 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
+import { placeholderIds } from '../shared/placeholders.ts'
 
 const samplePath = path.resolve('tests/fixtures/sample-food.json')
 const koCoursePath = path.resolve('content/languages/ko/course.json')
@@ -267,6 +268,39 @@ describe('詞義關係', () => {
     const content = await vault.loadContent()
     expect(content.relations.some((r) => r.type === 'contrast')).toBe(false)
     expect((await post('/api/relations/delete', { from: 'sense.en.meal', type: 'contrast', to: 'sense.en.water' })).status).toBe(404)
+  })
+
+  it('刪關係不刪卡：已註冊的卡（含還沒寫內容的）與進度都留著；未註冊的詞到最後一條關係刪掉才消失', async () => {
+    const at = '2026-12-25T00:00:00.000Z'
+    const ghost = placeholderIds('en', 'zzghost')
+    const lexeme = (id: string, form: string) => ({ id, lang: 'en', form, tags: [], createdAt: at, updatedAt: at })
+    const sense = (id: string, lexemeId: string, zh?: string) => ({ id, lexemeId, examples: [], tags: [], source: 'manual', ...(zh ? { definitions: { 'zh-Hant': zh } } : {}) })
+    const relations = [
+      { from: 'sense.en.a', type: 'synonym', to: 'sense.en.b' },
+      { from: 'sense.en.a', type: 'synonym', to: 'sense.en.blank' },
+      { from: 'sense.en.a', type: 'synonym', to: ghost.senseId },
+      { from: 'sense.en.b', type: 'synonym', to: ghost.senseId },
+    ]
+    const imported = await post('/api/import', {
+      file: {
+        format: 'noema',
+        version: 2,
+        lexemes: [lexeme('lex.en.a', 'zza'), lexeme('lex.en.b', 'zzb'), lexeme('lex.en.blank', 'zzblank'), lexeme(ghost.lexemeId, 'zzghost')],
+        senses: [sense('sense.en.a', 'lex.en.a', '甲'), sense('sense.en.b', 'lex.en.b', '乙'), sense('sense.en.blank', 'lex.en.blank'), sense(ghost.senseId, ghost.lexemeId)],
+        relations,
+      },
+    })
+    expect(imported.status).toBe(200)
+    await post('/api/review', { itemType: 'sense', itemId: 'sense.en.b', grade: 3 })
+    const ids = async () => (await vault.loadContent()).senses.map((s) => s.id).sort()
+    const cards = ['sense.en.a', 'sense.en.b', 'sense.en.blank']
+    for (const relation of relations.slice(0, 3)) {
+      expect((await post('/api/relations/delete', relation)).status).toBe(200)
+      expect(await ids()).toEqual([...cards, ghost.senseId].sort())
+    }
+    expect((await post('/api/relations/delete', relations[3])).status).toBe(200)
+    expect(await ids()).toEqual(cards)
+    expect((await vault.loadProgress()).map((p) => p.itemId)).toEqual(['sense.en.b'])
   })
 
   it('反義只能連同一個語言：跨語言的反義不寫入', async () => {

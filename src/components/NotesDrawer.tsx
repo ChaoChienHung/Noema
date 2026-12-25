@@ -1,6 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useLayoutEffect, useState } from 'react'
+import { createPortal } from 'react-dom'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
+import { useTopModal } from '../modalLayer.ts'
 import { NotesView } from '../modules/NotesView.tsx'
 import { Icon } from './Icon.tsx'
 
@@ -31,26 +33,42 @@ interface Props {
 /**
  * 右側滑出筆記抽屜：在任何頁面都能隨時點開（或按 Cmd/Ctrl+.），不跳出目前的複習或閱讀進度；
  * 桌面側邊模式不加遮罩、可一邊對照左側卡片一邊書寫，也支援右上角一鍵展開為寬版兩欄。
+ * 有彈出視窗開著時搬進那個視窗裡（原因見 modalLayer.ts）；搬的是同一個 DOM 節點，寫到一半的內容不會不見。
  */
 export function NotesDrawer({ open, onClose }: Props) {
   const m = useMessages(M)
   const [expanded, setExpanded] = useState(false)
+  const topModal = useTopModal()
+  const [host] = useState(() => {
+    const el = document.createElement('div')
+    el.className = 'notes-drawer-host'
+    return el
+  })
+
+  useLayoutEffect(() => {
+    const parent = topModal ?? document.body
+    if (host.parentElement !== parent) parent.append(host)
+  }, [host, topModal])
+  useLayoutEffect(() => () => host.remove(), [host])
 
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
+      // 選字中的 Esc 是取消選字
+      if (e.key === 'Escape' && !e.isComposing) {
+        // 只關筆記，不連底下的視窗一起關
         e.preventDefault()
+        e.stopPropagation()
         onClose()
       }
     }
-    window.addEventListener('keydown', onKey)
-    return () => window.removeEventListener('keydown', onKey)
+    window.addEventListener('keydown', onKey, true)
+    return () => window.removeEventListener('keydown', onKey, true)
   }, [open, onClose])
 
   if (!open) return null
 
-  return (
+  return createPortal(
     <aside
       className={expanded ? 'notes-drawer is-expanded' : 'notes-drawer'}
       role="dialog"
@@ -80,6 +98,7 @@ export function NotesDrawer({ open, onClose }: Props) {
       <div className="notes-drawer-body">
         <NotesView compact={!expanded} />
       </div>
-    </aside>
+    </aside>,
+    host,
   )
 }

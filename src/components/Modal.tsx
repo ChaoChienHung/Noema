@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { Icon } from './Icon.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
+import { registerModal } from '../modalLayer.ts'
 
 const M = defineMessages({ 'zh-Hant': { close: '關閉' }, en: { close: 'Close' }, id: { close: 'Tutup' }, ko: { close: '닫기' } })
 
@@ -31,8 +32,12 @@ export function Modal({
   useEffect(() => {
     const dialog = ref.current
     if (!dialog) return
-    if (open && !dialog.open) dialog.showModal()
-    if (!open && dialog.open) dialog.close()
+    if (!open) {
+      if (dialog.open) dialog.close()
+      return
+    }
+    if (!dialog.open) dialog.showModal()
+    return registerModal(dialog)
   }, [open])
   return (
     <dialog

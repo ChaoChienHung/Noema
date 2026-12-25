@@ -8057,7 +8057,8 @@ button.danger-solid:hover:not(:disabled) {
   top: 0;
   right: 0;
   bottom: 0;
-  z-index: 60;
+  /* 在各種彈出視窗（60–70）之上、選字工具列（80）之下 */
+  z-index: 75;
   display: flex;
   flex-direction: column;
   width: min(430px, 100vw);
@@ -8069,6 +8070,14 @@ button.danger-solid:hover:not(:disabled) {
 
 .notes-drawer.is-expanded {
   width: min(860px, 100vw);
+}
+
+/* 編輯卡片時開筆記：視窗讓到左邊，兩邊都看得到 */
+@media (min-width: 1000px) {
+  dialog.modal:has(> .notes-drawer-host > .notes-drawer:not(.is-expanded)) {
+    max-width: calc(100vw - 430px - 2 * var(--space-4));
+    margin-right: calc(430px + var(--space-4));
+  }
 }
 
 .notes-drawer-head {
