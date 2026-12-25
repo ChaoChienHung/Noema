@@ -56,3 +56,33 @@ test('批次匯入拒絕失效參照，預覽無副作用，重跑不新增', as
   expect(cli('import', file).output.report.added.senses).toBe(0)
   expect(cli('validate').output.valid).toBe(true)
 }, 20000)
+
+test('audit 與 edit 可檢查並直接更新單字卡', async () => {
+  const { cli, vault } = fixture()
+  await vault.init()
+  const args = ['add', 'hazy', '--lang', 'en', '--definition', 'not clear']
+  expect(cli(...args, '--write').status).toBe(0)
+  const id = cli('search', 'hazy').output.results[0].senses[0].id
+  expect(cli('audit').output.noPeriod).toContain(id)
+  expect(cli('edit', id, '--definition', 'Not clear because of mist, smoke, or heat in the air.', '--part-of-speech', 'adjective', '--register', 'neutral', '--write').status).toBe(0)
+  const sense = (await vault.loadContent()).senses.find((item) => item.id === id)
+  expect(sense).toMatchObject({ definition: 'Not clear because of mist, smoke, or heat in the air.', partOfSpeech: 'adjective', register: 'neutral' })
+  expect(cli('audit').output.noPeriod).not.toContain(id)
+}, 20000)
+
+test('merge 會保留目標卡並合併來源的例句與欄位', async () => {
+  const { cli, root, vault } = fixture()
+  await vault.init()
+  const file = join(root, 'merge.json')
+  writeFileSync(file, JSON.stringify({ format: 'noema', version: EXCHANGE_VERSION,
+    lexemes: [{ id: 'merge-word', lang: 'en', form: 'sully' }],
+    senses: [
+      { id: 'merge-source', lexemeId: 'merge-word', definition: 'To soil a surface.', examples: [{ text: 'Dust sullied the glass.' }] },
+      { id: 'merge-target', lexemeId: 'merge-word', definition: 'To damage a reputation.', examples: [{ text: 'The scandal sullied his name.' }] },
+    ] }))
+  expect(cli('import', file, '--write').status).toBe(0)
+  expect(cli('merge', 'merge-source', '--target', 'merge-target', '--write').status).toBe(0)
+  const content = await vault.loadContent()
+  expect(content.senses.map((sense) => sense.id)).toEqual(['merge-target'])
+  expect(content.senses[0].examples).toHaveLength(2)
+}, 20000)

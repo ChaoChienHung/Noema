@@ -2,6 +2,11 @@
 
 ## Snapshot
 
+- 2026-12-25：字卡品質第二輪：使用 Princeton WordNet 3.1 dry-run 後補入 1,533 張英文 definition、拆出有詞典依據的 33 張 sense（後續標點再整理）；繁中 definition 一律使用「。」。新增 `relations` CLI，補入 40 條內建字庫關係與 751 條單義英文詞的 WordNet 同義／反義，Vault 目前已註冊卡片有 2,662 條關係。以使用者指定詞逐張修正 `tarnish`、`sully`、`dejected`、`countenance`、`sanction`、`embargo`、`belabor`；`sanction` 新增批准義並連到 `assent`，制裁義連到 `embargo`。CLI 新增 `merge`、definition translation、example 編輯能力。54 檔、377 測試、lint、build、Vault validate 通過。仍有 304 張卡缺原文 definition，且自動拆分翻譯是否應分開仍需人工審閱，未 push。
+- 2026-12-25：再修正 `courteous`、`cordial`、`virtue`、`fallacious`、`meretricious`、`malevolent`：補完整雙語 definition、詞性與例句；`cordial` 合併重複 sense，`virtue` 拆清一般優點／道德美德／by virtue of。測試仍為 377 項通過，未 push。
+
+- 2026-12-25：新增 `tools/cli.ts` 的 `audit`、`normalize`、`edit` 指令與 [card-content-quality.md](docs/agents/card-content-quality.md)。對 `../Noema-Vault` 做過備份 `/tmp/noema-before-card-quality.db`；已寫回 4,046 張已註冊 Sense card 的句點，並從內建字庫補齊 444 張可可靠對應的卡片欄位。`audit` 目前顯示 823 張仍缺原文 definition、1,347 張仍缺例句、2,165 張疑似多義候選；這些需要人工或可信字典來源，CLI 不會臆造。專案測試與 Vault 參照驗證待本次收尾完成。
+
 - 2026-12-25：彈出視窗（編輯卡片等）開著時，⌘. 的隨手筆記會疊在上面並可操作（`src/modalLayer.ts`；Safari 裁掉的問題改用 popover 修好，標題列加筆記按鈕）；桌面與 375px 看過。刪關係不刪卡補了測試。複習頁在卡因換系統語言而鎖住時會說明張數與補定義入口。在書籤裡刪卡會回到前一張；書籤列不再被卡片蓋住、最多約兩排；音標與待確認編號不再斷行。刪除和擴充包原版不同的卡前會提醒。
 
 - 2026-12-24：內建擴充包改成共用字庫加名單（`content/library/`、`content/packs/`，規則見 `docs/specs/data-model-spec.md`，由來見 `docs/design/content-pack-library-design.md`），GRE 已搬入、ID 不變；`pack` 工具改寫字庫（`docs/workflows/pack-enrichment-workflow.md`）。單字總表 `wordlists/單字總表.csv` 已重新標記：國中 2,000、高中 4,150、TOEFL 與 IELTS 各 4,500（合計 4,937）、GRE 1,000；要做的卡不變。標記依據是 NAWL、大考中心 4–6 級扣掉和考試主題無關的字，以及自選的常用學術字，作者還沒看過。試做 15 字 20 張高中卡（`content/packs/senior.json`，同時列入 toefl、ielts），**等作者看過品質再大量產生**。單字總表與 GRE 以外的名單由 `.gitignore` 擋住，只在本機；卡片在字庫，會進 repo。
