@@ -226,6 +226,10 @@ async function run() {
         ? (target.partOfSpeech ? wordnet.get(`${lex.form.toLowerCase()}|${target.partOfSpeech}`) : undefined)
           ?? ['noun', 'verb', 'adjective', 'adverb'].flatMap((pos) => wordnet.get(`${lex.form.toLowerCase()}|${pos}`) ?? [])
         : []
+      if (!target.partOfSpeech && wordnet && lex.lang === 'en') {
+        const uniquePos = (['noun', 'verb', 'adjective', 'adverb'] as const).filter((pos) => wordnet.has(`${lex.form.toLowerCase()}|${pos}`))
+        if (uniquePos.length === 1) { target.partOfSpeech = uniquePos[0]; changed++ }
+      }
       const beforeWordNet = target.definition
       const splitParts = beforeWordNet?.split(/\s*;\s+|\s*\/\s*/).map((part) => part.trim()).filter(Boolean) ?? []
       const shouldUseWordNet = Boolean(wordnetEntries.length && (!target.definition || (ownGroup.length <= wordnetEntries.length && (target.definition.trim().split(/\s+/).length < 12 || splitParts.length > 1))))
