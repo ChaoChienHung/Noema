@@ -113,12 +113,12 @@ describe('內容包批次充實', () => {
 
   it('新增詞：可以從空的字庫開始，同一批互相連關係，重貼不重複', () => {
     const cards = [
-      { form: 'big', definition: '大', originalDefinition: 'large in size', examples: [{ text: 'A big dog.', translation: '大狗。' }], synonyms: ['large'], translations: [{ lang: zh, form: '大' }] },
+      { form: 'big', register: 'neutral', definition: '大', originalDefinition: 'large in size', examples: [{ text: 'A big dog.', translation: '大狗。' }], synonyms: ['large'], translations: [{ lang: zh, form: '大' }] },
       { form: 'large', definition: '大的（較正式）', originalDefinition: 'big', examples: [{ text: 'A large dog.' }] },
     ]
     const r = apply({ cards }, loadLibrary({ format: 'noema', version: 2 }).content, PACKS.junior)
     expect(r.content.lexemes.map((l) => l.id)).toEqual(['en.big', 'en.large'])
-    expect(r.content.senses[0]).toMatchObject({ id: 's.en.big.0', definition: 'large in size', definitionTranslations: { [zh]: '大' }, tags: [] })
+    expect(r.content.senses[0]).toMatchObject({ id: 's.en.big.0', definition: 'large in size', definitionTranslations: { [zh]: '大' }, register: 'neutral', tags: [] })
     expect(r.pack.senses).toEqual(['s.en.big.0', 's.en.large.0'])
     expect(r.content.relations).toHaveLength(1)
     const again = apply({ cards }, r.content, r.pack)

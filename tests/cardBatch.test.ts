@@ -27,6 +27,7 @@ const card = (form: string, extra: Partial<AiCard> = {}): AiCard => ({
 describe('AI 批次新增卡片：預覽與寫入', () => {
   const cards = [
     card('huge', {
+      register: 'informal',
       synonyms: ['enormous', 'big'],
       antonyms: ['tiny'],
       translations: [{ lang: 'zh-Hant', form: '飯' }],
@@ -67,6 +68,11 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     const rice = placeholderIds('zh-Hant', '飯')
     expect(draft.senses.find((s) => s.id === rice.senseId)?.lexemeId).toBe(rice.lexemeId)
     expect(draft.relations.some((r) => r.from === rice.senseId || r.to === rice.senseId)).toBe(true)
+  })
+
+  it('語體存進卡片，沒寫的不補', () => {
+    const { draft } = buildBatchDraft(graph, items, 'en', 'zh-Hant')
+    expect(draft.senses.slice(0, 2).map((s) => s.register)).toEqual(['informal', undefined])
   })
 
   it('沒收下的卡不寫，連到它的關係也略過', () => {

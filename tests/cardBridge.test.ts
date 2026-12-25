@@ -25,6 +25,16 @@ describe('AI 批次新增卡片', () => {
     expect(id).not.toContain('"pronunciation"')
   })
 
+  it('語體：Prompt 有要求，寫錯的值當成沒寫', () => {
+    for (const lang of ['zh-Hant', 'en'] as const) {
+      const p = buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'abate', count: 1 }, lang)
+      expect(p).toMatch(/register .*formal.*neutral.*informal/)
+      expect(p).toContain('"register": "neutral"')
+    }
+    const result = parseCardReply({ cards: [{ form: 'abate', definition: '減弱', register: 'formal' }, { form: 'big', definition: '大', register: '正式' }] }, { cardLang: 'en' })
+    expect(result.ok && result.cards.map((c) => c.register)).toEqual(['formal', undefined])
+  })
+
   it('解析並整理：拿掉連到自己的關係、同語言的翻譯、重複的卡', () => {
     const reply = '```json\n' + JSON.stringify({
       cards: [

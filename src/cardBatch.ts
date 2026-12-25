@@ -92,6 +92,7 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
       pronunciation: c.pronunciation,
       etymology: c.etymology,
       partOfSpeech: c.partOfSpeech,
+      register: c.register,
       collocations,
       definitions: { [systemLang]: c.definition, ...(c.originalDefinition && !mono ? { [cardLang]: c.originalDefinition } : {}) },
       notes: c.note ? { [systemLang]: c.note } : {},
