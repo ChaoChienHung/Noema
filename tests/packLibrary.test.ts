@@ -59,6 +59,14 @@ const get = async <T>(url: string) => {
   expect(res.status).toBe(200)
   return (await res.json()) as T
 }
+const post = async (url: string, body: object) => {
+  const res = await app.request(url, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) })
+  expect(res.status).toBe(200)
+  return res
+}
+/** 刪除預覽裡，和擴充包原版不同的卡數 */
+const packChanged = async (res: Response) => ((await res.json()) as { impact: { packChanged: number } }).impact.packChanged
+const changed = async (senseId: string) => packChanged(await post('/api/senses/delete', { senseId, dryRun: true }))
 const summary = async (id: string) => (await get<PackSummary[]>('/api/packs')).find((p) => p.id === id)!
 const send = async (file: object, resolutions = {}) => {
   const res = await app.request('/api/import', {
@@ -132,6 +140,35 @@ describe('內建擴充包', () => {
     expect(await summary('junior')).toMatchObject({ status: 'partial', left: { senses: 2 } })
     await add('river')
     expect((await vault.loadContent()).senses.filter((s) => s.lexemeId === 'lex.mine').map((s) => s.id).sort()).toEqual(['mine', 's.bank.1'])
+  })
+
+  it('加入後改過的卡刪掉：擴充包裡仍是原版，重新加入也是原版，改過的內容與進度不留', async () => {
+    await add('toefl')
+    const card = (await vault.loadContent()).senses.find((s) => s.id === 's.big')!
+    await send({ format: 'noema', version: 2, senses: [{ ...card, definitionTranslations: { [zh]: '我改過的' }, tags: ['我的'] }] }, { 'senses:s.big': 'incoming' })
+    const inPack = async () => (await get<PackView>('/api/packs/toefl')).data.senses.find((s) => s.id === 's.big')!
+    expect((await inPack()).definitionTranslations).toEqual({ [zh]: '我改過的' })
+    await post('/api/progress/start', { items: [{ itemType: 'sense', itemId: 's.big' }] })
+    expect(await vault.loadProgress()).toHaveLength(1)
+
+    expect(await changed('s.big')).toBe(1)
+    await post('/api/senses/delete', { senseId: 's.big' })
+    expect(await vault.loadProgress()).toEqual([])
+    expect((await inPack()).definitionTranslations).toEqual({ [zh]: '大' })
+    await add('toefl', ['s.big'])
+    expect((await vault.loadContent()).senses.find((s) => s.id === 's.big')).toMatchObject({ definitionTranslations: { [zh]: '大' }, tags: ['國中', 'TOEFL'] })
+  })
+
+  it('刪除前提醒：沒改過的包內卡、自己新增的卡不提醒；多加標籤要提醒；批次只算有不同的', async () => {
+    await add('toefl')
+    await own({ lexemes: [lexeme('mine', 'lex.mine')], senses: [sense('mine', 'lex.mine', '我的')] })
+    expect(await changed('s.big')).toBe(0)
+    expect(await changed('mine')).toBe(0)
+    const card = (await vault.loadContent()).senses.find((s) => s.id === 's.big')!
+    await send({ format: 'noema', version: 2, senses: [{ ...card, tags: [...card.tags, '我的'] }] }, { 'senses:s.big': 'incoming' })
+    expect(await changed('s.big')).toBe(1)
+    const res = await post('/api/senses/delete-many', { senseIds: ['s.big', 's.enormous', 'mine'], dryRun: true })
+    expect(await packChanged(res)).toBe(1)
   })
 
   it('自己的卡沒有定義：不算已加入，加入時只補空的欄位', async () => {

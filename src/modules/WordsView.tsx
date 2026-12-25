@@ -7,7 +7,7 @@ import { senseCardState, type CardState } from '../../shared/cardState.ts'
 import { CARD_STATE_LABELS, dueOf, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
 import type { SensesDeletion } from '../../shared/deleteSense.ts'
-import { api, ApiError } from '../api.ts'
+import { api, ApiError, type PackChanged } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
@@ -48,6 +48,7 @@ const M = defineMessages({
     deleteAsk: (n: number, words: number, effects: string[]) =>
       `刪除 ${n} 個意思${words ? `（${words} 個詞沒有其他意思，整個詞一起刪）` : ''}${effects.length ? `，連同 ${effects.join('、')}` : ''}？刪了不能復原。`,
     relationsN: (n: number) => `${n} 條關係`,
+    packChangedN: (n: number) => `其中 ${n} 張和擴充包的原版不同，你改過的內容不會保留。`,
     keptN: (n: number) => `${n} 條關係會留著。`,
     statesN: (n: number) => `${n} 筆複習進度`,
     refsN: (n: number) => `${n} 個題目、文章或練習紀錄拿掉對它們的參照`,
@@ -109,6 +110,7 @@ const M = defineMessages({
     deleteAsk: (n: number, words: number, effects: string[]) =>
       `Delete ${n} meaning${n === 1 ? '' : 's'}${words ? ` (${words} word${words === 1 ? ' has' : 's have'} no other meaning and will be deleted too)` : ''}${effects.length ? `, along with ${effects.join(', ')}` : ''}? This can't be undone.`,
     relationsN: (n: number) => `${n} relation${n === 1 ? '' : 's'}`,
+    packChangedN: (n: number) => ` ${n} ${n === 1 ? 'card differs' : 'cards differ'} from the content pack original; your edits are not kept.`,
     keptN: (n: number) => ` ${n} relation${n === 1 ? ' is' : 's are'} kept.`,
     statesN: (n: number) => `${n} review record${n === 1 ? '' : 's'}`,
     refsN: (n: number) => `references in ${n} question${n === 1 ? '' : 's'}, passage${n === 1 ? '' : 's'} or practice record${n === 1 ? '' : 's'}`,
@@ -153,13 +155,13 @@ const M = defineMessages({
   id: {
     states: { all: 'Semua', ...CARD_STATE_LABELS.id, due: 'Jatuh tempo hari ini' }, masteries: { all: 'Semua', '0': 'Lv.0 (Belum diulas)', '1': 'Lv.1', '2': 'Lv.2', '3': 'Lv.3', '4': 'Lv.4', '5': 'Lv.5', '6': 'Lv.6 (Dikuasai)' },
     sorts: { recent: 'Baru ditambahkan', az: 'A–Z', due: 'Tanggal jatuh tempo', linksAsc: 'Tautan paling sedikit', linksDesc: 'Tautan paling banyak' }, links: (n: number) => `${n} tautan`, bulkDone: (label: string, n: number) => `${label}: ${n} kartu`, del: 'Hapus',
-    deleteTitle: 'Hapus makna yang dipilih beserta progresnya; hubungan kata yang terhapus seluruhnya, soal, dan bacaan tetap ada', deleteAsk: (n: number, words: number, effects: string[]) => `Hapus ${n} makna${words ? ` (termasuk ${words} kata tanpa makna lain)` : ''}${effects.length ? ` beserta ${effects.join(', ')}` : ''}? Tindakan ini tidak dapat dibatalkan.`, relationsN: (n: number) => `${n} hubungan`, keptN: (n: number) => ` ${n} hubungan tetap disimpan.`, statesN: (n: number) => `${n} catatan ulasan`, refsN: (n: number) => `rujukan dalam ${n} soal, bacaan, atau catatan latihan`, confirmDelete: 'Konfirmasi hapus', cancel: 'Batal', deletedDone: 'Dihapus', peekNote: 'Ikuti tautan sinonim, terjemahan, dan lainnya untuk menjelajah.',
+    deleteTitle: 'Hapus makna yang dipilih beserta progresnya; hubungan kata yang terhapus seluruhnya, soal, dan bacaan tetap ada', deleteAsk: (n: number, words: number, effects: string[]) => `Hapus ${n} makna${words ? ` (termasuk ${words} kata tanpa makna lain)` : ''}${effects.length ? ` beserta ${effects.join(', ')}` : ''}? Tindakan ini tidak dapat dibatalkan.`, relationsN: (n: number) => `${n} hubungan`, packChangedN: (n: number) => ` ${n} kartu berbeda dari versi asli paket; suntingan Anda tidak disimpan.`, keptN: (n: number) => ` ${n} hubungan tetap disimpan.`, statesN: (n: number) => `${n} catatan ulasan`, refsN: (n: number) => `rujukan dalam ${n} soal, bacaan, atau catatan latihan`, confirmDelete: 'Konfirmasi hapus', cancel: 'Batal', deletedDone: 'Dihapus', peekNote: 'Ikuti tautan sinonim, terjemahan, dan lainnya untuk menjelajah.',
     empty: 'Belum ada kata', emptyHint: 'Tambahkan kata pertama atau muat paket konten.', pickPack: 'Pilih paket konten', search: 'Cari kata, definisi, atau tag', lang: 'Bahasa', stateLabel: 'Status', masteryLabel: 'Penguasaan (membaca)', speakingLabel: 'Penguasaan (berbicara)', sortLabel: 'Urutkan', selectAll: (cards: number, words: number) => `Pilih semua hasil (${cards} kartu, ${words} kata)`, clearFilters: 'Hapus filter', select: (name: string) => `Pilih “${name}”`, senses: (n: number) => `${n} makna`, viewLabel: 'Gaya daftar', views: { grid: 'Kartu', list: 'Daftar' }, noDefinition: '(belum ada definisi)', noMatch: 'Tidak ada kartu yang cocok.', selection: 'Kartu terpilih', selected: (n: number) => `${n} dipilih`, addTag: 'Tambah tag', addTagTitle: 'Tambahkan tag yang sama ke setiap kartu terpilih', tagPlaceholder: 'Ketik atau pilih tag…', tagged: 'Tag ditambahkan', startTitle: 'Tambahkan kartu arsip ke ulasan dan lanjutkan progresnya', started: 'Ditambahkan ke ulasan', start: 'Mulai ulasan', archiveTitle: 'Arsipkan kartu yang sedang diulas; jadwal tetap tersimpan', archivedDone: 'Diarsipkan', archive: 'Arsipkan', masteredChip: 'Dikuasai', count: (n: number) => n ? ` (${n})` : '', deselect: 'Hapus pilihan', due: 'Jatuh tempo hari ini',
   },
   ko: {
     states: { all: '전체', ...CARD_STATE_LABELS.ko, due: '오늘 복습 예정' }, masteries: { all: '전체', '0': 'Lv.0 (복습 전)', '1': 'Lv.1', '2': 'Lv.2', '3': 'Lv.3', '4': 'Lv.4', '5': 'Lv.5', '6': 'Lv.6 (숙달)' },
     sorts: { recent: '최근 추가순', az: 'A–Z', due: '복습 예정일', linksAsc: '연결 적은 순', linksDesc: '연결 많은 순' }, links: (n: number) => `연결 ${n}개`, bulkDone: (label: string, n: number) => `${label}: ${n}장`, del: '삭제',
-    deleteTitle: '선택한 뜻과 복습 진도를 삭제합니다. 완전히 삭제되는 단어의 관계, 문제와 지문은 유지됩니다', deleteAsk: (n: number, words: number, effects: string[]) => `뜻 ${n}개${words ? ` (다른 뜻이 없는 단어 ${words}개 포함)` : ''}${effects.length ? ` 및 ${effects.join(', ')}` : ''}를 삭제하시겠습니까? 되돌릴 수 없습니다.`, relationsN: (n: number) => `관계 ${n}개`, keptN: (n: number) => ` 관계 ${n}개는 유지됩니다.`, statesN: (n: number) => `복습 기록 ${n}개`, refsN: (n: number) => `문제, 지문 또는 연습 기록 ${n}개의 참조`, confirmDelete: '삭제 확인', cancel: '취소', deletedDone: '삭제됨', peekNote: '카드에서 동의어와 번역 등의 링크를 따라 살펴볼 수 있습니다.',
+    deleteTitle: '선택한 뜻과 복습 진도를 삭제합니다. 완전히 삭제되는 단어의 관계, 문제와 지문은 유지됩니다', deleteAsk: (n: number, words: number, effects: string[]) => `뜻 ${n}개${words ? ` (다른 뜻이 없는 단어 ${words}개 포함)` : ''}${effects.length ? ` 및 ${effects.join(', ')}` : ''}를 삭제하시겠습니까? 되돌릴 수 없습니다.`, relationsN: (n: number) => `관계 ${n}개`, packChangedN: (n: number) => ` 그중 ${n}장은 콘텐츠 팩 원본과 다르며, 수정한 내용은 보관되지 않습니다.`, keptN: (n: number) => ` 관계 ${n}개는 유지됩니다.`, statesN: (n: number) => `복습 기록 ${n}개`, refsN: (n: number) => `문제, 지문 또는 연습 기록 ${n}개의 참조`, confirmDelete: '삭제 확인', cancel: '취소', deletedDone: '삭제됨', peekNote: '카드에서 동의어와 번역 등의 링크를 따라 살펴볼 수 있습니다.',
     empty: '아직 단어가 없습니다', emptyHint: '첫 단어를 추가하거나 콘텐츠 팩을 가져오세요.', pickPack: '콘텐츠 팩 선택', search: '단어, 정의 또는 태그 검색', lang: '언어', stateLabel: '상태', masteryLabel: '숙련도 (읽기)', speakingLabel: '숙련도 (말하기)', sortLabel: '정렬', selectAll: (cards: number, words: number) => `현재 결과 모두 선택 (카드 ${cards}장, 단어 ${words}개)`, clearFilters: '필터 지우기', select: (name: string) => `“${name}” 선택`, senses: (n: number) => `뜻 ${n}개`, viewLabel: '목록 형식', views: { grid: '카드', list: '목록' }, noDefinition: '(정의 없음)', noMatch: '일치하는 카드가 없습니다.', selection: '선택한 카드', selected: (n: number) => `${n}장 선택됨`, addTag: '태그 추가', addTagTitle: '선택한 모든 카드에 같은 태그를 추가합니다', tagPlaceholder: '태그를 입력하거나 선택하세요…', tagged: '태그 추가됨', startTitle: '보관한 카드를 복습에 추가하고 진도를 이어갑니다', started: '복습에 추가됨', start: '복습에 추가', archiveTitle: '복습 중인 카드를 보관하고 일정을 유지합니다', archivedDone: '보관됨', archive: '보관', masteredChip: '숙달', count: (n: number) => n ? ` (${n})` : '', deselect: '선택 해제', due: '오늘 복습 예정',
   },
 })
@@ -172,6 +174,8 @@ interface Props {
   updateSettings: UpdateSettings
   /** 從其他頁或局部圖跳過來時要打開的詞義 */
   focus?: { senseId: string; nonce: number }
+  /** 打開時的狀態篩選（例：複習頁的「去補定義」只列已鎖定） */
+  initialState?: StateFilter
   onOpenPacks: () => void
   onChange: () => Promise<void>
   /** 頁首右上角的按鈕位置（新增單字） */
@@ -224,13 +228,13 @@ const matchesMastery = (card: CardRow, read: MasteryFilter, speak: MasteryFilter
  * 詞與意思都可以勾選（勾詞＝勾它列出的所有意思），選了之後下方出現動作列：加入複習、封存。
  * 一頁固定 20 張卡。狀態規則見 shared/cardState.ts 與 docs/design/card-library-design.md。
  */
-export function WordsView({ graph, progress, settings, updateSettings, focus, onOpenPacks, onChange, actionsSlot }: Props) {
+export function WordsView({ graph, progress, settings, updateSettings, focus, initialState = 'all', onOpenPacks, onChange, actionsSlot }: Props) {
   const m = useMessages(M)
   const { langs, systemLang } = settings
   const available = useMemo(() => contentLangs(graph.content), [graph])
   const [today] = useState(() => toDateString(new Date()))
   const [query, setQuery] = useState('')
-  const [stateFilter, setStateFilter] = useState<StateFilter>('all')
+  const [stateFilter, setStateFilter] = useState<StateFilter>(initialState)
   const [tagFilter, setTagFilter] = useState<string[]>()
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
   const [speakingFilter, setSpeakingFilter] = useState<MasteryFilter>('all')
@@ -363,7 +367,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
   const reviewingPicked = pick('reviewing')
 
   // 批次刪除：先問伺服器影響（dryRun），批次列變成確認列，確認後才刪
-  const [deleting, setDeleting] = useState<SensesDeletion>()
+  const [deleting, setDeleting] = useState<SensesDeletion & PackChanged>()
   async function askDelete() {
     setBusy(true)
     try {
@@ -601,6 +605,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, on
                   m.refsN(confirming.questions + confirming.passages + confirming.practiceSessions),
               ].filter((x): x is string => !!x),
             )}
+            {!!confirming.packChanged && m.packChangedN(confirming.packChanged)}
             {confirming.relationsKept > 0 && m.keptN(confirming.relationsKept)}
           </span>
           <button type="button" disabled={busy} onClick={() => setDeleting(undefined)}>

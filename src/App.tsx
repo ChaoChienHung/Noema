@@ -24,6 +24,7 @@ import { RoadmapView } from './modules/RoadmapView.tsx'
 import { QuarantineView } from './modules/QuarantineView.tsx'
 import { StatsView } from './modules/StatsView.tsx'
 import { NotesDrawer } from './components/NotesDrawer.tsx'
+import { NotesToggle } from './notesToggle.ts'
 import { Icon, type IconName } from './components/Icon.tsx'
 import { IssueList } from './components/IssueList.tsx'
 import { HelpModal } from './components/HelpModal.tsx'
@@ -236,11 +237,14 @@ export function App() {
   const [error, setError] = useState<ApiError>()
   const [helpOpen, setHelpOpen] = useState(false)
   const [notesOpen, setNotesOpen] = useState(false)
+  const notesToggle = useMemo(() => ({ open: notesOpen, toggle: () => setNotesOpen((v) => !v) }), [notesOpen])
   const [moreOpen, setMoreOpen] = useState(false)
 
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if ((e.metaKey || e.ctrlKey) && e.key === '.') {
+      // 中文等輸入法開著時 key 可能不是「.」，改看實體按鍵；key 是英文字母時不算（別種鍵盤配置，例：Dvorak）
+      const period = e.key === '.' || (e.code === 'Period' && !/^[a-z]$/i.test(e.key))
+      if ((e.metaKey || e.ctrlKey) && !e.shiftKey && !e.altKey && period) {
         e.preventDefault()
         setNotesOpen((v) => !v)
       }
@@ -326,8 +330,11 @@ export function App() {
   const [openPack, setOpenPack] = useState<string>()
   const hasRail = tab === 'review' || tab === 'reading' || tab === 'practice' || (tab === 'content' && !openPack)
   const quarantined = (snapshot?.quarantine.length ?? 0) + (snapshot?.reviews.reduce((n, r) => n + r.findings.length, 0) ?? 0)
+  /** 從別頁帶著狀態篩選打開卡庫；一般切換分頁時清掉 */
+  const [wordsState, setWordsState] = useState<'locked'>()
   const openTab = useCallback((id: PageId) => {
     setTab(id)
+    setWordsState(undefined)
     setOpenPack(undefined)
     setMoreOpen(false)
     window.scrollTo({ top: 0 })
@@ -366,6 +373,7 @@ export function App() {
 
   return (
     <UiLangProvider systemLang={settings.systemLang}>
+    <NotesToggle value={notesToggle}>
     <div className="app">
       <aside className="sidebar">
         <button
@@ -491,6 +499,10 @@ export function App() {
                 onChange={reload}
                 onOpenPacks={() => openTab('content')}
                 onOpenWords={() => openTab('words')}
+                onOpenLocked={() => {
+                  openTab('words')
+                  setWordsState('locked')
+                }}
               />
             )}
             {snapshot && graph && tab === 'reading' && (
@@ -518,6 +530,7 @@ export function App() {
             {snapshot && graph && tab === 'words' && (
               <WordsView
                 graph={graph}
+                initialState={wordsState}
                 progress={snapshot.progress}
                 settings={settings}
                 updateSettings={updateSettings}
@@ -620,6 +633,7 @@ export function App() {
         />
       )}
     </div>
+    </NotesToggle>
     </UiLangProvider>
   )
 }

@@ -3,11 +3,13 @@
  * 這裡是純函式：把一張名單組成可以挑選、匯入的內容，並對應到使用者卡庫裡已經有的卡。
  * 設計與規則見 docs/design/content-pack-library-design.md。讀檔在 server/contentLibrary.ts。
  */
+import { isDeepStrictEqual } from './equal.ts'
 import { checkReferences, sameSenseDefinition, type ValidationIssue } from './exchange.ts'
 import { definitionIn } from './graph.ts'
 import { emptyContent, entityKey, normalizeRelation, type ContentData, type Lexeme, type PackList, type Sense } from './model.ts'
 import { addedItems, existingIdsOf, remainingCounts, type ExistingIds } from './packSelect.ts'
 import { formKey, placeholderIds, unregisteredIds } from './placeholders.ts'
+import { userTags } from './tags.ts'
 
 export interface PackLibrary {
   content: ContentData
@@ -207,6 +209,23 @@ export function packSummary(pack: PackList, view: PackView, vault: ContentData):
   const rest = left.senses.length + left.questions.length
   const status = !rest ? 'added' : added.senses.length + added.questions.length ? 'partial' : 'new'
   return { id: pack.id, label: pack.label, lang: pack.lang, status, left: { words, senses: left.senses.length, questions: left.questions.length } }
+}
+
+/**
+ * 從內建包加入、內容和字庫原版不同的卡有幾張（刪除前提醒：這些不同不會保留）。
+ * 只看 ID 相同的卡；使用者多加的標籤也算，加入時帶上的包標籤不算。字庫之後更新過的卡也會不同，所以提示只說「和原版不同」。
+ */
+export function differsFromPack({ content: library, packs }: PackLibrary, vault: ContentData, senseIds: readonly string[]): number {
+  const ids = new Set(senseIds)
+  const originals = new Map(library.senses.filter((s) => ids.has(s.id)).map((s) => [s.id, s]))
+  return vault.senses.filter((mine) => {
+    const original = ids.has(mine.id) && originals.get(mine.id)
+    if (!original) return false
+    const packTags = new Set([...original.tags, ...packs.filter((p) => p.senses.includes(mine.id)).map((p) => p.tag)])
+    if (userTags(mine.tags).some((t) => !packTags.has(t))) return true
+    const body = ({ tags: _t, source: _s, lexemeId: _l, ...rest }: Sense) => rest
+    return !isDeepStrictEqual(body(mine), body(original))
+  }).length
 }
 
 /** 補空欄位的卡和使用者的卡同一個 id，匯入時會是衝突；內容已經以使用者的為主合好，直接用匯入的 */

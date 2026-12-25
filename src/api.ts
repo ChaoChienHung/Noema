@@ -15,6 +15,11 @@ import type { ExplainRequest, SimilarRequest } from '../shared/questionCoach.ts'
 import { defineMessages, messagesFor } from '../shared/i18n.ts'
 import { localizeIssues, localizeText } from '../shared/issueText.ts'
 
+/** 只有 dryRun 有：和內建包原版不同的卡數（shared/packLibrary.ts 的 differsFromPack） */
+export interface PackChanged {
+  packChanged?: number
+}
+
 export class ApiError extends Error {
   readonly issues: ValidationIssue[]
   readonly report?: MergeReport
@@ -89,10 +94,10 @@ export const api = {
 
   /** 刪除一個意思（連同關係與進度；最後一個意思時詞也刪）；dryRun 只回傳影響 */
   deleteSense: (senseId: string, dryRun = false) =>
-    postJson<{ ok: true; dryRun: boolean; impact: SenseDeletion }>('/api/senses/delete', { senseId, dryRun }),
+    postJson<{ ok: true; dryRun: boolean; impact: SenseDeletion & PackChanged }>('/api/senses/delete', { senseId, dryRun }),
   /** 一次刪好幾個意思（卡庫批次刪除）；dryRun 只回傳影響 */
   deleteSenses: (senseIds: string[], dryRun = false) =>
-    postJson<{ ok: true; dryRun: boolean; impact: SensesDeletion }>('/api/senses/delete-many', { senseIds, dryRun }),
+    postJson<{ ok: true; dryRun: boolean; impact: SensesDeletion & PackChanged }>('/api/senses/delete-many', { senseIds, dryRun }),
 
   /** 刪除題目（連同複習進度）；dryRun 只回傳影響 */
   deleteQuestions: (questionIds: string[], dryRun = false) =>

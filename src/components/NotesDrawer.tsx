@@ -48,7 +48,12 @@ export function NotesDrawer({ open, onClose }: Props) {
   useLayoutEffect(() => {
     const parent = topModal ?? document.body
     if (host.parentElement !== parent) parent.append(host)
-  }, [host, topModal])
+    // 視窗本身會捲動，Safari 會把裡面的筆記一起裁掉（DOM 在、畫面上沒有）；用 popover 讓筆記自己進最上層
+    if (topModal && open) {
+      host.setAttribute('popover', 'manual')
+      if (!host.matches(':popover-open')) host.showPopover()
+    } else host.removeAttribute('popover')
+  }, [host, topModal, open])
   useLayoutEffect(() => () => host.remove(), [host])
 
   useEffect(() => {

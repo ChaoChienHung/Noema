@@ -22,7 +22,7 @@ import {
 } from '../shared/exchange.ts'
 import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, review, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema } from '../shared/model.ts'
+import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema, type ContentData } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
@@ -36,7 +36,7 @@ import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, lockedSenseIds, parseEnrichReply
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
-import { packBuilder, packSummary } from '../shared/packLibrary.ts'
+import { differsFromPack, packBuilder, packSummary } from '../shared/packLibrary.ts'
 import { contentLibrary } from './contentLibrary.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
@@ -266,6 +266,15 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   const packView = async (c: Context) => {
     const [source, content] = [await library(), await vault.loadContent()]
     return { ...source, vault: content, view: packBuilder(source, content, c.req.header('x-noema-lang') ?? 'zh-Hant') }
+  }
+  /** 刪除預覽用；字庫讀不進來時照樣能刪，只是沒有這個提醒 */
+  const packChanged = async (content: ContentData, senseIds: readonly string[]) => {
+    try {
+      return differsFromPack(await library(), content, senseIds)
+    } catch (err) {
+      console.error(err)
+      return 0
+    }
   }
   app.get('/api/packs', async (c) => {
     const { packs, vault: own, view } = await packView(c)
@@ -589,7 +598,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const [content, progress, sessions] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadPracticeSessions()])
       const result = deleteSense(content, progress, sessions, body.data.senseId)
       if (!result) return c.json({ error: t(c).noSenses(body.data.senseId) }, 404)
-      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
+      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: { ...result.impact, packChanged: await packChanged(content, [body.data.senseId]) } })
       const refIssues = checkReferences(result.content)
       if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       await vault.saveContent(result.content)
@@ -624,7 +633,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const [content, progress, sessions] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadPracticeSessions()])
       const result = deleteSenses(content, progress, sessions, body.data.senseIds)
       if (!result) return c.json({ error: t(c).noSenses(body.data.senseIds.join(', ')) }, 404)
-      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: result.impact })
+      if (body.data.dryRun) return c.json({ ok: true, dryRun: true, impact: { ...result.impact, packChanged: await packChanged(content, body.data.senseIds) } })
       const refIssues = checkReferences(result.content)
       if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues }, 400)
       await vault.saveContent(result.content)

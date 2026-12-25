@@ -1,5 +1,5 @@
 import { pendingPlaceholdersFor } from '../../shared/placeholders.ts'
-import { useMemo, useState, type ReactNode } from 'react'
+import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type Neighbor, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { LANGUAGES, languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
@@ -11,7 +11,7 @@ import type { Lexeme, ReviewState } from '../../shared/model.ts'
 import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { CardStatusControl } from './CardStatusControl.tsx'
 import { senseCardState } from '../../shared/cardState.ts'
-import { api, ApiError } from '../api.ts'
+import { api, ApiError, type PackChanged } from '../api.ts'
 import { circled, RELATION_LABELS, senseGloss, senseMark, senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
@@ -69,6 +69,7 @@ const M = defineMessages({
         {effects.length > 0 && `，連同 ${effects.join('、')}`}。
       </>
     ),
+    packChanged: '這張卡和擴充包的原版不同（例：你改過的內容、加的標籤）。刪除後不會保留；之後重新加入，會是擴充包的版本。',
     keptRelations: (n: number) => `${n} 條關係會留著：其他卡片上仍看得到這個詞，標「未新增」；重新新增時自動接回。`,
     refs: (refs: string[]) => `${refs.join('、')}會拿掉對它的參照，內容本身保留。`,
     cancel: '取消',
@@ -145,6 +146,7 @@ const M = defineMessages({
         {effects.length > 0 && `, along with ${effects.join(', ')}`}.
       </>
     ),
+    packChanged: 'This card differs from the original in the content pack (for example, your edits or tags). The differences are not kept; adding it again brings back the pack version.',
     keptRelations: (n: number) => `${n} relation${n === 1 ? ' is' : 's are'} kept: other cards still show this word as “not added”, and adding it again reconnects them.`,
     refs: (refs: string[]) => `References to it are removed from ${refs.join(', ')}; their content stays.`,
     cancel: 'Cancel',
@@ -179,8 +181,8 @@ const M = defineMessages({
     addTranslation: (lang: string) => `Add a translation in ${lang}`,
     translationLang: 'Translation language',
   },
-  id: { pendingLinks: (form: string, n: number) => `${n} hubungan perlu dikonfirmasi: mengarah ke “${form}”, tetapi maknanya belum pasti. Ketuk nomor untuk menghubungkan.`, pickFor: (form: string) => `Makna tujuan untuk “${form}”`, unsureHint: 'Perlu dikonfirmasi: kata ini punya beberapa makna; ketuk untuk memilih', nth: (n: number, total: number) => `Makna ${n} dari ${total}`, senses: (n: number) => `${n} makna`, meanings: 'Makna', noDefinition: '(belum ada definisi)', deleteSense: (form: string) => `Hapus makna “${form}” ini`, mergeSense: (form: string) => `Gabungkan makna “${form}” ini ke makna lain`, mergeTitle: 'Gabungkan ke…', mergeInto: (target: ReactNode) => <>Gabungkan “{target}” ke…</>, mergeCancel: 'Batalkan penggabungan', mergeConfirm: 'Konfirmasi penggabungan', mergeBody: (source: ReactNode, target: ReactNode) => <>Gabungkan “{source}” ke “{target}”: ID, progres, dan bidang tujuan dipertahankan; sumber dihapus.</>, mergeFilled: (n: number) => `isi ${n} bidang kosong`, mergeAdds: (parts: string[]) => `bawa ${parts.join(', ')} (tanpa duplikat)`, mergeRefs: (refs: string[]) => `${refs.join(', ')} akan menunjuk ke makna yang dipertahankan`, mergeDrops: (drops: string[]) => `hapus ${drops.join(', ')}`, collocationsN: (n: number) => `${n} kolokasi`, examplesN: (n: number) => `${n} contoh`, tagsN: (n: number) => `${n} tag`, findingsN: (n: number) => `${n} saran`, merging: 'Menggabungkan…', merge: 'Gabungkan', deleteTitle: 'Hapus makna ini', relations: (n: number) => `${n} hubungan`, states: (n: number) => `${n} catatan ulasan`, questions: (n: number) => `${n} soal`, passages: (n: number) => `${n} bacaan`, sessions: (n: number) => `${n} sesi latihan`, confirmDelete: 'Konfirmasi hapus', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>Hapus “{form}” beserta katanya</> : <>Hapus makna “{form}” ini</>}{effects.length > 0 && `, beserta ${effects.join(', ')}`}.</>, keptRelations: (n: number) => `${n} hubungan tetap disimpan: kartu lain masih menampilkan kata ini sebagai belum ditambahkan, dan akan terhubung lagi bila ditambahkan ulang.`, refs: (refs: string[]) => `Rujukan dalam ${refs.join(', ')} dihapus; kontennya tetap ada.`, cancel: 'Batal', deleting: 'Menghapus…', delete: 'Hapus', notNow: 'Nanti', fill: 'Lengkapi', edit: 'Edit makna ini', editTitle: 'Edit', editWord: 'Edit kata (ejaan, etimologi)', wordForm: 'Kata', etymologyHint: 'Opsional: akar, imbuhan, atau asal karakter', save: 'Simpan', sameFormHint: (form: string) => `“${form}” sudah ada; gunakan Gabungkan untuk menyatukannya`, definition: 'Definisi', etymology: 'Akar / etimologi', usage: 'Penggunaan', collocations: 'Kolokasi', examples: 'Contoh', noDef: 'Belum ada definisi', noUsage: 'Belum ada catatan penggunaan', noExamples: 'Belum ada contoh', completeCard: 'Lengkapi kartu', locked: CARD_STATE_LABELS.id.locked, missingDefinition: (lang: string) => `Definisi ${lang} belum ada`, none: 'Belum ada', remove: (kind: string, form: string) => `Hapus ${kind}: ${form}`, recommended: 'Kata saran: ketuk untuk menghubungkan', suggest: 'Saran', notAddedHint: 'Belum ada di koleksi: ketuk untuk menambahkan', add: (kind: string) => `Tambah ${kind}`, addTranslation: (lang: string) => `Tambah terjemahan ${lang}`, translationLang: 'Bahasa terjemahan' },
-  ko: { pendingLinks: (form: string, n: number) => `확인할 관계 ${n}개: “${form}”에 연결되어 있지만 어느 뜻인지 확실하지 않습니다. 번호를 누르면 연결됩니다.`, pickFor: (form: string) => `“${form}”을(를) 연결할 뜻`, unsureHint: '확인 필요: 뜻이 여러 개입니다. 눌러서 고르세요', nth: (n: number, total: number) => `${total}개 중 ${n}번째 뜻`, senses: (n: number) => `뜻 ${n}개`, meanings: '뜻', noDefinition: '(정의 없음)', deleteSense: (form: string) => `“${form}”의 이 뜻 삭제`, mergeSense: (form: string) => `“${form}”의 이 뜻을 다른 뜻에 병합`, mergeTitle: '병합 대상…', mergeInto: (target: ReactNode) => <>“{target}”의 병합 대상…</>, mergeCancel: '병합 취소', mergeConfirm: '병합 확인', mergeBody: (source: ReactNode, target: ReactNode) => <>“{source}”을(를) “{target}”에 병합합니다. 대상의 ID, 진도와 채워진 필드는 유지되고 원본은 제거됩니다.</>, mergeFilled: (n: number) => `빈 필드 ${n}개 채우기`, mergeAdds: (parts: string[]) => `${parts.join(', ')} 가져오기 (중복 제외)`, mergeRefs: (refs: string[]) => `${refs.join(', ')}이(가) 남길 뜻을 가리킵니다`, mergeDrops: (drops: string[]) => `${drops.join(', ')} 삭제`, collocationsN: (n: number) => `연어 ${n}개`, examplesN: (n: number) => `예문 ${n}개`, tagsN: (n: number) => `태그 ${n}개`, findingsN: (n: number) => `검토 제안 ${n}개`, merging: '병합 중…', merge: '병합', deleteTitle: '이 뜻 삭제', relations: (n: number) => `관계 ${n}개`, states: (n: number) => `복습 기록 ${n}개`, questions: (n: number) => `문제 ${n}개`, passages: (n: number) => `지문 ${n}개`, sessions: (n: number) => `연습 기록 ${n}개`, confirmDelete: '삭제 확인', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>“{form}”과 단어를 함께 삭제합니다</> : <>“{form}”의 이 뜻을 삭제합니다</>}{effects.length > 0 && ` (함께 삭제: ${effects.join(', ')})`}.</>, keptRelations: (n: number) => `관계 ${n}개는 유지됩니다. 다른 카드에 이 단어가 추가되지 않은 단어로 표시되며, 다시 추가하면 자동으로 연결됩니다.`, refs: (refs: string[]) => `${refs.join(', ')}에서 참조를 제거하며 콘텐츠는 유지됩니다.`, cancel: '취소', deleting: '삭제 중…', delete: '삭제', notNow: '나중에', fill: '입력', edit: '이 뜻 편집', editTitle: '편집', editWord: '단어 편집 (표기, 어원)', wordForm: '단어', etymologyHint: '선택: 어근, 접사 또는 한자 어원', save: '저장', sameFormHint: (form: string) => `“${form}”이(가) 이미 있습니다. 병합을 사용하세요.`, definition: '정의', etymology: '어근 / 어원', usage: '사용 설명', collocations: '연어', examples: '예문', noDef: '정의 없음', noUsage: '사용 설명 없음', noExamples: '예문 없음', completeCard: '카드 정보 채우기', locked: CARD_STATE_LABELS.ko.locked, missingDefinition: (lang: string) => `${lang} 정의 없음`, none: '없음', remove: (kind: string, form: string) => `${kind} 제거: ${form}`, recommended: '추천 단어: 눌러서 연결', suggest: '추천', notAddedHint: '아직 보관함에 없음: 눌러서 추가', add: (kind: string) => `${kind} 추가`, addTranslation: (lang: string) => `${lang} 번역 추가`, translationLang: '번역 언어' },
+  id: { pendingLinks: (form: string, n: number) => `${n} hubungan perlu dikonfirmasi: mengarah ke “${form}”, tetapi maknanya belum pasti. Ketuk nomor untuk menghubungkan.`, pickFor: (form: string) => `Makna tujuan untuk “${form}”`, unsureHint: 'Perlu dikonfirmasi: kata ini punya beberapa makna; ketuk untuk memilih', nth: (n: number, total: number) => `Makna ${n} dari ${total}`, senses: (n: number) => `${n} makna`, meanings: 'Makna', noDefinition: '(belum ada definisi)', deleteSense: (form: string) => `Hapus makna “${form}” ini`, mergeSense: (form: string) => `Gabungkan makna “${form}” ini ke makna lain`, mergeTitle: 'Gabungkan ke…', mergeInto: (target: ReactNode) => <>Gabungkan “{target}” ke…</>, mergeCancel: 'Batalkan penggabungan', mergeConfirm: 'Konfirmasi penggabungan', mergeBody: (source: ReactNode, target: ReactNode) => <>Gabungkan “{source}” ke “{target}”: ID, progres, dan bidang tujuan dipertahankan; sumber dihapus.</>, mergeFilled: (n: number) => `isi ${n} bidang kosong`, mergeAdds: (parts: string[]) => `bawa ${parts.join(', ')} (tanpa duplikat)`, mergeRefs: (refs: string[]) => `${refs.join(', ')} akan menunjuk ke makna yang dipertahankan`, mergeDrops: (drops: string[]) => `hapus ${drops.join(', ')}`, collocationsN: (n: number) => `${n} kolokasi`, examplesN: (n: number) => `${n} contoh`, tagsN: (n: number) => `${n} tag`, findingsN: (n: number) => `${n} saran`, merging: 'Menggabungkan…', merge: 'Gabungkan', deleteTitle: 'Hapus makna ini', relations: (n: number) => `${n} hubungan`, states: (n: number) => `${n} catatan ulasan`, questions: (n: number) => `${n} soal`, passages: (n: number) => `${n} bacaan`, sessions: (n: number) => `${n} sesi latihan`, confirmDelete: 'Konfirmasi hapus', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>Hapus “{form}” beserta katanya</> : <>Hapus makna “{form}” ini</>}{effects.length > 0 && `, beserta ${effects.join(', ')}`}.</>, packChanged: 'Kartu ini berbeda dari versi asli di paket (misalnya suntingan atau tag Anda). Perbedaannya tidak disimpan; jika ditambahkan lagi, yang muncul adalah versi paket.', keptRelations: (n: number) => `${n} hubungan tetap disimpan: kartu lain masih menampilkan kata ini sebagai belum ditambahkan, dan akan terhubung lagi bila ditambahkan ulang.`, refs: (refs: string[]) => `Rujukan dalam ${refs.join(', ')} dihapus; kontennya tetap ada.`, cancel: 'Batal', deleting: 'Menghapus…', delete: 'Hapus', notNow: 'Nanti', fill: 'Lengkapi', edit: 'Edit makna ini', editTitle: 'Edit', editWord: 'Edit kata (ejaan, etimologi)', wordForm: 'Kata', etymologyHint: 'Opsional: akar, imbuhan, atau asal karakter', save: 'Simpan', sameFormHint: (form: string) => `“${form}” sudah ada; gunakan Gabungkan untuk menyatukannya`, definition: 'Definisi', etymology: 'Akar / etimologi', usage: 'Penggunaan', collocations: 'Kolokasi', examples: 'Contoh', noDef: 'Belum ada definisi', noUsage: 'Belum ada catatan penggunaan', noExamples: 'Belum ada contoh', completeCard: 'Lengkapi kartu', locked: CARD_STATE_LABELS.id.locked, missingDefinition: (lang: string) => `Definisi ${lang} belum ada`, none: 'Belum ada', remove: (kind: string, form: string) => `Hapus ${kind}: ${form}`, recommended: 'Kata saran: ketuk untuk menghubungkan', suggest: 'Saran', notAddedHint: 'Belum ada di koleksi: ketuk untuk menambahkan', add: (kind: string) => `Tambah ${kind}`, addTranslation: (lang: string) => `Tambah terjemahan ${lang}`, translationLang: 'Bahasa terjemahan' },
+  ko: { pendingLinks: (form: string, n: number) => `확인할 관계 ${n}개: “${form}”에 연결되어 있지만 어느 뜻인지 확실하지 않습니다. 번호를 누르면 연결됩니다.`, pickFor: (form: string) => `“${form}”을(를) 연결할 뜻`, unsureHint: '확인 필요: 뜻이 여러 개입니다. 눌러서 고르세요', nth: (n: number, total: number) => `${total}개 중 ${n}번째 뜻`, senses: (n: number) => `뜻 ${n}개`, meanings: '뜻', noDefinition: '(정의 없음)', deleteSense: (form: string) => `“${form}”의 이 뜻 삭제`, mergeSense: (form: string) => `“${form}”의 이 뜻을 다른 뜻에 병합`, mergeTitle: '병합 대상…', mergeInto: (target: ReactNode) => <>“{target}”의 병합 대상…</>, mergeCancel: '병합 취소', mergeConfirm: '병합 확인', mergeBody: (source: ReactNode, target: ReactNode) => <>“{source}”을(를) “{target}”에 병합합니다. 대상의 ID, 진도와 채워진 필드는 유지되고 원본은 제거됩니다.</>, mergeFilled: (n: number) => `빈 필드 ${n}개 채우기`, mergeAdds: (parts: string[]) => `${parts.join(', ')} 가져오기 (중복 제외)`, mergeRefs: (refs: string[]) => `${refs.join(', ')}이(가) 남길 뜻을 가리킵니다`, mergeDrops: (drops: string[]) => `${drops.join(', ')} 삭제`, collocationsN: (n: number) => `연어 ${n}개`, examplesN: (n: number) => `예문 ${n}개`, tagsN: (n: number) => `태그 ${n}개`, findingsN: (n: number) => `검토 제안 ${n}개`, merging: '병합 중…', merge: '병합', deleteTitle: '이 뜻 삭제', relations: (n: number) => `관계 ${n}개`, states: (n: number) => `복습 기록 ${n}개`, questions: (n: number) => `문제 ${n}개`, passages: (n: number) => `지문 ${n}개`, sessions: (n: number) => `연습 기록 ${n}개`, confirmDelete: '삭제 확인', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>“{form}”과 단어를 함께 삭제합니다</> : <>“{form}”의 이 뜻을 삭제합니다</>}{effects.length > 0 && ` (함께 삭제: ${effects.join(', ')})`}.</>, packChanged: '이 카드는 콘텐츠 팩의 원본과 다릅니다(예: 수정한 내용이나 추가한 태그). 달라진 내용은 보관되지 않으며, 다시 추가하면 팩의 버전이 들어옵니다.', keptRelations: (n: number) => `관계 ${n}개는 유지됩니다. 다른 카드에 이 단어가 추가되지 않은 단어로 표시되며, 다시 추가하면 자동으로 연결됩니다.`, refs: (refs: string[]) => `${refs.join(', ')}에서 참조를 제거하며 콘텐츠는 유지됩니다.`, cancel: '취소', deleting: '삭제 중…', delete: '삭제', notNow: '나중에', fill: '입력', edit: '이 뜻 편집', editTitle: '편집', editWord: '단어 편집 (표기, 어원)', wordForm: '단어', etymologyHint: '선택: 어근, 접사 또는 한자 어원', save: '저장', sameFormHint: (form: string) => `“${form}”이(가) 이미 있습니다. 병합을 사용하세요.`, definition: '정의', etymology: '어근 / 어원', usage: '사용 설명', collocations: '연어', examples: '예문', noDef: '정의 없음', noUsage: '사용 설명 없음', noExamples: '예문 없음', completeCard: '카드 정보 채우기', locked: CARD_STATE_LABELS.ko.locked, missingDefinition: (lang: string) => `${lang} 정의 없음`, none: '없음', remove: (kind: string, form: string) => `${kind} 제거: ${form}`, recommended: '추천 단어: 눌러서 연결', suggest: '추천', notAddedHint: '아직 보관함에 없음: 눌러서 추가', add: (kind: string) => `${kind} 추가`, addTranslation: (lang: string) => `${lang} 번역 추가`, translationLang: '번역 언어' },
 })
 
 
@@ -197,6 +199,8 @@ interface DetailProps {
   onNavigate?: (senseId: string) => void
   /** 這個詞合併到另一個詞之後（打開目標詞） */
   onMerged?: (targetId: string) => void
+  /** 刪掉一個意思之後、重新載入之前（書籤回到前一張卡） */
+  onDeleted?: (senseId: string) => void
   /** 提供時可以補資料、新增與刪除關係 */
   onChange?: () => Promise<void>
   /** 提供時，要學的詞的每個意思顯示單字卡的複習狀態與熟練度 */
@@ -205,7 +209,7 @@ interface DetailProps {
 }
 
 /** 詞的詳情：依詞義分組，每一組是一個定義、它的同義詞、反義詞、翻譯，以及以它為中心的局部圖。 */
-export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, showPreviewLock, onNavigate, onMerged, onChange, progress, today }: DetailProps) {
+export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, showPreviewLock, onNavigate, onMerged, onDeleted, onChange, progress, today }: DetailProps) {
   const m = useMessages(M)
   const lang = useUiLang()
   const pos = useMessages(PART_OF_SPEECH_LABELS)
@@ -325,6 +329,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
               focused={!only && !tabbed && sense.id === focusSenseId}
               onNavigate={onNavigate}
               onChange={onChange}
+              onDeleted={onDeleted}
               showPreviewLock={showPreviewLock}
               card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
               onSenseMerged={(id) => {
@@ -381,6 +386,12 @@ function PendingLinks({ graph, lexeme, settings, onChange }: { graph: ContentGra
       <ul>
         {pending.map(({ placeholderId, link }) => {
           const gloss = senseGloss(graph, link, settings)
+          const count = choices.filter((w) => w.sense.id !== link.sense.id).length
+          // 六個以內排一排，更多就平均分成兩排；手機一排最多三個。避免最後一個自己掉到下一排
+          const columns = {
+            '--pick-columns': count <= 6 ? count : Math.min(6, Math.ceil(count / 2)),
+            '--pick-columns-narrow': count === 4 ? 2 : Math.min(3, count),
+          } as CSSProperties
           return (
             <li key={`${placeholderId}:${link.kind}:${link.sense.id}`}>
               <span className="pending-link-word">
@@ -388,7 +399,7 @@ function PendingLinks({ graph, lexeme, settings, onChange }: { graph: ContentGra
                 <strong lang={link.lexeme.lang}>{senseTitle(graph, link)}</strong>
                 {gloss && <span className="pending-gloss muted small">{gloss}</span>}
               </span>
-              <span className="pending-picks" role="group" aria-label={m.pickFor(link.lexeme.form)}>
+              <span className="pending-picks" style={columns} role="group" aria-label={m.pickFor(link.lexeme.form)}>
                 {choices.map((w, i) => {
                   if (w.sense.id === link.sense.id) return null
                   const meaning = senseGloss(graph, w, settings) || m.noDefinition
@@ -497,9 +508,9 @@ function LexemeEditor({
  * 刪除一個意思（卡庫所有操作的單位都是意思）：先問伺服器會影響什麼，列出來確認後才刪；
  * 是詞的最後一個意思時詞也一起刪（shared/deleteSense.ts）。回傳狀態列上的按鈕與下面的確認框。
  */
-function useSenseDelete(word: WordSense, mark: string, onChange?: () => Promise<void>): { button?: ReactNode; panel?: ReactNode } {
+function useSenseDelete(word: WordSense, mark: string, onChange?: () => Promise<void>, onDeleted?: (senseId: string) => void): { button?: ReactNode; panel?: ReactNode } {
   const m = useMessages(M)
-  const [impact, setImpact] = useState<SenseDeletion>()
+  const [impact, setImpact] = useState<SenseDeletion & PackChanged>()
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState<string>()
   if (!onChange) return {}
@@ -511,7 +522,10 @@ function useSenseDelete(word: WordSense, mark: string, onChange?: () => Promise<
     try {
       const res = await api.deleteSense(sense.id, dryRun)
       if (dryRun) setImpact(res.impact)
-      else await onChange!()
+      else {
+        onDeleted?.(sense.id)
+        await onChange!()
+      }
     } catch (err) {
       setError(err instanceof Error ? err.message : String(err))
     } finally {
@@ -544,6 +558,7 @@ function useSenseDelete(word: WordSense, mark: string, onChange?: () => Promise<
   const panel = (
     <div className="word-delete-confirm" role="alertdialog" aria-label={m.confirmDelete}>
       <p>{m.deleteBody(<strong lang={lexeme.lang}>{lexeme.form}{mark}</strong>, impact.lexemeDeleted, effects)}</p>
+      {!!impact.packChanged && <p>{m.packChanged}</p>}
       {impact.relationsKept > 0 && <p className="muted small">{m.keptRelations(impact.relationsKept)}</p>}
       {refs.length > 0 && <p className="muted small">{m.refs(refs)}</p>}
       {error && <p className="error-text small">{error}</p>}
@@ -708,10 +723,11 @@ interface GroupProps {
   card?: { state?: ReviewState; today: string }
   /** 這個意思併進同一個詞的另一個意思之後（切到留下的意思） */
   onSenseMerged?: (senseId: string) => void
+  onDeleted?: (senseId: string) => void
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
-export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged }: GroupProps) {
+export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged, onDeleted }: GroupProps) {
   const m = useMessages(M)
   const pos = useMessages(PART_OF_SPEECH_LABELS)
   const reg = useMessages(REGISTER_LABELS)
@@ -730,7 +746,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const [startAfterFill, setStartAfterFill] = useState(false)
   const mark = senseMark(graph, sense.id)
   const editable = !!onChange && !compact
-  const del = useSenseDelete(word, mark, editable ? onChange : undefined)
+  const del = useSenseDelete(word, mark, editable ? onChange : undefined, onDeleted)
   const merge = useSenseMerge(graph, word, settings, editable ? onChange : undefined, onSenseMerged)
   // 標籤標在這個意思（這張卡）上
   const knownTags = useMemo(() => tagCounts(graph.content.senses.map((s) => s.tags)).map((t) => t.tag), [graph])

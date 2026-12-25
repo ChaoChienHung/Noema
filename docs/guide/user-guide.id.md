@@ -52,7 +52,7 @@ Di pengaturan, tanggal dasar ulasan berikutnya dapat memakai **tanggal terjadwal
 
 Cari kata, definisi, dan tag; saring bahasa, status, penguasaan, dan urutan. Beralih antara kisi kartu dan daftar. Pilih satu kata untuk memilih semua makna yang ditampilkan, atau pilih makna dengan nomor ①②③; gunakan bilah tindakan untuk memulai ulasan atau mengarsipkan sekaligus.
 
-Di detail, edit kelas kata, ragam bahasa, pelafalan, definisi, catatan, dan contoh, atau hapus suatu makna. Sebelum penghapusan ditampilkan dampak pada hubungan, progres, dan rujukan soal; jika itu makna terakhir, katanya juga dihapus. Edit ejaan di judul tanpa mengganti ID, makna, hubungan, atau progres.
+Di detail, edit kelas kata, ragam bahasa, pelafalan, definisi, catatan, dan contoh, atau hapus suatu makna. Sebelum penghapusan ditampilkan dampak pada hubungan, progres, dan rujukan soal; jika itu makna terakhir, katanya juga dihapus. Kartu dari paket dapat ditambahkan lagi, tetapi sebagai versi asli: suntingan Anda tidak disimpan, dan Anda diingatkan sebelum menghapus. Edit ejaan di judul tanpa mengganti ID, makna, hubungan, atau progres.
 
 Kata duplikat dapat digabung ke kata tujuan. Dua makna dari satu kata juga dapat digabung: makna tujuan mempertahankan ID, progres, dan bidang yang sudah diisi; bidang kosong dilengkapi dari sumber, kolokasi, contoh, tag, serta hubungan digabung tanpa duplikat, dan rujukan soal/bacaan dialihkan. Progres sumber dihapus; dampak ditampilkan sebelum konfirmasi.
 

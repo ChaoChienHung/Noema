@@ -35,6 +35,8 @@ export interface ReviewQueue {
   doneTodayTotal: number
   /** 同一個詞今天已經複習過（或排在前面）另一個意思，延到明天的單字卡數 */
   buriedWords: number
+  /** 已加入複習、但缺系統語言定義而鎖住的單字卡數（例：換了系統語言）；進度留著，補上定義就回來 */
+  lockedWords: number
   /** 複習統計（只算目前語言的單題／字卡；不含閱讀測驗題組與對話／翻譯）。已熟練 = 熟練度 6，也算在複習中 */
   reviewCounts: { reviewing: number; due: number; mastered: number }
 }
@@ -103,11 +105,11 @@ export function buildQueue(
     ...symbols.map((symbol) => ({ itemType: 'symbol' as const, symbol })),
     ...questions.map((question) => ({ itemType: 'question' as const, question })),
   ]
-  const words = langs.flatMap((lang) => graph.words(lang)).filter((w) => {
-    const state = states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id }))
-    // 已鎖定與封存（還沒加入複習或手動封存）的卡不進複習
-    return senseCardState(state, graph.missing(w.sense.id, systemLang).length > 0) === 'reviewing'
-  })
+  // 已鎖定與封存（還沒加入複習或手動封存）的卡不進複習
+  const started = langs
+    .flatMap((lang) => graph.words(lang))
+    .filter((w) => senseCardState(states.get(reviewKey({ itemType: 'sense', itemId: w.sense.id }))) === 'reviewing')
+  const words = started.filter((w) => !graph.missing(w.sense.id, systemLang).length)
 
   const stateFor = (item: ReviewItem): ReviewState | undefined =>
     states.get(reviewKey({ itemType: item.kind, itemId: reviewItemId(item) }))
@@ -173,6 +175,7 @@ export function buildQueue(
     },
     doneTodayTotal: doneExercise + doneWord,
     buriedWords: dueCandidates.length - dueWords.length,
+    lockedWords: started.length - words.length,
     reviewCounts: { reviewing, due: dueItems.length, mastered },
   }
 }

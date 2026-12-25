@@ -37,3 +37,14 @@ export function jumpTo(trail: Trail, index: number): Trail {
   if (index < 0 || index >= trail.length) return trail
   return trail.slice(0, index + 1)
 }
+
+/**
+ * 刪掉一張卡（意思）之後：它的書籤拿掉，回到前一張；其他還在的書籤不動。
+ * 沒有前一張時，詞還有別的意思就留在這個詞，否則清空（視窗關掉）。
+ * `wordLeft`：這個詞刪掉這張卡之後還有沒有別的意思。
+ */
+export function dropCard(trail: Trail, gone: { lexemeId: string; senseId: string }, wordLeft: boolean): Trail {
+  const kept = trail.filter((m) => m.lexemeId !== gone.lexemeId || (wordLeft && m.senseId !== gone.senseId))
+  if (kept.length || !wordLeft) return kept
+  return startTrail({ lexemeId: gone.lexemeId })
+}

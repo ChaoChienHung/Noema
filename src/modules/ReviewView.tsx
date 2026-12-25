@@ -41,6 +41,10 @@ const M = defineMessages({
     total: (n: number, cards: boolean) => `共 ${n} ${cards ? '張' : '題'}，明天再來。`,
     showAllDue: (n: number) => `看全部題型（還有 ${n} 項到期）`,
     noneChosen: '沒有選題型',
+    allLocked: (n: number) => `${n} 張複習中的卡已鎖定`,
+    allLockedHint: (lang: string) => `這些卡還沒有${lang}的定義。補上定義，或把系統語言切回來，就會接著原本的進度複習。`,
+    lockedRail: (n: number, lang: string) => `另有 ${n} 張缺${lang}定義，已鎖定。`,
+    goLocked: '去補定義',
     nothingYet: (what: string | undefined) => `還沒有${what ?? '複習項目'}`,
     chooseTypes: '在右邊的「題型」選要複習哪些。',
     addWords: '到「卡庫」新增單字，或載入內容包。',
@@ -75,6 +79,10 @@ const M = defineMessages({
     total: (n: number, cards: boolean) => `${n} ${cards ? 'card' : 'item'}${n === 1 ? '' : 's'}. See you tomorrow.`,
     showAllDue: (n: number) => `Show all types (${n} more due)`,
     noneChosen: 'No types selected',
+    allLocked: (n: number) => `${n} card${n === 1 ? '' : 's'} in review ${n === 1 ? 'is' : 'are'} locked`,
+    allLockedHint: (lang: string) => `No definition in ${lang} yet. Add one, or switch the system language back, to continue where you left off.`,
+    lockedRail: (n: number, lang: string) => `${n} more locked: no definition in ${lang}.`,
+    goLocked: 'Add definitions',
     nothingYet: (what: string | undefined) => `No ${what?.toLowerCase() ?? 'review items'} yet`,
     chooseTypes: 'Pick what to review under “Types” on the right.',
     addWords: 'Add words in Library, or load a content pack.',
@@ -96,6 +104,8 @@ const M = defineMessages({
     graduate: (label: ReactNode) => <>{label} sudah dikuasai!</>, graduateHint: 'Kartu yang dikuasai tetap muncul dalam ulasan sekitar setiap enam bulan. Arsipkan kartu jika tidak ingin mengulasnya lagi.', gotIt: 'Mengerti', types: 'Jenis', today: 'Hari ini',
     progress: (done: number, left: number) => `${done} diulas hari ini, ${left} tersisa`, due: 'Jatuh tempo', reviewing: 'Sedang diulas', mastered: 'Dikuasai', buried: (n: number) => `Satu kartu per kata per hari; ${n} ditunda hingga besok.`,
     allDone: (what: string | undefined) => `${what ?? 'Ulasan'} hari ini selesai`, total: (n: number, cards: boolean) => `${n} ${cards ? 'kartu' : 'item'}. Sampai besok.`, showAllDue: (n: number) => `Tampilkan semua jenis (${n} lagi jatuh tempo)`,
+    allLocked: (n: number) => `${n} kartu ulasan terkunci`, allLockedHint: (lang: string) => `Belum ada definisi dalam ${lang}. Tambahkan definisi, atau kembalikan bahasa sistem, untuk melanjutkan progres sebelumnya.`,
+    lockedRail: (n: number, lang: string) => `${n} kartu lain terkunci: belum ada definisi dalam ${lang}.`, goLocked: 'Tambahkan definisi',
     noneChosen: 'Belum ada jenis yang dipilih', nothingYet: (what: string | undefined) => `Belum ada ${what ?? 'item ulasan'}`, chooseTypes: 'Pilih jenis yang ingin diulas di sebelah kanan.', addWords: 'Tambahkan kata di Koleksi Kartu atau muat paket konten.',
     howItWorks: 'Kartu, huruf, dan soal muncul kembali sesuai jadwal ingatan (FSRS).', showAll: 'Tampilkan semua', goWords: 'Tambahkan kata', goPacks: 'Buka Jelajahi', noExercise: 'Data item ini tidak cukup untuk membuat latihan.',
     card: 'Kartu kata', otherSenses: (form: string, n: number) => `“${form}” memiliki ${n} makna lain di Koleksi Kartu.`, play: (text: string) => `Putar ${text}`, playTitle: 'Putar', details: 'Rincian', reveal: 'Tampilkan jawaban',
@@ -106,6 +116,8 @@ const M = defineMessages({
     graduate: (label: ReactNode) => <>{label} 숙달 완료!</>, graduateHint: '숙달된 카드도 약 6개월마다 복습에 나타납니다. 더 이상 복습하지 않으려면 카드를 보관하세요.', gotIt: '확인', types: '유형', today: '오늘',
     progress: (done: number, left: number) => `오늘 ${done}개 복습, ${left}개 남음`, due: '복습 예정', reviewing: '복습 중', mastered: '숙달', buried: (n: number) => `단어당 하루 한 카드만 표시합니다. ${n}개는 내일로 미뤘습니다.`,
     allDone: (what: string | undefined) => `오늘의 ${what ?? '복습'} 완료`, total: (n: number, cards: boolean) => `${cards ? '카드' : '항목'} ${n}개. 내일 다시 만나요.`, showAllDue: (n: number) => `모든 유형 보기 (복습 예정 ${n}개)`,
+    allLocked: (n: number) => `복습 중인 카드 ${n}장이 잠겨 있습니다`, allLockedHint: (lang: string) => `아직 ${lang} 정의가 없습니다. 정의를 추가하거나 시스템 언어를 되돌리면 이전 진도부터 이어집니다.`,
+    lockedRail: (n: number, lang: string) => `그 외 ${n}장은 ${lang} 정의가 없어 잠겨 있습니다.`, goLocked: '정의 추가하기',
     noneChosen: '선택한 유형이 없습니다', nothingYet: (what: string | undefined) => `${what ?? '복습 항목'}이 아직 없습니다`, chooseTypes: '오른쪽의 유형에서 복습할 항목을 선택하세요.', addWords: '카드 보관함에서 단어를 추가하거나 콘텐츠 팩을 가져오세요.',
     howItWorks: '카드, 문자와 문제가 기억 일정(FSRS)에 따라 다시 나타납니다.', showAll: '전체 보기', goWords: '단어 추가', goPacks: '확장으로 이동', noExercise: '이 항목으로 연습 문제를 만들 정보가 부족합니다.',
     card: '단어 카드', otherSenses: (form: string, n: number) => `“${form}”에 다른 뜻이 ${n}개 있습니다. 보관함에서 확인하세요.`, play: (text: string) => `${text} 재생`, playTitle: '재생', details: '자세히', reveal: '정답 보기',
@@ -124,6 +136,8 @@ interface Props {
   onChange: () => Promise<void>
   onOpenPacks: () => void
   onOpenWords: () => void
+  /** 打開卡庫，只列已鎖定的卡 */
+  onOpenLocked: () => void
 }
 
 const GRADE_CLASS: Record<Grade, string> = { 1: 'again', 2: 'hard', 3: 'good', 4: 'easy' }
@@ -147,7 +161,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 複習模式（單題流）：一題一題依記憶排程（FSRS）複習單字卡、選擇題、填空題、句子改寫與字母。
  * 卡片剛升到已熟練（熟練度 6）時提示一下；已熟練只是標記，照樣排程。
  */
-export function ReviewView({ graph, queue, progress, settings, updateSettings, railSlot, submitReview, onChange, onOpenPacks, onOpenWords }: Props) {
+export function ReviewView({ graph, queue, progress, settings, updateSettings, railSlot, submitReview, onChange, onOpenPacks, onOpenWords, onOpenLocked }: Props) {
   const m = useMessages(M)
   const FILTER_LABELS = m.filters
   const gradeLabels = useMessages(GRADE_LABELS)
@@ -164,7 +178,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const [pinned, setPinned] = useState<ReviewItem>()
   const [pinnedVariant, setPinnedVariant] = useState(0)
 
-  const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords } = queue
+  const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords, lockedWords } = queue
   // 題型篩選（多選）：只列有題目的題型；沒存是全部題型
   const types = useMemo(() => REVIEW_TYPES.filter((t) => totalByFilter[t] > 0), [totalByFilter])
   const chosen = useMemo(
@@ -174,6 +188,11 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const allTypes = chosen.length === types.length
   /** 只選了一種題型時用它的名稱（說明文字用） */
   const only: ReviewFilter = chosen.length === 1 ? chosen[0] : 'all'
+  /** 有題型可選，但一個都沒勾；沒有任何可複習的東西時不算 */
+  const noneChosen = types.length > 0 && chosen.length === 0
+  /** 沒有東西可複習，是因為複習中的卡都鎖住了 */
+  const allLocked = types.length === 0 && lockedWords > 0
+  const systemLangName = languageName(settings.systemLang)
   const total = chosen.reduce((n, t) => n + totalByFilter[t], 0)
   const due = useMemo(
     () => (allTypes ? dueByFilter.all : dueByFilter.all.filter((i) => chosen.some((t) => matchesFilter(i, t)))),
@@ -309,6 +328,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           </div>
         </dl>
         {buriedWords > 0 && <p className="muted small">{m.buried(buriedWords)}</p>}
+        {lockedWords > 0 && !allLocked && <p className="muted small">{m.lockedRail(lockedWords, systemLangName)}</p>}
       </div>
     </>
   )
@@ -326,7 +346,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         {toolbar}
         <div className="empty-state">
           <span className="empty-icon">
-            <Icon name={total ? 'check' : 'package'} size={28} />
+            <Icon name={total ? 'check' : allLocked ? 'lock' : 'package'} size={28} />
           </span>
           {total ? (
             <>
@@ -340,13 +360,21 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
                 </button>
               )}
             </>
+          ) : allLocked ? (
+            <>
+              <h2>{m.allLocked(lockedWords)}</h2>
+              <p className="muted">{m.allLockedHint(systemLangName)}</p>
+              <button className="primary" onClick={onOpenLocked}>
+                {m.goLocked}
+              </button>
+            </>
           ) : (
             <>
               <h2>
-                {chosen.length === 0 ? m.noneChosen : m.nothingYet(only === 'all' ? undefined : FILTER_LABELS[only])}
+                {noneChosen ? m.noneChosen : m.nothingYet(only === 'all' ? undefined : FILTER_LABELS[only])}
               </h2>
               <p className="muted">
-                {chosen.length === 0
+                {noneChosen
                   ? m.chooseTypes
                   : only === 'sense'
                   ? m.addWords

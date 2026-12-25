@@ -2,7 +2,7 @@
 
 ## Snapshot
 
-- 2026-12-25：彈出視窗（編輯卡片等）開著時，⌘. 的隨手筆記會疊在上面並可操作（`src/modalLayer.ts`）；桌面與 375px 看過。刪關係不刪卡補了測試。
+- 2026-12-25：彈出視窗（編輯卡片等）開著時，⌘. 的隨手筆記會疊在上面並可操作（`src/modalLayer.ts`；Safari 裁掉的問題改用 popover 修好，標題列加筆記按鈕）；桌面與 375px 看過。刪關係不刪卡補了測試。複習頁在卡因換系統語言而鎖住時會說明張數與補定義入口。在書籤裡刪卡會回到前一張；書籤列不再被卡片蓋住、最多約兩排；音標與待確認編號不再斷行。刪除和擴充包原版不同的卡前會提醒。
 
 - 2026-12-24：內建擴充包改成共用字庫加名單（`content/library/`、`content/packs/`，規則見 `docs/specs/data-model-spec.md`，由來見 `docs/design/content-pack-library-design.md`），GRE 已搬入、ID 不變；`pack` 工具改寫字庫（`docs/workflows/pack-enrichment-workflow.md`）。**下一步**：重新標記 `wordlists/單字總表.csv`（國高中字裡 TOEFL、IELTS、GRE 也用的一起標、總數重湊），再試做 20 張高中卡給作者看，之後才大量產生。單字總表與 GRE 以外的名單由 `.gitignore` 擋住，只在本機；TOEFL、IELTS 自選的字作者還沒看過。
 

@@ -1,7 +1,7 @@
 import { useLayoutEffect, useRef } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
-import { follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
+import { dropCard, follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { AddWord } from './AddWord.tsx'
 import type { AddRequest } from '../peek.ts'
@@ -101,6 +101,9 @@ export function CardPeek({
             const sense = graph.sense(senseId)
             if (sense) onTrail(follow(trail, { lexemeId: sense.lexemeId, senseId }))
           }}
+          onDeleted={(senseId) =>
+            onTrail(dropCard(trail, { lexemeId: lexeme.id, senseId }, graph.sensesOf(lexeme.id).some((s) => s.id !== senseId)))
+          }
           onMerged={(targetId) => onTrail(startTrail({ lexemeId: targetId }))}
           onChange={onChange}
           progress={progress}

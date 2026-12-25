@@ -78,3 +78,17 @@ describe('卡庫的狀態', () => {
     expect(senseCardState(s, false)).toBe('reviewing')
   })
 })
+
+describe('換系統語言後鎖住的卡', () => {
+  it('已加入複習、但沒有那個語言定義的卡不出題，張數另外回報；換回來照原本的進度', () => {
+    const archived = { ...state('s.surface.1', TODAY), archived: true as const }
+    const progress = [state('s.calm', TODAY), archived]
+    const ko = buildQueue(graph(), progress, ['en'], 'ko', TODAY)
+    expect(ko.dueItems).toEqual([])
+    // 封存與還沒加入複習的卡不算
+    expect(ko.lockedWords).toBe(1)
+    const zh = buildQueue(graph(), progress, ['en'], 'zh-Hant', TODAY)
+    expect(zh.dueWords.map((w) => w.sense.id)).toEqual(['s.calm'])
+    expect(zh.lockedWords).toBe(0)
+  })
+})
