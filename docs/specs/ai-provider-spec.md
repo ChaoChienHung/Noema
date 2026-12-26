@@ -110,6 +110,8 @@ interface LearningTaskRequest {
 
 閱讀頁的即時練習與新增練習題共用 `shared/readingBridge.ts`：`buildReadingPrompt`（模式、語言、其他要求、題數或空格數、題型、克漏字的誘餌詞數；有素材時照素材出題，素材沒有標題就請 LLM 取一個）→ 貼回 `parseReadingReply`／`parseBuildingReply` → `buildReadingSet`／`buildClozeSet`／`buildBuildingSet` 組成文章＋題目，寫入仍走交換格式匯入。即時練習先作答、交卷後列出題目，使用者勾選要存哪些（預設全選；文章跟著第一次存的題目一起存，之後還可以再存其他題；不存就直接離開，成績也不記），見下一節的「答完再選要存哪些」；新增練習題的「AI 生成」是表單上方的膠囊按鈕，把 AI 的回答填進表單，使用者檢查後再作答或儲存；標題與文章都可以留空。LLM API 與 Local LLM 兩軌之後接同一組 Prompt 與解析。
 
+單字卡的 Prompt 明確規定原文定義 `originalDefinition` 一定用卡片語言、不可以用其他語言（非英文卡會點名英文；作者回報印尼文卡出現英文，2026-12-26）。規則只有一份：`shared/cardBridge.ts` 的 `originalDefinitionRule`。解析時不檢查語言。
+
 單字卡的 Prompt（`cardBridge`、`senseFillBridge`）要求一張卡只放一個意思：不要用「或」「；」把兩個意思併進同一個定義，有幾個意思就做幾張（作者決定，2026-12-19）。
 
 ## 題目解析與類似題（已實作）

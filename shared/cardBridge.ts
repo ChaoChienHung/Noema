@@ -71,6 +71,25 @@ export interface CardBatchRequest {
   notes?: string
 }
 
+/**
+ * 原文定義（originalDefinition）的語言規則，AI 新增單字與 AI 填寫（senseFillBridge）共用：
+ * 一定用卡片語言。只寫「用某語言寫」時，LLM 會替印尼文這類卡片寫成英文（作者回報，2026-12-26）。
+ */
+const ORIGINAL_DEFINITION_RULE = defineMessages({
+  'zh-Hant': {
+    rule: (card: string, notEnglish: boolean) =>
+      `originalDefinition 是同一個定義的原文版：「原文」指這張卡的語言，也就是${card}，整句一定要用${card}寫，不可以用其他語言${notEnglish ? '（包括英文）' : ''}。`,
+  },
+  en: {
+    rule: (card: string, notEnglish: boolean) =>
+      `originalDefinition is the same definition in the card's own language, ${card}: write the whole sentence in ${card}, never in any other language${notEnglish ? ' (English included)' : ''}.`,
+  },
+})
+
+export function originalDefinitionRule(cardLang: string, uiLang: UiLang): string {
+  return messagesFor(ORIGINAL_DEFINITION_RULE, uiLang).rule(languageName(cardLang), cardLang !== 'en')
+}
+
 /** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則與回傳格式兩種語言一樣 */
 const P = defineMessages({
   'zh-Hant': {
@@ -79,10 +98,10 @@ const P = defineMessages({
       `你是${card}老師。請替母語是${system}的學習者做${card}單字卡（一個意思一張），最多 ${n} 張：素材只值得做幾張就做幾張，不要為了湊數加不相關、太冷僻或重複的詞。`,
     material: '## 素材',
     rulesHead: '## 規則',
-    rules: (card: string, system: string, mono: boolean, pos: string, regs: string, sys: string, style?: string) => [
+    rules: (card: string, system: string, mono: boolean, original: string, pos: string, regs: string, sys: string, style?: string) => [
       '1. 素材是詞清單時，只做清單上的詞（一個詞有幾個常用意思就做幾張，總數不超過上限）；是主題或文章時，挑最值得學的詞。',
       `2. form 是${card}的詞（辭典形，不要加冠詞或詞綴說明）；${style ? `pronunciation 用${style}；一詞多讀時寫這個意思的讀法。` : `${card}照拼寫就讀得出來，不用寫 pronunciation。`}`,
-      `3. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。register 是這個意思的語體，只能是 ${regs} 其中一個（正式、中性、口語），沒有特別傾向就寫 neutral。definition 用${system}寫，一句話講清楚這個意思，不要在定義裡寫詞性。一張卡只放一個意思：不要用「或」「；」把兩個意思併在同一個定義（例：refractory 的「難以控制的」和「耐高溫的」是兩張卡），也不要在定義裡列領域用法。${mono ? '' : `originalDefinition 是同一個定義用${card}寫（選填）。`}`,
+      `3. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。register 是這個意思的語體，只能是 ${regs} 其中一個（正式、中性、口語），沒有特別傾向就寫 neutral。definition 用${system}寫，一句話講清楚這個意思，不要在定義裡寫詞性。一張卡只放一個意思：不要用「或」「；」把兩個意思併在同一個定義（例：refractory 的「難以控制的」和「耐高溫的」是兩張卡），也不要在定義裡列領域用法。${original}`,
       `4. note 用${system}寫 1–2 句：語感、正式程度或和近義詞的差別（選填，不要重複定義）。etymology 是詞根、詞綴拆解或漢字詞源（選填，沒有明確詞源就不寫，不要硬湊）。`,
       `5. collocations 0–4 個常見搭配詞，用${card}寫（只寫搭配短語、不加翻譯或說明，沒有就留空陣列）；examples 0–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；例句要自然、能看出這個意思。`,
       `6. synonyms、antonyms、contrasts 只寫${card}裡真的常用的詞（只寫詞，不加說明）；有的話寫，沒有就留空陣列，不要硬湊。contrasts 是容易和它搞混的詞（拼法、讀音或意思相近），已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。family（同詞族，選填）是這個意思派生出來或同詞根的${card}詞（例：liable → liability、悲 → 悲傷）；拼寫變體與詞形變化（過去式、複數）不算，沒有就留空陣列。`,
@@ -99,10 +118,10 @@ const P = defineMessages({
       `You teach ${card}. Make ${card} flashcards (one per meaning) for a learner whose native language is ${system}, at most ${n}: make only as many as the material is worth, and never pad with unrelated, obscure or repeated words.`,
     material: '## Material',
     rulesHead: '## Rules',
-    rules: (card: string, system: string, mono: boolean, pos: string, regs: string, sys: string, style?: string) => [
+    rules: (card: string, system: string, mono: boolean, original: string, pos: string, regs: string, sys: string, style?: string) => [
       '1. If the material is a word list, make cards only for the words on it (one card per common meaning, within the limit); if it is a topic or passage, pick the words most worth learning.',
       `2. form is the ${card} word (dictionary form, no articles or affix notes); ${style ? `pronunciation is the reading in ${style}; if the word has several readings, give the one for this meaning.` : `${card} is read as spelled, so leave out pronunciation.`}`,
-      `3. partOfSpeech is this meaning's part of speech, one of ${pos} (idiom for idioms and set phrases, classifier for measure words). register is this meaning's register, one of ${regs}; use neutral when it leans neither way. definition is one sentence in ${system} that makes the meaning clear, without the part of speech. One meaning per card: never join two meanings with "or" or ";" in one definition (e.g. refractory "hard to control" and "heat-resistant" are two cards), and don't list field-specific senses in it.${mono ? '' : ` originalDefinition is the same definition in ${card} (optional).`}`,
+      `3. partOfSpeech is this meaning's part of speech, one of ${pos} (idiom for idioms and set phrases, classifier for measure words). register is this meaning's register, one of ${regs}; use neutral when it leans neither way. definition is one sentence in ${system} that makes the meaning clear, without the part of speech. One meaning per card: never join two meanings with "or" or ";" in one definition (e.g. refractory "hard to control" and "heat-resistant" are two cards), and don't list field-specific senses in it.${original && ` ${original}`}`,
       `4. note is 1–2 sentences in ${system}: nuance, formality or how it differs from near-synonyms (optional; don't repeat the definition). etymology is a short root/affix breakdown or character origin (optional; omit if none — don't force it).`,
       `5. collocations: 0–4 common collocations in ${card} (short phrases only, no translations or notes; empty array if none). examples: 0–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`} that show this meaning.`,
       `6. synonyms, antonyms and contrasts list only words really used in ${card} (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. contrasts are words easily confused with it (similar spelling, pronunciation, or meaning); do not put words already in synonyms or antonyms into contrasts. family (word family, optional) lists ${card} words derived from or sharing the root of this meaning (e.g. liable → liability); spelling variants and inflections (past tense, plurals) don't count — leave empty if none.`,
@@ -127,7 +146,7 @@ export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant
     partOfSpeech: 'verb',
     register: 'neutral',
     definition: t.sample(system),
-    ...(mono ? {} : { originalDefinition: t.sample(card, true) }),
+    ...(mono ? {} : { originalDefinition: t.sample(card) }),
     note: t.sample(system, true),
     collocations: [t.sample(card)],
     examples: [mono ? { text: '…' } : { text: t.sample(card), translation: t.sample(system) }],
@@ -144,7 +163,7 @@ export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant
     req.topic.trim().slice(0, CARD_TOPIC_LIMIT),
     '',
     t.rulesHead,
-    ...t.rules(card, system, mono, PARTS_OF_SPEECH.join(t.posSep), REGISTERS.join(t.posSep), req.systemLang, style),
+    ...t.rules(card, system, mono, mono ? '' : originalDefinitionRule(req.cardLang, uiLang), PARTS_OF_SPEECH.join(t.posSep), REGISTERS.join(t.posSep), req.systemLang, style),
     ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),
     '',
     t.formatHead,

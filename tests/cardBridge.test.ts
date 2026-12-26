@@ -17,6 +17,17 @@ describe('AI 批次新增卡片', () => {
     expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'cherish', count: 10 }, 'en')).toContain('at most 10')
   })
 
+  it('原文定義一定用卡片語言，不可以寫成英文', () => {
+    const req = { cardLang: 'id', systemLang: 'zh-Hant', topic: 'makan', count: 1 }
+    expect(buildCardPrompt(req)).toContain('整句一定要用Bahasa Indonesia寫，不可以用其他語言（包括英文）')
+    expect(buildCardPrompt(req, 'en')).toContain('write the whole sentence in Bahasa Indonesia, never in any other language (English included)')
+    // 英文卡的原文就是英文；卡片語言和系統語言一樣時沒有原文定義
+    const en = buildCardPrompt({ ...req, cardLang: 'en' })
+    expect(en).toContain('整句一定要用English寫')
+    expect(en).not.toContain('包括英文')
+    expect(buildCardPrompt({ ...req, systemLang: 'id' })).not.toContain('originalDefinition')
+  })
+
   it('讀音依卡片語言的標音方式：中文拼音、英文 IPA，印尼文不用寫', () => {
     expect(buildCardPrompt({ cardLang: 'zh-Hant', systemLang: 'en', topic: '哀悼', count: 1 })).toContain('注音符號')
     expect(buildCardPrompt({ cardLang: 'en', systemLang: 'zh-Hant', topic: 'cherish', count: 1 }, 'en')).toContain('IPA between slashes')

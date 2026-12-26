@@ -32,6 +32,13 @@ describe('AI 填寫', () => {
     expect(reply.ok && reply.fill.translations).toEqual(['吃', '用餐'])
   })
 
+  it('原文定義一定用卡片語言；目前寫成別的語言時要改寫', () => {
+    const zh = buildSenseFillPrompt(graph, { senseId: 's.makan', systemLang: 'zh-Hant' })!
+    expect(zh).toMatch(/整句一定要用(.+)寫，不可以用其他語言（包括英文）。目前的原文定義如果不是\1，改寫成\1。/)
+    expect(buildSenseFillPrompt(graph, { senseId: 's.makan', systemLang: 'zh-Hant' }, 'en')).toContain('never in any other language (English included)')
+    expect(buildSenseFillPrompt(graph, { senseId: 's.aidao', systemLang: 'zh-Hant' })).not.toContain('originalDefinition')
+  })
+
   it('照拼寫就讀得出來的語言不要讀音', () => {
     const p = buildSenseFillPrompt(graph, { senseId: 's.makan', systemLang: 'zh-Hant' })!
     expect(p).not.toContain('pronunciation')

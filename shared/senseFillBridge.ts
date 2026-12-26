@@ -9,6 +9,7 @@ import type { ValidationIssue } from './exchange.ts'
 import { definitionIn, pronunciationOf, type ContentGraph } from './graph.ts'
 import { languageName, PRONUNCIATION_STYLES } from './languages.ts'
 import { PARTS_OF_SPEECH, REGISTERS } from './model.ts'
+import { originalDefinitionRule } from './cardBridge.ts'
 import { extractJson } from './questionBridge.ts'
 import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 import { normalizeForm } from './similarForms.ts'
@@ -94,9 +95,9 @@ const P = defineMessages({
     intro: (card: string, system: string) => `你是${card}老師。請替下面這張${card}單字卡填好內容，給母語是${system}的學習者。這張卡是這個詞的「一個意思」。`,
     cardHead: '## 單字卡',
     rulesHead: '## 規則',
-    rules: (card: string, system: string, mono: boolean, pos: string, regs: string) => [
+    rules: (card: string, system: string, mono: boolean, original: string, pos: string, regs: string) => [
       `1. partOfSpeech 是這個意思的詞性，只能是 ${pos} 其中一個（成語、慣用語用 idiom，量詞用 classifier）。register 是語體：${regs}（正式、中性、口語），看不出來就不寫。`,
-      `2. definition 用${system}寫，一句話講清楚這個意思，不要寫詞性。${mono ? '' : `originalDefinition 是同一個定義用${card}寫。`}已經有定義時，沿著它的意思寫（可以改得更清楚），不要換成別的意思；只寫一個意思，不要用「或」「；」併進其他意思。`,
+      `2. definition 用${system}寫，一句話講清楚這個意思，不要寫詞性。${original && `${original}目前的原文定義如果不是${card}，改寫成${card}。`}已經有定義時，沿著它的意思寫（可以改得更清楚），不要換成別的意思；只寫一個意思，不要用「或」「；」併進其他意思。`,
       `3. note 用${system}寫 1–2 句：語感、正式程度或和近義詞的差別，不要重複定義。etymology 是詞根、詞綴拆解或漢字詞源（用${system}寫 1 句，選填；沒有明確詞源就不寫，不要硬湊）。`,
       `4. collocations 0–4 個這個意思常見的固定搭配詞，用${card}寫（只寫搭配短語、不加翻譯或說明）；沒有就留空陣列，不要硬湊。examples 1–2 句，用${card}寫${mono ? '' : `，translation 是${system}翻譯`}；自然、有語境，看得出是這個意思。不要和目前的例句重複。`,
       `5. synonyms（同義詞）、antonyms（反義詞）、contrasts（容易混淆，拼法、讀音或意思相近）只寫${card}裡這個意思真的對應得到的常用詞（各 0–3 個，只寫詞、不加說明）；有的話寫，沒有就留空陣列，不要硬湊。上面已經有的不要重複；已在 synonyms 或 antonyms 出現的詞不要放進 contrasts。family（同詞族，選填）是這個意思派生出來或同詞根的${card}詞（例：liable → liability、悲 → 悲傷，0–3 個）；拼寫變體與詞形變化（過去式、複數）不算，沒有就留空陣列。`,
@@ -130,9 +131,9 @@ const P = defineMessages({
     intro: (card: string, system: string) => `You teach ${card}. Fill in the ${card} flashcard below for a learner whose native language is ${system}. The card is one meaning of the word.`,
     cardHead: '## Flashcard',
     rulesHead: '## Rules',
-    rules: (card: string, system: string, mono: boolean, pos: string, regs: string) => [
+    rules: (card: string, system: string, mono: boolean, original: string, pos: string, regs: string) => [
       `1. partOfSpeech is this meaning's part of speech, one of ${pos} (use idiom for idioms and set phrases, classifier for measure words). register is one of ${regs}; leave it out if unclear.`,
-      `2. definition is one sentence in ${system} that makes this meaning clear, without the part of speech. ${mono ? '' : `originalDefinition is the same definition in ${card}. `}If there is already a definition, keep its meaning (you may make it clearer); don't switch to another meaning. Write one meaning only; never join others with "or" or ";".`,
+      `2. definition is one sentence in ${system} that makes this meaning clear, without the part of speech. ${original && `${original} If the current one isn't in ${card}, rewrite it in ${card}. `}If there is already a definition, keep its meaning (you may make it clearer); don't switch to another meaning. Write one meaning only; never join others with "or" or ";".`,
       `3. note is 1–2 sentences in ${system}: nuance, formality or how it differs from near-synonyms. Don't repeat the definition. etymology is a short root/affix breakdown or character origin in ${system} (optional; omit if none — don't force it).`,
       `4. collocations: 0–4 common collocations for this meaning in ${card} (short phrases only, no translations or notes); leave empty if none — don't force it. examples: 1–2 natural sentences in ${card}${mono ? '' : `, with translation in ${system}`}, with enough context to show this meaning. Don't repeat current examples.`,
       `5. synonyms, antonyms, and contrasts (words easily confused in spelling, pronunciation, or meaning): 0–3 commonly used ${card} words for this meaning (words only, no notes); include them only if they genuinely exist, otherwise leave an empty array — don't force it. Don't repeat ones already listed above, and do not put words already in synonyms or antonyms into contrasts. family (word family, optional): 0–3 ${card} words derived from or sharing the root of this meaning (e.g. liable → liability); spelling variants and inflections (past tense, plurals) don't count — leave empty if none.`,
@@ -214,7 +215,7 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
   }
   // 單語卡沒有翻譯，回傳格式裡也不列
   if (mono) delete (example as Partial<SenseFill>).translations
-  const baseRules = t.rules(card, system, mono, PARTS_OF_SPEECH.join(', '), REGISTERS.join(', '))
+  const baseRules = t.rules(card, system, mono, mono ? '' : originalDefinitionRule(lexeme.lang, uiLang), PARTS_OF_SPEECH.join(', '), REGISTERS.join(', '))
   const extra = [...(style ? [t.pron(style)] : []), ...(mono ? [] : [t.trans(system)])]
   return [
     t.intro(card, system),
