@@ -387,12 +387,8 @@ export class Vault {
       const keepReports = new Set(
         (db.prepare('SELECT lexeme_id FROM review_reports').all() as { lexeme_id: string }[]).map((r) => r.lexeme_id),
       )
-      const dropLexemes = new Set<string>()
-      for (const lid of unreg) {
-        if (keepReports.has(lid)) continue
-        const senses = content.senses.filter((s) => s.lexemeId === lid)
-        if (senses.every((s) => !referencedSenses.has(s.id))) dropLexemes.add(lid)
-      }
+      const dropLexemes = new Set([...unreg].filter((id) => !keepReports.has(id)))
+      for (const s of content.senses) if (referencedSenses.has(s.id)) dropLexemes.delete(s.lexemeId)
       if (dropLexemes.size) {
         content = {
           ...content,
@@ -415,7 +411,7 @@ export class Vault {
     const senseIds = new Set(content.senses.map((s) => s.id))
     const normalizedRelations: SenseRelation[] = []
     const seenRel = new Set<string>()
-    for (const r of [...content.relations].sort((a, b) => entityKey('relations', a).localeCompare(entityKey('relations', b)))) {
+    for (const r of content.relations) {
       const rel = normalizeRelation(r)
       if (!senseIds.has(rel.from)) throw new VaultError(`找不到詞義 ${rel.from}，無法寫入關係`)
       if (!senseIds.has(rel.to)) throw new VaultError(`找不到詞義 ${rel.to}，無法寫入關係`)
@@ -426,49 +422,15 @@ export class Vault {
       }
     }
 
-    db.exec(`
-      DELETE FROM question_senses;
-      DELETE FROM questions;
-      DELETE FROM passages;
-      DELETE FROM stories;
-      DELETE FROM symbols;
-      DELETE FROM relations;
-      DELETE FROM senses;
-      DELETE FROM lexemes;
-      DELETE FROM lexemes_fts;
-      DELETE FROM questions_fts;
-    `)
-
-    const insertLexeme = db.prepare(`
-      INSERT INTO lexemes (id, lang, form, form_lower, etymology, lang_data_json, tags_json, created_at, updated_at)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    for (const l of content.lexemes) {
-      insertLexeme.run(
-        l.id,
-        l.lang,
-        l.form,
-        l.form.toLowerCase(),
-        l.etymology ?? null,
-        l.langData ? JSON.stringify(l.langData) : null,
-        JSON.stringify(l.tags ?? []),
-        l.createdAt,
-        l.updatedAt,
-      )
-    }
-
-    const insertSense = db.prepare(`
-      INSERT INTO senses (
-        id, lexeme_id, sort_order, definition, definition_translations_json,
-        note, note_translations_json, part_of_speech, pronunciation, register,
-        collocations_json, examples_json, tags_json, source
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
     const orderByLexeme = new Map<string, number>()
-    for (const s of content.senses) {
+    const sensesByLexeme = new Map<string, Sense[]>()
+    const senseRows: Cell[][] = content.senses.map((s) => {
       const order = orderByLexeme.get(s.lexemeId) ?? 0
       orderByLexeme.set(s.lexemeId, order + 1)
-      insertSense.run(
+      const list = sensesByLexeme.get(s.lexemeId)
+      if (list) list.push(s)
+      else sensesByLexeme.set(s.lexemeId, [s])
+      return [
         s.id,
         s.lexemeId,
         order,
@@ -483,66 +445,76 @@ export class Vault {
         JSON.stringify(s.examples ?? []),
         JSON.stringify(s.tags ?? []),
         s.source ?? 'manual',
-      )
-    }
+      ]
+    })
+    // 被參照的表在前（外鍵）：先依序新增、修改，再反過來刪除；意思搬到別的詞時，才不會跟著舊的詞被連帶刪掉
+    const removals = [
+      syncRows(
+        db,
+        'lexemes',
+        ['id', 'lang', 'form', 'form_lower', 'etymology', 'lang_data_json', 'tags_json', 'created_at', 'updated_at'],
+        1,
+        content.lexemes.map((l) => [
+          l.id,
+          l.lang,
+          l.form,
+          l.form.toLowerCase(),
+          l.etymology ?? null,
+          l.langData ? JSON.stringify(l.langData) : null,
+          JSON.stringify(l.tags ?? []),
+          l.createdAt,
+          l.updatedAt,
+        ]),
+      ),
+      syncRows(
+        db,
+        'senses',
+        [
+          'id', 'lexeme_id', 'sort_order', 'definition', 'definition_translations_json', 'note', 'note_translations_json',
+          'part_of_speech', 'pronunciation', 'register', 'collocations_json', 'examples_json', 'tags_json', 'source',
+        ],
+        1,
+        senseRows,
+      ),
+      syncRows(db, 'relations', ['from_id', 'type', 'to_id'], 3, normalizedRelations.map((r) => [r.from, r.type, r.to])),
+      syncRows(
+        db,
+        'symbols',
+        ['id', 'lang', 'symbol', 'sort_order', 'episode_id', 'data_json'],
+        1,
+        content.symbols.map((sym) => [sym.id, sym.lang, sym.symbol, sym.order, sym.episodeId ?? null, JSON.stringify(sym)]),
+      ),
+      syncRows(db, 'stories', ['id', 'data_json'], 1, content.stories.map((st) => [st.id, JSON.stringify(st)])),
+      syncRows(db, 'passages', ['id', 'lang', 'title', 'data_json'], 1, content.passages.map((p) => [p.id, p.lang, p.title, JSON.stringify(p)])),
+      syncRows(
+        db,
+        'questions',
+        ['id', 'type', 'lang', 'passage_id', 'episode_id', 'difficulty', 'source', 'tags_json', 'data_json'],
+        1,
+        content.questions.map((q) => [
+          q.id,
+          q.type,
+          q.lang,
+          q.passageId ?? null,
+          q.episodeId ?? null,
+          q.difficulty ?? null,
+          q.source ?? 'manual',
+          JSON.stringify(q.tags ?? []),
+          JSON.stringify(q),
+        ]),
+      ),
+      syncRows(
+        db,
+        'question_senses',
+        ['question_id', 'sense_id'],
+        2,
+        content.questions.flatMap((q) => [...new Set(q.senseIds ?? [])].map((sid) => [q.id, sid])),
+      ),
+    ]
+    for (const remove of removals.reverse()) remove()
 
-    const insertRelation = db.prepare('INSERT INTO relations (from_id, type, to_id) VALUES (?, ?, ?)')
-    for (const r of normalizedRelations) {
-      insertRelation.run(r.from, r.type, r.to)
-    }
-
-    const insertSymbol = db.prepare(`
-      INSERT INTO symbols (id, lang, symbol, sort_order, episode_id, data_json)
-      VALUES (?, ?, ?, ?, ?, ?)
-    `)
-    for (const sym of content.symbols) {
-      insertSymbol.run(sym.id, sym.lang, sym.symbol, sym.order, sym.episodeId ?? null, JSON.stringify(sym))
-    }
-
-    const insertStory = db.prepare('INSERT INTO stories (id, data_json) VALUES (?, ?)')
-    for (const st of content.stories) {
-      insertStory.run(st.id, JSON.stringify(st))
-    }
-
-    const insertPassage = db.prepare('INSERT INTO passages (id, lang, title, data_json) VALUES (?, ?, ?, ?)')
-    for (const p of content.passages) {
-      insertPassage.run(p.id, p.lang, p.title, JSON.stringify(p))
-    }
-
-    const insertQuestion = db.prepare(`
-      INSERT INTO questions (id, type, lang, passage_id, episode_id, difficulty, source, tags_json, data_json)
-      VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
-    `)
-    const insertQuestionSense = db.prepare('INSERT OR IGNORE INTO question_senses (question_id, sense_id) VALUES (?, ?)')
-    const insertQuestionFts = db.prepare('INSERT INTO questions_fts (question_id, body) VALUES (?, ?)')
-    for (const q of content.questions) {
-      insertQuestion.run(
-        q.id,
-        q.type,
-        q.lang,
-        q.passageId ?? null,
-        q.episodeId ?? null,
-        q.difficulty ?? null,
-        q.source ?? 'manual',
-        JSON.stringify(q.tags ?? []),
-        JSON.stringify(q),
-      )
-      for (const sid of q.senseIds ?? []) {
-        insertQuestionSense.run(q.id, sid)
-      }
-      insertQuestionFts.run(q.id, questionSearchText(q))
-    }
-
-    const sensesByLexeme = new Map<string, Sense[]>()
-    for (const s of content.senses) {
-      const list = sensesByLexeme.get(s.lexemeId)
-      if (list) list.push(s)
-      else sensesByLexeme.set(s.lexemeId, [s])
-    }
-    const insertLexemeFts = db.prepare('INSERT INTO lexemes_fts (lexeme_id, body) VALUES (?, ?)')
-    for (const l of content.lexemes) {
-      insertLexemeFts.run(l.id, lexemeSearchText(l, sensesByLexeme.get(l.id) ?? []))
-    }
+    syncFts(db, 'lexemes_fts', 'lexeme_id', new Map(content.lexemes.map((l) => [l.id, lexemeSearchText(l, sensesByLexeme.get(l.id) ?? [])])))
+    syncFts(db, 'questions_fts', 'question_id', new Map(content.questions.map((q) => [q.id, questionSearchText(q)])))
   }
 
   /** 既有 noema.db 若尚未建立 FTS5 索引，自動補建一次。 */
@@ -1041,6 +1013,52 @@ export class Vault {
 
     return { items: rows.map((r) => JSON.parse(r.data_json) as Question), total, page, pageSize }
   }
+}
+
+type Cell = string | number | null
+
+/**
+ * 讓一張表的內容等於 rows，只寫有變的列：整張清空重寫時，一萬多個詞改一條關係也要兩秒。
+ * 前 keyCount 欄是主鍵。新增與修改立刻執行；回傳刪除多餘列的函式，由呼叫端照外鍵順序執行。
+ */
+function syncRows(db: DatabaseSync, table: string, columns: readonly string[], keyCount: number, rows: readonly Cell[][]): () => void {
+  const keys = columns.slice(0, keyCount)
+  const rest = columns.slice(keyCount)
+  const keyOf = (cells: readonly Cell[]) => (keyCount === 1 ? String(cells[0]) : JSON.stringify(cells.slice(0, keyCount)))
+  const stale = new Map<string, Cell[]>()
+  for (const row of db.prepare(`SELECT ${columns.join(', ')} FROM ${table}`).all() as Record<string, Cell>[]) {
+    const cells = columns.map((c) => row[c])
+    stale.set(keyOf(cells), cells)
+  }
+  const upsert = db.prepare(
+    `INSERT INTO ${table} (${columns.join(', ')}) VALUES (${columns.map(() => '?').join(', ')})
+     ON CONFLICT (${keys.join(', ')}) DO ${rest.length ? `UPDATE SET ${rest.map((c) => `${c} = excluded.${c}`).join(', ')}` : 'NOTHING'}`,
+  )
+  const seen = new Set<string>()
+  for (const cells of rows) {
+    const key = keyOf(cells)
+    if (seen.has(key)) throw new VaultError(`${table} 有重複的 ID：${key}`)
+    seen.add(key)
+    const old = stale.get(key)
+    stale.delete(key)
+    if (!old || cells.some((cell, i) => cell !== old[i])) upsert.run(...cells)
+  }
+  return () => {
+    const remove = db.prepare(`DELETE FROM ${table} WHERE ${keys.map((k) => `${k} = ?`).join(' AND ')}`)
+    for (const cells of stale.values()) remove.run(...cells.slice(0, keyCount))
+  }
+}
+
+/** 全文索引同樣只改有變的；id 欄沒有索引，所以用 rowid 刪 */
+function syncFts(db: DatabaseSync, table: string, idColumn: string, texts: ReadonlyMap<string, string>): void {
+  const remove = db.prepare(`DELETE FROM ${table} WHERE rowid = ?`)
+  const kept = new Set<string>()
+  for (const row of db.prepare(`SELECT rowid AS rid, ${idColumn} AS id, body FROM ${table}`).all() as { rid: number; id: string; body: string }[]) {
+    if (!kept.has(row.id) && texts.get(row.id) === row.body) kept.add(row.id)
+    else remove.run(row.rid)
+  }
+  const insert = db.prepare(`INSERT INTO ${table} (${idColumn}, body) VALUES (?, ?)`)
+  for (const [id, body] of texts) if (!kept.has(id)) insert.run(id, body)
 }
 
 function ftsPhrase(query: string): string {

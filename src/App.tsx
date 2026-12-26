@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { vaultErrorHints } from './vaultHints.ts'
 import { ContentGraph } from '../shared/graph.ts'
@@ -297,7 +297,10 @@ export function App() {
     return () => dark.removeEventListener('change', sync)
   }, [settings.theme])
 
+  // 連續編輯會同時有好幾次重新讀取：比已套用的還早開始的那次，資料較舊，不能蓋回去
+  const reloads = useRef({ started: 0, applied: 0 })
   const reload = useCallback(async () => {
+    const turn = ++reloads.current.started
     try {
       // 讀取期間若已有評分落盤，舊快照可能缺那一筆。
       let revision = writes.revision
@@ -306,6 +309,8 @@ export function App() {
         revision = writes.revision
         fresh = await api.loadVault()
       }
+      if (turn < reloads.current.applied) return
+      reloads.current.applied = turn
       setSnapshot({ ...fresh, progress: overlay(fresh.progress, writes.pending()) })
       setError(undefined)
     } catch (err) {

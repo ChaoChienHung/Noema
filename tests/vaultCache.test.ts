@@ -52,6 +52,39 @@ describe('SQLite Vault 持久化與遷移', () => {
     expect((await vault.loadContent()).lexemes.map((l) => l.id)).toEqual(['l.a'])
   })
 
+  it('只寫有變的列：改、刪、搬意思之後，資料與搜尋索引都和整份重寫一樣', async () => {
+    const lex = (id: string) => ({ id: `l.${id}`, lang: 'en', form: id, tags: [], createdAt: TS, updatedAt: TS })
+    const sense = (id: string, lexeme: string, definition: string) => ({ id: `s.${id}`, lexemeId: `l.${lexeme}`, definition, tags: [], examples: [], source: 'manual' as const })
+    const content = await vault.loadContent()
+    content.lexemes.push(lex('apple'), lex('berry'), lex('cherry'))
+    content.senses.push(sense('a1', 'apple', 'first'), sense('a2', 'apple', 'second'), sense('b', 'berry', 'third'), sense('c', 'cherry', 'fourth'))
+    content.relations.push({ from: 's.a1', type: 'synonym', to: 's.b' }, { from: 's.a2', type: 'contrast', to: 's.c' })
+    await vault.saveContent(content)
+    const db = new DatabaseSync(path.join(dir, VAULT_DB_FILE))
+    const rowid = (id: string) => (db.prepare('SELECT rowid AS r FROM lexemes_fts WHERE lexeme_id = ?').get(id) as { r: number } | undefined)?.r
+    const untouched = rowid('l.cherry')
+
+    // a2 搬到 berry 底下、apple 整個刪掉、b 改定義：搬走的意思與它的關係要留著
+    const next = {
+      ...content,
+      lexemes: content.lexemes.filter((l) => l.id !== 'l.apple'),
+      senses: [sense('b', 'berry', 'changed'), sense('a2', 'berry', 'second'), sense('c', 'cherry', 'fourth')],
+      relations: [{ from: 's.a2', type: 'contrast' as const, to: 's.c' }],
+    }
+    await vault.saveContent(next)
+    const loaded = await vault.loadContent()
+    expect(loaded.lexemes).toEqual(next.lexemes)
+    expect(loaded.senses).toEqual(next.senses)
+    expect(loaded.relations).toEqual(next.relations)
+    const found = async (q: string) => (await vault.queryLexemes({ q })).items.map((i) => i.lexeme.id)
+    expect(await found('changed')).toEqual(['l.berry'])
+    expect(await found('second')).toEqual(['l.berry'])
+    expect(await found('third')).toEqual([])
+    expect(rowid('l.apple')).toBeUndefined()
+    expect(rowid('l.cherry')).toBe(untouched)
+    db.close()
+  })
+
   it('不支援的未來 SQLite schema_version 拒絕啟動', async () => {
     vault.close()
     const db = new DatabaseSync(path.join(dir, VAULT_DB_FILE))

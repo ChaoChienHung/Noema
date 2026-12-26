@@ -2,6 +2,7 @@
 
 ## Snapshot
 
+- 2026-12-26：AI 新增單字與 AI 填寫的 Prompt 規定原文定義一定用卡片語言。`saveContent` 改成只寫有變的列（使用者卡庫的複本上由約 2 秒降到 0.2 秒），增刪關係改為樂觀更新。
 - 2026-12-26：擴充包的卡片列表改用和卡庫共用的 `LibraryWordCard`（一列一個詞、可點開預覽、一頁 20 個詞）；桌面與 375px 看過。
 - 2026-12-25：字卡品質第二輪：使用 Princeton WordNet 3.1 dry-run 後補入 1,533 張英文 definition、拆出有詞典依據的 33 張 sense（後續標點再整理）；繁中 definition 一律使用「。」。新增 `relations` CLI，補入 40 條內建字庫關係與 751 條單義英文詞的 WordNet 同義／反義，Vault 目前已註冊卡片有 2,662 條關係。以使用者指定詞逐張修正 `tarnish`、`sully`、`dejected`、`countenance`、`sanction`、`embargo`、`belabor`；`sanction` 新增批准義並連到 `assent`，制裁義連到 `embargo`。CLI 新增 `merge`、definition translation、example 編輯能力。54 檔、377 測試、lint、build、Vault validate 通過。仍有 304 張卡缺原文 definition，且自動拆分翻譯是否應分開仍需人工審閱，未 push。
 - 2026-12-25：再修正 `courteous`、`cordial`、`virtue`、`fallacious`、`meretricious`、`malevolent`：補完整雙語 definition、詞性與例句；`cordial` 合併重複 sense，`virtue` 拆清一般優點／道德美德／by virtue of。測試仍為 377 項通過，未 push。

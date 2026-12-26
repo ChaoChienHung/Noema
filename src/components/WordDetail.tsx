@@ -1,5 +1,5 @@
-import { pendingPlaceholdersFor } from '../../shared/placeholders.ts'
-import { useMemo, useState, type CSSProperties, type ReactNode } from 'react'
+import { formKey, pendingPlaceholdersFor } from '../../shared/placeholders.ts'
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type Neighbor, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { LANGUAGES, languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
@@ -930,57 +930,79 @@ interface RelationProps {
 
 /**
  * 一個詞義的關係清單，依同義、翻譯、反義、容易混淆分組。
+ * 增刪是樂觀更新：畫面先變、背景寫入，可以連續點；失敗就還原並顯示錯誤。
  * 可編輯時每組下面有「推薦單字」（只走一層的圖譜推薦，點了才連上）與新增按鈕；刪除時兩邊一起消失。
  */
 function RelationList({ graph, word, settings, onNavigate, onChange, fixed, preview }: RelationProps) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
   const [adding, setAdding] = useState<RelationKind>()
-  const [busy, setBusy] = useState(false)
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
+  // 樂觀更新：點了先改畫面，寫入與重新讀取在背景做；全部做完才清掉，那時圖已經是最新的
+  const running = useRef(0)
+  const [removed, setRemoved] = useState<ReadonlySet<string>>(new Set())
+  const [added, setAdded] = useState<{ kind: RelationKind; target: Target }[]>([])
   const senseId = word.sense.id
   // 單語看每張卡：詞和系統語言同語言時不顯示翻譯；其他卡只顯示連到系統語言詞的翻譯
   const mono = word.lexeme.lang === settings.systemLang
-  const neighbors = graph.neighbors(senseId).filter((n) => n.kind !== 'translation' || n.lexeme.lang === settings.systemLang)
+  const linked = (n: Pick<Neighbor, 'kind' | 'sense'>) => `${n.kind}:${n.sense.id}`
+  const neighbors = graph.neighbors(senseId).filter((n) => !removed.has(linked(n)) && (n.kind !== 'translation' || n.lexeme.lang === settings.systemLang))
   // 新增翻譯時預設連到系統語言，可以選別的語言（卡片上只顯示系統語言的翻譯）
   const [transLang, setTransLang] = useState(settings.systemLang)
   const kinds = RELATION_KINDS.filter((k) => !(mono && k === 'translation'))
   const targetLang = (kind: RelationKind) => (kind === 'translation' ? transLang : word.lexeme.lang)
 
-  async function run(action: () => Promise<unknown>) {
+  /** undo：失敗時把先改的畫面還原 */
+  async function run(action: () => Promise<unknown>, undo: () => void) {
     if (!onChange) return
-    setBusy(true)
+    running.current++
+    setMessage(undefined)
+    setIssues([])
     try {
       await action()
-      setMessage(undefined)
-      setIssues([])
-      setAdding(undefined)
       await onChange()
     } catch (err) {
+      undo()
       setMessage(err instanceof Error ? err.message : String(err))
       setIssues(err instanceof ApiError ? err.issues : [])
     } finally {
-      setBusy(false)
+      if (!--running.current) {
+        setRemoved(new Set())
+        setAdded([])
+      }
     }
   }
 
-  const add = (kind: RelationKind, target: Target) =>
-    run(async () => {
+  const remove = (n: Neighbor) => {
+    const key = linked(n)
+    setRemoved((prev) => new Set(prev).add(key))
+    return run(() => api.deleteRelation(n.relation), () => setRemoved((prev) => new Set([...prev].filter((k) => k !== key))))
+  }
+
+  const add = (kind: RelationKind, target: Target) => {
+    const entry = { kind, target }
+    setAdding(undefined)
+    setAdded((prev) => [...prev, entry])
+    return run(async () => {
       const draft = emptyDraft()
       const other = resolveTarget(graph, draft, target)
       if (!other) return
       relate(graph, draft, senseId, kind, other)
       if (draft.relations.length) await api.importContent(toExchangeFile(draft))
-    })
+    }, () => setAdded((prev) => prev.filter((a) => a !== entry)))
+  }
 
   const groups = kinds
-    .map((kind) => ({
-      kind,
-      items: neighbors.filter((n) => n.kind === kind),
-      recommended: onChange ? graph.recommend(senseId, kind, kind === 'translation' ? settings.systemLang : undefined) : [],
-    }))
-    .filter((g) => fixed || g.items.length || g.recommended.length || adding === g.kind)
+    .map((kind) => {
+      const items = neighbors.filter((n) => n.kind === kind)
+      // 剛加、還在寫入的：圖裡已經有了就不重複列
+      const saving = added.filter((a) => a.kind === kind).map((a) => a.target)
+        .filter((t) => !items.some((n) => (t.kind === 'existing' ? n.sense.id === t.senseId : n.lexeme.lang === t.lang && formKey(n.lexeme.form) === formKey(t.form))))
+      const recommended = onChange ? graph.recommend(senseId, kind, kind === 'translation' ? settings.systemLang : undefined) : []
+      return { kind, items, saving, recommended: recommended.filter((w) => !saving.some((t) => t.kind === 'existing' && t.senseId === w.sense.id)) }
+    })
+    .filter((g) => fixed || g.items.length || g.saving.length || g.recommended.length || adding === g.kind)
   if (!groups.length && !onChange) return null
 
   // 膠囊只寫詞（同字多義時帶 ①②），釋義放在滑過的提示裡：關係多了也不會撐爆版面；點開看整張卡
@@ -1013,7 +1035,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
     <div className="relations-block">
       {groups.length > 0 && (
         <dl className="neighbors">
-          {groups.map(({ kind, items, recommended }) => (
+          {groups.map(({ kind, items, saving, recommended }) => (
             <div key={kind} className={`neighbor-row relation-${kind}`}>
               <dt>{rel[kind]}</dt>
               <dd>
@@ -1027,14 +1049,21 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
                         type="button"
                         className="chip-remove"
                         aria-label={m.remove(rel[kind], n.lexeme.form)}
-                        disabled={busy}
-                        onClick={() => void run(() => api.deleteRelation(n.relation))}
+                        onClick={() => void remove(n)}
                       >
                         <Icon name="close" size={12} />
                       </button>
                     )}
                   </span>
                 ))}
+                {saving.map((t) => {
+                  const known = t.kind === 'existing' ? graph.word(t.senseId) : undefined
+                  return (
+                    <span key={t.kind === 'existing' ? t.senseId : `${t.lang}:${t.form}`} className={`chip relation-${kind}`} aria-busy="true">
+                      {known ? label(known) : t.kind !== 'existing' && t.form}
+                    </span>
+                  )
+                })}
                 {recommended.length > 0 && (
                   <span className="recommend-group">
                     <span className="recommend-label">{m.suggest}</span>
@@ -1044,7 +1073,6 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
                         type="button"
                         className={`chip has-card recommend relation-${kind}`}
                         aria-label={[m.recommended, w.lexeme.form, hint(w, kind)].filter(Boolean).join(' — ')}
-                        disabled={busy}
                         onClick={() => void add(kind, { kind: 'existing', senseId: w.sense.id })}
                       >
                         <Icon name="plus" size={12} /> {label(w)}
@@ -1057,7 +1085,6 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
                   <button
                     type="button"
                     className="ghost-button small relation-add-button"
-                    disabled={busy}
                     aria-label={m.add(rel[kind])}
                     title={kind === 'translation' ? m.addTranslation(languageName(settings.systemLang)) : undefined}
                     onClick={() => setAdding(kind)}
@@ -1080,7 +1107,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
                     graph={graph}
                     settings={settings}
                     lang={targetLang(kind)}
-                    exclude={new Set([senseId, ...items.map((n) => n.sense.id)])}
+                    exclude={new Set([senseId, ...items.map((n) => n.sense.id), ...saving.flatMap((t) => (t.kind === 'existing' ? [t.senseId] : []))])}
                     onPick={(t) => void add(kind, t)}
                     onCancel={() => setAdding(undefined)}
                   />
