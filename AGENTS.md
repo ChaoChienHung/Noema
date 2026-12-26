@@ -32,6 +32,7 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 - 文件要整體一致：編輯任何文件時讀前後章節，避免矛盾、重複或局部補丁。
 - 收尾前檢查 diff、相關測試與使用者可見行為（UI 變更要看桌面與手機寬度）；回報驗證了什麼、沒驗證什麼。
 - 進行中狀態改變或工作全部完成時更新 `HANDOFF.md`（目標 <= 2,000 tokens，上限 6 KiB UTF-8）；不要抄 `TODO.md` 的待辦。
+- **個人內容寫進 Vault**：掛載私有 Vault 時（`.env.local` 的 `NOEMA_VAULT`），先讀它的 `AGENTS.md` 與 `docs/`；使用者自己的偏好、寫作指南、草稿、筆記與進度都寫在那裡。只有任何人 clone 後都看得到、用得上的內容，才寫進這個 repo。沒有 Vault 時放不進 Git 的 `docs/local/`；不確定就當成個人內容。
 
 ### Ask first
 
