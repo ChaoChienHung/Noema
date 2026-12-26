@@ -40,7 +40,7 @@
 | 已註冊與未註冊的詞：新增別的詞時順帶出現的詞（翻譯、AI 帶出來的關係詞）不放卡庫、不另存詞檔，新增同拼法的詞時自動接上（已實作） | `shared/placeholders.ts`、`server/vault.ts`、`shared/model.ts`、`shared/vaultFiles.ts` | [design/placeholder-card-storage-design.md](design/placeholder-card-storage-design.md)；規則在 [specs/vault-spec.md](specs/vault-spec.md) |
 | 壞檔隔離與「待修正」區、agent 檢查卡片的由來（資料繼續用 JSON 的理由） | `server/vault.ts`、`shared/vaultFiles.ts`、`src/modules/QuarantineView.tsx` | [design/vault-quarantine-design.md](design/vault-quarantine-design.md)；規則在 [specs/vault-spec.md](specs/vault-spec.md) |
 | 讓 agent 檢查卡片內容、寫建議到 `review/` | `shared/model.ts`（`reviewReportSchema`）、`shared/applyFinding.ts` | [workflows/agent-card-review-workflow.md](workflows/agent-card-review-workflow.md) |
-| Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[persona.md](agents/persona.md)、[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
+| Agent 交接、任務追蹤與自動化規範 | repo root、`docs/agents/` | 根文件分工見 `README.md`；`docs/agents/`（[guardrails.md](agents/guardrails.md)、[provenance.md](agents/provenance.md)、[evals.md](agents/evals.md)、[workflows.md](agents/workflows.md)） |
 | Agent 字卡內容品質與批次整理 | `tools/cli.ts`、`shared/model.ts`、`content/library/` | [agents/card-content-quality.md](agents/card-content-quality.md) |
 
 ## 文件分類與放置規則（Classification & placement rules）
