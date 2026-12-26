@@ -12,7 +12,7 @@
 
 ### 用獨立的 private repo 當 Vault
 
-1. 在 GitHub 建立 private repo（例如 `Noema-Vault`），clone 到 Noema 旁邊：`git clone <url> ../Noema-Vault`。
+1. 在 GitHub 建立 private repo（例如 `Noema-Vault`），clone 到 Noema 旁邊：`git clone <url> ../Noema-Vault`。真實的交接紀錄放 Vault 的 `HANDOFF.md`，可從這個 repo 的範本複製一份開始。
 2. 複製 `.env.example` 成 `.env.local`，設定 `NOEMA_VAULT=../Noema-Vault`。伺服器預設把 Vault 快取在記憶體並監看檔案變動（git pull、手動編輯後重新整理就看得到）；`NOEMA_CACHE=0` 可關閉。
 3. 重新啟動 `npm run dev`。之後在 `../Noema-Vault` 裡自己 `git add`、`commit`、`push` 即可同步。
 
