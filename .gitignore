@@ -20,3 +20,6 @@ coverage/
 /wordlists/
 /content/packs/*
 !/content/packs/gre.json
+
+# Private or machine-only notes
+/docs/local/
