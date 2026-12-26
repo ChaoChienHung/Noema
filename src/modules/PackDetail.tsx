@@ -18,6 +18,7 @@ import { languageName } from '../../shared/languages.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { existingFor, fillResolutions, type PackView } from '../../shared/packLibrary.ts'
 import { addedItems, PACK_PICK_KINDS, pickEverything, pickFromPack, remainingCounts, type PackPickKind } from '../../shared/packSelect.ts'
+import type { Sense } from '../../shared/model.ts'
 import type { Settings } from '../settings.ts'
 import { useMessages } from '../i18n.ts'
 import { CARD_STATE_LABELS } from '../cardStatus.ts'
@@ -183,27 +184,15 @@ export function PackDetail({
     return tr?.[settings.systemLang] ?? (sense.definition as string | undefined) ?? (sense.note as string | undefined)
   }
 
+  /** 字母／音標與題目的一列（卡片用和卡庫共用的 LibraryWordCard） */
   const row = (item: Item) => {
     const isAdded = existing[kind].has(item.id)
-    const twin = isAdded && kind === 'senses' ? library?.twins[item.id] : undefined
     const on = !isAdded && picked.has(key(kind, item.id))
-    let title: string
-    let lang: string | undefined
-    let detail: string | undefined
-    if (kind === 'senses') {
-      const lex = lexemeForm.get(String(item.lexemeId))
-      title = lex?.form ?? String(item.lexemeId)
-      lang = lex?.lang
-      detail = gloss(item) ?? (item.pronunciation as string | undefined)
-    } else if (kind === 'symbols') {
-      title = String(item.symbol)
-      lang = String(item.lang)
-      detail = [item.group, Object.values((item.readings as Record<string, string>) ?? {}).join(' ')].filter(Boolean).join(' · ')
-    } else {
-      title = String(item.prompt)
-      lang = String(item.lang)
-      detail = Array.isArray(item.options) ? (item.options as string[]).join(' / ') : (item.answer as string | undefined)
-    }
+    const title = String(kind === 'symbols' ? item.symbol : item.prompt)
+    const lang = String(item.lang)
+    const detail = kind === 'symbols'
+      ? [item.group, Object.values((item.readings as Record<string, string>) ?? {}).join(' ')].filter(Boolean).join(' · ')
+      : Array.isArray(item.options) ? (item.options as string[]).join(' / ') : (item.answer as string | undefined)
     return (
       <li key={item.id} className={isAdded ? 'pack-item is-added' : on ? 'pack-item picked' : 'pack-item'}>
         <label>
@@ -211,18 +200,12 @@ export function PackDetail({
           <span className="pack-item-body">
             <span className="pack-item-title" lang={lang}>
               {title}
-              {lang && <span className="badge">{languageName(lang)}</span>}
-              {kind === 'senses' && !isAdded && sameWord(String(item.lexemeId)) && <span className="badge">{m.sameWord}</span>}
-              {kind === 'senses' && library?.fill.includes(item.id) && <span className="badge">{m.fill}</span>}
+              <span className="badge">{languageName(lang)}</span>
             </span>
             {detail && <span className="muted small">{detail}</span>}
-            {isAdded ? <span className="state-chip">{m.added}</span> : kind === 'senses' && packGraph && packGraph.missing(item.id, settings.systemLang).length > 0 && <span className="state-chip locked">{stateLabels.locked}</span>}
+            {isAdded && <span className="state-chip">{m.added}</span>}
           </span>
         </label>
-        {twin && <p className="pack-item-twin muted small">
-          {m.twin(gloss(twin as unknown as Item) ?? '')}{' '}
-          <button type="button" className="link-button" disabled={busy} onClick={() => void addTwin(twin.id)}>{m.addTwin}</button>
-        </p>}
       </li>
     )
   }
@@ -246,6 +229,20 @@ export function PackDetail({
     setCardPage(n)
     gridTop.current?.scrollIntoView({ behavior: 'smooth', block: 'start' })
   }
+  const badge = (sense: Sense) => {
+    const [label, state] = existing.senses.has(sense.id) ? [m.added, 'added']
+      : library?.fill.includes(sense.id) ? [m.fill, 'archived']
+      : packGraph?.missing(sense.id, settings.systemLang).length ? [stateLabels.locked, 'locked'] : []
+    return label ? <span className="card-badges"><span className={`state-chip ${state}`} title={label}>{label}</span></span> : null
+  }
+  /** 對應到使用者另一個意思的卡：列出內容包的意思，可以另外加入（卡片格放不下，只在列表） */
+  const twinNote = (sense: Sense) => {
+    const twin = existing.senses.has(sense.id) ? library?.twins[sense.id] : undefined
+    return twin && <p className="library-note muted small">
+      {m.twin(gloss(twin as unknown as Item) ?? '')}{' '}
+      <button type="button" className="link-button" disabled={busy} onClick={() => void addTwin(twin.id)}>{m.addTwin}</button>
+    </p>
+  }
   const cards = packGraph && (cardPages[cardPageIndex] ?? []).map(([lexemeId, remaining]) => {
     const lexeme = packGraph.lexeme(lexemeId)
     const shown = new Set(remaining.map((item) => item.id))
@@ -254,7 +251,7 @@ export function PackDetail({
     return <LibraryWordCard key={lexemeId} disabled={existing.senses} extra={sameWord(lexemeId) ? m.sameWord : undefined} graph={packGraph} lexeme={lexeme} senses={senses} total={packGraph.sensesOf(lexemeId).length}
       selected={selectedSenses} onSelect={setMany} onOpen={(senseId) => setTrail(startTrail({ lexemeId, ...(senseId ? { senseId, only: true } : {}) }))}
       showLang={settings.langs.length > 1} settings={settings}
-      badge={(sense) => existing.senses.has(sense.id) ? <span className="card-badges"><span className="state-chip added" title={m.added}>{m.added}</span></span> : packGraph.missing(sense.id, settings.systemLang).length > 0 ? <span className="card-badges"><span className="state-chip locked" title={stateLabels.locked}>{stateLabels.locked}</span></span> : null} />
+      badge={badge} note={layout === 'list' ? twinNote : undefined} />
   })
 
   return (
@@ -303,8 +300,8 @@ export function PackDetail({
             </button>
           </div>
           {!items.length && <p className="muted pack-empty">{m.empty}</p>}
-          {items.length + addedHere.length > 0 && (kind === 'senses' && layout === 'grid' ? <>
-            <ul className="library-list grid pack-card-grid">{cards}</ul>
+          {items.length + addedHere.length > 0 && (kind === 'senses' ? <>
+            <ul className={`library-list ${layout}`}>{cards}</ul>
             <Pager index={cardPageIndex} total={cardPages.length} onGo={goToCards} />
           </> : <>
             {items.length > 0 && <ul className="pack-items">{items.map(row)}</ul>}

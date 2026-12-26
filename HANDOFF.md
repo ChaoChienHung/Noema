@@ -2,6 +2,7 @@
 
 ## Snapshot
 
+- 2026-12-26：擴充包的卡片列表改用和卡庫共用的 `LibraryWordCard`（一列一個詞、可點開預覽、一頁 20 個詞）；桌面與 375px 看過。
 - 2026-12-25：字卡品質第二輪：使用 Princeton WordNet 3.1 dry-run 後補入 1,533 張英文 definition、拆出有詞典依據的 33 張 sense（後續標點再整理）；繁中 definition 一律使用「。」。新增 `relations` CLI，補入 40 條內建字庫關係與 751 條單義英文詞的 WordNet 同義／反義，Vault 目前已註冊卡片有 2,662 條關係。以使用者指定詞逐張修正 `tarnish`、`sully`、`dejected`、`countenance`、`sanction`、`embargo`、`belabor`；`sanction` 新增批准義並連到 `assent`，制裁義連到 `embargo`。CLI 新增 `merge`、definition translation、example 編輯能力。54 檔、377 測試、lint、build、Vault validate 通過。仍有 304 張卡缺原文 definition，且自動拆分翻譯是否應分開仍需人工審閱，未 push。
 - 2026-12-25：再修正 `courteous`、`cordial`、`virtue`、`fallacious`、`meretricious`、`malevolent`：補完整雙語 definition、詞性與例句；`cordial` 合併重複 sense，`virtue` 拆清一般優點／道德美德／by virtue of。測試仍為 377 項通過，未 push。
 - 2026-12-25：作者要求先 push 後繼續補齊；已 push `1c12753` 與 Vault `0faae5f`。修正 WordNet offset，definition 缺漏從 304 降到 0，補入 1,903 張英文 definition／例句與唯一可推導詞性；關係補到 13,666 條。新增片語 definition、`elaborate` 形容詞拆成兩義，修正 `reprimand`、`cognizant`、`agonizing`。目前仍有 284 張缺自然例句、759 張缺詞性、2,609 張缺語域、2,665 張缺發音、2,934 張缺搭配詞；這些沒有可信來源，不能用模板冒充完成。測試 377 項、lint、build、Vault validate 通過；本輪尚待提交與 push。

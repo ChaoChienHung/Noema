@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
+import { Fragment, useLayoutEffect, useRef, type CSSProperties, type ReactNode } from 'react'
 import { sharedPronunciation, type ContentGraph } from '../../shared/graph.ts'
 import type { Lexeme, Sense } from '../../shared/model.ts'
 import { languageName } from '../../shared/languages.ts'
@@ -19,7 +19,7 @@ const M = defineMessages({
 })
 
 /** 卡庫與內容包共用的詞卡：勾選詞或詞義，開啟詞或個別詞義。 */
-export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSelect, onOpen, showLang, settings, tagFilter, extra, badge, disabled }: {
+export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSelect, onOpen, showLang, settings, tagFilter, extra, badge, note, disabled }: {
   graph: ContentGraph
   lexeme: Lexeme
   senses: Sense[]
@@ -32,6 +32,8 @@ export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSele
   tagFilter?: readonly string[]
   extra?: string
   badge?: (sense: Sense) => ReactNode
+  /** 意思那一列下面的補充說明（列表模式） */
+  note?: (sense: Sense) => ReactNode
   /** 不能勾選的意思（內容包裡已加入的） */
   disabled?: ReadonlySet<string>
 }) {
@@ -66,8 +68,9 @@ export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSele
         </button>
         {only && badge?.(only)}
       </div>
-      {!single && <ul className="library-senses">{senses.map((sense) => (
-        <li key={sense.id} className={selected.has(sense.id) ? 'library-row sense picked' : 'library-row sense'}>
+      {only && note?.(only)}
+      {!single && <ul className="library-senses">{senses.map((sense) => <Fragment key={sense.id}>
+        <li className={selected.has(sense.id) ? 'library-row sense picked' : 'library-row sense'}>
           <SensePick mark={senseMark(graph, sense.id)} label={m.select(`${lexeme.form}${senseMark(graph, sense.id)}`)}
             checked={selected.has(sense.id)} disabled={disabled?.has(sense.id)} onChange={(on) => onSelect([sense.id], on)} />
           <button type="button" className="library-open" onClick={() => onOpen(sense.id)}>
@@ -77,7 +80,8 @@ export function LibraryWordCard({ graph, lexeme, senses, total, selected, onSele
           </button>
           {badge?.(sense)}
         </li>
-      ))}</ul>}
+        {note?.(sense) && <li>{note(sense)}</li>}
+      </Fragment>)}</ul>}
     </li>
   )
 }

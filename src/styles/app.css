@@ -5676,6 +5676,12 @@ button.danger {
   background: var(--accent-soft);
 }
 
+/* 意思下面的補充說明：對齊文字，讓開左邊的勾選框 */
+.library-note {
+  margin: 0;
+  padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 28px);
+}
+
 /* 單一意思的勾選（SensePick）：列表模式是勾選框＋編號，勾號只在卡片格用 */
 .sense-pick {
   display: inline-flex;
@@ -7448,12 +7454,6 @@ button.danger {
 
 .pack-item-body > .state-chip {
   align-self: flex-start;
-}
-
-/* 對齊標題文字：讓開左邊的勾選框 */
-.pack-item-twin {
-  margin: 0;
-  padding: 0 var(--space-4) var(--space-3) calc(var(--space-4) + 28px);
 }
 
 .pack-item-title {
