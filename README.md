@@ -62,7 +62,7 @@ noema/
 ├── skills/                    # 可攜的 Agent skill（本 repo 專屬流程放 docs/workflows/）
 │
 ├── AGENTS.md                  # 根目錄 Agent 指示與全 repo 不可退化條件
-├── HANDOFF.md                 # 上一個 Agent 的停止點
+├── HANDOFF.md                 # 交接用的空白範本
 ├── TODO.md                    # 未完成與長期任務
 ├── REVIEW.md                  # 已完成、等待人工審查的工作
 └── README.md                  # 專案入口與日常流程
@@ -180,6 +180,6 @@ Noema 的專案程式碼採用 [PolyForm Noncommercial License 1.0.0](LICENSE)�
   - `docs/specs/`、`docs/rules/`、`docs/workflows/`、`docs/guide/`、`docs/templates/`、`docs/design/`、`docs/tech/`：精確規格、必須遵守的規則、逐步流程、判斷指南、填寫範本、設計理由與實作現況。
 
 - **工作追蹤**
-  - `HANDOFF.md`：最新停止點。
+  - `HANDOFF.md`：交接用的空白範本；有掛載 Vault 時，真實進度在 Vault。
   - `TODO.md`：未完成與長期任務。
   - `REVIEW.md`：已完成、等待人工審查的工作。
