@@ -6152,12 +6152,16 @@ button.danger {
   }
 }
 
-/* 詞性：卡庫清單裡定義前的小字 */
-/* 語言在上、詞性固定在下一行，不會有時在旁邊、有時被擠到下面 */
+/* 語言與詞性：列表排在同一行 */
 .library-badges {
   display: inline-flex;
-  flex-direction: column;
+  gap: var(--space-2);
   align-items: center;
+}
+
+/* 卡片格窄：語言在上、詞性固定在下一行，不會有時在旁邊、有時被擠到下面 */
+.library-list.grid .library-badges {
+  flex-direction: column;
   gap: 4px;
 }
 
