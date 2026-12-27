@@ -425,6 +425,9 @@ export type Response =
   | { kind: 'blank'; values: string[] }
   | { kind: 'write'; value: string }
 
+/** 每一格各自對不對 */
+export const checkBlanks = (blanks: readonly string[][], values: readonly string[]): boolean[] => blanks.map((accepted, i) => isAccepted(values[i] ?? '', accepted))
+
 export function checkExercise(ex: Exercise, response: Response): boolean {
   if (ex.kind === 'choice' && response.kind === 'choice') return response.value === ex.answer
   if (ex.kind === 'multi' && response.kind === 'multi') {
@@ -432,7 +435,7 @@ export function checkExercise(ex: Exercise, response: Response): boolean {
     return picked.size === ex.answers.length && ex.answers.every((a) => picked.has(a))
   }
   if (ex.kind === 'blank' && response.kind === 'blank') {
-    return ex.blanks.every((accepted, i) => isAccepted(response.values[i] ?? '', accepted))
+    return checkBlanks(ex.blanks, response.values).every(Boolean)
   }
   if (ex.kind === 'write' && response.kind === 'write') return isAccepted(response.value, ex.accepted)
   return false

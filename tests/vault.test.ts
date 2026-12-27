@@ -62,6 +62,25 @@ describe('Vault 匯入/匯出', () => {
     expect(await vault.loadReviewLog()).toHaveLength(1)
   })
 
+  it('題目評分在同一次寫入更新連到的單字；重送結果相同；還沒到期又答對的不更新也不記錄', async () => {
+    const file = await sampleFile()
+    const sense = 'sense.id.nasi.cooked'
+    await post('/api/import', { file: { ...file, questions: [...(file.questions ?? []), { id: 'q.link', type: 'fill_in_blank', lang: 'id', prompt: 'Saya makan {{nasi}}.', senseIds: [sense] }] } })
+    await post('/api/progress/start', { items: [{ itemType: 'sense', itemId: sense }] })
+    const body = { itemType: 'question', itemId: 'q.link', grade: 3, guard: { at: new Date().toISOString(), previous: null } }
+    const first = await post('/api/review', body)
+    expect(first.json.linked).toMatchObject([{ itemType: 'sense', itemId: sense, reps: 1 }])
+    expect(first.json.linked[0].archived).toBeUndefined()
+    expect(await post('/api/review', body)).toEqual(first)
+    const before = await vault.loadProgress()
+    const again = await post('/api/review', { itemType: 'question', itemId: 'q.link', grade: 3 })
+    expect(again.json.linked).toBeUndefined()
+    expect(await vault.loadProgress()).toEqual(before)
+    expect(await vault.loadReviewLog()).toHaveLength(1)
+    const wrong = await post('/api/review', { itemType: 'question', itemId: 'q.link', grade: 1 })
+    expect(wrong.json.linked[0].dueDate <= first.json.linked[0].dueDate).toBe(true)
+  })
+
   it('複習逐筆記錄日期、評分與首次學習，且不進內容匯出', async () => {
     await post('/api/import', { file: await sampleFile() })
     const item = { itemType: 'sense', itemId: 'sense.id.nasi.cooked' }

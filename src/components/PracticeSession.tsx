@@ -30,16 +30,18 @@ interface Props {
   onFinish: () => Promise<void>
   /** 結束畫面的按鈕 */
   finishActions: React.ReactNode
+  /** 結束畫面的標題；沒給就是「這一集練完了」 */
+  doneTitle?: string
   onQuit: () => void
   /** 題目對完答案後的 AI 解析／類似題按鈕（字母題不給） */
   coach?: (exercise: Exercise, outcome: { correct: boolean; userAnswer: string }) => React.ReactNode
 }
 
 /**
- * 每集的練習：每題第一次作答的結果寫進 SRS（對 = 記得、錯 = 忘了），
+ * 每集的練習與單字的相關題目：每題第一次作答的結果寫進 SRS（對 = 記得、錯 = 忘了；還沒到期又答對的不更新），
  * 答錯的題目排到最後再出一次，直到全部答對。
  */
-export function PracticeSession({ exercises, anchor, onFinish, finishActions, onQuit, coach }: Props) {
+export function PracticeSession({ exercises, anchor, onFinish, finishActions, doneTitle, onQuit, coach }: Props) {
   const m = useMessages(M)
   const [queue, setQueue] = useState(exercises)
   const [attempt, setAttempt] = useState(0)
@@ -77,7 +79,7 @@ export function PracticeSession({ exercises, anchor, onFinish, finishActions, on
         <span className="empty-icon">
           <Icon name="check" size={28} />
         </span>
-        <h3>{m.done}</h3>
+        <h3>{doneTitle ?? m.done}</h3>
         <p className="muted">
           {m.score(right, exercises.length)}
         </p>

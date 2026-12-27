@@ -1,11 +1,13 @@
 import { reviewKey } from '../shared/exchange.ts'
 import type { ReviewState } from '../shared/model.ts'
-import { review, type Grade, type ReviewAnchor } from '../shared/srs.ts'
-import { api } from './api.ts'
+import { reviewIfDue, type Grade, type ReviewAnchor } from '../shared/srs.ts'
+import { api, type ReviewResult } from './api.ts'
 
 type Item = Pick<ReviewState, 'itemType' | 'itemId'>
-export type SubmitReview = (item: Item, previous: ReviewState | undefined, grade: Grade, anchor: ReviewAnchor) => ReviewState
-type Job = { next: ReviewState; send: () => Promise<ReviewState> }
+export type SubmitReview = (item: Item, previous: ReviewState | undefined, grade: Grade, anchor: ReviewAnchor,
+  /** 題目：用同一個作答時間試算一起更新的單字進度 */
+  linkedAt?: (now: Date) => ReviewState[]) => ReviewResult
+type Job = { next: ReviewState; linked: ReviewState[]; send: () => Promise<ReviewResult> }
 
 export function overlay(progress: ReviewState[], changes: ReviewState[]) {
   if (!changes.length) return progress
@@ -20,7 +22,7 @@ export class ReviewWrites {
   private running = false
   private failure?: string
   private send: typeof api.review
-  private update: (state: ReviewState) => void
+  private update: (states: ReviewState[]) => void
   private status: (pending: number, error?: string) => void
   revision = 0
 
@@ -31,21 +33,22 @@ export class ReviewWrites {
   }
 
   pending() {
-    return this.jobs.map(job => job.next)
+    return this.jobs.flatMap(job => [job.next, ...job.linked])
   }
 
-  submit: SubmitReview = (item, previous, grade, anchor) => {
+  submit: SubmitReview = (item, previous, grade, anchor, linkedAt) => {
     const key = reviewKey(item)
     const queued = this.jobs.find(job => reviewKey(job.next) === key)
-    if (queued) return queued.next
+    if (queued) return { ...queued.next, linked: queued.linked }
     const now = new Date()
-    const next = review(previous, item, grade, now, anchor)
+    const next = reviewIfDue(previous, item, grade, now, anchor) ?? previous!
+    const linked = linkedAt?.(now) ?? []
     const guard = { at: now.toISOString(), previous: previous?.lastReviewedAt ?? null }
-    this.jobs.push({ next, send: () => this.send(item.itemType, item.itemId, grade, anchor, guard) })
-    this.update(next)
+    this.jobs.push({ next, linked, send: () => this.send(item.itemType, item.itemId, grade, anchor, guard) })
+    this.update([next, ...linked])
     this.status(this.jobs.length, this.failure)
     if (!this.failure) void this.drain()
-    return next
+    return { ...next, linked }
   }
 
   skipFailed = () => {
@@ -67,11 +70,12 @@ export class ReviewWrites {
     try {
       while (this.jobs.length) {
         const job = this.jobs[0]
-        const saved = await job.send()
+        const { linked = [], ...saved } = await job.send()
         if (reviewKey(saved) !== reviewKey(job.next) || !saved.lastReviewedAt) throw Error('Invalid review response')
         this.jobs.shift()
         this.revision++
-        this.update(saved)
+        // 後面還有待送的評分改到同一張卡時，畫面保留較新的預期進度
+        this.update(overlay([saved, ...linked], this.pending()))
         this.status(this.jobs.length)
       }
     } catch (error) {

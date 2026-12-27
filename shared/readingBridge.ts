@@ -11,7 +11,8 @@
 import { z } from 'zod'
 import { defineMessages, messagesFor, uiLangOf, type UiLang } from './i18n.ts'
 import { languageName } from './languages.ts'
-import { BLANK_PATTERN, type Passage, type Question } from './model.ts'
+import { BLANK_PATTERN, QUESTION_TYPES, type Passage, type Question } from './model.ts'
+import type { QuestionResult } from './practiceFeedback.ts'
 import { buildingChunks, DEFAULT_INSTRUCTION, SENTENCE_BUILDING_TAG, splitAlternatives } from './exercise.ts'
 import { questionSupportsSystemLang } from './questionText.ts'
 import { extractJson, parseQuestionReply, QUESTION_TYPE_LABELS, type QuestionType } from './questionBridge.ts'
@@ -24,6 +25,12 @@ export const isCloze = (passage: Pick<Passage, 'tags'>) => passage.tags.includes
 
 export type ReadingKind = 'reading' | 'cloze' | 'building'
 
+export interface ReadingTarget {
+  senseId: string
+  /** 詞（釋義） */
+  text: string
+}
+
 export interface ReadingPromptOptions {
   kind: ReadingKind
   lang: string
@@ -34,8 +41,10 @@ export interface ReadingPromptOptions {
   count: number
   /** 閱讀測驗的題型 */
   types?: QuestionType[]
-  /** 想用到的詞 */
-  words?: string[]
+  /** 想用到的詞；題目用 senseId 連回這些意思，作答後才知道要更新哪張卡 */
+  words?: ReadingTarget[]
+  /** 在哪裡作答：貼回 Noema 作答（預設），或直接在 AI 的對話裡答、最後貼回結果 */
+  answerIn?: 'noema' | 'ai'
   /** 素材：用這篇文章出題（標題可以沒有，請 LLM 取一個）；沒有就請 LLM 寫一篇 */
   passage?: { title?: string; body: string }
   /** 克漏字的誘餌詞數量：放進詞庫、但哪一格都不對的詞 */
@@ -58,7 +67,19 @@ const P = defineMessages({
     count: (n: number) => `- 題數：${n} 題`,
     blanks: (n: number) => `- 空格數：${n} 個`,
     types: (list: string) => `- 題型：${list}（可以混用）`,
-    words: (list: string) => `- 文章裡盡量自然地用到這些詞：${list}`,
+    words: '- 自然地用到下面「想練的詞」，盡量讓每個詞各考一次。',
+    wordsHead: '## 想練的詞（senseId：詞）',
+    senseRule: '- 每題的 senseIds 只填一個：這一題的答案在考的那個詞，照抄清單的 senseId；沒有考到清單裡的詞就填空陣列 []。',
+    clozeSenseRule: '- 清單裡的詞優先挖成空格；senseIds 列出真的挖成空格的詞，照抄清單的 senseId。',
+    chatHead: '## 進行方式',
+    chatRules: (kind: ReadingKind, explain: string) => [
+      kind === 'building' ? '1. 一次出一題：給情境和打散順序的詞塊，等我排好再出下一題。' : kind === 'cloze' ? '1. 先給挖好空格並編號的文章，以及打散順序的詞庫，等我一次填完。' : '1. 先給文章和全部題目（編號），等我一次作答。',
+      '2. 我作答之前不要給答案或暗示。只有一個合理答案才出；沒作答的題目算答錯。',
+      `3. 我答完後逐題批改，用${explain}簡短說明；拼錯或詞形不對算答錯。之後的追問不改變第一次作答的對錯。`,
+      '4. 批改完，最後輸出一個 JSON（放在 ```json 區塊裡），讓我貼回 Noema：',
+      '   - score：答對的題數（或格數）與總數',
+      '   - results：每個有考到的「想練的詞」一筆；senseId 照抄清單，type 是題型，correct 是我第一次有沒有答對。沒考到的詞不要列。',
+    ],
     article: '## 文章',
     rules: '## 規則',
     readingRules: (lang: string, explain: string) => [
@@ -104,7 +125,19 @@ const P = defineMessages({
     count: (n: number) => `- Questions: ${n}`,
     blanks: (n: number) => `- Blanks: ${n}`,
     types: (list: string) => `- Question types: ${list} (mix them)`,
-    words: (list: string) => `- Use these words naturally in the passage: ${list}`,
+    words: '- Use the “Words to practise” below naturally; try to test each of them once.',
+    wordsHead: '## Words to practise (senseId: word)',
+    senseRule: '- Give each question exactly one senseId in senseIds: the listed word its answer tests, copied exactly; use an empty array [] if it tests none of them.',
+    clozeSenseRule: '- Prefer blanking the listed words; senseIds lists the ones that really are blanks, copied exactly.',
+    chatHead: '## How to run it',
+    chatRules: (kind: ReadingKind, explain: string) => [
+      kind === 'building' ? '1. One item at a time: give the situation and the chunks in scrambled order, then wait for my answer.' : kind === 'cloze' ? '1. Show the passage with numbered blanks and a shuffled word bank, then wait for all my answers.' : '1. Show the passage and all the questions (numbered), then wait for all my answers.',
+      '2. Give no answers or hints before I answer. Only ask what has one reasonable answer; count skipped questions as wrong.',
+      `3. Then mark each answer with a brief explanation in${explain}. Misspellings and wrong word forms count as wrong. Follow-up chat never changes the result of my first answer.`,
+      '4. After marking, output one JSON object (inside a ```json block) for me to paste into Noema:',
+      '   - score: how many questions (or blanks) I got right, and the total',
+      '   - results: one entry per listed word that was tested; copy senseId from the list, type is the question type, correct is whether my first answer was right. Leave out words that were not tested.',
+    ],
     article: '## Passage',
     rules: '## Rules',
     readingRules: (lang: string, explain: string) => [
@@ -145,6 +178,18 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
   const lang = nameOf(o.lang)
   const system = nameOf(o.systemLang)
   const explain = t.explain(o.lang === o.systemLang ? lang : system)
+  // 用既有文章出題時不指定詞
+  const words = o.passage && o.kind !== 'building' ? [] : (o.words ?? [])
+  const wordList = words.length ? ['', t.wordsHead, ...words.map((w) => `- ${w.senseId}: ${w.text}`)] : []
+  const chat = o.answerIn === 'ai'
+  const chatRules = [
+    '',
+    t.chatHead,
+    ...t.chatRules(o.kind, explain),
+    '```json',
+    JSON.stringify({ score: { correct: 0, total: o.count }, results: words.length ? [{ senseId: words[0].senseId, type: o.kind === 'reading' ? (o.types?.[0] ?? 'mcq') : o.kind === 'cloze' ? 'fill_in_blank' : 'transform', correct: true }] : [] }, null, 2),
+    '```',
+  ]
   const notes = o.notes?.trim() ? ['', t.notesHead, o.notes.trim()] : []
   if (o.kind === 'building') {
     return [
@@ -154,16 +199,20 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
       t.anyTopic,
       t.anyLevel,
       t.count(o.count),
-      ...(o.words?.length ? [t.words(o.words.join('、'))] : []),
+      ...(words.length ? [t.words] : []),
+      ...wordList,
       ...notes,
+      ...(chat ? chatRules : [
       '',
       t.rules,
       ...t.buildingRules(lang, explain),
+      ...(words.length ? [t.senseRule] : []),
       '',
       t.output,
       '```json',
-      JSON.stringify({ questions: [{ prompt: '…', answer: '… / … / … / …', explanation: '…' }] }, null, 2),
+      JSON.stringify({ questions: [{ prompt: '…', answer: '… / … / … / …', explanation: '…', ...(words.length ? { senseIds: [words[0].senseId] } : {}) }] }, null, 2),
       '```',
+      ]),
     ].join('\n')
   }
   const cloze = o.kind === 'cloze'
@@ -171,10 +220,10 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
   const needTitle = Boolean(o.passage && !o.passage.title?.trim())
   const distractors = cloze && o.distractors ? o.distractors : 0
   const example = cloze
-    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, ...(distractors ? { distractors: ['…', '…'] } : {}), explanation: '…' }
+    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, ...(distractors ? { distractors: ['…', '…'] } : {}), explanation: '…', ...(words.length ? { senseIds: words.slice(0, 2).map((w) => w.senseId) } : {}) }
     : {
         ...(o.passage && !needTitle ? {} : { passage: { title: '…', ...(o.passage ? {} : { body: `… (${t.paragraphs})` }) } }),
-        questions: [{ type: 'mcq', instruction: '…', prompt: '…', options: ['…', '…', '…'], answer: '…', explanation: '…' }],
+        questions: [{ type: 'mcq', instruction: '…', prompt: '…', options: ['…', '…', '…'], answer: '…', explanation: '…', ...(words.length ? { senseIds: [words[0].senseId] } : {}) }],
       }
   return [
     intro(lang, system),
@@ -185,17 +234,23 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
     ...(cloze ? [t.poolRule] : []),
     ...(distractors ? [t.distractors(distractors)] : []),
     ...(!cloze && o.types?.length ? [t.types(o.types.map((ty) => `${ty}（${typeLabels[ty]}）`).join('、'))] : []),
-    ...(o.words?.length && !o.passage ? [t.words(o.words.join('、'))] : []),
+    ...(words.length ? [t.words] : []),
+    ...wordList,
     ...notes,
     ...(o.passage ? ['', t.article, ...(o.passage.title?.trim() ? [`# ${o.passage.title.trim()}`] : []), o.passage.body] : []),
-    '',
-    t.rules,
-    ...(cloze ? t.clozeRules(lang, explain) : t.readingRules(lang, explain)),
-    '',
-    t.output,
-    '```json',
-    JSON.stringify(example, null, 2),
-    '```',
+    ...(chat
+      ? chatRules
+      : [
+          '',
+          t.rules,
+          ...(cloze ? t.clozeRules(lang, explain) : t.readingRules(lang, explain)),
+          ...(words.length ? [cloze ? t.clozeSenseRule : t.senseRule] : []),
+          '',
+          t.output,
+          '```json',
+          JSON.stringify(example, null, 2),
+          '```',
+        ]),
   ].join('\n')
 }
 
@@ -267,6 +322,8 @@ export function buildClozeSet(input: {
   explanation?: string
   /** 誘餌詞：放進詞庫、但哪一格都不對 */
   distractors?: string[]
+  /** 挖成空格的單字（意思） */
+  senseIds?: string[]
   source?: Question['source']
 }): ReadingSetResult {
   const body = input.body.trim()
@@ -288,6 +345,7 @@ export function buildClozeSet(input: {
           prompt: body,
           passageId: passage.id,
           options: clozePool(body, input.distractors),
+          senseIds: [...new Set(input.senseIds ?? [])],
           ...(input.explanation?.trim() ? { explanation: input.explanation.trim() } : {}),
         },
         input.systemLang,
@@ -323,6 +381,7 @@ const replySchema = z.object({
   distractors: z.array(z.string()).optional(),
   questions: z.array(z.unknown()).optional(),
   explanation: z.string().optional(),
+  senseIds: z.array(z.string()).optional().catch(undefined),
 })
 
 function parseRaw(reply: string): { ok: true; value: z.infer<typeof replySchema> } | { ok: false; issues: ValidationIssue[] } {
@@ -338,17 +397,60 @@ function parseRaw(reply: string): { ok: true; value: z.infer<typeof replySchema>
   return parsed.success ? { ok: true, value: parsed.data } : { ok: false, issues: [{ path: '(回答)', message: '格式不對' }] }
 }
 
-/** 解析 AI 回的句子重組題 */
-export function parseBuildingReply(reply: string, o: { lang: string; systemLang: string }) {
+/** AI 回的題目只留 Prompt 裡選定的詞，一題一個；其他的不猜（同一個詞有好幾個意思時分不出來） */
+function linkTargets(questions: unknown[], targetIds: readonly string[] = []): unknown[] {
+  return questions.map((item) => {
+    if (!item || typeof item !== 'object' || Array.isArray(item)) return item
+    const ids = (item as Record<string, unknown>).senseIds
+    return { ...item, senseIds: (Array.isArray(ids) ? ids : []).filter((id) => targetIds.includes(id as string)).slice(0, 1) }
+  })
+}
+
+const resultsSchema = z.object({
+  score: z.object({ correct: z.number().int().min(0), total: z.number().int().min(1) }).refine((s) => s.correct <= s.total).optional().catch(undefined),
+  results: z.array(z.unknown()),
+})
+const resultSchema = z.object({ senseId: z.string().min(1), type: z.enum(QUESTION_TYPES).optional().catch(undefined), correct: z.boolean() })
+
+export interface ChatResults {
+  score?: { correct: number; total: number }
+  results: QuestionResult[]
+  /** 格式不對或卡庫裡沒有的意思，略過幾筆 */
+  skipped: number
+}
+
+/** 解析在 AI 對話裡作答後貼回的結果。克漏字有詞庫、句子重組有詞塊，和 Noema 裡作答一樣算辨認題。 */
+export function parseChatResults(reply: string, o: { kind: ReadingKind; known: (senseId: string) => boolean }): ({ ok: true } & ChatResults) | { ok: false; issues: ValidationIssue[] } {
+  if (!reply.trim()) return { ok: false, issues: [{ path: '(回答)', message: '是空的' }] }
+  let raw: unknown
+  try {
+    raw = JSON.parse(extractJson(reply))
+  } catch (err) {
+    return { ok: false, issues: [{ path: '(回答)', message: `不是合法的 JSON：${(err as Error).message}` }] }
+  }
+  const parsed = resultsSchema.safeParse(raw)
+  if (!parsed.success) return { ok: false, issues: [{ path: 'results', message: '格式不對' }] }
+  const results = parsed.data.results.flatMap((item): QuestionResult[] => {
+    const r = resultSchema.safeParse(item)
+    if (!r.success || !o.known(r.data.senseId)) return []
+    const type = r.data.type ?? 'mcq'
+    const recognised = o.kind !== 'reading' || type === 'mcq' || type === 'multi_select'
+    return [{ question: { type, options: recognised ? ['…'] : undefined, tags: [], senseIds: [r.data.senseId] }, correct: r.data.correct }]
+  })
+  return { ok: true, score: parsed.data.score, results, skipped: parsed.data.results.length - results.length }
+}
+
+/** 解析 AI 回的句子重組題；targetIds 是 Prompt 裡選定的詞 */
+export function parseBuildingReply(reply: string, o: { lang: string; systemLang: string; targetIds?: readonly string[] }) {
   const raw = parseRaw(reply)
   if (!raw.ok) return raw
-  return buildBuildingSet({ ...o, items: raw.value.questions ?? [], source: 'ai' })
+  return buildBuildingSet({ ...o, items: linkTargets(raw.value.questions ?? [], o.targetIds), source: 'ai' })
 }
 
 /** 解析 AI 回的閱讀測驗或克漏字；用既有文章時沿用那篇 */
 export function parseReadingReply(
   reply: string,
-  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage | { title?: string; body: string } },
+  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage | { title?: string; body: string }; targetIds?: readonly string[] },
 ): ReadingSetResult {
   const raw = parseRaw(reply)
   if (!raw.ok) return raw
@@ -362,6 +464,7 @@ export function parseReadingReply(
       body: r.passage.body,
       explanation: r.explanation,
       distractors: r.distractors,
+      senseIds: r.senseIds?.filter((id) => o.targetIds?.includes(id)),
       source: 'ai',
     })
   }
@@ -375,5 +478,5 @@ export function parseReadingReply(
           ? { title: r.passage.title ?? '', body: r.passage.body }
           : undefined
   if (!passage) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
-  return buildReadingSet({ lang: o.lang, systemLang: o.systemLang, passage, questions: r.questions ?? [], source: 'ai' })
+  return buildReadingSet({ lang: o.lang, systemLang: o.systemLang, passage, questions: linkTargets(r.questions ?? [], o.targetIds), source: 'ai' })
 }

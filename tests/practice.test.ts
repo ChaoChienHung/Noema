@@ -81,7 +81,7 @@ describe('buildQueue（SM-2 單題混合流與 Passage 排除）', () => {
 
     const queue = buildQueue(graph, progress, ['en'], 'zh-Hant', '2026-12-14')
     expect(queue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.mcq', 'q.blank'])
-    expect(queue.dueItems.map(reviewItemId)).toEqual(['sen.en.apple', 'q.mcq', 'q.blank'])
+    expect(queue.dueItems.map(reviewItemId)).toEqual(['q.blank', 'q.mcq', 'sen.en.apple'])
     expect(queue.dueByFilter.sense.map(reviewItemId)).toEqual(['sen.en.apple'])
     expect(queue.dueByFilter.mcq.map(reviewItemId)).toEqual(['q.mcq'])
     expect(queue.dueByFilter.fill_in_blank.map(reviewItemId)).toEqual(['q.blank'])

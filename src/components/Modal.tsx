@@ -66,7 +66,8 @@ export function Modal({
       ref={ref}
       className={className ? `modal ${className}` : 'modal'}
       aria-label={title}
-      onClose={onClose}
+      // React 會把裡面那層視窗的 close 傳上來：只處理自己的，免得關裡面的連外面一起關
+      onClose={(e) => e.target === e.currentTarget && onClose()}
       // 點背景（dialog 本身，不是裡面的內容）關閉
       onClick={(e) => e.target === e.currentTarget && onClose()}
     >

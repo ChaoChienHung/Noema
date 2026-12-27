@@ -47,6 +47,8 @@ interface Props {
   busy?: boolean
   /** 對完答案後放在回饋裡的東西（例：AI 解析、出類似題的按鈕）；userAnswer 是作答寫成一行 */
   coach?: (outcome: { correct: boolean; userAnswer: string }) => React.ReactNode
+  /** 對完答案後的一行說明（例：更新了哪些單字卡）；有給就先佔好位置 */
+  note?: string
 }
 
 /** 正在打字時不攔截快捷鍵。 */
@@ -58,7 +60,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 一題練習：選擇（點了就對答案，1–4 鍵可選）、填空與改寫（Enter 檢查）。
  * 對答案後顯示回饋與解析，再按 Enter 或「繼續」。
  */
-export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach }: Props) {
+export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note }: Props) {
   const m = useMessages(M)
   const [chosen, setChosen] = useState<string>()
   const [values, setValues] = useState<string[]>([])
@@ -255,6 +257,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach }: Prop
           </p>
         )}
         {exercise.explanation && <p className="muted">{exercise.explanation}</p>}
+        {note !== undefined && <p className="muted small">{(live && note) || '\u00a0'}</p>}
         {coach &&
           (live ? (
             coach({ correct, userAnswer })

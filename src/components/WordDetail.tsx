@@ -10,6 +10,7 @@ import type { SenseMerge } from '../../shared/mergeSenses.ts'
 import type { Lexeme, ReviewState } from '../../shared/model.ts'
 import { CARD_STATE_LABELS, progressMap, senseKey, wordCardSummary } from '../cardStatus.ts'
 import { CardStatusControl } from './CardStatusControl.tsx'
+import { RelatedQuestions } from './RelatedQuestions.tsx'
 import { senseCardState } from '../../shared/cardState.ts'
 import { api, ApiError, type PackChanged } from '../api.ts'
 import { circled, RELATION_LABELS, senseGloss, senseMark, senseTitle } from '../senseLabel.ts'
@@ -795,6 +796,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       {showPreviewLock && missing.length > 0 && (
         <p><span className="state-chip locked">{m.locked}</span>{' '}<MissingBadge missing={missing} settings={settings} /></p>
       )}
+      {card && onChange && !compact && !locked && <RelatedQuestions graph={graph} senseId={sense.id} form={lexeme.form} settings={settings} onChange={onChange} />}
       {card && onChange && !compact && (
         <CardStatusControl
           item={{ itemType: 'sense', itemId: sense.id }}

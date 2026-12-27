@@ -4,7 +4,8 @@ import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, type ReviewState } from '../shared/model.ts'
 import { senseCardState } from '../shared/cardState.ts'
 import { setArchived } from '../shared/srs.ts'
-import { buildQueue } from '../src/reviewQueue.ts'
+import { linkedReviews } from '../shared/practiceFeedback.ts'
+import { buildQueue, reviewItemId } from '../src/reviewQueue.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 const TODAY = '2026-12-16'
@@ -52,6 +53,20 @@ describe('同詞錯開', () => {
   it('今天已經複習過其中一個意思，其他意思延到明天', () => {
     const progress = [state('s.surface.1', '2026-12-17', '2026-12-16T03:00:00'), state('s.surface.2', '2026-12-15'), state('s.calm', '2026-12-16')]
     expect(dueIds(progress)).toEqual(['s.calm'])
+  })
+})
+
+describe('題目優先', () => {
+  it('題目排在單字卡前面，連到今天到期的卡的最先；答對後那張卡不再出現', () => {
+    const g = graph()
+    const q = (id: string, senseIds: string[]) => ({ id, type: 'fill_in_blank' as const, lang: 'en', prompt: 'It is {{x}}.', senseIds, source: 'manual' as const, tags: [] })
+    const withQuestions = new ContentGraph({ ...g.content, questions: [q('q.free', []), q('q.calm', ['s.calm'])] })
+    const now = new Date(2026, 11, 16, 12)
+    const progress = [state('s.calm', TODAY), state('s.surface.1', TODAY)]
+    const due = (p: ReviewState[]) => buildQueue(withQuestions, p, ['en'], 'zh-Hant', TODAY).dueItems.map(reviewItemId)
+    expect(due(progress)).toEqual(['q.calm', 'q.free', 's.surface.1', 's.calm'])
+    const linked = linkedReviews(q('q.calm', ['s.calm']), 3, progress, now)
+    expect(due([progress[1], ...linked])).not.toContain('s.calm')
   })
 })
 

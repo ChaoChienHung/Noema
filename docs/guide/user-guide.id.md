@@ -48,6 +48,8 @@ Noema memakai FSRS-5 dengan target retensi 90% dan interval maksimum 180 hari. N
 
 Di pengaturan, tanggal dasar ulasan berikutnya dapat memakai **tanggal terjadwal** (default; bila terlambat dihitung dari tanggal semula, minimal besok) atau **tanggal ulasan sebenarnya** (dihitung dari hari ini). Setiap penilaian dicatat di Vault. Statistik menampilkan jumlah ulasan, kartu baru, hari berturut-turut, tingkat ingatan, peta 12 minggu, dan riwayat tujuh hari.
 
+Soal yang jatuh tempo muncul sebelum kartu kata. Jawaban soal juga memperbarui kata yang ditautkan: jawaban yang ditulis sendiri dihitung “Ingat”, pilihan dihitung “Sulit”, dan jawaban salah dihitung “Lupa”. Sebelum jatuh tempo, jawaban benar tidak mengubah penguasaan; jawaban salah memajukan ulasan berikutnya. Penguasaan berbicara tidak terikat aturan ini. Di kartu, gunakan “Latih soal terkait”. Latihan membaca instan dapat dijawab di Noema atau di obrolan AI; hanya kata yang dipilih yang diperbarui.
+
 ## 4. Koleksi kartu dan pengeditan
 
 Cari kata, definisi, dan tag; saring bahasa, status, penguasaan, dan urutan. Beralih antara kisi kartu dan daftar. Pilih satu kata untuk memilih semua makna yang ditampilkan, atau pilih makna dengan nomor ①②③; gunakan bilah tindakan untuk memulai ulasan atau mengarsipkan sekaligus.

@@ -74,6 +74,9 @@ export interface VaultSnapshot {
   practiceSessions: PracticeSession[]
 }
 
+/** 評分的結果；題目另外帶著一起更新的單字進度 */
+export type ReviewResult = ReviewState & { linked?: ReviewState[] }
+
 export const api = {
   loadVault: () => request<VaultSnapshot>('/api/vault'),
   loadReviewLog: () => request<ReviewLogEntry[]>('/api/review-log'),
@@ -191,7 +194,7 @@ export const api = {
 
   review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor,
     guard?: { at: string; previous: string | null }) =>
-    request<ReviewState>('/api/review', {
+    request<ReviewResult>('/api/review', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ itemType, itemId, grade, anchor, guard }),
       signal: guard ? AbortSignal.timeout(15000) : undefined,

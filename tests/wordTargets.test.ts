@@ -27,7 +27,10 @@ describe('出題想用到的詞', () => {
     for (let i = 0; i < 4; i++) beta = review(beta, item('beta'), 3, new Date(now.getTime() + i * 30 * 864e5))
     const gamma = review(startState(item('gamma'), now), item('gamma'), 1, now)
     const delta = { ...review(undefined, item('delta'), 1, now), archived: true as const }
-    const order = weakWordTargets(graph, [beta, gamma, delta], 'en', { systemLang: 'en' } as never).map((w) => w.form)
+    const order = weakWordTargets(graph, [beta, gamma, delta], 'en', { systemLang: 'en' } as never, '2026-12-20').map((w) => w.form)
     expect(order).toEqual(['gamma', 'beta', 'alpha', 'delta'])
+    // 還沒到期的往後排，即使比較不熟
+    const early = weakWordTargets(graph, [{ ...beta, dueDate: '2026-12-19' }, gamma, delta], 'en', { systemLang: 'en' } as never, '2026-12-19')
+    expect(early.map((w) => [w.form, w.waiting]).slice(0, 2)).toEqual([['beta', false], ['gamma', true]])
   })
 })

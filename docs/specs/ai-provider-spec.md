@@ -103,12 +103,17 @@ interface LearningTaskRequest {
 - **對話（`buildDialoguePrompt`，多輪）**：Prompt 一開始就講好主題（選填，預設自由對話）、情境（選填）與想練的詞（卡庫裡的詞依說的熟練度由低到高排、可多選，附 senseId 與釋義；也可以自己輸入卡庫沒有的詞），要 LLM 一次只說一輪、等使用者回覆。
 - **翻譯（`buildTranslationPrompt`）**：來源與目標語言自己選（可對調，不限系統語言翻學習語言）；給原文就一句一句翻，沒給就由 LLM 依主題出題。
 - **結束時的回饋**：使用者說「結束」時，LLM 只輸出 JSON：`summary`、`level?`（`cefr`：A1–C2，可加 +／-；`why`：一句理由。依這次表現粗估的 CEFR 程度，只在預覽顯示、不寫進進度，格式不對就略過）、`corrections[]`（`original`、`better`、`why`）、`words[]`（`form`、`lang`、`senseId?`、`skill`：`reading`／`speaking`、`verdict`：`mastered`／`shaky`／`misused`／`unknown`、`note`、`better`）。對話裡自己說出來的是說、看懂對方的是讀；翻譯時目標語言的詞是說、來源語言的是讀。
-- **貼回與套用**：解析（格式不對的詞略過並回報）→ 對到卡庫（照抄的 senseId 優先，否則同語言同拼法的所有意思，可選）→ 預覽、勾選 → `POST /api/practice/apply`。讀＝一次複習評分（熟練＝記得、不穩＝困難、用錯／不知道＝忘了），說＝說的熟練度（+1／不變／−1／歸 0）；同一張卡取最差的判斷；封存或沒開始的卡照樣更新但維持封存。卡庫沒有的詞可以一鍵送進「AI 新增卡片」（預先填好這些詞）。回饋原文存成 `PracticeSession`。
+- **貼回與套用**：解析（格式不對的詞略過並回報）→ 對到卡庫（照抄的 senseId 優先，否則同語言同拼法的所有意思，可選）→ 預覽、勾選 → `POST /api/practice/apply`。讀＝一次複習評分（熟練＝記得、不穩＝困難、用錯／不知道＝忘了），說＝說的熟練度（+1／不變／−1／歸 0）；同一張卡取最差的判斷；讀的部分還沒到下次複習日時只有忘了會更新；封存或沒開始的卡照樣更新但維持封存。卡庫沒有的詞可以一鍵送進「AI 新增卡片」（預先填好這些詞）。回饋原文存成 `PracticeSession`。
 - `POST /api/ai/practice-review`（舊的單次審核）保留給之後的 LLM API 軌，畫面目前不用。
 
 ## 閱讀出題（閱讀測驗／克漏字／句子重組，已實作）
 
 閱讀頁的即時練習與新增練習題共用 `shared/readingBridge.ts`：`buildReadingPrompt`（模式、語言、其他要求、題數或空格數、題型、克漏字的誘餌詞數；有素材時照素材出題，素材沒有標題就請 LLM 取一個）→ 貼回 `parseReadingReply`／`parseBuildingReply` → `buildReadingSet`／`buildClozeSet`／`buildBuildingSet` 組成文章＋題目，寫入仍走交換格式匯入。即時練習先作答、交卷後列出題目，使用者勾選要存哪些（預設全選；文章跟著第一次存的題目一起存，之後還可以再存其他題；不存就直接離開，成績也不記），見下一節的「答完再選要存哪些」；新增練習題的「AI 生成」是表單上方的膠囊按鈕，把 AI 的回答填進表單，使用者檢查後再作答或儲存；標題與文章都可以留空。LLM API 與 Local LLM 兩軌之後接同一組 Prompt 與解析。
+
+選好的「想用到的詞」連同 senseId 寫進 Prompt；解析時只留選定的 senseId、一題最多一個（克漏字是一組），沒選的詞不連，因為同一個詞有好幾個意思時分不出來。用既有素材出題時不指定詞。即時練習有兩種 Prompt（`answerIn`，作者 2026-12-27）：
+
+- **在 Noema 作答**（`noema`，預設）：AI 只回題目，貼回後在 Noema 作答，交卷時自動更新連到的單字。
+- **在 AI 作答**（`ai`）：AI 在對話裡出題、等使用者作答、批改，最後輸出 `score` 與 `results[]`（`senseId`、`type`、`correct`）。貼回後由 `parseChatResults` 解析，略過卡庫沒有的詞與格式不對的，再用同一套 `questionChanges` 更新單字，並存一筆 `PracticeSession`（`reviewSource: 'bridge'`，`prompt` 欄記模式）。題目本身不存。
 
 單字卡的 Prompt 明確規定原文定義 `originalDefinition` 一定用卡片語言、不可以用其他語言（非英文卡會點名英文；作者回報印尼文卡出現英文，2026-12-26）。規則只有一份：`shared/cardBridge.ts` 的 `originalDefinitionRule`。解析時不檢查語言。
 

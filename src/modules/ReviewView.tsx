@@ -4,6 +4,7 @@ import type { ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { GRADE_BUTTONS, GRADE_LABELS, MAX_MASTERY_LEVEL, masteryOf, review, toDateString, type Grade } from '../../shared/srs.ts'
+import { linkedReviews } from '../../shared/practiceFeedback.ts'
 import { CORRECT_GRADE, WRONG_GRADE, questionExercise, symbolExercise } from '../../shared/exercise.ts'
 import type { SubmitReview } from '../reviewWrites.ts'
 import { SenseGroup } from '../components/WordDetail.tsx'
@@ -30,6 +31,8 @@ const M = defineMessages({
     graduate: (label: ReactNode) => <>{label} 已熟練了！</>,
     graduateHint: '已熟練的卡照樣留在複習裡，大約每半年出現一次。不想再複習可以在「卡庫」封存（字母與題目在「擴充」）。',
     gotIt: '知道了',
+    linkedUpdated: (forms: string) => `已一起更新單字卡：${forms}`,
+    linkedWaiting: '連到的單字還沒到期，答對不更新。',
     types: '題型',
     today: '今天',
     progress: (done: number, left: number) => `今天已複習 ${done} 題，還有 ${left} 題`,
@@ -68,6 +71,8 @@ const M = defineMessages({
     graduate: (label: ReactNode) => <>{label} is mastered!</>,
     graduateHint: 'Mastered cards stay in review and come back about every six months. To stop reviewing one, archive it in Library (letters and questions in Explore).',
     gotIt: 'Got it',
+    linkedUpdated: (forms: string) => `Word cards updated too: ${forms}`,
+    linkedWaiting: 'The linked words are not due yet, so a correct answer leaves them unchanged.',
     types: 'Types',
     today: 'Today',
     progress: (done: number, left: number) => `${done} reviewed today, ${left} to go`,
@@ -101,7 +106,7 @@ const M = defineMessages({
   id: {
     filters: { all: 'Semua', sense: 'Kartu kata', mcq: 'Pilihan ganda', multi_select: 'Pilih semua jawaban', fill_in_blank: 'Isi bagian kosong', transform: 'Tulis ulang', symbol: 'Huruf' },
     days: (n: number) => `${n} hari`, months: (n: number) => `${n} bulan`, years: (n: string) => `${n} tahun`,
-    graduate: (label: ReactNode) => <>{label} sudah dikuasai!</>, graduateHint: 'Kartu yang dikuasai tetap muncul dalam ulasan sekitar setiap enam bulan. Arsipkan kartu jika tidak ingin mengulasnya lagi.', gotIt: 'Mengerti', types: 'Jenis', today: 'Hari ini',
+    graduate: (label: ReactNode) => <>{label} sudah dikuasai!</>, linkedUpdated: (forms: string) => `Kartu kata ikut diperbarui: ${forms}`, linkedWaiting: 'Kata terkait belum jatuh tempo, jadi jawaban benar tidak mengubahnya.', graduateHint: 'Kartu yang dikuasai tetap muncul dalam ulasan sekitar setiap enam bulan. Arsipkan kartu jika tidak ingin mengulasnya lagi.', gotIt: 'Mengerti', types: 'Jenis', today: 'Hari ini',
     progress: (done: number, left: number) => `${done} diulas hari ini, ${left} tersisa`, due: 'Jatuh tempo', reviewing: 'Sedang diulas', mastered: 'Dikuasai', buried: (n: number) => `Satu kartu per kata per hari; ${n} ditunda hingga besok.`,
     allDone: (what: string | undefined) => `${what ?? 'Ulasan'} hari ini selesai`, total: (n: number, cards: boolean) => `${n} ${cards ? 'kartu' : 'item'}. Sampai besok.`, showAllDue: (n: number) => `Tampilkan semua jenis (${n} lagi jatuh tempo)`,
     allLocked: (n: number) => `${n} kartu ulasan terkunci`, allLockedHint: (lang: string) => `Belum ada definisi dalam ${lang}. Tambahkan definisi, atau kembalikan bahasa sistem, untuk melanjutkan progres sebelumnya.`,
@@ -113,7 +118,7 @@ const M = defineMessages({
   ko: {
     filters: { all: '전체', sense: '단어 카드', mcq: '객관식', multi_select: '복수 선택', fill_in_blank: '빈칸 채우기', transform: '문장 바꾸기', symbol: '문자' },
     days: (n: number) => `${n}일`, months: (n: number) => `${n}개월`, years: (n: string) => `${n}년`,
-    graduate: (label: ReactNode) => <>{label} 숙달 완료!</>, graduateHint: '숙달된 카드도 약 6개월마다 복습에 나타납니다. 더 이상 복습하지 않으려면 카드를 보관하세요.', gotIt: '확인', types: '유형', today: '오늘',
+    graduate: (label: ReactNode) => <>{label} 숙달 완료!</>, linkedUpdated: (forms: string) => `단어 카드도 갱신됨: ${forms}`, linkedWaiting: '연결된 단어의 복습일이 아직 되지 않아 정답이어도 바뀌지 않습니다.', graduateHint: '숙달된 카드도 약 6개월마다 복습에 나타납니다. 더 이상 복습하지 않으려면 카드를 보관하세요.', gotIt: '확인', types: '유형', today: '오늘',
     progress: (done: number, left: number) => `오늘 ${done}개 복습, ${left}개 남음`, due: '복습 예정', reviewing: '복습 중', mastered: '숙달', buried: (n: number) => `단어당 하루 한 카드만 표시합니다. ${n}개는 내일로 미뤘습니다.`,
     allDone: (what: string | undefined) => `오늘의 ${what ?? '복습'} 완료`, total: (n: number, cards: boolean) => `${cards ? '카드' : '항목'} ${n}개. 내일 다시 만나요.`, showAllDue: (n: number) => `모든 유형 보기 (복습 예정 ${n}개)`,
     allLocked: (n: number) => `복습 중인 카드 ${n}장이 잠겨 있습니다`, allLockedHint: (lang: string) => `아직 ${lang} 정의가 없습니다. 정의를 추가하거나 시스템 언어를 되돌리면 이전 진도부터 이어집니다.`,
@@ -177,6 +182,8 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   /** 練習題按「檢查」後鎖定在畫面上看解析，同時立刻同步進度；按繼續才解除 */
   const [pinned, setPinned] = useState<ReviewItem>()
   const [pinnedVariant, setPinnedVariant] = useState(0)
+  /** 這一題更新了哪些單字卡（顯示在回饋裡） */
+  const [linkedNote, setLinkedNote] = useState('')
 
   const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords, lockedWords } = queue
   // 題型篩選（多選）：只列有題目的題型；沒存是全部題型
@@ -417,9 +424,15 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
             onAnswered={(correct) => {
               setPinnedVariant(previousReps)
               setPinned(current)
-              noteMastered(submitReview(item, previous, correct ? CORRECT_GRADE : WRONG_GRADE, settings.reviewAnchor))
+              const grade = correct ? CORRECT_GRADE : WRONG_GRADE
+              const question = current.kind === 'question' ? current.question : undefined
+              const saved = submitReview(item, previous, grade, settings.reviewAnchor, question && ((now) => linkedReviews(question, grade, progress, now, settings.reviewAnchor)))
+              const forms = (saved.linked ?? []).flatMap((s) => graph.word(s.itemId)?.lexeme.form ?? [])
+              setLinkedNote(forms.length ? m.linkedUpdated(forms.join('、')) : m.linkedWaiting)
+              noteMastered(saved)
             }}
             onNext={() => setPinned(undefined)}
+            note={current.kind === 'question' && current.question.senseIds.length ? linkedNote : undefined}
             coach={
               current.kind === 'question'
                 ? ({ correct, userAnswer }) => (

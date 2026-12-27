@@ -20,14 +20,14 @@ import {
   toProgressFile,
   type Resolution,
 } from '../shared/exchange.ts'
-import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, review, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
+import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, reviewIfDue, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema, type ContentData } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { buildExplainPrompt, buildSimilarPrompt, explainRequestSchema, parseExplainReply, parseSimilarReply, similarRequestSchema } from '../shared/questionCoach.ts'
-import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
+import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, linkedReviews, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { deleteQuestions } from '../shared/deleteQuestion.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
@@ -766,6 +766,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     }
   })
 
+  /** 評分一次。題目會一起更新它連到的單字（同一次寫入），改到的放在 linked；還沒到期又答對的不更新。 */
   app.post('/api/review', async (c) => {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: t(c).badRequest }, 400)
@@ -777,22 +778,32 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const key = reviewKey(item)
       const previous = progress.find((s) => reviewKey(s) === key)
       const { guard } = body.data
+      const question = itemType === 'question' ? (await vault.loadContent()).questions.find((q) => q.id === itemId) : undefined
       // 同一筆已寫入但回應遺失時，重送只回傳已存結果。
-      if (guard && previous?.lastReviewedAt === guard.at) return c.json(previous)
+      if (guard && previous?.lastReviewedAt === guard.at) {
+        const linked = progress.filter((s) => s.itemType === 'sense' && s.lastReviewedAt === guard.at && question?.senseIds.includes(s.itemId))
+        return c.json({ ...previous, ...(linked.length ? { linked } : {}) })
+      }
       if (guard && (previous?.lastReviewedAt ?? null) !== guard.previous) {
         return c.json({ error: t(c).staleReview }, 409)
       }
       const now = guard ? new Date(guard.at) : new Date()
       const history = await vault.loadReviewLog()
-      const next = review(previous, item, grade, now, anchor)
-      await vault.saveProgress([...progress.filter((s) => reviewKey(s) !== key), next])
+      const next = reviewIfDue(previous, item, grade, now, anchor)
+      const linked = question ? linkedReviews(question, grade, progress, now, anchor) : []
+      const changed = [...(next ? [next] : []), ...linked]
+      const changedKeys = new Set(changed.map(reviewKey))
+      if (changed.length) await vault.saveProgress([...progress.filter((s) => !changedKeys.has(reviewKey(s))), ...changed])
+      const result = { ...(next ?? previous!), ...(linked.length ? { linked } : {}) }
+      // 複習紀錄只記有改到排程的評分
+      if (!next) return c.json(result)
       try {
         await vault.appendReviewLog({ date: toDateString(now), itemType, itemId, grade, firstReview: !previous?.lastReviewedAt && !history.some((entry) => entry.itemType === itemType && entry.itemId === itemId) })
       } catch (err) {
         await vault.saveProgress(progress)
         throw err
       }
-      return c.json(next)
+      return c.json(result)
     })
   })
 

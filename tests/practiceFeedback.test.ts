@@ -3,7 +3,7 @@ import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, type ReviewState } from '../shared/model.ts'
 import { buildDialoguePrompt, buildTranslationPrompt } from '../shared/practiceBridge.ts'
-import { applyPracticeChanges, nextSpeaking, parsePracticeFeedback, planFeedback, readingChanges } from '../shared/practiceFeedback.ts'
+import { applyPracticeChanges, blankSenseResults, linkedReviews, nextSpeaking, parsePracticeFeedback, planFeedback, questionChanges } from '../shared/practiceFeedback.ts'
 import { masteryOf, review } from '../shared/srs.ts'
 
 function graph() {
@@ -112,9 +112,10 @@ describe('實戰回饋', () => {
 
 describe('閱讀題的作答結果回饋到卡', () => {
   it('答對算記得、答錯算忘了；同一張卡在好幾題時取最差的那次', () => {
-    const changes = readingChanges([
-      { senseIds: ['s.a', 's.b'], correct: true },
-      { senseIds: ['s.b'], correct: false },
+    const typed = (senseIds: string[]) => ({ type: 'fill_in_blank' as const, tags: [], senseIds })
+    const changes = questionChanges([
+      { question: typed(['s.a', 's.b']), correct: true },
+      { question: typed(['s.b']), correct: false },
     ])
     expect(changes).toEqual([
       { senseId: 's.a', skill: 'reading', verdict: 'mastered' },
@@ -130,6 +131,39 @@ describe('閱讀題的作答結果回饋到卡', () => {
     // 沒有進度的卡回饋後仍是封存（不會自己跑進複習）
     expect(changed.every((s) => s.archived)).toBe(true)
     expect(changed.map((s) => s.itemId).sort()).toEqual(['s.a', 's.b'])
+  })
+})
+
+describe('題目更新單字', () => {
+  const now = new Date(2026, 11, 27, 12)
+  const question = (extra: object) => ({ type: 'fill_in_blank' as const, tags: [] as string[], senseIds: ['s.a'], ...extra })
+  const state = (dueDate: string): ReviewState => ({ itemType: 'sense', itemId: 's.a', stability: 30, difficulty: 5, intervalDays: 30, reps: 5, dueDate, lastReviewedAt: new Date(2026, 10, 27, 12).toISOString() })
+
+  it('到期：自己寫出來算記得；選項、詞庫、詞塊只算困難；答錯算忘了', () => {
+    const days = (q: object, grade: 1 | 3) => linkedReviews(question(q), grade, [state('2026-12-27')], now)[0].intervalDays
+    expect(days({}, 3)).toBe(90)
+    expect(days({ type: 'mcq', options: ['a', 'b'] }, 3)).toBe(44)
+    expect(days({ options: ['a', 'b'] }, 3)).toBe(44)
+    expect(days({ type: 'transform', tags: ['sentence-building'] }, 3)).toBe(44)
+    expect(days({}, 1)).toBe(4)
+  })
+
+  it('還沒到期：答對不更新；答錯只會把下次複習提前', () => {
+    expect(linkedReviews(question({}), 3, [state('2026-12-30')], now)).toEqual([])
+    expect(linkedReviews(question({}), 1, [state('2027-01-20')], now)[0].dueDate).toBe('2026-12-31')
+    expect(linkedReviews(question({}), 1, [state('2026-12-28')], now)[0].dueDate).toBe('2026-12-28')
+  })
+
+  it('連到好幾個意思時一起算；封存的卡更新熟練度但維持封存', () => {
+    const changed = linkedReviews(question({ senseIds: ['s.a', 's.b'] }), 1, [{ ...state('2026-12-27'), archived: true }], now)
+    expect(changed.map((s) => [s.itemId, s.archived, s.reps])).toEqual([['s.a', true, 6], ['s.b', true, 1]])
+  })
+
+  it('克漏字：每個詞只看自己的格子；對不到格子的詞整題全對才算', () => {
+    const senses = [{ senseId: 's.bake', form: 'bake' }, { senseId: 's.go', form: 'go' }]
+    expect(blankSenseResults(senses, [['baking'], ['went']], [true, false])).toEqual([{ senseId: 's.bake', correct: true }])
+    expect(blankSenseResults(senses, [['baking'], ['went']], [false, true])).toEqual([{ senseId: 's.bake', correct: false }])
+    expect(blankSenseResults(senses, [['baking'], ['went']], [true, true])).toHaveLength(2)
   })
 })
 

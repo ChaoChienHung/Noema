@@ -2,15 +2,17 @@
  * 實戰練習結束時 LLM 回的回饋（feedback）：schema、解析、對到卡庫的詞，以及怎麼改熟練度。
  * 對話與翻譯共用同一份；Prompt 在 shared/practiceBridge.ts。
  *
- * - 讀（reading）：原本的熟練度（FSRS）。判斷換成一次複習評分：熟練＝記得、不穩＝困難、用錯／不知道＝忘了。
+ * - 讀（reading）：原本的熟練度（FSRS）。判斷換成一次複習評分：熟練＝記得、不穩＝困難、用錯／不知道＝忘了；
+ *   還沒到下次複習日時，只有忘了會更新（srs.ts 的 reviewIfDue）。
  * - 說（speaking）：ReviewState.speaking（1–6，沒有＝0），只是標記：熟練 +1、不穩不變、用錯 −1、不知道歸 0。
  * - 封存或還沒開始的卡照樣更新，但維持封存（不因為練習就進複習）。
  */
 import { z } from 'zod'
 import type { ContentGraph } from './graph.ts'
-import type { ReviewState } from './model.ts'
+import { SENTENCE_BUILDING_TAG } from './exercise.ts'
+import type { Question, ReviewState } from './model.ts'
 import { extractJson } from './questionBridge.ts'
-import { review, startState, type Grade } from './srs.ts'
+import { reviewIfDue, startState, type Grade, type ReviewAnchor } from './srs.ts'
 
 export const PRACTICE_SKILLS = ['reading', 'speaking'] as const
 export type PracticeSkill = (typeof PRACTICE_SKILLS)[number]
@@ -140,7 +142,7 @@ const severity: Readonly<Record<Verdict, number>> = { mastered: 0, shaky: 1, mis
  * 套用到進度：同一個意思、同一種能力出現好幾次時取最差的判斷（一次練習只算一次）。
  * 回傳改過的進度（只有有變動的那些）。
  */
-export function applyPracticeChanges(progress: readonly ReviewState[], changes: readonly PracticeChange[], now: Date = new Date()): ReviewState[] {
+export function applyPracticeChanges(progress: readonly ReviewState[], changes: readonly PracticeChange[], now: Date = new Date(), anchor: ReviewAnchor = 'scheduled'): ReviewState[] {
   const worst = new Map<string, PracticeChange>()
   for (const c of changes) {
     const key = `${c.senseId}\n${c.skill}`
@@ -155,7 +157,9 @@ export function applyPracticeChanges(progress: readonly ReviewState[], changes: 
     const keepArchived = !prev || prev.archived
     let next: ReviewState
     if (c.skill === 'reading') {
-      next = review(prev, item, READING_GRADE[c.verdict], now)
+      const reviewed = reviewIfDue(prev, item, READING_GRADE[c.verdict], now, anchor)
+      if (!reviewed) continue
+      next = reviewed
     } else {
       const level = nextSpeaking(prev?.speaking ?? 0, c.verdict)
       const { speaking: _s, ...base } = prev ?? startState(item, now)
@@ -167,13 +171,56 @@ export function applyPracticeChanges(progress: readonly ReviewState[], changes: 
   return [...changed.values()]
 }
 
+/** 題目的作答結果；senses 有值時用它逐個意思記對錯（克漏字），沒有就整題的對錯套用到 senseIds */
+export interface QuestionResult {
+  question: Pick<Question, 'type' | 'options' | 'tags' | 'senseIds'>
+  correct: boolean
+  senses?: readonly { senseId: string; correct: boolean }[]
+}
+
 /**
- * 閱讀題（閱讀測驗、克漏字、句子重組）的作答結果回饋到題目連到的卡（作者 2026-12-19 決定）：
- * 閱讀題本身不另外記熟練度，答對的題目連到的意思算「記得」、答錯算「忘了」，更新那些卡的熟練度（閱讀）。
- * 同一個意思出現在好幾題時，由 applyPracticeChanges 取最差的那次。
+ * 題目的對錯換成對單字的判斷（作者 2026-12-27）：答錯＝忘了；自己寫出來＝記得；
+ * 從選項、詞庫或詞塊裡挑的可能是猜對或刪去法，只算困難。
  */
-export function readingChanges(results: readonly { senseIds: readonly string[]; correct: boolean }[]): PracticeChange[] {
+export function questionVerdict(question: QuestionResult['question'], correct: boolean): Verdict {
+  if (!correct) return 'misused'
+  return question.options?.length || question.tags.includes(SENTENCE_BUILDING_TAG) ? 'shaky' : 'mastered'
+}
+
+/** 作答結果回饋到題目連到的卡。同一個意思出現在好幾題時，由 applyPracticeChanges 取最差的那次。 */
+export function questionChanges(results: readonly QuestionResult[]): PracticeChange[] {
   return results.flatMap((r) =>
-    r.senseIds.map((senseId): PracticeChange => ({ senseId, skill: 'reading', verdict: r.correct ? 'mastered' : 'misused' })),
+    (r.senses ?? r.question.senseIds.map((senseId) => ({ senseId, correct: r.correct }))).map(
+      (s): PracticeChange => ({ senseId: s.senseId, skill: 'reading', verdict: questionVerdict(r.question, s.correct) }),
+    ),
   )
+}
+
+/** 單題作答（評分 1＝答錯，其他＝答對）要一起更新的單字進度；前端試算與伺服器寫入共用。 */
+export function linkedReviews(
+  question: QuestionResult['question'],
+  grade: Grade,
+  progress: readonly ReviewState[],
+  now: Date = new Date(),
+  anchor: ReviewAnchor = 'scheduled',
+): ReviewState[] {
+  return applyPracticeChanges(progress, questionChanges([{ question, correct: grade > 1 }]), now, anchor)
+}
+
+/**
+ * 有好幾格的填空（克漏字）：每個意思只看答案是那個詞的格子，不讓一格答錯連累其他詞。
+ * 用詞形對格子（只在題目的 senseIds 裡找，不會猜成別的意思）；對不到格子的意思，整題全對才算答對，否則不算。
+ */
+export function blankSenseResults(
+  senses: readonly { senseId: string; form: string }[],
+  blanks: readonly (readonly string[])[],
+  right: readonly boolean[],
+): { senseId: string; correct: boolean }[] {
+  const all = right.every(Boolean)
+  return senses.flatMap(({ senseId, form }) => {
+    const stem = form.toLowerCase().replace(/(?<=\p{L}{3})[ey]$/u, '')
+    const hits = blanks.flatMap((accepted, i) => (accepted.some((a) => a.toLowerCase().startsWith(stem)) ? [i] : []))
+    if (hits.length) return [{ senseId, correct: hits.every((i) => right[i]) }]
+    return all ? [{ senseId, correct: true }] : []
+  })
 }

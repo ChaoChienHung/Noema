@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkExercise, joinChunks, questionExercise, questionSupportsSystemLang, SENTENCE_BUILDING_TAG } from '../shared/exercise.ts'
-import { buildBuildingSet, buildClozeSet, buildReadingPrompt, clozePool, buildReadingSet, CLOZE_TAG, parseReadingReply, passageVisibleIn } from '../shared/readingBridge.ts'
+import { buildBuildingSet, buildClozeSet, buildReadingPrompt, clozePool, buildReadingSet, CLOZE_TAG, parseBuildingReply, parseChatResults, parseReadingReply, passageVisibleIn } from '../shared/readingBridge.ts'
+import { questionChanges } from '../shared/practiceFeedback.ts'
 
 describe('閱讀出題（readingBridge）', () => {
   it('Prompt 依模式寫出要求；用既有文章時附上文章、不問主題', () => {
@@ -61,6 +62,37 @@ describe('閱讀出題（readingBridge）', () => {
     const titled = parseReadingReply('{"passage":{"title":"Tea Time"},"questions":[{"type":"mcq","prompt":"?","options":["Tea","Milk"],"answer":"Tea"}]}', { kind: 'reading', lang: 'en', systemLang: 'zh-Hant', passage: { body: 'Tom orders tea.' } })
     expect(titled.ok && [titled.passage.title, titled.passage.body]).toEqual(['Tea Time', 'Tom orders tea.'])
     expect(parseReadingReply('not json', { kind: 'reading', lang: 'en', systemLang: 'zh-Hant' }).ok).toBe(false)
+  })
+
+  it('選定的詞：Prompt 附 senseId；貼回的題目一題只連一個、沒選的不連', () => {
+    const words = [{ senseId: 's.tea', text: 'tea（茶）' }]
+    for (const kind of ['reading', 'cloze', 'building'] as const) {
+      const prompt = buildReadingPrompt({ kind, lang: 'en', systemLang: 'zh-Hant', count: 2, words })
+      expect(prompt).toContain('- s.tea: tea（茶）')
+      expect(prompt).toContain('"senseIds"')
+      const chat = buildReadingPrompt({ kind, lang: 'en', systemLang: 'zh-Hant', count: 2, words, answerIn: 'ai' })
+      expect(chat).toContain('- s.tea: tea（茶）')
+      expect(chat).toContain('"results"')
+      expect(chat).not.toContain('"questions"')
+    }
+    const o = { lang: 'en', systemLang: 'zh-Hant', targetIds: ['s.tea', 's.milk'] }
+    const q = { type: 'mcq', prompt: '?', options: ['Tea', 'Milk'], answer: 'Tea' }
+    const r = parseReadingReply(JSON.stringify({ passage: { title: 'T', body: 'B' }, questions: [{ ...q, senseIds: ['s.other', 's.tea', 's.milk'] }, q] }), { ...o, kind: 'reading' })
+    expect(r.ok && r.questions.map((x) => x.senseIds)).toEqual([['s.tea'], []])
+    const c = parseReadingReply(JSON.stringify({ passage: { title: 'T', body: '{{tea}} and {{milk}}' }, senseIds: ['s.tea', 's.milk', 's.other'] }), { ...o, kind: 'cloze' })
+    expect(c.ok && c.questions[0].senseIds).toEqual(['s.tea', 's.milk'])
+    const b = parseBuildingReply(JSON.stringify({ questions: [{ prompt: 'x', answer: 'I / drink / tea', senseIds: ['s.tea'] }] }), o)
+    expect(b.ok && b.questions[0].senseIds).toEqual(['s.tea'])
+  })
+
+  it('在 AI 作答：解析貼回的結果，略過卡庫沒有的詞與格式不對的', () => {
+    const reply = '```json\n{"score":{"correct":1,"total":2},"results":[{"senseId":"s.tea","type":"transform","correct":true},{"senseId":"s.milk","type":"mcq","correct":true},{"senseId":"nope","correct":true},{"senseId":"s.tea"}]}\n```'
+    const r = parseChatResults(reply, { kind: 'reading', known: (id) => id !== 'nope' })
+    if (!r.ok) throw new Error('parse')
+    expect(r.score).toEqual({ correct: 1, total: 2 })
+    expect(r.skipped).toBe(2)
+    expect(questionChanges(r.results).map((x) => [x.senseId, x.verdict])).toEqual([['s.tea', 'mastered'], ['s.milk', 'shaky']])
+    expect(parseChatResults('{"questions":[]}', { kind: 'reading', known: () => true }).ok).toBe(false)
   })
 
   it('句子重組：改寫題＋標籤，點詞塊作答；中文詞塊不加空格', () => {

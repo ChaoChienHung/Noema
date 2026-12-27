@@ -1,11 +1,11 @@
 import { useMemo, useState } from 'react'
-import { checkExercise, fillBlanks, questionExercise, responseText, seededShuffle, type Exercise, type Response } from '../../shared/exercise.ts'
+import { checkBlanks, checkExercise, fillBlanks, questionExercise, responseText, seededShuffle, type Exercise, type Response } from '../../shared/exercise.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Passage, Question } from '../../shared/model.ts'
 import { isCloze } from '../../shared/readingBridge.ts'
-import { readingChanges } from '../../shared/practiceFeedback.ts'
+import { blankSenseResults, questionChanges } from '../../shared/practiceFeedback.ts'
 import { api, ApiError } from '../api.ts'
 import { useMessages } from '../i18n.ts'
 import type { Settings } from '../settings.ts'
@@ -45,6 +45,7 @@ const M = defineMessages({
     again: '再做一次',
     report: '練習報告',
     masteryUpdated: (n: number) => `已依作答結果更新 ${n} 張卡的熟練度（閱讀）`,
+    masteryWaiting: '連到的單字還沒到下次複習日，答對不更新熟練度。',
     reportLine: (c: number, t: number) => `答對 ${c} 題，共 ${t} 題（${t ? Math.round((c / t) * 100) : 0}%）`,
     reportMissed: '答錯的題目：',
     saveHead: '要存哪些題目？',
@@ -80,6 +81,7 @@ const M = defineMessages({
     again: 'Try again',
     report: 'Report',
     masteryUpdated: (n: number) => `Updated reading mastery for ${n} card${n === 1 ? '' : 's'} from your answers`,
+    masteryWaiting: 'The linked words are not due yet, so correct answers leave their mastery unchanged.',
     reportLine: (c: number, t: number) => `${c} of ${t} correct (${t ? Math.round((c / t) * 100) : 0}%)`,
     reportMissed: 'Missed: ',
     saveHead: 'Which questions to save?',
@@ -96,8 +98,8 @@ const M = defineMessages({
     correctMark: 'Correct',
     wrongMark: 'Wrong',
   },
-  id: { back: 'Kembali', score: (c: number, t: number) => `Nilai: ${c} / ${t}`, ephemeralTag: 'Latihan instan (belum disimpan)', noQuestions: 'Bacaan ini belum memiliki soal untuk bahasa sistem saat ini.', nth: (n: number, instruction: string) => `Soal ${n} · ${instruction}`, multi: 'Pilih semua jawaban yang sesuai', hint: 'Petunjuk tambahan', pool: 'Bank kata: ketuk kata untuk mengisi bagian kosong', blank: (q: number, b: number) => `Soal ${q}, bagian kosong ${b}`, write: 'Tulis jawaban', right: 'Benar', wrong: 'Periksa kembali soal', answer: 'Jawaban: ', grading: 'Menilai dan menyimpan…', submit: (n: number) => `Kumpulkan (${n} soal)`, again: 'Coba lagi', report: 'Laporan', masteryUpdated: (n: number) => `Penguasaan membaca ${n} kartu diperbarui berdasarkan jawaban`, reportLine: (c: number, t: number) => `${c} dari ${t} benar (${t ? Math.round((c / t) * 100) : 0}%)`, reportMissed: 'Jawaban salah: ', saveHead: 'Soal mana yang ingin disimpan?', saveHint: 'Pilih soal untuk disimpan; bacaan ikut disimpan. Untuk tidak menyimpan, kembali saja.', saveHintNoPassage: 'Pilih soal untuk disimpan. Untuk tidak menyimpan, kembali saja.', selectAll: 'Pilih semua', selectNone: 'Hapus pilihan', saveSelected: (n: number) => `Simpan ${n} soal terpilih`, saving: 'Menyimpan…', saved: 'Tersimpan', savedCount: (n: number) => `${n} soal disimpan.`, discardBack: 'Jangan simpan dan kembali', done: 'Selesai', correctMark: 'Benar', wrongMark: 'Salah' },
-  ko: { back: '뒤로', score: (c: number, t: number) => `점수: ${c} / ${t}`, ephemeralTag: '즉시 연습 (저장 전)', noQuestions: '현재 시스템 언어에 맞는 문제가 없습니다.', nth: (n: number, instruction: string) => `${n}번 문제 · ${instruction}`, multi: '해당하는 답을 모두 선택하세요', hint: '추가 힌트', pool: '단어 목록: 단어를 눌러 빈칸을 채우세요', blank: (q: number, b: number) => `${q}번 문제 ${b}번째 빈칸`, write: '답을 입력하세요', right: '정답입니다', wrong: '문제의 세부 사항을 다시 확인하세요', answer: '정답: ', grading: '채점하고 기록하는 중…', submit: (n: number) => `제출 (${n}문제)`, again: '다시 풀기', report: '연습 결과', masteryUpdated: (n: number) => `답변에 따라 카드 ${n}장의 읽기 숙련도를 갱신했습니다`, reportLine: (c: number, t: number) => `${t}문제 중 ${c}개 정답 (${t ? Math.round((c / t) * 100) : 0}%)`, reportMissed: '틀린 문제: ', saveHead: '어떤 문제를 저장할까요?', saveHint: '저장할 문제를 선택하세요. 지문도 함께 저장됩니다. 저장하지 않으려면 돌아가세요.', saveHintNoPassage: '저장할 문제를 선택하세요. 저장하지 않으려면 돌아가세요.', selectAll: '모두 선택', selectNone: '선택 지우기', saveSelected: (n: number) => `선택한 ${n}문제 저장`, saving: '저장 중…', saved: '저장됨', savedCount: (n: number) => `문제 ${n}개를 저장했습니다.`, discardBack: '저장하지 않고 돌아가기', done: '완료', correctMark: '정답', wrongMark: '오답' },
+  id: { back: 'Kembali', score: (c: number, t: number) => `Nilai: ${c} / ${t}`, ephemeralTag: 'Latihan instan (belum disimpan)', noQuestions: 'Bacaan ini belum memiliki soal untuk bahasa sistem saat ini.', nth: (n: number, instruction: string) => `Soal ${n} · ${instruction}`, multi: 'Pilih semua jawaban yang sesuai', hint: 'Petunjuk tambahan', pool: 'Bank kata: ketuk kata untuk mengisi bagian kosong', blank: (q: number, b: number) => `Soal ${q}, bagian kosong ${b}`, write: 'Tulis jawaban', right: 'Benar', wrong: 'Periksa kembali soal', answer: 'Jawaban: ', grading: 'Menilai dan menyimpan…', submit: (n: number) => `Kumpulkan (${n} soal)`, again: 'Coba lagi', report: 'Laporan', masteryUpdated: (n: number) => `Penguasaan membaca ${n} kartu diperbarui berdasarkan jawaban`, masteryWaiting: 'Kata terkait belum jatuh tempo, jadi jawaban benar tidak mengubah penguasaannya.', reportLine: (c: number, t: number) => `${c} dari ${t} benar (${t ? Math.round((c / t) * 100) : 0}%)`, reportMissed: 'Jawaban salah: ', saveHead: 'Soal mana yang ingin disimpan?', saveHint: 'Pilih soal untuk disimpan; bacaan ikut disimpan. Untuk tidak menyimpan, kembali saja.', saveHintNoPassage: 'Pilih soal untuk disimpan. Untuk tidak menyimpan, kembali saja.', selectAll: 'Pilih semua', selectNone: 'Hapus pilihan', saveSelected: (n: number) => `Simpan ${n} soal terpilih`, saving: 'Menyimpan…', saved: 'Tersimpan', savedCount: (n: number) => `${n} soal disimpan.`, discardBack: 'Jangan simpan dan kembali', done: 'Selesai', correctMark: 'Benar', wrongMark: 'Salah' },
+  ko: { back: '뒤로', score: (c: number, t: number) => `점수: ${c} / ${t}`, ephemeralTag: '즉시 연습 (저장 전)', noQuestions: '현재 시스템 언어에 맞는 문제가 없습니다.', nth: (n: number, instruction: string) => `${n}번 문제 · ${instruction}`, multi: '해당하는 답을 모두 선택하세요', hint: '추가 힌트', pool: '단어 목록: 단어를 눌러 빈칸을 채우세요', blank: (q: number, b: number) => `${q}번 문제 ${b}번째 빈칸`, write: '답을 입력하세요', right: '정답입니다', wrong: '문제의 세부 사항을 다시 확인하세요', answer: '정답: ', grading: '채점하고 기록하는 중…', submit: (n: number) => `제출 (${n}문제)`, again: '다시 풀기', report: '연습 결과', masteryUpdated: (n: number) => `답변에 따라 카드 ${n}장의 읽기 숙련도를 갱신했습니다`, masteryWaiting: '연결된 단어의 복습일이 아직 되지 않아 정답이어도 숙련도가 바뀌지 않습니다.', reportLine: (c: number, t: number) => `${t}문제 중 ${c}개 정답 (${t ? Math.round((c / t) * 100) : 0}%)`, reportMissed: '틀린 문제: ', saveHead: '어떤 문제를 저장할까요?', saveHint: '저장할 문제를 선택하세요. 지문도 함께 저장됩니다. 저장하지 않으려면 돌아가세요.', saveHintNoPassage: '저장할 문제를 선택하세요. 저장하지 않으려면 돌아가세요.', selectAll: '모두 선택', selectNone: '선택 지우기', saveSelected: (n: number) => `선택한 ${n}문제 저장`, saving: '저장 중…', saved: '저장됨', savedCount: (n: number) => `문제 ${n}개를 저장했습니다.`, discardBack: '저장하지 않고 돌아가기', done: '완료', correctMark: '정답', wrongMark: '오답' },
 })
 
 interface GradedQuestion {
@@ -107,6 +109,8 @@ interface GradedQuestion {
   correctAnswer: string
   /** 作答寫成一行（給 AI 解析與類似題） */
   userAnswer: string
+  /** 好幾格的填空：每個意思各自的對錯 */
+  senses?: { senseId: string; correct: boolean }[]
 }
 
 /** 題目在選擇清單裡的一行：填空題把空格換成 ＿＿ */
@@ -184,13 +188,22 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
         response = { kind: 'write', value: writes[question.id] ?? '' }
         correctAnswer = exercise.accepted[0] ?? ''
       }
-      return { question, exercise, correct: checkExercise(exercise, response), correctAnswer, userAnswer: responseText(exercise, response) }
+      const linked = question.senseIds.flatMap((senseId) => {
+        const word = graph.word(senseId)
+        return word ? [{ senseId, form: word.lexeme.form }] : []
+      })
+      const correct = checkExercise(exercise, response)
+      const senses =
+        exercise.kind === 'blank' && response.kind === 'blank' && exercise.blanks.length > 1
+          ? blankSenseResults(linked, exercise.blanks, checkBlanks(exercise.blanks, response.values))
+          : linked.map(({ senseId }) => ({ senseId, correct }))
+      return { question, exercise, correct, correctAnswer, userAnswer: responseText(exercise, response), senses }
     })
     setGraded(results)
     setRecorded(false)
     // 作答結果回饋到題目連到的卡（只算第一次作答；還沒存的即時練習題也算，因為卡是真的）
     if (masteryUpdated === undefined) {
-      const changes = readingChanges(results.map((r) => ({ senseIds: r.question.senseIds.filter((id) => graph.sense(id)), correct: r.correct })))
+      const changes = questionChanges(results)
       if (changes.length) {
         try {
           const { updated } = await api.applyPractice(changes)
@@ -294,6 +307,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
           <h3>{m.report}</h3>
           <p className="reading-report-score tabular">{m.reportLine(score.correct, score.total)}</p>
           {!!masteryUpdated && <p className="muted small">{m.masteryUpdated(masteryUpdated)}</p>}
+          {masteryUpdated === 0 && graded.some((g) => g.senses?.length) && <p className="muted small">{m.masteryWaiting}</p>}
           {score.correct < score.total && (
             <p className="muted small">
               {m.reportMissed}
@@ -315,7 +329,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
               <article key={question.id} className={outcome ? `panel exercise checked ${outcome.correct ? 'is-correct' : 'is-wrong'}` : 'panel exercise'}>
                 <p className="exercise-instruction">{m.nth(idx + 1, exercise.instruction)}</p>
 
-                {exercise.kind === 'blank' && exercise.cue && <p className="exercise-cue">{exercise.cue}</p>}
+                {exercise.kind === 'blank' && exercise.cue && !(passage && isCloze(passage)) && <p className="exercise-cue">{exercise.cue}</p>}
                 {exercise.hint && !outcome && (
                   <div>
                     <button type="button" className="link small exercise-hint-toggle" aria-expanded={shownHints.has(question.id)} onClick={() => setShownHints((prev) => {

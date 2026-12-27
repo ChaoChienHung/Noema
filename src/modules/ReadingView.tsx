@@ -6,8 +6,9 @@ import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
 import { emptyContent, QUESTION_TYPES, type PracticeSession, type Question, type ReviewState } from '../../shared/model.ts'
 import type { QuestionType } from '../../shared/questionBridge.ts'
-import { buildReadingPrompt, isCloze, parseBuildingReply, parseReadingReply, passageVisibleIn, type ReadingKind } from '../../shared/readingBridge.ts'
-import { api } from '../api.ts'
+import { buildReadingPrompt, isCloze, parseBuildingReply, parseChatResults, parseReadingReply, passageVisibleIn, type ReadingKind } from '../../shared/readingBridge.ts'
+import { questionChanges } from '../../shared/practiceFeedback.ts'
+import { api, ApiError } from '../api.ts'
 import { copyText } from '../clipboard.ts'
 import { WordTargetPicker } from '../components/WordTargetPicker.tsx'
 import { targetText, type WordTarget } from '../wordTargets.ts'
@@ -60,6 +61,13 @@ const M = defineMessages({
     copy: '複製 Prompt',
     copied: '已複製',
     noClipboard: '無法存取剪貼簿，請稍後再試。',
+    answerIn: '在哪裡作答',
+    answerPlaces: { noema: '在 Noema 作答', ai: '在 AI 作答' },
+    answerHints: { noema: 'AI 只出題，貼回來後在這裡作答，自動更新選好的單字。', ai: '直接在 AI 的對話裡作答，批改完把最後的 JSON 貼回來更新選好的單字。' },
+    pickFirst: '還沒有選單字：可以照常練習，但不會更新任何單字卡。',
+    apply: '更新熟練度',
+    applied: (n: number, tested: number) => (tested ? `考到 ${tested} 個單字，更新了 ${n} 張卡。${n < tested ? '還沒到期又答對的不更新。' : ''}` : '這次沒有考到選好的單字，沒有更新卡片。'),
+    skipped: (n: number) => `有 ${n} 筆結果對不到卡庫的單字，已略過。`,
     paste: '貼回 LLM 的 JSON',
     begin: '開始作答',
     issue: (path: string, msg: string) => `${path}：${msg}`,
@@ -101,12 +109,19 @@ const M = defineMessages({
     copy: 'Copy prompt',
     copied: 'Copied',
     noClipboard: "Can't access the clipboard. Try again later.",
+    answerIn: 'Where to answer',
+    answerPlaces: { noema: 'Answer in Noema', ai: 'Answer in the AI chat' },
+    answerHints: { noema: 'AI only writes the questions; paste them back, answer here, and the picked words update automatically.', ai: 'Answer in the AI chat, then paste the final JSON back to update the picked words.' },
+    pickFirst: 'No words picked: you can still practise, but no word cards will be updated.',
+    apply: 'Update mastery',
+    applied: (n: number, tested: number) => (tested ? `${tested} word${tested === 1 ? '' : 's'} tested, ${n} card${n === 1 ? '' : 's'} updated.${n < tested ? ' Correct answers before the due date change nothing.' : ''}` : 'None of the picked words were tested, so no cards changed.'),
+    skipped: (n: number) => `${n} result${n === 1 ? '' : 's'} matched no word in your library and were skipped.`,
     paste: "Paste the LLM's JSON",
     begin: 'Start answering',
     issue: (path: string, msg: string) => `${path}: ${msg}`,
   },
-  id: { chooseMode: 'Pilih latihan membaca', modes: { reading: 'Pemahaman bacaan', cloze: 'Teks rumpang', building: 'Susun kalimat' }, modeHints: { reading: 'Baca teks pendek dan jawab soal pilihan, isian, atau jawaban singkat.', cloze: 'Isi bagian kosong berdasarkan konteks untuk melatih kosakata dan tata bahasa.', building: 'Susun potongan kata menjadi jawaban yang alami.' }, allModes: 'Semua mode', tabs: { bank: 'Latihan tersimpan', instant: 'Latihan instan', create: 'Latihan baru' }, tabHints: { bank: 'Pilih bacaan dan soal tersimpan; hasil dicatat.', instant: 'Minta LLM membuat latihan, jawab, lalu pilih soal untuk disimpan.', create: 'Tulis soal sendiri atau gunakan AI, lalu jawab atau simpan.' }, empty: (mode: string, lang?: string) => `Belum ada ${mode}${lang ? ` (${lang})` : ''}`, emptyHint: 'Gunakan latihan instan, buat soal sendiri, atau impor paket konten.', goPacks: 'Buka Jelajahi', stats: (q: number, runs: number) => `${q} soal · ${runs} kali latihan`, latest: (c: number, t: number) => ` · nilai terakhir ${c}/${t}`, start: 'Mulai', buildingBank: (n: number) => `${n} soal susun kalimat tersimpan.`, buildingStart: (n: number) => `Latih ${n} soal acak`, buildingTitle: 'Susun kalimat', recent: 'Terbaru', lang: 'Bahasa', notes: 'Permintaan lain (opsional)', notesHint: 'Misalnya situasi kerja, gunakan negotiate, tingkat B2', material: 'Materi (opsional)', materialHint: 'Tempel bacaan untuk membuat soal; kosongkan agar AI menulisnya.', distractors: 'Jumlah pengecoh', count: (kind: ReadingKind): string => kind === 'cloze' ? 'Bagian kosong' : 'Jumlah soal', types: 'Jenis soal', typeLabels: { mcq: 'Pilihan ganda', multi_select: 'Pilihan jamak', fill_in_blank: 'Isian', transform: 'Jawaban singkat' }, copy: 'Salin prompt', copied: 'Disalin', noClipboard: 'Papan klip tidak tersedia. Coba lagi nanti.', paste: 'Tempel JSON dari LLM', begin: 'Mulai menjawab', issue: (path: string, msg: string) => `${path}: ${msg}` },
-  ko: { chooseMode: '읽기 연습 선택', modes: { reading: '독해', cloze: '빈칸 채우기', building: '문장 배열' }, modeHints: { reading: '짧은 지문을 읽고 선택, 빈칸 또는 단답형 문제에 답하세요.', cloze: '문맥에 맞게 빈칸을 채우며 어휘와 문법을 연습합니다.', building: '단어 조각을 배열해 자연스러운 답을 만듭니다.' }, allModes: '모든 모드', tabs: { bank: '저장된 연습', instant: '즉시 연습', create: '새 연습' }, tabHints: { bank: '저장된 지문과 문제를 선택하면 점수가 기록됩니다.', instant: 'LLM이 만든 문제에 답하고 저장할 문제를 고릅니다.', create: '직접 문제를 만들거나 AI의 도움을 받아 답하거나 저장합니다.' }, empty: (mode: string, lang?: string) => `${lang ? `${lang} ` : ''}${mode}이(가) 아직 없습니다`, emptyHint: '즉시 연습이나 새 연습을 사용하거나 확장에서 콘텐츠 팩을 가져오세요.', goPacks: '확장으로 이동', stats: (q: number, runs: number) => `문제 ${q}개 · 연습 ${runs}회`, latest: (c: number, t: number) => ` · 최근 점수 ${c}/${t}`, start: '시작', buildingBank: (n: number) => `문장 배열 문제 ${n}개가 저장되어 있습니다.`, buildingStart: (n: number) => `무작위 ${n}문제 연습`, buildingTitle: '문장 배열', recent: '최근 기록', lang: '언어', notes: '기타 요청 (선택)', notesHint: '예: 직장 상황, negotiate 사용, B2 수준', material: '자료 (선택)', materialHint: '지문을 붙여 넣거나 비워 두어 AI가 작성하게 하세요.', distractors: '오답 단어 수', count: (kind: ReadingKind): string => kind === 'cloze' ? '빈칸 수' : '문제 수', types: '문제 유형', typeLabels: { mcq: '객관식', multi_select: '복수 선택', fill_in_blank: '빈칸 채우기', transform: '단답형' }, copy: '프롬프트 복사', copied: '복사됨', noClipboard: '클립보드에 접근할 수 없습니다. 나중에 다시 시도하세요.', paste: 'LLM의 JSON 붙여넣기', begin: '답변 시작', issue: (path: string, msg: string) => `${path}: ${msg}` },
+  id: { chooseMode: 'Pilih latihan membaca', modes: { reading: 'Pemahaman bacaan', cloze: 'Teks rumpang', building: 'Susun kalimat' }, modeHints: { reading: 'Baca teks pendek dan jawab soal pilihan, isian, atau jawaban singkat.', cloze: 'Isi bagian kosong berdasarkan konteks untuk melatih kosakata dan tata bahasa.', building: 'Susun potongan kata menjadi jawaban yang alami.' }, allModes: 'Semua mode', tabs: { bank: 'Latihan tersimpan', instant: 'Latihan instan', create: 'Latihan baru' }, tabHints: { bank: 'Pilih bacaan dan soal tersimpan; hasil dicatat.', instant: 'Minta LLM membuat latihan, jawab, lalu pilih soal untuk disimpan.', create: 'Tulis soal sendiri atau gunakan AI, lalu jawab atau simpan.' }, empty: (mode: string, lang?: string) => `Belum ada ${mode}${lang ? ` (${lang})` : ''}`, emptyHint: 'Gunakan latihan instan, buat soal sendiri, atau impor paket konten.', goPacks: 'Buka Jelajahi', stats: (q: number, runs: number) => `${q} soal · ${runs} kali latihan`, latest: (c: number, t: number) => ` · nilai terakhir ${c}/${t}`, start: 'Mulai', buildingBank: (n: number) => `${n} soal susun kalimat tersimpan.`, buildingStart: (n: number) => `Latih ${n} soal acak`, buildingTitle: 'Susun kalimat', recent: 'Terbaru', lang: 'Bahasa', notes: 'Permintaan lain (opsional)', notesHint: 'Misalnya situasi kerja, gunakan negotiate, tingkat B2', material: 'Materi (opsional)', materialHint: 'Tempel bacaan untuk membuat soal; kosongkan agar AI menulisnya.', distractors: 'Jumlah pengecoh', count: (kind: ReadingKind): string => kind === 'cloze' ? 'Bagian kosong' : 'Jumlah soal', types: 'Jenis soal', typeLabels: { mcq: 'Pilihan ganda', multi_select: 'Pilihan jamak', fill_in_blank: 'Isian', transform: 'Jawaban singkat' }, copy: 'Salin prompt', copied: 'Disalin', noClipboard: 'Papan klip tidak tersedia. Coba lagi nanti.', answerIn: 'Tempat menjawab', answerPlaces: { noema: 'Jawab di Noema', ai: 'Jawab di obrolan AI' }, answerHints: { noema: 'AI hanya membuat soal; tempel kembali dan jawab di sini, kata pilihan diperbarui otomatis.', ai: 'Jawab di obrolan AI, lalu tempel JSON terakhir untuk memperbarui kata pilihan.' }, pickFirst: 'Belum ada kata yang dipilih: latihan tetap bisa, tetapi kartu tidak diperbarui.', apply: 'Perbarui penguasaan', applied: (n: number, tested: number) => tested ? `${tested} kata diuji, ${n} kartu diperbarui.` : 'Tidak ada kata pilihan yang diuji.', skipped: (n: number) => `${n} hasil tidak cocok dengan kata di pustaka dan dilewati.`, paste: 'Tempel JSON dari LLM', begin: 'Mulai menjawab', issue: (path: string, msg: string) => `${path}: ${msg}` },
+  ko: { chooseMode: '읽기 연습 선택', modes: { reading: '독해', cloze: '빈칸 채우기', building: '문장 배열' }, modeHints: { reading: '짧은 지문을 읽고 선택, 빈칸 또는 단답형 문제에 답하세요.', cloze: '문맥에 맞게 빈칸을 채우며 어휘와 문법을 연습합니다.', building: '단어 조각을 배열해 자연스러운 답을 만듭니다.' }, allModes: '모든 모드', tabs: { bank: '저장된 연습', instant: '즉시 연습', create: '새 연습' }, tabHints: { bank: '저장된 지문과 문제를 선택하면 점수가 기록됩니다.', instant: 'LLM이 만든 문제에 답하고 저장할 문제를 고릅니다.', create: '직접 문제를 만들거나 AI의 도움을 받아 답하거나 저장합니다.' }, empty: (mode: string, lang?: string) => `${lang ? `${lang} ` : ''}${mode}이(가) 아직 없습니다`, emptyHint: '즉시 연습이나 새 연습을 사용하거나 확장에서 콘텐츠 팩을 가져오세요.', goPacks: '확장으로 이동', stats: (q: number, runs: number) => `문제 ${q}개 · 연습 ${runs}회`, latest: (c: number, t: number) => ` · 최근 점수 ${c}/${t}`, start: '시작', buildingBank: (n: number) => `문장 배열 문제 ${n}개가 저장되어 있습니다.`, buildingStart: (n: number) => `무작위 ${n}문제 연습`, buildingTitle: '문장 배열', recent: '최근 기록', lang: '언어', notes: '기타 요청 (선택)', notesHint: '예: 직장 상황, negotiate 사용, B2 수준', material: '자료 (선택)', materialHint: '지문을 붙여 넣거나 비워 두어 AI가 작성하게 하세요.', distractors: '오답 단어 수', count: (kind: ReadingKind): string => kind === 'cloze' ? '빈칸 수' : '문제 수', types: '문제 유형', typeLabels: { mcq: '객관식', multi_select: '복수 선택', fill_in_blank: '빈칸 채우기', transform: '단답형' }, copy: '프롬프트 복사', copied: '복사됨', noClipboard: '클립보드에 접근할 수 없습니다. 나중에 다시 시도하세요.', answerIn: '답할 곳', answerPlaces: { noema: 'Noema에서 답하기', ai: 'AI 대화에서 답하기' }, answerHints: { noema: 'AI는 문제만 만들고, 여기서 답하면 고른 단어가 자동으로 갱신됩니다.', ai: 'AI 대화에서 답한 뒤 마지막 JSON을 붙여 넣어 고른 단어를 갱신합니다.' }, pickFirst: '고른 단어가 없습니다. 연습은 가능하지만 카드는 갱신되지 않습니다.', apply: '숙련도 갱신', applied: (n: number, tested: number) => tested ? `단어 ${tested}개 출제, 카드 ${n}장 갱신.` : '고른 단어가 출제되지 않아 바뀐 카드가 없습니다.', skipped: (n: number) => `라이브러리에 없는 결과 ${n}개를 건너뛰었습니다.`, paste: 'LLM의 JSON 붙여넣기', begin: '답변 시작', issue: (path: string, msg: string) => `${path}: ${msg}` },
 })
 
 const MODE_ICONS: Record<ReadingKind, IconName> = { reading: 'book', cloze: 'edit', building: 'grid' }
@@ -123,6 +138,9 @@ interface Props {
   onOpenPacks: () => void
 }
 
+
+/** 在 AI 作答的紀錄沒有存文章，用 prompt 欄記是哪個模式 */
+const chatKind = (s: PracticeSession) => (s.reviewSource === 'bridge' ? s.prompt : undefined)
 
 const isBuilding = (q: Question) => q.tags.includes(SENTENCE_BUILDING_TAG)
 
@@ -207,7 +225,7 @@ export function ReadingView({ graph, progress, practiceSessions, settings, updat
 
   const modePassages = passages.filter((p) => (mode === 'cloze' ? isCloze(p) : !isCloze(p)))
   const modeIds = new Set(modePassages.map((p) => p.id))
-  const modeHistory = history.filter((s) => (mode === 'building' ? !s.passageId : s.passageId && modeIds.has(s.passageId)))
+  const modeHistory = history.filter((s) => chatKind(s) ? chatKind(s) === mode : mode === 'building' ? !s.passageId : s.passageId && modeIds.has(s.passageId))
 
   return (
     <section className="reading">
@@ -231,7 +249,7 @@ export function ReadingView({ graph, progress, practiceSessions, settings, updat
       </div>
 
       {tab === 'instant' && (
-        <InstantForm kind={mode} graph={graph} progress={progress} settings={settings} updateSettings={updateSettings} onStart={(set) => setRun({ set, ephemeral: true })} />
+        <InstantForm kind={mode} graph={graph} progress={progress} settings={settings} updateSettings={updateSettings} onChange={onChange} onStart={(set) => setRun({ set, ephemeral: true })} />
       )}
 
       {tab === 'create' && (
@@ -347,6 +365,7 @@ function InstantForm({
   progress,
   settings,
   updateSettings,
+  onChange,
   onStart,
 }: {
   kind: ReadingKind
@@ -354,6 +373,7 @@ function InstantForm({
   progress: ReviewState[]
   settings: Settings
   updateSettings: UpdateSettings
+  onChange: () => Promise<void>
   onStart: (set: ReadingSet) => void
 }) {
   const m = useMessages(M)
@@ -369,6 +389,11 @@ function InstantForm({
   const [copied, setCopied] = useState(false)
   const [reply, setReply] = useState('')
   const [error, setError] = useState<string>()
+  const [answerIn, setAnswerIn] = useState<'noema' | 'ai'>('noema')
+  const [busy, setBusy] = useState(false)
+  const [notice, setNotice] = useState<string>()
+  // 用素材出題時不指定詞
+  const activeTargets = kind !== 'building' && material.trim() ? [] : targets
   const max = kind === 'cloze' ? 20 : kind === 'building' ? 15 : 10
 
   const copyPrompt = async () => {
@@ -382,7 +407,8 @@ function InstantForm({
         types: kind === 'reading' ? types : undefined,
         passage: kind !== 'building' && material.trim() ? { body: material } : undefined,
         distractors: kind === 'cloze' ? distractors : undefined,
-        words: targets.map(targetText),
+        words: activeTargets.map((t) => ({ senseId: t.senseId, text: targetText(t) })),
+        answerIn,
       },
       uiLang,
     )
@@ -395,11 +421,38 @@ function InstantForm({
     return true
   }
 
+  /** 在 AI 作答：貼回的結果更新選好的單字，並存一筆紀錄 */
+  const applyResults = async () => {
+    const r = parseChatResults(reply, { kind, known: (id) => graph.word(id)?.lexeme.lang === lang })
+    if (!r.ok) {
+      setNotice(undefined)
+      setError(r.issues.map((i) => m.issue(i.path, i.message)).join('\n'))
+      return
+    }
+    setBusy(true)
+    setError(undefined)
+    try {
+      const changes = questionChanges(r.results)
+      const senseIds = [...new Set(changes.map((c) => c.senseId))]
+      const { updated } = changes.length ? await api.applyPractice(changes) : { updated: 0 }
+      // 已經套用，先清空，避免按兩次重複計算
+      setReply('')
+      setNotice([m.applied(updated, senseIds.length), r.skipped ? m.skipped(r.skipped) : ''].filter(Boolean).join(' '))
+      await api.savePracticeSession({ mode: 'reading', lang, systemLang, title: m.modes[kind], prompt: kind, senseIds, ...(r.score ? { score: r.score } : {}), reviewSource: 'bridge' })
+      await onChange()
+    } catch (err) {
+      setError(err instanceof ApiError ? err.message : String(err))
+    } finally {
+      setBusy(false)
+    }
+  }
+
   const begin = () => {
+    const targetIds = activeTargets.map((t) => t.senseId)
     const r =
       kind === 'building'
-        ? parseBuildingReply(reply, { lang, systemLang })
-        : parseReadingReply(reply, { kind, lang, systemLang, passage: material.trim() ? { body: material } : undefined })
+        ? parseBuildingReply(reply, { lang, systemLang, targetIds })
+        : parseReadingReply(reply, { kind, lang, systemLang, passage: material.trim() ? { body: material } : undefined, targetIds })
     if (!r.ok) {
       setError(r.issues.map((i) => m.issue(i.path, i.message)).join('\n'))
       return
@@ -410,6 +463,27 @@ function InstantForm({
 
   return (
     <div className="panel practice-form">
+      <div className="field">
+        <span className="field-label">{m.answerIn}</span>
+        <div className="segmented" role="group" aria-label={m.answerIn}>
+          {(['noema', 'ai'] as const).map((place) => (
+            <button
+              key={place}
+              type="button"
+              aria-pressed={answerIn === place}
+              className={answerIn === place ? 'active' : ''}
+              onClick={() => {
+                setAnswerIn(place)
+                setError(undefined)
+                setNotice(undefined)
+              }}
+            >
+              {m.answerPlaces[place]}
+            </button>
+          ))}
+        </div>
+        <span className="muted small">{m.answerHints[answerIn]}</span>
+      </div>
       <LangPicker
         label={m.lang}
         value={lang}
@@ -468,6 +542,7 @@ function InstantForm({
           </div>
         </div>
       )}
+      {!activeTargets.length && <p className="muted small">{m.pickFirst}</p>}
       <div className="row wrap">
         <button type="button" className="primary" onClick={() => void copyPrompt()}>
           <Icon name={copied ? 'check' : 'copy'} size={15} /> {copied ? m.copied : m.copy}
@@ -479,9 +554,10 @@ function InstantForm({
         <textarea rows={4} value={reply} onChange={(e) => setReply(e.target.value)} />
       </label>
       {error && <p className="error-text pre-line">{error}</p>}
+      {notice && <p className="muted small" role="status">{notice}</p>}
       <div className="row">
-        <button type="button" className="primary" disabled={!reply.trim()} onClick={begin}>
-          {m.begin}
+        <button type="button" className="primary" disabled={!reply.trim() || busy} onClick={answerIn === 'ai' ? () => void applyResults() : begin}>
+          {answerIn === 'ai' ? m.apply : m.begin}
         </button>
       </div>
     </div>

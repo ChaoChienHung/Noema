@@ -1,5 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { overlay, ReviewWrites } from '../src/reviewWrites.ts'
+import { linkedReviews } from '../shared/practiceFeedback.ts'
 import type { ReviewState } from '../shared/model.ts'
 
 const a = { itemType: 'question', itemId: 'a' } as const
@@ -12,17 +13,18 @@ it('立即套用兩筆進度，第一筆未回應時第二筆仍可評分，重�
   const writes = new ReviewWrites(update, vi.fn(), send)
   const first = writes.submit(a, undefined, 3, 'scheduled')
   const second = writes.submit(b, undefined, 1, 'scheduled')
-  expect(writes.submit(a, undefined, 3, 'scheduled')).toBe(first)
+  expect(writes.submit(a, undefined, 3, 'scheduled')).toEqual(first)
   expect(update).toHaveBeenCalledTimes(2)
   expect(send).toHaveBeenCalledTimes(1)
-  expect(overlay([], writes.pending())).toEqual([first, second])
+  const plain = [first, second].map(({ linked: _l, ...state }) => state)
+  expect(overlay([], writes.pending())).toEqual(plain)
   finish(first)
   await Promise.resolve()
   expect(send).toHaveBeenCalledTimes(2)
   expect(writes.revision).toBe(1)
   finish({ ...second, reps: 42 })
   await Promise.resolve()
-  expect(update).toHaveBeenLastCalledWith(expect.objectContaining({ reps: 42 }))
+  expect(update).toHaveBeenLastCalledWith([expect.objectContaining({ reps: 42 })])
   expect(writes.pending()).toEqual([])
 })
 
@@ -41,4 +43,20 @@ it('失敗留在隊首，重試使用原時間與基準，放棄只移除失敗�
   writes.skipFailed()
   expect(writes.pending().map(s => s.itemId)).toEqual(['b'])
   expect(send).toHaveBeenCalledTimes(3)
+})
+
+it('題目連帶更新單字：先試算，較早的回應不蓋掉後面還沒送出的同一張卡', async () => {
+  let finish!: (value: ReviewState & { linked?: ReviewState[] }) => void
+  const send = vi.fn(() => new Promise<ReviewState>(resolve => { finish = resolve }))
+  const update = vi.fn()
+  const writes = new ReviewWrites(update, vi.fn(), send)
+  const question = { type: 'fill_in_blank' as const, tags: [], senseIds: ['s'] }
+  const first = writes.submit(a, undefined, 3, 'scheduled', now => linkedReviews(question, 3, [], now))
+  const word = first.linked![0]
+  expect(word).toMatchObject({ itemType: 'sense', itemId: 's', lastReviewedAt: first.lastReviewedAt })
+  const second = writes.submit({ itemType: 'question', itemId: 'c' }, undefined, 1, 'scheduled', now => linkedReviews(question, 1, [word], now))
+  finish(first)
+  await Promise.resolve()
+  const shown = update.mock.lastCall![0] as ReviewState[]
+  expect(shown.find(s => s.itemId === 's')).toEqual(second.linked![0])
 })

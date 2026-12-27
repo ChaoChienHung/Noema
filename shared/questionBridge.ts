@@ -79,7 +79,7 @@ const P = defineMessages({
     multiOn:
       '4-3. 出題時檢查是否存在其他符合語境、文法與自然用法的合理答案；有歧義就補充必要線索或重寫題目。這次允許多個答案：fill_in_blank 的 {{ }} 與 transform 的 answer 把所有自然、意思相同的可接受寫法都用 | 列出（第一個是標準答案），例如縮寫與完整寫法、同樣自然的介系詞或詞序；不自然、意思不同或少見的寫法不要列。',
     multiOff: '4-3. 出題時檢查是否存在其他符合語境、文法與自然用法的合理答案；若有，補充必要線索或重寫，仍無法排除歧義就不要出題。這次每題只要一個標準答案：fill_in_blank 的 {{ }} 與 transform 的 answer 都不要用 | 列替代寫法。',
-    rule6Words: '6. senseIds 只能填下面列出的 senseId。',
+    rule6Words: '6. 每題的 senseIds 只填一個：這一題的答案在考的那個詞，照抄下面列出的 senseId。',
     rule6Free: '6. senseIds 請保持空陣列 []。',
     rule7: '7. 題型盡量平均分配，題目不要重複。',
     formatHead: '## 輸出格式',
@@ -122,7 +122,7 @@ const P = defineMessages({
     multiOn:
       '4-3. Check for other contextually and grammatically plausible natural answers; add necessary clues or rewrite ambiguous questions. Multiple answers are allowed this time: in fill_in_blank {{ }} and the transform answer, list every natural accepted form with the same meaning, separated by | (the first is the standard answer), e.g. contraction and full form, equally natural prepositions or word order; leave out unnatural, different-meaning or rare forms.',
     multiOff: "4-3. Check for other contextually and grammatically plausible natural answers; add necessary clues or rewrite, and omit a question if ambiguity remains. One standard answer per question this time: don't list alternatives with | in fill_in_blank {{ }} or the transform answer.",
-    rule6Words: '6. senseIds may only contain the senseIds listed below.',
+    rule6Words: '6. Give each question exactly one senseId in senseIds: the word its answer tests, copied from the list below.',
     rule6Free: '6. Keep senseIds as an empty array [].',
     rule7: "7. Spread the question types evenly; don't repeat questions.",
     formatHead: '## Output format',

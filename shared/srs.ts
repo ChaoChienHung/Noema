@@ -92,6 +92,30 @@ export function review(
   }
 }
 
+/**
+ * 依下次複習日決定要不要更新（字卡、題目、閱讀、實戰共用；作者 2026-12-27）：
+ * - 到期（或還沒評分過）：照常評分。
+ * - 還沒到期、答對：不更新，回傳 undefined；短期內反覆練同一個詞不會拉高熟練度。
+ * - 還沒到期、忘了：照樣評分，下次複習日只會提前，不會往後。
+ */
+export function reviewIfDue(
+  previous: ReviewState | undefined,
+  item: Pick<ReviewState, 'itemType' | 'itemId'>,
+  grade: Grade,
+  now: Date = new Date(),
+  anchor: ReviewAnchor = 'scheduled',
+): ReviewState | undefined {
+  const early = isWaiting(previous, toDateString(now))
+  if (early && grade > 1) return undefined
+  const next = review(previous, item, grade, now, anchor)
+  return early && previous!.dueDate < next.dueDate ? { ...next, dueDate: previous!.dueDate } : next
+}
+
+/** 評分過、下次複習日還沒到：答對不會更新 */
+export function isWaiting(state: ReviewState | undefined, today: string): boolean {
+  return !!state && (state.lastReviewedAt !== undefined || state.stability !== undefined) && state.dueDate > today
+}
+
 /** 基準日 + 間隔；用原訂日算出來不晚於今天時改成明天。 */
 function nextDueDate(previous: ReviewState | undefined, interval: number, today: string, anchor: ReviewAnchor): string {
   const base = anchor === 'scheduled' && previous?.lastReviewedAt && previous.dueDate < today ? previous.dueDate : today

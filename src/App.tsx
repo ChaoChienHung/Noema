@@ -222,7 +222,7 @@ export function App() {
   const [snapshot, setSnapshot] = useState<VaultSnapshot>()
   const [sync, setSync] = useState<{ pending: number; error?: string }>({ pending: 0 })
   const [writes] = useState(() => new ReviewWrites(
-    state => setSnapshot(old => old && { ...old, progress: overlay(old.progress, [state]) }),
+    states => setSnapshot(old => old && { ...old, progress: overlay(old.progress, states) }),
     (pending, error) => setSync({ pending, error }),
   ))
   useEffect(() => {

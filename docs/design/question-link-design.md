@@ -1,6 +1,6 @@
 # 提案：題目是一等公民，和卡片互相連結（Question Link Design）
 
-> 狀態：**提案，尚未實作**（2026-12-16，作者已決定下列各點）。參考 Mentorion 的題目↔筆記連結。實作後把規則搬進 [data-model-spec.md](../specs/data-model-spec.md) 與 [ui-design-spec.md](../specs/ui-design-spec.md)，本文件只留由來。相關：[card-library-design.md](card-library-design.md)（卡庫、卡片連結與書籤）。
+> 狀態：**提案，尚未實作**（2026-12-16，作者已決定下列各點）。參考 Mentorion 的題目↔筆記連結。實作後把規則搬進 [data-model-spec.md](../specs/data-model-spec.md) 與 [ui-design-spec.md](../specs/ui-design-spec.md)，本文件只留由來。已先做的一部分（2026-12-27）：題目作答會更新連到的單字，卡片上可以直接練相關題目，規則見 [data-model-spec.md](../specs/data-model-spec.md)〈題目更新單字〉。相關：[card-library-design.md](card-library-design.md)（卡庫、卡片連結與書籤）。
 
 ## 已經有的
 
