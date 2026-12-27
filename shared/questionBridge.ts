@@ -6,6 +6,7 @@
 import { localizeQuestion } from './questionText.ts'
 import { parseExchangeFile, type ValidationIssue } from './exchange.ts'
 import { definitionIn, type ContentGraph } from './graph.ts'
+import { linkTestedWords } from './testedWords.ts'
 import { languageName } from './languages.ts'
 import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 import { ENTITY_KINDS, EXCHANGE_VERSION, QUESTION_TYPES, questionSchema, type ExchangeFile, type Question } from './model.ts'
@@ -80,7 +81,8 @@ const P = defineMessages({
       '4-3. 出題時檢查是否存在其他符合語境、文法與自然用法的合理答案；有歧義就補充必要線索或重寫題目。這次允許多個答案：fill_in_blank 的 {{ }} 與 transform 的 answer 把所有自然、意思相同的可接受寫法都用 | 列出（第一個是標準答案），例如縮寫與完整寫法、同樣自然的介系詞或詞序；不自然、意思不同或少見的寫法不要列。',
     multiOff: '4-3. 出題時檢查是否存在其他符合語境、文法與自然用法的合理答案；若有，補充必要線索或重寫，仍無法排除歧義就不要出題。這次每題只要一個標準答案：fill_in_blank 的 {{ }} 與 transform 的 answer 都不要用 | 列替代寫法。',
     rule6Words: '6. 每題的 senseIds 只填一個：這一題的答案在考的那個詞，照抄下面列出的 senseId。',
-    rule6Free: '6. senseIds 請保持空陣列 []。',
+    rule6Free:
+      '6. senseIds 請保持空陣列 []。testedWords 填這一題的答案在考的單字或片語，寫字典裡查得到的原形（答案是 went 就填 go，mapped out 就填 map out），但不要再拆成字根（menggerakkan 就填 menggerakkan）。通常只填一個；multi_select 的正確選項本身就是在考的詞時，每個各填一個。考的是句型或事實、不是特定的詞時填空陣列 []。',
     rule7: '7. 題型盡量平均分配，題目不要重複。',
     formatHead: '## 輸出格式',
     format: '只輸出一個 JSON（可以放在 ```json 區塊裡），不要輸出其他文字。格式如下（範例內容的「…」要換成真正的題目）：',
@@ -123,7 +125,8 @@ const P = defineMessages({
       '4-3. Check for other contextually and grammatically plausible natural answers; add necessary clues or rewrite ambiguous questions. Multiple answers are allowed this time: in fill_in_blank {{ }} and the transform answer, list every natural accepted form with the same meaning, separated by | (the first is the standard answer), e.g. contraction and full form, equally natural prepositions or word order; leave out unnatural, different-meaning or rare forms.',
     multiOff: "4-3. Check for other contextually and grammatically plausible natural answers; add necessary clues or rewrite, and omit a question if ambiguity remains. One standard answer per question this time: don't list alternatives with | in fill_in_blank {{ }} or the transform answer.",
     rule6Words: '6. Give each question exactly one senseId in senseIds: the word its answer tests, copied from the list below.',
-    rule6Free: '6. Keep senseIds as an empty array [].',
+    rule6Free:
+      '6. Keep senseIds as an empty array []. In testedWords put the word or phrase the answer tests, in its dictionary form (answer went → go, mapped out → map out), but do not strip it down to a root (menggerakkan stays menggerakkan). Usually exactly one; for multi_select, list each correct option when the options themselves are the tested words. Use an empty array [] when the question tests a sentence pattern or a fact rather than a specific word.',
     rule7: "7. Spread the question types evenly; don't repeat questions.",
     formatHead: '## Output format',
     format: 'Output a single JSON object only (a ```json block is fine), nothing else. Format (replace each “…” with real content):',
@@ -133,17 +136,17 @@ const P = defineMessages({
 
 /** 單一題目在 Prompt 範例裡的樣子；欄位與 questionSchema 一致（省略 id、source，由匯入補上）。 */
 function exampleFor(type: QuestionType, senseId: string | undefined, t: (typeof P)['en']) {
-  const senseIds = senseId ? [senseId] : []
+  const target = senseId ? { senseIds: [senseId] } : { senseIds: [], testedWords: ['…'] }
   if (type === 'mcq') {
-    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answer: t.sameAsOption, explanation: '…', senseIds }
+    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answer: t.sameAsOption, explanation: '…', ...target }
   }
   if (type === 'multi_select') {
-    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answers: [t.allCorrect], explanation: '…', senseIds }
+    return { type, hint: t.optional, prompt: '…', options: ['…', '…', '…', '…'], answers: [t.allCorrect], explanation: '…', ...target }
   }
   if (type === 'transform') {
-    return { type, instruction: t.howToRewrite, hint: t.optional, prompt: t.original, answer: t.accepted, explanation: '…', senseIds }
+    return { type, instruction: t.howToRewrite, hint: t.optional, prompt: t.original, answer: t.accepted, explanation: '…', ...target }
   }
-  return { type, instruction: t.blankClue, hint: t.hintNoAnswer, prompt: t.blank, explanation: '…', senseIds }
+  return { type, instruction: t.blankClue, hint: t.hintNoAnswer, prompt: t.blank, explanation: '…', ...target }
 }
 
 /** 組出可以直接貼到任何 LLM 的出題 Prompt；說明文字跟著介面語言 */
@@ -223,6 +226,8 @@ export interface ReplyOptions {
   systemLang?: string
   /** 已知的詞義 ID；給了就先檢查 senseIds，讓錯誤指到題目上 */
   knownSenseIds?: ReadonlySet<string>
+  /** 給了就把重點單字連到卡庫裡的意思（shared/testedWords.ts） */
+  graph?: ContentGraph
   /** 每題都加上的標籤 */
   tags?: string[]
   /** 沒寫 source 的題目用這個來源；預設 ai */
@@ -282,6 +287,7 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
         if (!opts.knownSenseIds!.has(sid)) issues.push({ path: questionLabel(i, `senseIds[${si}]`), message: `找不到詞義 ${sid}` })
       })
     }
+    if (result.success && opts.graph) return linkTestedWords(opts.graph, result.data)
     return q
   })
   if (issues.length) return { ok: false, issues }

@@ -17,6 +17,7 @@ import { buildingChunks, DEFAULT_INSTRUCTION, SENTENCE_BUILDING_TAG, splitAltern
 import { questionSupportsSystemLang } from './questionText.ts'
 import { extractJson, parseQuestionReply, QUESTION_TYPE_LABELS, type QuestionType } from './questionBridge.ts'
 import type { ValidationIssue } from './exchange.ts'
+import type { ContentGraph } from './graph.ts'
 
 /** 克漏字文章的標籤 */
 export const CLOZE_TAG = 'cloze'
@@ -71,6 +72,8 @@ const P = defineMessages({
     wordsHead: '## 想練的詞（senseId：詞）',
     senseRule: '- 每題的 senseIds 只填一個：這一題的答案在考的那個詞，照抄清單的 senseId；沒有考到清單裡的詞就填空陣列 []。',
     clozeSenseRule: '- 清單裡的詞優先挖成空格；senseIds 列出真的挖成空格的詞，照抄清單的 senseId。',
+    testedRule: '- testedWords 填這一題的答案在考的單字或片語原形（went 填 go；不要拆成字根）；考的是理解內容、不是特定的詞時填空陣列 []。',
+    clozeTestedRule: '- testedWords 列出每個空格在考的單字或片語原形（went 填 go；不要拆成字根）；只考文法的空格不用列。',
     chatHead: '## 進行方式',
     chatRules: (kind: ReadingKind, explain: string) => [
       kind === 'building' ? '1. 一次出一題：給情境和打散順序的詞塊，等我排好再出下一題。' : kind === 'cloze' ? '1. 先給挖好空格並編號的文章，以及打散順序的詞庫，等我一次填完。' : '1. 先給文章和全部題目（編號），等我一次作答。',
@@ -129,6 +132,8 @@ const P = defineMessages({
     wordsHead: '## Words to practise (senseId: word)',
     senseRule: '- Give each question exactly one senseId in senseIds: the listed word its answer tests, copied exactly; use an empty array [] if it tests none of them.',
     clozeSenseRule: '- Prefer blanking the listed words; senseIds lists the ones that really are blanks, copied exactly.',
+    testedRule: '- In testedWords put the word or phrase the answer tests, in dictionary form (went → go; do not strip it to a root); use an empty array [] when the question tests comprehension rather than a specific word.',
+    clozeTestedRule: '- testedWords lists the dictionary form of the word or phrase each blank tests (went → go; do not strip it to a root); leave out blanks that only test grammar.',
     chatHead: '## How to run it',
     chatRules: (kind: ReadingKind, explain: string) => [
       kind === 'building' ? '1. One item at a time: give the situation and the chunks in scrambled order, then wait for my answer.' : kind === 'cloze' ? '1. Show the passage with numbered blanks and a shuffled word bank, then wait for all my answers.' : '1. Show the passage and all the questions (numbered), then wait for all my answers.',
@@ -220,10 +225,10 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
   const needTitle = Boolean(o.passage && !o.passage.title?.trim())
   const distractors = cloze && o.distractors ? o.distractors : 0
   const example = cloze
-    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, ...(distractors ? { distractors: ['…', '…'] } : {}), explanation: '…', ...(words.length ? { senseIds: words.slice(0, 2).map((w) => w.senseId) } : {}) }
+    ? { passage: { title: '…', body: `… {{answer}} … (${t.paragraphs})` }, ...(distractors ? { distractors: ['…', '…'] } : {}), explanation: '…', ...(words.length ? { senseIds: words.slice(0, 2).map((w) => w.senseId) } : {}), testedWords: ['…'] }
     : {
         ...(o.passage && !needTitle ? {} : { passage: { title: '…', ...(o.passage ? {} : { body: `… (${t.paragraphs})` }) } }),
-        questions: [{ type: 'mcq', instruction: '…', prompt: '…', options: ['…', '…', '…'], answer: '…', explanation: '…', ...(words.length ? { senseIds: [words[0].senseId] } : {}) }],
+        questions: [{ type: 'mcq', instruction: '…', prompt: '…', options: ['…', '…', '…'], answer: '…', explanation: '…', ...(words.length ? { senseIds: [words[0].senseId] } : {}), testedWords: ['…'] }],
       }
   return [
     intro(lang, system),
@@ -245,6 +250,7 @@ export function buildReadingPrompt(o: ReadingPromptOptions, uiLang: UiLang = 'zh
           t.rules,
           ...(cloze ? t.clozeRules(lang, explain) : t.readingRules(lang, explain)),
           ...(words.length ? [cloze ? t.clozeSenseRule : t.senseRule] : []),
+          cloze ? t.clozeTestedRule : t.testedRule,
           '',
           t.output,
           '```json',
@@ -324,6 +330,9 @@ export function buildClozeSet(input: {
   distractors?: string[]
   /** 挖成空格的單字（意思） */
   senseIds?: string[]
+  /** 空格在考的字（原形） */
+  testedWords?: string[]
+  graph?: ContentGraph
   source?: Question['source']
 }): ReadingSetResult {
   const body = input.body.trim()
@@ -346,12 +355,13 @@ export function buildClozeSet(input: {
           passageId: passage.id,
           options: clozePool(body, input.distractors),
           senseIds: [...new Set(input.senseIds ?? [])],
+          testedWords: input.testedWords,
           ...(input.explanation?.trim() ? { explanation: input.explanation.trim() } : {}),
         },
         input.systemLang,
       ),
     ],
-    { learnLang: input.lang, systemLang: input.systemLang, source: input.source ?? 'manual' },
+    { learnLang: input.lang, systemLang: input.systemLang, graph: input.graph, source: input.source ?? 'manual' },
   )
   return q.ok ? { ok: true, passage, questions: q.questions } : q
 }
@@ -362,6 +372,7 @@ export function buildReadingSet(input: {
   systemLang: string
   passage: Passage | { title: string; body: string }
   questions: unknown[]
+  graph?: ContentGraph
   source?: Question['source']
 }): ReadingSetResult {
   const p = input.passage
@@ -371,7 +382,7 @@ export function buildReadingSet(input: {
   if (!input.questions.length) return { ok: false, issues: [{ path: 'questions', message: '沒有任何題目' }] }
   const q = parseQuestionReply(
     input.questions.map((item) => withSystemInstruction(item && typeof item === 'object' && !Array.isArray(item) ? { ...item, passageId: passage.id } : item, input.systemLang)),
-    { learnLang: input.lang, systemLang: input.systemLang, source: input.source ?? 'manual' },
+    { learnLang: input.lang, systemLang: input.systemLang, graph: input.graph, source: input.source ?? 'manual' },
   )
   return q.ok ? { ok: true, passage, questions: q.questions } : q
 }
@@ -382,6 +393,7 @@ const replySchema = z.object({
   questions: z.array(z.unknown()).optional(),
   explanation: z.string().optional(),
   senseIds: z.array(z.string()).optional().catch(undefined),
+  testedWords: z.array(z.string()).optional().catch(undefined),
 })
 
 function parseRaw(reply: string): { ok: true; value: z.infer<typeof replySchema> } | { ok: false; issues: ValidationIssue[] } {
@@ -450,7 +462,7 @@ export function parseBuildingReply(reply: string, o: { lang: string; systemLang:
 /** 解析 AI 回的閱讀測驗或克漏字；用既有文章時沿用那篇 */
 export function parseReadingReply(
   reply: string,
-  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage | { title?: string; body: string }; targetIds?: readonly string[] },
+  o: { kind: 'reading' | 'cloze'; lang: string; systemLang: string; passage?: Passage | { title?: string; body: string }; targetIds?: readonly string[]; graph?: ContentGraph },
 ): ReadingSetResult {
   const raw = parseRaw(reply)
   if (!raw.ok) return raw
@@ -465,6 +477,8 @@ export function parseReadingReply(
       explanation: r.explanation,
       distractors: r.distractors,
       senseIds: r.senseIds?.filter((id) => o.targetIds?.includes(id)),
+      testedWords: r.testedWords,
+      graph: o.graph,
       source: 'ai',
     })
   }
@@ -478,5 +492,5 @@ export function parseReadingReply(
           ? { title: r.passage.title ?? '', body: r.passage.body }
           : undefined
   if (!passage) return { ok: false, issues: [{ path: 'passage', message: '找不到文章' }] }
-  return buildReadingSet({ lang: o.lang, systemLang: o.systemLang, passage, questions: linkTargets(r.questions ?? [], o.targetIds), source: 'ai' })
+  return buildReadingSet({ lang: o.lang, systemLang: o.systemLang, passage, questions: linkTargets(r.questions ?? [], o.targetIds), graph: o.graph, source: 'ai' })
 }

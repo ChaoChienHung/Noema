@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { definitionIn, RELATION_KINDS, type ContentGraph, type RelationKind } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
@@ -35,6 +35,7 @@ const M = defineMessages({
       (placeholders ? `；另外連到 ${placeholders} 個還沒新增的詞（不放卡庫，點連結就能新增）` : ''),
     add: '新增單字',
     aiAdd: 'AI 新增單字',
+    newMeaningTopic: (form: string, list: string) => `${form}\n（只做這個詞的新意思，不要重複已經有的意思：${list}）`,
     aiSub: '給主題或詞清單，先預覽，確認後才寫入',
     manualSub: '一個意思就是一張字卡',
     toManual: '手動新增',
@@ -86,6 +87,7 @@ const M = defineMessages({
       (placeholders ? `. Also linked ${placeholders} word${placeholders === 1 ? '' : 's'} not added yet (kept out of the library; tap the link to add one).` : ''),
     add: 'Add word',
     aiAdd: 'Add words with AI',
+    newMeaningTopic: (form: string, list: string) => `${form}\n(Only new meanings of this word; do not repeat the ones I already have: ${list})`,
     aiSub: 'Give a topic or word list. Preview first; nothing is saved until you confirm.',
     manualSub: 'Each meaning is one card',
     toManual: 'Add by hand',
@@ -127,8 +129,8 @@ const M = defineMessages({
     close: 'Close',
     submit: 'Add card',
   },
-  id: { translationOf: (forms: string) => `terjemahan dari ${forms}`, sep: ', ', added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) => `“${form}” ditambahkan${nth ? ` (makna ${nth})` : ''}${startNow ? ', mulai ulasan hari ini' : ', terkunci untuk saat ini'}${placeholders ? `; terhubung ke ${placeholders} kata yang belum ditambahkan` : ''}`, add: 'Tambah kata', aiAdd: 'Tambah kata dengan AI', aiSub: 'Masukkan topik atau daftar kata, lalu tinjau sebelum menyimpan.', manualSub: 'Satu makna adalah satu kartu', toManual: 'Tambah manual', toAi: 'Tambah dengan AI', lexemeSection: 'Kata', senseSection: 'Makna (kartu)', cardLang: 'Bahasa kartu', monoHint: 'Sama dengan bahasa sistem: satu definisi, tanpa terjemahan', biHint: (system: string, own: string) => `Definisi ${system} wajib; definisi ${own}, terjemahan, dan contoh opsional.`, word: 'Kata', wordHint: (own: string) => `Kata dalam ${own}`, similar: 'Kata serupa di koleksi', useSimilar: (f: string) => `Gunakan “${f}” dan tambahkan makna baru`, existing: (form: string, n: number, list: string) => `“${form}” memiliki ${n} makna: ${list}. Makna baru akan ditambahkan.`, waiting: (form: string, list: string) => `Kata lain sudah mengarah ke “${form}” (${list}) dan akan terhubung setelah ditambahkan.`, locked: CARD_STATE_LABELS.id.locked, listSep: '; ', definition: 'Definisi', required: (lang: string) => `Dalam ${lang}, wajib`, optional: (lang: string) => `Dalam ${lang}, opsional`, translationLang: 'Bahasa terjemahan', usage: 'Catatan penggunaan', usageHint: (lang: string) => `Dalam ${lang}, opsional: nuansa, formalitas, penggunaan daerah…`, collocations: 'Kolokasi', collocationHint: (own: string) => `Kolokasi dalam ${own}`, addCollocation: 'Kolokasi', removeCollocation: 'Hapus kolokasi ini', etymology: 'Akar / etimologi', etymologyHint: 'Opsional: akar, imbuhan, atau asal karakter', example: 'Contoh', exampleHint: (own: string) => `Kalimat dalam ${own}, opsional`, exampleTranslation: 'Terjemahan contoh', exampleFirst: 'Tulis contoh dahulu', relations: 'Hubungan', remove: (kind: string, form: string) => `Hapus ${kind}: ${form}`, addKind: (kind: string) => `Tambah ${kind}`, addTranslation: (lang: string) => `Tambah terjemahan ${lang}`, startNow: 'Mulai ulasan setelah ditambahkan', close: 'Tutup', submit: 'Tambah kartu' },
-  ko: { translationOf: (forms: string) => `${forms}의 번역`, sep: ', ', added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) => `“${form}” 추가됨${nth ? ` (뜻 ${nth})` : ''}${startNow ? ', 오늘부터 복습' : ', 현재 잠김'}${placeholders ? `; 아직 추가하지 않은 단어 ${placeholders}개에도 연결됨` : ''}`, add: '단어 추가', aiAdd: 'AI로 단어 추가', aiSub: '주제나 단어 목록을 입력하고 저장 전에 확인하세요.', manualSub: '뜻 하나가 카드 한 장입니다', toManual: '직접 추가', toAi: 'AI로 추가', lexemeSection: '단어', senseSection: '뜻 (카드)', cardLang: '카드 언어', monoHint: '시스템 언어와 같아 정의 하나만 사용하고 번역은 표시하지 않습니다', biHint: (system: string, own: string) => `${system} 정의는 필수이며 ${own} 정의, 번역, 예문은 선택입니다.`, word: '단어', wordHint: (own: string) => `${own} 단어`, similar: '보관함의 비슷한 단어', useSimilar: (f: string) => `“${f}”에 새 뜻 추가`, existing: (form: string, n: number, list: string) => `“${form}”에 이미 뜻 ${n}개가 있습니다: ${list}. 새 뜻을 추가합니다.`, waiting: (form: string, list: string) => `다른 단어가 “${form}”을(를) 가리킵니다 (${list}). 추가하면 연결됩니다.`, locked: CARD_STATE_LABELS.ko.locked, listSep: '; ', definition: '정의', required: (lang: string) => `${lang}로 작성, 필수`, optional: (lang: string) => `${lang}로 작성, 선택`, translationLang: '번역 언어', usage: '사용 설명', usageHint: (lang: string) => `${lang}로 작성, 선택: 어감, 격식, 지역 차이…`, collocations: '연어', collocationHint: (own: string) => `${own} 연어`, addCollocation: '연어', removeCollocation: '이 연어 삭제', etymology: '어근 / 어원', etymologyHint: '선택: 어근, 접사 또는 한자 어원', example: '예문', exampleHint: (own: string) => `${own} 문장, 선택`, exampleTranslation: '예문 번역', exampleFirst: '예문을 먼저 작성하세요', relations: '관계', remove: (kind: string, form: string) => `${kind} 제거: ${form}`, addKind: (kind: string) => `${kind} 추가`, addTranslation: (lang: string) => `${lang} 번역 추가`, startNow: '추가 후 복습 시작', close: '닫기', submit: '카드 추가' },
+  id: { newMeaningTopic: (form: string, list: string) => `${form}\n(Hanya makna baru kata ini; jangan ulangi makna yang sudah ada: ${list})`, translationOf: (forms: string) => `terjemahan dari ${forms}`, sep: ', ', added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) => `“${form}” ditambahkan${nth ? ` (makna ${nth})` : ''}${startNow ? ', mulai ulasan hari ini' : ', terkunci untuk saat ini'}${placeholders ? `; terhubung ke ${placeholders} kata yang belum ditambahkan` : ''}`, add: 'Tambah kata', aiAdd: 'Tambah kata dengan AI', aiSub: 'Masukkan topik atau daftar kata, lalu tinjau sebelum menyimpan.', manualSub: 'Satu makna adalah satu kartu', toManual: 'Tambah manual', toAi: 'Tambah dengan AI', lexemeSection: 'Kata', senseSection: 'Makna (kartu)', cardLang: 'Bahasa kartu', monoHint: 'Sama dengan bahasa sistem: satu definisi, tanpa terjemahan', biHint: (system: string, own: string) => `Definisi ${system} wajib; definisi ${own}, terjemahan, dan contoh opsional.`, word: 'Kata', wordHint: (own: string) => `Kata dalam ${own}`, similar: 'Kata serupa di koleksi', useSimilar: (f: string) => `Gunakan “${f}” dan tambahkan makna baru`, existing: (form: string, n: number, list: string) => `“${form}” memiliki ${n} makna: ${list}. Makna baru akan ditambahkan.`, waiting: (form: string, list: string) => `Kata lain sudah mengarah ke “${form}” (${list}) dan akan terhubung setelah ditambahkan.`, locked: CARD_STATE_LABELS.id.locked, listSep: '; ', definition: 'Definisi', required: (lang: string) => `Dalam ${lang}, wajib`, optional: (lang: string) => `Dalam ${lang}, opsional`, translationLang: 'Bahasa terjemahan', usage: 'Catatan penggunaan', usageHint: (lang: string) => `Dalam ${lang}, opsional: nuansa, formalitas, penggunaan daerah…`, collocations: 'Kolokasi', collocationHint: (own: string) => `Kolokasi dalam ${own}`, addCollocation: 'Kolokasi', removeCollocation: 'Hapus kolokasi ini', etymology: 'Akar / etimologi', etymologyHint: 'Opsional: akar, imbuhan, atau asal karakter', example: 'Contoh', exampleHint: (own: string) => `Kalimat dalam ${own}, opsional`, exampleTranslation: 'Terjemahan contoh', exampleFirst: 'Tulis contoh dahulu', relations: 'Hubungan', remove: (kind: string, form: string) => `Hapus ${kind}: ${form}`, addKind: (kind: string) => `Tambah ${kind}`, addTranslation: (lang: string) => `Tambah terjemahan ${lang}`, startNow: 'Mulai ulasan setelah ditambahkan', close: 'Tutup', submit: 'Tambah kartu' },
+  ko: { newMeaningTopic: (form: string, list: string) => `${form}\n(이 단어의 새로운 뜻만; 이미 있는 뜻은 반복하지 않기: ${list})`, translationOf: (forms: string) => `${forms}의 번역`, sep: ', ', added: (form: string, nth: number | undefined, startNow: boolean, placeholders: number) => `“${form}” 추가됨${nth ? ` (뜻 ${nth})` : ''}${startNow ? ', 오늘부터 복습' : ', 현재 잠김'}${placeholders ? `; 아직 추가하지 않은 단어 ${placeholders}개에도 연결됨` : ''}`, add: '단어 추가', aiAdd: 'AI로 단어 추가', aiSub: '주제나 단어 목록을 입력하고 저장 전에 확인하세요.', manualSub: '뜻 하나가 카드 한 장입니다', toManual: '직접 추가', toAi: 'AI로 추가', lexemeSection: '단어', senseSection: '뜻 (카드)', cardLang: '카드 언어', monoHint: '시스템 언어와 같아 정의 하나만 사용하고 번역은 표시하지 않습니다', biHint: (system: string, own: string) => `${system} 정의는 필수이며 ${own} 정의, 번역, 예문은 선택입니다.`, word: '단어', wordHint: (own: string) => `${own} 단어`, similar: '보관함의 비슷한 단어', useSimilar: (f: string) => `“${f}”에 새 뜻 추가`, existing: (form: string, n: number, list: string) => `“${form}”에 이미 뜻 ${n}개가 있습니다: ${list}. 새 뜻을 추가합니다.`, waiting: (form: string, list: string) => `다른 단어가 “${form}”을(를) 가리킵니다 (${list}). 추가하면 연결됩니다.`, locked: CARD_STATE_LABELS.ko.locked, listSep: '; ', definition: '정의', required: (lang: string) => `${lang}로 작성, 필수`, optional: (lang: string) => `${lang}로 작성, 선택`, translationLang: '번역 언어', usage: '사용 설명', usageHint: (lang: string) => `${lang}로 작성, 선택: 어감, 격식, 지역 차이…`, collocations: '연어', collocationHint: (own: string) => `${own} 연어`, addCollocation: '연어', removeCollocation: '이 연어 삭제', etymology: '어근 / 어원', etymologyHint: '선택: 어근, 접사 또는 한자 어원', example: '예문', exampleHint: (own: string) => `${own} 문장, 선택`, exampleTranslation: '예문 번역', exampleFirst: '예문을 먼저 작성하세요', relations: '관계', remove: (kind: string, form: string) => `${kind} 제거: ${form}`, addKind: (kind: string) => `${kind} 추가`, addTranslation: (lang: string) => `${lang} 번역 추가`, startNow: '추가 후 복습 시작', close: '닫기', submit: '카드 추가' },
 })
 
 interface RelationItem {
@@ -190,10 +192,19 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
   if (external && external.nonce !== seenNonce) {
     setSeenNonce(external.nonce)
     setForm(external.form)
-    if (external.lang && external.lang !== cardLang) onCardLang(external.lang)
     setMode(external.ai ? 'ai' : 'manual')
     setOpen(true)
   }
+  // 換卡片語言會改到 App 的設定，不能在 render 裡做
+  const requestedLang = external?.lang
+  const requestNonce = external?.nonce
+  const changeLang = useRef(onCardLang)
+  useEffect(() => {
+    changeLang.current = onCardLang
+  })
+  useEffect(() => {
+    if (requestedLang) changeLang.current(requestedLang)
+  }, [requestedLang, requestNonce])
   const [meta, setMeta] = useState<SenseMeta>({ partOfSpeech: '', register: '', pronunciation: '' })
   // 新增翻譯時預設連到系統語言，可以選別的語言（卡片上只顯示系統語言的翻譯）
   const [translationLang, setTranslationLang] = useState(systemLang)
@@ -359,7 +370,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
         }
       >
         {mode === 'ai' ? (
-          <AiAddCards key={external?.nonce ?? 'ai'} graph={graph} settings={settings} onCardLang={onCardLang} onChange={onChange} initialTopic={form} />
+          <AiAddCards key={external?.nonce ?? 'ai'} graph={graph} settings={settings} onCardLang={onCardLang} onChange={onChange} initialTopic={existingSenses.length ? m.newMeaningTopic(form, existingSenses.map((w) => senseGloss(graph, w, settings)).filter(Boolean).join(m.listSep)) : form} />
         ) : (
         <form className="add-word-form" onSubmit={(e) => void submit(e)}>
           <section className="add-word-section wide-all">
@@ -407,7 +418,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
                     existingSenses
                       .map((w) => {
                         const mark = senseMark(graph, w.sense.id)
-                        const text = senseGloss(graph, w, settings) || m.locked
+                        const text = (senseGloss(graph, w, settings) || m.locked).replace(/[。.]$/, '')
                         return mark ? `${mark} ${text}` : text
                       })
                       .join(m.listSep),

@@ -452,7 +452,7 @@ function InstantForm({
     const r =
       kind === 'building'
         ? parseBuildingReply(reply, { lang, systemLang, targetIds })
-        : parseReadingReply(reply, { kind, lang, systemLang, passage: material.trim() ? { body: material } : undefined, targetIds })
+        : parseReadingReply(reply, { kind, lang, systemLang, passage: material.trim() ? { body: material } : undefined, targetIds, graph })
     if (!r.ok) {
       setError(r.issues.map((i) => m.issue(i.path, i.message)).join('\n'))
       return

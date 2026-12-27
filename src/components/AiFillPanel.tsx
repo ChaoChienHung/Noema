@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { buildSenseFillPrompt, parseSenseFillReply, type SenseFill, type SenseFillCurrent } from '../../shared/senseFillBridge.ts'
+import { buildWordFillPrompt, parseWordFillReply, type WordFill, type WordFillRequest } from '../../shared/wordFillBridge.ts'
 import { api, ApiError } from '../api.ts'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
@@ -20,6 +21,8 @@ const M = defineMessages({
     title: 'AI 填寫',
     close: '關閉 AI 填寫',
     intro: '填詞性、語體、讀音、定義、補充說明、詞根／詞源、例句與同義／反義／容易混淆（不同語言的卡另外建議翻譯）。已經寫的內容會給 LLM 參考；填進表單後檢查、按儲存才會寫入。',
+    wordIntro: '檢查拼寫、填詞根／詞源；定義和例句在每個意思自己的編輯裡填。填進表單後檢查、按儲存才會寫入。',
+    wordNotesHint: '例：說明每個詞綴的意思',
     notes: '其他要求（選填）',
     notesHint: '例：例句偏商務、定義簡短一點',
     replace: '也取代已經填的欄位（不勾只填空的）',
@@ -43,6 +46,8 @@ const M = defineMessages({
     title: 'AI fill',
     close: 'Close AI fill',
     intro: "Fills part of speech, register, pronunciation, definition, usage note, examples, and synonyms/antonyms/easily confused words (plus suggested translations for cards in another language). What you've already written is given to the LLM as context; nothing is saved until you click Save.",
+    wordIntro: 'Checks the spelling and fills in the root / etymology. Definitions and examples are filled in from each meaning. Nothing is written until you check the form and save.',
+    wordNotesHint: 'e.g. explain what each affix means',
     notes: 'Other requests (optional)',
     notesHint: 'e.g. business-style examples, a shorter definition',
     replace: 'Also replace fields that are already filled (otherwise only empty ones)',
@@ -59,24 +64,70 @@ const M = defineMessages({
   },
 })
 
-interface Props {
+interface FillProps<T> {
+  /** 說明與「其他要求」的例子；沒給用單字卡的 */
+  intro?: string
+  notesHint?: string
+  /** 貼回欄位的格式示意 */
+  replySample: string
+  buildPrompt: (notes: string) => string | undefined
+  parse: (reply: string) => { ok: true; fill: T } | { ok: false; issues: ValidationIssue[] }
+  callApi: (notes: string) => Promise<T>
+  /** 解析好的內容；replace：也取代已經填的欄位 */
+  onFill: (fill: T, replace: boolean) => void
+  onClose: () => void
+}
+
+interface SenseProps {
   graph: ContentGraph
   senseId: string
   systemLang: string
   /** 表單目前的內容（有寫的給 LLM 當參考） */
   current: SenseFillCurrent
-  /** 解析好的內容；replace：也取代已經填的欄位 */
   onFill: (fill: SenseFill, replace: boolean) => void
   onClose: () => void
 }
 
-/**
- * 編輯單字卡裡的「AI 填寫」：用 LLM API（雲端或本機，/api/ai/fill）或 Prompt Bridge（複製 Prompt、貼回回答），
- * 解析後把詞性、語體、讀音、定義、用法與例句填進表單；檢查後按儲存才寫入。Prompt 與解析在 shared/senseFillBridge.ts。
- */
-export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClose }: Props) {
+/** 編輯一個意思的「AI 填寫」：詞性、語體、讀音、定義、用法與例句。Prompt 與解析在 shared/senseFillBridge.ts。 */
+export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClose }: SenseProps) {
+  const uiLang = useUiLang()
+  const request = (notes: string) => ({ senseId, systemLang, current, notes })
+  return (
+    <FillPanel
+      replySample={'```json\n{"definition": "…", …}\n```'}
+      buildPrompt={(notes) => buildSenseFillPrompt(graph, request(notes), uiLang)}
+      parse={parseSenseFillReply}
+      callApi={async (notes) => (await api.aiFill(request(notes))).fill}
+      onFill={onFill}
+      onClose={onClose}
+    />
+  )
+}
+
+/** 編輯詞條的「AI 填寫」：拼寫與詞根／詞源。Prompt 與解析在 shared/wordFillBridge.ts。 */
+export function AiWordFillPanel({ graph, onFill, onClose, ...base }: { graph: ContentGraph; onFill: (fill: WordFill, replace: boolean) => void; onClose: () => void } & Omit<WordFillRequest, 'notes'>) {
   const m = useMessages(M)
   const uiLang = useUiLang()
+  return (
+    <FillPanel
+      intro={m.wordIntro}
+      notesHint={m.wordNotesHint}
+      replySample={'```json\n{"form": "…", "etymology": "…"}\n```'}
+      buildPrompt={(notes) => buildWordFillPrompt(graph, { ...base, notes }, uiLang)}
+      parse={parseWordFillReply}
+      callApi={async (notes) => (await api.aiFillWord({ ...base, notes })).fill}
+      onFill={onFill}
+      onClose={onClose}
+    />
+  )
+}
+
+/**
+ * 「AI 填寫」共用的面板：用 LLM API（雲端或本機）或 Prompt Bridge（複製 Prompt、貼回回答），
+ * 解析後填進表單；檢查後按儲存才寫入。
+ */
+function FillPanel<T>({ intro, notesHint, replySample, buildPrompt, parse, callApi, onFill, onClose }: FillProps<T>) {
+  const m = useMessages(M)
   const [ai, setAi] = useState<{ available: boolean; model?: string }>()
   const [notes, setNotes] = useState('')
   const [replace, setReplace] = useState(false)
@@ -90,12 +141,11 @@ export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClo
     if (!ai) api.aiStatus().then(setAi, () => setAi({ available: false }))
   }, [ai])
 
-  const request = { senseId, systemLang, current, notes }
   const report = (text?: string, list: ValidationIssue[] = []) => {
     setMessage(text)
     setIssues(list)
   }
-  const apply = (fill: SenseFill) => {
+  const apply = (fill: T) => {
     onFill(fill, replace)
     setPrompt(undefined)
     setReply('')
@@ -106,7 +156,7 @@ export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClo
     setBusy(true)
     report(m.working)
     try {
-      apply((await api.aiFill(request)).fill)
+      apply(await callApi(notes))
     } catch (err) {
       report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
     } finally {
@@ -115,13 +165,13 @@ export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClo
   }
 
   function parseReply() {
-    const result = parseSenseFillReply(reply)
+    const result = parse(reply)
     if (!result.ok) return report(m.parseFailed, result.issues)
     apply(result.fill)
   }
 
   /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
-  async function copyPrompt(text = prompt ?? buildSenseFillPrompt(graph, request, uiLang)): Promise<boolean> {
+  async function copyPrompt(text = prompt ?? buildPrompt(notes)): Promise<boolean> {
     if (!text) return false
     setPrompt(text)
     const ok = await copyText(text)
@@ -139,10 +189,10 @@ export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClo
           <Icon name="close" size={14} />
         </button>
       </div>
-      <p className="muted small">{m.intro}</p>
+      <p className="muted small">{intro ?? m.intro}</p>
       <label className="field">
         <span className="field-label">{m.notes}</span>
-        <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
+        <input value={notes} placeholder={notesHint ?? m.notesHint} onChange={(e) => setNotes(e.target.value)} />
       </label>
       <label className="mastered-toggle">
         <input type="checkbox" checked={replace} onChange={(e) => setReplace(e.target.checked)} />
@@ -153,7 +203,7 @@ export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClo
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
           {busy ? m.busy : m.useApi}
         </button>
-        <button type="button" onClick={() => void copyPrompt(buildSenseFillPrompt(graph, request, uiLang))}>
+        <button type="button" onClick={() => void copyPrompt(buildPrompt(notes))}>
           <Icon name="copy" size={15} /> {m.copyPrompt}
         </button>
         {ai && !ai.available && <p className="muted small">{m.noApi}</p>}
@@ -172,7 +222,7 @@ export function AiFillPanel({ graph, senseId, systemLang, current, onFill, onClo
           </div>
           <div className="field">
             <span className="field-label">{m.step2}</span>
-            <textarea rows={5} value={reply} aria-label={m.replyLabel} placeholder={'```json\n{"definition": "…", …}\n```'} onChange={(e) => setReply(e.target.value)} />
+            <textarea rows={5} value={reply} aria-label={m.replyLabel} placeholder={replySample} onChange={(e) => setReply(e.target.value)} />
           </div>
           <button type="button" className="primary" disabled={!reply.trim()} onClick={parseReply}>
             {m.parse}

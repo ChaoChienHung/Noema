@@ -306,6 +306,16 @@ export const questionSchema = z
     /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
     episodeId: id.optional(),
     senseIds: z.array(id).default([]),
+    /** 重點單字：答案在考的字，寫原形（答案 went → go）。不必在卡庫裡；和 senseIds 的關係見 shared/testedWords.ts */
+    testedWords: z.preprocess(
+      (v) => {
+        const words = typeof v === 'string' ? [v] : v
+        if (!Array.isArray(words)) return words
+        const cleaned = [...new Set(words.map((w) => (typeof w === 'string' ? w.trim() : w)).filter((w) => w !== ''))]
+        return cleaned.length ? cleaned : undefined
+      },
+      z.array(z.string().min(1)).optional(),
+    ),
     difficulty: z.number().int().min(1).max(5).optional(),
     source: z.enum(SOURCES),
     tags,

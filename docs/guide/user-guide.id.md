@@ -46,7 +46,7 @@ Penguasaan kartu yang tidak terkunci dapat diubah di baris status. Perubahan men
 
 Noema memakai FSRS-5 dengan target retensi 90% dan interval maksimum 180 hari. Nilai: **Again** (lupa), **Hard** (sulit), **Good** (ingat), **Easy** (mudah). Kartu yang mencapai batas tetap diulas setiap 180 hari.
 
-Di pengaturan, tanggal dasar ulasan berikutnya dapat memakai **tanggal terjadwal** (default; bila terlambat dihitung dari tanggal semula, minimal besok) atau **tanggal ulasan sebenarnya** (dihitung dari hari ini). Setiap penilaian dicatat di Vault. Statistik menampilkan jumlah ulasan, kartu baru, hari berturut-turut, tingkat ingatan, peta 12 minggu, dan riwayat tujuh hari.
+Di pengaturan, tanggal dasar ulasan berikutnya dapat memakai **tanggal terjadwal** (default; bila terlambat dihitung dari tanggal semula, minimal besok) atau **tanggal ulasan sebenarnya** (dihitung dari hari ini). Setiap penilaian dicatat di Vault. Statistik menampilkan jumlah ulasan, kartu baru, hari berturut-turut, tingkat ingatan, peta 12 minggu, dan riwayat tujuh hari. **Fokus soal** menampilkan 10 kata yang paling sering diuji dan 10 dengan tingkat salah tertinggi, per kata atau per arti; kata bertanda “Belum ditambahkan” bisa langsung ditambahkan.
 
 Soal yang jatuh tempo muncul sebelum kartu kata. Jawaban soal juga memperbarui kata yang ditautkan: jawaban yang ditulis sendiri dihitung “Ingat”, pilihan dihitung “Sulit”, dan jawaban salah dihitung “Lupa”. Sebelum jatuh tempo, jawaban benar tidak mengubah penguasaan; jawaban salah memajukan ulasan berikutnya. Penguasaan berbicara tidak terikat aturan ini. Di kartu, gunakan “Latih soal terkait”. Latihan membaca instan dapat dijawab di Noema atau di obrolan AI; hanya kata yang dipilih yang diperbarui.
 

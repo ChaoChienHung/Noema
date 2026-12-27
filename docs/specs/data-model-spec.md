@@ -67,7 +67,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
 | Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`senseIds[]`、`tags` | `id` | 閱讀測驗文章。 |
-| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`hint?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`senseIds[]`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction`（作答說明，例：「改成過去式」）、`hint`、`explanation` 是**系統語言的說明文字**，以語言代碼為鍵（`{ "zh-Hant": "…" }`），和詞義的 `definitionTranslations` 一樣；`episodeId` 指向學習路線的集。 | |
+| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`hint?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`senseIds[]`、`testedWords[]?`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction`（作答說明，例：「改成過去式」）、`hint`、`explanation` 是**系統語言的說明文字**，以語言代碼為鍵（`{ "zh-Hant": "…" }`），和詞義的 `definitionTranslations` 一樣；`episodeId` 指向學習路線的集。`testedWords` 是重點單字，見〈題目更新單字〉。 | |
 | ReviewState | `itemType`（`sense` / `symbol` / `question`）、`itemId`、`stability?`、`difficulty?`（FSRS 記憶狀態，第一次評分後才有）、`intervalDays`、`reps`、`dueDate`、`lastReviewedAt?`、`archived?` | `itemType:itemId` | 個人複習進度（FSRS），和內容分開存放。`archived` 為手動封存：不進複習，排程保留。舊格式（SM-2 的 `easeFactor`、`repetitions`、`mastered`、`locked`）讀進來時自動換算。 |
 
 詞義關係（全部對稱，存一次、兩邊都看得到）：
@@ -138,7 +138,8 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   - **題目更新單字**（作者 2026-12-27）：題目自己有進度，作答也會更新 `senseIds` 連到的詞義；單字的評分不影響題目。單題複習、學習路線、卡片上的相關題目與閱讀共用 `shared/practiceFeedback.ts` 的 `questionChanges`：
     - **評分**：自己寫出來的（填空、改寫、簡答）答對＝記得；從選項、詞庫或詞塊挑的（選擇、多選、克漏字、句子重組）答對＝困難，因為可能是猜對；答錯＝忘了。
     - **一題一個詞義**：出題時 `senseIds` 只放答案在考的那個詞。舊題目連到好幾個時一起更新。克漏字例外：一題有很多格，每個詞只看答案是它的格子（`blankSenseResults`，用詞形比對），對不到格子的詞整題全對才算答對，否則不算。
-    - **下次複習日決定能不能更新**（`shared/srs.ts` 的 `reviewIfDue`，字卡、題目與實戰的「讀」都一樣）：到期才照評分更新；還沒到期時答對不更新，答錯照樣評分，而且下次複習日只會提前。沒改到排程的評分不寫複習紀錄。說的熟練度沒有排程，不受影響。
+    - **重點單字 `testedWords`**（作者 2026-12-27）：答案在考的字，寫原形（答案 `went` 寫 `go`），不必在卡庫裡，也不會自動建卡。AI 只標字、不標意思；解析題目時由 `shared/testedWords.ts` 比對語言與拼法，卡庫裡**剛好一個意思**才加進 `senseIds`，好幾個意思或不在卡庫就只用在統計、不更新熟練度。題目已指定詞義時可省略，統計會從詞義取得字。欄位選填，舊題目與舊匯出檔照常可用；考過的字之後才第一次加入卡庫時，`/api/import` 用同一條規則把既有題目連過去；原本就在卡庫的字不會重連，使用者拿掉的連結不會被加回來。
+    - **下次複習日決定能不能更新**（`shared/srs.ts` 的 `reviewIfDue`，字卡、題目與實戰的「讀」都一樣）：到期才照評分更新；還沒到期時答對不更新，答錯照樣評分，而且下次複習日只會提前。還沒到期就答對的題目只寫一筆複習紀錄（作者 2026-12-27：統計要算進去，熟練度不變）；字卡與字母沒改到排程的評分不寫紀錄。說的熟練度沒有排程，不受影響。
     - 封存或沒有進度的詞義照樣更新熟練度，但維持封存。
     - `POST /api/review` 評分題目時，題目與單字在同一次寫入更新；複習紀錄只記題目那一筆。
   - **題目優先**：到期的題目排在單字卡與字母前面，連到今天到期的卡的題目最先。其中自己寫答案的又排在選擇類前面，因為同一個詞一天只更新一次，讓分量重的先算。題目答對後單字的下次複習日往後延，那張卡今天就不再出現；沒有題目的卡照常複習。

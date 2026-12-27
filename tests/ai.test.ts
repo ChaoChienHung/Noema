@@ -141,6 +141,23 @@ describe('/api/ai', () => {
     const bad = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('{"note":"x"}').fetch })
     expect((await post(bad, '/api/ai/fill', { senseId: 'sense.id.beras', systemLang: 'zh-Hant' })).json.issues[0].path).toBe('definition')
   })
+  it('AI 填寫詞條：只回拼寫與詞源、不寫入；詞不存在回 404，沒設定回 409', async () => {
+    const lexeme = (await vault.loadContent()).lexemes.find((l) => l.form === 'beras')!
+    const llm = fakeLlm('```json\n{"form":"beras","etymology":"馬來語詞根"}\n```')
+    const app = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: llm.fetch })
+    const before = JSON.stringify(await vault.loadContent())
+    const res = await post(app, '/api/ai/fill-word', { lexemeId: lexeme.id, systemLang: 'zh-Hant', notes: '簡短' })
+    expect(res.json.fill).toEqual({ form: 'beras', etymology: '馬來語詞根' })
+    const sent = JSON.parse(llm.calls[0].init.body as string).messages[0].content as string
+    expect(sent).toContain('- 詞：beras')
+    expect(sent).toContain('簡短')
+    expect(JSON.stringify(await vault.loadContent())).toBe(before)
+    expect((await post(app, '/api/ai/fill-word', { lexemeId: 'lex.nope', systemLang: 'zh-Hant' })).status).toBe(404)
+    expect((await post(createApp(vault), '/api/ai/fill-word', { lexemeId: lexeme.id, systemLang: 'zh-Hant' })).status).toBe(409)
+    const empty = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('{"form":"","etymology":""}').fetch })
+    expect((await post(empty, '/api/ai/fill-word', { lexemeId: lexeme.id, systemLang: 'zh-Hant' })).status).toBe(422)
+  })
+
   it('解析一題與出類似題：沒設定回 409；請求帶整題（可以還沒存），回傳解析好的結果但不寫入', async () => {
     const question = {
       id: 'q.id.ai.tmp1',

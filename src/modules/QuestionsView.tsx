@@ -365,7 +365,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
   }
 
   function parseReply() {
-    const result = parseQuestionReply(reply, { learnLang: lang, systemLang: settings.systemLang, knownSenseIds, tags })
+    const result = parseQuestionReply(reply, { learnLang: lang, systemLang: settings.systemLang, knownSenseIds, graph, tags })
     if (!result.ok) {
       report(b.parseFailed, result.issues)
       return
@@ -502,6 +502,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
       learnLang: lang,
       systemLang: settings.systemLang,
       knownSenseIds,
+      graph,
       source: 'manual',
     })
     if (!result.ok) {

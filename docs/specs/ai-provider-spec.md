@@ -65,7 +65,7 @@ interface LearningTaskRequest {
 
 兩條路的 Prompt 與解析都在 `shared/questionBridge.ts`（`buildQuestionPrompt`、`parseQuestionReply`）：
 
-- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`hint`、`explanation` 用系統語言（單語模式全用學習語言）。填空題以 `{{完整答案}}` 挖空，只把符合語境、詞性與自然用法的替代答案用 `|` 列出；題幹與提示不洩漏答案並提供足夠線索，字首字尾由程式產生。答案有詞形變化（過去式、複數等）時，題幹要用時間詞或語境讓詞形確定，否則在 `hint` 寫明要的詞形（2026-12-19）。出題選項「允許多個答案」（`multipleAnswers`，預設關）：關時每題只要一個標準答案，不用 `|`；勾了才把所有自然、同義的寫法用 `|` 列出。手動新增題目也有同一個勾選，勾了出現「其他可接受的答案」，存檔時接成 `{{答案|其他}}`。`senseIds` 只能用列出的詞義。
+- Prompt 要求只輸出 [交換格式](data-model-spec.md#exchange-format) 的 JSON，只含 `questions`；題目句子、選項、答案用學習語言，`instruction`、`hint`、`explanation` 用系統語言（單語模式全用學習語言）。填空題以 `{{完整答案}}` 挖空，只把符合語境、詞性與自然用法的替代答案用 `|` 列出；題幹與提示不洩漏答案並提供足夠線索，字首字尾由程式產生。答案有詞形變化（過去式、複數等）時，題幹要用時間詞或語境讓詞形確定，否則在 `hint` 寫明要的詞形（2026-12-19）。出題選項「允許多個答案」（`multipleAnswers`，預設關）：關時每題只要一個標準答案，不用 `|`；勾了才把所有自然、同義的寫法用 `|` 列出。手動新增題目也有同一個勾選，勾了出現「其他可接受的答案」，存檔時接成 `{{答案|其他}}`。`senseIds` 只能用列出的詞義；沒有指定詞（從素材出題）時留空，改在 `testedWords` 標重點單字的原形，考句型或事實時留空陣列。閱讀測驗與克漏字的 Prompt（`shared/readingBridge.ts`）一律要求 `testedWords`。連到意思的規則見 [data-model-spec.md](data-model-spec.md)〈題目更新單字〉。
 - 解析容許回答包在 ```` ```json ```` 區塊或前後有說明文字；接受完整交換格式、只有 `{ questions }`、或直接一個題目陣列。缺的 `lang`、`source`（`ai`；手動輸入為 `manual`）、`id`（`q.<lang>.<source>.<8 碼>`）會補上，標籤合併進每一題。
 - 題目以外的內容（詞、詞義、關係…）一律拒絕，請改用「匯入」。
 - 錯誤用「第 N 題 · 欄位」標示（例：`第 2 題 · answer 選擇題的答案必須是選項之一`），包括找不到的詞義與重複的 ID；有任何錯誤就整批不收，使用者可直接改貼上的文字再解析。
@@ -95,6 +95,7 @@ interface LearningTaskRequest {
 - **讀音**依卡片語言的標音方式（`shared/languages.ts` 的 `PRONUNCIATION_STYLES`：繁體中文注音（2026-12-19 起；漢語拼音留給簡體中文，`shared/zhuyin.ts` 可把舊的拼音轉成注音）、英文 IPA、韓文羅馬拼音；沒列出的語言照拼寫就讀得出來，Prompt 不要讀音）。AI 新增單字（`shared/cardBridge.ts`）用同一份標音方式。
 - **建議關係（翻譯、同義、反義、同詞族、容易混淆）**：已經連上或連到自己的不重複列；卡庫沒有這個詞就新增一個（沒有定義，是已鎖定的卡），只有一個意思就連上它，有好幾個意思時先連成「待確認」，存檔後再選。勾選的關係和詞義在同一次匯入寫入。
 - 結果填進表單，不直接寫入：預設只填空的欄位，勾選後才取代已經寫的；使用者檢查後按儲存，寫入走 `/api/import`。
+- **編輯詞條的「AI 填寫」**（`LexemeEditor`，`shared/wordFillBridge.ts`）：只檢查拼寫 `form` 與填詞根／詞源 `etymology`，Prompt 附上這個詞所有的意思；面板與上面共用（`AiFillPanel.tsx` 的 `FillPanel`）。`POST /api/ai/fill-word`（Mode B／C）或 Prompt Bridge，同樣只填進表單。拼寫本來就有值，所以勾了「也取代」才會改。
 
 ## 實戰練習（對話／翻譯，已實作）
 

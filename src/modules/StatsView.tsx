@@ -1,13 +1,23 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
+import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
+import { languageName } from '../../shared/languages.ts'
 import type { ReviewLogEntry, ReviewState } from '../../shared/model.ts'
 import { addDays } from '../../shared/srs.ts'
 import { api } from '../api.ts'
 import { buildDailyChart, niceChartMax, reviewStats, type DailyBarPoint } from '../reviewStats.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
+import { startTrail } from '../bookmarks.ts'
+import { CardPeek } from '../components/CardPeek.tsx'
+import { addRequestFor, latestRequest, usePeek, type AddRequest } from '../peek.ts'
+import type { Settings, UpdateSettings } from '../settings.ts'
+import { MIN_ATTEMPTS, mostMissed, mostTested, testedRows, type TestedRow, type TestedUnit } from '../testedStats.ts'
 
 const M = defineMessages({
   'zh-Hant': {
+    testedTitle: '題目重點', testedHint: '哪些字最常被當重點考、哪些最常答錯。「意思」只算連到卡片的題目。', byWord: '單字', bySense: '意思', unit: '統計單位',
+    mostTested: '最常被當重點考', mostMissed: '答錯率最高', share: (n: number, pct: string) => `${n} 題 · ${pct}%`, missed: (w: number, n: number, pct: number) => `${pct}% · 錯 ${w}／${n} 次`,
+    missedHint: (n: number) => `至少作答 ${n} 次才列入；閱讀整組作答沒算在內。`, cardNote: '看卡片不算複習，關掉就回到統計。', notAdded: '未加入', addWord: (form: string) => `新增單字：${form}`, openCard: (form: string) => `打開卡片：${form}`, noTested: '還沒有標重點單字的題目。', noMissed: '還沒有符合條件的紀錄。',
     loadError: (e: string) => `無法載入複習紀錄：${e}`,
     loading: '載入中…',
     intro: '以下統計從啟用紀錄後開始累積，包含單字、字母和題目的複習。',
@@ -42,6 +52,9 @@ const M = defineMessages({
     footer: (n: number) => `目前有 ${n} 張卡記有最後複習時間；啟用紀錄前的完整歷史無法還原，未計入上方次數與連續天數。評分「困難」「記得」「簡單」算作記得。`,
   },
   en: {
+    testedTitle: 'What questions test', testedHint: 'Words tested most often and missed most often. “Meanings” only counts questions linked to a card.', byWord: 'Words', bySense: 'Meanings', unit: 'Count by',
+    mostTested: 'Tested most often', mostMissed: 'Highest error rate', share: (n: number, pct: string) => `${n} question${n === 1 ? '' : 's'} · ${pct}%`, missed: (w: number, n: number, pct: number) => `${pct}% · ${w} of ${n} wrong`,
+    missedHint: (n: number) => `Needs at least ${n} answers. Answers given in reading sets are not counted.`, cardNote: "Viewing cards doesn't count as review. Close to return to stats.", notAdded: 'Not added', addWord: (form: string) => `Add word: ${form}`, openCard: (form: string) => `Open card: ${form}`, noTested: 'No questions have a tested word yet.', noMissed: 'Nothing meets the minimum yet.',
     loadError: (e: string) => `Couldn't load the review log: ${e}`,
     loading: 'Loading…',
     intro: 'These stats count from when logging started and include word, letter and question reviews.',
@@ -75,8 +88,8 @@ const M = defineMessages({
     weekday: (w: string) => w,
     footer: (n: number) => `${n} card${n === 1 ? ' has' : 's have'} a last-review time. History from before logging started can't be recovered and isn't counted above. Hard, Good and Easy count as recalled.`,
   },
-  id: { loadError: (e: string) => `Tidak dapat memuat riwayat ulasan: ${e}`, loading: 'Memuat…', intro: 'Statistik sejak pencatatan dimulai mencakup ulasan kata, huruf, dan soal.', reviews: 'Ulasan', newCards: 'Kartu baru', streak: 'Hari berturut-turut', recall: 'Tingkat ingatan', weeks: '12 minggu terakhir', weeksHint: 'Jumlah ulasan harian; arahkan penunjuk ke kotak untuk melihat tanggal.', heatmap: 'Ulasan selama 84 hari terakhir', day: (date: string, n: number) => `${date}: ${n} ulasan`, chartTitle: '7 hari terakhir dan 7 hari berikutnya', chartAria: 'Diagram batang ulasan dan kartu baru selama 14 hari', legendReview: 'Ulasan', legendExpectedReview: 'Perkiraan ulasan', legendNew: 'Baru', legendExpectedNew: 'Perkiraan kartu baru', todayTag: 'Hari ini', dayHeader: (date: string, isToday: boolean) => isToday ? `${date} (Hari ini)` : date, daySummary: (header: string, detail: string) => `${header}: ${detail}`, noActivity: 'Tidak ada aktivitas', noExpected: 'Tidak ada ulasan terjadwal', segReview: (n: number) => `${n} ulasan`, segNew: (n: number) => `${n} baru`, segExpectedReview: (n: number) => `${n} perkiraan ulasan`, segExpectedNew: (n: number) => `${n} perkiraan kartu baru`, tipTotal: 'Total', tipRecall: (pct: number) => `${pct}% diingat`, tipFuture: 'Perkiraan', weekdays: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], weekday: (w: string) => w, footer: (n: number) => `${n} kartu memiliki waktu ulasan terakhir. Riwayat sebelum pencatatan dimulai tidak termasuk. Penilaian Sulit, Ingat, dan Mudah dihitung sebagai ingat.` },
-  ko: { loadError: (e: string) => `복습 기록을 불러올 수 없습니다: ${e}`, loading: '불러오는 중…', intro: '기록 시작 이후의 단어, 문자, 문제 복습을 집계합니다.', reviews: '복습 횟수', newCards: '새 카드', streak: '연속 학습일', recall: '기억률', weeks: '최근 12주', weeksHint: '날짜별 복습 횟수입니다. 칸에 마우스를 올리면 날짜가 표시됩니다.', heatmap: '최근 84일 복습 기록', day: (date: string, n: number) => `${date}: ${n}회`, chartTitle: '지난 7일과 앞으로 7일', chartAria: '14일간 일별 복습과 새 카드 누적 막대그래프', legendReview: '복습', legendExpectedReview: '예상 복습', legendNew: '새 카드', legendExpectedNew: '예상 새 카드', todayTag: '오늘', dayHeader: (date: string, isToday: boolean) => isToday ? `${date} (오늘)` : date, daySummary: (header: string, detail: string) => `${header}: ${detail}`, noActivity: '기록 없음', noExpected: '예정된 복습 없음', segReview: (n: number) => `복습 ${n}회`, segNew: (n: number) => `새 카드 ${n}개`, segExpectedReview: (n: number) => `예상 복습 ${n}개`, segExpectedNew: (n: number) => `예상 새 카드 ${n}개`, tipTotal: '합계', tipRecall: (pct: number) => `${pct}% 기억`, tipFuture: '예상', weekdays: ['일', '월', '화', '수', '목', '금', '토'], weekday: (w: string) => `${w}요일`, footer: (n: number) => `${n}개 카드에 마지막 복습 시간이 있습니다. 기록 시작 전 이력은 집계되지 않습니다. 어려움, 기억, 쉬움 평가는 기억한 것으로 계산합니다.` },
+  id: { testedTitle: 'Fokus soal', testedHint: 'Kata yang paling sering diuji dan paling sering salah. “Arti” hanya menghitung soal yang tertaut ke kartu.', byWord: 'Kata', bySense: 'Arti', unit: 'Hitung per', mostTested: 'Paling sering diuji', mostMissed: 'Tingkat salah tertinggi', share: (n: number, pct: string) => `${n} soal · ${pct}%`, missed: (w: number, n: number, pct: number) => `${pct}% · salah ${w} dari ${n}`, missedHint: (n: number) => `Minimal ${n} jawaban. Jawaban dalam set bacaan tidak dihitung.`, cardNote: 'Melihat kartu tidak dihitung sebagai ulasan. Tutup untuk kembali ke statistik.', notAdded: 'Belum ditambahkan', addWord: (form: string) => `Tambah kata: ${form}`, openCard: (form: string) => `Buka kartu: ${form}`, noTested: 'Belum ada soal dengan kata yang diuji.', noMissed: 'Belum ada catatan yang memenuhi syarat.', loadError: (e: string) => `Tidak dapat memuat riwayat ulasan: ${e}`, loading: 'Memuat…', intro: 'Statistik sejak pencatatan dimulai mencakup ulasan kata, huruf, dan soal.', reviews: 'Ulasan', newCards: 'Kartu baru', streak: 'Hari berturut-turut', recall: 'Tingkat ingatan', weeks: '12 minggu terakhir', weeksHint: 'Jumlah ulasan harian; arahkan penunjuk ke kotak untuk melihat tanggal.', heatmap: 'Ulasan selama 84 hari terakhir', day: (date: string, n: number) => `${date}: ${n} ulasan`, chartTitle: '7 hari terakhir dan 7 hari berikutnya', chartAria: 'Diagram batang ulasan dan kartu baru selama 14 hari', legendReview: 'Ulasan', legendExpectedReview: 'Perkiraan ulasan', legendNew: 'Baru', legendExpectedNew: 'Perkiraan kartu baru', todayTag: 'Hari ini', dayHeader: (date: string, isToday: boolean) => isToday ? `${date} (Hari ini)` : date, daySummary: (header: string, detail: string) => `${header}: ${detail}`, noActivity: 'Tidak ada aktivitas', noExpected: 'Tidak ada ulasan terjadwal', segReview: (n: number) => `${n} ulasan`, segNew: (n: number) => `${n} baru`, segExpectedReview: (n: number) => `${n} perkiraan ulasan`, segExpectedNew: (n: number) => `${n} perkiraan kartu baru`, tipTotal: 'Total', tipRecall: (pct: number) => `${pct}% diingat`, tipFuture: 'Perkiraan', weekdays: ['Min', 'Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab'], weekday: (w: string) => w, footer: (n: number) => `${n} kartu memiliki waktu ulasan terakhir. Riwayat sebelum pencatatan dimulai tidak termasuk. Penilaian Sulit, Ingat, dan Mudah dihitung sebagai ingat.` },
+  ko: { testedTitle: '문제 핵심', testedHint: '가장 자주 출제된 단어와 가장 많이 틀린 단어입니다. ‘뜻’은 카드에 연결된 문제만 집계합니다.', byWord: '단어', bySense: '뜻', unit: '집계 단위', mostTested: '가장 자주 출제됨', mostMissed: '오답률 최고', share: (n: number, pct: string) => `${n}문제 · ${pct}%`, missed: (w: number, n: number, pct: number) => `${pct}% · ${n}회 중 ${w}회 오답`, missedHint: (n: number) => `${n}회 이상 답한 경우만 표시합니다. 읽기 세트의 답은 제외됩니다.`, cardNote: '카드를 보는 것은 복습으로 기록되지 않습니다. 닫으면 통계로 돌아갑니다.', notAdded: '미등록', addWord: (form: string) => `단어 추가: ${form}`, openCard: (form: string) => `카드 열기: ${form}`, noTested: '핵심 단어가 표시된 문제가 아직 없습니다.', noMissed: '조건에 맞는 기록이 아직 없습니다.', loadError: (e: string) => `복습 기록을 불러올 수 없습니다: ${e}`, loading: '불러오는 중…', intro: '기록 시작 이후의 단어, 문자, 문제 복습을 집계합니다.', reviews: '복습 횟수', newCards: '새 카드', streak: '연속 학습일', recall: '기억률', weeks: '최근 12주', weeksHint: '날짜별 복습 횟수입니다. 칸에 마우스를 올리면 날짜가 표시됩니다.', heatmap: '최근 84일 복습 기록', day: (date: string, n: number) => `${date}: ${n}회`, chartTitle: '지난 7일과 앞으로 7일', chartAria: '14일간 일별 복습과 새 카드 누적 막대그래프', legendReview: '복습', legendExpectedReview: '예상 복습', legendNew: '새 카드', legendExpectedNew: '예상 새 카드', todayTag: '오늘', dayHeader: (date: string, isToday: boolean) => isToday ? `${date} (오늘)` : date, daySummary: (header: string, detail: string) => `${header}: ${detail}`, noActivity: '기록 없음', noExpected: '예정된 복습 없음', segReview: (n: number) => `복습 ${n}회`, segNew: (n: number) => `새 카드 ${n}개`, segExpectedReview: (n: number) => `예상 복습 ${n}개`, segExpectedNew: (n: number) => `예상 새 카드 ${n}개`, tipTotal: '합계', tipRecall: (pct: number) => `${pct}% 기억`, tipFuture: '예상', weekdays: ['일', '월', '화', '수', '목', '금', '토'], weekday: (w: string) => `${w}요일`, footer: (n: number) => `${n}개 카드에 마지막 복습 시간이 있습니다. 기록 시작 전 이력은 집계되지 않습니다. 어려움, 기억, 쉬움 평가는 기억한 것으로 계산합니다.` },
 })
 
 function formatShortDate(date: string): string {
@@ -157,7 +170,96 @@ function BarTip({
   )
 }
 
-export function StatsView({ progress, today }: { progress: ReviewState[]; today: string }) {
+interface Props {
+  graph: ContentGraph
+  progress: ReviewState[]
+  settings: Settings
+  updateSettings: UpdateSettings
+  today: string
+  onChange: () => Promise<void>
+}
+
+/** 題目重點：最常被當重點考、答錯率最高各前 10；可切換以單字或意思統計。點一列打開卡片，還沒加入的字打開「新增單字」 */
+function TestedSection({ graph, progress, settings, updateSettings, today, onChange, entries }: Props & { entries: ReviewLogEntry[] }) {
+  const m = useMessages(M)
+  const [unit, setUnit] = useState<TestedUnit>('word')
+  const { trail, setTrail, addRequest } = usePeek(graph)
+  const [adding, setAdding] = useState<AddRequest>()
+  const questions = graph.content.questions
+  const rows = useMemo(() => testedRows(graph, questions, entries, unit), [graph, questions, entries, unit])
+  const manyLangs = new Set(rows.map((r) => r.lang)).size > 1
+
+  const open = (row: TestedRow) => {
+    if (row.lexemeId) setTrail(startTrail({ lexemeId: row.lexemeId, senseId: row.senseId }))
+    else setAdding(addRequestFor(row))
+  }
+  const list = (title: string, items: TestedRow[], value: (r: TestedRow) => string, empty: string, hint?: string) => (
+    <div className="stats-rank">
+      <h3>{title}</h3>
+      {hint && <p className="muted small">{hint}</p>}
+      {items.length ? (
+        <ol>
+          {items.map((r) => {
+            const word = r.senseId ? graph.word(r.senseId) : undefined
+            const definition = word && definitionIn(word, settings.systemLang)
+            const detail = [manyLangs ? languageName(r.lang) : '', definition].filter(Boolean).join(' · ')
+            return (
+              <li key={r.key}>
+                <button type="button" className="stats-rank-row" title={r.lexemeId ? m.openCard(r.form) : m.addWord(r.form)} onClick={() => open(r)}>
+                  <span className="stats-rank-word">
+                    <span>
+                      <strong lang={r.lang}>{r.form}</strong>
+                      {!r.lexemeId && <span className="tag">{m.notAdded}</span>}
+                    </span>
+                    {detail && <span className="muted small">{detail}</span>}
+                  </span>
+                  <span className="stats-rank-value">{value(r)}</span>
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      ) : (
+        <p className="muted small">{empty}</p>
+      )}
+    </div>
+  )
+
+  return (
+    <section className="stats-section">
+      <div className="stats-chart-head">
+        <h2>{m.testedTitle}</h2>
+        <div className="segmented small" role="group" aria-label={m.unit}>
+          {(['word', 'sense'] as const).map((u) => (
+            <button key={u} type="button" aria-pressed={unit === u} className={unit === u ? 'active' : ''} onClick={() => setUnit(u)}>
+              {u === 'word' ? m.byWord : m.bySense}
+            </button>
+          ))}
+        </div>
+      </div>
+      <p className="muted small">{m.testedHint}</p>
+      <div className="stats-ranks">
+        {list(m.mostTested, mostTested(rows), (r) => m.share(r.questions, ((r.questions / questions.length) * 100).toFixed(1)), m.noTested)}
+        {list(m.mostMissed, mostMissed(rows), (r) => m.missed(r.wrong, r.attempts, Math.round((r.wrong / r.attempts) * 100)), m.noMissed, m.missedHint(MIN_ATTEMPTS))}
+      </div>
+      <CardPeek
+        graph={graph}
+        settings={settings}
+        progress={progress}
+        today={today}
+        note={m.cardNote}
+        trail={trail}
+        onTrail={setTrail}
+        onChange={onChange}
+        addRequest={latestRequest(adding, addRequest)}
+        updateSettings={updateSettings}
+      />
+    </section>
+  )
+}
+
+export function StatsView(props: Props) {
+  const { progress, today } = props
   const m = useMessages(M)
   const [entries, setEntries] = useState<ReviewLogEntry[]>()
   const [error, setError] = useState<string>()
@@ -283,6 +385,7 @@ export function StatsView({ progress, today }: { progress: ReviewState[]; today:
           </div>
         </div>
       </section>
+      <TestedSection {...props} entries={entries} />
       <p className="muted small">{m.footer(known)}</p>
     </div>
   )

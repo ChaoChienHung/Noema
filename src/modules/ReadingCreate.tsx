@@ -157,6 +157,7 @@ interface Draft {
   explanation: string
   /** 這題考的單字（AI 生成時選定的詞） */
   senseIds?: string[]
+  testedWords?: string[]
 }
 
 const emptyDraft = (type: QuestionType = 'mcq'): Draft => ({ type, prompt: '', options: ['', '', ''], correct: [0], answer: '', explanation: '' })
@@ -165,12 +166,12 @@ function draftFrom(q: Question, systemLang: string): Draft {
   const options = q.options ?? ['', '', '']
   const correct =
     q.type === 'mcq' ? [Math.max(0, options.indexOf(q.answer ?? ''))] : q.type === 'multi_select' ? options.flatMap((o, i) => ((q.answers ?? []).includes(o) ? [i] : [])) : [0]
-  return { type: q.type, prompt: q.prompt, options, correct, answer: q.type === 'transform' ? (q.answer ?? '') : '', explanation: questionTextIn(q, 'explanation', systemLang) ?? '', senseIds: q.senseIds }
+  return { type: q.type, prompt: q.prompt, options, correct, answer: q.type === 'transform' ? (q.answer ?? '') : '', explanation: questionTextIn(q, 'explanation', systemLang) ?? '', senseIds: q.senseIds, testedWords: q.testedWords }
 }
 
 function toQuestion(d: Draft): Record<string, unknown> {
   const options = d.options.map((o) => o.trim())
-  const base = { type: d.type, prompt: d.prompt.trim(), senseIds: d.senseIds ?? [], ...(d.explanation.trim() ? { explanation: d.explanation.trim() } : {}) }
+  const base = { type: d.type, prompt: d.prompt.trim(), senseIds: d.senseIds ?? [], testedWords: d.testedWords, ...(d.explanation.trim() ? { explanation: d.explanation.trim() } : {}) }
   if (d.type === 'mcq') return { ...base, options, answer: options[d.correct[0] ?? 0] }
   if (d.type === 'multi_select') return { ...base, options, answers: d.correct.map((i) => options[i]) }
   if (d.type === 'transform') return { ...base, answer: d.answer.trim() }
@@ -216,6 +217,7 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
   const [decoys, setDecoys] = useState('')
   /** 克漏字：AI 挖成空格的單字 */
   const [clozeSenses, setClozeSenses] = useState<string[]>([])
+  const [clozeWords, setClozeWords] = useState<string[]>()
   const [count, setCount] = useState(cloze ? 8 : building ? 6 : 4)
   const [copied, setCopied] = useState(false)
   const [reply, setReply] = useState('')
@@ -246,9 +248,9 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
         systemLang,
         items: items.map((d) => ({ prompt: d.prompt.trim(), answer: d.answer.trim(), senseIds: d.senseIds ?? [], ...(d.explanation.trim() ? { explanation: d.explanation.trim() } : {}) })),
       })
-    if (cloze) return buildClozeSet({ lang, systemLang, title, body, explanation, distractors: decoys.split(/[,，、\n]/), senseIds: clozeSenses })
+    if (cloze) return buildClozeSet({ lang, systemLang, title, body, explanation, distractors: decoys.split(/[,，、\n]/), senseIds: clozeSenses, testedWords: clozeWords, graph })
     const passage = existing ?? { title, body }
-    return buildReadingSet({ lang, systemLang, passage, questions: drafts.map(toQuestion) })
+    return buildReadingSet({ lang, systemLang, passage, questions: drafts.map(toQuestion), graph })
   }
 
   const report = (r: SetResult): ReadingSet | undefined => {
@@ -306,7 +308,7 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
       setNotice(m.filled)
       return
     }
-    const r = parseReadingReply(reply, { kind: cloze ? 'cloze' : 'reading', lang, systemLang, passage: material(), targetIds: material() ? [] : targets.map((t) => t.senseId) })
+    const r = parseReadingReply(reply, { kind: cloze ? 'cloze' : 'reading', lang, systemLang, passage: material(), targetIds: material() ? [] : targets.map((t) => t.senseId), graph })
     if (!r.ok) {
       report(r)
       return
@@ -317,6 +319,7 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
       setBody(r.questions[0]?.prompt ?? r.passage.body)
       setExplanation(r.questions[0] ? (questionTextIn(r.questions[0], 'explanation', systemLang) ?? '') : '')
       setClozeSenses(r.questions[0]?.senseIds ?? [])
+      setClozeWords(r.questions[0]?.testedWords)
       // 詞庫裡不是答案的是誘餌詞
       const answers = new Set(clozePool(r.questions[0]?.prompt ?? ''))
       setDecoys((r.questions[0]?.options ?? []).filter((o) => !answers.has(o)).join(', '))
@@ -343,6 +346,7 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
       setExplanation('')
       setDecoys('')
       setClozeSenses([])
+      setClozeWords(undefined)
       setDrafts([emptyDraft()])
       setItems([emptyBuild()])
     } catch (err) {

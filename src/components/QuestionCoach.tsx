@@ -296,7 +296,7 @@ function SimilarPanel({ graph, settings, question, passage, userAnswer, correct,
   }
 
   function parse() {
-    const result = parseSimilarReply(s.reply, request, knownSenseIds)
+    const result = parseSimilarReply(s.reply, request, knownSenseIds, graph)
     if (!result.ok) {
       s.report(b.parseFailed, result.issues)
       return

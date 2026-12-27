@@ -5,6 +5,8 @@ import { adoptPlaceholder, unregisteredIds } from '../shared/placeholders.ts'
 import { readFile } from 'node:fs/promises'
 import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
 import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../shared/helpBridge.ts'
+import { linkNewlyAdded } from '../shared/testedWords.ts'
+import { buildWordFillPrompt, parseWordFillReply, wordFillRequestSchema } from '../shared/wordFillBridge.ts'
 import { buildSenseFillPrompt, parseSenseFillReply, senseFillCurrentSchema } from '../shared/senseFillBridge.ts'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
@@ -102,6 +104,8 @@ const aiFillBodySchema = z.object({
   current: senseFillCurrentSchema.optional(),
   notes: z.string().max(1000).optional(),
 })
+
+const aiFillWordBodySchema = wordFillRequestSchema.extend({ systemLang: knownLang })
 
 const itemsBodySchema = z.object({ items: z.array(itemRefSchema).min(1).max(5000) })
 
@@ -250,6 +254,8 @@ const t = (c: Context) => messagesFor(SM, c.req.header('x-noema-lang'))
 const lang = (c: Context) => uiLangOf(c.req.header('x-noema-lang'))
 
 export function createApp(vault: Vault, options: AppOptions = {}) {
+  /** 提前答對只寫紀錄、進度不變，看不出重送；記住每題最後一次的作答時間來擋 */
+  const loggedEarly = new Map<string, string>()
   const app = new Hono()
   app.use('/api/*', localGuard(options.allowedHosts ?? allowedHostsFromEnv()))
 
@@ -314,6 +320,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       learnLang: body.data.learnLang,
       systemLang: body.data.systemLang,
       knownSenseIds: new Set(graph.content.senses.map((x) => x.id)),
+      graph,
       tags: body.data.tags,
     })
     if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
@@ -356,7 +363,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
       throw err
     }
-    const parsed = parseSimilarReply(reply, body.data, new Set(graph.content.senses.map((x) => x.id)))
+    const parsed = parseSimilarReply(reply, body.data, new Set(graph.content.senses.map((x) => x.id)), graph)
     if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, file: parsed.file, reply })
   })
@@ -422,6 +429,25 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       throw err
     }
     const parsed = parseSenseFillReply(reply)
+    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
+    return c.json({ ok: true, fill: parsed.fill, reply })
+  })
+
+  /** 編輯詞條的「AI 填寫」（拼寫、詞根／詞源）：和 Prompt Bridge 同一份 Prompt 與解析（shared/wordFillBridge.ts）；不寫入。 */
+  app.post('/api/ai/fill-word', async (c) => {
+    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
+    const body = aiFillWordBodySchema.safeParse(await c.req.json().catch(() => undefined))
+    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
+    const prompt = buildWordFillPrompt(new ContentGraph(await vault.loadContent()), body.data, lang(c))
+    if (!prompt) return c.json({ error: t(c).noItem('lexeme', body.data.lexemeId) }, 404)
+    let reply: string
+    try {
+      reply = await chatComplete(options.ai, prompt, options.fetch)
+    } catch (err) {
+      if (err instanceof AiError) return c.json({ error: err.message }, 502)
+      throw err
+    }
+    const parsed = parseWordFillReply(reply)
     if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, fill: parsed.fill, reply })
   })
@@ -527,6 +553,13 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
         body.data.resolutions as Record<string, Resolution>,
         body.data.defaultResolution,
       )
+      // 考過但當時不在卡庫的字，這次加進來了：把既有題目連到它
+      if (existing.questions.some((q) => q.testedWords?.length)) {
+        const known = new Set(existing.questions.map((q) => q.id))
+        const linked = linkNewlyAdded(new ContentGraph(existing), new ContentGraph(result), result.questions.filter((q) => known.has(q.id)))
+        const byId = new Map(linked.map((q) => [q.id, q]))
+        result.questions = result.questions.map((q) => byId.get(q.id) ?? q)
+      }
       const refIssues = checkReferences(result)
       if (refIssues.length) return c.json({ error: t(c).refCheck, issues: refIssues, report }, 400)
       if (!body.data.dryRun) await vault.saveContent(result)
@@ -795,8 +828,11 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const changedKeys = new Set(changed.map(reviewKey))
       if (changed.length) await vault.saveProgress([...progress.filter((s) => !changedKeys.has(reviewKey(s))), ...changed])
       const result = { ...(next ?? previous!), ...(linked.length ? { linked } : {}) }
-      // 複習紀錄只記有改到排程的評分
-      if (!next) return c.json(result)
+      // 還沒到期就答對：進度不變。題目仍留下作答紀錄（統計的答錯率才不會偏高），字卡與字母不記
+      if (!next) {
+        if (itemType !== 'question' || (guard && loggedEarly.get(itemId) === guard.at)) return c.json(result)
+        if (guard) loggedEarly.set(itemId, guard.at)
+      }
       try {
         await vault.appendReviewLog({ date: toDateString(now), itemType, itemId, grade, firstReview: !previous?.lastReviewedAt && !history.some((entry) => entry.itemType === itemType && entry.itemId === itemId) })
       } catch (err) {

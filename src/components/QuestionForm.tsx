@@ -38,6 +38,8 @@ const M = defineMessages({
     addOption: '＋ 新增選項',
     answerField: (lang: string) => `答案（${lang}，多個答案用 | 分隔）`,
     explanationField: (lang: string) => `解析（${lang}，選填）`,
+    testedWords: (lang: string) => `重點單字（${lang}，選填，原形）`,
+    testedWordsHint: '例：答案是 went 就填 go；好幾個用逗號分隔',
     preview: '預覽',
     cancel: '取消',
   },
@@ -64,6 +66,8 @@ const M = defineMessages({
     addOption: '+ Add option',
     answerField: (lang: string) => `Answer (${lang}, separate alternatives with |)`,
     explanationField: (lang: string) => `Explanation (${lang}, optional)`,
+    testedWords: (lang: string) => `Tested word (${lang}, optional, base form)`,
+    testedWordsHint: 'e.g. go when the answer is went; separate several with commas',
     preview: 'Preview',
     cancel: 'Cancel',
   },
@@ -329,6 +333,11 @@ export function QuestionForm({
       <label className="field">
         <span className="field-label">{m.explanationField(sysName)}</span>
         <textarea rows={2} value={draft.explanation} onChange={(e) => patch({ explanation: e.target.value })} />
+      </label>
+
+      <label className="field">
+        <span className="field-label">{m.testedWords(langName)}</span>
+        <input lang={lang} value={draft.testedWords} placeholder={m.testedWordsHint} onChange={(e) => patch({ testedWords: e.target.value })} />
       </label>
 
       <WordSensePicker

@@ -1,10 +1,10 @@
-import { useLayoutEffect, useRef } from 'react'
+import { useLayoutEffect, useRef, useState } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { dropCard, follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { AddWord } from './AddWord.tsx'
-import type { AddRequest } from '../peek.ts'
+import { addRequestFor, latestRequest, type AddRequest } from '../peek.ts'
 import { BookmarkTrail } from './BookmarkTrail.tsx'
 import { Modal } from './Modal.tsx'
 import { WordDetail } from './WordDetail.tsx'
@@ -49,6 +49,8 @@ export function CardPeek({
   updateSettings: UpdateSettings
 }) {
   const m = useMessages(M)
+  /** 卡片標題列的「新增意思」：開同一個新增單字視窗，帶入這個詞 */
+  const [addSense, setAddSense] = useState<AddRequest>()
   const current = trail[trail.length - 1]
   const lexeme = current && graph.lexeme(current.lexemeId)
   // 換到另一張卡時從最上面看起（標題、待確認的連結）；非分頁顯示、有指定意思時由 WordDetail 捲到那個意思
@@ -70,7 +72,7 @@ export function CardPeek({
       progress={progress}
       settings={settings}
       hideTrigger
-      external={addRequest}
+      external={latestRequest(addSense, addRequest)}
       onCardLang={(lastLang) => updateSettings({ lastLang })}
       onChange={onChange}
       onOpenWord={(lexemeId) => onTrail(startTrail({ lexemeId }))}
@@ -105,6 +107,7 @@ export function CardPeek({
             onTrail(dropCard(trail, { lexemeId: lexeme.id, senseId }, graph.sensesOf(lexeme.id).some((s) => s.id !== senseId)))
           }
           onMerged={(targetId) => onTrail(startTrail({ lexemeId: targetId }))}
+          onAddSense={() => setAddSense(addRequestFor(lexeme))}
           onChange={onChange}
           progress={progress}
           today={today}

@@ -554,7 +554,9 @@ export function App() {
                 actionsSlot={actionsSlot}
               />
             )}
-            {snapshot && tab === 'stats' && <StatsView progress={snapshot.progress} today={today} />}
+            {snapshot && graph && tab === 'stats' && (
+              <StatsView graph={graph} progress={snapshot.progress} settings={settings} updateSettings={updateSettings} today={today} onChange={reload} />
+            )}
             {snapshot && graph && tab === 'content' && (
               <div className="content-page">
                 <PacksView snapshot={snapshot} settings={settings} onChange={reload} open={openPack} onOpen={setOpenPack} />

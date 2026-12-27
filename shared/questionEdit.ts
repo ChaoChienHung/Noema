@@ -6,6 +6,7 @@
 import type { ValidationIssue } from './exchange.ts'
 import { questionSchema, type Question } from './model.ts'
 import type { QuestionType } from './questionBridge.ts'
+import { splitTestedWords } from './testedWords.ts'
 import { questionTextIn, withQuestionText } from './questionText.ts'
 
 export interface QuestionEditDraft {
@@ -23,6 +24,8 @@ export interface QuestionEditDraft {
   answers: string[]
   explanation: string
   senseIds: string[]
+  /** 重點單字，好幾個用逗號或頓號分隔 */
+  testedWords: string
 }
 
 /** 建立手動新增題目的空白草稿。 */
@@ -37,6 +40,7 @@ export function emptyQuestionDraft(type: QuestionType = 'fill_in_blank'): Questi
     answers: [],
     explanation: '',
     senseIds: [],
+    testedWords: '',
   }
 }
 
@@ -58,6 +62,7 @@ export function draftToNewQuestionInput(draft: QuestionEditDraft): Record<string
       : {}),
     ...(type === 'transform' ? { answer: draft.answer.trim() } : {}),
     senseIds: [...new Set(draft.senseIds.map((id) => id.trim()).filter(Boolean))],
+    testedWords: splitTestedWords(draft.testedWords),
   }
 }
 
@@ -78,6 +83,7 @@ export function draftFromQuestion(q: Question, systemLang: string): QuestionEdit
     answers: [...(q.answers ?? [])],
     explanation: questionTextIn(q, 'explanation', systemLang) ?? '',
     senseIds: [...q.senseIds],
+    testedWords: (q.testedWords ?? []).join('、'),
   }
 }
 
@@ -93,6 +99,7 @@ export function applyQuestionEdit(original: Question, draft: QuestionEditDraft, 
     type,
     prompt: draft.prompt.trim(),
     senseIds: [...new Set(draft.senseIds.map((id) => id.trim()).filter(Boolean))],
+    testedWords: splitTestedWords(draft.testedWords),
   }
 
   const isChoice = type === 'mcq' || type === 'multi_select'

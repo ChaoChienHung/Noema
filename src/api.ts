@@ -1,4 +1,5 @@
 /** 前端唯一的資料入口：所有讀寫都透過本機 API，不直接碰檔案。 */
+import type { WordFill, WordFillRequest } from '../shared/wordFillBridge.ts'
 import type { SenseFill, SenseFillRequest } from '../shared/senseFillBridge.ts'
 import type { SenseDeletion, SensesDeletion } from '../shared/deleteSense.ts'
 import type { QuestionsDeletion } from '../shared/deleteQuestion.ts'
@@ -170,6 +171,7 @@ export const api = {
     postJson<{ ok: true; items: SenseEnrichment[]; reply: string }>('/api/ai/enrich', body),
 
   /** 用 LLM API（雲端或本機）替一張卡填內容：只回傳解析好的欄位，填進編輯表單，不寫入 */
+  aiFillWord: (body: WordFillRequest) => postJson<{ ok: true; fill: WordFill; reply: string }>('/api/ai/fill-word', body),
   aiFill: (body: SenseFillRequest) => postJson<{ ok: true; fill: SenseFill; reply: string }>('/api/ai/fill', body),
 
   /** 用 LLM API 批次產生單字卡：只回傳解析好的卡，不寫入（預覽後走 importContent） */

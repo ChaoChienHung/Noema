@@ -274,7 +274,7 @@ export function buildSimilarPrompt(graph: ContentGraph, request: SimilarRequest,
  * 解析類似題的回答：和出題同一個解析器（parseQuestionReply），再多三件事——
  * 類似題不掛文章或集（拿掉 passageId、episodeId）、句子重組加上標籤並檢查詞塊、只接受原題的語言。
  */
-export function parseSimilarReply(reply: string, request: SimilarRequest, knownSenseIds?: ReadonlySet<string>): ReplyResult {
+export function parseSimilarReply(reply: string, request: SimilarRequest, knownSenseIds?: ReadonlySet<string>, graph?: ContentGraph): ReplyResult {
   const input = similarRequestSchema.parse(request)
   const q = input.question
   const building = isBuilding(q)
@@ -282,6 +282,7 @@ export function parseSimilarReply(reply: string, request: SimilarRequest, knownS
     learnLang: q.lang,
     systemLang: input.systemLang,
     knownSenseIds,
+    graph,
     tags: building ? [SENTENCE_BUILDING_TAG] : [],
   })
   if (!parsed.ok) return parsed
