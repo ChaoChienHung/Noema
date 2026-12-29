@@ -8,7 +8,9 @@ import { EXCHANGE_VERSION, QUESTION_TYPES, type Question, type ReviewState } fro
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
 import { masteryOf, toDateString } from '../../shared/srs.ts'
-import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, type CardStatus } from '../cardStatus.ts'
+import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, senseKey, type CardStatus } from '../cardStatus.ts'
+import { followsSense, type AnswerSummary } from '../../shared/senseReview.ts'
+import { reviewKey } from '../../shared/exchange.ts'
 import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { TagFilter } from '../components/TagFilter.tsx'
@@ -132,7 +134,9 @@ interface QuestionRow {
   question: Question
   state?: ReviewState
   status: CardStatus | 'locked'
-  level: number
+  /** 連到意思的題目沒有自己的熟練度，改顯示作答統計 */
+  level?: number
+  answers?: { attempts: number; wrong: number }
   due: boolean
   dueDate?: string
   missing: boolean
@@ -161,6 +165,7 @@ function answerSummary(q: Question): string {
 interface Props {
   graph: ContentGraph
   progress: ReviewState[]
+  answers: readonly AnswerSummary[]
   settings: Settings
   updateSettings: UpdateSettings
   onChange: () => Promise<void>
@@ -171,7 +176,7 @@ interface Props {
  * 題庫：以單列（row）呈現所有練習題目，提供搜尋與語言／題型／狀態／熟練度篩選，
  * 每列可直接查看題幹、考詞與調整熟練度／封存，右上角可打開手動／AI 新增題目視窗。
  */
-export function QuestionBankView({ graph, progress, settings, updateSettings, onChange, actionsSlot }: Props) {
+export function QuestionBankView({ graph, progress, answers, settings, updateSettings, onChange, actionsSlot }: Props) {
   const m = useMessages(M)
   const typeLabels = useMessages(QUESTION_TYPE_LABELS)
   const { langs, systemLang } = settings
@@ -196,10 +201,14 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
 
   const allRows = useMemo(() => {
     const states = progressMap(progress)
+    const answered = new Map(answers.map((a) => [reviewKey(a), a]))
     return graph.content.questions.map((q): QuestionRow => {
       const state = states.get(`question:${q.id}`)
       const missing = !questionSupportsSystemLang(q, systemLang)
       const status = questionStatus(state, missing)
+      const linked = followsSense(q)
+      // 連到意思的題目跟著意思到期；還沒有進度的意思今天就可以考
+      const nextDue = linked ? senseIdsOf(q).map((id) => states.get(senseKey(id))?.dueDate ?? today).sort()[0] : state?.dueDate
       const linkedForms = senseIdsOf(q).flatMap((sid) => {
         const w = graph.word(sid)
         return w ? [w.lexeme.form] : []
@@ -210,9 +219,10 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         question: q,
         state,
         status,
-        level: masteryOf(state),
-        due: status !== 'locked' && dueOf(state, today),
-        dueDate: status === 'reviewing' ? state?.dueDate : undefined,
+        level: linked ? undefined : masteryOf(state),
+        answers: linked ? (answered.get(`question:${q.id}`) ?? { attempts: 0, wrong: 0 }) : undefined,
+        due: linked ? status !== 'locked' && status !== 'archived' && nextDue! <= today : status !== 'locked' && dueOf(state, today),
+        dueDate: status === 'reviewing' ? nextDue : undefined,
         missing,
         promptText: q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'),
         instructionText,
@@ -224,7 +234,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
         links: linkedForms.length + (q.passageId ? 1 : 0),
       }
     })
-  }, [graph, progress, systemLang, today, m])
+  }, [graph, progress, answers, systemLang, today, m])
 
   const langRows = useMemo(() => allRows.filter((r) => langs.includes(r.question.lang)), [allRows, langs])
   const tagOptions = useMemo(() => tagCounts(langRows.map((r) => r.question.tags)), [langRows])
@@ -498,6 +508,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
                     <CardStatusControl
                       item={{ itemType: 'question', itemId: q.id }}
                       state={row.state}
+                      answers={row.answers}
                       today={today}
                       locked={row.missing}
                       onChange={onChange}

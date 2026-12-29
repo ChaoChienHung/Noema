@@ -17,6 +17,7 @@ const M = defineMessages({
     afterFillArchived: '補齊後可以加入複習',
     start: '加入複習',
     archive: '封存',
+    answered: (right: number, n: number) => (n ? `答對 ${Math.round((right / n) * 100)}%（${right}/${n}）` : '還沒作答'),
     masteryLabel: '熟練度',
     readingLabel: '熟練度（閱讀）',
     speakingLabel: '熟練度（口說）',
@@ -34,6 +35,7 @@ const M = defineMessages({
     afterFillArchived: 'Can be added to review once filled in',
     start: 'Add to review',
     archive: 'Archive',
+    answered: (right: number, n: number) => (n ? `${Math.round((right / n) * 100)}% correct (${right}/${n})` : 'Not answered yet'),
     masteryLabel: 'Mastery level',
     readingLabel: 'Mastery (reading)',
     speakingLabel: 'Mastery (speaking)',
@@ -44,13 +46,15 @@ const M = defineMessages({
     levelDaysHint: (days: number) => `in ${days}d`,
     levelMaxHint: (days: number) => `Mastered · in ${days}d`,
   },
-  id: { ...CARD_STATE_LABELS.id, resumeHint: 'Progres dilanjutkan saat ditambahkan kembali', afterFillResume: 'Jadwal dilanjutkan setelah data dilengkapi', afterFillArchived: 'Dapat ditambahkan ke ulasan setelah data dilengkapi', start: 'Mulai ulasan', archive: 'Arsipkan', masteryLabel: 'Tingkat penguasaan', readingLabel: 'Penguasaan (membaca)', speakingLabel: 'Penguasaan (berbicara)', read: 'Membaca', speak: 'Berbicara', speakingHint: 'Diperbarui melalui umpan balik latihan', level0Hint: 'Belum diulas · hari ini', levelDaysHint: (days: number) => `dalam ${days} hari`, levelMaxHint: (days: number) => `Dikuasai · dalam ${days} hari` },
-  ko: { ...CARD_STATE_LABELS.ko, resumeHint: '다시 추가하면 진도가 이어집니다', afterFillResume: '정보를 채우면 일정이 이어집니다', afterFillArchived: '정보를 채운 후 복습에 추가할 수 있습니다', start: '복습에 추가', archive: '보관', masteryLabel: '숙련도', readingLabel: '숙련도 (읽기)', speakingLabel: '숙련도 (말하기)', read: '읽기', speak: '말하기', speakingHint: '연습 피드백으로 업데이트됩니다', level0Hint: '복습 전 · 오늘', levelDaysHint: (days: number) => `${days}일 후`, levelMaxHint: (days: number) => `숙달 · ${days}일 후` },
+  id: { ...CARD_STATE_LABELS.id, resumeHint: 'Progres dilanjutkan saat ditambahkan kembali', afterFillResume: 'Jadwal dilanjutkan setelah data dilengkapi', afterFillArchived: 'Dapat ditambahkan ke ulasan setelah data dilengkapi', start: 'Mulai ulasan', archive: 'Arsipkan', answered: (right: number, n: number) => (n ? `${Math.round((right / n) * 100)}% benar (${right}/${n})` : 'Belum dijawab'), masteryLabel: 'Tingkat penguasaan', readingLabel: 'Penguasaan (membaca)', speakingLabel: 'Penguasaan (berbicara)', read: 'Membaca', speak: 'Berbicara', speakingHint: 'Diperbarui melalui umpan balik latihan', level0Hint: 'Belum diulas · hari ini', levelDaysHint: (days: number) => `dalam ${days} hari`, levelMaxHint: (days: number) => `Dikuasai · dalam ${days} hari` },
+  ko: { ...CARD_STATE_LABELS.ko, resumeHint: '다시 추가하면 진도가 이어집니다', afterFillResume: '정보를 채우면 일정이 이어집니다', afterFillArchived: '정보를 채운 후 복습에 추가할 수 있습니다', start: '복습에 추가', archive: '보관', answered: (right: number, n: number) => (n ? `정답률 ${Math.round((right / n) * 100)}% (${right}/${n})` : '아직 풀지 않음'), masteryLabel: '숙련도', readingLabel: '숙련도 (읽기)', speakingLabel: '숙련도 (말하기)', read: '읽기', speak: '말하기', speakingHint: '연습 피드백으로 업데이트됩니다', level0Hint: '복습 전 · 오늘', levelDaysHint: (days: number) => `${days}일 후`, levelMaxHint: (days: number) => `숙달 · ${days}일 후` },
 })
 
 interface Props {
   item: { itemType: ReviewState['itemType']; itemId: string }
   state?: ReviewState
+  /** 連到意思的題目：沒有自己的熟練度與日期，改顯示答對率 */
+  answers?: { attempts: number; wrong: number }
   today: string
   /** 缺系統語言的定義或題目說明 */
   locked?: boolean
@@ -76,7 +80,7 @@ function senseLabels(state: ReviewState | undefined, missing: boolean, today: st
  * 已鎖定的卡在卡片上蓋一層模糊（SenseGroup），點了才補資料，這裡只顯示狀態。
  * 熟練度 0–6 只是標記（6 = 已熟練），已熟練的卡照樣排程。
  */
-export function CardStatusControl({ item, state, today, locked, onChange, extra, below }: Props) {
+export function CardStatusControl({ item, state, answers, today, locked, onChange, extra, below }: Props) {
   const lang = useUiLang()
   const m = messagesFor(M, lang)
   const [busy, setBusy] = useState(false)
@@ -84,7 +88,7 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
   const sense = item.itemType !== 'question' ? senseLabels(state, !!locked, today, lang) : undefined
   const status: CardState | CardStatus = sense?.status ?? questionStatus(state, !!locked)
   const label = status === 'locked' ? m.locked : messagesFor(STATUS_LABELS, lang)[status]
-  const next = sense ? sense.next : nextReviewLabel(state, today, locked, lang)
+  const next = sense ? sense.next : answers && !locked ? m.answered(answers.attempts - answers.wrong, answers.attempts) : nextReviewLabel(state, today, locked, lang)
   const level = masteryOf(state)
 
   // 單字卡有讀、說兩個熟練度：原本的（FSRS）是讀的，說的另外記（實戰練習會更新）
@@ -138,7 +142,7 @@ export function CardStatusControl({ item, state, today, locked, onChange, extra,
       <div className="card-status-row">
         <span className={`status-dot ${status}`}>{label}</span>
         {isSense && actions}
-        {status !== 'locked' && (
+        {status !== 'locked' && !answers && (
           <Select
             className={level >= MAX_MASTERY_LEVEL ? 'mastery-select mastered' : 'mastery-select'}
             ariaLabel={isSense ? m.readingLabel : m.masteryLabel}

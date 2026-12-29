@@ -20,6 +20,7 @@ import {
   noteSchema,
   noteUpdateSchema,
   practiceSessionSchema,
+  questionSchema,
   reviewLogEntrySchema,
   reviewReportSchema,
   reviewStateSchema,
@@ -41,12 +42,16 @@ import {
 } from '../shared/model.ts'
 import { reviewKey } from '../shared/exchange.ts'
 import { senseIdsOf } from '../shared/questionLinks.ts'
+import { adoptQuestionProgress, type AnswerSummary } from '../shared/senseReview.ts'
 import { adoptPlaceholders, unregisteredIds } from '../shared/placeholders.ts'
 import { moveLegacyJsonToBackup, readLegacyJsonVault } from './legacyJsonVault.ts'
 
 export const VAULT_DB_FILE = 'noema.db'
-/** 2：`question_senses` 換成 `question_links`（題目可以連到意思以外的東西） */
-export const SQLITE_SCHEMA_VERSION = 2
+/**
+ * 2：`question_senses` 換成 `question_links`（題目可以連到意思以外的東西）
+ * 3：複習以意思為單位，只有題目有進度的意思補上進度（adoptQuestionProgress）
+ */
+export const SQLITE_SCHEMA_VERSION = 3
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -310,14 +315,11 @@ export class Vault {
         // 等寫入鎖的時候，另一個 Noema 可能已經升級完
         if (this.validateMeta(tx) !== from) return false
         tx.exec(SCHEMA_SQL)
-        const update = tx.prepare('UPDATE questions SET data_json = ? WHERE id = ?')
-        const insert = tx.prepare('INSERT INTO question_links (question_id, type, target_id) VALUES (?, ?, ?)')
-        for (const r of tx.prepare('SELECT id, data_json FROM questions').all() as { id: string; data_json: string }[]) {
-          const question = migrateQuestionLinks(JSON.parse(r.data_json)) as Question
-          update.run(JSON.stringify(question), r.id)
-          for (const link of question.links) insert.run(r.id, link.type, link.id)
-        }
-        tx.exec('DROP TABLE IF EXISTS question_senses;')
+        if (from < 2) this.linksFromSenses(tx)
+        const questions = (tx.prepare('SELECT data_json FROM questions').all() as { data_json: string }[]).map((r) => questionSchema.parse(JSON.parse(r.data_json)))
+        const progress = this.readProgress(tx)
+        const adopted = adoptQuestionProgress(questions, progress)
+        if (adopted.length) this.writeProgressInTx(tx, [...progress, ...adopted])
         tx.prepare("UPDATE meta SET value = ? WHERE key = 'schema_version'").run(String(SQLITE_SCHEMA_VERSION))
         return true
       })
@@ -325,6 +327,18 @@ export class Vault {
       if (!upgraded) await rm(backupPath, { force: true })
     }
     if (upgraded) this.schemaUpgrade = { from, to: SQLITE_SCHEMA_VERSION, backup }
+  }
+
+  /** 1 → 2：題目的 `senseIds` 換成 `links` */
+  private linksFromSenses(tx: DatabaseSync): void {
+    const update = tx.prepare('UPDATE questions SET data_json = ? WHERE id = ?')
+    const insert = tx.prepare('INSERT INTO question_links (question_id, type, target_id) VALUES (?, ?, ?)')
+    for (const r of tx.prepare('SELECT id, data_json FROM questions').all() as { id: string; data_json: string }[]) {
+      const question = migrateQuestionLinks(JSON.parse(r.data_json)) as Question
+      update.run(JSON.stringify(question), r.id)
+      for (const link of question.links) insert.run(r.id, link.type, link.id)
+    }
+    tx.exec('DROP TABLE IF EXISTS question_senses;')
   }
 
   private runTransaction<T>(fn: (db: DatabaseSync) => T): T {
@@ -389,7 +403,7 @@ export class Vault {
         setMeta.run('format', 'noema-vault')
         setMeta.run('schema_version', String(SQLITE_SCHEMA_VERSION))
         this.writeContentInTx(tx, legacy.content)
-        this.writeProgressInTx(tx, legacy.reviewStates)
+        this.writeProgressInTx(tx, [...legacy.reviewStates, ...adoptQuestionProgress(legacy.content.questions, legacy.reviewStates)])
         this.writeReviewLogInTx(tx, legacy.reviewLog)
         this.writePracticeSessionsInTx(tx, legacy.practiceSessions)
         this.writeReviewReportsInTx(tx, legacy.reviews)
@@ -777,7 +791,10 @@ export class Vault {
   }
 
   async loadProgress(): Promise<ReviewState[]> {
-    const db = this.ensureDb()
+    return this.readProgress(this.ensureDb())
+  }
+
+  private readProgress(db: DatabaseSync): ReviewState[] {
     const rows = db.prepare('SELECT data_json FROM review_states ORDER BY item_type, item_id').all() as { data_json: string }[]
     return rows.map((r) => reviewStateSchema.parse(JSON.parse(r.data_json)))
   }
@@ -790,6 +807,17 @@ export class Vault {
     const db = this.ensureDb()
     const rows = db.prepare('SELECT data_json FROM review_log ORDER BY seq ASC').all() as { data_json: string }[]
     return rows.map((r) => reviewLogEntrySchema.parse(JSON.parse(r.data_json)))
+  }
+
+  /** 每張卡、每一題的作答統計（舊紀錄的 rating 0–1 等於答錯） */
+  async loadAnswerSummaries(): Promise<AnswerSummary[]> {
+    return this.ensureDb()
+      .prepare(
+        `SELECT item_type AS itemType, item_id AS itemId, count(*) AS attempts, max(date) AS last,
+           sum(coalesce(json_extract(data_json, '$.grade'), json_extract(data_json, '$.rating')) <= 1) AS wrong
+         FROM review_log WHERE item_type IN ('sense', 'question') GROUP BY item_type, item_id`,
+      )
+      .all() as unknown as AnswerSummary[]
   }
 
   async appendReviewLog(entry: ReviewLogEntry): Promise<void> {

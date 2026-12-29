@@ -29,7 +29,7 @@ import { isKnownLanguage } from '../shared/languages.ts'
 import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
 import { buildExplainPrompt, buildSimilarPrompt, explainRequestSchema, parseExplainReply, parseSimilarReply, similarRequestSchema } from '../shared/questionCoach.ts'
-import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, linkedReviews, setSpeakingLevel } from '../shared/practiceFeedback.ts'
+import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { deleteQuestions } from '../shared/deleteQuestion.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
@@ -43,6 +43,7 @@ import { contentLibrary } from './contentLibrary.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
 import { senseIdsOf } from '../shared/questionLinks.ts'
+import { adoptQuestionProgress, answerQuestion } from '../shared/senseReview.ts'
 
 const importBodySchema = z.object({
   file: z.unknown(),
@@ -454,14 +455,15 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
   })
 
   app.get('/api/vault', async (c) => {
-    const [content, quarantine, reviews, progress, practiceSessions] = await Promise.all([
+    const [content, quarantine, reviews, progress, practiceSessions, answers] = await Promise.all([
       vault.loadContent(),
       vault.loadQuarantine(),
       vault.loadReviews(),
       vault.loadProgress(),
       vault.loadPracticeSessions(),
+      vault.loadAnswerSummaries(),
     ])
-    return c.json({ vaultPath: vault.root, content, quarantine, reviews, progress, practiceSessions })
+    return c.json({ vaultPath: vault.root, content, quarantine, reviews, progress, practiceSessions, answers })
   })
 
   app.get('/api/review-log', async (c) => c.json(await vault.loadReviewLog()))
@@ -582,7 +584,9 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
           updated++
         }
       }
-      await vault.saveProgress([...merged.values()])
+      // 舊的進度檔可能只有題目有進度，連到的意思沒有
+      const states = [...merged.values()]
+      await vault.saveProgress([...states, ...adoptQuestionProgress((await vault.loadContent()).questions, states)])
       if (parsed.value.practiceSessions.length) {
         const mergedSessions = new Map((await vault.loadPracticeSessions()).map((ps) => [ps.id, ps]))
         for (const ps of parsed.value.practiceSessions) {
@@ -800,7 +804,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     }
   })
 
-  /** 評分一次。題目會一起更新它連到的單字（同一次寫入），改到的放在 linked；還沒到期又答對的不更新。 */
+  /** 評分一次。連到意思的題目只更新意思（同一次寫入），改到的放在 linked；還沒到期又答對的不更新。 */
   app.post('/api/review', async (c) => {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
     if (!body.success) return c.json({ error: t(c).badRequest }, 400)
@@ -823,8 +827,9 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       }
       const now = guard ? new Date(guard.at) : new Date()
       const history = await vault.loadReviewLog()
-      const next = reviewIfDue(previous, item, grade, now, anchor)
-      const linked = question ? linkedReviews(question, grade, progress, now, anchor) : []
+      const { next, linked } = question
+        ? answerQuestion(question, item, grade, progress, now, anchor)
+        : { next: reviewIfDue(previous, item, grade, now, anchor), linked: [] }
       const changed = [...(next ? [next] : []), ...linked]
       const changedKeys = new Set(changed.map(reviewKey))
       if (changed.length) await vault.saveProgress([...progress.filter((s) => !changedKeys.has(reviewKey(s))), ...changed])

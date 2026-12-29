@@ -11,7 +11,8 @@ import { UiLangProvider } from './components/UiLangProvider.tsx'
 import { THEMES, useSettings, type Settings, type Theme } from './settings.ts'
 import { activeLangs, contentLangs, defaultLang } from './langs.ts'
 import { FilterPicker } from './components/FilterPicker.tsx'
-import { ReviewWrites, overlay } from './reviewWrites.ts'
+import { ReviewWrites, overlay, type SubmitReview } from './reviewWrites.ts'
+import { withAnswer } from '../shared/senseReview.ts'
 import { buildQueue } from './reviewQueue.ts'
 import { WordsView } from './modules/WordsView.tsx'
 import { QuestionBankView } from './modules/QuestionBankView.tsx'
@@ -225,6 +226,12 @@ export function App() {
     states => setSnapshot(old => old && { ...old, progress: overlay(old.progress, states) }),
     (pending, error) => setSync({ pending, error }),
   ))
+  const submitReview: SubmitReview = useCallback((item, previous, grade, anchor, answerAt) => {
+    const saved = writes.submit(item, previous, grade, anchor, answerAt)
+    // 題庫的答對率先加上這一次；重新讀取後以複習紀錄為準
+    if (item.itemType === 'question') setSnapshot(old => old && { ...old, answers: withAnswer(old.answers, item, grade, toDateString(new Date())) })
+    return saved
+  }, [writes])
   useEffect(() => {
     if (!sync.pending) return
     const warn = (event: BeforeUnloadEvent) => {
@@ -266,10 +273,10 @@ export function App() {
     [rawSettings, available],
   )
   const queue = useMemo(
-    () => (graph && snapshot ? buildQueue(graph, snapshot.progress, settings.langs, settings.systemLang, today) : undefined),
+    () => (graph && snapshot ? buildQueue(graph, snapshot.progress, settings.langs, settings.systemLang, today, snapshot.answers) : undefined),
     [graph, snapshot, settings.langs, settings.systemLang, today],
   )
-  const dueTotal = queue ? queue.dueExercises.length + queue.dueWords.length : 0
+  const dueTotal = queue?.reviewCounts.due ?? 0
   // 介面語言跟著系統語言；API 請求也帶著它（伺服器訊息與 AI Prompt）
   const m = messagesFor(M, settings.systemLang)
   setApiLang(settings.systemLang)
@@ -494,7 +501,7 @@ export function App() {
             )}
             {snapshot && graph && queue && tab === 'review' && (
               <ReviewView
-                submitReview={writes.submit}
+                submitReview={submitReview}
                 railSlot={railSlot}
                 updateSettings={updateSettings}
                 graph={graph}
@@ -548,6 +555,7 @@ export function App() {
               <QuestionBankView
                 graph={graph}
                 progress={snapshot.progress}
+                answers={snapshot.answers}
                 settings={settings}
                 updateSettings={updateSettings}
                 onChange={reload}

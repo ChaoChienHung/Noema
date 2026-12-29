@@ -17,7 +17,7 @@ Vault 是存放學習內容與個人進度的資料夾，底層為單一 SQLite 
   legacy-json-backup/     由舊版 JSON Vault 自動遷移時保留的舊檔備份（確認無誤後可自行刪除）
 ```
 
-### 資料表概覽（`SQLITE_SCHEMA_VERSION = 2`）
+### 資料表概覽（`SQLITE_SCHEMA_VERSION = 3`）
 
 - `meta`：`format = 'noema-vault'`、`schema_version`（整數）。
 - `lexemes`、`senses`、`relations`：詞、詞義與對稱關係（建有 `(lang, form_lower)`、`created_at`、`(lexeme_id, sort_order)`、`to_id` 索引）。
@@ -32,7 +32,7 @@ Vault 是存放學習內容與個人進度的資料夾，底層為單一 SQLite 
 
 - **全新 Vault**：目錄不存在或為空時，建立資料夾與 `noema.db`，寫入 `meta`。
 - **舊版 JSON Vault 自動遷移**：若目錄內尚無 `noema.db` 但存在 `vault.json`（version 2、3、4），`init()` 會以 `server/legacyJsonVault.ts` 讀取所有內容、進度、複習紀錄、練習紀錄與檢查回報（必要時同步拆開多詞合一與轉換 v2 佔位詞），在單一 SQLite 交易內寫入 `noema.db`，再把舊 JSON 資料夾與檔案移至 `legacy-json-backup/`。version 1 或不支援的版本拒絕啟動且不動檔案。
-- **資料庫升級**：`schema_version` 較舊時，`init()` 先用 `VACUUM INTO` 複製一份，再於單一交易內轉換；失敗就整批還原並拿掉複本。1 → 2 把 `question_senses` 換成 `question_links`，題目的 `senseIds` 換成 `links`。CLI 的唯讀指令不會升級，會請使用者先開 Noema。
+- **資料庫升級**：`schema_version` 較舊時，`init()` 先用 `VACUUM INTO` 複製一份，再於單一交易內轉換；失敗就整批還原並拿掉複本。1 → 2 把 `question_senses` 換成 `question_links`，題目的 `senseIds` 換成 `links`；2 → 3 替只有題目有進度的意思補上進度（[sense-review-spec.md](sense-review-spec.md)）。CLI 的唯讀指令不會升級，會請使用者先開 Noema。
 - **版本保護**：`noema.db` 的 `schema_version` 若高於程式支援版本，拒絕啟動。
 - **交易安全**：`saveContent`、`saveProgress`、`appendReviewLog`、`savePracticeSessions`、`saveReviewReport` 一律在 `BEGIN IMMEDIATE` 交易內執行，任何驗證或外鍵檢查失敗即 `ROLLBACK`，不留下半套狀態。寫入透過 `Vault.exclusive` 排隊。
 - **只寫有變的列**：`saveContent` 收整份內容，在交易裡先和資料庫現有的列比對，只新增、修改、刪除有差異的列（含 FTS 索引）；結果和整份重寫一樣。先寫入再刪除，搬到別的詞的意思才不會跟著舊的詞被外鍵連帶刪掉。

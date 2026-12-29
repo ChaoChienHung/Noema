@@ -4,7 +4,7 @@ import type { ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { GRADE_BUTTONS, GRADE_LABELS, MAX_MASTERY_LEVEL, masteryOf, review, toDateString, type Grade } from '../../shared/srs.ts'
-import { linkedReviews } from '../../shared/practiceFeedback.ts'
+import { answerQuestion } from '../../shared/senseReview.ts'
 import { CORRECT_GRADE, WRONG_GRADE, questionExercise, symbolExercise } from '../../shared/exercise.ts'
 import type { SubmitReview } from '../reviewWrites.ts'
 import { SenseGroup } from '../components/WordDetail.tsx'
@@ -14,7 +14,7 @@ import { startTrail } from '../bookmarks.ts'
 import { Icon } from '../components/Icon.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
 import { QuestionCoach } from '../components/QuestionCoach.tsx'
-import { matchesFilter, REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
+import { REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
 import { createPortal } from 'react-dom'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import type { Settings, UpdateSettings } from '../settings.ts'
@@ -186,7 +186,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   /** 這一題更新了哪些單字卡（顯示在回饋裡） */
   const [linkedNote, setLinkedNote] = useState('')
 
-  const { dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords, lockedWords } = queue
+  const { plan, dueByFilter, totalByFilter, doneTodayTotal, reviewCounts, buriedWords, lockedWords } = queue
   // 題型篩選（多選）：只列有題目的題型；沒存是全部題型
   const types = useMemo(() => REVIEW_TYPES.filter((t) => totalByFilter[t] > 0), [totalByFilter])
   const chosen = useMemo(
@@ -203,8 +203,8 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const systemLangName = languageName(settings.systemLang)
   const total = chosen.reduce((n, t) => n + totalByFilter[t], 0)
   const due = useMemo(
-    () => (allTypes ? dueByFilter.all : dueByFilter.all.filter((i) => chosen.some((t) => matchesFilter(i, t)))),
-    [allTypes, chosen, dueByFilter.all],
+    () => (allTypes ? dueByFilter.all : plan(chosen)),
+    [allTypes, chosen, dueByFilter.all, plan],
   )
   const showAll = () => {
     updateSettings({ reviewTypes: undefined })
@@ -233,10 +233,14 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
 
   /** 這次評分讓卡片升到已熟練時提示 */
   const noteMastered = useCallback(
-    (next: ReviewState) => {
-      if (masteryOf(previous) < MAX_MASTERY_LEVEL && masteryOf(next) >= MAX_MASTERY_LEVEL) setAsk({ label: currentLabel })
+    (next: ReviewState, linked: readonly ReviewState[] = []) => {
+      const mastered = (before: ReviewState | undefined, after: ReviewState) => masteryOf(before) < MAX_MASTERY_LEVEL && masteryOf(after) >= MAX_MASTERY_LEVEL
+      // 連到意思的題目升級的是意思，提示裡寫詞
+      const words = linked.filter((s) => mastered(progress.find((p) => reviewKey(p) === reviewKey(s)), s)).flatMap((s) => graph.word(s.itemId)?.lexeme.form ?? [])
+      if (words.length) setAsk({ label: words.join('、') })
+      else if (mastered(previous, next)) setAsk({ label: currentLabel })
     },
-    [previous, currentLabel],
+    [previous, currentLabel, progress, graph],
   )
 
   const rate = useCallback(
@@ -427,10 +431,10 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
               setPinned(current)
               const grade = correct ? CORRECT_GRADE : WRONG_GRADE
               const question = current.kind === 'question' ? current.question : undefined
-              const saved = submitReview(item, previous, grade, settings.reviewAnchor, question && ((now) => linkedReviews(question, grade, progress, now, settings.reviewAnchor)))
+              const saved = submitReview(item, previous, grade, settings.reviewAnchor, question && ((now) => answerQuestion(question, item, grade, progress, now, settings.reviewAnchor)))
               const forms = (saved.linked ?? []).flatMap((s) => graph.word(s.itemId)?.lexeme.form ?? [])
               setLinkedNote(forms.length ? m.linkedUpdated(forms.join('、')) : m.linkedWaiting)
-              noteMastered(saved)
+              noteMastered(saved, saved.linked)
             }}
             onNext={() => setPinned(undefined)}
             note={current.kind === 'question' && senseIdsOf(current.question).length ? linkedNote : undefined}

@@ -15,6 +15,7 @@ import type { PracticeChange } from '../shared/practiceFeedback.ts'
 import type { ExplainRequest, SimilarRequest } from '../shared/questionCoach.ts'
 import { defineMessages, messagesFor } from '../shared/i18n.ts'
 import { localizeIssues, localizeText } from '../shared/issueText.ts'
+import type { AnswerSummary } from '../shared/senseReview.ts'
 
 /** 只有 dryRun 有：和內建包原版不同的卡數（shared/packLibrary.ts 的 differsFromPack） */
 export interface PackChanged {
@@ -73,6 +74,8 @@ export interface VaultSnapshot {
   reviews: ReviewReport[]
   progress: ReviewState[]
   practiceSessions: PracticeSession[]
+  /** 每張單字卡、每一題的作答統計 */
+  answers: AnswerSummary[]
 }
 
 /** 評分的結果；題目另外帶著一起更新的單字進度 */

@@ -1,6 +1,6 @@
 import { expect, it, vi } from 'vitest'
 import { overlay, ReviewWrites } from '../src/reviewWrites.ts'
-import { linkedReviews } from '../shared/practiceFeedback.ts'
+import { answerQuestion } from '../shared/senseReview.ts'
 import type { ReviewState } from '../shared/model.ts'
 import { senseLinks } from '../shared/questionLinks.ts'
 
@@ -52,10 +52,10 @@ it('題目連帶更新單字：先試算，較早的回應不蓋掉後面還沒�
   const update = vi.fn()
   const writes = new ReviewWrites(update, vi.fn(), send)
   const question = { type: 'fill_in_blank' as const, tags: [], links: senseLinks(['s']) }
-  const first = writes.submit(a, undefined, 3, 'scheduled', now => linkedReviews(question, 3, [], now))
+  const first = writes.submit(a, undefined, 3, 'scheduled', now => answerQuestion(question, a, 3, [], now))
   const word = first.linked![0]
   expect(word).toMatchObject({ itemType: 'sense', itemId: 's', lastReviewedAt: first.lastReviewedAt })
-  const second = writes.submit({ itemType: 'question', itemId: 'c' }, undefined, 1, 'scheduled', now => linkedReviews(question, 1, [word], now))
+  const second = writes.submit({ itemType: 'question', itemId: 'c' }, undefined, 1, 'scheduled', now => answerQuestion(question, { itemType: 'question', itemId: 'c' }, 1, [word], now))
   finish(first)
   await Promise.resolve()
   const shown = update.mock.lastCall![0] as ReviewState[]

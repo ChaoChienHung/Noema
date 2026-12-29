@@ -5,8 +5,8 @@ import { api, type ReviewResult } from './api.ts'
 
 type Item = Pick<ReviewState, 'itemType' | 'itemId'>
 export type SubmitReview = (item: Item, previous: ReviewState | undefined, grade: Grade, anchor: ReviewAnchor,
-  /** 題目：用同一個作答時間試算一起更新的單字進度 */
-  linkedAt?: (now: Date) => ReviewState[]) => ReviewResult
+  /** 題目：用同一個作答時間試算題目與單字的進度（shared/senseReview.ts 的 answerQuestion） */
+  answerAt?: (now: Date) => { next?: ReviewState; linked: ReviewState[] }) => ReviewResult
 type Job = { next: ReviewState; linked: ReviewState[]; send: () => Promise<ReviewResult> }
 
 export function overlay(progress: ReviewState[], changes: ReviewState[]) {
@@ -36,13 +36,14 @@ export class ReviewWrites {
     return this.jobs.flatMap(job => [job.next, ...job.linked])
   }
 
-  submit: SubmitReview = (item, previous, grade, anchor, linkedAt) => {
+  submit: SubmitReview = (item, previous, grade, anchor, answerAt) => {
     const key = reviewKey(item)
     const queued = this.jobs.find(job => reviewKey(job.next) === key)
     if (queued) return { ...queued.next, linked: queued.linked }
     const now = new Date()
-    const next = reviewIfDue(previous, item, grade, now, anchor) ?? previous!
-    const linked = linkedAt?.(now) ?? []
+    const answer = answerAt?.(now)
+    const next = (answer ? answer.next : reviewIfDue(previous, item, grade, now, anchor)) ?? previous!
+    const linked = answer?.linked ?? []
     const guard = { at: now.toISOString(), previous: previous?.lastReviewedAt ?? null }
     this.jobs.push({ next, linked, send: () => this.send(item.itemType, item.itemId, grade, anchor, guard) })
     this.update([next, ...linked])

@@ -114,7 +114,12 @@ describe('noema.db 從 version 1 升級', () => {
     const { questions } = await vault.loadContent()
     expect(questions.map((q) => [q.id, q.links])).toEqual([['q.none', []], ['q.word', [sense('s.big'), sense('s.dog')]]])
     expect(questions.every((q) => !('senseIds' in q))).toBe(true)
-    expect(await vault.loadProgress()).toHaveLength(1)
+    // 題目的進度不動；只有題目有進度的意思補上同一天的進度
+    expect((await vault.loadProgress()).map((s) => [s.itemType, s.itemId, s.dueDate, s.archived])).toEqual([
+      ['question', 'q.word', '2026-12-30', undefined],
+      ['sense', 's.big', '2026-12-30', true],
+      ['sense', 's.dog', '2026-12-30', true],
+    ])
     // 升級後照常寫入
     const app = createApp(vault)
     const res = await app.request('/api/import', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ file }) })
@@ -122,7 +127,7 @@ describe('noema.db 從 version 1 升級', () => {
     vault.close()
 
     const db = open()
-    expect(version(db)).toBe('2')
+    expect(version(db)).toBe(String(SQLITE_SCHEMA_VERSION))
     expect(db.prepare("SELECT name FROM sqlite_master WHERE name = 'question_senses'").get()).toBeUndefined()
     expect(db.prepare('SELECT type, target_id FROM question_links ORDER BY type, target_id').all().map((r) => Object.values(r))).toEqual([['passage', 'pas.poem'], ['sense', 's.big'], ['sense', 's.dog']])
     db.close()
@@ -136,6 +141,21 @@ describe('noema.db 從 version 1 升級', () => {
     expect(again.schemaUpgrade).toBeUndefined()
     again.close()
     expect(await backups()).toEqual(saved)
+  })
+
+  it('從 version 2 升級：只補意思的進度，不動連結', async () => {
+    const first = new Vault(dir)
+    await first.init()
+    first.close()
+    const db = open()
+    db.exec("DELETE FROM review_states WHERE item_type = 'sense'; UPDATE meta SET value = '2' WHERE key = 'schema_version'")
+    db.close()
+    const vault = new Vault(dir)
+    await vault.init()
+    expect(vault.schemaUpgrade).toMatchObject({ from: 2, to: SQLITE_SCHEMA_VERSION })
+    expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['q.word', 's.big', 's.dog'])
+    expect((await vault.loadContent()).questions[1].links).toEqual([sense('s.big'), sense('s.dog')])
+    vault.close()
   })
 
   it('轉換失敗就整批還原，不留下備份', async () => {

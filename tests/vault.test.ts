@@ -62,7 +62,7 @@ describe('Vault 匯入/匯出', () => {
     expect(await vault.loadReviewLog()).toHaveLength(1)
   })
 
-  it('題目評分在同一次寫入更新連到的單字；重送結果相同；還沒到期又答對的只留紀錄、不更新進度', async () => {
+  it('題目評分在同一次寫入更新連到的單字；重送結果相同；還沒到期又答對的只留紀錄與作答時間、不更新意思', async () => {
     const file = await sampleFile()
     const sense = 'sense.id.nasi.cooked'
     await post('/api/import', { file: { ...file, questions: [...(file.questions ?? []), { id: 'q.link', type: 'fill_in_blank', lang: 'id', prompt: 'Saya makan {{nasi}}.', senseIds: [sense] }] } })
@@ -72,15 +72,17 @@ describe('Vault 匯入/匯出', () => {
     expect(first.json.linked).toMatchObject([{ itemType: 'sense', itemId: sense, reps: 1 }])
     expect(first.json.linked[0].archived).toBeUndefined()
     expect(await post('/api/review', body)).toEqual(first)
-    const before = await vault.loadProgress()
+    const senses = async () => (await vault.loadProgress()).filter((s) => s.itemType === 'sense')
+    const before = await senses()
     const again = await post('/api/review', { itemType: 'question', itemId: 'q.link', grade: 3 })
     expect(again.json.linked).toBeUndefined()
-    expect(await vault.loadProgress()).toEqual(before)
+    expect(again.json).toEqual({ ...first.json, linked: undefined, lastReviewedAt: again.json.lastReviewedAt })
+    expect(await senses()).toEqual(before)
     expect(await vault.loadReviewLog()).toHaveLength(2)
     // 帶 guard 重送不重複記
-    const early = { itemType: 'question', itemId: 'q.link', grade: 3, guard: { at: new Date(Date.now() + 1000).toISOString(), previous: first.json.lastReviewedAt } }
+    const early = { itemType: 'question', itemId: 'q.link', grade: 3, guard: { at: new Date(Date.now() + 1000).toISOString(), previous: again.json.lastReviewedAt } }
     expect(await post('/api/review', early)).toEqual(await post('/api/review', early))
-    expect(await vault.loadProgress()).toEqual(before)
+    expect(await senses()).toEqual(before)
     const log = await vault.loadReviewLog()
     expect(log.map((e) => [e.grade, e.firstReview])).toEqual([[3, true], [3, false], [3, false]])
     // 字卡提前答對不記
@@ -88,6 +90,8 @@ describe('Vault 匯入/匯出', () => {
     expect(await vault.loadReviewLog()).toHaveLength(3)
     const wrong = await post('/api/review', { itemType: 'question', itemId: 'q.link', grade: 1 })
     expect(wrong.json.linked[0].dueDate <= first.json.linked[0].dueDate).toBe(true)
+    const { answers } = (await (await app.request('/api/vault')).json()) as { answers: unknown[] }
+    expect(answers).toContainEqual({ itemType: 'question', itemId: 'q.link', attempts: 4, wrong: 1, last: expect.any(String) })
   })
 
   it('複習逐筆記錄日期、評分與首次學習，且不進內容匯出', async () => {

@@ -32,7 +32,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | 方法 | 路徑 | 說明 |
 | --- | --- | --- |
 | GET | `/api/health` | 健康檢查 |
-| GET | `/api/vault` | 取得全部內容、待修正清單（`quarantine`）、檢查回報（`reviews`）、進度與 Vault 路徑 |
+| GET | `/api/vault` | 取得全部內容、待修正清單（`quarantine`）、檢查回報（`reviews`）、進度、每張單字卡與每一題的作答統計（`answers`）與 Vault 路徑 |
 | POST | `/api/quarantine/fix` | 修正「待修正」區的一個檔：`{ path, text, dryRun? }`。驗證 → 合併（不能和其他檔重複）→ 參照檢查 → 寫入，只解除這個檔的保護；不在待修正區回 404 |
 | POST | `/api/reviews/resolve` | 處理檢查回報的一筆建議：`{ lexemeId, index, apply }`。`apply` 時用 `shared/applyFinding.ts` 套用、參照檢查後寫入；套用不了（卡已經改過、`other`）回 409 並保留這筆。之後把這筆從回報拿掉，沒有剩下的就刪檔 |
 | POST | `/api/quarantine/discard` | 放棄「待修正」區的一個檔：`{ path }`，刪除；不在待修正區回 404 |

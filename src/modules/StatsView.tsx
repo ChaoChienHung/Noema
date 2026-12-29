@@ -12,6 +12,7 @@ import { CardPeek } from '../components/CardPeek.tsx'
 import { addRequestFor, latestRequest, usePeek, type AddRequest } from '../peek.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { MIN_ATTEMPTS, mostMissed, mostTested, testedRows, type TestedRow, type TestedUnit } from '../testedStats.ts'
+import { scheduledStates } from '../../shared/senseReview.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -275,7 +276,7 @@ export function StatsView(props: Props) {
   const { daily, streak, total, correct, newCards } = reviewStats(entries, today)
   const lastDays = Array.from({ length: 84 }, (_, i) => addDays(today, i - 83))
   const known = progress.filter((s) => s.lastReviewedAt).length
-  const bars = buildDailyChart(daily, progress, today)
+  const bars = buildDailyChart(daily, scheduledStates(props.graph.content.questions, progress), today)
   const hasExpectedNew = bars.some((b) => b.expectedNew > 0)
   const rawMax = Math.max(0, ...bars.map((b) => b.reviews + b.expectedReviews + b.newCards + b.expectedNew))
   const yMax = niceChartMax(rawMax)

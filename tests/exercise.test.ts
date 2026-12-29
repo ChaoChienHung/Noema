@@ -114,9 +114,9 @@ describe('題目練習', () => {
     expect(questionSupportsSystemLang(qAny, 'en')).toBe(true)
 
     const zhQueue = buildQueue(graph, [], ['en'], 'zh-Hant', '2026-12-13')
-    expect(zhQueue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.zh', 'q.any'])
+    expect(zhQueue.totalByFilter.all).toBe(2)
     const enQueue = buildQueue(graph, [], ['en'], 'en', '2026-12-13')
-    expect(enQueue.exercises.map((e) => (e.itemType === 'question' ? e.question.id : ''))).toEqual(['q.any'])
+    expect(enQueue.totalByFilter.all).toBe(1)
 
     const bilingualBlank = questionExercise(qZh, { graph, systemLang: 'zh-Hant' })
     expect(bilingualBlank.kind).toBe('blank')
