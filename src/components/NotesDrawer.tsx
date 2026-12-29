@@ -9,20 +9,20 @@ import { Icon } from './Icon.tsx'
 const M = defineMessages({
   'zh-Hant': {
     title: '隨手筆記',
-    expand: '展開兩欄檢視',
-    collapse: '收窄側邊抽屜',
+    expand: '放大成視窗',
+    collapse: '縮回側邊',
     close: '關閉筆記',
     hint: '⌘. / Ctrl+.',
   },
   en: {
     title: 'Quick notes',
-    expand: 'Expand to two columns',
-    collapse: 'Collapse to side drawer',
+    expand: 'Open as a window',
+    collapse: 'Back to the side',
     close: 'Close notes',
     hint: '⌘. / Ctrl+.',
   },
-  id: { title: 'Catatan cepat', expand: 'Perluas menjadi dua kolom', collapse: 'Perkecil ke laci samping', close: 'Tutup catatan', hint: '⌘. / Ctrl+.' },
-  ko: { title: '빠른 메모', expand: '두 열로 펼치기', collapse: '측면 서랍으로 접기', close: '메모 닫기', hint: '⌘. / Ctrl+.' },
+  id: { title: 'Catatan cepat', expand: 'Buka sebagai jendela', collapse: 'Kembali ke samping', close: 'Tutup catatan', hint: '⌘. / Ctrl+.' },
+  ko: { title: '빠른 메모', expand: '창으로 크게 보기', collapse: '옆으로 되돌리기', close: '메모 닫기', hint: '⌘. / Ctrl+.' },
 })
 
 interface Props {
@@ -32,7 +32,8 @@ interface Props {
 
 /**
  * 右側滑出筆記抽屜：在任何頁面都能隨時點開（或按 Cmd/Ctrl+.），不跳出目前的複習或閱讀進度；
- * 桌面側邊模式不加遮罩、可一邊對照左側卡片一邊書寫，也支援右上角一鍵展開為寬版兩欄。
+ * 桌面側邊模式不加遮罩、可一邊對照左側卡片一邊書寫，右上角可以放大成置中的視窗（兩欄）；
+ * 點視窗外面是縮回側邊而不是關閉，寫到一半的內容不會不見。
  * 有彈出視窗開著時搬進那個視窗裡（原因見 modalLayer.ts）；搬的是同一個 DOM 節點，寫到一半的內容不會不見。
  */
 export function NotesDrawer({ open, onClose }: Props) {
@@ -56,6 +57,24 @@ export function NotesDrawer({ open, onClose }: Props) {
   }, [host, topModal, open])
   useLayoutEffect(() => () => host.remove(), [host])
 
+  // 放大成視窗時底下的頁面被蓋住：單鍵快捷鍵（例：複習的空白鍵與 1–4）不能傳過去；⌘S、⌘. 照常
+  useEffect(() => {
+    if (!open || !expanded) return
+    const plain = (e: KeyboardEvent) => !e.metaKey && !e.ctrlKey && e.key !== 'Escape'
+    const outside = (e: KeyboardEvent) => {
+      if (plain(e) && !(e.target instanceof Node && host.contains(e.target))) e.stopPropagation()
+    }
+    const inside = (e: KeyboardEvent) => {
+      if (plain(e)) e.stopPropagation()
+    }
+    window.addEventListener('keydown', outside, true)
+    host.addEventListener('keydown', inside)
+    return () => {
+      window.removeEventListener('keydown', outside, true)
+      host.removeEventListener('keydown', inside)
+    }
+  }, [open, expanded, host])
+
   useEffect(() => {
     if (!open) return
     const onKey = (e: KeyboardEvent) => {
@@ -74,36 +93,39 @@ export function NotesDrawer({ open, onClose }: Props) {
   if (!open) return null
 
   return createPortal(
-    <aside
-      className={expanded ? 'notes-drawer is-expanded' : 'notes-drawer'}
-      role="dialog"
-      aria-label={m.title}
-    >
-      <header className="notes-drawer-head">
-        <div className="notes-drawer-title">
-          <Icon name="note" size={17} />
-          <h2>{m.title}</h2>
-          <span className="muted small notes-drawer-kbd">{m.hint}</span>
+    <>
+      {expanded && <div className="notes-backdrop" onClick={() => setExpanded(false)} />}
+      <aside
+        className={expanded ? 'notes-drawer is-expanded' : 'notes-drawer'}
+        role="dialog"
+        aria-label={m.title}
+      >
+        <header className="notes-drawer-head">
+          <div className="notes-drawer-title">
+            <Icon name="note" size={17} />
+            <h2>{m.title}</h2>
+            <span className="muted small notes-drawer-kbd">{m.hint}</span>
+          </div>
+          <div className="notes-drawer-controls">
+            <button
+              type="button"
+              className="icon-button notes-drawer-expand"
+              aria-label={expanded ? m.collapse : m.expand}
+              title={expanded ? m.collapse : m.expand}
+              onClick={() => setExpanded((v) => !v)}
+            >
+              <Icon name="expand" size={15} />
+            </button>
+            <button type="button" className="icon-button" aria-label={m.close} title={m.close} onClick={onClose}>
+              <Icon name="close" size={16} />
+            </button>
+          </div>
+        </header>
+        <div className="notes-drawer-body">
+          <NotesView compact={!expanded} />
         </div>
-        <div className="notes-drawer-controls">
-          <button
-            type="button"
-            className="icon-button notes-drawer-expand"
-            aria-label={expanded ? m.collapse : m.expand}
-            title={expanded ? m.collapse : m.expand}
-            onClick={() => setExpanded((v) => !v)}
-          >
-            <Icon name="expand" size={15} />
-          </button>
-          <button type="button" className="icon-button" aria-label={m.close} title={m.close} onClick={onClose}>
-            <Icon name="close" size={16} />
-          </button>
-        </div>
-      </header>
-      <div className="notes-drawer-body">
-        <NotesView compact={!expanded} />
-      </div>
-    </aside>,
+      </aside>
+    </>,
     host,
   )
 }

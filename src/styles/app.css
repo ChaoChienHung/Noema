@@ -8117,11 +8117,54 @@ button.danger-solid:hover:not(:disabled) {
   border-left: 1px solid var(--border-subtle);
   background: var(--bg-page);
   box-shadow: var(--shadow-float);
-  transition: width 0.18s var(--ease);
 }
 
 .notes-drawer.is-expanded {
-  width: min(860px, 100vw);
+  inset: 0;
+  width: 80vw;
+  height: 80dvh;
+  margin: auto;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+}
+
+.notes-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: 75;
+  background: var(--backdrop);
+}
+
+.notes-drawer.is-expanded .notes-drawer-body {
+  padding: var(--space-4);
+}
+
+@media (min-width: 761px) {
+  .notes-drawer.is-expanded .notes-view,
+  .notes-drawer.is-expanded .notes-layout {
+    height: 100%;
+  }
+
+  .notes-drawer.is-expanded .notes-layout {
+    grid-template-rows: minmax(0, 1fr);
+    align-items: stretch;
+  }
+
+  .notes-drawer.is-expanded .notes-sidebar {
+    max-height: none;
+    min-height: 0;
+  }
+
+  .notes-drawer.is-expanded .notes-pane {
+    min-height: 0;
+    overflow-y: auto;
+  }
+
+  .notes-drawer.is-expanded .notes-editor-form {
+    min-height: 100%;
+  }
 }
 
 /* 在彈出視窗裡時是 popover（NotesDrawer）：拿掉瀏覽器預設的外框，位置與大小由抽屜自己決定 */
@@ -8135,6 +8178,7 @@ button.danger-solid:hover:not(:disabled) {
   color: inherit;
 }
 
+/* 放大：置中的視窗，寬高各占畫面 80%；清單與內容各自捲動 */
 /* 編輯卡片時開筆記：視窗讓到左邊，兩邊都看得到 */
 @media (min-width: 1000px) {
   dialog.modal:has(> .notes-drawer-host > .notes-drawer:not(.is-expanded)) {
@@ -8233,7 +8277,7 @@ button.danger-solid:hover:not(:disabled) {
 }
 
 @media (max-width: 760px) {
-  .notes-drawer-expand,
+  .notes-drawer:not(.is-expanded) .notes-drawer-expand,
   .notes-drawer-kbd {
     display: none;
   }
@@ -8274,7 +8318,7 @@ body {
   padding-left: env(safe-area-inset-left);
 }
 
-.notes-drawer {
+.notes-drawer:not(.is-expanded) {
   padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) 0;
 }
 
