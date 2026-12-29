@@ -432,7 +432,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
         onChange={onChange}
         onOpenWord={(lexemeId) => setTrail(startTrail({ lexemeId }))}
       />
-      <EnrichPanel graph={graph} settings={settings} updateSettings={updateSettings} onChange={onChange} actionsSlot={actionsSlot} />
+      <EnrichPanel graph={graph} progress={progress} settings={settings} updateSettings={updateSettings} onChange={onChange} actionsSlot={actionsSlot} />
     </>
   )
 

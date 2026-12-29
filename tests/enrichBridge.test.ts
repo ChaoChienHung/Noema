@@ -76,6 +76,33 @@ describe('補充用法與例句', () => {
     expect(enrichedSense(kept, reply.items[0], 'zh-Hant')).toBeUndefined()
   })
 
+  it('覆蓋：不缺的也列、每個都要新定義；有寫的取代，沒寫的保留', () => {
+    const g = graph()
+    const ids = ['s.rusa']
+    expect(enrichCandidates(g, 'id', 'zh-Hant', true).map((w) => w.sense.id)).toEqual(['s.x', 's.rusa'])
+    const locked = lockedSenseIds(g, ids, 'zh-Hant', true)
+    expect([...locked]).toEqual(ids)
+    const opts = { senseIds: ids, learnLang: 'id', systemLang: 'zh-Hant' }
+    const prompt = buildEnrichPrompt(g, { ...opts, overwrite: true })
+    expect(prompt).toContain('目前的定義：鹿')
+    expect(prompt).toContain('originalDefinition')
+    expect(prompt).not.toContain('不要寫 definition')
+    expect(buildEnrichPrompt(g, opts)).not.toContain('originalDefinition')
+    const missing = parseEnrichReply(JSON.stringify({ senses: [{ senseId: 's.rusa', note: 'n' }] }), new Set(ids), locked)
+    expect(missing.ok).toBe(false)
+    const reply = { senseId: 's.rusa', definition: '鹿科動物的通稱。', originalDefinition: 'Binatang menyusui.', examples: [{ text: 'Rusa itu lari.', translation: '那隻鹿跑了。' }] }
+    const ok = parseEnrichReply(JSON.stringify({ senses: [reply] }), new Set(ids), locked)
+    if (!ok.ok) throw new Error('bad')
+    const word = g.word('s.rusa')!
+    const next = enrichedSense({ ...word, sense: { ...word.sense, register: 'formal' } }, ok.items[0], 'zh-Hant', true)!
+    expect(next).toMatchObject({ id: 's.rusa', definition: 'Binatang menyusui.', definitionTranslations: { 'zh-Hant': '鹿科動物的通稱。' }, register: 'formal' })
+    expect(next.examples).toEqual([{ text: 'Rusa itu lari.', translations: { 'zh-Hant': '那隻鹿跑了。' } }])
+    // 沒有改變就不算一筆
+    expect(enrichedSense({ ...word, sense: next }, ok.items[0], 'zh-Hant', true)).toBeUndefined()
+    // 平常的補充不受影響
+    expect(enrichedSense(word, ok.items[0], 'zh-Hant')?.definitionTranslations).toEqual({ 'zh-Hant': '鹿' })
+  })
+
   it('Prompt 列出詞、定義、翻譯與已有的例句', () => {
     const prompt = buildEnrichPrompt(graph(), { senseIds: ['s.rusa'], learnLang: 'id', systemLang: 'zh-Hant' })
     expect(prompt).toContain('senseId: s.rusa')

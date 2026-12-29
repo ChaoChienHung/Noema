@@ -78,6 +78,7 @@ interface LearningTaskRequest {
 - 一次最多 15 個詞義（`ENRICH_BATCH_LIMIT`）。Prompt 列出詞、定義、翻譯與已有的用法和例句，請 LLM 只補缺的：鎖住的詞義一定要寫系統語言的 `definition`（另附原文定義與這個詞的其他意思，免得寫錯意思）；缺的 `partOfSpeech`／`register`／`pronunciation` 逐個標「還要寫」（語體沒有傾向就寫 neutral；不在清單裡的值當成沒寫）；`note` 用系統語言寫 1–2 句（語感、搭配、近義差別、構詞），1–2 句例句附系統語言翻譯；同語言的 `synonyms`／`antonyms`／`contrasts`／`family`（同詞族，選填）與系統語言的 `translations`（只寫詞，沒有就留空，不硬湊）。Prompt 也列出已有的關係，請它不要重複。
 - 兩種用法共用同一個 Prompt（`shared/enrichBridge.ts`）：`POST /api/ai/enrich`（Mode B／C，只回傳解析好的補充，不寫入），或 Prompt Bridge（複製 Prompt、貼回回答，前端用同一個解析器）。
 - 回答只接受這次送出的 senseId。鎖住的詞義回答沒寫 `definition` 就算錯，整批不收。合併規則：已有的定義、詞性、語體、讀音與用法說明不覆蓋，例句去掉重複後接在原本的後面。使用者在預覽裡逐個確認，寫入走 `/api/import`，以合併後的詞義覆蓋原本的。只有新關係、沒有新用法或例句的詞義也算一筆。
+- **覆蓋原本內容**（作者決定，2026-12-29；預設關閉）：給定義不夠正式的舊卡用。清單改列這個語言全部的卡（未註冊的詞除外），Prompt 要求每個詞義都用詞典式的正式寫法重寫 `definition`（詞和系統語言不同時也重寫 `originalDefinition`），並重寫詞性、語體、讀音、用法說明與例句；漏寫 `definition` 就整批不收。回答有寫的欄位取代原本的，沒寫的保留，不會清空；關係只加不刪，ID 不變所以複習進度不動。一定要先預覽（並列原本的內容）才能寫入。重寫過的詞義記在瀏覽器（`src/rewrittenSenses.ts`），下次排到最後面。
 - 關係在前端組成 Draft（`src/enrichDraft.ts`，和手動新增同一套 `resolveTarget`／`relate`）：已經連上的、連到自己的略過；卡庫完全同字且只有一個意思時連過去；沒有就建成未註冊的詞（不放卡庫，見 [vault-spec.md](vault-spec.md)〈未註冊的詞〉）；同字有好幾個意思時先連成「待確認」（見 [ui-design-spec.md](ui-design-spec.md)），之後由使用者選。新詞、它們的意思與新關係和覆蓋的詞義一起送 `/api/import`。
 
 ## AI 新增單字（已實作）

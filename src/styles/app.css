@@ -5147,6 +5147,21 @@ button.bookmark:hover {
   align-items: center;
 }
 
+.enrich-item .sense-note:has(> .enrich-before) {
+  flex-wrap: wrap;
+  row-gap: 2px;
+}
+
+.enrich-after {
+  flex: 1;
+  min-width: 0;
+}
+
+.enrich-before {
+  display: block;
+  flex: 0 0 100%;
+}
+
 .enrich-item .examples li {
   display: flex;
   flex-direction: column;
@@ -8119,6 +8134,7 @@ button.danger-solid:hover:not(:disabled) {
   box-shadow: var(--shadow-float);
 }
 
+/* 放大：置中的視窗，寬高各占畫面 80%；清單與內容各自捲動 */
 .notes-drawer.is-expanded {
   inset: 0;
   width: 80vw;
@@ -8178,7 +8194,6 @@ button.danger-solid:hover:not(:disabled) {
   color: inherit;
 }
 
-/* 放大：置中的視窗，寬高各占畫面 80%；清單與內容各自捲動 */
 /* 編輯卡片時開筆記：視窗讓到左邊，兩邊都看得到 */
 @media (min-width: 1000px) {
   dialog.modal:has(> .notes-drawer-host > .notes-drawer:not(.is-expanded)) {

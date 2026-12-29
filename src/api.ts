@@ -170,7 +170,7 @@ export const api = {
   helpAsk: (question: string) => postJson<{ answer: string; model: string }>('/api/help/ask', { question }),
 
   /** 用 LLM API 補充用法與例句：只回傳解析好的補充，不寫入（寫入仍走 importContent） */
-  aiEnrich: (body: { senseIds: string[]; learnLang: string; systemLang: string; notes?: string }) =>
+  aiEnrich: (body: { senseIds: string[]; learnLang: string; systemLang: string; notes?: string; overwrite?: boolean }) =>
     postJson<{ ok: true; items: SenseEnrichment[]; reply: string }>('/api/ai/enrich', body),
 
   /** 用 LLM API（雲端或本機）替一張卡填內容：只回傳解析好的欄位，填進編輯表單，不寫入 */

@@ -90,6 +90,7 @@ const aiEnrichBodySchema = z.object({
   learnLang: knownLang,
   systemLang: knownLang,
   notes: z.string().optional(),
+  overwrite: z.boolean().optional(),
 })
 
 const aiCardsBodySchema = z.object({
@@ -388,7 +389,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       if (err instanceof AiError) return c.json({ error: err.message }, 502)
       throw err
     }
-    const parsed = parseEnrichReply(reply, new Set(body.data.senseIds), lockedSenseIds(graph, body.data.senseIds, body.data.systemLang))
+    const parsed = parseEnrichReply(reply, new Set(body.data.senseIds), lockedSenseIds(graph, body.data.senseIds, body.data.systemLang, body.data.overwrite))
     if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
     return c.json({ ok: true, items: parsed.items, reply })
   })
