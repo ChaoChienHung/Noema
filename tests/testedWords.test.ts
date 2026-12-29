@@ -7,6 +7,7 @@ import { applyQuestionEdit, draftFromQuestion } from '../shared/questionEdit.ts'
 import { buildReadingPrompt, parseReadingReply } from '../shared/readingBridge.ts'
 import { linkNewlyAdded, linkTestedWords, testedForms } from '../shared/testedWords.ts'
 import { mostMissed, mostTested, testedRows } from '../src/testedStats.ts'
+import { senseIdsOf, senseLinks } from '../shared/questionLinks.ts'
 
 const parsed = parseExchangeFile({
   format: 'noema',
@@ -38,11 +39,11 @@ describe('重點單字', () => {
   })
 
   it('剛好一個意思才連；好幾個意思、別的語言、不在卡庫都不連', () => {
-    expect(linkTestedWords(graph, q('a', { testedWords: ['Go'] })).senseIds).toEqual(['s.go'])
-    expect(linkTestedWords(graph, q('a', { testedWords: ['bank'] })).senseIds).toEqual([])
-    expect(linkTestedWords(graph, q('a', { testedWords: ['gol'] })).senseIds).toEqual([])
+    expect(senseIdsOf(linkTestedWords(graph, q('a', { testedWords: ['Go'] })))).toEqual(['s.go'])
+    expect(senseIdsOf(linkTestedWords(graph, q('a', { testedWords: ['bank'] })))).toEqual([])
+    expect(senseIdsOf(linkTestedWords(graph, q('a', { testedWords: ['gol'] })))).toEqual([])
     // 已經指定意思的不會再加
-    expect(linkTestedWords(graph, q('a', { testedWords: ['bank'], senseIds: ['s.bank2'] })).senseIds).toEqual(['s.bank2'])
+    expect(senseIdsOf(linkTestedWords(graph, q('a', { testedWords: ['bank'], links: senseLinks(['s.bank2']) })))).toEqual(['s.bank2'])
   })
 
   it('出題：沒有指定詞時要求標原形，解析後連到意思', () => {
@@ -51,16 +52,16 @@ describe('重點單字', () => {
     expect(buildQuestionPrompt(graph, { ...opts, senseIds: ['s.go'] })).not.toContain('testedWords')
     const reply = [{ type: 'fill_in_blank', prompt: 'I {{went}} home.', senseIds: [], testedWords: ['go'] }]
     const r = parseQuestionReply(reply, { learnLang: 'en', graph })
-    expect(r.ok && r.file.questions[0]).toMatchObject({ testedWords: ['go'], senseIds: ['s.go'] })
+    expect(r.ok && r.file.questions[0]).toMatchObject({ testedWords: ['go'], links: senseLinks(['s.go']) })
   })
 
   it('閱讀與克漏字也標', () => {
     const base = { lang: 'en', systemLang: 'zh-Hant' }
     for (const kind of ['reading', 'cloze'] as const) expect(buildReadingPrompt({ ...base, kind, count: 2 })).toContain('testedWords')
     const cloze = parseReadingReply(JSON.stringify({ passage: { title: 'T', body: 'I {{went}} to the {{bank}}.' }, testedWords: ['go', 'bank'] }), { ...base, kind: 'cloze', graph })
-    expect(cloze.ok && cloze.questions[0]).toMatchObject({ testedWords: ['go', 'bank'], senseIds: ['s.go'] })
+    expect(cloze.ok && cloze.questions[0]).toMatchObject({ testedWords: ['go', 'bank'], links: senseLinks(['s.go']) })
     const reading = parseReadingReply(JSON.stringify({ passage: { title: 'T', body: 'x' }, questions: [{ type: 'mcq', prompt: 'p', options: ['a', 'b'], answer: 'a', testedWords: ['go'] }] }), { ...base, kind: 'reading', graph })
-    expect(reading.ok && reading.questions[0].senseIds).toEqual(['s.go'])
+    expect(reading.ok && senseIdsOf(reading.questions[0])).toEqual(['s.go'])
   })
 
   it('字第一次加入卡庫時既有題目連過去；原本就在的字不重連', () => {
@@ -70,8 +71,8 @@ describe('重點單字', () => {
       senses: [...graph.content.senses, { ...graph.content.senses[0], id: 's.flee', lexemeId: 'l.flee' }],
     })
     const [flee, go] = linkNewlyAdded(graph, added, [q('a', { testedWords: ['flee', 'go'] }), q('b', { testedWords: ['go'] })])
-    expect(flee).toMatchObject({ senseIds: ['s.flee'], testedWords: ['flee', 'go'] })
-    expect(go.senseIds).toEqual([])
+    expect(flee).toMatchObject({ links: senseLinks(['s.flee']), testedWords: ['flee', 'go'] })
+    expect(senseIdsOf(go)).toEqual([])
   })
 
   it('編輯題目可以改與清掉', () => {
@@ -86,9 +87,9 @@ describe('重點單字', () => {
 
 describe('題目重點統計', () => {
   const questions = [
-    q('q1', { senseIds: ['s.go'], testedWords: ['go'] }),
+    q('q1', { links: senseLinks(['s.go']), testedWords: ['go'] }),
     q('q2', { testedWords: ['Bank'] }),
-    q('q3', { senseIds: ['s.bank1', 's.go'] }),
+    q('q3', { links: senseLinks(['s.bank1', 's.go']) }),
     q('q4', { testedWords: ['flee'] }),
   ]
   const log = (itemId: string, ...grades: number[]): ReviewLogEntry[] => grades.map((grade) => ({ date: '2026-12-27', itemType: 'question', itemId, grade, firstReview: false }))

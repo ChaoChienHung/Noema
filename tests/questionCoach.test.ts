@@ -4,6 +4,7 @@ import { checkExercise, questionExercise, responseText, SENTENCE_BUILDING_TAG } 
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, type ContentData, type Passage, type Question } from '../shared/model.ts'
 import { buildExplainPrompt, buildSimilarPrompt, parseExplainReply, parseSimilarReply, similarTypes } from '../shared/questionCoach.ts'
+import { senseLinks } from '../shared/questionLinks.ts'
 
 function graph(): ContentGraph {
   const parsed = parseExchangeFile({
@@ -25,7 +26,7 @@ const mcq: Question = {
   options: ['borrow', 'lend', 'rent'],
   answer: 'borrow',
   explanation: { 'zh-Hant': 'borrow 是借入' },
-  senseIds: ['s.borrow'],
+  links: senseLinks(['s.borrow']),
   source: 'ai',
   tags: [],
 }

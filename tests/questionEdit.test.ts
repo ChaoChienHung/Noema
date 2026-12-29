@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { applyQuestionEdit, draftFromQuestion, draftToNewQuestionInput, emptyQuestionDraft } from '../shared/questionEdit.ts'
 import { parseQuestionReply } from '../shared/questionBridge.ts'
 import type { Question } from '../shared/model.ts'
+import { senseIdsOf, senseLinks } from '../shared/questionLinks.ts'
 
 const baseBlank: Question = {
   id: 'q.id.ai.7f09d0ce',
@@ -20,7 +21,7 @@ const baseBlank: Question = {
     'zh-Hant': '原解析',
     en: 'Original explanation',
   },
-  senseIds: ['sense.id.gerak.1'],
+  links: senseLinks(['sense.id.gerak.1']),
   source: 'ai',
   tags: ['verb'],
 }
@@ -52,7 +53,7 @@ describe('questionEdit', () => {
       'zh-Hant': 'meN- + gerak + -kan',
       en: 'Original explanation',
     })
-    expect(result.question.senseIds).toEqual(['sense.id.gerak.1', 'sense.id.gerak.2'])
+    expect(senseIdsOf(result.question)).toEqual(['sense.id.gerak.1', 'sense.id.gerak.2'])
   })
 
   it('migrates legacy string fields on edit without dropping text', () => {
@@ -65,7 +66,7 @@ describe('questionEdit', () => {
       prompt: 'She honed her ___ over years.',
       options: ['skills', 'skulls'],
       answer: 'skills',
-      senseIds: [],
+      links: [],
       source: 'manual',
       tags: [],
     }
@@ -89,7 +90,7 @@ describe('questionEdit', () => {
       prompt: 'The sky turned {{bright}}.',
       options: ['bright', 'heavy'],
       passageId: 'passage.en.1',
-      senseIds: [],
+      links: [],
       source: 'manual',
       tags: ['cloze'],
     }
@@ -120,7 +121,7 @@ describe('questionEdit', () => {
       prompt: 'Pick all verbs.',
       options: ['run', 'table', 'jump'],
       answers: ['run'],
-      senseIds: [],
+      links: [],
       source: 'manual',
       tags: [],
     }
@@ -149,6 +150,6 @@ describe('questionEdit', () => {
     if (!result.ok) return
     expect(result.questions[0].source).toBe('manual')
     expect(result.questions[0].instruction).toEqual({ 'zh-Hant': '填入動詞（吃）' })
-    expect(result.questions[0].senseIds).toEqual(['sense.id.makan'])
+    expect(senseIdsOf(result.questions[0])).toEqual(['sense.id.makan'])
   })
 })

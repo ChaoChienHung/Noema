@@ -9,6 +9,8 @@ import {
   SAME_LANG_RELATIONS,
   ENTITY_KINDS,
   EXCHANGE_VERSION,
+  OLDEST_EXCHANGE_VERSION,
+  PROGRESS_VERSION,
   emptyContent,
   entityKey,
   exchangeFileSchema,
@@ -23,6 +25,7 @@ import {
   type Story,
   type StoryEpisode,
 } from './model.ts'
+import { senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 /** 故事裡依順序排好的所有集 */
 export function storyEpisodes(story: Story): StoryEpisode[] {
@@ -75,17 +78,17 @@ function normalizeRaw(raw: unknown, now: string): unknown {
 }
 
 /** 舊版格式不再支援：給一句看得懂的錯誤，而不是 schema 的 literal 錯誤。 */
-function unsupportedVersion(raw: unknown): ValidationIssue[] | undefined {
+function unsupportedVersion(raw: unknown, accepted: string): ValidationIssue[] | undefined {
   const version = typeof raw === 'object' && raw !== null ? (raw as { version?: unknown }).version : undefined
-  if (typeof version === 'number' && version < EXCHANGE_VERSION) {
-    return [{ path: 'version', message: `version ${version} 的舊格式已不支援，只接受 version ${EXCHANGE_VERSION}` }]
+  if (typeof version === 'number' && version < OLDEST_EXCHANGE_VERSION) {
+    return [{ path: 'version', message: `version ${version} 的舊格式已不支援，只接受 version ${accepted}` }]
   }
   return undefined
 }
 
 /** 解析並驗證一份交換格式檔案（已 JSON.parse 的物件）。 */
 export function parseExchangeFile(raw: unknown, now = new Date().toISOString()): ParseResult<ExchangeFile> {
-  const old = unsupportedVersion(raw)
+  const old = unsupportedVersion(raw, `${OLDEST_EXCHANGE_VERSION}–${EXCHANGE_VERSION}`)
   if (old) return { ok: false, issues: old }
   const result = exchangeFileSchema.safeParse(normalizeRaw(raw, now))
   if (!result.success) {
@@ -106,7 +109,7 @@ export function parseExchangeFile(raw: unknown, now = new Date().toISOString()):
 
 /** 解析進度檔。 */
 export function parseProgressFile(raw: unknown): ParseResult<ProgressFile> {
-  const old = unsupportedVersion(raw)
+  const old = unsupportedVersion(raw, String(PROGRESS_VERSION))
   if (old) return { ok: false, issues: old }
   const result = progressFileSchema.safeParse(raw)
   if (!result.success) {
@@ -193,7 +196,11 @@ export function checkReferences(content: ContentData): ValidationIssue[] {
 
   content.passages.forEach((p, i) => p.senseIds.forEach((sid, j) => missingSense(`passages[${i}].senseIds[${j}]`, sid)))
   content.questions.forEach((q, i) => {
-    q.senseIds.forEach((sid, j) => missingSense(`questions[${i}].senseIds[${j}]`, sid))
+    q.links.forEach((link, j) => {
+      const path = `questions[${i}].links[${j}]`
+      if (link.type === 'sense') missingSense(path, link.id)
+      else if (!passageIds.has(link.id)) issues.push({ path, message: `找不到文章 ${link.id}` })
+    })
     checkEpisode(`questions[${i}].episodeId`, q.episodeId, q.lang)
     if (q.passageId && !passageIds.has(q.passageId)) {
       issues.push({ path: `questions[${i}].passageId`, message: `找不到文章 ${q.passageId}` })
@@ -343,7 +350,7 @@ function alignIncomingByForm(
     ? incoming.passages.map((p) => ({ ...p, senseIds: remapSenseIds(p.senseIds) }))
     : incoming.passages
   const questions = senseRemap.size
-    ? incoming.questions.map((q) => ({ ...q, senseIds: remapSenseIds(q.senseIds) }))
+    ? incoming.questions.map((q) => withSenseIds(q, remapSenseIds(senseIdsOf(q))))
     : incoming.questions
 
   return {
@@ -432,10 +439,11 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
       (!lang || q.lang === lang) &&
       (!tag || q.tags.includes(tag) || (q.passageId !== undefined && passageIds.has(q.passageId))),
   )
-  // 題目所屬的文章也要帶上
+  // 題目所屬與連到的文章也要帶上
   for (const q of questions) {
-    if (q.passageId && !passageIds.has(q.passageId)) {
-      const p = content.passages.find((x) => x.id === q.passageId)
+    for (const id of [...(q.passageId ? [q.passageId] : []), ...q.links.flatMap((l) => (l.type === 'passage' ? [l.id] : []))]) {
+      if (passageIds.has(id)) continue
+      const p = content.passages.find((x) => x.id === id)
       if (p) {
         passages.push(p)
         passageIds.add(p.id)
@@ -444,11 +452,9 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
   }
   // 被選中的文章與題目參照到的詞義，連同它的詞（和那個詞所有的詞義）也要帶上
   const senseById = new Map(content.senses.map((s) => [s.id, s]))
-  for (const item of [...passages, ...questions]) {
-    for (const sid of item.senseIds) {
-      const sense = senseById.get(sid)
-      if (sense) lexemeIds.add(sense.lexemeId)
-    }
+  for (const sid of [...passages.flatMap((p) => p.senseIds), ...questions.flatMap(senseIdsOf)]) {
+    const sense = senseById.get(sid)
+    if (sense) lexemeIds.add(sense.lexemeId)
   }
 
   // 故事：符合標籤的、有這個語言課程的，加上被選中的字母與題目所屬的故事
@@ -482,7 +488,7 @@ export function toProgressFile(
   now = new Date().toISOString(),
   practiceSessions: PracticeSession[] = [],
 ): ProgressFile {
-  return { format: 'noema-progress', version: EXCHANGE_VERSION, exportedAt: now, reviewStates, practiceSessions }
+  return { format: 'noema-progress', version: PROGRESS_VERSION, exportedAt: now, reviewStates, practiceSessions }
 }
 
 export function reviewKey(s: Pick<ReviewState, 'itemType' | 'itemId'>): string {

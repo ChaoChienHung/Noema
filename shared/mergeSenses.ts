@@ -8,6 +8,7 @@
  * 先算影響（給確認畫面），再套用；伺服器寫入前一樣做參照檢查。跨詞合併見 shared/mergeLexemes.ts。
  */
 import { normalizeRelation, entityKey, senseSchema, type ContentData, type PracticeSession, type ReviewReport, type ReviewState, type Sense } from './model.ts'
+import { senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 export interface SenseMerge {
   /** 拿掉的意思 */
@@ -135,7 +136,7 @@ export function mergeSenses(
     collocations: collocations.length - (target.collocations?.length ?? 0),
     examples: examples.length - target.examples.length,
     tags: kept.tags.length - target.tags.length,
-    questions: content.questions.filter((q) => touches(q.senseIds)).length,
+    questions: content.questions.filter((q) => touches(senseIdsOf(q))).length,
     passages: content.passages.filter((p) => touches(p.senseIds)).length,
     practiceSessions: practiceSessions.filter((s) => touches(s.senseIds)).length,
     reviewStates: progress.length - states.length,
@@ -149,7 +150,7 @@ export function mergeSenses(
       lexemes: content.lexemes.map((l) => (l.id === lexeme.id ? { ...l, updatedAt: now } : l)),
       senses: content.senses.filter((s) => s.id !== sourceId).map((s) => (s.id === targetId ? kept : s)),
       relations,
-      questions: content.questions.map((q) => (touches(q.senseIds) ? { ...q, senseIds: repoint(q.senseIds) } : q)),
+      questions: content.questions.map((q) => (touches(senseIdsOf(q)) ? withSenseIds(q, repoint(senseIdsOf(q))) : q)),
       passages: content.passages.map((p) => (touches(p.senseIds) ? { ...p, senseIds: repoint(p.senseIds) } : p)),
     },
     progress: states,

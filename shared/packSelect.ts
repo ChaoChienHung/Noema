@@ -4,7 +4,7 @@
  * 再交給一般的匯入流程（shared/exchange.ts）驗證與合併。
  * 內容包裡未註冊的詞（只有拼法，讓卡片連到包外的詞；shared/placeholders.ts）不是卡：不列、不計數，跟著連到它的卡一起帶進去。
  */
-import type { ContentData } from './model.ts'
+import { migrateQuestionLinks, type ContentData } from './model.ts'
 import { unregisteredIds } from './placeholders.ts'
 
 /** 可以挑的三種項目：卡（詞義）、字母／音標、題目 */
@@ -57,6 +57,12 @@ export function addedItems(data: PackData, existing: ExistingIds): Record<PackPi
   return { senses: added('senses'), symbols: added('symbols'), questions: added('questions') }
 }
 
+/** 內容包是還沒驗證的原始資料：題目可能還是舊的 `senseIds` */
+function linkedIds(q: Item, type: string): string[] {
+  const { links } = migrateQuestionLinks(q) as { links?: unknown }
+  return Array.isArray(links) ? links.flatMap((l: { type?: unknown; id?: unknown } | null) => (l?.type === type && typeof l.id === 'string' ? [l.id] : [])) : []
+}
+
 /**
  * 依挑選的 id 做出要匯入的交換檔內容：
  * - 卡帶上它的詞（Vault 已有的詞不帶，免得覆蓋使用者改過的詞）；
@@ -72,7 +78,7 @@ export function pickFromPack(data: PackData, picked: Record<PackPickKind, Readon
 
   const senseIds = new Set([...picked.senses].filter((id) => senseById.has(id) && !existing.senses.has(id)))
   for (const q of questions) {
-    for (const id of Array.isArray(q.senseIds) ? (q.senseIds as string[]) : []) {
+    for (const id of linkedIds(q, 'sense')) {
       if (!existing.senses.has(id) && senseById.has(id)) senseIds.add(id)
     }
   }
@@ -92,7 +98,7 @@ export function pickFromPack(data: PackData, picked: Record<PackPickKind, Readon
     (r) => present(r.from) && present(r.to) && (senseIds.has(r.from as string) || senseIds.has(r.to as string)),
   )
 
-  const passageIds = new Set(questions.flatMap((q) => (typeof q.passageId === 'string' && !existing.passages.has(q.passageId) ? [q.passageId] : [])))
+  const passageIds = new Set(questions.flatMap((q) => [q.passageId, ...linkedIds(q, 'passage')]).filter((id): id is string => typeof id === 'string' && !existing.passages.has(id)))
   const passages = list(data, 'passages').filter((p) => p.id && passageIds.has(p.id))
 
   const needsStory = [...questions, ...symbols].some((item) => typeof item.episodeId === 'string')

@@ -6,6 +6,7 @@ import { senseCardState } from '../shared/cardState.ts'
 import { setArchived } from '../shared/srs.ts'
 import { linkedReviews } from '../shared/practiceFeedback.ts'
 import { buildQueue, reviewItemId } from '../src/reviewQueue.ts'
+import { senseLinks } from '../shared/questionLinks.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 const TODAY = '2026-12-16'
@@ -59,7 +60,7 @@ describe('同詞錯開', () => {
 describe('題目優先', () => {
   it('題目排在單字卡前面，連到今天到期的卡的最先；答對後那張卡不再出現', () => {
     const g = graph()
-    const q = (id: string, senseIds: string[]) => ({ id, type: 'fill_in_blank' as const, lang: 'en', prompt: 'It is {{x}}.', senseIds, source: 'manual' as const, tags: [] })
+    const q = (id: string, senseIds: string[]) => ({ id, type: 'fill_in_blank' as const, lang: 'en', prompt: 'It is {{x}}.', links: senseLinks(senseIds), source: 'manual' as const, tags: [] })
     const withQuestions = new ContentGraph({ ...g.content, questions: [q('q.free', []), q('q.calm', ['s.calm'])] })
     const now = new Date(2026, 11, 16, 12)
     const progress = [state('s.calm', TODAY), state('s.surface.1', TODAY)]

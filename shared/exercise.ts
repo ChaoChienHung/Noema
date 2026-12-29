@@ -10,6 +10,7 @@ import { definitionIn, type ContentGraph } from './graph.ts'
 import type { LangSymbol, Question } from './model.ts'
 import { BLANK_PATTERN, HIGHLIGHT_PATTERN } from './model.ts'
 import { defineMessages, messagesFor, uiLangOf } from './i18n.ts'
+import { senseIdsOf } from './questionLinks.ts'
 
 export type Segment = string | { blank: number }
 
@@ -169,8 +170,8 @@ export { questionSupportsSystemLang } from './questionText.ts'
 
 /** 填空題的提示：題目連到的詞義用系統語言寫的定義，雙語模式另補系統語言的翻譯。 */
 function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang: string }): string | undefined {
-  if (!context || !q.senseIds.length) return undefined
-  const entries = q.senseIds
+  if (!context || !senseIdsOf(q).length) return undefined
+  const entries = senseIdsOf(q)
     .map((sid) => {
       const word = context.graph.word(sid)
       if (!word) return ''
@@ -191,7 +192,7 @@ function fillInBlankCue(q: Question, context?: { graph: ContentGraph; systemLang
 /** 填空題不能在提示裡看到的字：每個空格可接受的寫法，加上連到的詞本身 */
 function cueAnswers(q: Question, graph: ContentGraph): string[] {
   const blanks = [...q.prompt.matchAll(BLANK_PATTERN)].flatMap((m) => m[1].split('|'))
-  const forms = q.senseIds.map((sid) => graph.word(sid)?.lexeme.form ?? '')
+  const forms = senseIdsOf(q).map((sid) => graph.word(sid)?.lexeme.form ?? '')
   return [...blanks, ...forms].map((a) => a.trim()).filter((a) => a.length >= 2)
 }
 

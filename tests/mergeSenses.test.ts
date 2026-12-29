@@ -6,6 +6,7 @@ import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
 import { mergeSenses, type SenseMergeResult } from '../shared/mergeSenses.ts'
 import { emptyContent, type ContentData, type Sense } from '../shared/model.ts'
+import { senseIdsOf, senseLinks } from '../shared/questionLinks.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string) => ({ id, lang, form, tags: [], createdAt: TS, updatedAt: TS })
@@ -60,8 +61,8 @@ function fixture(): ContentData {
       { from: 's.dark', type: 'antonym', to: 's.light.2' },
     ],
     questions: [
-      { id: 'q1', type: 'fill_in_blank', lang: 'en', prompt: 'A {{light}} room.', senseIds: ['s.light.1', 's.light.2'], source: 'manual', tags: [] },
-      { id: 'q2', type: 'fill_in_blank', lang: 'en', prompt: '{{Light}} blue.', senseIds: ['s.light.2', 's.dark'], source: 'manual', tags: [] },
+      { id: 'q1', type: 'fill_in_blank', lang: 'en', prompt: 'A {{light}} room.', links: senseLinks(['s.light.1', 's.light.2']), source: 'manual', tags: [] },
+      { id: 'q2', type: 'fill_in_blank', lang: 'en', prompt: '{{Light}} blue.', links: senseLinks(['s.light.2', 's.dark']), source: 'manual', tags: [] },
     ] as ContentData['questions'],
     passages: [{ id: 'p1', lang: 'en', title: 'Rooms', body: 'A light room.', senseIds: ['s.light.2'], tags: [] }],
   }
@@ -112,7 +113,7 @@ describe('合併同一個詞的兩個意思（shared/mergeSenses.ts）', () => {
 
   it('題目與文章的參照改指向留下的意思（不重複），拿掉的進度刪掉、留下的不動', () => {
     const { content, progress, impact } = run()
-    expect(content.questions.map((q) => q.senseIds)).toEqual([['s.light.1'], ['s.light.1', 's.dark']])
+    expect(content.questions.map(senseIdsOf)).toEqual([['s.light.1'], ['s.light.1', 's.dark']])
     expect(content.passages[0].senseIds).toEqual(['s.light.1'])
     expect(progress.map((s) => s.itemId)).toEqual(['s.light.1', 's.dark'])
     expect(impact).toMatchObject({ questions: 2, passages: 1, reviewStates: 1 })
@@ -180,7 +181,7 @@ describe('/api/senses/merge', () => {
     const content = await vault.loadContent()
     expect(content.senses.map((s) => s.id).filter((id) => id.startsWith('s.light')).sort()).toEqual(['s.light.1', 's.light.3'])
     expect(content.relations.some((r) => r.from === 's.light.2' || r.to === 's.light.2')).toBe(false)
-    expect(content.questions.flatMap((q) => q.senseIds)).not.toContain('s.light.2')
+    expect(content.questions.flatMap(senseIdsOf)).not.toContain('s.light.2')
     const progress = await vault.loadProgress()
     expect(progress.map((s) => s.itemId)).toEqual(['s.light.1'])
     expect(progress[0]).toEqual(before)

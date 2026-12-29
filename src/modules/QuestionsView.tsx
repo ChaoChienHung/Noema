@@ -31,6 +31,7 @@ import type { Settings, UpdateSettings } from '../settings.ts'
 import { LangPicker } from '../components/LangPicker.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -238,7 +239,7 @@ function PendingQuestionSummary({ question: q, graph, settings }: { question: Qu
   const typeLabels = useMessages(QUESTION_TYPE_LABELS)
   const textLabels = useMessages(QUESTION_TEXT_LABELS)
   const parts = q.type === 'fill_in_blank' ? q.prompt.split(BLANK_PATTERN) : [q.prompt]
-  const words = q.senseIds.map((id) => graph.word(id)).filter((w) => w !== undefined)
+  const words = senseIdsOf(q).map((id) => graph.word(id)).filter((w) => w !== undefined)
   // 說明文字顯示目前系統語言的版本；沒有就標已鎖定並說明缺漏
   const lang = settings.systemLang
   const missing = questionMissing(q, lang)

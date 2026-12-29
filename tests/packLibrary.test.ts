@@ -8,6 +8,7 @@ import type { ContentData, PackList, Sense } from '../shared/model.ts'
 import { existingFor, fillResolutions, type PackSummary, type PackView } from '../shared/packLibrary.ts'
 import { pickEverything, pickFromPack } from '../shared/packSelect.ts'
 import { ContentGraph } from '../shared/graph.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 const TS = { createdAt: '2026-12-24T00:00:00.000Z', updatedAt: '2026-12-24T00:00:00.000Z' }
 const zh = 'zh-Hant'
@@ -112,7 +113,7 @@ describe('內建擴充包', () => {
     const { data, fill, twins } = await get<PackView>('/api/packs/toefl')
     expect(fill).toEqual([])
     expect(twins.mine.id).toBe('s.big')
-    expect(data.questions[0].senseIds).toEqual(['mine'])
+    expect(senseIdsOf(data.questions[0])).toEqual(['mine'])
     await add('toefl')
     const content = await vault.loadContent()
     expect(content.senses.map((s) => s.id).sort()).toEqual(expect.arrayContaining(['mine', 's.enormous', 's.money']))

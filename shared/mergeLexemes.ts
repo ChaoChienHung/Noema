@@ -5,6 +5,7 @@
  * 先算影響（給預覽），再套用；伺服器寫入前一樣做參照檢查。設計見 docs/design/card-library-design.md〈合併兩個詞〉。
  */
 import type { ContentData, ReviewReport, ReviewState } from './model.ts'
+import { senseIdsOf } from './questionLinks.ts'
 
 export interface LexemeMerge {
   sourceId: string
@@ -60,7 +61,7 @@ export function mergeLexemes(
     senseIds: [...senseIds],
     targetSenses: content.senses.filter((s) => s.lexemeId === targetId).length,
     relations: content.relations.filter((r) => senseIds.has(r.from) || senseIds.has(r.to)).length,
-    questions: content.questions.filter((q) => touches(q.senseIds)).length,
+    questions: content.questions.filter((q) => touches(senseIdsOf(q))).length,
     reviewStates: progress.filter((s) => s.itemType === 'sense' && senseIds.has(s.itemId)).length,
     findings: sourceReport?.findings.length ?? 0,
   }

@@ -24,6 +24,7 @@ import { useMessages } from '../i18n.ts'
 import { contentLangs } from '../langs.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { QuestionsView } from './QuestionsView.tsx'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -199,7 +200,7 @@ export function QuestionBankView({ graph, progress, settings, updateSettings, on
       const state = states.get(`question:${q.id}`)
       const missing = !questionSupportsSystemLang(q, systemLang)
       const status = questionStatus(state, missing)
-      const linkedForms = q.senseIds.flatMap((sid) => {
+      const linkedForms = senseIdsOf(q).flatMap((sid) => {
         const w = graph.word(sid)
         return w ? [w.lexeme.form] : []
       })

@@ -8,6 +8,7 @@
  */
 import { type ContentData, type Lexeme, type RelationType, type Sense, type SenseRelation } from './model.ts'
 import { formKey, unregisteredIds } from './placeholders.ts'
+import { senseIdsOf } from './questionLinks.ts'
 
 export interface WordSense {
   lexeme: Lexeme
@@ -146,7 +147,7 @@ export class ContentGraph {
       this.relationsBySense.set(r.to, [...(this.relationsBySense.get(r.to) ?? []), r])
     }
     for (const q of content.questions) {
-      for (const sid of q.senseIds) this.refCountBySense.set(sid, (this.refCountBySense.get(sid) ?? 0) + 1)
+      for (const sid of senseIdsOf(q)) this.refCountBySense.set(sid, (this.refCountBySense.get(sid) ?? 0) + 1)
     }
     for (const p of content.passages) {
       for (const sid of p.senseIds) this.refCountBySense.set(sid, (this.refCountBySense.get(sid) ?? 0) + 1)

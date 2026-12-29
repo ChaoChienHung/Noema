@@ -13,6 +13,7 @@ import { ChoiceOptions } from './ChoiceOptions.tsx'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
 import { Icon } from './Icon.tsx'
 import { QuestionCoach } from './QuestionCoach.tsx'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 /** 一組練習：閱讀測驗、克漏字有文章；句子重組與類似題沒有 */
 export interface QuestionSet {
@@ -188,7 +189,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
         response = { kind: 'write', value: writes[question.id] ?? '' }
         correctAnswer = exercise.accepted[0] ?? ''
       }
-      const linked = question.senseIds.flatMap((senseId) => {
+      const linked = senseIdsOf(question).flatMap((senseId) => {
         const word = graph.word(senseId)
         return word ? [{ senseId, form: word.lexeme.form }] : []
       })

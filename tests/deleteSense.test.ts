@@ -5,6 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
 import { placeholderIds, unregisteredIds } from '../shared/placeholders.ts'
 import { Vault } from '../server/vault.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string) => ({ id, lang, form, createdAt: TS, updatedAt: TS })
@@ -64,7 +65,7 @@ describe('刪除一個意思', () => {
     expect(content.senses.map((s) => s.id).sort()).toEqual(['s.besar.2', 's.da', 's.kecil'])
     expect(content.lexemes).toHaveLength(3)
     expect(content.relations).toEqual([])
-    expect(content.questions[0].senseIds).toEqual(['s.kecil'])
+    expect(senseIdsOf(content.questions[0])).toEqual(['s.kecil'])
     expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['s.kecil'])
   })
 
@@ -104,7 +105,7 @@ describe('刪除一個意思', () => {
     // 兩個詞都刪了，彼此的關係也留著（重新新增時接回）
     expect(content.lexemes.map((l) => l.id).sort()).toEqual(['l.zh.da', placeholderIds('id', 'besar').lexemeId, placeholderIds('id', 'kecil').lexemeId].sort())
     expect(content.relations).toHaveLength(2)
-    expect(content.questions[0].senseIds).toEqual([])
+    expect(senseIdsOf(content.questions[0])).toEqual([])
     expect(await vault.loadProgress()).toHaveLength(0)
   })
 })

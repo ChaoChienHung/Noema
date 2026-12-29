@@ -2,7 +2,7 @@
  * Vault 讀取失敗（或「待修正」區的一個檔）時，依錯誤內容推測可能原因並給修正方式。純函式，方便測試。
  */
 import type { ValidationIssue } from '../shared/exchange.ts'
-import { EXCHANGE_VERSION } from '../shared/model.ts'
+import { VAULT_VERSION } from '../shared/model.ts'
 import { defineMessages, messagesFor, type UiLang } from '../shared/i18n.ts'
 
 export interface VaultHint {
@@ -56,7 +56,7 @@ export function vaultErrorHints(message: string, issues: readonly ValidationIssu
   const hints: VaultHint[] = []
   if (/Git 衝突標記|Git conflict markers|<{7}|>{7}/.test(text)) hints.push(h.conflict)
   if (/無法解析 JSON|Couldn't parse JSON|Unexpected token|Unexpected end|JSON/.test(text) && !hints.length) hints.push(h.json)
-  if (/不是支援的 Noema Vault 版本|not a supported Noema Vault version|vault\.json/.test(text)) hints.push(h.version(EXCHANGE_VERSION))
+  if (/不是支援的 Noema Vault 版本|not a supported Noema Vault version|vault\.json/.test(text)) hints.push(h.version(VAULT_VERSION))
   if (!hints.length && issues.length) hints.push(h.fields)
   return hints
 }

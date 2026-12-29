@@ -1,6 +1,6 @@
 # 題目連結規格（Question Link Spec）
 
-> 狀態：**已定方向，尚未實作**（作者 2026-12-27）。實作前以 [data-model-spec.md](data-model-spec.md) 現行的 `senseIds` 規則為準；實作後把那邊的欄位說明改成連到本頁，並拿掉這段。為什麼這樣設計見 [question-link-design.md](../design/question-link-design.md)〈題目可以連到意思以外的東西〉。
+> 狀態：**第一步已實作**（2026-12-29：`links` 格式、交換格式版本 3、Vault 升級；`shared/questionLinks.ts`）。文章連結的畫面與 AI、文章的新增與刪除、統計尚未實作。為什麼這樣設計見 [question-link-design.md](../design/question-link-design.md)〈題目可以連到意思以外的東西〉。
 
 題目用 `links` 記錄「這一題在考什麼」。可以連的東西有好幾種，連結的格式相同，各自的資料仍分開存。
 
@@ -17,7 +17,7 @@ links: { type: 'sense' | 'passage', id: string }[]   // 預設 []
 
 - `grammar`（文法點）之後再加；現在讀到不認得的 `type` 就是驗證錯誤，不默默丟掉。
 - 同一個 `type` 加 `id` 在一題裡只出現一次。
-- `id` 必須存在，和現在的 `senseIds` 一樣在 `shared/exchange.ts` 檢查。
+- `id` 必須存在，在 `shared/exchange.ts` 檢查。
 - `links` 取代 Question 的 `senseIds`，兩者不同時存。Passage 自己的 `senseIds`（文章裡的詞）不變。
 
 ## 和其他欄位的分工
@@ -35,10 +35,10 @@ links: { type: 'sense' | 'passage', id: string }[]   // 預設 []
 
 ## 相容與遷移
 
-- **交換格式**：版本 2 → 3。匯入接受 2 和 3，匯出一律寫 3；舊版 Noema 會拒絕版本 3，不會在讀取時漏掉連結。
+- **交換格式**：版本 2 → 3。匯入接受 2 和 3，匯出一律寫 3；舊版 Noema 會拒絕版本 3，不會在讀取時漏掉連結。進度檔的格式沒變，仍是版本 2。
 - **舊的 `senseIds`**：讀取題目時轉成 `sense` 連結；兩個欄位都有就合併去重。既有的內容包與 AI 回覆因此不必改。
 - **Vault**：`schema_version` 1 → 2。`question_senses` 換成 `question_links(question_id, type, target_id)`，以三欄為主鍵，並對 `(type, target_id)` 建索引。啟動時在同一個交易裡轉換，失敗就整批還原。
-- **備份**：轉換前先把 `noema.db` 複製一份到 Vault 資料夾，因為升級後舊版程式打不開。
+- **備份**：轉換前先把 `noema.db` 複製一份到 Vault 資料夾，因為升級後舊版程式打不開；升級失敗就拿掉這份複本。
 - **不變的**：題目 ID、複習進度、複習紀錄。
 
 ## 刪除與合併
@@ -69,7 +69,7 @@ links: { type: 'sense' | 'passage', id: string }[]   // 預設 []
 
 ## 實作順序與驗收
 
-1. **換成 `links`，行為不變**：模型、交換格式、Vault 遷移，以及所有讀寫 `senseIds` 的地方。
+1. **換成 `links`，行為不變**（已完成）：模型、交換格式、Vault 遷移，以及所有讀寫 `senseIds` 的地方。
    - 舊 Vault 複本升級後，題數、每題連到的意思、進度與紀錄都和升級前一致。
    - 版本 2 的匯出檔與內建內容包照常匯入。
 2. **文章連結**：單獨新增與刪除文章、表單、題庫跳轉、AI 的 `testsPassage`。

@@ -16,6 +16,7 @@ import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
 import { Select } from '../components/Select.tsx'
 import { useMessages, useUiLang } from '../i18n.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 export type { ReadingKind }
 /** 一組練習：閱讀測驗、克漏字有文章；句子重組沒有 */
@@ -166,7 +167,7 @@ function draftFrom(q: Question, systemLang: string): Draft {
   const options = q.options ?? ['', '', '']
   const correct =
     q.type === 'mcq' ? [Math.max(0, options.indexOf(q.answer ?? ''))] : q.type === 'multi_select' ? options.flatMap((o, i) => ((q.answers ?? []).includes(o) ? [i] : [])) : [0]
-  return { type: q.type, prompt: q.prompt, options, correct, answer: q.type === 'transform' ? (q.answer ?? '') : '', explanation: questionTextIn(q, 'explanation', systemLang) ?? '', senseIds: q.senseIds, testedWords: q.testedWords }
+  return { type: q.type, prompt: q.prompt, options, correct, answer: q.type === 'transform' ? (q.answer ?? '') : '', explanation: questionTextIn(q, 'explanation', systemLang) ?? '', senseIds: senseIdsOf(q), testedWords: q.testedWords }
 }
 
 function toQuestion(d: Draft): Record<string, unknown> {
@@ -303,7 +304,7 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
         return
       }
       setError(undefined)
-      setItems(b.questions.map((q) => ({ prompt: q.prompt, answer: q.answer ?? '', explanation: questionTextIn(q, 'explanation', systemLang) ?? '', senseIds: q.senseIds })))
+      setItems(b.questions.map((q) => ({ prompt: q.prompt, answer: q.answer ?? '', explanation: questionTextIn(q, 'explanation', systemLang) ?? '', senseIds: senseIdsOf(q) })))
       setReply('')
       setNotice(m.filled)
       return
@@ -318,7 +319,7 @@ export function ReadingCreate({ kind, passages, graph, progress, settings, updat
       setTitle(r.passage.title)
       setBody(r.questions[0]?.prompt ?? r.passage.body)
       setExplanation(r.questions[0] ? (questionTextIn(r.questions[0], 'explanation', systemLang) ?? '') : '')
-      setClozeSenses(r.questions[0]?.senseIds ?? [])
+      setClozeSenses(r.questions[0] ? senseIdsOf(r.questions[0]) : [])
       setClozeWords(r.questions[0]?.testedWords)
       // 詞庫裡不是答案的是誘餌詞
       const answers = new Set(clozePool(r.questions[0]?.prompt ?? ''))

@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import { checkExercise, joinChunks, questionExercise, questionSupportsSystemLang, SENTENCE_BUILDING_TAG } from '../shared/exercise.ts'
 import { buildBuildingSet, buildClozeSet, buildReadingPrompt, clozePool, buildReadingSet, CLOZE_TAG, parseBuildingReply, parseChatResults, parseReadingReply, passageVisibleIn } from '../shared/readingBridge.ts'
 import { questionChanges } from '../shared/practiceFeedback.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 describe('閱讀出題（readingBridge）', () => {
   it('Prompt 依模式寫出要求；用既有文章時附上文章、不問主題', () => {
@@ -78,11 +79,11 @@ describe('閱讀出題（readingBridge）', () => {
     const o = { lang: 'en', systemLang: 'zh-Hant', targetIds: ['s.tea', 's.milk'] }
     const q = { type: 'mcq', prompt: '?', options: ['Tea', 'Milk'], answer: 'Tea' }
     const r = parseReadingReply(JSON.stringify({ passage: { title: 'T', body: 'B' }, questions: [{ ...q, senseIds: ['s.other', 's.tea', 's.milk'] }, q] }), { ...o, kind: 'reading' })
-    expect(r.ok && r.questions.map((x) => x.senseIds)).toEqual([['s.tea'], []])
+    expect(r.ok && r.questions.map(senseIdsOf)).toEqual([['s.tea'], []])
     const c = parseReadingReply(JSON.stringify({ passage: { title: 'T', body: '{{tea}} and {{milk}}' }, senseIds: ['s.tea', 's.milk', 's.other'] }), { ...o, kind: 'cloze' })
-    expect(c.ok && c.questions[0].senseIds).toEqual(['s.tea', 's.milk'])
+    expect(c.ok && senseIdsOf(c.questions[0])).toEqual(['s.tea', 's.milk'])
     const b = parseBuildingReply(JSON.stringify({ questions: [{ prompt: 'x', answer: 'I / drink / tea', senseIds: ['s.tea'] }] }), o)
-    expect(b.ok && b.questions[0].senseIds).toEqual(['s.tea'])
+    expect(b.ok && senseIdsOf(b.questions[0])).toEqual(['s.tea'])
   })
 
   it('在 AI 作答：解析貼回的結果，略過卡庫沒有的詞與格式不對的', () => {

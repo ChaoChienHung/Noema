@@ -8,6 +8,7 @@ import { questionSchema, type Question } from './model.ts'
 import type { QuestionType } from './questionBridge.ts'
 import { splitTestedWords } from './testedWords.ts'
 import { questionTextIn, withQuestionText } from './questionText.ts'
+import { senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 export interface QuestionEditDraft {
   type: QuestionType
@@ -82,7 +83,7 @@ export function draftFromQuestion(q: Question, systemLang: string): QuestionEdit
     answer: q.answer ?? '',
     answers: [...(q.answers ?? [])],
     explanation: questionTextIn(q, 'explanation', systemLang) ?? '',
-    senseIds: [...q.senseIds],
+    senseIds: senseIdsOf(q),
     testedWords: (q.testedWords ?? []).join('、'),
   }
 }
@@ -95,10 +96,9 @@ export type QuestionEditResult =
 export function applyQuestionEdit(original: Question, draft: QuestionEditDraft, systemLang: string): QuestionEditResult {
   const { type } = draft
   let next: Question = {
-    ...original,
+    ...withSenseIds(original, draft.senseIds.map((id) => id.trim()).filter(Boolean)),
     type,
     prompt: draft.prompt.trim(),
-    senseIds: [...new Set(draft.senseIds.map((id) => id.trim()).filter(Boolean))],
     testedWords: splitTestedWords(draft.testedWords),
   }
 

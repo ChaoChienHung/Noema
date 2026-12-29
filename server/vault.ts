@@ -8,12 +8,13 @@
  * init() 會自動遷移到 noema.db、核對筆數，並把舊 JSON 檔移到 legacy-json-backup/。
  */
 import { existsSync } from 'node:fs'
-import { mkdir } from 'node:fs/promises'
+import { mkdir, rm } from 'node:fs/promises'
 import path from 'node:path'
 import { DatabaseSync } from 'node:sqlite'
 import {
   ID_PATTERN,
   entityKey,
+  migrateQuestionLinks,
   normalizeRelation,
   noteCreateSchema,
   noteSchema,
@@ -39,11 +40,13 @@ import {
   type Story,
 } from '../shared/model.ts'
 import { reviewKey } from '../shared/exchange.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 import { adoptPlaceholders, unregisteredIds } from '../shared/placeholders.ts'
 import { moveLegacyJsonToBackup, readLegacyJsonVault } from './legacyJsonVault.ts'
 
 export const VAULT_DB_FILE = 'noema.db'
-export const SQLITE_SCHEMA_VERSION = 1
+/** 2：`question_senses` 換成 `question_links`（題目可以連到意思以外的東西） */
+export const SQLITE_SCHEMA_VERSION = 2
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -150,12 +153,13 @@ CREATE TABLE IF NOT EXISTS questions (
 CREATE INDEX IF NOT EXISTS idx_questions_lang_type ON questions(lang, type);
 CREATE INDEX IF NOT EXISTS idx_questions_passage ON questions(passage_id);
 
-CREATE TABLE IF NOT EXISTS question_senses (
+CREATE TABLE IF NOT EXISTS question_links (
   question_id TEXT NOT NULL REFERENCES questions(id) ON DELETE CASCADE,
-  sense_id TEXT NOT NULL,
-  PRIMARY KEY (question_id, sense_id)
+  type TEXT NOT NULL,
+  target_id TEXT NOT NULL,
+  PRIMARY KEY (question_id, type, target_id)
 );
-CREATE INDEX IF NOT EXISTS idx_question_senses_sense ON question_senses(sense_id);
+CREATE INDEX IF NOT EXISTS idx_question_links_target ON question_links(type, target_id);
 
 CREATE TABLE IF NOT EXISTS review_states (
   item_type TEXT NOT NULL,
@@ -222,6 +226,8 @@ export class Vault {
 
   /** 最近一次 init 時從舊 JSON Vault 遷移到 SQLite 的報告；沒遷移時為 undefined。 */
   sqliteMigration?: SqliteMigrationReport
+  /** 最近一次 init 時把 noema.db 升級到目前版本的報告；沒升級時為 undefined。 */
+  schemaUpgrade?: { from: number; to: number; backup: string }
   /** 舊版 init 拆詞報告（僅從舊 JSON 遷移且有拆詞時設定）。 */
   splitForms?: { lexemes: number; backup: string }
 
@@ -274,7 +280,8 @@ export class Vault {
     return this.db!
   }
 
-  private validateMeta(db: DatabaseSync): void {
+  /** 檢查格式與版本，回傳資料庫目前的版本（可能比程式舊，要先升級） */
+  private validateMeta(db: DatabaseSync): number {
     const hasMeta = db.prepare("SELECT name FROM sqlite_master WHERE type='table' AND name='meta'").get()
     if (!hasMeta) throw new VaultError(`${this.dbPath} 不是支援的 Noema Vault 資料庫`)
     const rows = db.prepare('SELECT key, value FROM meta').all() as { key: string; value: string }[]
@@ -286,6 +293,38 @@ export class Vault {
         { path: VAULT_DB_FILE, message: `不支援的格式或版本：${format ?? '未知'} v${map.get('schema_version') ?? '?'}` },
       ])
     }
+    return version
+  }
+
+  /**
+   * 把舊版本的 noema.db 升級到目前版本：先在旁邊複製一份，再於單一交易內轉換；失敗就整批還原。
+   * 升級後舊版程式打不開，複本留給使用者自行刪除。
+   */
+  private async upgradeSchema(db: DatabaseSync, from: number): Promise<void> {
+    const backup = `noema-v${from}-backup-${new Date().toISOString().replace(/\D/g, '').slice(0, 17)}.db`
+    const backupPath = path.join(this.root, backup)
+    let upgraded = false
+    try {
+      db.prepare('VACUUM INTO ?').run(backupPath)
+      upgraded = this.runTransaction((tx) => {
+        // 等寫入鎖的時候，另一個 Noema 可能已經升級完
+        if (this.validateMeta(tx) !== from) return false
+        tx.exec(SCHEMA_SQL)
+        const update = tx.prepare('UPDATE questions SET data_json = ? WHERE id = ?')
+        const insert = tx.prepare('INSERT INTO question_links (question_id, type, target_id) VALUES (?, ?, ?)')
+        for (const r of tx.prepare('SELECT id, data_json FROM questions').all() as { id: string; data_json: string }[]) {
+          const question = migrateQuestionLinks(JSON.parse(r.data_json)) as Question
+          update.run(JSON.stringify(question), r.id)
+          for (const link of question.links) insert.run(r.id, link.type, link.id)
+        }
+        tx.exec('DROP TABLE IF EXISTS question_senses;')
+        tx.prepare("UPDATE meta SET value = ? WHERE key = 'schema_version'").run(String(SQLITE_SCHEMA_VERSION))
+        return true
+      })
+    } finally {
+      if (!upgraded) await rm(backupPath, { force: true })
+    }
+    if (upgraded) this.schemaUpgrade = { from, to: SQLITE_SCHEMA_VERSION, backup }
   }
 
   private runTransaction<T>(fn: (db: DatabaseSync) => T): T {
@@ -309,9 +348,13 @@ export class Vault {
   async requireCurrentVersion(): Promise<void> {
     if (!existsSync(this.dbPath)) throw new Error('請先用 Noema 初始化或升級 Vault')
     const db = this.openDb()
+    let version: number | undefined
     try {
-      this.validateMeta(db)
+      version = this.validateMeta(db)
     } catch {
+      // 下面一起回報
+    }
+    if (version !== SQLITE_SCHEMA_VERSION) {
       this.close()
       throw new Error('請先用 Noema 初始化或升級 Vault')
     }
@@ -319,7 +362,7 @@ export class Vault {
 
   /**
    * 初始化 Vault：
-   * - 已有 noema.db：驗證版本後開啟。
+   * - 已有 noema.db：驗證版本後開啟；版本較舊時先備份再升級。
    * - 無 noema.db 但有舊版 vault.json：自動遷移到 noema.db，驗證筆數無誤後把舊檔移至 legacy-json-backup/。
    * - 空目錄或目錄不存在：建立全新 noema.db。
    */
@@ -329,7 +372,8 @@ export class Vault {
 
     if (hasDb) {
       const db = this.openDb()
-      this.validateMeta(db)
+      const version = this.validateMeta(db)
+      if (version < SQLITE_SCHEMA_VERSION) await this.upgradeSchema(db, version)
       db.exec(SCHEMA_SQL)
       this.ensureFtsPopulated(db)
       return
@@ -379,7 +423,7 @@ export class Vault {
     if (unreg.size) {
       const referencedSenses = new Set<string>()
       for (const r of content.relations) referencedSenses.add(r.from).add(r.to)
-      for (const q of content.questions) for (const id of q.senseIds) referencedSenses.add(id)
+      for (const q of content.questions) for (const id of senseIdsOf(q)) referencedSenses.add(id)
       for (const p of content.passages) for (const id of p.senseIds) referencedSenses.add(id)
       for (const row of db.prepare("SELECT item_id FROM review_states WHERE item_type = 'sense'").all() as { item_id: string }[]) {
         referencedSenses.add(row.item_id)
@@ -505,10 +549,10 @@ export class Vault {
       ),
       syncRows(
         db,
-        'question_senses',
-        ['question_id', 'sense_id'],
-        2,
-        content.questions.flatMap((q) => [...new Set(q.senseIds ?? [])].map((sid) => [q.id, sid])),
+        'question_links',
+        ['question_id', 'type', 'target_id'],
+        3,
+        content.questions.flatMap((q) => q.links.map((l) => [q.id, l.type, l.id])),
       ),
     ]
     for (const remove of removals.reverse()) remove()

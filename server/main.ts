@@ -25,6 +25,10 @@ if (vault.sqliteMigration) {
     `已將舊版 JSON Vault 遷移至 SQLite（noema.db）：${lexemes} 詞、${senses} 詞義、${questions} 題、${reviewStates} 筆進度；舊檔已備份至 ${backup}/。`,
   )
 }
+if (vault.schemaUpgrade) {
+  const { from, to, backup } = vault.schemaUpgrade
+  console.log(`已把 noema.db 從 version ${from} 升級到 ${to}；升級前的複本是 Vault 資料夾裡的 ${backup}，確認沒問題後可以刪除。`)
+}
 if (vault.splitForms) {
   const { lexemes, backup } = vault.splitForms
   console.log(`已把 ${lexemes} 個多個詞寫在一起的詞拆成單一詞（例：「揭穿、駁斥」→「揭穿」「駁斥」）。舊檔備份在 ${backup}。`)

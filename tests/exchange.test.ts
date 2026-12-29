@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { checkReferences, filterContent, mergeContent, parseExchangeFile, parseProgressFile } from '../shared/exchange.ts'
 import { emptyContent, type ContentData } from '../shared/model.ts'
+import { senseLinks } from '../shared/questionLinks.ts'
 
 const NOW = '2026-12-11T00:00:00.000Z'
 
@@ -92,9 +93,9 @@ describe('parseExchangeFile', () => {
   })
 
   it('拒絕不支援的版本；version 1 給看得懂的錯誤', () => {
-    expect(parseExchangeFile({ format: 'noema', version: 3 }).ok).toBe(false)
+    expect(parseExchangeFile({ format: 'noema', version: 4 }).ok).toBe(false)
     const v1 = parseExchangeFile({ format: 'noema', version: 1, concepts: [{ id: 'c1' }] })
-    expect(!v1.ok && v1.issues[0]).toEqual({ path: 'version', message: 'version 1 的舊格式已不支援，只接受 version 2' })
+    expect(!v1.ok && v1.issues[0]).toEqual({ path: 'version', message: 'version 1 的舊格式已不支援，只接受 version 2–3' })
   })
 
   it('不接受舊的概念關係類型與指向自己的關係', () => {
@@ -180,18 +181,18 @@ describe('checkReferences', () => {
     expect(checkReferences(content).map((i) => i.path)).toEqual(['symbols[1]'])
   })
 
-  it('題目的 senseIds 必須存在', () => {
+  it('題目連到的意思與文章必須存在', () => {
     const content = sample()
     content.questions.push({
       id: 'q1',
       type: 'fill_in_blank',
       lang: 'id',
       prompt: 'Minta {{nasi}}',
-      senseIds: ['s2', 's.none'],
+      links: [...senseLinks(['s2', 's.none']), { type: 'passage', id: 'p.none' }],
       source: 'manual',
       tags: [],
     })
-    expect(checkReferences(content).map((i) => i.path)).toEqual(['questions[0].senseIds[1]'])
+    expect(checkReferences(content).map((i) => i.path)).toEqual(['questions[0].links[1]', 'questions[0].links[2]'])
   })
 })
 
@@ -286,14 +287,14 @@ describe('mergeContent', () => {
         { id: 's.large', lexemeId: 'l.en.large', tags: [], definition: 'of great size', examples: [], source: 'import' },
       ],
       relations: [{ from: 's.big.dup', type: 'synonym', to: 's.large' }],
-      questions: [{ id: 'q.big', type: 'fill_in_blank', lang: 'en', prompt: 'a {{big}} house', senseIds: ['s.big.dup'], source: 'import', tags: [] }],
+      questions: [{ id: 'q.big', type: 'fill_in_blank', lang: 'en', prompt: 'a {{big}} house', links: senseLinks(['s.big.dup']), source: 'import', tags: [] }],
     }
     const { result, report } = mergeContent(existing, incoming)
     expect(result.lexemes.filter((l) => l.form === 'big')).toHaveLength(1)
     expect(result.senses.filter((s) => s.lexemeId === 'l.en.big').map((s) => s.id)).toEqual(['s3'])
     expect(report.unchanged.senses).toBe(1)
     expect(result.relations).toContainEqual({ from: 's.large', type: 'synonym', to: 's3' })
-    expect(result.questions.find((q) => q.id === 'q.big')?.senseIds).toEqual(['s3'])
+    expect(result.questions.find((q) => q.id === 'q.big')?.links).toEqual(senseLinks(['s3']))
     expect(checkReferences(result)).toEqual([])
   })
 })
@@ -316,7 +317,7 @@ describe('filterContent', () => {
 
   it('被選中的題目參照到的詞義連同它的詞一起帶上', () => {
     const content = sample()
-    content.questions.push({ id: 'q1', type: 'fill_in_blank', lang: 'en', prompt: 'a {{big}} dog', senseIds: ['s3'], source: 'manual', tags: ['quiz'] })
+    content.questions.push({ id: 'q1', type: 'fill_in_blank', lang: 'en', prompt: 'a {{big}} dog', links: senseLinks(['s3']), source: 'manual', tags: ['quiz'] })
     const filtered = filterContent(content, { tag: 'quiz' })
     expect(filtered.lexemes.map((l) => l.id)).toEqual(['l.en.big'])
     expect(checkReferences(filtered)).toEqual([])

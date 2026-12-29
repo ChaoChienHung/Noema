@@ -45,7 +45,7 @@ try {
   for (let i = 0; i < QUESTION_COUNT; i++) {
     const id = `q.${i}`
     const prompt = i === 888888 ? 'What is {{serendipity}} in practice?' : `Sample question prompt number ${i}`
-    const data = JSON.stringify({ id, type: 'fill_in_blank', lang: 'en', prompt, senseIds: [], source: 'import', tags: [] })
+    const data = JSON.stringify({ id, type: 'fill_in_blank', lang: 'en', prompt, links: [], source: 'import', tags: [] })
     insQ.run(id, 'fill_in_blank', 'en', 'import', '[]', data)
     insQFts.run(id, prompt)
   }

@@ -22,6 +22,7 @@ import { isKnownLanguage } from '../shared/languages.ts'
 import { packPlaceholders, unpackPlaceholders, type OwnedLinks } from '../shared/placeholders.ts'
 import { remapPracticeSessions, remapReviewStates, splitMultiWordLexemes } from '../shared/splitForms.ts'
 import { VaultError } from './vault.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 const legacyHeaderSchema = z.object({
   format: z.literal('noema-vault'),
@@ -185,7 +186,7 @@ export async function readLegacyJsonVault(root: string): Promise<LegacyVaultData
   if (version < 3) {
     const referencedSenses = new Set<string>()
     for (const st of reviewStates) if (st.itemType === 'sense') referencedSenses.add(st.itemId)
-    for (const q of finalContent.questions) for (const id of q.senseIds) referencedSenses.add(id)
+    for (const q of finalContent.questions) for (const id of senseIdsOf(q)) referencedSenses.add(id)
     for (const p of finalContent.passages) for (const id of p.senseIds) referencedSenses.add(id)
     for (const x of practiceSessions) for (const id of x.senseIds) referencedSenses.add(id)
     for (const r of reviews) for (const f of r.findings) if (f.senseId) referencedSenses.add(f.senseId)

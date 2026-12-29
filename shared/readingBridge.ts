@@ -18,6 +18,7 @@ import { questionSupportsSystemLang } from './questionText.ts'
 import { extractJson, parseQuestionReply, QUESTION_TYPE_LABELS, type QuestionType } from './questionBridge.ts'
 import type { ValidationIssue } from './exchange.ts'
 import type { ContentGraph } from './graph.ts'
+import { senseLinks } from './questionLinks.ts'
 
 /** 克漏字文章的標籤 */
 export const CLOZE_TAG = 'cloze'
@@ -413,8 +414,9 @@ function parseRaw(reply: string): { ok: true; value: z.infer<typeof replySchema>
 function linkTargets(questions: unknown[], targetIds: readonly string[] = []): unknown[] {
   return questions.map((item) => {
     if (!item || typeof item !== 'object' || Array.isArray(item)) return item
-    const ids = (item as Record<string, unknown>).senseIds
-    return { ...item, senseIds: (Array.isArray(ids) ? ids : []).filter((id) => targetIds.includes(id as string)).slice(0, 1) }
+    // 連結只由這裡決定，AI 自己寫的 links 不採用
+    const { senseIds: ids, links: _links, ...rest } = item as Record<string, unknown>
+    return { ...rest, senseIds: (Array.isArray(ids) ? ids : []).filter((id) => targetIds.includes(id as string)).slice(0, 1) }
   })
 }
 
@@ -447,7 +449,7 @@ export function parseChatResults(reply: string, o: { kind: ReadingKind; known: (
     if (!r.success || !o.known(r.data.senseId)) return []
     const type = r.data.type ?? 'mcq'
     const recognised = o.kind !== 'reading' || type === 'mcq' || type === 'multi_select'
-    return [{ question: { type, options: recognised ? ['…'] : undefined, tags: [], senseIds: [r.data.senseId] }, correct: r.data.correct }]
+    return [{ question: { type, options: recognised ? ['…'] : undefined, tags: [], links: senseLinks([r.data.senseId]) }, correct: r.data.correct }]
   })
   return { ok: true, score: parsed.data.score, results, skipped: parsed.data.results.length - results.length }
 }

@@ -21,6 +21,7 @@ import type { Settings, UpdateSettings } from '../settings.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -432,7 +433,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
               noteMastered(saved)
             }}
             onNext={() => setPinned(undefined)}
-            note={current.kind === 'question' && current.question.senseIds.length ? linkedNote : undefined}
+            note={current.kind === 'question' && senseIdsOf(current.question).length ? linkedNote : undefined}
             coach={
               current.kind === 'question'
                 ? ({ correct, userAnswer }) => (

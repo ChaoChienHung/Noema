@@ -1,6 +1,7 @@
 import type { ContentGraph } from '../shared/graph.ts'
 import type { Question, ReviewLogEntry } from '../shared/model.ts'
 import { testedForms } from '../shared/testedWords.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 export type TestedUnit = 'word' | 'sense'
 
@@ -35,7 +36,7 @@ export function testedRows(graph: ContentGraph, questions: readonly Question[], 
   for (const q of questions) {
     const targets: Pick<TestedRow, 'key' | 'lang' | 'form' | 'lexemeId' | 'senseId'>[] =
       unit === 'sense'
-        ? [...new Set(q.senseIds)].flatMap((senseId) => {
+        ? senseIdsOf(q).flatMap((senseId) => {
             const word = graph.word(senseId)
             return word ? [{ key: senseId, lang: word.lexeme.lang, form: word.lexeme.form, lexemeId: word.lexeme.id, senseId }] : []
           })

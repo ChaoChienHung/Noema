@@ -42,6 +42,7 @@ import { differsFromPack, packBuilder, packSummary } from '../shared/packLibrary
 import { contentLibrary } from './contentLibrary.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 const importBodySchema = z.object({
   file: z.unknown(),
@@ -814,7 +815,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const question = itemType === 'question' ? (await vault.loadContent()).questions.find((q) => q.id === itemId) : undefined
       // 同一筆已寫入但回應遺失時，重送只回傳已存結果。
       if (guard && previous?.lastReviewedAt === guard.at) {
-        const linked = progress.filter((s) => s.itemType === 'sense' && s.lastReviewedAt === guard.at && question?.senseIds.includes(s.itemId))
+        const linked = progress.filter((s) => s.itemType === 'sense' && s.lastReviewedAt === guard.at && !!question && senseIdsOf(question).includes(s.itemId))
         return c.json({ ...previous, ...(linked.length ? { linked } : {}) })
       }
       if (guard && (previous?.lastReviewedAt ?? null) !== guard.previous) {

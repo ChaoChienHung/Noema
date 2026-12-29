@@ -143,7 +143,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
           <summary>{m.paste}</summary>
           <textarea
             rows={8}
-            placeholder='{"format": "noema", "version": 2, "lexemes": [...], "senses": [...]}'
+            placeholder='{"format": "noema", "version": 3, "lexemes": [...], "senses": [...]}'
             value={text}
             onChange={(e) => setText(e.target.value)}
           />

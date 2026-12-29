@@ -187,7 +187,7 @@ describe('/api/ai', () => {
     const reply = '{"questions":[{"type":"mcq","prompt":"Ibu masak ___.","options":["beras","air"],"answer":"beras","senseIds":["sense.id.beras"]}]}'
     const similar = await post(createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm(reply).fetch }), '/api/ai/similar', { ...explainBody, count: 2 })
     expect(similar.status).toBe(200)
-    expect(similar.json.file.questions[0]).toMatchObject({ lang: 'id', source: 'ai', senseIds: ['sense.id.beras'] })
+    expect(similar.json.file.questions[0]).toMatchObject({ lang: 'id', source: 'ai', links: [{ type: 'sense', id: 'sense.id.beras' }] })
     expect((await vault.loadContent()).questions).toHaveLength(before)
     const bad = await post(createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'm' }, fetch: fakeLlm('[{"type":"mcq","prompt":"x","options":["a","b"],"answer":"c"}]').fetch }), '/api/ai/similar', { ...explainBody, count: 2 })
     expect(bad.status).toBe(422)

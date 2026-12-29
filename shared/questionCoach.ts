@@ -16,6 +16,7 @@ import { isKnownLanguage, languageName } from './languages.ts'
 import { passageSchema, QUESTION_TYPES, questionSchema, type Passage, type Question } from './model.ts'
 import { buildQuestionPrompt, extractJson, parseQuestionReply, QUESTION_TYPE_LABELS, questionsFile, type QuestionType, type ReplyResult } from './questionBridge.ts'
 import { questionTextIn } from './questionText.ts'
+import { senseIdsOf } from './questionLinks.ts'
 
 /** 一次最多出幾題類似題 */
 export const SIMILAR_LIMIT = 10
@@ -185,7 +186,7 @@ function passageSection(passage: Passage | undefined, uiLang: UiLang): string[] 
 /** 本題目標詞彙（卡庫裡找得到的詞義）：詞與系統語言的定義 */
 function wordsSection(graph: ContentGraph, q: Question, systemLang: string, uiLang: UiLang): string[] {
   const t = messagesFor(A, uiLang)
-  const words = q.senseIds.flatMap((sid) => {
+  const words = senseIdsOf(q).flatMap((sid) => {
     const word = graph.word(sid)
     return word ? [t.word(word.lexeme.form, definitionIn(word, systemLang))] : []
   })
@@ -254,7 +255,7 @@ export function buildSimilarPrompt(graph: ContentGraph, request: SimilarRequest,
   return buildQuestionPrompt(
     graph,
     {
-      senseIds: q.senseIds.filter((sid) => graph.word(sid)),
+      senseIds: senseIdsOf(q).filter((sid) => graph.word(sid)),
       types: similarTypes(input),
       count: input.count,
       learnLang: q.lang,

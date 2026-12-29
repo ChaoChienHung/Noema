@@ -9,6 +9,7 @@ import { Icon } from './Icon.tsx'
 import { Modal } from './Modal.tsx'
 import { PracticeSession } from './PracticeSession.tsx'
 import { QuestionCoach } from './QuestionCoach.tsx'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -39,7 +40,7 @@ export function RelatedQuestions({ graph, senseId, form, settings, onChange }: {
   const questions = useMemo(
     () =>
       graph.content.questions
-        .filter((q) => !q.passageId && q.senseIds.includes(senseId) && questionSupportsSystemLang(q, settings.systemLang))
+        .filter((q) => !q.passageId && senseIdsOf(q).includes(senseId) && questionSupportsSystemLang(q, settings.systemLang))
         // 自己寫的先練，不會先從選項看到答案
         .sort((a, b) => Number(questionVerdict(a, true) !== 'mastered') - Number(questionVerdict(b, true) !== 'mastered')),
     [graph, senseId, settings.systemLang],

@@ -2,6 +2,7 @@ import { expect, it, vi } from 'vitest'
 import { overlay, ReviewWrites } from '../src/reviewWrites.ts'
 import { linkedReviews } from '../shared/practiceFeedback.ts'
 import type { ReviewState } from '../shared/model.ts'
+import { senseLinks } from '../shared/questionLinks.ts'
 
 const a = { itemType: 'question', itemId: 'a' } as const
 const b = { itemType: 'symbol', itemId: 'b' } as const
@@ -50,7 +51,7 @@ it('題目連帶更新單字：先試算，較早的回應不蓋掉後面還沒�
   const send = vi.fn(() => new Promise<ReviewState>(resolve => { finish = resolve }))
   const update = vi.fn()
   const writes = new ReviewWrites(update, vi.fn(), send)
-  const question = { type: 'fill_in_blank' as const, tags: [], senseIds: ['s'] }
+  const question = { type: 'fill_in_blank' as const, tags: [], links: senseLinks(['s']) }
   const first = writes.submit(a, undefined, 3, 'scheduled', now => linkedReviews(question, 3, [], now))
   const word = first.linked![0]
   expect(word).toMatchObject({ itemType: 'sense', itemId: 's', lastReviewedAt: first.lastReviewedAt })

@@ -6,10 +6,11 @@
 import { isDeepStrictEqual } from './equal.ts'
 import { checkReferences, sameSenseDefinition, type ValidationIssue } from './exchange.ts'
 import { definitionIn } from './graph.ts'
-import { emptyContent, entityKey, normalizeRelation, type ContentData, type Lexeme, type PackList, type Sense } from './model.ts'
+import { emptyContent, entityKey, EXCHANGE_VERSION, normalizeRelation, type ContentData, type Lexeme, type PackList, type Sense } from './model.ts'
 import { addedItems, existingIdsOf, remainingCounts, type ExistingIds } from './packSelect.ts'
 import { formKey, placeholderIds, unregisteredIds } from './placeholders.ts'
 import { userTags } from './tags.ts'
+import { senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 export interface PackLibrary {
   content: ContentData
@@ -18,7 +19,7 @@ export interface PackLibrary {
 
 export interface PackView {
   /** 這一包的內容。卡庫已經有的卡換成使用者自己的那張（同一個 id），關係與題目也指向它 */
-  data: ContentData & { format: 'noema'; version: 2; contextSenses: string[] }
+  data: ContentData & { format: 'noema'; version: typeof EXCHANGE_VERSION; contextSenses: string[] }
   /** 使用者的卡還沒有系統語言的定義：不算已加入，加入時用字庫的內容補上空的欄位 */
   fill: string[]
   /** 靠拼法對應到使用者的卡、定義又不同時，字庫原本的那張（使用者的卡 id → 字庫的卡），給「仍要加入」用 */
@@ -174,17 +175,17 @@ export function packBuilder({ content: library, packs }: PackLibrary, vault: Con
     }
 
     const questions = library.questions
-      .filter((q) => q.senseIds.length && q.senseIds.every((id) => listed.has(id)))
+      .filter((q) => senseIdsOf(q).length && senseIdsOf(q).every((id) => listed.has(id)))
       .map((q) => {
         const mine = ownQuestions.get(q.id)
         if (mine) return mine
-        const shared = packs.filter((p) => p.id === pack.id || q.senseIds.every((id) => tagsOf.get(id)?.includes(p.tag))).map((p) => p.tag)
-        return { ...q, tags: [...new Set([...q.tags, ...shared])], senseIds: [...new Set(q.senseIds.map((id) => idOf.get(id) ?? id))] }
+        const shared = packs.filter((p) => p.id === pack.id || senseIdsOf(q).every((id) => tagsOf.get(id)?.includes(p.tag))).map((p) => p.tag)
+        return withSenseIds({ ...q, tags: [...new Set([...q.tags, ...shared])] }, senseIdsOf(q).map((id) => idOf.get(id) ?? id))
       })
-    const passageIds = new Set(questions.map((q) => q.passageId))
+    const passageIds = new Set(questions.flatMap((q) => [q.passageId, ...q.links.flatMap((l) => (l.type === 'passage' ? [l.id] : []))]))
     return {
       data: {
-        format: 'noema', version: 2, ...emptyContent(),
+        format: 'noema', version: EXCHANGE_VERSION, ...emptyContent(),
         lexemes: [...lexemes.values()], senses: [...senses.values()], relations: [...relations.values()],
         questions, passages: library.passages.filter((p) => passageIds.has(p.id)), contextSenses,
       },

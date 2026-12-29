@@ -4,6 +4,7 @@ import path from 'node:path'
 import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 const TS = '2026-12-10T00:00:00.000Z'
 const lex = (id: string, lang: string, form: string, extra: Record<string, unknown> = {}) => ({ id, lang, form, createdAt: TS, updatedAt: TS, ...extra })
@@ -77,7 +78,7 @@ describe('合併兩個詞', () => {
     expect(content.senses.find((s) => s.id === 's.bisa.venom')?.pronunciation).toBe('bi-sa')
     expect(content.senses.filter((s) => s.lexemeId === 'l.id.bisa').map((s) => s.id)).toEqual(['s.bisa.can', 's.bisa.venom'])
     expect(content.relations).toHaveLength(2)
-    expect(content.questions[0].senseIds).toEqual(['s.bisa.venom'])
+    expect(senseIdsOf(content.questions[0])).toEqual(['s.bisa.venom'])
     expect((await vault.loadProgress()).map((s) => s.itemId)).toEqual(['s.bisa.venom'])
     const reviews = await vault.loadReviews()
     expect(reviews.map((r) => [r.lexemeId, r.findings.length])).toEqual([['l.id.bisa', 1]])

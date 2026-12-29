@@ -284,7 +284,31 @@ export type QuestionText = z.infer<typeof questionTextSchema>
 /** 解析可以是空字串（舊資料），當成沒有 */
 const optionalQuestionText = z.preprocess((v) => (v === '' ? undefined : v), questionTextSchema.optional())
 
-export const questionSchema = z
+/** 題目可以連到的東西；規則見 docs/specs/question-link-spec.md */
+export const QUESTION_LINK_TYPES = ['sense', 'passage'] as const
+export const questionLinkSchema = z.object({ type: z.enum(QUESTION_LINK_TYPES), id })
+export type QuestionLink = z.infer<typeof questionLinkSchema>
+
+/**
+ * 舊格式的 `senseIds` 轉成 `links`，兩個都有就合併；同一個連結只留一次。
+ * 讀舊匯出檔、內容包、AI 回覆與舊 Vault 都經過這裡。格式不對的值原樣留給 schema 報錯。
+ */
+export function migrateQuestionLinks(raw: unknown): unknown {
+  if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return raw
+  const { senseIds, ...rest } = raw as Record<string, unknown>
+  if (senseIds !== undefined && !Array.isArray(senseIds)) return { ...rest, links: senseIds }
+  if (rest.links !== undefined && !Array.isArray(rest.links)) return rest
+  const seen = new Set<string>()
+  const links = [...((rest.links as unknown[] | undefined) ?? []), ...(senseIds ?? []).map((id) => ({ type: 'sense', id }))].filter((link) => {
+    const { type, id } = (link ?? {}) as { type?: unknown; id?: unknown }
+    if (typeof type !== 'string' || typeof id !== 'string') return true
+    const key = `${type}:${id}`
+    return !seen.has(key) && !!seen.add(key)
+  })
+  return { ...rest, links }
+}
+
+export const questionSchema = z.preprocess(migrateQuestionLinks, z
   .object({
     id,
     type: z.enum(QUESTION_TYPES),
@@ -305,8 +329,9 @@ export const questionSchema = z
     passageId: id.optional(),
     /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
     episodeId: id.optional(),
-    senseIds: z.array(id).default([]),
-    /** 重點單字：答案在考的字，寫原形（答案 went → go）。不必在卡庫裡；和 senseIds 的關係見 shared/testedWords.ts */
+    /** 這一題在考什麼（意思、文章）；讀寫用 shared/questionLinks.ts */
+    links: z.array(questionLinkSchema).default([]),
+    /** 重點單字：答案在考的字，寫原形（答案 went → go）。不必在卡庫裡；和 links 的關係見 shared/testedWords.ts */
     testedWords: z.preprocess(
       (v) => {
         const words = typeof v === 'string' ? [v] : v
@@ -344,7 +369,7 @@ export const questionSchema = z
     } else if (!q.prompt.match(BLANK_PATTERN)) {
       ctx.addIssue({ code: 'custom', message: '填空題的題目至少要有一個 {{答案}} 空格', path: ['prompt'] })
     }
-  })
+  }))
 
 /**
  * 複習進度。字卡不另外存：每個詞義就是一張單字卡（itemType: sense）。
@@ -454,8 +479,11 @@ export const practiceSessionSchema = z.object({
   createdAt: timestamp,
 })
 
-/** 2：移除 Concept，改以詞義為核心。舊版（1）不再支援。 */
-export const EXCHANGE_VERSION = 2
+/** 2：移除 Concept，改以詞義為核心。3：題目的 `senseIds` 換成 `links`。匯入接受 2 和 3，匯出寫 3；版本 1 不再支援。 */
+export const EXCHANGE_VERSION = 3
+export const OLDEST_EXCHANGE_VERSION = 2
+/** 進度檔的格式沒有跟著內容檔改 */
+export const PROGRESS_VERSION = 2
 
 /**
  * 舊版檔案把 pronunciation 寫在 lexeme 上；讀入時自動下放到該詞尚未標讀音的 senses，
@@ -558,7 +586,7 @@ export const exchangeFileSchema = z.preprocess(
   (raw) => migrateExchangeLexemeTags(migrateExchangeLexemePronunciation(raw)),
   z.object({
     format: z.literal('noema'),
-    version: z.literal(EXCHANGE_VERSION),
+    version: z.literal([OLDEST_EXCHANGE_VERSION, EXCHANGE_VERSION]).transform(() => EXCHANGE_VERSION),
     exportedAt: timestamp.optional(),
     lexemes: z.array(lexemeSchema).default([]),
     senses: z.array(senseSchema).default([]),
@@ -572,7 +600,7 @@ export const exchangeFileSchema = z.preprocess(
 
 export const progressFileSchema = z.object({
   format: z.literal('noema-progress'),
-  version: z.literal(EXCHANGE_VERSION),
+  version: z.literal(PROGRESS_VERSION),
   exportedAt: timestamp.optional(),
   reviewStates: z.array(reviewStateSchema).default([]),
   practiceSessions: z.array(practiceSessionSchema).default([]),

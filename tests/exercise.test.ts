@@ -200,7 +200,7 @@ describe('多選題', () => {
       prompt: 'Which words mean "big"?',
       options: ['large', 'tiny', 'huge', 'narrow'],
       answers: ['large', 'huge'],
-      senseIds: [],
+      links: [],
       source: 'manual',
       tags: [],
     })
@@ -216,7 +216,7 @@ describe('多選題', () => {
 })
 
 describe('題目格式統一：作答說明與提示', () => {
-  const base = { id: 'q.x', lang: 'en', prompt: 'p', senseIds: [], source: 'manual' as const, tags: [] }
+  const base = { id: 'q.x', lang: 'en', prompt: 'p', links: [], source: 'manual' as const, tags: [] }
   it('選擇、多選、填空用題型的作答說明，題目自己的細節變成提示', () => {
     expect(questionHint({ type: 'mcq', instruction: '選出最自然搭配「idea sounds ___」的形容詞' })).toBe('選出最自然搭配「idea sounds ___」的形容詞')
     expect(questionHint({ type: 'fill_in_blank', instruction: '填入名詞（不可知論者）' })).toBeUndefined()

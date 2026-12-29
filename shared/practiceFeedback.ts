@@ -13,6 +13,7 @@ import { SENTENCE_BUILDING_TAG } from './exercise.ts'
 import type { Question, ReviewState } from './model.ts'
 import { extractJson } from './questionBridge.ts'
 import { reviewIfDue, startState, type Grade, type ReviewAnchor } from './srs.ts'
+import { senseIdsOf } from './questionLinks.ts'
 
 export const PRACTICE_SKILLS = ['reading', 'speaking'] as const
 export type PracticeSkill = (typeof PRACTICE_SKILLS)[number]
@@ -171,9 +172,9 @@ export function applyPracticeChanges(progress: readonly ReviewState[], changes: 
   return [...changed.values()]
 }
 
-/** 題目的作答結果；senses 有值時用它逐個意思記對錯（克漏字），沒有就整題的對錯套用到 senseIds */
+/** 題目的作答結果；senses 有值時用它逐個意思記對錯（克漏字），沒有就整題的對錯套用到連到的意思 */
 export interface QuestionResult {
-  question: Pick<Question, 'type' | 'options' | 'tags' | 'senseIds'>
+  question: Pick<Question, 'type' | 'options' | 'tags' | 'links'>
   correct: boolean
   senses?: readonly { senseId: string; correct: boolean }[]
 }
@@ -190,7 +191,7 @@ export function questionVerdict(question: QuestionResult['question'], correct: b
 /** 作答結果回饋到題目連到的卡。同一個意思出現在好幾題時，由 applyPracticeChanges 取最差的那次。 */
 export function questionChanges(results: readonly QuestionResult[]): PracticeChange[] {
   return results.flatMap((r) =>
-    (r.senses ?? r.question.senseIds.map((senseId) => ({ senseId, correct: r.correct }))).map(
+    (r.senses ?? senseIdsOf(r.question).map((senseId) => ({ senseId, correct: r.correct }))).map(
       (s): PracticeChange => ({ senseId: s.senseId, skill: 'reading', verdict: questionVerdict(r.question, s.correct) }),
     ),
   )
@@ -209,7 +210,7 @@ export function linkedReviews(
 
 /**
  * 有好幾格的填空（克漏字）：每個意思只看答案是那個詞的格子，不讓一格答錯連累其他詞。
- * 用詞形對格子（只在題目的 senseIds 裡找，不會猜成別的意思）；對不到格子的意思，整題全對才算答對，否則不算。
+ * 用詞形對格子（只在題目連到的意思裡找，不會猜成別的意思）；對不到格子的意思，整題全對才算答對，否則不算。
  */
 export function blankSenseResults(
   senses: readonly { senseId: string; form: string }[],

@@ -5,6 +5,7 @@ import { emptyContent, type ReviewState } from '../shared/model.ts'
 import { buildDialoguePrompt, buildTranslationPrompt } from '../shared/practiceBridge.ts'
 import { applyPracticeChanges, blankSenseResults, linkedReviews, nextSpeaking, parsePracticeFeedback, planFeedback, questionChanges } from '../shared/practiceFeedback.ts'
 import { masteryOf, review } from '../shared/srs.ts'
+import { senseLinks } from '../shared/questionLinks.ts'
 
 function graph() {
   const parsed = parseExchangeFile({
@@ -112,7 +113,7 @@ describe('實戰回饋', () => {
 
 describe('閱讀題的作答結果回饋到卡', () => {
   it('答對算記得、答錯算忘了；同一張卡在好幾題時取最差的那次', () => {
-    const typed = (senseIds: string[]) => ({ type: 'fill_in_blank' as const, tags: [], senseIds })
+    const typed = (senseIds: string[]) => ({ type: 'fill_in_blank' as const, tags: [], links: senseLinks(senseIds) })
     const changes = questionChanges([
       { question: typed(['s.a', 's.b']), correct: true },
       { question: typed(['s.b']), correct: false },
@@ -136,7 +137,7 @@ describe('閱讀題的作答結果回饋到卡', () => {
 
 describe('題目更新單字', () => {
   const now = new Date(2026, 11, 27, 12)
-  const question = (extra: object) => ({ type: 'fill_in_blank' as const, tags: [] as string[], senseIds: ['s.a'], ...extra })
+  const question = (extra: object) => ({ type: 'fill_in_blank' as const, tags: [] as string[], links: senseLinks(['s.a']), ...extra })
   const state = (dueDate: string): ReviewState => ({ itemType: 'sense', itemId: 's.a', stability: 30, difficulty: 5, intervalDays: 30, reps: 5, dueDate, lastReviewedAt: new Date(2026, 10, 27, 12).toISOString() })
 
   it('到期：自己寫出來算記得；選項、詞庫、詞塊只算困難；答錯算忘了', () => {
@@ -155,7 +156,7 @@ describe('題目更新單字', () => {
   })
 
   it('連到好幾個意思時一起算；封存的卡更新熟練度但維持封存', () => {
-    const changed = linkedReviews(question({ senseIds: ['s.a', 's.b'] }), 1, [{ ...state('2026-12-27'), archived: true }], now)
+    const changed = linkedReviews(question({ links: senseLinks(['s.a', 's.b']) }), 1, [{ ...state('2026-12-27'), archived: true }], now)
     expect(changed.map((s) => [s.itemId, s.archived, s.reps])).toEqual([['s.a', true, 6], ['s.b', true, 1]])
   })
 

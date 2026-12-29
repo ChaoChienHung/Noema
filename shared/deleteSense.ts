@@ -8,6 +8,7 @@
  */
 import type { ContentData, Lexeme, PracticeSession, ReviewState, Sense, SenseRelation } from './model.ts'
 import { placeholderIds, unregisteredIds } from './placeholders.ts'
+import { senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 export interface SenseDeletion {
   senseId: string
@@ -89,7 +90,7 @@ export function deleteSenses(
       relations: removed,
       relationsKept: kept,
       reviewStates: progress.length - states.length,
-      questions: content.questions.filter((q) => touches(q.senseIds)).length,
+      questions: content.questions.filter((q) => touches(senseIdsOf(q))).length,
       passages: content.passages.filter((p) => touches(p.senseIds)).length,
       practiceSessions: practiceSessions.filter((s) => touches(s.senseIds)).length,
     },
@@ -98,7 +99,7 @@ export function deleteSenses(
       lexemes: [...lexemes, ...placeholders.map((p) => p.lexeme)],
       senses: [...senses, ...placeholders.map((p) => p.sense)],
       relations,
-      questions: content.questions.map((q) => (touches(q.senseIds) ? { ...q, senseIds: strip(q.senseIds) } : q)),
+      questions: content.questions.map((q) => (touches(senseIdsOf(q)) ? withSenseIds(q, strip(senseIdsOf(q))) : q)),
       passages: content.passages.map((p) => (touches(p.senseIds) ? { ...p, senseIds: strip(p.senseIds) } : p)),
     },
     progress: states,

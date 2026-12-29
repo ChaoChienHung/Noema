@@ -10,6 +10,7 @@ import { linkTestedWords } from './testedWords.ts'
 import { languageName } from './languages.ts'
 import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 import { ENTITY_KINDS, EXCHANGE_VERSION, QUESTION_TYPES, questionSchema, type ExchangeFile, type Question } from './model.ts'
+import { senseIdsOf } from './questionLinks.ts'
 
 export type QuestionType = (typeof QUESTION_TYPES)[number]
 
@@ -283,7 +284,7 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
         issues.push({ path: questionLabel(i, issue.path.map(String).join('.') || undefined), message: issue.message })
       }
     } else if (opts.knownSenseIds) {
-      result.data.senseIds.forEach((sid, si) => {
+      senseIdsOf(result.data).forEach((sid, si) => {
         if (!opts.knownSenseIds!.has(sid)) issues.push({ path: questionLabel(i, `senseIds[${si}]`), message: `找不到詞義 ${sid}` })
       })
     }

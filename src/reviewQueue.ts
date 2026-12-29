@@ -6,6 +6,7 @@ import { questionVerdict } from '../shared/practiceFeedback.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
 import { senseCardState, symbolCardState } from '../shared/cardState.ts'
 import { isDue, masteryOf, MAX_MASTERY_LEVEL } from '../shared/srs.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 /** exercise：字母與題目，用練習題複習；sense：單字（一個詞義一張），用字卡複習 */
 export type Deck = 'exercise' | 'sense'
@@ -136,7 +137,7 @@ export function buildQueue(
   // 題目優先（作者 2026-12-27）：先做題目，答對會把連到的單字往後延，那張卡今天就不用再翻。
   // 連到今天到期的卡的題目排最前面；剩下的卡與字母照舊交錯。
   const dueWordIds = new Set(dueWords.map((w) => w.sense.id))
-  const savesCard = (e: ExerciseItem) => e.itemType === 'question' && e.question.senseIds.some((id) => dueWordIds.has(id))
+  const savesCard = (e: ExerciseItem) => e.itemType === 'question' && senseIdsOf(e.question).some((id) => dueWordIds.has(id))
   // 自己寫的排在選的前面：同一個詞一天只更新一次，讓分量重的先算，也不會先從選項看到答案
   const picked = (e: ExerciseItem) => Number(e.itemType === 'question' && questionVerdict(e.question, true) !== 'mastered')
   const dueQuestions = dueExercises.filter((e) => e.itemType === 'question').sort((a, b) => picked(a) - picked(b))

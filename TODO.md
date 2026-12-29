@@ -190,7 +190,8 @@
   - **Acceptance:** 工具刪掉（連同 `shared/activateCards.ts` 與測試），或作者同意後執行 `npx tsx tools/activate-cards.ts <Vault 路徑> --write`。
 
 - [ ] P2 Articles：文章成為可以學、可以連結的內容（作者提出，2026-12-27）
-  - **Context:** 題目現在只能連到單字的意思（`senseIds`、`testedWords`）。考整篇文章的題目（賞析、主旨、作者用意）沒有特定單字，連不到任何東西，也進不了統計頁的「題目重點」。閱讀測驗已經有 `Passage`，題目用 `passageId` 掛上去，但沒有集中看文章的地方，單題也不能事後連到文章。
+  - **2026-12-29 進度：** 第一步完成，題目改用 `links`，資料與格式已支援文章連結；剩第二、三步。
+  - **Context:** 題目現在只能連到單字的意思（`links`、`testedWords`）。考整篇文章的題目（賞析、主旨、作者用意）沒有特定單字，連不到任何東西，也進不了統計頁的「題目重點」。閱讀測驗已經有 `Passage`，題目用 `passageId` 掛上去，但沒有集中看文章的地方，單題也不能事後連到文章。
   - **Decision（2026-12-27）:** 沿用 `Passage`；題目用帶類型的 `links` 連到意思或文章；文章沒有熟練度。規則與實作順序見 [question-link-spec.md](docs/specs/question-link-spec.md)。
   - **Scope:** 依規格的三步實作；做完後把既有沒有重點單字的題目補連到對應的文章。
   - **Decision needed:** 規格的〈待確認〉；節錄與出處怎麼存。

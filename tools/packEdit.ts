@@ -14,6 +14,7 @@ import { buildQuestionPrompt, extractJson, parseQuestionReply, type QuestionType
 import { adoptPlaceholders, placeholderIds } from '../shared/placeholders.ts'
 import { libraryFiles } from '../shared/packLibrary.ts'
 import { normalizeForm } from '../shared/similarForms.ts'
+import { senseIdsOf } from '../shared/questionLinks.ts'
 
 const pack = (id: string, tag: string, zh: string, en: string): PackList =>
   ({ format: 'noema-pack', version: 1, id, label: { 'zh-Hant': zh, en }, lang: 'en', tag, senses: [] })
@@ -74,7 +75,7 @@ export function libraryTexts(content: ContentData, raw: LoadedLibrary['raw'], pa
 /** 這一包的卡，照名單的順序 */
 const wordsOf = (graph: ContentGraph, pack: PackList): WordSense[] => pack.senses.flatMap((id) => graph.word(id) ?? [])
 
-const questionedSenses = (content: ContentData) => new Set(content.questions.flatMap((q) => q.senseIds))
+const questionedSenses = (content: ContentData) => new Set(content.questions.flatMap(senseIdsOf))
 
 export function packStats(content: ContentData, pack: PackList, system: string) {
   const graph = new ContentGraph(content)
@@ -87,7 +88,7 @@ export function packStats(content: ContentData, pack: PackList, system: string) 
   return {
     words: new Set(words.map((w) => w.lexeme.id)).size,
     cards: words.length,
-    questions: content.questions.filter((q) => q.senseIds.every((id) => listed.has(id))).length,
+    questions: content.questions.filter((q) => senseIdsOf(q).every((id) => listed.has(id))).length,
     relations: relations.length,
     /** 連到的詞裡，字庫還沒有卡的 */
     outsideWords: new Set(outside).size,
@@ -206,7 +207,7 @@ export function dumpEdits(content: ContentData, pack: PackList, opts: SelectOpti
       ...(lexeme.etymology ? { etymology: lexeme.etymology } : {}),
       ...Object.fromEntries(Object.keys(senseEdit).flatMap((k) => (sense[k as keyof Sense] === undefined ? [] : [[k, sense[k as keyof Sense]]]))),
     })),
-    questions: content.questions.filter((q) => q.lang === pack.lang && q.senseIds.some((id) => ids.has(id))),
+    questions: content.questions.filter((q) => q.lang === pack.lang && senseIdsOf(q).some((id) => ids.has(id))),
   }
 }
 

@@ -20,6 +20,7 @@ import { useMessages, useUiLang } from '../i18n.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { ReadingCreate, type ReadingSet } from './ReadingCreate.tsx'
 import { QuestionSetRunner } from '../components/QuestionSetRunner.tsx'
+import { senseIdsOf } from '../../shared/questionLinks.ts'
 
 type Tab = 'bank' | 'instant' | 'create'
 
@@ -200,7 +201,7 @@ export function ReadingView({ graph, progress, practiceSessions, settings, updat
             systemLang: settings.systemLang,
             title,
             ...(passage ? { passageId: passage.id } : {}),
-            senseIds: passage?.senseIds ?? [...new Set(questions.flatMap((q) => q.senseIds))],
+            senseIds: passage?.senseIds ?? [...new Set(questions.flatMap(senseIdsOf))],
             score,
             reviewSource: 'static',
           })

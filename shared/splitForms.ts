@@ -12,6 +12,7 @@
  * 交換格式（shared/exchange.ts）每次寫入前套用；既有的 Vault 在 init 時整理一次（server/vault.ts）。
  */
 import { ID_PATTERN, normalizeRelation, type ContentData, type Lexeme, type PracticeSession, type ReviewState, type Sense } from './model.ts'
+import { senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 const SEPARATORS = new Set(['、', '；', ';', '／'])
 const OPEN = new Set(['（', '('])
@@ -158,7 +159,7 @@ export function splitMultiWordLexemes(input: ContentData, now = new Date().toISO
       senses: [...senses.values()],
       relations: [...relations.values()],
       passages: input.passages.map((p) => ({ ...p, senseIds: expandAll(p.senseIds) })),
-      questions: input.questions.map((q) => ({ ...q, senseIds: expandAll(q.senseIds) })),
+      questions: input.questions.map((q) => withSenseIds(q, expandAll(senseIdsOf(q)))),
     },
     senseMap,
     split: toSplit.length,
