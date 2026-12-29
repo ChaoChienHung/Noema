@@ -186,8 +186,8 @@
   - **Acceptance:** `content/` 有一個可匯入的內容包，通過 `tests/content.test.ts`。
 
 - [ ] P2 要不要還跑卡庫的一次性轉換
-  - **Decision needed:** 有了「就緒」狀態後，資料齊、沒有進度的卡自動是就緒（作者 Vault 有 192 張），在卡庫「就緒」分頁可以一次全部加入複習，所以 `tools/activate-cards.ts`（141 張直接轉成學習中）多半不需要了。作者決定是刪掉這個工具，還是照舊跑一次。
-  - **Acceptance:** 工具刪掉（連同 `shared/activateCards.ts` 與測試），或作者同意後執行 `npx tsx tools/activate-cards.ts ../Noema-Vault --write`。
+  - **Decision needed:** 有了「就緒」狀態後，資料齊、沒有進度的卡自動是就緒，在卡庫「就緒」分頁可以一次全部加入複習，所以 `tools/activate-cards.ts`（把這些卡直接轉成學習中）多半不需要了。作者決定是刪掉這個工具，還是照舊跑一次。
+  - **Acceptance:** 工具刪掉（連同 `shared/activateCards.ts` 與測試），或作者同意後執行 `npx tsx tools/activate-cards.ts <Vault 路徑> --write`。
 
 - [ ] P2 Articles：文章成為可以學、可以連結的內容（作者提出，2026-12-27）
   - **Context:** 題目現在只能連到單字的意思（`senseIds`、`testedWords`）。考整篇文章的題目（賞析、主旨、作者用意）沒有特定單字，連不到任何東西，也進不了統計頁的「題目重點」。閱讀測驗已經有 `Passage`，題目用 `passageId` 掛上去，但沒有集中看文章的地方，單題也不能事後連到文章。

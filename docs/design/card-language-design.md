@@ -1,6 +1,6 @@
 # 提案：單字卡的語言規則（系統語言定義必填，原文定義選填）
 
-> 狀態：**大部分已實作**（2026-12-16）：新增／編輯表單、`noteTranslations` 與 `noteIn`、每張卡各自的單語／雙語顯示、下次複習的基準日，規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與複習排程〉〈使用者設定〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈詞庫〉。作者 Vault 的 100 筆中文用法說明已遷移；用法說明的 Markdown 尚未實作。本文件留由來。相關背景：[sense-centric-model-design.md](sense-centric-model-design.md)；卡片狀態與卡庫見 [card-library-design.md](card-library-design.md)。
+> 狀態：**大部分已實作**（2026-12-16）：新增／編輯表單、`noteTranslations` 與 `noteIn`、每張卡各自的單語／雙語顯示、下次複習的基準日，規則在 [data-model-spec.md](../specs/data-model-spec.md)〈字卡與複習排程〉〈使用者設定〉與 [ui-design-spec.md](../specs/ui-design-spec.md)〈詞庫〉。既有的中文用法說明已遷移；用法說明的 Markdown 尚未實作。本文件留由來。相關背景：[sense-centric-model-design.md](sense-centric-model-design.md)；卡片狀態與卡庫見 [card-library-design.md](card-library-design.md)。
 
 ## 為什麼要定這些規則
 
@@ -22,7 +22,7 @@
 - 缺系統語言定義的卡是**已鎖定（缺資料）**：不進複習、不顯示下次複習日期，進度凍結（見下方〈凍結〉）。補上後：原本在學習中的卡自動恢復；還沒啟用過的卡維持已鎖定，等使用者解鎖。
 - 換系統語言後，沒有新語言版本定義的卡全部變成已鎖定，各自補上才恢復。缺資料一律從資料推導，不另外存。
 - 這就是現在程式的鎖卡規則（`definitionIn(word, systemLang)`），不用改判斷，只改表單與顯示。
-- 只為了當翻譯而存在的詞（例：rusa 的翻譯「鹿」）沒有定義：系統語言是中文時，它是缺資料的已鎖定中文卡。作者的 Vault 裡中文詞義 326 個，275 個是這種。
+- 只為了當翻譯而存在的詞（例：rusa 的翻譯「鹿」）沒有定義：系統語言是中文時，它是缺資料的已鎖定中文卡。實際的 Vault 裡，這種詞義可能佔大多數。
 
 ### 2. 原文定義選填
 
@@ -96,10 +96,9 @@
 
 ## 對現有資料的影響
 
-- 作者的 Vault：英文 92 個、印尼文 57 個詞義全部已有中文定義（也都有原文定義），不用補。
-- 中文詞義裡 51 個有定義（國文詞語）；275 個只是翻譯詞，沒有定義，是已鎖定（缺資料）的卡。
+- 已有系統語言定義的詞義不用補；只當翻譯用、沒有定義的詞義是已鎖定（缺資料）的卡。
 - schema 不變：`definition`、`definitionTranslations` 原本就都是選填，「必填」是單字卡的條件，在新增表單、`ContentGraph.missing` 與匯入時的提示裡檢查。
-- 用法說明分語言：新增選填欄位 `noteTranslations`（和 `definitionTranslations` 同形），不升 `version`。作者 Vault 原有寫給外語詞的 100 筆中文 `note`（英文 89、印尼文 11）已經作者同意搬到 `noteTranslations["zh-Hant"]`；先在複本驗證，再套用到 Vault。
+- 用法說明分語言：新增選填欄位 `noteTranslations`（和 `definitionTranslations` 同形），不升 `version`。原本寫給外語詞的中文 `note` 搬到 `noteTranslations["zh-Hant"]`；先在複本驗證，再套用到 Vault。
 
 ## 要改的地方（實作時）
 
