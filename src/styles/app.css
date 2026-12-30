@@ -5795,13 +5795,17 @@ button.danger {
   flex: 1;
   flex-direction: column;
   align-items: stretch;
-  padding: var(--space-5) var(--space-3) var(--space-3);
+  min-height: 0;
+  /* 上方讓開左上角的勾選框 */
+  padding: calc(var(--space-5) + var(--space-1)) var(--space-3) var(--space-3);
   text-align: center;
 }
 
 /* 只有一個意思時，詞下面接釋義，狀態在卡片底部 */
 .library-list.grid .library-word:not(:has(.library-senses)) > .library-row > .library-open {
   flex: 1;
+  /* 片語特別長時只縮短釋義（它自己有 overflow），不把底部狀態擠出卡片 */
+  min-height: 0;
 }
 
 .library-list.grid .library-row > input {
@@ -5831,6 +5835,8 @@ button.danger {
 .library-list.grid .library-word > .library-row > .library-open {
   align-items: center;
   gap: var(--space-2);
+  /* 折成多行的標題與釋義也要置中（按鈕本身是靠左） */
+  text-align: center;
 }
 
 .library-list.grid .library-title {
@@ -5844,6 +5850,9 @@ button.danger {
   font-size: 1.5rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
+  /* 縮到最小還要折行的長片語：同樣只佔 78%，不壓到左上角的勾選框 */
+  max-width: 78cqi;
+  text-wrap: balance;
 }
 
 .library-list.grid .library-word-pron {
@@ -5894,6 +5903,10 @@ button.danger {
 
 /* 窄卡片（手機兩欄）放不下三行釋義加底部標籤：少一行，不讓標籤被擠出卡片 */
 @container (max-width: 11rem) {
+  .library-list.grid .library-word > .library-row > .library-open {
+    gap: var(--space-1);
+  }
+
   .library-list.grid .library-row:has(> .card-badges) > .library-open > .library-gloss {
     margin-top: 0;
     -webkit-line-clamp: 2;
