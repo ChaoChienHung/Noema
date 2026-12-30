@@ -18,6 +18,7 @@ import { TagFilter } from '../components/TagFilter.tsx'
 import { TagEditor } from '../components/TagEditor.tsx'
 import { api, ApiError } from '../api.ts'
 import { matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
+import { CopyId } from '../components/CopyId.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { Pager } from '../components/Pager.tsx'
 import { QuestionEditor } from '../components/QuestionEditor.tsx'
@@ -292,6 +293,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
       if (!matchesType(r, typeFilter) || !matchesState(r, stateFilter) || !matchesMastery(r, masteryFilter)) return false
       if (!q) return true
       return (
+        r.question.id.toLowerCase() === q ||
         r.promptText.toLowerCase().includes(q) ||
         r.instructionText.toLowerCase().includes(q) ||
         r.hintText.toLowerCase().includes(q) ||
@@ -520,6 +522,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
                       <div className="qbank-detail-head">
                         <p className="qbank-tags">
                           <TagEditor tags={q.tags} known={knownTags} onSave={(tags) => saveTags(q, tags)} />
+                          <CopyId id={q.id} />
                         </p>
                         <div className="qbank-detail-actions">
                           <button type="button" className="ghost-button small" onClick={() => setPreviewing(q)}>

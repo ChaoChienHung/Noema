@@ -3,6 +3,7 @@ import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, respons
 import { canSpeak, speak } from '../speech.ts'
 import { ChoiceOptions } from './ChoiceOptions.tsx'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
+import { CopyId } from './CopyId.tsx'
 import { Icon } from './Icon.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
@@ -49,6 +50,8 @@ interface Props {
   coach?: (outcome: { correct: boolean; userAnswer: string }) => React.ReactNode
   /** 對完答案後的一行說明（例：更新了哪些單字卡）；有給就先佔好位置 */
   note?: string
+  /** 顯示可以複製的題目 ID；還沒存進題庫的題目不要開 */
+  showId?: boolean
 }
 
 /** 正在打字時不攔截快捷鍵。 */
@@ -60,7 +63,7 @@ function isTyping(target: EventTarget | null): boolean {
  * 一題練習：選擇（點了就對答案，1–4 鍵可選）、填空與改寫（Enter 檢查）。
  * 對答案後顯示回饋與解析，再按 Enter 或「繼續」。
  */
-export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note }: Props) {
+export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note, showId }: Props) {
   const m = useMessages(M)
   const [chosen, setChosen] = useState<string>()
   const [values, setValues] = useState<string[]>([])
@@ -280,6 +283,7 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note }
     <article className={checked ? `exercise checked ${result ? 'is-correct' : 'is-wrong'}` : 'exercise'}>
       <div className="exercise-head">
         <p className="exercise-instruction">{exercise.instruction}</p>
+        {showId && <CopyId id={exercise.itemId} hidden={!checked} />}
         {exercise.hint && !checked && (
           <button type="button" className="link small exercise-hint-toggle" aria-expanded={showHint} onClick={() => setShowHint((shown) => !shown)}>
             {m.hint}

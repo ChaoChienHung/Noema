@@ -11,6 +11,7 @@ import { useMessages } from '../i18n.ts'
 import type { Settings } from '../settings.ts'
 import { ChoiceOptions } from './ChoiceOptions.tsx'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
+import { CopyId } from './CopyId.tsx'
 import { Icon } from './Icon.tsx'
 import { QuestionCoach } from './QuestionCoach.tsx'
 import { senseIdsOf } from '../../shared/questionLinks.ts'
@@ -329,6 +330,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
             return (
               <article key={question.id} className={outcome ? `panel exercise checked ${outcome.correct ? 'is-correct' : 'is-wrong'}` : 'panel exercise'}>
                 <p className="exercise-instruction">{m.nth(idx + 1, exercise.instruction)}</p>
+                {savedIds.has(question.id) && <CopyId id={question.id} hidden={!outcome} />}
 
                 {exercise.kind === 'blank' && exercise.cue && !(passage && isCloze(passage)) && <p className="exercise-cue">{exercise.cue}</p>}
                 {exercise.hint && !outcome && (

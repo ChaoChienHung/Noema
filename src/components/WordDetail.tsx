@@ -17,6 +17,7 @@ import { circled, RELATION_LABELS, senseGloss, senseMark, senseTitle } from '../
 import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FillMissing, MissingBadge } from './FillMissing.tsx'
+import { CopyId } from './CopyId.tsx'
 import { Icon } from './Icon.tsx'
 import { SenseEditor } from './SenseEditor.tsx'
 import { IssueList } from './IssueList.tsx'
@@ -814,7 +815,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       id={`sense-${sense.id}`}
       ref={focused ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
     >
-      {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || tagEditor) && (
+      {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || tagEditor || card) && (
         <div className="word-head">
           {mark && !compact && <span className="sense-mark">{mark}</span>}
           {compact && (
@@ -826,6 +827,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {sense.register && <span className="badge">{reg[sense.register]}</span>}
           {sense.pronunciation && <span className="pron">{sense.pronunciation}</span>}
           {tagEditor && <span className="sense-tags">{tagEditor}</span>}
+          {card && !compact && <CopyId id={sense.id} />}
         </div>
       )}
       {showPreviewLock && missing.length > 0 && (

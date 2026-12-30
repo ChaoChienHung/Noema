@@ -324,11 +324,15 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
     const q = query.trim().toLowerCase()
     const list: WordRow[] = []
     for (const w of inLang) {
-      const cards = w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, masteryFilter, speakingFilter))
+      const found = w.cards.filter((c) => matchesState(c, stateFilter) && matchesMastery(c, masteryFilter, speakingFilter))
+      // 貼上完整的卡片 ID：只列出那一張
+      const exact = found.filter((c) => c.sense.id.toLowerCase() === q)
+      const cards = exact.length ? exact : found
       if (!cards.length) continue
       if (
         q &&
         !w.lexeme.form.toLowerCase().includes(q) &&
+        !exact.length &&
         !w.cards.some((c) => c.sense.tags.some((t) => t.toLowerCase().includes(q))) &&
         !w.cards.some((c) => definitionIn({ lexeme: w.lexeme, sense: c.sense }, systemLang)?.toLowerCase().includes(q))
       )
@@ -345,6 +349,8 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
   }, [inLang, query, stateFilter, masteryFilter, speakingFilter, sort, systemLang, graph])
 
   const pages = useMemo(() => paginate(rows), [rows])
+  // 用卡片 ID 找到的詞，打開時停在那個意思
+  const exactId = (row: WordRow) => row.cards.find((c) => c.sense.id.toLowerCase() === query.trim().toLowerCase())?.sense.id
   const filterKey = JSON.stringify([query, stateFilter, masteryFilter, speakingFilter, sort, langs, tagFilter])
   const setPage = (n: number) => setPageState({ key: filterKey, n })
   const pageIndex = Math.min(page.key === filterKey ? page.n : 0, Math.max(0, pages.length - 1))
@@ -583,7 +589,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
         {pageRows.map((row) => {
           const byId = new Map(row.cards.map((card) => [card.sense.id, card]))
           return <LibraryWordCard key={row.lexeme.id} graph={graph} lexeme={row.lexeme} senses={row.cards.map((card) => card.sense)}
-            total={row.total} selected={selected} onSelect={toggle} onOpen={(senseId) => setTrail(startTrail({ lexemeId: row.lexeme.id, ...(senseId ? { senseId, only: true } : {}) }))}
+            total={row.total} selected={selected} onSelect={toggle} onOpen={(senseId) => setTrail(startTrail({ lexemeId: row.lexeme.id, ...(senseId ? { senseId, only: true } : exactId(row) ? { senseId: exactId(row) } : {}) }))}
             showLang={showLang} settings={settings} tagFilter={tagFilter}
             extra={(sort === 'linksAsc' || sort === 'linksDesc') ? m.links(row.links) : undefined}
             badge={(sense) => <CardBadges card={byId.get(sense.id)!} />} />

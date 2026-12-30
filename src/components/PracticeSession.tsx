@@ -121,6 +121,7 @@ function PracticeItem({
   const [correct, setCorrect] = useState(false)
   return (
     <ExerciseCard
+      showId
       exercise={exercise}
       onAnswered={(c) => {
         setCorrect(c)

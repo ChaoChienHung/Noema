@@ -13,6 +13,7 @@ import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
 import { startTrail } from '../bookmarks.ts'
 import { Icon } from '../components/Icon.tsx'
+import { CopyId } from '../components/CopyId.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
 import { QuestionCoach } from '../components/QuestionCoach.tsx'
 import { REVIEW_TYPES, reviewItemId, type ReviewFilter, type ReviewItem, type ReviewQueue, type ReviewType } from '../reviewQueue.ts'
@@ -425,6 +426,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         {toolbar}
         {exercise ? (
           <ExerciseCard
+            showId
             key={`${current.kind}-${currentId}`}
             exercise={exercise}
             onAnswered={(correct) => {
@@ -507,6 +509,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
         <div className="flashcard-inner">
           <div className="flashcard-face flashcard-front" aria-hidden={revealed}>
             {front}
+            <CopyId id={word.sense.id} tabIndex={revealed ? -1 : 0} />
             {canSpeak() && spoken && (
               <button
                 className="icon-button speak"
@@ -522,6 +525,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           <div className="flashcard-face flashcard-back" aria-hidden={!revealed}>
             <div className="flashcard-back-head">
               <p className="card-kicker">{languageName(word.lexeme.lang)} · {m.card}</p>
+              <CopyId id={word.sense.id} tabIndex={revealed ? 0 : -1} />
               {/* 詳細單字卡：彈出視窗裡看整個詞（所有意思、局部圖），和卡庫一樣 */}
               <button
                 type="button"
