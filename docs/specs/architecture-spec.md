@@ -22,7 +22,7 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 
 - `shared/` 前後端共用，不得 import `node:*` 或瀏覽器專屬 API。
 - 開發時 Vite（:5173）把 `/api` 轉到本機伺服器；`npm start` 時伺服器同時提供 `dist/` 與 `/api`（回應有 gzip 壓縮；`dist/assets/` 長期快取，其他檔案每次確認，重新 build 後手機才拿得到新版）。
-- 可以加入手機主畫面（`public/manifest.webmanifest` 與 PNG 圖示，來源是 `public/favicon.svg`）；沒有 service worker，不支援離線。
+- 可以加入手機主畫面（`public/manifest.webmanifest` 與 PNG 圖示，來源是 `public/favicon.svg`）；每台裝置可以自己打開離線使用，見 [offline-sync-spec.md](offline-sync-spec.md)。
 - 伺服器只綁 `127.0.0.1`，不對外開放。
 - 沒有登入，所以 `/api` 有守門（`server/localGuard.ts`）：POST 一定要 `Content-Type: application/json`（別的網站不能免預檢送出寫入請求）；Host 與 Origin 只能是 localhost、`*.localhost`、IP 位址或 `NOEMA_ALLOWED_HOSTS` 列出的名稱（擋 DNS rebinding）；`Sec-Fetch-Site: cross-site` 一律拒絕。原理見 [local-api-security.md](../tech/local-api-security.md)。
 - 本機伺服器預設快取 Vault 並監看檔案變更，`NOEMA_CACHE=0` 可停用快取。伺服器的寫入操作由 `Vault.exclusive` 排隊執行。複習頁另以[前端佇列](../tech/optimistic-update.md)依序送出評分。
@@ -48,6 +48,8 @@ Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 | POST | `/api/questions/delete` | 刪除題目：`{ questionIds, dryRun? }`，題目檔與它的複習進度一起刪；文章、集數與複習紀錄不動（題目自己記 `passageId`／`episodeId`，沒有別的內容以 ID 參照題目；`shared/deleteQuestion.ts`）。`dryRun` 只回傳影響（`impact.reviewStates`）；有一個 ID 找不到就整批不刪、回 404。編輯題目不另開入口，走 `/api/import`（`resolutions: incoming`） |
 | POST | `/api/senses/merge` | 合併同一個詞的兩個意思：`{ sourceId, targetId, dryRun? }`，`sourceId` 拿掉、併進 `targetId`（規則見 data-model-spec〈合併同一個詞的兩個意思〉，`shared/mergeSenses.ts`）。`dryRun` 只回傳影響；不同詞或同一個意思回 400、找不到回 404 |
 | POST | `/api/review` | 記錄一次複習：`{ itemType, itemId, grade, anchor?, guard? }`（`itemType` 為 `sense`、`symbol` 或 `question`；`grade` 1 忘了、2 困難、3 記得、4 簡單），回傳新的 Review State；題目另外帶 `linked`（一起更新的單字進度）。還沒到期又答對時不更新，回傳原本的進度（見 [data-model-spec.md](data-model-spec.md)〈題目更新單字〉）。選填 `guard: { at, previous }` 供[背景評分](../tech/optimistic-update.md)重送去重，前次時間不符回 409 |
+| GET | `/api/sync` | 離線裝置確認連得到電腦：`{ version }` |
+| POST | `/api/sync` | 離線同步：`{ version, contentHash?, batch? }`，套用一批紀錄（同一批只套用一次）並回傳最新快照；版本不同回 409。見 [offline-sync-spec.md](offline-sync-spec.md) |
 | GET | `/api/ai/status` | LLM API（Mode B / C）是否設定好：`{ available, model? }`；不回傳端點與 API Key |
 | POST | `/api/ai/questions` | 用 LLM API 出題：`{ senseIds, types, count, learnLang, systemLang, notes?, tags? }`，回傳解析好的交換格式 `{ file, reply }`，**不寫入**；未設定回 409、端點錯誤回 502、回答驗證失敗回 422（附 `issues` 與原文 `reply`） |
 | POST | `/api/ai/explain` | 作答後的 AI 解析：`{ question, passage?, userAnswer?, correct?, systemLang, followup? }`（題目可以還沒存），回傳 Markdown `{ explanation, reply }`，**不寫入**；錯誤碼同上（[ai-provider-spec.md](ai-provider-spec.md)〈題目解析與類似題〉） |

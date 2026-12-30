@@ -225,6 +225,12 @@ export interface MergeReport {
   conflicts: Conflict[]
 }
 
+/** 併進既有詞條或詞義的匯入項目：匯入檔的 id → 卡庫的 id */
+export interface MergeRemap {
+  lexemes: Record<string, string>
+  senses: Record<string, string>
+}
+
 function zeroCounts(): Record<EntityKind, number> {
   return Object.fromEntries(ENTITY_KINDS.map((k) => [k, 0])) as Record<EntityKind, number>
 }
@@ -274,7 +280,7 @@ export function sameSenseDefinition(a: ContentData['senses'][number], b: Content
 function alignIncomingByForm(
   existing: ContentData,
   incoming: ContentData,
-): { aligned: ContentData; enrichedLexemes: Map<string, ContentData['lexemes'][number]>; absorbedLexemes: number; absorbedSenses: number } {
+): { aligned: ContentData; enrichedLexemes: Map<string, ContentData['lexemes'][number]>; absorbedLexemes: number; absorbedSenses: number; remap: MergeRemap } {
   const existingLexemeIds = new Set(existing.lexemes.map((l) => l.id))
   const existingByForm = new Map<string, ContentData['lexemes'][number]>()
   const unregistered = unregisteredIds(existing)
@@ -358,6 +364,7 @@ function alignIncomingByForm(
     enrichedLexemes,
     absorbedLexemes,
     absorbedSenses,
+    remap: { lexemes: Object.fromEntries(lexemeRemap), senses: Object.fromEntries(senseRemap) },
   }
 }
 
@@ -371,8 +378,8 @@ export function mergeContent(
   incoming: ContentData,
   resolutions: Record<string, Resolution> = {},
   defaultResolution: Resolution = 'existing',
-): { result: ContentData; report: MergeReport } {
-  const { aligned, enrichedLexemes, absorbedLexemes, absorbedSenses } = alignIncomingByForm(existing, incoming)
+): { result: ContentData; report: MergeReport; remap: MergeRemap } {
+  const { aligned, enrichedLexemes, absorbedLexemes, absorbedSenses, remap } = alignIncomingByForm(existing, incoming)
   const result = emptyContent()
   const report: MergeReport = { added: zeroCounts(), unchanged: zeroCounts(), replaced: zeroCounts(), conflicts: [] }
   report.unchanged.lexemes += absorbedLexemes
@@ -408,7 +415,7 @@ export function mergeContent(
     }
     ;(result[kind] as unknown[]) = [...merged.values()]
   }
-  return { result, report }
+  return { result, report, remap }
 }
 
 export interface ExportFilter {

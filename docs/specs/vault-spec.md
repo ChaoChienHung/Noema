@@ -23,6 +23,7 @@ Vault 是存放學習內容與個人進度的資料夾，底層為單一 SQLite 
 - `lexemes`、`senses`、`relations`：詞、詞義與對稱關係（建有 `(lang, form_lower)`、`created_at`、`(lexeme_id, sort_order)`、`to_id` 索引）。
 - `symbols`、`stories`、`passages`、`questions`、`question_links`：學習路線、閱讀文章與題目（含題目連到意思與文章的關聯表與索引）。
 - `review_states`、`review_log`、`practice_sessions`：個人 SRS 複習進度、逐筆複習紀錄與實戰練習紀錄（與內容分開匯出）。
+- `sync_batches`：收過的離線同步批次（ID、時間、ID 對照），用來擋掉重送；見 [offline-sync-spec.md](offline-sync-spec.md)。打開 Vault 時自動建立，不升版本。
 - `review_reports`：外部 agent 檢查卡片的建議（不進內容匯出）。
 - `notes`：個人學習筆記（`id`、`title`、`content`、`pinned`、`created_at`、`updated_at`，不進內容匯出）。
 - `lexemes_fts`、`questions_fts`：SQLite FTS5（`trigram` tokenizer）全文檢索虛擬表，支援 `/api/library` 與 `/api/questions` 後端分頁與搜尋。

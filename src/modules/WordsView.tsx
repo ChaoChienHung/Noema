@@ -1,8 +1,9 @@
 import { useMemo, useRef, useState } from 'react'
+import { useToday } from '../useToday.ts'
 import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { Lexeme, ReviewState, Sense } from '../../shared/model.ts'
-import { masteryOf, MAX_MASTERY_LEVEL, toDateString } from '../../shared/srs.ts'
+import { masteryOf, MAX_MASTERY_LEVEL } from '../../shared/srs.ts'
 import { senseCardState, type CardState } from '../../shared/cardState.ts'
 import { CARD_STATE_LABELS, dueOf, progressMap, senseKey } from '../cardStatus.ts'
 import { EnrichPanel } from '../components/EnrichPanel.tsx'
@@ -232,7 +233,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
   const m = useMessages(M)
   const { langs, systemLang } = settings
   const available = useMemo(() => contentLangs(graph.content), [graph])
-  const [today] = useState(() => toDateString(new Date()))
+  const today = useToday()
   const [query, setQuery] = useState('')
   const [stateFilter, setStateFilter] = useState<StateFilter>(initialState)
   const [tagFilter, setTagFilter] = useState<string[]>()

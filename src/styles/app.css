@@ -1013,6 +1013,21 @@ button.ghost-button.small {
   font-size: 0.75rem;
 }
 
+.offline-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-2);
+}
+
+.offline-badge {
+  align-self: flex-start;
+  margin-left: var(--space-3);
+  overflow: hidden;
+  font-size: 0.8rem;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
 .vault-path {
   padding-top: var(--space-3);
   overflow: hidden;
@@ -4447,6 +4462,11 @@ button.bookmark:hover {
     backdrop-filter: blur(10px);
   }
 
+  .offline-badge {
+    align-self: center;
+    margin-left: 0;
+  }
+
   .brand {
     min-height: 44px;
     padding: 0;
@@ -6722,6 +6742,8 @@ button.danger {
 .settings-modal-body {
   display: flex;
   flex-direction: column;
+  min-height: 0;
+  overflow-y: auto;
   gap: var(--space-4);
   padding: var(--space-5);
 }

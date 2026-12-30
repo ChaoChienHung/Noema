@@ -454,6 +454,26 @@ export const reviewLogEntrySchema = z.preprocess(
 )
 export type ReviewLogEntry = z.infer<typeof reviewLogEntrySchema>
 
+/** 離線同步的協定版本（docs/specs/offline-sync-spec.md）：送出或回應的格式不相容時加一 */
+export const SYNC_VERSION = 1
+
+/** 手機一次送出的待同步紀錄；重送時內容與 id 都不變，電腦靠 id 擋掉重複 */
+export const syncBatchSchema = z.object({
+  id: z.uuid(),
+  /** 離線新增的單字，每次新增一份交換格式檔（由 parseExchangeFile 驗證） */
+  words: z.array(z.unknown()),
+  /** 每個改過的項目：改之前（沒有進度是 null）與改之後 */
+  states: z.array(z.object({ before: reviewStateSchema.nullable(), after: reviewStateSchema })),
+  log: z.array(reviewLogEntrySchema),
+})
+export const syncRequestSchema = z.object({
+  version: z.number().int(),
+  /** 裝置上卡庫內容的指紋；和電腦相同時回應不附內容 */
+  contentHash: z.string().optional(),
+  batch: syncBatchSchema.optional(),
+})
+export type SyncBatch = z.infer<typeof syncBatchSchema>
+
 /** 實戰與題組練習模式（不進複習排程）：閱讀測驗、對話練習、翻譯練習 */
 export const PRACTICE_MODES = ['reading', 'dialogue', 'translation'] as const
 export type PracticeMode = (typeof PRACTICE_MODES)[number]

@@ -28,6 +28,7 @@
 | AI 模式（Prompt Bridge、Cloud API、Local LLM）、新增題目（手動與 AI 出題）、補充用法與例句、作答後的題目解析與類似題 | `server/ai.ts`、`shared/questionBridge.ts`、`shared/testedWords.ts`、`shared/enrichBridge.ts`、`shared/questionCoach.ts`、`src/modules/QuestionsView.tsx`、`src/components/EnrichPanel.tsx`、`src/components/QuestionCoach.tsx`、`src/components/QuestionSetRunner.tsx` | [specs/ai-provider-spec.md](specs/ai-provider-spec.md) 的〈AI 出題〉〈補充用法與例句〉〈題目解析與類似題〉 |
 | 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |
 | 畫面與樣式、介面語言（中文／英文） | `src/modules/`、`src/components/`、`src/styles/`、`shared/i18n.ts`、`src/i18n.ts`、`shared/issueText.ts` | [specs/ui-design-spec.md](specs/ui-design-spec.md)（tokens、版面、介面語言、複習互動）；驗收見 [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |
+| 手機離線使用與同步（下載、合併規則、重送） | `src/offline.ts`、`shared/offlineSync.ts`、`src/sw.js`、`src/components/OfflineSettings.tsx` | [specs/offline-sync-spec.md](specs/offline-sync-spec.md)（規則）、[tech/offline-sync.md](tech/offline-sync.md)（怎麼實作） |
 | 本機 API 安全（擋跨站寫入、DNS rebinding） | `server/localGuard.ts` | [tech/local-api-security.md](tech/local-api-security.md) |
 | 建置、測試與交付 | `tests/`、`package.json` | [tech/tech-stack.md](tech/tech-stack.md)、[rules/verification-rules.md](rules/verification-rules.md) |
 | 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |

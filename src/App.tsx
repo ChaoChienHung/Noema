@@ -7,6 +7,9 @@ import { REVIEW_ANCHORS, toDateString, type ReviewAnchor } from '../shared/srs.t
 import { api, ApiError, setApiLang, type VaultSnapshot } from './api.ts'
 import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
 import { useMessages } from './i18n.ts'
+import { useToday } from './useToday.ts'
+import { offline } from './offline.ts'
+import { OfflineAlert, OfflineBadge, OfflineSettings } from './components/OfflineSettings.tsx'
 import { UiLangProvider } from './components/UiLangProvider.tsx'
 import { THEMES, useSettings, type Settings, type Theme } from './settings.ts'
 import { activeLangs, contentLangs, defaultLang } from './langs.ts'
@@ -263,7 +266,7 @@ export function App() {
   const [actionsSlot, setActionsSlot] = useState<HTMLDivElement | null>(null)
   // 右邊的篩選欄：語言＋這一頁自己的篩選（頁面用 portal 放進 railSlot）
   const [railSlot, setRailSlot] = useState<HTMLDivElement | null>(null)
-  const [today] = useState(() => toDateString(new Date()))
+  const today = useToday()
   const content = snapshot?.content
   const graph = useMemo(() => content && new ContentGraph(content), [content])
   // 同時學好幾個語言：語言篩選（複習、卡庫、內容共用）與只能選一個語言時的預設
@@ -327,7 +330,7 @@ export function App() {
 
   useEffect(() => {
     let cancelled = false
-    api.loadVault().then(
+    api.loadVault(true).then(
       (s) => !cancelled && setSnapshot(s),
       (err) => !cancelled && setError(err instanceof ApiError ? err : new ApiError(String(err))),
     )
@@ -335,6 +338,31 @@ export function App() {
       cancelled = true
     }
   }, [])
+
+  // 離線的裝置：打開、回到前景、網路恢復時自動同步；同步帶回新資料就換上
+  useEffect(() => {
+    const sync = () => {
+      if (offline.enabled && document.visibilityState === 'visible') void offline.sync()
+    }
+    offline.onFresh = () => {
+      if (!offline.enabled) return
+      const turn = ++reloads.current.started
+      void offline.snapshot().then((fresh) => {
+        if (!fresh || turn < reloads.current.applied) return
+        reloads.current.applied = turn
+        setSnapshot({ ...fresh, progress: overlay(fresh.progress, writes.pending()) })
+        setError(undefined)
+      })
+    }
+    sync()
+    document.addEventListener('visibilitychange', sync)
+    window.addEventListener('online', sync)
+    return () => {
+      offline.onFresh = undefined
+      document.removeEventListener('visibilitychange', sync)
+      window.removeEventListener('online', sync)
+    }
+  }, [writes])
 
   const current = TABS.find((t) => t.id === tab) ?? m.quarantine
   /** 有右邊篩選欄的頁（卡庫自己有兩欄，語言篩選放在詞清單上面） */
@@ -396,6 +424,7 @@ export function App() {
           <span className="brand-dot" aria-hidden="true" />
           Noema
         </button>
+        <OfflineBadge />
         <nav className="side-nav" aria-label={m.mainNav}>
           {navItems('side-item', 18)}
           {quarantined > 0 && (
@@ -451,6 +480,7 @@ export function App() {
             <button onClick={() => { writes.skipFailed(); void reload() }}>{m.skipReview}</button>
           </section>
         )}
+        <OfflineAlert />
         {error && (
           <section className="panel error">
             <p>{error.message}</p>
@@ -764,6 +794,7 @@ function SettingsMenu({
                   ))}
                 </div>
               </div>
+              <OfflineSettings />
               {vaultPath && (
                 <p className="vault-path" title={vaultPath}>
                   Vault · {vaultPath}

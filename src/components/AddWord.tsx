@@ -327,8 +327,7 @@ export function AddWord({ graph, progress, settings, onCardLang, onChange, onOpe
       link(row.kind, row.target)
     }
     try {
-      await api.importContent(toExchangeFile(draft), { resolutions })
-      if (startNow) await api.setArchived({ itemType: 'sense', itemId: senseId }, false)
+      await api.addWord(toExchangeFile(draft), resolutions, startNow ? senseId : undefined)
       setMessage(
         m.added(form.trim(), existing ? existingSenses.length + 1 : undefined, startNow, placeholders),
       )

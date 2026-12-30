@@ -45,7 +45,7 @@ export class ReviewWrites {
     const next = (answer ? answer.next : reviewIfDue(previous, item, grade, now, anchor)) ?? previous!
     const linked = answer?.linked ?? []
     const guard = { at: now.toISOString(), previous: previous?.lastReviewedAt ?? null }
-    this.jobs.push({ next, linked, send: () => this.send(item.itemType, item.itemId, grade, anchor, guard) })
+    this.jobs.push({ next, linked, send: () => this.send(item.itemType, item.itemId, grade, anchor, guard, { ...next, linked }) })
     this.update([next, ...linked])
     this.status(this.jobs.length, this.failure)
     if (!this.failure) void this.drain()

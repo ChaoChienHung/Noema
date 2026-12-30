@@ -1,9 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
+import { useToday } from '../useToday.ts'
 import { reviewKey } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { ReviewState } from '../../shared/model.ts'
-import { GRADE_BUTTONS, GRADE_LABELS, MAX_MASTERY_LEVEL, masteryOf, review, toDateString, type Grade } from '../../shared/srs.ts'
+import { GRADE_BUTTONS, GRADE_LABELS, MAX_MASTERY_LEVEL, masteryOf, review, type Grade } from '../../shared/srs.ts'
 import { answerQuestion } from '../../shared/senseReview.ts'
 import { CORRECT_GRADE, WRONG_GRADE, questionExercise, symbolExercise } from '../../shared/exercise.ts'
 import type { SubmitReview } from '../reviewWrites.ts'
@@ -174,7 +175,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const [revealed, setRevealed] = useState(false)
   /** 從卡背點開的別張卡（書籤棧）；空的＝沒開 */
   const { trail: peek, setTrail: setPeek, addRequest } = usePeek(graph)
-  const [today] = useState(() => toDateString(new Date()))
+  const today = useToday()
   /** 評分後這張卡正在滑出去（動畫播完才換下一張） */
   const [leaving, setLeaving] = useState(false)
   const [busy, setBusy] = useState(false)

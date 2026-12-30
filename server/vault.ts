@@ -40,7 +40,7 @@ import {
   type SenseRelation,
   type Story,
 } from '../shared/model.ts'
-import { reviewKey } from '../shared/exchange.ts'
+import { reviewKey, type MergeRemap } from '../shared/exchange.ts'
 import { senseIdsOf } from '../shared/questionLinks.ts'
 import { adoptQuestionProgress, type AnswerSummary } from '../shared/senseReview.ts'
 import { adoptPlaceholders, unregisteredIds } from '../shared/placeholders.ts'
@@ -184,6 +184,12 @@ CREATE TABLE IF NOT EXISTS review_log (
   data_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_review_log_date ON review_log(date);
+
+CREATE TABLE IF NOT EXISTS sync_batches (
+  id TEXT PRIMARY KEY,
+  received_at TEXT NOT NULL,
+  remap_json TEXT NOT NULL
+);
 
 CREATE TABLE IF NOT EXISTS practice_sessions (
   id TEXT PRIMARY KEY,
@@ -821,14 +827,32 @@ export class Vault {
   }
 
   async appendReviewLog(entry: ReviewLogEntry): Promise<void> {
+    this.runTransaction((db) => this.insertReviewLog(db, entry))
+  }
+
+  private insertReviewLog(db: DatabaseSync, entry: ReviewLogEntry): void {
     const valid = reviewLogEntrySchema.parse(entry)
+    db.prepare('INSERT INTO review_log (date, item_type, item_id, data_json) VALUES (?, ?, ?, ?)').run(
+      valid.date,
+      valid.itemType,
+      valid.itemId,
+      JSON.stringify(valid),
+    )
+  }
+
+  /** 收過的同步批次當時的 id 對照；沒收過是 undefined */
+  async loadSyncBatch(id: string): Promise<MergeRemap | undefined> {
+    const row = this.ensureDb().prepare('SELECT remap_json FROM sync_batches WHERE id = ?').get(id) as { remap_json: string } | undefined
+    return row && (JSON.parse(row.remap_json) as MergeRemap)
+  }
+
+  /** 套用一批離線紀錄：內容、進度、複習紀錄與批次 id 在同一個交易裡寫入 */
+  async saveSyncBatch(id: string, change: { content?: ContentData; progress: ReviewState[]; log: ReviewLogEntry[]; remap: MergeRemap }): Promise<void> {
     this.runTransaction((db) => {
-      db.prepare('INSERT INTO review_log (date, item_type, item_id, data_json) VALUES (?, ?, ?, ?)').run(
-        valid.date,
-        valid.itemType,
-        valid.itemId,
-        JSON.stringify(valid),
-      )
+      if (change.content) this.writeContentInTx(db, change.content)
+      this.writeProgressInTx(db, change.progress)
+      for (const entry of change.log) this.insertReviewLog(db, entry)
+      db.prepare('INSERT INTO sync_batches (id, received_at, remap_json) VALUES (?, ?, ?)').run(id, new Date().toISOString(), JSON.stringify(change.remap))
     })
   }
 

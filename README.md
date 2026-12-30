@@ -90,7 +90,7 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 
 ### 用手機連回電腦（Tailscale）
 
-電腦要開著、不能睡眠，手機要有網路（還不支援離線）。Tailscale 把你自己的裝置連成私人網路，並提供 HTTPS 網址；外人連不到。
+電腦開著時手機才連得到；在手機上打開〈離線使用〉後，電腦關著也能複習和新增單字，下次連上自動同步（[規則](docs/specs/offline-sync-spec.md)）。Tailscale 把你自己的裝置連成私人網路，並提供 HTTPS 網址；外人連不到。
 
 第一次設定：
 
@@ -100,8 +100,9 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 4. 建置並啟動：`npm run build && npm start`。
 5. 讓 Tailscale 轉到本機的 5174：`tailscale serve --bg 5174`。設定會保留，重開機後不用再下一次；停用是 `tailscale serve reset`。
 6. 手機打開 `https://<機器>.<tailnet>.ts.net`。iPhone 用 Safari 的「分享 → 加入主畫面」，Android 用 Chrome 選單的「加到主畫面」，之後從圖示開就是全螢幕。
+7. 從主畫面的圖示打開 Noema，到「設定 → 離線使用」按「在這台裝置打開」。iPhone 一定要從主畫面打開再設定：Safari 分頁和主畫面的資料是分開的。
 
-之後只要電腦上的 Noema 開著就能用。注意：
+注意：
 
 - 給手機用的是建置好的版本（:5174），不是 Vite 開發伺服器：檔案少、有壓縮，改程式時也不會一直重新整理。`npm run dev` 時 5174 也會提供上次 build 的畫面，所以平常開發不用另外切換，改完要給手機用時再跑一次 `npm run build`。
 - 只用 `tailscale serve`，不要用 `tailscale funnel`：funnel 會公開到網際網路，而 Noema 沒有登入。你的 tailnet 裡其他裝置（包含你邀請的人）也能讀寫 Vault。

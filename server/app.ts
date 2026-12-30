@@ -2,6 +2,7 @@
  * 本機 API。前端只透過這些路由讀寫 Vault，不直接碰檔案。
  */
 import { adoptPlaceholder, unregisteredIds } from '../shared/placeholders.ts'
+import { createHash } from 'node:crypto'
 import { readFile } from 'node:fs/promises'
 import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
 import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../shared/helpBridge.ts'
@@ -24,7 +25,8 @@ import {
 } from '../shared/exchange.ts'
 import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, reviewIfDue, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema, type ContentData } from '../shared/model.ts'
+import { applyBatch } from '../shared/offlineSync.ts'
+import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema, SYNC_VERSION, syncRequestSchema, type ContentData } from '../shared/model.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
 import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
@@ -160,6 +162,7 @@ const SM = defineMessages({
     badPractice: '練習紀錄格式錯誤',
     noPractice: (id: string) => `找不到練習紀錄 ${id}`,
     staleReview: '此項目的進度已變更，請重新同步。',
+    syncVersion: '這台裝置的 Noema 版本和電腦不同，請重新整理。',
     noItem: (type: string, id: string) => `找不到 ${type} ${id}`,
     mergeMissing: '找不到要合併的詞',
     mergeSame: '不能和自己合併',
@@ -188,6 +191,7 @@ const SM = defineMessages({
     badPractice: 'Malformed practice session',
     noPractice: (id: string) => `Practice session not found: ${id}`,
     staleReview: 'This review has changed. Please resync.',
+    syncVersion: 'This device runs a different Noema version from the computer. Please reload.',
     noItem: (type: string, id: string) => `Not found: ${type} ${id}`,
     mergeMissing: 'Word to merge not found',
     mergeSame: "A word can't be merged with itself",
@@ -197,8 +201,8 @@ const SM = defineMessages({
     mergeSenseLexeme: 'Only meanings of the same word can be merged',
     listSep: ', ',
   },
-  id: { noAi: 'API LLM belum dikonfigurasi (NOEMA_AI_BASE_URL dan NOEMA_AI_MODEL di .env.local)', badRequest: 'Format permintaan salah', noPack: 'Paket konten tidak ditemukan', noSenses: (ids: string) => `Makna tidak ditemukan: ${ids}`, badQuestions: 'Validasi soal AI gagal', badReply: 'Validasi jawaban AI gagal', badCards: 'Validasi kartu AI gagal', notQuarantined: (path: string) => `Berkas tidak ada di Perlu diperbaiki: ${path}`, stillBroken: 'Berkas ini masih bermasalah', duplicateOf: (kind: string, key: string) => `Duplikat berkas lain: ${kind} ${key}`, duplicates: 'Isi berkas ini menduplikasi berkas lain', refCheck: 'Pemeriksaan rujukan gagal', noFinding: 'Saran tidak ditemukan', invalidFile: 'Validasi berkas gagal', noRelation: 'Hubungan tidak ditemukan', badPractice: 'Format sesi latihan salah', noPractice: (id: string) => `Sesi latihan tidak ditemukan: ${id}`, staleReview: 'Progres ulasan telah berubah. Sinkronkan ulang.', noItem: (type: string, id: string) => `Tidak ditemukan: ${type} ${id}`, mergeMissing: 'Kata yang akan digabung tidak ditemukan', mergeSame: 'Kata tidak dapat digabung dengan dirinya sendiri', mergeLang: 'Hanya kata dalam bahasa yang sama dapat digabung', mergeSenseMissing: 'Makna yang akan digabung tidak ditemukan', mergeSenseSame: 'Makna tidak dapat digabung dengan dirinya sendiri', mergeSenseLexeme: 'Hanya makna dari kata yang sama dapat digabung', listSep: ', ' },
-  ko: { noAi: 'LLM API가 설정되지 않았습니다 (.env.local의 NOEMA_AI_BASE_URL과 NOEMA_AI_MODEL)', badRequest: '잘못된 요청 형식', noPack: '콘텐츠 팩을 찾을 수 없습니다', noSenses: (ids: string) => `뜻을 찾을 수 없습니다: ${ids}`, badQuestions: 'AI 문제 검증에 실패했습니다', badReply: 'AI 응답 검증에 실패했습니다', badCards: 'AI 카드 검증에 실패했습니다', notQuarantined: (path: string) => `수정 필요 목록에서 파일을 찾을 수 없습니다: ${path}`, stillBroken: '이 파일에 아직 문제가 있습니다', duplicateOf: (kind: string, key: string) => `다른 파일과 중복: ${kind} ${key}`, duplicates: '이 파일의 내용이 다른 파일과 중복됩니다', refCheck: '참조 검사에 실패했습니다', noFinding: '제안을 찾을 수 없습니다', invalidFile: '파일 검증에 실패했습니다', noRelation: '관계를 찾을 수 없습니다', badPractice: '잘못된 연습 기록 형식', noPractice: (id: string) => `연습 기록을 찾을 수 없습니다: ${id}`, staleReview: '복습 진도가 변경되었습니다. 다시 동기화하세요.', noItem: (type: string, id: string) => `찾을 수 없음: ${type} ${id}`, mergeMissing: '병합할 단어를 찾을 수 없습니다', mergeSame: '단어를 자기 자신과 병합할 수 없습니다', mergeLang: '같은 언어의 단어만 병합할 수 있습니다', mergeSenseMissing: '병합할 뜻을 찾을 수 없습니다', mergeSenseSame: '뜻을 자기 자신과 병합할 수 없습니다', mergeSenseLexeme: '같은 단어의 뜻만 병합할 수 있습니다', listSep: ', ' },
+  id: { noAi: 'API LLM belum dikonfigurasi (NOEMA_AI_BASE_URL dan NOEMA_AI_MODEL di .env.local)', badRequest: 'Format permintaan salah', noPack: 'Paket konten tidak ditemukan', noSenses: (ids: string) => `Makna tidak ditemukan: ${ids}`, badQuestions: 'Validasi soal AI gagal', badReply: 'Validasi jawaban AI gagal', badCards: 'Validasi kartu AI gagal', notQuarantined: (path: string) => `Berkas tidak ada di Perlu diperbaiki: ${path}`, stillBroken: 'Berkas ini masih bermasalah', duplicateOf: (kind: string, key: string) => `Duplikat berkas lain: ${kind} ${key}`, duplicates: 'Isi berkas ini menduplikasi berkas lain', refCheck: 'Pemeriksaan rujukan gagal', noFinding: 'Saran tidak ditemukan', invalidFile: 'Validasi berkas gagal', noRelation: 'Hubungan tidak ditemukan', badPractice: 'Format sesi latihan salah', noPractice: (id: string) => `Sesi latihan tidak ditemukan: ${id}`, staleReview: 'Progres ulasan telah berubah. Sinkronkan ulang.', syncVersion: 'Versi Noema di perangkat ini berbeda dari komputer. Muat ulang.', noItem: (type: string, id: string) => `Tidak ditemukan: ${type} ${id}`, mergeMissing: 'Kata yang akan digabung tidak ditemukan', mergeSame: 'Kata tidak dapat digabung dengan dirinya sendiri', mergeLang: 'Hanya kata dalam bahasa yang sama dapat digabung', mergeSenseMissing: 'Makna yang akan digabung tidak ditemukan', mergeSenseSame: 'Makna tidak dapat digabung dengan dirinya sendiri', mergeSenseLexeme: 'Hanya makna dari kata yang sama dapat digabung', listSep: ', ' },
+  ko: { noAi: 'LLM API가 설정되지 않았습니다 (.env.local의 NOEMA_AI_BASE_URL과 NOEMA_AI_MODEL)', badRequest: '잘못된 요청 형식', noPack: '콘텐츠 팩을 찾을 수 없습니다', noSenses: (ids: string) => `뜻을 찾을 수 없습니다: ${ids}`, badQuestions: 'AI 문제 검증에 실패했습니다', badReply: 'AI 응답 검증에 실패했습니다', badCards: 'AI 카드 검증에 실패했습니다', notQuarantined: (path: string) => `수정 필요 목록에서 파일을 찾을 수 없습니다: ${path}`, stillBroken: '이 파일에 아직 문제가 있습니다', duplicateOf: (kind: string, key: string) => `다른 파일과 중복: ${kind} ${key}`, duplicates: '이 파일의 내용이 다른 파일과 중복됩니다', refCheck: '참조 검사에 실패했습니다', noFinding: '제안을 찾을 수 없습니다', invalidFile: '파일 검증에 실패했습니다', noRelation: '관계를 찾을 수 없습니다', badPractice: '잘못된 연습 기록 형식', noPractice: (id: string) => `연습 기록을 찾을 수 없습니다: ${id}`, staleReview: '복습 진도가 변경되었습니다. 다시 동기화하세요.', syncVersion: '이 기기의 Noema 버전이 컴퓨터와 다릅니다. 새로고침하세요.', noItem: (type: string, id: string) => `찾을 수 없음: ${type} ${id}`, mergeMissing: '병합할 단어를 찾을 수 없습니다', mergeSame: '단어를 자기 자신과 병합할 수 없습니다', mergeLang: '같은 언어의 단어만 병합할 수 있습니다', mergeSenseMissing: '병합할 뜻을 찾을 수 없습니다', mergeSenseSame: '뜻을 자기 자신과 병합할 수 없습니다', mergeSenseLexeme: '같은 단어의 뜻만 병합할 수 있습니다', listSep: ', ' },
 })
 
 const practiceSessionCreateSchema = z.object({
@@ -455,7 +459,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     return c.json({ ok: true, fill: parsed.fill, reply })
   })
 
-  app.get('/api/vault', async (c) => {
+  const loadSnapshot = async () => {
     const [content, quarantine, reviews, progress, practiceSessions, answers] = await Promise.all([
       vault.loadContent(),
       vault.loadQuarantine(),
@@ -464,7 +468,36 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       vault.loadPracticeSessions(),
       vault.loadAnswerSummaries(),
     ])
-    return c.json({ vaultPath: vault.root, content, quarantine, reviews, progress, practiceSessions, answers })
+    return { vaultPath: vault.root, content, quarantine, reviews, progress, practiceSessions, answers }
+  }
+  app.get('/api/vault', async (c) => c.json(await loadSnapshot()))
+
+  /** 離線裝置先用這個確認連得到電腦、協定相同 */
+  app.get('/api/sync', (c) => c.json({ version: SYNC_VERSION }))
+  /**
+   * 離線同步（docs/specs/offline-sync-spec.md）：套用裝置的一批紀錄，再回傳最新的快照。
+   * 收過的批次不再套用，只回傳當時的 id 對照與現在的快照。
+   */
+  app.post('/api/sync', async (c) => {
+    const raw: unknown = await c.req.json().catch(() => undefined)
+    // 先看版本：別的版本送來的格式可能本來就不同，要回「請更新」而不是「格式錯誤」
+    if (raw && typeof raw === 'object' && 'version' in raw && raw.version !== SYNC_VERSION) return c.json({ error: t(c).syncVersion }, 409)
+    const body = syncRequestSchema.safeParse(raw)
+    if (!body.success) return c.json({ error: t(c).badRequest, issues: body.error.issues.map((i) => ({ path: i.path.join('.'), message: i.message })) }, 400)
+    const { batch, contentHash } = body.data
+    return vault.exclusive(async () => {
+      let remap = batch && (await vault.loadSyncBatch(batch.id))
+      if (batch && !remap) {
+        const [content, progress, log] = await Promise.all([vault.loadContent(), vault.loadProgress(), vault.loadReviewLog()])
+        const result = applyBatch({ content, progress, log }, batch)
+        if (!result.ok) return c.json({ error: t(c).refCheck, issues: result.issues }, 400)
+        await vault.saveSyncBatch(batch.id, result)
+        remap = result.remap
+      }
+      const { content, ...rest } = await loadSnapshot()
+      const hash = createHash('sha256').update(JSON.stringify(content)).digest('hex')
+      return c.json({ ...rest, log: await vault.loadReviewLog(), remap, contentHash: hash, ...(hash === contentHash ? {} : { content }) })
+    })
   })
 
   app.get('/api/review-log', async (c) => c.json(await vault.loadReviewLog()))

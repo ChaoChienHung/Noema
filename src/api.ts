@@ -9,6 +9,7 @@ import type { SenseEnrichment } from '../shared/enrichBridge.ts'
 import type { AiCard, CardBatchRequest } from '../shared/cardBridge.ts'
 import type { PackSummary, PackView } from '../shared/packLibrary.ts'
 import type { MergeReport, Resolution, ValidationIssue } from '../shared/exchange.ts'
+import { SYNC_VERSION, type SyncBatch } from '../shared/model.ts'
 import type { ContentData, ExchangeFile, Note, NoteCreate, NoteUpdate, PracticeMode, PracticeSession, ProgressFile, QuarantinedFile, ReviewLogEntry, ReviewReport, ReviewState, SenseRelation } from '../shared/model.ts'
 import type { Grade, ReviewAnchor } from '../shared/srs.ts'
 import type { PracticeChange } from '../shared/practiceFeedback.ts'
@@ -16,6 +17,7 @@ import type { ExplainRequest, SimilarRequest } from '../shared/questionCoach.ts'
 import { defineMessages, messagesFor } from '../shared/i18n.ts'
 import { localizeIssues, localizeText } from '../shared/issueText.ts'
 import type { AnswerSummary } from '../shared/senseReview.ts'
+import { parseExchangeFile, type MergeRemap } from '../shared/exchange.ts'
 
 /** 只有 dryRun 有：和內建包原版不同的卡數（shared/packLibrary.ts 的 differsFromPack） */
 export interface PackChanged {
@@ -41,19 +43,68 @@ export function setApiLang(lang: string): void {
   apiLang = lang
 }
 
+/** 離線模組（src/offline.ts）；由 main.tsx 接上，api.ts 只靠這個介面，測試不必載入瀏覽器的部分 */
+export interface OfflineClient {
+  readonly enabled: boolean
+  getStatus(): { pending: number; message?: string }
+  sync(): Promise<boolean>
+  flush(): Promise<boolean>
+  snapshot(): Promise<VaultSnapshot | undefined>
+  reviewLog(): Promise<ReviewLogEntry[]>
+  review(item: Pick<ReviewState, 'itemType' | 'itemId'>, grade: Grade, at: string, after: ReviewState[]): Promise<void>
+  addWord(file: ContentData, startSenseId?: string): Promise<void>
+}
+let offline: OfflineClient | undefined
+export function connectOffline(client: OfflineClient): void {
+  offline = client
+}
+
+export type SyncReply = Omit<VaultSnapshot, 'content'> & { log: ReviewLogEntry[]; contentHash: string; content?: ContentData; remap?: MergeRemap }
+/** 只確認連不連得到；電腦睡著時 Tailscale 的連線會一直等，要自己放棄 */
+const PING_MS = 6_000
+const SYNC_MS = 120_000
+
+/** 給離線模組用：不丟錯誤，連不到時回傳 undefined */
+export const syncApi = {
+  hello: (): Promise<{ version: number } | undefined> =>
+    fetch('/api/sync', { signal: AbortSignal.timeout(PING_MS) })
+      .then((r) => (r.ok ? (r.json() as Promise<{ version: number }>) : undefined))
+      .catch(() => undefined),
+  push: async (contentHash: string | undefined, batch: SyncBatch | undefined): Promise<{ status: number; reply: SyncReply; error?: string; issues?: ValidationIssue[] } | undefined> => {
+    try {
+      const res = await fetch('/api/sync', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', 'X-Noema-Lang': apiLang },
+        body: JSON.stringify({ version: SYNC_VERSION, contentHash, batch }),
+        signal: AbortSignal.timeout(SYNC_MS),
+      })
+      // 電腦的 Noema 沒開時，回應會是 Tailscale 的錯誤頁，不是 JSON
+      const body = (await res.json()) as SyncReply & { error?: string; issues?: ValidationIssue[] }
+      return { status: res.status, reply: body, error: body.error && localizeText(body.error, apiLang), issues: body.issues && localizeIssues(body.issues, apiLang) }
+    } catch {
+      return undefined
+    }
+  },
+}
+
 const M = defineMessages({
-  'zh-Hant': { offline: '連不到本機伺服器，請確認 npm run dev 正在執行' },
-  en: { offline: 'Cannot reach the local server. Make sure npm run dev is running.' },
-  id: { offline: 'Tidak dapat terhubung ke server lokal. Pastikan npm run dev berjalan.' },
-  ko: { offline: '로컬 서버에 연결할 수 없습니다. npm run dev가 실행 중인지 확인하세요.' },
+  'zh-Hant': { offline: '連不到本機伺服器，請確認 npm run dev 正在執行', needsComputer: '這個功能要連到電腦才能用。複習和新增單字不受影響。' },
+  en: { offline: 'Cannot reach the local server. Make sure npm run dev is running.', needsComputer: 'This needs a connection to the computer. Reviewing and adding words still work.' },
+  id: { offline: 'Tidak dapat terhubung ke server lokal. Pastikan npm run dev berjalan.', needsComputer: 'Fitur ini memerlukan koneksi ke komputer. Ulasan dan penambahan kata tetap bisa digunakan.' },
+  ko: { offline: '로컬 서버에 연결할 수 없습니다. npm run dev가 실행 중인지 확인하세요.', needsComputer: '이 기능은 컴퓨터에 연결해야 합니다. 복습과 단어 추가는 계속 사용할 수 있습니다.' },
 })
 
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  // 直接改電腦的動作要接在離線紀錄之後，否則會改到還沒送過去的卡
+  if (offline?.enabled && init?.method && offline.getStatus().pending && !(await offline.flush())) {
+    throw new ApiError(messagesFor(M, apiLang).needsComputer)
+  }
   let res: Response
   try {
     res = await fetch(url, { ...init, headers: { ...init?.headers, 'X-Noema-Lang': apiLang } })
   } catch {
-    throw new ApiError(messagesFor(M, apiLang).offline)
+    const m = messagesFor(M, apiLang)
+    throw new ApiError(offline?.enabled ? m.needsComputer : m.offline)
   }
   const body = await res.json().catch(() => ({})) as { error?: string; issues?: ValidationIssue[]; report?: MergeReport; reply?: string }
   // 伺服器的錯誤訊息只寫中文一份；英文介面在這裡翻（shared/issueText.ts）
@@ -82,8 +133,18 @@ export interface VaultSnapshot {
 export type ReviewResult = ReviewState & { linked?: ReviewState[] }
 
 export const api = {
-  loadVault: () => request<VaultSnapshot>('/api/vault'),
-  loadReviewLog: () => request<ReviewLogEntry[]>('/api/review-log'),
+  /** 打開離線的裝置：先和電腦同步，連不到就用裝置上的。cached 不等同步（打開 App 時先顯示）。 */
+  loadVault: async (cached = false): Promise<VaultSnapshot> => {
+    if (!offline?.enabled) return request<VaultSnapshot>('/api/vault')
+    const stored = cached ? await offline.snapshot() : undefined
+    if (stored) return stored
+    await offline.sync()
+    const snapshot = await offline.snapshot()
+    if (!snapshot) throw new ApiError(offline.getStatus().message ?? messagesFor(M, apiLang).offline)
+    return snapshot
+  },
+  loadReviewLog: () => (offline?.enabled ? offline.reviewLog() : request<ReviewLogEntry[]>('/api/review-log')),
+
 
   /** 內建擴充包的清單與數量（對照目前的卡庫） */
   packs: () => request<PackSummary[]>('/api/packs'),
@@ -197,13 +258,31 @@ export const api = {
   /** 延伸練習（Mode B／C）：只回傳題目，作答後勾選要存的再走 importContent */
   aiSimilar: (body: SimilarRequest) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/similar', body),
 
-  review: (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor,
-    guard?: { at: string; previous: string | null }) =>
-    request<ReviewResult>('/api/review', {
+  /** 手動新增單字，並視需要直接開始複習；打開離線的裝置先存在裝置上 */
+  addWord: async (file: unknown, resolutions: Record<string, Resolution>, startSenseId?: string): Promise<void> => {
+    if (offline?.enabled) {
+      const parsed = parseExchangeFile(file)
+      if (!parsed.ok) throw new ApiError(parsed.issues[0].message, localizeIssues(parsed.issues, apiLang))
+      return offline.addWord(parsed.value, startSenseId)
+    }
+    await api.importContent(file, { resolutions })
+    if (startSenseId) await api.setArchived({ itemType: 'sense', itemId: startSenseId }, false)
+  },
+
+  /** expected 是畫面已經算好的結果；打開離線的裝置直接存它 */
+  review: async (itemType: ReviewState['itemType'], itemId: string, grade: Grade, anchor: ReviewAnchor,
+    guard?: { at: string; previous: string | null }, expected?: ReviewResult): Promise<ReviewResult> => {
+    if (offline?.enabled && guard && expected) {
+      const { linked = [], ...next } = expected
+      await offline.review({ itemType, itemId }, grade, guard.at, [next, ...linked])
+      return expected
+    }
+    return request<ReviewResult>('/api/review', {
       method: 'POST', headers: { 'Content-Type': 'application/json' },
       body: JSON.stringify({ itemType, itemId, grade, anchor, guard }),
       signal: guard ? AbortSignal.timeout(15000) : undefined,
-    }),
+    })
+  },
 
   savePracticeSession: (session: {
     mode: PracticeMode

@@ -1,4 +1,5 @@
 import { useMemo, useRef, useState } from 'react'
+import { useToday } from '../useToday.ts'
 import { createPortal } from 'react-dom'
 import { questionHint, questionSupportsSystemLang } from '../../shared/exercise.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
@@ -7,7 +8,7 @@ import { languageName } from '../../shared/languages.ts'
 import { EXCHANGE_VERSION, QUESTION_TYPES, type Question, type ReviewState } from '../../shared/model.ts'
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
-import { masteryOf, toDateString } from '../../shared/srs.ts'
+import { masteryOf } from '../../shared/srs.ts'
 import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, senseKey, type CardStatus } from '../cardStatus.ts'
 import { followsSense, type AnswerSummary } from '../../shared/senseReview.ts'
 import { reviewKey } from '../../shared/exchange.ts'
@@ -181,7 +182,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
   const typeLabels = useMessages(QUESTION_TYPE_LABELS)
   const { langs, systemLang } = settings
   const available = useMemo(() => contentLangs(graph.content), [graph])
-  const [today] = useState(() => toDateString(new Date()))
+  const today = useToday()
   const [query, setQuery] = useState('')
   const [typeFilter, setTypeFilter] = useState<TypeFilter>('all')
   const [tagFilter, setTagFilter] = useState<string[]>()
