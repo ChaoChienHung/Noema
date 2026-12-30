@@ -18,6 +18,11 @@
 
 ## Agent-friendly
 
+- [ ] P2 整理「用手機連到電腦」的各種方式，讓人一眼看出該用哪一種
+  - **Context:** 作者提出（2026-12-30）。現在有三種用法：同一個網路（`npm run dev:lan`）、Tailscale、離線使用；說明散在 `README.md` 與 `docs/guide/user-guide.md`，差別要讀完整段才看得出來。
+  - **Scope:** 先放一張比較表（什麼時候用、電腦要不要開著、需不需要 HTTPS、網址長什麼樣、誰連得到、能不能離線），再讓每種方式各自一節：第一次設定、平常怎麼用、連不上怎麼辦。完整步驟只留一份，其他文件用連結。Mentorion 也有前兩種，兩邊的章節名稱與順序一致，並寫清楚兩個 App 同時開時各用哪個網址。
+  - **Acceptance:** 只看比較表就能選出方式；同一組步驟不在兩份文件重複；範例只用 `<機器>.<tailnet>.ts.net` 這類代稱；`python3 tools/check_docs.py` 沒有問題。
+
 - [ ] P1 題庫（對標 Mentorion 的題庫管理）
   - **Context:** 作者提出（2026-12-16）。現在「內容」頁只能新增題目（手動、AI 出題的 Mode A Prompt Bridge／Mode B 雲端 API），加進去之後沒有地方集中看、找、改、刪。Mentorion 的 `QuestionBankManagerModal` 有題型 × 難度兩列複選篩選、文字搜尋、編輯、刪除與題目↔筆記連結。
   - **Scope:** 題庫頁：列出所有題目（選擇、填空、閱讀測驗），依題型、語言、連到的詞篩選並搜尋；編輯、刪除；AI 出題入口移進來（Mode A／B／C 共用 `shared/questionBridge.ts`）；和「題目與詞義的連結畫面」一起做（未連結題目區）。難度欄位要加進 schema 時先和作者確認。

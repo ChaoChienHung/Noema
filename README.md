@@ -97,10 +97,23 @@ npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 1. 電腦和手機都安裝 [Tailscale](https://tailscale.com/download)，登入同一個帳號。在 [管理頁的 DNS](https://login.tailscale.com/admin/dns) 啟用 MagicDNS 與 HTTPS Certificates。啟用 HTTPS 後，機器名稱與 tailnet 名稱會出現在公開的憑證紀錄裡（只有名稱，別人仍連不進來），不想公開真名就先改機器名稱。
 2. 在電腦查出自己的主機名稱（`<機器>.<tailnet>.ts.net`）：`tailscale status --json` 裡 `Self` 的 `DNSName`，或在 Tailscale App 裡看。
 3. 在 `.env.local` 加一行，只放行這一台：`NOEMA_ALLOWED_HOSTS=<機器>.<tailnet>.ts.net`。
-4. 建置並啟動：`npm run build && npm start`。
-5. 讓 Tailscale 轉到本機的 5174：`tailscale serve --bg 5174`。設定會保留，重開機後不用再下一次；停用是 `tailscale serve reset`。
+4. 建置並啟動：`npm run build && npm start`。Noema 已經在跑的話，先按 Ctrl+C 停掉再啟動，新的 `.env.local` 才會生效。
+5. 讓 Tailscale 轉到本機的 5174：`tailscale serve --bg 5174`，它會印出手機要開的網址。設定會保留，重開機後不用再下一次；停用是 `tailscale serve reset`。
 6. 手機打開 `https://<機器>.<tailnet>.ts.net`。iPhone 用 Safari 的「分享 → 加入主畫面」，Android 用 Chrome 選單的「加到主畫面」，之後從圖示開就是全螢幕。
 7. 從主畫面的圖示打開 Noema，到「設定 → 離線使用」按「在這台裝置打開」。iPhone 一定要從主畫面打開再設定：Safari 分頁和主畫面的資料是分開的。
+
+設定好之後，平常這樣用：
+
+1. 電腦：Tailscale 保持連線，跑 `npm start`（或 `npm run dev`），不要讓電腦睡眠。
+2. 手機：Tailscale 保持連線，從主畫面的圖示打開 Noema。
+3. 出門不帶電腦或電腦關著：打開過「離線使用」的手機照常複習，下次連上會自動同步。
+
+連不上時，依序檢查：
+
+1. `tailscale status`：電腦和手機都要在清單裡，而且不是 `offline`。
+2. `tailscale serve status`：要看到網址轉到 `http://127.0.0.1:5174`；沒有就重做第 5 步。
+3. 電腦上開 `http://localhost:5174`：打不開表示 Noema 沒在跑。
+4. 連 tailscale.com 都打不開：可能是目前的網路擋掉了，換一個網路試試（例如手機關掉 Wi-Fi 改用行動網路）。
 
 注意：
 
