@@ -1,5 +1,7 @@
 # agent 檢查卡片流程
 
+> 狀態：下面的檔案路徑是舊的 JSON Vault。Vault 改成 `noema.db` 之後，`lexemes/`、`review/` 不再讀取，目前也沒有讓 agent 寫入建議的入口。現在檢查或整理卡片請依 [card-content-quality.md](../agents/card-content-quality.md)；這份的〈檢查什麼〉仍適用。
+
 給外部 agent（例：Claude Code）檢查 Vault 裡的單字卡內容是否正確。agent **只寫回報、不改內容檔**；使用者在 App 的「待修正 → 檢查發現」逐筆套用或忽略。設計由來見 [vault-quarantine-design.md](../design/vault-quarantine-design.md)〈agent 檢查卡片〉，回報格式的唯一定義是 `shared/model.ts` 的 `reviewReportSchema`。
 
 ## 開始前
@@ -18,7 +20,7 @@
 - **定義**：`definition`（詞本身的語言）與 `definitionTranslations`（其他語言）是否符合這個詞的**這個意思**；系統語言的定義是否只是翻譯詞而不是定義（不算錯，但可以建議）。
 - **例句**：拼字、文法；是否真的用到這個意思；`translations` 是否對應原句。
 - **用法說明**（`note` 是原文、`noteTranslations` 是其他語言）：有沒有錯、是不是寫錯語言的欄位。
-- **關係**：同義其實只是相關、該是反義卻標成容易混淆（或相反）、翻譯不準、同一個意思被拆成兩張卡（用 `other` 回報，合併要人決定）。同義、反義、容易混淆只能同語言；跨語言的同義就是翻譯。
+- **關係**：先看有沒有掛到同一個詞的別的意思（最常見，標準見 [sense-modeling-guide.md](../guide/sense-modeling-guide.md)〈一張合格的卡〉）；再看同義其實只是相關、該是反義卻標成容易混淆（或相反）、翻譯不準、同一個意思被拆成兩張卡（用 `other` 回報，合併要人決定）。同義、反義、容易混淆只能同語言；跨語言的同義就是翻譯。
 - 沒問題的詞**不寫回報**。不確定的寫 `confidence: "low"`，不要硬改。
 
 ## 回報格式

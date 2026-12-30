@@ -138,7 +138,7 @@ export function selectSenses(content: ContentData, pack: PackList, kind: 'cards'
 }
 
 /** 難字要有比較簡單的字可以依靠 */
-const ANCHOR = '關係先寫比這個詞更簡單、更常見的詞（最好意思單純）；沒有真的同義或反義就不要硬寫。'
+const ANCHOR = '關係要先符合這張卡的定義；在這個前提下，先寫比這個詞更簡單、更常見的詞（最好意思單純）；沒有真的同義或反義就不要硬寫。'
 
 export function cardsPrompt(content: ContentData, pack: PackList, opts: SelectOptions & { notes?: string }): string {
   const senseIds = selectSenses(content, pack, 'cards', opts).map((w) => w.sense.id)

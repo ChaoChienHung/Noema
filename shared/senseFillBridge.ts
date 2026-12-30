@@ -9,7 +9,7 @@ import type { ValidationIssue } from './exchange.ts'
 import { definitionIn, pronunciationOf, type ContentGraph } from './graph.ts'
 import { languageName, PRONUNCIATION_STYLES } from './languages.ts'
 import { PARTS_OF_SPEECH, REGISTERS } from './model.ts'
-import { originalDefinitionRule } from './cardBridge.ts'
+import { originalDefinitionRule, senseQualityRules } from './cardBridge.ts'
 import { extractJson } from './questionBridge.ts'
 import { defineMessages, messagesFor, type UiLang } from './i18n.ts'
 import { normalizeForm } from './similarForms.ts'
@@ -226,6 +226,8 @@ export function buildSenseFillPrompt(graph: ContentGraph, req: SenseFillRequest,
     t.rulesHead,
     ...baseRules,
     ...extra.map((rule, i) => `${baseRules.length + i + 1}. ${rule}`),
+    '',
+    ...senseQualityRules(uiLang),
     ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),
     '',
     t.formatHead,

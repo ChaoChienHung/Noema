@@ -133,7 +133,7 @@ npm run -s noema -- relations --vault ../Noema-Vault --wordnet /path/to/wordnet/
 - `import` 接受 Noema 交換格式 JSON。預覽檢查 `report.conflicts` 和 `adoptedForms`（會改接關係的佔位詞）。同 ID 有衝突會拒絕整批寫入。
 - `enrich` 預設系統語言為繁中。從查詢結果取詞義 ID 作為 `SENSE_ID`，只給 ID 可取得填寫提示詞，提供定義可補缺，不會覆蓋已有定義。CLI 不會呼叫外部 AI。
 - `audit` 檢查缺 definition、缺句點、缺例句與疑似多義；`normalize` 預覽或寫入句點及內建字庫能可靠補上的欄位。`edit` 可直接修改單一 Sense card 的 definition、翻譯、例句、note、詞性、register、發音與搭配詞；`merge` 會在保留參照的情況下合併兩張同詞卡片。
-- `normalize --wordnet PATH` 可依 Princeton WordNet 3.1 的 gloss 補正式英文 definition；`relations --wordnet PATH` 可補內建字庫關係與單義英文詞的同義／反義關係。多義詞不會被自動猜測連接。
+- `normalize --wordnet PATH` 可依 Princeton WordNet 3.1 的 gloss 補正式英文 definition；`relations --wordnet PATH` 可補內建字庫關係與單義英文詞的同義／反義關係。多義詞不會被自動改寫、拆卡或猜測連接。
 
 ### 內容包工具
 

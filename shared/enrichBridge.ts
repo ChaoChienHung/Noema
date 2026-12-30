@@ -6,7 +6,7 @@
  * 預設只補缺的：已有的定義與用法說明不覆蓋，已有的例句保留，新例句接在後面。
  * overwrite（使用者打開「覆蓋原本內容」）：定義、詞性、語體、讀音、用法說明與例句整份重寫；關係仍然只加不刪。
  */
-import { originalDefinitionRule } from './cardBridge.ts'
+import { originalDefinitionRule, senseQualityRules } from './cardBridge.ts'
 import type { ValidationIssue } from './exchange.ts'
 import { definitionIn, noteIn, withDefinitionIn, withNoteIn, type ContentGraph, type WordSense } from './graph.ts'
 import { languageName, PRONUNCIATION_STYLES } from './languages.ts'
@@ -163,13 +163,12 @@ export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions
       .filter((n) => n.kind !== 'translation')
       .map((n) => `${t.rel[n.kind]} ${n.lexeme.form}`)
     if (related.length) parts.push(line(t.hasRelations, related.join(' / ')))
-    if (overwrite || !definition) {
-      const others = graph
-        .sensesOf(word.lexeme.id)
-        .filter((s) => s.id !== sid)
-        .flatMap((sense) => definitionIn({ lexeme: word.lexeme, sense }, opts.systemLang) ?? sense.definition ?? [])
-      if (others.length) parts.push(line(t.others, others.join(' / ')))
-    }
+    // 一律附上其他意思：只補例句或關係時沒列的話，LLM 會把別的意思的同義詞寫進來（2026-12-30）
+    const others = graph
+      .sensesOf(word.lexeme.id)
+      .filter((s) => s.id !== sid)
+      .flatMap((sense) => definitionIn({ lexeme: word.lexeme, sense }, opts.systemLang) ?? sense.definition ?? [])
+    if (others.length) parts.push(line(t.others, others.join(' / ')))
     return [parts.join('\n')]
   })
   const gaps = new Set(opts.senseIds.flatMap((sid) => { const word = graph.word(sid); return word ? requestedMeta(word, overwrite) : [] }))
@@ -205,6 +204,8 @@ export function buildEnrichPrompt(graph: ContentGraph, opts: EnrichPromptOptions
     ...rules,
     ...(gaps.size ? [t.metaRule(PARTS_OF_SPEECH.join(', '), REGISTERS.join(', '), gaps.has('pronunciation') ? PRONUNCIATION_STYLES[uiLang][opts.learnLang] : undefined)] : []),
     ...(opts.notes?.trim() ? [`${gaps.size ? 8 : 7}. ${opts.notes.trim()}`] : []),
+    '',
+    ...senseQualityRules(uiLang),
     '',
     t.formatHead,
     t.format,

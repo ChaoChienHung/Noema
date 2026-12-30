@@ -7,6 +7,7 @@ import { ContentGraph, definitionIn } from '../shared/graph.ts'
 import { isKnownLanguage } from '../shared/languages.ts'
 import { EXCHANGE_VERSION } from '../shared/model.ts'
 import { adoptPlaceholders } from '../shared/placeholders.ts'
+import { matchingSense } from '../shared/packLibrary.ts'
 import { buildSenseFillPrompt } from '../shared/senseFillBridge.ts'
 import { mergeSenses } from '../shared/mergeSenses.ts'
 import { readLibrary } from '../server/contentLibrary.ts'
@@ -49,6 +50,13 @@ function readWordNet(dir: string): WordNet {
     }
   }
   return result
+}
+
+/** 每個詞在 WordNet 有幾個意思（所有詞性合計） */
+function wordNetMeaningCounts(dir: string): Map<string, number> {
+  const counts = new Map<string, number>()
+  for (const [key, values] of readWordNet(dir)) { const form = key.split('|')[0]; counts.set(form, (counts.get(form) ?? 0) + values.length) }
+  return counts
 }
 
 function readWordNetExamples(dir: string): WordNetExamples {
@@ -161,10 +169,7 @@ async function run() {
       if (mine.length !== 1) continue
       const libGroup = librarySenses.get(libLexeme.id) ?? []; const ownGroup = ownSenses.get(mine[0].id) ?? []
       for (const libSense of libGroup) {
-        const exact = ownGroup.find((sense) => sense.id === libSense.id)
-        const sameDefinition = ownGroup.filter((sense) => sense.definition && libSense.definition && sense.definition.toLowerCase() === libSense.definition.toLowerCase())
-        const index = libGroup.indexOf(libSense)
-        const match = exact ?? (sameDefinition.length === 1 ? sameDefinition[0] : libGroup.length === ownGroup.length ? ownGroup[index] : undefined)
+        const match = matchingSense(libSense, libGroup, ownGroup)
         if (match) senseMap.set(libSense.id, match.id)
       }
     }
@@ -178,8 +183,8 @@ async function run() {
       next.relations.push(mapped); seen.add(key); added++
     }
     if (v.wordnet) {
-      const wn = readWordNetRelations(v.wordnet); const byForm = new Map<string, string[]>()
-      for (const lexeme of registered) { const senses = ownSenses.get(lexeme.id) ?? []; if (senses.length === 1 && lexeme.lang === 'en') byForm.set(lexeme.form.toLowerCase(), [...(byForm.get(lexeme.form.toLowerCase()) ?? []), senses[0].id]) }
+      const wn = readWordNetRelations(v.wordnet); const byForm = new Map<string, string[]>(); const meanings = wordNetMeaningCounts(v.wordnet)
+      for (const lexeme of registered) { const senses = ownSenses.get(lexeme.id) ?? []; if (senses.length === 1 && lexeme.lang === 'en' && meanings.get(lexeme.form.toLowerCase()) === 1) byForm.set(lexeme.form.toLowerCase(), [...(byForm.get(lexeme.form.toLowerCase()) ?? []), senses[0].id]) }
       const addWordNet = (pairs: [string, string][], type: 'synonym' | 'antonym') => { for (const [a, b] of pairs) for (const from of byForm.get(a) ?? []) for (const to of byForm.get(b) ?? []) { if (from === to) continue; const mapped = normalizeRelation({ from, to, type }); const key = JSON.stringify(mapped); if (seen.has(key)) continue; const fromLang = senseLexeme.get(next.senses.find((sense) => sense.id === mapped.from)?.lexemeId ?? '')?.lang; const toLang = senseLexeme.get(next.senses.find((sense) => sense.id === mapped.to)?.lexemeId ?? '')?.lang; if (type !== 'synonym' && fromLang !== toLang) continue; next.relations.push(mapped); seen.add(key); added++ } }
       addWordNet(wn.synonyms, 'synonym'); addWordNet(wn.antonyms, 'antonym')
     }
@@ -210,11 +215,11 @@ async function run() {
     const next: ContentData = structuredClone(data)
     const nextLex = new Map(next.lexemes.map((l) => [l.id, l]))
     const nextSense = new Map(next.senses.map((s) => [s.id, s]))
-    let changed = 0; let splitCount = 0; let wordnetCount = 0; const unresolved: string[] = []; const enriched: string[] = []; const createdSenses: Sense[] = []
+    let changed = 0; let wordnetCount = 0; const unresolved: string[] = []; const enriched: string[] = []
     for (const own of scopedSenses) {
       const lex = senseLexeme.get(own.lexemeId)!; const target = nextSense.get(own.id)!; const key = `${lex.lang}\u0000${lex.form.toLowerCase()}`; const libLex = libraryLexemes.get(key)
-      const ownGroup = byOwnLexeme.get(lex.id) ?? []; const ownIndex = ownGroup.findIndex((s) => s.id === own.id)
-      const libGroup = libLex ? (librarySenses.get(libLex.id) ?? []) : []; const lib = libGroup[ownIndex] ?? (libGroup.length === 1 ? libGroup[0] : undefined)
+      const ownGroup = byOwnLexeme.get(lex.id) ?? []
+      const libGroup = libLex ? (librarySenses.get(libLex.id) ?? []) : []; const lib = matchingSense(own, ownGroup, libGroup)
       if (lib) {
         const fields = ['definition', 'note', 'partOfSpeech', 'pronunciation', 'register', 'collocations', 'examples'] as const
         for (const field of fields) if ((target[field] === undefined || (Array.isArray(target[field]) && !target[field].length)) && lib[field] !== undefined) { (target as Record<string, unknown>)[field] = structuredClone(lib[field]); enriched.push(own.id); changed++ }
@@ -230,35 +235,21 @@ async function run() {
         const uniquePos = (['noun', 'verb', 'adjective', 'adverb'] as const).filter((pos) => wordnet.has(`${lex.form.toLowerCase()}|${pos}`))
         if (uniquePos.length === 1) { target.partOfSpeech = uniquePos[0]; changed++ }
       }
-      const beforeWordNet = target.definition
-      const splitParts = beforeWordNet?.split(/\s*;\s+|\s*\/\s*/).map((part) => part.trim()).filter(Boolean) ?? []
-      const shouldUseWordNet = Boolean(wordnetEntries.length && (!target.definition || (ownGroup.length <= wordnetEntries.length && (target.definition.trim().split(/\s+/).length < 12 || splitParts.length > 1))))
-      if (shouldUseWordNet) {
-        const pos = target.partOfSpeech as WordNetPos | undefined
-        const formal = (index: number) => formalWordNetGloss(wordnetEntries[index] ?? wordnetEntries[0], pos ?? 'adjective')
-        target.definition = formal(ownIndex); wordnetCount++; changed++
-        const translationParts = target.definitionTranslations?.['zh-Hant']?.split(/\s*；\s+|\s*;\s+|\s*、\s*/).map((part) => part.trim()).filter(Boolean) ?? []
-        if (splitParts.length > 1 && wordnetEntries.length > 1 && translationParts.length >= splitParts.length) {
-          for (let i = 1; i < Math.min(splitParts.length, wordnetEntries.length); i++) {
-            const suffix = `-split-${i}`
-            const newId = `${own.id.slice(0, Math.max(1, 128 - suffix.length))}${suffix}`
-            if (nextSense.has(newId) || createdSenses.some((s) => s.id === newId)) continue
-            createdSenses.push({ ...structuredClone(target), id: newId, definition: formal(ownIndex + i), examples: structuredClone(target.examples) })
-            splitCount++; changed++
-          }
-        }
+      // 只有一個意思、WordNet 也只有一個意思時才敢對；多義詞留給人（或 AI 補充）逐一判斷，不拆卡、不照順序填
+      const sameMeaning = ownGroup.length === 1 && wordnetEntries.length === 1
+      if (sameMeaning && (!target.definition || target.definition.trim().split(/\s+/).length < 12)) {
+        target.definition = formalWordNetGloss(wordnetEntries[0], (target.partOfSpeech as WordNetPos | undefined) ?? 'adjective'); wordnetCount++; changed++
       }
       if (target.definition) { const fixed = punctuate(target.definition, lex.lang); if (fixed !== target.definition) { target.definition = fixed; changed++ } }
       if (target.definitionTranslations) for (const [lang, text] of Object.entries(target.definitionTranslations)) { const fixed = punctuate(text, lang); if (fixed !== text) { target.definitionTranslations[lang] = fixed; changed++ } }
-      if (!target.examples.length && wordnetExamples && lex.lang === 'en') {
+      if (sameMeaning && !target.examples.length && wordnetExamples) {
         const exampleOptions = ['noun', 'verb', 'adjective', 'adverb'].flatMap((pos) => wordnetExamples.get(`${lex.form.toLowerCase()}|${pos}`) ?? [])
-        if (exampleOptions.length) { target.examples = [{ text: exampleOptions[ownIndex] ?? exampleOptions[0] }]; changed++ }
+        if (exampleOptions.length) { target.examples = [{ text: exampleOptions[0] }]; changed++ }
       }
       if (!target.definition) unresolved.push(own.id)
     }
-    if (createdSenses.length) next.senses.push(...createdSenses)
     if (v.write) await vault.saveContent(next)
-    return { root, dryRun: !v.write, changed, enriched: [...new Set(enriched)].length, wordnetDefinitions: wordnetCount, splitSenses: splitCount, unresolvedDefinitions: unresolved.length, unresolvedSample: unresolved.slice(0, 50) }
+    return { root, dryRun: !v.write, changed, enriched: [...new Set(enriched)].length, wordnetDefinitions: wordnetCount, unresolvedDefinitions: unresolved.length, unresolvedSample: unresolved.slice(0, 50) }
   }
   if (cmd === 'edit') {
     if (!arg || !v.write) throw Error('edit 必須指定 SENSE_ID 並加上 --write')

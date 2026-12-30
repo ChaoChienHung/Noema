@@ -90,6 +90,39 @@ export function originalDefinitionRule(cardLang: string, uiLang: UiLang): string
   return messagesFor(ORIGINAL_DEFINITION_RULE, uiLang).rule(languageName(cardLang), cardLang !== 'en')
 }
 
+/**
+ * 單字卡的品質要求，AI 新增單字、AI 填寫（senseFillBridge）與補充（enrichBridge）共用，只寫這一份。
+ * 來由：全庫檢查時最常見的錯是關係與例句掛到同一個詞的別的意思、定義只有翻譯詞、兩張卡意思重疊
+ * （作者決定，2026-12-30）。判斷原則見 docs/guide/sense-modeling-guide.md〈一張合格的卡〉。
+ */
+const SENSE_QUALITY = defineMessages({
+  'zh-Hant': {
+    head: '## 品質要求（每一張都要符合）',
+    rules: [
+      '- 定義正式、完整、詳細：像詞典的釋義，用書面語寫成完整的一句，並點明它和近義詞不同的地方（對象、方式、程度、目的或場合）。不要只寫一個翻譯詞或一串同義詞，也不要用這個詞本身來解釋自己。同時寫系統語言與原文定義時，兩個說的要是同一件事。',
+      '- 意思不重疊：同一個詞的每張卡都要是不同的意思，光看定義就分得出來。只是換句話說、語氣或場合不同，不算另一個意思。',
+      '- 例句、搭配詞、用法說明都要對應這張卡的定義：例句裡要用到這個詞，而且就是這個意思。',
+      '- 關係逐個對照這張卡的定義，不是看詞：同義詞要是這個意思的近義詞、詞性相同，反義詞要和這個意思相反，翻譯要是這個意思的對應詞。屬於這個詞其他意思的一律不寫（例：bunk 的「床鋪」可以寫 berth，不可以寫 nonsense；nonsense 屬於「胡說」那張卡）。',
+      '- 寫完後逐張檢查一次以上各點，不符合的改掉或拿掉再回傳。',
+    ],
+  },
+  en: {
+    head: '## Quality requirements (every card must meet all of them)',
+    rules: [
+      "- Formal, complete, detailed definitions: write one full sentence in a formal register, like a dictionary entry, and say what sets the meaning apart from near-synonyms (who or what, manner, degree, purpose or context). Never give just a translation or a list of synonyms, and don't define the word with itself. When you write both the learner's-language and the original definition, they must say the same thing.",
+      '- No overlapping meanings: each card of the same word must be a different meaning, clear from the definitions alone. A rewording, or a difference only in tone or setting, is not another meaning.',
+      "- Examples, collocations and usage notes must match this card's definition: the example uses the word, in exactly this meaning.",
+      "- Check every related word against this card's definition, not just the word: synonyms are close in this meaning and share its part of speech, antonyms are opposite to this meaning, translations are equivalents of this meaning. Never list words that belong to the word's other meanings (e.g. for bunk \"bed\", berth is right and nonsense is wrong; nonsense belongs on the \"foolish talk\" card).",
+      '- Before replying, check each card against these points and fix or remove whatever fails.',
+    ],
+  },
+})
+
+export function senseQualityRules(uiLang: UiLang): string[] {
+  const t = messagesFor(SENSE_QUALITY, uiLang)
+  return [t.head, ...t.rules]
+}
+
 /** Prompt 的文字：跟著介面語言（shared/i18n.ts）；規則與回傳格式兩種語言一樣 */
 const P = defineMessages({
   'zh-Hant': {
@@ -164,6 +197,8 @@ export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant
     '',
     t.rulesHead,
     ...t.rules(card, system, mono, mono ? '' : originalDefinitionRule(req.cardLang, uiLang), PARTS_OF_SPEECH.join(t.posSep), REGISTERS.join(t.posSep), req.systemLang, style),
+    '',
+    ...senseQualityRules(uiLang),
     ...(req.notes?.trim() ? ['', t.notesHead, req.notes.trim()] : []),
     '',
     t.formatHead,

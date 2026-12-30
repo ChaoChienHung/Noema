@@ -85,6 +85,19 @@ function fillBlanks(own: Sense, from: Sense): Sense {
 }
 
 /**
+ * 字庫的意思對應到 Vault 的哪個意思：ID 相同、定義完全相同（只有一個），或兩邊都只有一個意思。
+ * 不用「第幾個」猜：順序不同時會把別的意思的例句、說明與關係填進來（2026-12-30）。規則和 packBuilder 一樣。
+ */
+export function matchingSense(sense: Sense, group: readonly Sense[], others: readonly Sense[]): Sense | undefined {
+  const exact = others.find((o) => o.id === sense.id)
+  if (exact) return exact
+  const key = sense.definition?.trim().toLowerCase()
+  const same = key ? others.filter((o) => o.definition?.trim().toLowerCase() === key) : []
+  if (same.length === 1) return same[0]
+  return group.length === 1 && others.length === 1 ? others[0] : undefined
+}
+
+/**
  * 準備好字庫與使用者的內容，回傳可以組出任何一包的函式。
  * 字庫的一張卡對應到使用者的哪一張：
  * 1. ID 相同；2. 兩邊這個字都只有一個意思；3. 有好幾個意思時，定義完全相同的那個；都不是就沒有對應。

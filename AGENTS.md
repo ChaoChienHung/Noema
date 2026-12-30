@@ -61,6 +61,7 @@ npm run dev                           # 本機開發（API :5174 + Vite :5173）
 
 - **單一 schema**：所有資料型別與驗證規則只定義在 `shared/model.ts`（zod），前端、伺服器與測試共用。契約見 `docs/specs/data-model-spec.md`。
 - **詞義為核心的知識圖譜**：詞（Lexeme）有一到多個詞義（Sense），一個詞義就是一張單字卡；詞義之間用雙向、不遞移的關係連接（`synonym`、`antonym`、`contrast`），翻譯就是跨語言的 `synonym`，反義與容易混淆只能同語言。同義、翻譯、反義、推薦一律從圖推導（`shared/graph.ts`），不另外存。不再有語言無關的 Concept 層。畫面只顯示局部圖。
+- **每張卡的內容只屬於那一個意思**：同一個詞的詞義不重疊；定義正式、完整、詳細；例句、搭配詞、用法說明與關係都對照**這張卡的定義**，不是對照詞。不論手動、AI、內容包或工具都一樣，工具也不得用「第幾個意思」猜對應。標準見 `docs/guide/sense-modeling-guide.md`〈一張合格的卡〉；AI Prompt 共用 `shared/cardBridge.ts` 的 `senseQualityRules`，會寫卡片內容的新 Prompt 一律附上，並加進 `tests/senseQuality.test.ts`。
 - **單一寫入入口**：手動建立、AI 產生、Prompt Bridge 貼回與檔案匯入，全部經過 `shared/exchange.ts` 的驗證、合併與參照檢查，任何一步失敗都不寫入。
 - **Vault 是單一 SQLite 資料庫**：內容與進度存在 `<vault>/noema.db`（Node 22 內建 `node:sqlite`，WAL 模式、外鍵約束、交易原子寫入）；匯入／匯出仍維持 JSON 交換格式（`shared/exchange.ts`）。ID 只允許 `ID_PATTERN` 的字元。預設 `./vault/` 在 `.gitignore` 內，個人資料不得進 Noema 主 repo。契約見 `docs/specs/vault-spec.md`。
 - **內容與進度分離**：SRS 進度（Review State）存在 `progress/`，分開匯出；內容匯出檔不得含進度、設定或 API Key。使用者設定（系統語言、語言篩選）只存在瀏覽器。
