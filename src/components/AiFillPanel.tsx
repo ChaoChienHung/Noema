@@ -199,14 +199,14 @@ function FillPanel<T>({ intro, notesHint, replySample, buildPrompt, parse, callA
         {m.replace}
       </label>
       <div className="ai-actions">
-        <button type="button" className="primary" disabled={busy || !ai?.available} title={ai?.model} onClick={() => void fillWithApi()}>
+        <button type="button" className="primary llm-direct" disabled={busy || !ai?.available} title={ai?.model} onClick={() => void fillWithApi()}>
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
           {busy ? m.busy : m.useApi}
         </button>
         <button type="button" onClick={() => void copyPrompt(buildPrompt(notes))}>
           <Icon name="copy" size={15} /> {m.copyPrompt}
         </button>
-        {ai && !ai.available && <p className="muted small">{m.noApi}</p>}
+        {ai && !ai.available && <p className="muted small llm-direct">{m.noApi}</p>}
       </div>
       {prompt && (
         <div className="bridge">

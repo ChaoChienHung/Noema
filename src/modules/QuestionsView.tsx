@@ -439,7 +439,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
 
       <div className="ai-actions">
         <button
-          className="primary"
+          className="primary llm-direct"
           disabled={!ready || busy || !ai?.available}
           onClick={() => void generateWithApi()}
           title={ai?.available ? m.withModel(ai.model) : undefined}
@@ -452,11 +452,11 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
           <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
         {ai && !ai.available && (
-          <p className="muted small">
+          <p className="muted small llm-direct">
             {m.noApi(<code>.env.local</code>, <code>NOEMA_AI_BASE_URL</code>, <code>NOEMA_AI_MODEL</code>, <code>NOEMA_AI_API_KEY</code>)}
           </p>
         )}
-        {ai?.available && <p className="muted small">{m.api(ai.model)}</p>}
+        {ai?.available && <p className="muted small llm-direct">{m.api(ai.model)}</p>}
       </div>
 
       {prompt && (

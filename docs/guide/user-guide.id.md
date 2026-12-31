@@ -72,6 +72,8 @@ Kartu, ulasan, graf, soal, dan statistik dapat digunakan secara offline tanpa AI
 - **B — Cloud API**: endpoint kompatibel OpenAI; atur `NOEMA_AI_BASE_URL`, `NOEMA_AI_MODEL`, dan `NOEMA_AI_API_KEY` di `.env.local`.
 - **C — Local LLM**: client yang sama ke Ollama/LM Studio; atur base URL dan model, kunci dapat dihilangkan.
 
+Di ponsel hanya mode A (salin prompt) yang ditampilkan; mode B dan C tersedia di komputer.
+
 AI dapat mengisi bidang satu kartu dan hubungan yang diminta; membuat maksimal 20 kartu dari topik/daftar; melengkapi catatan dan contoh untuk maksimal 15 kartu tanpa menimpa catatan; membuat soal pilihan ganda atau isian; menjelaskan jawaban dan membuat latihan serupa; menilai percakapan/terjemahan; dan menjawab pertanyaan berdasarkan panduan ini. Hasil ditinjau sebelum disimpan. Soal dapat dipratinjau dan dicoba tanpa mencatat nilai; soal yang disimpan dapat diedit atau dihapus, dan penghapusan juga menghapus progresnya. Pada latihan serupa atau instan, jawab dan serahkan dahulu, lalu pilih soal yang ingin disimpan.
 
 ## 7. Vault, impor, ekspor, dan keamanan

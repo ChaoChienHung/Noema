@@ -109,6 +109,8 @@ Noema 與 Mentorion 共用同一套 **FSRS-5** 記憶模型：
 | **Mode B — Cloud API** | 由本機伺服器呼叫 OpenAI 相容端點（Gemini API、OpenRouter、Groq 等） | `.env.local` 的 `NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL`、`NOEMA_AI_API_KEY` |
 | **Mode C — Local LLM** | 與 Mode B 共用同一個 client，指向 Ollama / LM Studio 等本機端點（可省略 API Key） | `.env.local` 的 `NOEMA_AI_BASE_URL`、`NOEMA_AI_MODEL` |
 
+手機版只列出 Mode A（複製 Prompt）；Mode B、C 在電腦版使用。
+
 目前支援的 AI 功能：
 1. **AI 填寫單字卡**（編輯表單內）：替單一意思填寫詞性、語體、讀音、定義、用法說明、例句，以及翻譯、同義、反義、容易混淆（明確要求有的才寫、沒有留空不硬湊）；勾選後與詞義同一次匯入寫入。
 2. **AI 新增單字**（新增單字視窗內）：依主題或詞清單一次產生最多 20 張卡，在本機比對既有卡庫並預覽關係連法後寫入。

@@ -250,14 +250,14 @@ function CoachActions({ ai, busy, apiLabel, onApi, onCopy, disabled }: { ai?: Ai
   const b = useMessages(BRIDGE)
   return (
     <div className="ai-actions">
-      <button type="button" className="primary" disabled={disabled || busy || !ai?.available} onClick={onApi} title={ai?.available ? m.withModel(ai.model) : undefined}>
+      <button type="button" className="primary llm-direct" disabled={disabled || busy || !ai?.available} onClick={onApi} title={ai?.available ? m.withModel(ai.model) : undefined}>
         <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
         {busy ? m.working : apiLabel}
       </button>
       <button type="button" disabled={disabled} onClick={onCopy}>
         <Icon name="copy" size={15} /> {b.copyPrompt}
       </button>
-      {ai && !ai.available && <p className="muted small">{b.noApi}</p>}
+      {ai && !ai.available && <p className="muted small llm-direct">{b.noApi}</p>}
     </div>
   )
 }

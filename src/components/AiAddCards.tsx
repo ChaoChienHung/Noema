@@ -317,7 +317,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
       </label>
 
       <div className="ai-actions">
-        <button className="primary" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
+        <button className="primary llm-direct" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
           {busy ? b.busy : m.useApi}
         </button>
@@ -325,7 +325,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
         <button onClick={() => void copyPrompt(buildCardPrompt({ ...request, count: Math.min(Math.max(Math.round(count) || 10, 1), CARD_BATCH_LIMIT) }, uiLang))}>
           <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
-        {ai && !ai.available && <p className="muted small">{b.noApi}</p>}
+        {ai && !ai.available && <p className="muted small llm-direct">{b.noApi}</p>}
         <p className="muted small">{m.private}</p>
       </div>
 

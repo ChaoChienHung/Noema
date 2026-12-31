@@ -16,7 +16,7 @@ const M = defineMessages({
     tabAi: 'AI 協助',
     loading: '載入使用手冊…',
     aiTitle: 'AI 規則協助',
-    aiIntro: '會將整份使用手冊連同你的問題一起送出；支援 LLM API（雲端／本機），或免金鑰一鍵複製 Prompt 貼到外部 LLM。',
+    aiIntro: '會將整份使用手冊連同你的問題一起交給 AI 回答。',
     quickQuestions: [
       '「鎖定」「封存」「複習中」有什麼差別？',
       '手動調整熟練度 Lv.0–Lv.6 會怎麼改到期日？',
@@ -40,7 +40,7 @@ const M = defineMessages({
     tabAi: 'AI Help',
     loading: 'Loading user guide…',
     aiTitle: 'AI Guide Assistant',
-    aiIntro: 'Sends the full user guide with your question via Cloud / Local LLM API, or copies a zero-key prompt for any external LLM.',
+    aiIntro: 'Gives the full user guide and your question to an AI.',
     quickQuestions: [
       'What is the difference between Locked, Archived, and Reviewing?',
       'How do manual mastery levels Lv.0–Lv.6 set due dates?',
@@ -57,8 +57,8 @@ const M = defineMessages({
     promptTitle: 'Full guide + question prompt',
     answerTitle: 'AI Answer',
   },
-  id: { title: 'Panduan Pengguna & Bantuan AI', close: 'Tutup', tabDoc: 'Panduan', tabAi: 'Bantuan AI', loading: 'Memuat panduan pengguna…', aiTitle: 'Asisten Panduan AI', aiIntro: 'Kirim seluruh panduan dan pertanyaan melalui API LLM, atau salin prompt untuk LLM eksternal.', quickQuestions: ['Apa perbedaan antara Terkunci, Diarsipkan, dan Sedang diulas?', 'Bagaimana tingkat penguasaan Lv.0–Lv.6 menentukan tanggal ulasan?', 'Mengapa terjemahan kata sifat Mandarin tidak memakai 「的」?'], placeholder: 'Tanyakan aturan atau cara menggunakan Noema (⌘ / Ctrl + Enter)…', askApi: 'Tanya melalui API LLM', asking: 'Memproses…', copyPrompt: 'Salin prompt', copyAgain: 'Salin lagi', noApi: 'API LLM belum dikonfigurasi; gunakan “Salin prompt”.', copied: 'Prompt panduan dan pertanyaan telah disalin.', noClipboard: 'Papan klip tidak tersedia; pilih dan salin prompt di bawah.', promptTitle: 'Panduan lengkap + prompt pertanyaan', answerTitle: 'Jawaban AI' },
-  ko: { title: '사용 설명서 및 AI 도움말', close: '닫기', tabDoc: '설명서', tabAi: 'AI 도움말', loading: '사용 설명서를 불러오는 중…', aiTitle: 'AI 설명서 도우미', aiIntro: '전체 설명서와 질문을 LLM API로 보내거나 외부 LLM용 프롬프트를 복사합니다.', quickQuestions: ['잠김, 보관됨, 복습 중의 차이는 무엇인가요?', '숙련도 Lv.0–Lv.6을 수동으로 바꾸면 복습일이 어떻게 바뀌나요?', '중국어 형용사 번역에 「的」을 쓰지 않는 이유는 무엇인가요?'], placeholder: 'Noema 사용법이나 규칙을 질문하세요 (⌘ / Ctrl + Enter)…', askApi: 'LLM API에 질문', asking: '생각 중…', copyPrompt: '프롬프트 복사', copyAgain: '다시 복사', noApi: 'LLM API가 설정되지 않았습니다. 프롬프트 복사를 사용하세요.', copied: '전체 설명서와 질문 프롬프트를 복사했습니다.', noClipboard: '클립보드에 접근할 수 없습니다. 아래 프롬프트를 선택해 복사하세요.', promptTitle: '전체 설명서와 질문 프롬프트', answerTitle: 'AI 답변' },
+  id: { title: 'Panduan Pengguna & Bantuan AI', close: 'Tutup', tabDoc: 'Panduan', tabAi: 'Bantuan AI', loading: 'Memuat panduan pengguna…', aiTitle: 'Asisten Panduan AI', aiIntro: 'Memberikan seluruh panduan dan pertanyaan Anda kepada AI.', quickQuestions: ['Apa perbedaan antara Terkunci, Diarsipkan, dan Sedang diulas?', 'Bagaimana tingkat penguasaan Lv.0–Lv.6 menentukan tanggal ulasan?', 'Mengapa terjemahan kata sifat Mandarin tidak memakai 「的」?'], placeholder: 'Tanyakan aturan atau cara menggunakan Noema (⌘ / Ctrl + Enter)…', askApi: 'Tanya melalui API LLM', asking: 'Memproses…', copyPrompt: 'Salin prompt', copyAgain: 'Salin lagi', noApi: 'API LLM belum dikonfigurasi; gunakan “Salin prompt”.', copied: 'Prompt panduan dan pertanyaan telah disalin.', noClipboard: 'Papan klip tidak tersedia; pilih dan salin prompt di bawah.', promptTitle: 'Panduan lengkap + prompt pertanyaan', answerTitle: 'Jawaban AI' },
+  ko: { title: '사용 설명서 및 AI 도움말', close: '닫기', tabDoc: '설명서', tabAi: 'AI 도움말', loading: '사용 설명서를 불러오는 중…', aiTitle: 'AI 설명서 도우미', aiIntro: '전체 설명서와 질문을 AI에게 전달합니다.', quickQuestions: ['잠김, 보관됨, 복습 중의 차이는 무엇인가요?', '숙련도 Lv.0–Lv.6을 수동으로 바꾸면 복습일이 어떻게 바뀌나요?', '중국어 형용사 번역에 「的」을 쓰지 않는 이유는 무엇인가요?'], placeholder: 'Noema 사용법이나 규칙을 질문하세요 (⌘ / Ctrl + Enter)…', askApi: 'LLM API에 질문', asking: '생각 중…', copyPrompt: '프롬프트 복사', copyAgain: '다시 복사', noApi: 'LLM API가 설정되지 않았습니다. 프롬프트 복사를 사용하세요.', copied: '전체 설명서와 질문 프롬프트를 복사했습니다.', noClipboard: '클립보드에 접근할 수 없습니다. 아래 프롬프트를 선택해 복사하세요.', promptTitle: '전체 설명서와 질문 프롬프트', answerTitle: 'AI 답변' },
 })
 
 interface Props {
@@ -225,7 +225,7 @@ export function HelpModal({ open, onClose }: Props) {
             <div className="ai-actions">
               <button
                 type="button"
-                className="primary"
+                className="primary llm-direct"
                 disabled={!trimmed || asking || !ai?.available}
                 title={ai?.model}
                 onClick={() => void askWithApi()}
@@ -237,7 +237,7 @@ export function HelpModal({ open, onClose }: Props) {
                 <Icon name="copy" size={15} /> {m.copyPrompt}
               </button>
             </div>
-            {ai && !ai.available && <p className="muted small">{m.noApi}</p>}
+            {ai && !ai.available && <p className="muted small llm-direct">{m.noApi}</p>}
 
             {status && (
               <p className="muted small" role="status">

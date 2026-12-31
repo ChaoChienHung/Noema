@@ -271,6 +271,10 @@
   - PGlite（WebAssembly 版 Postgres）、瀏覽器的 IndexedDB：可以在瀏覽器或 PWA 裡跑，但效能與工具比 SQLite 少。
   - 待定：跨裝置同步怎麼做（SQLite 檔不適合 Git 合併；可以像 Anki 匯出／匯入，或另外做同步）。
 - Mode C：本地 LLM（Ollama / LM Studio）。小模型的印尼文能力還不夠，先擱置。
+- **第四軌：接使用者自己開好的 session**（作者 2026-12-31：現階段不需要，先擱置）：使用者先開一個 Claude Code session，Noema 把 Prompt 送進去，再把 session 交回的 JSON 照其他三軌的規則解析、預覽、寫入。Noema 不自己開 session，也不碰使用者的登入。
+  - 可行做法：Claude Code 的 [Channels](https://code.claude.com/docs/en/channels)（本機程式送訊息進開著的 session，session 用工具回傳）。手機可以經 Tailscale 由電腦轉送，但電腦與 session 都要開著。只查過文件，沒有試做。
+  - 擱置原因：Channels 還是預覽版；自製的連接程式不在核准名單，啟動要加 `--dangerously-load-development-channels`；只支援 Claude Code；條款沒有明講這種用法。「複製 Prompt」目前夠用。
+  - 重新考慮的時機：Channels 正式推出，且自製連接程式不必加開發者參數。動工前重看[使用條款](https://code.claude.com/docs/en/legal-and-compliance)；先只接「AI 新增單字」，預設關閉，session 只能用 Noema 的回傳工具。
 - 每個動態模組可個別指定 A/B/C 模式。
 - HTTP 429 或本地 LLM 連不上時，自動提示改用 Prompt Bridge。
 - 進階造句、對話練習、故事/對話產生的 App 內版本。

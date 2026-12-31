@@ -499,7 +499,7 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
           </label>
 
           <div className="ai-actions">
-            <button className="primary" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
+            <button className="primary llm-direct" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
               <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
               {busy ? b.busy : overwrite ? m.rewriteApi : m.useApi}
             </button>
@@ -512,7 +512,7 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
               <Icon name="copy" size={15} /> {b.copyPrompt}
             </button>
             {tooMany && <p className="muted small">{m.tooMany(ENRICH_BATCH_LIMIT)}</p>}
-            {ai && !ai.available && <p className="muted small">{b.noApi}</p>}
+            {ai && !ai.available && <p className="muted small llm-direct">{b.noApi}</p>}
           </div>
 
           {prompt && (

@@ -9807,3 +9807,16 @@ body {
     transform: rotate(-90deg);
   }
 }
+
+/* 手機不列直接呼叫的 LLM API（雲端／本機）：難設定、用不到；元件照樣在，桌面不變。複製 Prompt 成為主要按鈕。 */
+@media (max-width: 760px) {
+  .llm-direct {
+    display: none;
+  }
+
+  button.llm-direct + button {
+    border-color: transparent;
+    background: var(--accent);
+    color: var(--accent-contrast);
+  }
+}
