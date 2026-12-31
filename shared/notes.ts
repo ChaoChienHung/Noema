@@ -12,3 +12,12 @@ export function markdownPreview(source: string, maxLen = 120): string {
     .trim()
   return plain.length > maxLen ? `${plain.slice(0, maxLen).trimEnd()}…` : plain
 }
+
+/** 沒填標題時，用內容第一行有字的那行當標題 */
+export function titleFromContent(content: string): string {
+  for (const line of content.split('\n')) {
+    const text = line.trim().startsWith('```') ? '' : markdownPreview(line, 60)
+    if (/[\p{L}\p{N}]/u.test(text)) return text
+  }
+  return content.trim().slice(0, 60)
+}

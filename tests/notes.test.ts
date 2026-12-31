@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
 import type { Note } from '../shared/model.ts'
-import { markdownPreview } from '../shared/notes.ts'
+import { markdownPreview, titleFromContent } from '../shared/notes.ts'
 
 let dir: string
 let vault: Vault
@@ -73,5 +73,14 @@ describe('筆記摘要預覽', () => {
   it('去掉 Markdown 符號產出乾淨單行預覽並截斷超長文字', () => {
     expect(markdownPreview('## 標題\n- **粗體** [連結](https://a.com)\n`code`')).toBe('標題 粗體 連結 code')
     expect(markdownPreview('a'.repeat(150), 20)).toBe(`${'a'.repeat(20)}…`)
+  })
+})
+
+describe('沒填標題', () => {
+  it('用內容第一行有字的當標題，去掉 Markdown 符號', () => {
+    expect(titleFromContent('\n---\n## 易混詞 **整理**\n內文')).toBe('易混詞 整理')
+    expect(titleFromContent('```js\ncode()\n```')).toBe('code()')
+    expect(titleFromContent('  \n ')).toBe('')
+    expect(titleFromContent('字'.repeat(300)).length).toBeLessThanOrEqual(61)
   })
 })

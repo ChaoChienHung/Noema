@@ -1,12 +1,13 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { defineMessages } from '../../shared/i18n.ts'
 import type { Note } from '../../shared/model.ts'
-import { markdownPreview } from '../../shared/notes.ts'
+import { markdownPreview, titleFromContent } from '../../shared/notes.ts'
 import { api, ApiError } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { MarkdownView } from '../components/MarkdownView.tsx'
 import { useMessages } from '../i18n.ts'
+import { usePhone } from '../phone.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -24,7 +25,7 @@ const M = defineMessages({
     emptyDesc: '記錄文法整理、易混詞心得、閱讀感想或每週學習複盤，支援 Markdown。',
     createFirst: '建立第一篇筆記',
     backToList: '返回清單',
-    titlePlaceholder: '筆記標題（例：印尼文詞綴整理）',
+    titlePlaceholder: '標題（可以不填）',
     titleAria: '筆記標題',
     contentPlaceholder: '支援 Markdown，例如：\n## 重點整理\n- **重點詞彙**與例句\n- [ ] 待查文法',
     contentAria: '筆記內容（Markdown）',
@@ -38,7 +39,7 @@ const M = defineMessages({
     edit: '編輯',
     save: '儲存',
     saving: '儲存中…',
-    titleRequired: '請輸入筆記標題。',
+    needsText: '先寫一點內容再儲存。',
     created: '已建立筆記。',
     saved: '已儲存。',
     pinnedMsg: '已置頂。',
@@ -64,7 +65,7 @@ const M = defineMessages({
     emptyDesc: 'Keep grammar summaries, nuance notes, reading reflections, or weekly reviews in Markdown.',
     createFirst: 'Create first note',
     backToList: 'Back to list',
-    titlePlaceholder: 'Note title (e.g. Indonesian affixes)',
+    titlePlaceholder: 'Title (optional)',
     titleAria: 'Note title',
     contentPlaceholder: 'Write in Markdown, e.g.\n## Key points\n- **Core nuance** and examples\n- [ ] Follow-up check',
     contentAria: 'Note content (Markdown)',
@@ -78,7 +79,7 @@ const M = defineMessages({
     edit: 'Edit',
     save: 'Save',
     saving: 'Saving…',
-    titleRequired: 'Please enter a note title.',
+    needsText: 'Write something before saving.',
     created: 'Note created.',
     saved: 'Note saved.',
     pinnedMsg: 'Note pinned.',
@@ -89,8 +90,8 @@ const M = defineMessages({
     unsavedDraft: 'Unsaved draft',
     shortcutHint: 'Markdown supported · Ctrl/Cmd + S to save',
   },
-  id: { newNote: 'Catatan baru', searchPlaceholder: 'Cari catatan…', searchAria: 'Cari catatan', loading: 'Memuat catatan…', loadError: 'Tidak dapat memuat catatan.', emptyList: 'Belum ada catatan. Buat catatan pertama Anda.', noMatches: 'Tidak ada catatan yang cocok.', pinned: 'Disematkan', allNotes: 'Catatan', noPreview: 'Belum ada isi', emptyTitle: 'Tulis catatan belajar pertama Anda', emptyDesc: 'Simpan rangkuman tata bahasa, nuansa, bacaan, atau tinjauan mingguan dalam Markdown.', createFirst: 'Buat catatan pertama', backToList: 'Kembali ke daftar', titlePlaceholder: 'Judul catatan', titleAria: 'Judul catatan', contentPlaceholder: 'Tulis dalam Markdown', contentAria: 'Isi catatan (Markdown)', emptyContent: 'Catatan ini kosong. Klik Edit untuk menulis.', pin: 'Sematkan catatan', unpin: 'Lepas sematan', del: 'Hapus catatan', confirmDelete: (title: string) => `Hapus “${title}” secara permanen?`, confirmDeleteBtn: 'Hapus', cancel: 'Batal', edit: 'Edit', save: 'Simpan', saving: 'Menyimpan…', titleRequired: 'Masukkan judul catatan.', created: 'Catatan dibuat.', saved: 'Tersimpan.', pinnedMsg: 'Disematkan.', unpinnedMsg: 'Sematan dilepas.', saveError: 'Tidak dapat menyimpan.', deleteError: 'Tidak dapat menghapus.', updatedAt: (date: string) => `Diperbarui ${date}`, unsavedDraft: 'Draf belum disimpan', shortcutHint: 'Mendukung Markdown · Ctrl/Cmd + S untuk menyimpan' },
-  ko: { newNote: '새 메모', searchPlaceholder: '메모 검색…', searchAria: '메모 검색', loading: '메모 불러오는 중…', loadError: '메모를 불러올 수 없습니다.', emptyList: '아직 메모가 없습니다. 첫 메모를 만들어 보세요.', noMatches: '일치하는 메모가 없습니다.', pinned: '고정됨', allNotes: '메모', noPreview: '내용 없음', emptyTitle: '첫 학습 메모를 작성하세요', emptyDesc: '문법, 어감, 독서 감상과 학습 회고를 Markdown으로 기록하세요.', createFirst: '첫 메모 만들기', backToList: '목록으로', titlePlaceholder: '메모 제목', titleAria: '메모 제목', contentPlaceholder: 'Markdown으로 작성하세요', contentAria: '메모 내용 (Markdown)', emptyContent: '빈 메모입니다. 편집을 눌러 작성하세요.', pin: '메모 고정', unpin: '고정 해제', del: '메모 삭제', confirmDelete: (title: string) => `“${title}”을(를) 영구 삭제하시겠습니까?`, confirmDeleteBtn: '삭제', cancel: '취소', edit: '편집', save: '저장', saving: '저장 중…', titleRequired: '메모 제목을 입력하세요.', created: '메모를 만들었습니다.', saved: '저장했습니다.', pinnedMsg: '고정했습니다.', unpinnedMsg: '고정을 해제했습니다.', saveError: '저장하지 못했습니다.', deleteError: '삭제하지 못했습니다.', updatedAt: (date: string) => `업데이트 ${date}`, unsavedDraft: '저장하지 않은 초안', shortcutHint: 'Markdown 지원 · Ctrl/Cmd + S 저장' },
+  id: { newNote: 'Catatan baru', searchPlaceholder: 'Cari catatan…', searchAria: 'Cari catatan', loading: 'Memuat catatan…', loadError: 'Tidak dapat memuat catatan.', emptyList: 'Belum ada catatan. Buat catatan pertama Anda.', noMatches: 'Tidak ada catatan yang cocok.', pinned: 'Disematkan', allNotes: 'Catatan', noPreview: 'Belum ada isi', emptyTitle: 'Tulis catatan belajar pertama Anda', emptyDesc: 'Simpan rangkuman tata bahasa, nuansa, bacaan, atau tinjauan mingguan dalam Markdown.', createFirst: 'Buat catatan pertama', backToList: 'Kembali ke daftar', titlePlaceholder: 'Judul (opsional)', titleAria: 'Judul catatan', contentPlaceholder: 'Tulis dalam Markdown', contentAria: 'Isi catatan (Markdown)', emptyContent: 'Catatan ini kosong. Klik Edit untuk menulis.', pin: 'Sematkan catatan', unpin: 'Lepas sematan', del: 'Hapus catatan', confirmDelete: (title: string) => `Hapus “${title}” secara permanen?`, confirmDeleteBtn: 'Hapus', cancel: 'Batal', edit: 'Edit', save: 'Simpan', saving: 'Menyimpan…', needsText: 'Tulis sesuatu sebelum menyimpan.', created: 'Catatan dibuat.', saved: 'Tersimpan.', pinnedMsg: 'Disematkan.', unpinnedMsg: 'Sematan dilepas.', saveError: 'Tidak dapat menyimpan.', deleteError: 'Tidak dapat menghapus.', updatedAt: (date: string) => `Diperbarui ${date}`, unsavedDraft: 'Draf belum disimpan', shortcutHint: 'Mendukung Markdown · Ctrl/Cmd + S untuk menyimpan' },
+  ko: { newNote: '새 메모', searchPlaceholder: '메모 검색…', searchAria: '메모 검색', loading: '메모 불러오는 중…', loadError: '메모를 불러올 수 없습니다.', emptyList: '아직 메모가 없습니다. 첫 메모를 만들어 보세요.', noMatches: '일치하는 메모가 없습니다.', pinned: '고정됨', allNotes: '메모', noPreview: '내용 없음', emptyTitle: '첫 학습 메모를 작성하세요', emptyDesc: '문법, 어감, 독서 감상과 학습 회고를 Markdown으로 기록하세요.', createFirst: '첫 메모 만들기', backToList: '목록으로', titlePlaceholder: '제목 (선택)', titleAria: '메모 제목', contentPlaceholder: 'Markdown으로 작성하세요', contentAria: '메모 내용 (Markdown)', emptyContent: '빈 메모입니다. 편집을 눌러 작성하세요.', pin: '메모 고정', unpin: '고정 해제', del: '메모 삭제', confirmDelete: (title: string) => `“${title}”을(를) 영구 삭제하시겠습니까?`, confirmDeleteBtn: '삭제', cancel: '취소', edit: '편집', save: '저장', saving: '저장 중…', needsText: '내용을 먼저 작성하세요.', created: '메모를 만들었습니다.', saved: '저장했습니다.', pinnedMsg: '고정했습니다.', unpinnedMsg: '고정을 해제했습니다.', saveError: '저장하지 못했습니다.', deleteError: '삭제하지 못했습니다.', updatedAt: (date: string) => `업데이트 ${date}`, unsavedDraft: '저장하지 않은 초안', shortcutHint: 'Markdown 지원 · Ctrl/Cmd + S 저장' },
 })
 
 function sortNotes(items: readonly Note[]): Note[] {
@@ -133,6 +134,9 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
   const [saveError, setSaveError] = useState('')
   const [confirmDelete, setConfirmDelete] = useState(false)
 
+  const phone = usePhone()
+  const textarea = useRef<HTMLTextAreaElement>(null)
+
   const openNote = useCallback((note: Note, showMobile = true) => {
     setSelectedId(note.id)
     setDraftTitle(note.title)
@@ -145,17 +149,42 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
     if (showMobile) setMobileDetail(true)
   }, [])
 
-  const startNew = useCallback(() => {
+  // 新筆記寫到一半去看別篇：先收著，下次開新筆記時接著寫
+  const [keptDraft, setKeptDraft] = useState<{ title: string; content: string; pinned: boolean } | null>(null)
+  const leaveFor = (note: Note) => {
+    if (editing && selectedId === 'new' && (draftTitle.trim() || draftContent.trim())) {
+      setKeptDraft({ title: draftTitle, content: draftContent, pinned: draftPinned })
+    }
+    openNote(note)
+  }
+
+  const startNew = () => {
+    setMobileDetail(true)
+    if (editing && selectedId === 'new') return
+    setKeptDraft(null)
     setSelectedId('new')
-    setDraftTitle('')
-    setDraftContent('')
-    setDraftPinned(false)
+    setDraftTitle(keptDraft?.title ?? '')
+    setDraftContent(keptDraft?.content ?? '')
+    setDraftPinned(keptDraft?.pinned ?? false)
     setEditing(true)
     setConfirmDelete(false)
     setSaveError('')
     setStatusMsg('')
-    setMobileDetail(true)
-  }, [])
+  }
+
+  // 手機打開就是空白的新筆記，直接能寫；要看舊的再按返回。寫到一半的留著
+  const [wasShown, setWasShown] = useState(false)
+  if (shown !== wasShown) {
+    setWasShown(shown)
+    if (shown && phone) {
+      if (editing) setMobileDetail(true)
+      else startNew()
+    }
+  }
+  // 要在點擊的同一刻聚焦，iPhone 才會跳出鍵盤
+  useLayoutEffect(() => {
+    if (shown && phone) textarea.current?.focus()
+  }, [shown, phone, mobileDetail])
 
   const editingNow = useRef(false)
   useEffect(() => {
@@ -163,17 +192,18 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
   }, [editing])
 
   useEffect(() => {
-    if (!shown || editingNow.current) return
+    if (!shown) return
     let active = true
+    const writing = editingNow.current
     api
       .listNotes()
       .then((loaded) => {
         if (!active) return
-        // 載入期間已經開始寫新的：只更新清單，不換掉正在寫的
+        // 正在寫的時候只更新清單，不換掉正在寫的
         const ordered = sortNotes(loaded)
         setLoadError('')
         setNotes(ordered)
-        if (editingNow.current) return
+        if (writing || editingNow.current) return
         setMobileDetail(false)
         if (ordered.length > 0) openNote(ordered[0], false)
         else setSelectedId(null)
@@ -223,9 +253,9 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
   }
 
   const handleSave = useCallback(async () => {
-    const trimmedTitle = draftTitle.trim()
+    const trimmedTitle = draftTitle.trim() || titleFromContent(draftContent)
     if (!trimmedTitle) {
-      setSaveError(m.titleRequired)
+      setSaveError(m.needsText)
       return
     }
     setSaving(true)
@@ -317,7 +347,7 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
         key={note.id}
         type="button"
         className={active ? 'notes-row active' : 'notes-row'}
-        onClick={() => openNote(note, true)}
+        onClick={() => leaveFor(note)}
       >
         <div className="notes-row-head">
           <span className="notes-row-title">{note.title}</span>
@@ -341,9 +371,9 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
           actionsSlot,
         )}
 
-      {loading ? (
+      {loading && !editing ? (
         <p className="muted">{m.loading}</p>
-      ) : loadError ? (
+      ) : loadError && !editing ? (
         <p className="error-text" role="alert">
           {loadError}
         </p>
@@ -369,7 +399,7 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
             </div>
 
             {filtered.length === 0 ? (
-              <p className="muted small notes-empty-list">{notes.length === 0 ? m.emptyList : m.noMatches}</p>
+              <p className="muted small notes-empty-list">{loading ? m.loading : loadError || (notes.length === 0 ? m.emptyList : m.noMatches)}</p>
             ) : (
               <div className="notes-list">
                 {pinnedNotes.length > 0 && (
@@ -419,8 +449,7 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
                       aria-label={m.titleAria}
                       value={draftTitle}
                       onChange={(e) => setDraftTitle(e.target.value)}
-                      autoFocus={selectedId === 'new'}
-                      required
+                      autoFocus={selectedId === 'new' && !phone}
                     />
                   ) : (
                     <h2 className="notes-view-title">{draftTitle}</h2>
@@ -451,9 +480,11 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
                     )}
                     {editing ? (
                       <>
-                        <button type="button" onClick={cancelEdit} disabled={saving}>
-                          {m.cancel}
-                        </button>
+                        {!phone && (
+                          <button type="button" onClick={cancelEdit} disabled={saving}>
+                            {m.cancel}
+                          </button>
+                        )}
                         <button type="submit" className="primary" disabled={saving || !isDirty}>
                           {saving ? m.saving : m.save}
                         </button>
@@ -501,12 +532,13 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
 
                 {editing ? (
                   <textarea
+                    ref={textarea}
                     className="notes-textarea"
                     placeholder={m.contentPlaceholder}
                     aria-label={m.contentAria}
                     value={draftContent}
                     onChange={(e) => setDraftContent(e.target.value)}
-                    autoFocus={selectedId !== 'new'}
+                    autoFocus={selectedId !== 'new' || phone}
                   />
                 ) : draftContent.trim() ? (
                   <MarkdownView content={draftContent} className="markdown-view notes-markdown" />
@@ -518,7 +550,13 @@ export function NotesView({ actionsSlot = null, compact = false, active: shown =
                   <span className="muted small">
                     {selectedNote ? m.updatedAt(formatDay(selectedNote.updatedAt)) : m.unsavedDraft}
                   </span>
-                  {editing && <span className="muted small">{m.shortcutHint}</span>}
+                  {editing && !phone && <span className="muted small">{m.shortcutHint}</span>}
+                  {/* 手機的標題列只留儲存；空白的新筆記沒有東西可以取消 */}
+                  {editing && phone && (selectedNote || isDirty) && (
+                    <button type="button" className="link small" onClick={cancelEdit} disabled={saving}>
+                      {m.cancel}
+                    </button>
+                  )}
                 </footer>
               </form>
             )}
