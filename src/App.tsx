@@ -24,6 +24,7 @@ import { ReadingView } from './modules/ReadingView.tsx'
 import { PracticeView } from './modules/PracticeView.tsx'
 import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
+import { ChaptersView } from './modules/ChaptersView.tsx'
 import { GrammarView } from './modules/GrammarView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
 import { QuarantineView } from './modules/QuarantineView.tsx'
@@ -38,7 +39,7 @@ import { Select } from './components/Select.tsx'
 import { ToastHost } from './components/ToastHost.tsx'
 import { usePhone } from './phone.ts'
 
-/** 篇章目前只有文法；故事重寫好之前不顯示（作者決定），舊的故事畫面留在 RoadmapView。 */
+/** 故事重寫好之前，篇章裡的「故事」鎖住（作者決定）；舊的故事畫面留在 RoadmapView。 */
 const STORY_ENABLED = false
 
 type TabMeta = { label: string; title: string; subtitle: string }
@@ -59,7 +60,7 @@ const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'roadmap', 'reading', '
 const M = defineMessages({
   'zh-Hant': {
     tabs: {
-      roadmap: { label: '篇章', title: '篇章', subtitle: '一個一個學文法：先讀說明，再做練習，之後照熟練度複習。' },
+      roadmap: { label: '篇章', title: '篇章', subtitle: '學文法、讀故事，練過的會照熟練度複習。' },
       review: { label: '複習', title: '複習', subtitle: '複習中的卡依記憶排程（FSRS）回來，一題一題再練一次。' },
       reading: { label: '閱讀', title: '閱讀', subtitle: '閱讀測驗、克漏字與句子重組：一組題目一起作答與記分，答對答錯會更新題目連到的卡的熟練度（閱讀）。' },
       practice: { label: '實戰', title: '實戰練習', subtitle: '用外部 LLM 練對話與翻譯，練完貼回回饋，更新閱讀與口說的熟練度。' },
@@ -110,7 +111,7 @@ const M = defineMessages({
   },
   en: {
     tabs: {
-      roadmap: { label: 'Chapters', title: 'Chapters', subtitle: 'Learn grammar step by step: read, practice, then review by mastery.' },
+      roadmap: { label: 'Chapters', title: 'Chapters', subtitle: 'Learn grammar and follow stories; what you practise comes back by mastery.' },
       review: { label: 'Review', title: 'Review', subtitle: 'Cards you are reviewing come back on a memory schedule (FSRS), one at a time.' },
       reading: { label: 'Reading', title: 'Reading', subtitle: 'Reading comprehension, cloze and sentence building: answer and score a set at a time; your answers update the reading mastery of the cards each question links to.' },
       practice: { label: 'Practice', title: 'Practice', subtitle: 'Practise conversation and translation with an outside LLM, then paste back its feedback to update reading and speaking mastery.' },
@@ -161,7 +162,7 @@ const M = defineMessages({
   },
   id: {
     tabs: {
-      roadmap: { label: 'Bab', title: 'Bab', subtitle: 'Pelajari tata bahasa: baca penjelasan, berlatih, lalu ulas sesuai penguasaan.' },
+      roadmap: { label: 'Bab', title: 'Bab', subtitle: 'Pelajari tata bahasa dan ikuti cerita; yang sudah dilatih diulas sesuai penguasaan.' },
       review: { label: 'Ulasan', title: 'Ulasan', subtitle: 'Tinjau kartu satu per satu sesuai jadwal ingatan (FSRS).' },
       reading: { label: 'Bacaan', title: 'Bacaan', subtitle: 'Kerjakan pemahaman bacaan, teks rumpang, dan susun kalimat.' },
       practice: { label: 'Latihan', title: 'Latihan', subtitle: 'Latih percakapan dan terjemahan dengan LLM, lalu masukkan umpan balik.' },
@@ -184,7 +185,7 @@ const M = defineMessages({
   },
   ko: {
     tabs: {
-      roadmap: { label: '챕터', title: '챕터', subtitle: '문법을 하나씩 읽고 연습한 뒤 숙련도에 따라 복습하세요.' },
+      roadmap: { label: '챕터', title: '챕터', subtitle: '문법을 배우고 이야기를 읽으며, 연습한 내용은 숙련도에 따라 복습합니다.' },
       review: { label: '복습', title: '복습', subtitle: '기억 일정(FSRS)에 따라 카드를 하나씩 복습합니다.' },
       reading: { label: '읽기', title: '읽기', subtitle: '독해, 빈칸 채우기와 문장 배열을 연습합니다.' },
       practice: { label: '실전', title: '실전 연습', subtitle: 'LLM으로 회화와 번역을 연습하고 피드백을 입력합니다.' },
@@ -545,23 +546,29 @@ export function App() {
                 onChange={reload}
               />
             )}
-            {snapshot && graph && tab === 'roadmap' && !STORY_ENABLED && (
-              <GrammarView
-                snapshot={snapshot}
-                graph={graph}
-                settings={settings}
-                updateSettings={updateSettings}
-                onChange={reload}
-                onOpenReview={() => openTab('review')}
-              />
-            )}
-            {snapshot && tab === 'roadmap' && STORY_ENABLED && (
-              <RoadmapView
-                snapshot={snapshot}
-                settings={settings}
-                onChange={reload}
-                onOpenPacks={() => openTab('content')}
-                onOpenReview={() => openTab('review')}
+            {snapshot && graph && tab === 'roadmap' && (
+              <ChaptersView
+                grammar={
+                  <GrammarView
+                    snapshot={snapshot}
+                    graph={graph}
+                    settings={settings}
+                    updateSettings={updateSettings}
+                    onChange={reload}
+                    onOpenReview={() => openTab('review')}
+                  />
+                }
+                story={
+                  STORY_ENABLED && (
+                    <RoadmapView
+                      snapshot={snapshot}
+                      settings={settings}
+                      onChange={reload}
+                      onOpenPacks={() => openTab('content')}
+                      onOpenReview={() => openTab('review')}
+                    />
+                  )
+                }
               />
             )}
             {snapshot && graph && queue && tab === 'review' && (

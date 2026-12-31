@@ -275,6 +275,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
   const paged = phone && tabbed
   const pager = useSensePager(allSenses.map((s) => s.id), active?.id, paged, setTab)
   const sheet = phone ? menu : undefined
+  const notes = useContext(NotesToggle)
   const root = useRef<HTMLDivElement>(null)
   const others = paged ? allSenses.filter((s) => s.id !== active?.id) : []
   const openOther = (id: string) => {
@@ -337,6 +338,11 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
           {phone && canSpeak() && (
             <button type="button" className="icon-button word-speak" aria-label={m.play} title={m.play} onClick={() => speak(lexeme.form, lexeme.lang)}>
               <Icon name="volume" size={18} />
+            </button>
+          )}
+          {sheet && notes && (
+            <button type="button" className="icon-button word-notes" aria-label={m.notes} title={m.notes} onClick={notes.toggle}>
+              <Icon name="note" size={18} />
             </button>
           )}
           {!sheet && wordActions}
@@ -887,7 +893,6 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const [graphOpen, setGraphOpen] = useState(false)
   // 手機的「⋯」：先按「合併」，再選合併意思或合併詞彙；選的時候只顯示這一步
   const [merging, setMerging] = useState<'choose' | 'word'>()
-  const notes = useContext(NotesToggle)
   // 單語看每張卡：詞和系統語言同語言時不顯示翻譯
   const mono = lexeme.lang === settings.systemLang
   const note = noteIn(word, settings.systemLang)
@@ -1038,19 +1043,6 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
               {editable && (
                 <button type="button" className="icon-button" title={m.merge} onClick={() => setMerging(merge.start ? 'choose' : 'word')}>
                   <Icon name="merge" size={16} />
-                </button>
-              )}
-              {notes && (
-                <button
-                  type="button"
-                  className="icon-button"
-                  title={m.notes}
-                  onClick={() => {
-                    menu.close()
-                    notes.toggle()
-                  }}
-                >
-                  <Icon name="note" size={16} />
                 </button>
               )}
             </div>

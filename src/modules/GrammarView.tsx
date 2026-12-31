@@ -34,7 +34,6 @@ const M = defineMessages({
     more: (n: number) => `還有 ${n} 個文法點可以加入`,
     adding: '加入中…',
     progress: (done: number, total: number) => `已開始 ${done} / ${total}`,
-    story: '故事還在寫，寫好後會放在這裡。',
     otherLang: (want: string, got: string) => `這份說明還沒有 ${want} 版本，先顯示 ${got} 的。`,
     start: '開始練習',
     yourTurn: '換你練習',
@@ -60,7 +59,6 @@ const M = defineMessages({
     more: (n: number) => `${n} more grammar point${n === 1 ? '' : 's'} available`,
     adding: 'Adding…',
     progress: (done: number, total: number) => `${done} / ${total} started`,
-    story: 'The story is still being written. It will appear here.',
     otherLang: (want: string, got: string) => `This explanation is not available in ${want} yet; showing ${got}.`,
     start: 'Start practice',
     yourTurn: 'Your turn',
@@ -86,7 +84,6 @@ const M = defineMessages({
     more: (n: number) => `${n} pokok tata bahasa lagi dapat ditambahkan`,
     adding: 'Menambahkan…',
     progress: (done: number, total: number) => `${done} / ${total} dimulai`,
-    story: 'Ceritanya masih ditulis dan akan muncul di sini.',
     otherLang: (want: string, got: string) => `Penjelasan ini belum tersedia dalam ${want}; ditampilkan dalam ${got}.`,
     start: 'Mulai latihan',
     yourTurn: 'Giliran Anda',
@@ -112,7 +109,6 @@ const M = defineMessages({
     more: (n: number) => `추가할 수 있는 문법이 ${n}개 더 있습니다`,
     adding: '추가 중…',
     progress: (done: number, total: number) => `${done} / ${total} 시작함`,
-    story: '이야기는 아직 쓰는 중이며, 완성되면 여기에 표시됩니다.',
     otherLang: (want: string, got: string) => `이 설명은 아직 ${want} 버전이 없어 ${got} 버전을 표시합니다.`,
     start: '연습 시작',
     yourTurn: '연습할 차례',
@@ -197,7 +193,6 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
           <h2>{m.empty(languageName(lang))}</h2>
           <p className="muted">{pack.points ? m.emptyHint(pack.points, pack.questions) : m.noPack}</p>
           {pack.points > 0 && addButton}
-          <p className="muted small">{m.story}</p>
         </div>
       </>
     )
@@ -268,7 +263,6 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
               {addButton}
             </div>
           )}
-          <p className="muted small">{m.story}</p>
         </aside>
 
         <section className="scene">

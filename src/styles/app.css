@@ -4821,6 +4821,11 @@ button.bookmark:hover {
   line-height: 1.6;
 }
 
+.chapters-back {
+  align-self: flex-start;
+  margin-bottom: var(--space-4);
+}
+
 .mode-cards {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
@@ -8927,6 +8932,7 @@ body {
   }
 
   .word-detail .word-header h2 {
+    flex: 1;
     min-width: 0;
     font-size: 2.4rem;
     line-height: 1.2;
@@ -8939,6 +8945,7 @@ body {
     line-height: 1.35;
   }
 
+  .word-detail .word-notes,
   .word-detail .word-speak {
     flex: none;
     width: 44px;
@@ -8999,6 +9006,11 @@ body {
 
   .word-detail.with-menu .field-usage {
     order: 3;
+  }
+
+  /* 手機讀文法說明時只留「目錄」一個返回 */
+  .chapters-back:has(~ .roadmap.has-selection) {
+    display: none;
   }
 
   /* 標籤是這張卡的資料，放在內容最後 */
