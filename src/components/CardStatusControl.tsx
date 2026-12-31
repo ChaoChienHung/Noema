@@ -63,6 +63,8 @@ interface Props {
   extra?: ReactNode
   /** 放在狀態列下面（例：刪除的確認框） */
   below?: ReactNode
+  /** 只顯示狀態與下次複習；封存的卡仍有「加入複習」（手機詳情，其餘在「⋯」） */
+  brief?: boolean
 }
 
 /** 單字卡與字母卡的狀態名稱與說明（shared/cardState.ts）；題目卡是 還沒學／複習中／封存。 */
@@ -80,7 +82,7 @@ function senseLabels(state: ReviewState | undefined, missing: boolean, today: st
  * 已鎖定的卡在卡片上蓋一層模糊（SenseGroup），點了才補資料，這裡只顯示狀態。
  * 熟練度 0–6 只是標記（6 = 已熟練），已熟練的卡照樣排程。
  */
-export function CardStatusControl({ item, state, answers, today, locked, onChange, extra, below }: Props) {
+export function CardStatusControl({ item, state, answers, today, locked, onChange, extra, below, brief }: Props) {
   const lang = useUiLang()
   const m = messagesFor(M, lang)
   const [busy, setBusy] = useState(false)
@@ -136,6 +138,21 @@ export function CardStatusControl({ item, state, answers, today, locked, onChang
       {extra}
     </div>
   )
+
+  if (brief) {
+    return (
+      <div className="card-status-brief">
+        <span className={`status-dot ${status}`}>{label}</span>
+        {next && status === 'reviewing' && <span className="muted small">{next}</span>}
+        {status === 'archived' && (
+          <button type="button" className="primary small" disabled={busy} onClick={() => void run(() => api.setArchived(item, false))}>
+            {m.start}
+          </button>
+        )}
+        {error && <p className="error-text">{error}</p>}
+      </div>
+    )
+  }
 
   return (
     <div className="card-status">

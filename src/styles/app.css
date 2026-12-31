@@ -8600,3 +8600,399 @@ body {
     font-size: 16px;
   }
 }
+
+/* 說明「虛線框＝未新增」：只有手機把膠囊裡的「未新增」收起來，才需要這一行 */
+.relation-legend {
+  display: none;
+  margin: 0;
+  color: var(--text-muted);
+  font-size: 0.78rem;
+}
+
+/* 觸控裝置沒有「滑過」：點了之後提示卡會卡在畫面上蓋住別的詞 */
+@media (hover: none) {
+  .chip.has-card:hover > .chip-card,
+  .chip.has-card:focus-within > .chip-card {
+    display: none;
+  }
+}
+
+/*
+ * 手機的卡片詳情：整頁一張卡，不套框、靠留白分段；一頁只講一個意思。
+ * 關係與搭配詞每一類固定一行，放不下就左右滑；不常用的收進「⋯」（.card-sheet）。
+ */
+@media (max-width: 760px) {
+  .modal.card-peek {
+    width: 100vw;
+    height: 100dvh;
+    max-height: none;
+    margin: 0;
+    border: none;
+    border-radius: 0;
+    background: var(--bg-page);
+  }
+
+  /* 左邊關閉、中間詞或書籤、右邊「⋯」；筆記收在「⋯」裡 */
+  .modal.card-peek > .modal-body > .modal-head {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-3) var(--space-2);
+    border-bottom: none;
+    background: var(--bg-page);
+  }
+
+  .modal.card-peek > .modal-body > .modal-head .modal-head-actions {
+    display: contents;
+  }
+
+  .modal.card-peek > .modal-body > .modal-head .modal-notes {
+    display: none;
+  }
+
+  .modal.card-peek > .modal-body > .modal-head .modal-close {
+    order: -1;
+  }
+
+  .modal.card-peek > .modal-body > .modal-head .icon-button {
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: var(--bg-subtle);
+  }
+
+  .card-peek-more svg {
+    stroke-width: 3;
+  }
+
+  .card-peek-title {
+    overflow: hidden;
+    margin: 0;
+    font-family: var(--font-word);
+    font-size: 1.1rem;
+    font-weight: 600;
+    text-align: center;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .modal.card-peek > .modal-body {
+    padding: var(--space-4) var(--space-5) calc(var(--space-7) + env(safe-area-inset-bottom));
+  }
+
+  .modal.card-peek > .modal-body > .modal-head {
+    margin: calc(-1 * var(--space-4)) calc(-1 * var(--space-5)) 0;
+  }
+
+  .word-detail .word-header {
+    padding: var(--space-2) 0 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .word-detail .word-header-main {
+    flex-wrap: nowrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--space-3);
+  }
+
+  .word-detail .word-header h2 {
+    min-width: 0;
+    font-size: 2.4rem;
+    line-height: 1.2;
+    overflow-wrap: anywhere;
+  }
+
+  /* 長片語：字縮小，才不會佔掉整個畫面 */
+  .word-detail .word-header h2.is-long {
+    font-size: 1.5rem;
+    line-height: 1.35;
+  }
+
+  .word-detail .word-speak {
+    flex: none;
+    width: 44px;
+    height: 44px;
+    border: none;
+    border-radius: 50%;
+    background: var(--bg-subtle);
+  }
+
+  .word-detail.with-menu .word-header-meta > .muted {
+    display: none;
+  }
+
+  .word-detail .word-header-meta:not(:has(> .badge)) {
+    display: none;
+  }
+
+  .word-detail .sense-group {
+    gap: var(--space-4);
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+  }
+
+  .word-detail.with-menu .word-head .sense-mark {
+    display: none;
+  }
+
+  .card-status-brief {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--space-3);
+    font-size: 0.85rem;
+  }
+
+  .card-status-brief .primary {
+    min-height: 40px;
+    margin-left: auto;
+  }
+
+  /* 定義 → 例句 → 關係 → 搭配詞 → 用法 */
+  .word-detail.with-menu .sense-body {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-5);
+  }
+
+  .word-detail.with-menu .sense-field {
+    order: 0;
+    margin: 0;
+  }
+
+  .word-detail.with-menu .field-collocations {
+    order: 2;
+  }
+
+  .word-detail.with-menu .field-usage {
+    order: 3;
+  }
+
+  .word-detail.with-menu .relations-block,
+  .word-detail.with-menu .relations-done {
+    order: 1;
+    padding-top: 0;
+    border-top: none;
+  }
+
+  .word-detail.with-menu .field-definition .sense-field-label,
+  .word-detail.with-menu .field-examples .sense-field-label,
+  .word-detail.with-menu .sense-field:not(.field-definition):has(> .sense-empty) {
+    display: none;
+  }
+
+  .word-detail.with-menu .sense-note {
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .word-detail .neighbors {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-4);
+  }
+
+  .word-detail .neighbor-row {
+    display: flex;
+    flex-direction: column;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .word-detail .neighbor-row dd {
+    align-items: center;
+  }
+
+  /* 每一類固定一行；左右貼到畫面邊緣，被切到的詞就是「還可以滑」的提示 */
+  .word-detail .relations-block:not(.editing) .neighbor-row dd,
+  .word-detail.with-menu .collocations {
+    flex-wrap: nowrap;
+    overflow: auto hidden;
+    margin-inline: calc(-1 * var(--space-5));
+    padding-inline: var(--space-5);
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .word-detail .relations-block:not(.editing) .neighbor-row dd::-webkit-scrollbar,
+  .word-detail.with-menu .collocations::-webkit-scrollbar {
+    display: none;
+  }
+
+  .word-detail .relations-block:not(.editing) .chip,
+  .word-detail.with-menu .collocation-chip {
+    flex: none;
+    max-width: none;
+    white-space: nowrap;
+  }
+
+  .word-detail .neighbor-row .chip,
+  .word-detail.with-menu .collocation-chip {
+    min-height: 40px;
+    align-items: center;
+    padding-inline: 14px;
+  }
+
+  .word-detail .neighbors .chip.unregistered:not(.unsure) .chip-pending {
+    display: none;
+  }
+
+  .word-detail .relation-legend {
+    display: block;
+  }
+
+  /* 編輯關係時要看到全部，才換行排 */
+  .word-detail .neighbors dd .target-picker,
+  .word-detail .neighbors dd .translation-lang,
+  .word-detail .recommend-group {
+    flex: 1 0 100%;
+    max-width: none;
+  }
+
+  .word-detail .recommend-group {
+    padding-left: 0;
+    border-left: none;
+  }
+
+  .word-detail .other-senses {
+    display: flex;
+    flex-direction: column;
+    margin-top: var(--space-5);
+  }
+
+  .other-senses h3 {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+  }
+
+  button.other-sense {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-1);
+    padding: var(--space-3) 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    text-align: left;
+    white-space: normal;
+  }
+
+  .other-sense + .other-sense {
+    border-top: 1px solid var(--border-subtle);
+  }
+
+  .other-sense-head {
+    display: flex;
+    justify-content: space-between;
+    color: var(--text-muted);
+    font-size: 0.8rem;
+  }
+
+  .other-sense-gloss {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: 2;
+    font-weight: 400;
+  }
+
+  /* 「⋯」：從底部滑出；圖示按鈕旁邊寫出名稱 */
+  dialog.modal.card-sheet {
+    width: 100vw;
+    max-height: 85dvh;
+    margin: auto 0 0;
+    border-width: 1px 0 0;
+    border-radius: var(--radius-xl) var(--radius-xl) 0 0;
+  }
+
+  .card-sheet .modal-body {
+    padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
+  .card-sheet .modal-notes {
+    display: none;
+  }
+
+  .card-sheet .card-status-row {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--space-2);
+  }
+
+  .card-sheet .card-status-row::before {
+    display: none;
+  }
+
+  .card-sheet .card-status-next {
+    order: 0;
+    text-align: right;
+  }
+
+  .card-sheet .card-status-row:not(:has(> .card-status-next)) .status-dot {
+    grid-column: 1 / -1;
+  }
+
+  .card-sheet .mastery-select {
+    order: 1;
+    width: 100%;
+  }
+
+  .card-sheet .mastery-select .select-trigger {
+    width: 100%;
+    min-height: 44px;
+    justify-content: space-between;
+  }
+
+  .card-sheet .card-status-actions,
+  .card-sheet .sheet-actions {
+    display: flex;
+    flex-direction: column;
+    grid-column: 1 / -1;
+    align-items: stretch;
+    gap: 0;
+    margin: 0;
+  }
+
+  .card-sheet .card-status-actions {
+    order: 2;
+  }
+
+  .card-sheet .card-status-toggle {
+    margin-block: var(--space-2);
+  }
+
+  .card-sheet .card-status-actions .icon-button,
+  .card-sheet .sheet-actions .icon-button {
+    justify-content: flex-start;
+    gap: var(--space-3);
+    width: 100%;
+    height: auto;
+    min-height: 48px;
+    padding: 0;
+    border: none;
+    border-radius: 0;
+    background: none;
+    color: var(--text-primary);
+    text-align: left;
+  }
+
+  .card-sheet .card-status-actions .icon-button::after,
+  .card-sheet .sheet-actions .icon-button::after {
+    content: attr(title);
+    font-size: 0.95rem;
+    font-weight: 400;
+  }
+
+  .card-sheet .card-status-actions .icon-button.sense-delete {
+    order: 9;
+    color: var(--danger);
+  }
+}

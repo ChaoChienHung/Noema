@@ -1,4 +1,4 @@
-import { useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useLayoutEffect, useRef, useState } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import type { ReviewState } from '../../shared/model.ts'
 import { dropCard, follow, jumpTo, startTrail, type Trail } from '../bookmarks.ts'
@@ -6,16 +6,18 @@ import type { Settings, UpdateSettings } from '../settings.ts'
 import { AddWord } from './AddWord.tsx'
 import { addRequestFor, latestRequest, type AddRequest } from '../peek.ts'
 import { BookmarkTrail } from './BookmarkTrail.tsx'
+import { Icon } from './Icon.tsx'
+import { usePhone } from '../phone.ts'
 import { Modal } from './Modal.tsx'
 import { WordDetail } from './WordDetail.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
-  'zh-Hant': { note: '看別的卡不算複習，關掉就回到複習。', title: (form: string) => `卡片：${form}`, card: '卡片' },
-  en: { note: "Viewing other cards doesn't count as review. Close to return.", title: (form: string) => `Card: ${form}`, card: 'Card' },
-  id: { note: 'Melihat kartu lain tidak dihitung sebagai ulasan. Tutup untuk kembali.', title: (form: string) => `Kartu: ${form}`, card: 'Kartu' },
-  ko: { note: '다른 카드를 보는 것은 복습으로 기록되지 않습니다. 닫으면 돌아갑니다.', title: (form: string) => `카드: ${form}`, card: '카드' },
+  'zh-Hant': { note: '看別的卡不算複習，關掉就回到複習。', title: (form: string) => `卡片：${form}`, card: '卡片', more: '更多' },
+  en: { note: "Viewing other cards doesn't count as review. Close to return.", title: (form: string) => `Card: ${form}`, card: 'Card', more: 'More' },
+  id: { note: 'Melihat kartu lain tidak dihitung sebagai ulasan. Tutup untuk kembali.', title: (form: string) => `Kartu: ${form}`, card: 'Kartu', more: 'Lainnya' },
+  ko: { note: '다른 카드를 보는 것은 복습으로 기록되지 않습니다. 닫으면 돌아갑니다.', title: (form: string) => `카드: ${form}`, card: '카드', more: '더보기' },
 })
 
 /**
@@ -64,6 +66,20 @@ export function CardPeek({
       if (box.tagName === 'DIALOG') break
     }
   }, [cardKey])
+  // 手機：標題捲走之後，詞留在標題列；換卡就收起「⋯」
+  const phone = usePhone()
+  const [menuCard, setMenuCard] = useState<string>()
+  const [titleGone, setTitleGone] = useState(false)
+  useEffect(() => {
+    const title = top.current?.querySelector('.word-header h2')
+    if (!phone || !title) return
+    const observer = new IntersectionObserver(([entry]) => setTitleGone(!!entry && !entry.isIntersecting && entry.boundingClientRect.top < 100), {
+      root: title.closest('dialog'),
+      rootMargin: '-56px 0px 0px',
+    })
+    observer.observe(title)
+    return () => observer.disconnect()
+  }, [phone, cardKey])
 
   return (
     <>
@@ -85,8 +101,17 @@ export function CardPeek({
       head={
         trail.length > 1 ? (
           <BookmarkTrail graph={graph} trail={trail} onJump={(i) => onTrail(jumpTo(trail, i))} />
+        ) : phone ? (
+          <p className="card-peek-title" lang={lexeme?.lang}>{titleGone && lexeme?.form}</p>
         ) : (
           <p className="muted small">{note ?? m.note}</p>
+        )
+      }
+      headActions={
+        phone && (
+          <button type="button" className="icon-button card-peek-more" aria-label={m.more} title={m.more} aria-haspopup="dialog" onClick={() => setMenuCard(cardKey)}>
+            <Icon name="more" size={18} />
+          </button>
         )
       }
     >
@@ -111,6 +136,7 @@ export function CardPeek({
           onChange={onChange}
           progress={progress}
           today={today}
+          menu={{ open: menuCard !== undefined && menuCard === cardKey, close: () => setMenuCard(undefined), note: note ?? m.note }}
         />
         </div>
       )}

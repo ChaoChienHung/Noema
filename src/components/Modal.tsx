@@ -21,6 +21,7 @@ export function Modal({
   title,
   subtitle,
   head,
+  headActions,
   className,
   children,
 }: {
@@ -30,6 +31,8 @@ export function Modal({
   subtitle?: string
   /** 取代標題列左邊的內容（例：書籤） */
   head?: React.ReactNode
+  /** 標題列上，關閉之後的按鈕（打開時的焦點仍在關閉） */
+  headActions?: React.ReactNode
   className?: string
   children: React.ReactNode
 }) {
@@ -84,7 +87,7 @@ export function Modal({
               <button
                 ref={notesRef}
                 type="button"
-                className={notes.open ? 'icon-button is-active' : 'icon-button'}
+                className={notes.open ? 'icon-button modal-notes is-active' : 'icon-button modal-notes'}
                 aria-label={m.notes}
                 aria-expanded={notes.open}
                 title={`${m.notes}（⌘. / Ctrl+.）`}
@@ -93,9 +96,10 @@ export function Modal({
                 <Icon name="note" size={17} />
               </button>
             )}
-            <button ref={closeRef} type="button" className="icon-button" aria-label={m.close} onClick={onClose}>
+            <button ref={closeRef} type="button" className="icon-button modal-close" aria-label={m.close} onClick={onClose}>
               <Icon name="close" size={18} />
             </button>
+            {headActions}
           </div>
         </div>
         {children}
