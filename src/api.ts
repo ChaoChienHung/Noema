@@ -70,7 +70,8 @@ export const syncApi = {
     fetch('/api/sync', { signal: AbortSignal.timeout(PING_MS) })
       .then((r) => (r.ok ? (r.json() as Promise<{ version: number }>) : undefined))
       .catch(() => undefined),
-  push: async (contentHash: string | undefined, batch: SyncBatch | undefined): Promise<{ status: number; reply: SyncReply; error?: string; issues?: ValidationIssue[] } | undefined> => {
+  /** onReply：電腦已經處理完、開始下載回應時呼叫 */
+  push: async (contentHash: string | undefined, batch: SyncBatch | undefined, onReply?: () => void): Promise<{ status: number; reply: SyncReply; error?: string; issues?: ValidationIssue[] } | undefined> => {
     try {
       const res = await fetch('/api/sync', {
         method: 'POST',
@@ -78,6 +79,7 @@ export const syncApi = {
         body: JSON.stringify({ version: SYNC_VERSION, contentHash, batch }),
         signal: AbortSignal.timeout(SYNC_MS),
       })
+      if (res.ok) onReply?.()
       // 電腦的 Noema 沒開時，回應會是 Tailscale 的錯誤頁，不是 JSON
       const body = (await res.json()) as SyncReply & { error?: string; issues?: ValidationIssue[] }
       return { status: res.status, reply: body, error: body.error && localizeText(body.error, apiLang), issues: body.issues && localizeIssues(body.issues, apiLang) }

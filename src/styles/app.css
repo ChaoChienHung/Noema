@@ -1044,6 +1044,33 @@ button.ghost-button.small {
   gap: var(--space-2);
 }
 
+.sync-progress {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-1);
+}
+
+.sync-steps {
+  display: flex;
+  gap: 4px;
+}
+
+.sync-steps > span {
+  flex: 1;
+  height: 4px;
+  border-radius: var(--radius-pill);
+  background: var(--border-subtle);
+}
+
+.sync-steps > .done {
+  background: var(--accent);
+}
+
+.sync-steps > .now {
+  background: var(--accent);
+  opacity: 0.55;
+}
+
 .offline-badge {
   align-self: flex-start;
   margin-left: var(--space-3);

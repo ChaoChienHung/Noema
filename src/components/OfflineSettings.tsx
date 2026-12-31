@@ -1,7 +1,7 @@
 import { useState, useSyncExternalStore } from 'react'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
-import { offline, offlineSupported } from '../offline.ts'
+import { offline, offlineSupported, SYNC_STAGES } from '../offline.ts'
 import { IssueList } from './IssueList.tsx'
 
 const M = defineMessages({
@@ -14,6 +14,7 @@ const M = defineMessages({
     synced: (when: string) => `上次同步：${when}`,
     pending: (n: number) => `${n} 筆還沒同步`, clean: '全部已同步',
     persisted: '瀏覽器會保留這些資料。', notPersisted: '瀏覽器空間不足時可能清掉這些資料，記得常同步。',
+    stages: { send: (n: number) => (n ? `送出 ${n} 筆紀錄` : '檢查更新'), download: () => '下載更新', save: () => '存到這台裝置' },
     sync: '立即同步', syncing: '同步中…', download: '下載沒同步的紀錄', remove: '移除離線資料',
     removeBlocked: '還有紀錄沒同步。先同步，或先下載一份再移除。',
     offline: '離線', waiting: (n: number) => `${n} 筆待同步`, rejected: '電腦沒有接受這些紀錄，它們還留在這台裝置。',
@@ -28,6 +29,7 @@ const M = defineMessages({
     synced: (when: string) => `Last synced: ${when}`,
     pending: (n: number) => `${n} change${n === 1 ? '' : 's'} not synced`, clean: 'Everything is synced',
     persisted: 'The browser will keep this data.', notPersisted: 'The browser may clear this data when space runs low, so sync often.',
+    stages: { send: (n: number) => (n ? `Sending ${n} change${n === 1 ? '' : 's'}` : 'Checking for updates'), download: () => 'Downloading updates', save: () => 'Saving to this device' },
     sync: 'Sync now', syncing: 'Syncing…', download: 'Download unsynced changes', remove: 'Remove offline data',
     removeBlocked: 'Some changes are not synced. Sync or download them before removing.',
     offline: 'Offline', waiting: (n: number) => `${n} unsynced`, rejected: 'The computer did not accept these changes. They are still on this device.',
@@ -42,6 +44,7 @@ const M = defineMessages({
     synced: (when: string) => `Terakhir disinkronkan: ${when}`,
     pending: (n: number) => `${n} perubahan belum disinkronkan`, clean: 'Semua sudah disinkronkan',
     persisted: 'Peramban akan menyimpan data ini.', notPersisted: 'Peramban dapat menghapus data ini saat ruang hampir habis; sering-seringlah menyinkronkan.',
+    stages: { send: (n: number) => (n ? `Mengirim ${n} perubahan` : 'Memeriksa pembaruan'), download: () => 'Mengunduh pembaruan', save: () => 'Menyimpan ke perangkat ini' },
     sync: 'Sinkronkan sekarang', syncing: 'Menyinkronkan…', download: 'Unduh yang belum disinkronkan', remove: 'Hapus data luring',
     removeBlocked: 'Ada perubahan yang belum disinkronkan. Sinkronkan atau unduh sebelum menghapus.',
     offline: 'Luring', waiting: (n: number) => `${n} tertunda`, rejected: 'Komputer tidak menerima perubahan ini. Semuanya masih ada di perangkat ini.',
@@ -56,6 +59,7 @@ const M = defineMessages({
     synced: (when: string) => `마지막 동기화: ${when}`,
     pending: (n: number) => `${n}개가 동기화되지 않음`, clean: '모두 동기화됨',
     persisted: '브라우저가 이 데이터를 보관합니다.', notPersisted: '공간이 부족하면 브라우저가 이 데이터를 지울 수 있으니 자주 동기화하세요.',
+    stages: { send: (n: number) => (n ? `기록 ${n}개 보내는 중` : '업데이트 확인 중'), download: () => '업데이트 내려받는 중', save: () => '이 기기에 저장 중' },
     sync: '지금 동기화', syncing: '동기화 중…', download: '동기화되지 않은 기록 내려받기', remove: '오프라인 데이터 삭제',
     removeBlocked: '동기화되지 않은 기록이 있습니다. 먼저 동기화하거나 내려받으세요.',
     offline: '오프라인', waiting: (n: number) => `${n}개 대기`, rejected: '컴퓨터가 이 기록을 받지 않았습니다. 기록은 이 기기에 남아 있습니다.',
@@ -64,6 +68,22 @@ const M = defineMessages({
 })
 
 const useOffline = () => useSyncExternalStore(offline.subscribe, offline.getStatus)
+
+/** 同步進行到哪一步：真實的階段，不是估計的百分比 */
+function SyncProgress() {
+  const m = useMessages(M)
+  const { stage, pending } = useOffline()
+  if (!stage) return null
+  const at = SYNC_STAGES.indexOf(stage)
+  return (
+    <div className="sync-progress">
+      <span className="sync-steps" aria-hidden="true">
+        {SYNC_STAGES.map((s, i) => <span key={s} className={i < at ? 'done' : i === at ? 'now' : undefined} />)}
+      </span>
+      <span className="muted small" role="status">{m.stages[stage](pending)}… {at + 1} / {SYNC_STAGES.length}</span>
+    </div>
+  )
+}
 
 /** 設定視窗裡的「離線使用」：打開、同步、下載沒同步的紀錄、移除 */
 export function OfflineSettings() {
@@ -94,6 +114,7 @@ export function OfflineSettings() {
             </button>
           </div>
         )}
+        <SyncProgress />
         {failed && <p className="error-text" role="alert">{m.failed}</p>}
       </div>
     )
@@ -117,6 +138,7 @@ export function OfflineSettings() {
         {status.syncedAt && ` · ${m.synced(new Date(status.syncedAt).toLocaleString())}`}
       </span>
       <span className="field-hint">{status.persisted ? m.persisted : m.notPersisted}</span>
+      <SyncProgress />
       <div className="offline-actions">
         <button type="button" disabled={status.syncing} onClick={() => void offline.sync()}>
           {status.syncing ? m.syncing : m.sync}
@@ -129,11 +151,14 @@ export function OfflineSettings() {
   )
 }
 
-/** 頂部列（桌面是側欄）的同步狀態：離線或有紀錄沒送出時才出現，按一下就同步 */
+/** 頂部列（桌面是側欄）的同步狀態：離線、有紀錄沒送出，或這次同步比較久時才出現，按一下就同步 */
 export function OfflineBadge() {
   const m = useMessages(M)
   const status = useOffline()
-  if (!status.enabled || (!status.pending && status.problem !== 'unreachable')) return null
+  if (!status.enabled) return null
+  const { stage } = status
+  if (status.slow && stage) return <span className="offline-badge muted" role="status">{m.stages[stage](status.pending)}…</span>
+  if (!status.pending && status.problem !== 'unreachable') return null
   const text = [status.problem === 'unreachable' && m.offline, status.pending > 0 && m.waiting(status.pending)].filter(Boolean).join(' · ')
   return (
     <button type="button" className="link offline-badge" title={m.sync} disabled={status.syncing} onClick={() => void offline.sync()}>

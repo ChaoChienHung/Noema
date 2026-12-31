@@ -16,15 +16,24 @@ const DB_NAME = 'noema-offline'
 const CACHE_PREFIX = 'noema-'
 /** 連續複習時先累積，停下來才送 */
 const IDLE_MS = 8_000
+/** 超過這麼久還沒同步完才顯示進度；平常一兩秒就好，不用每次閃一下 */
+const SLOW_MS = 1_500
 
 type Rest = Omit<VaultSnapshot, 'content'> & { log: ReviewLogEntry[]; syncedAt: string }
 type StoredContent = { hash: string; format: number; content: ContentData }
 type StoredOp = { seq: number; op: OfflineOp }
 
+export const SYNC_STAGES = ['send', 'download', 'save'] as const
+export type SyncStage = (typeof SYNC_STAGES)[number]
+
 export type OfflineProblem = 'unreachable' | 'rejected' | 'version'
 export interface OfflineStatus {
   enabled: boolean
   syncing: boolean
+  /** 同步進行到哪一步；還在確認連不連得到電腦時沒有 */
+  stage?: SyncStage
+  /** 這次同步比較久，值得在頂部列顯示進度 */
+  slow?: boolean
   pending: number
   syncedAt?: string
   problem?: OfflineProblem
@@ -61,6 +70,7 @@ class Offline implements OfflineClient {
   private merged?: { base: ContentData; words: number; content: ContentData }
   private running?: Promise<boolean>
   private idle?: number
+  private slowTimer?: number
   /** 同步帶回新的快照時通知畫面 */
   onFresh?: () => void
 
@@ -211,7 +221,8 @@ class Offline implements OfflineClient {
       })
       .finally(() => {
         this.running = undefined
-        this.set({ syncing: false })
+        clearTimeout(this.slowTimer)
+        this.set({ syncing: false, stage: undefined, slow: false })
       })
     return this.running
   }
@@ -247,7 +258,9 @@ class Offline implements OfflineClient {
       await done(tx)
     }
     const sending = batch ? this.ops.filter((o) => o.seq <= batch.last).map((o) => o.op) : []
-    const answer = await syncApi.push(this.stored?.hash, batch && buildBatch(batch.id, sending))
+    this.set({ stage: 'send' })
+    this.slowTimer = window.setTimeout(() => this.set({ slow: true }), SLOW_MS)
+    const answer = await syncApi.push(this.stored?.hash, batch && buildBatch(batch.id, sending), () => this.set({ stage: 'download' }))
     if (!answer) {
       this.set({ problem: 'unreachable' })
       return false
@@ -259,6 +272,7 @@ class Offline implements OfflineClient {
     }
     const { content, contentHash, remap, ...data } = reply
     const rest: Rest = { ...data, syncedAt: new Date().toISOString() }
+    this.set({ stage: 'save' })
     // 新快照與「這一批送完了」一起寫：中途關掉時兩個都不算，下次重送同一批
     const tx = db.transaction(['kv', 'ops'], 'readwrite')
     const [kv, store] = [tx.objectStore('kv'), tx.objectStore('ops')]
