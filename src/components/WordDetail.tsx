@@ -1130,7 +1130,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {onChange && missing.length > 0 && !locked && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
         </>
       )}
-      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact || (menu && !editingRelations) ? undefined : onChange} preview={showPreviewLock} fixed={!menu || editingRelations} />
+      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact || (menu && !editingRelations) ? undefined : onChange} preview={showPreviewLock} fixed={!menu || editingRelations} oneLine={compact} />
       {menu && editingRelations && (
         <button type="button" className="primary relations-done" onClick={() => setEditingRelations(false)}>
           {m.doneRelations}
@@ -1190,6 +1190,8 @@ interface RelationProps {
   /** 提供時可以新增、刪除關係，並顯示推薦單字 */
   onChange?: () => Promise<void>
   fixed?: boolean
+  /** 複習卡背：手機上每類一行、左右滑（app.css），不收成「+N」 */
+  oneLine?: boolean
   /** 內容包預覽：未註冊的詞沒有卡可看、也不能在這裡新增，只顯示拼法 */
   preview?: boolean
 }
@@ -1199,7 +1201,7 @@ interface RelationProps {
  * 增刪是樂觀更新：畫面先變、背景寫入，可以連續點；失敗就還原並顯示錯誤。
  * 可編輯時每組下面有「推薦單字」（只走一層的圖譜推薦，點了才連上）與新增按鈕；刪除時兩邊一起消失。
  */
-function RelationList({ graph, word, settings, onNavigate, onChange, fixed, preview }: RelationProps) {
+function RelationList({ graph, word, settings, onNavigate, onChange, fixed, oneLine, preview }: RelationProps) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
   const phone = usePhone()
@@ -1305,7 +1307,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
           {groups.map(({ kind, items, saving, recommended }) => (
             <div key={kind} className={`neighbor-row relation-${kind}`}>
               <dt>{rel[kind]}</dt>
-              <RelationChips count={items.length} fold={phone && !onChange}>
+              <RelationChips count={items.length} fold={phone && !onChange && !oneLine}>
                 {(folded) => (<>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n, i) => (

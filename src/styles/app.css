@@ -8902,6 +8902,39 @@ body {
     display: none;
   }
 
+  /* 卡背只有一個意思，不用滑動換頁：關係每類一行、左右滑；貼到畫面邊緣，被切到的詞就是「還可以滑」的提示 */
+  .flashcard-back .neighbors,
+  .flashcard-back .neighbor-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+    min-width: 0;
+  }
+
+  .flashcard-back .neighbors {
+    gap: var(--space-3);
+  }
+
+  .flashcard-back .neighbor-row dd {
+    flex-wrap: nowrap;
+    margin-inline: calc(-1 * var(--space-5));
+    padding-inline: var(--space-5);
+    overflow: auto hidden;
+    scrollbar-width: none;
+    overscroll-behavior-x: contain;
+  }
+
+  .flashcard-back .neighbor-row dd::-webkit-scrollbar {
+    display: none;
+  }
+
+  .flashcard-back .neighbor-row .chip {
+    flex: none;
+    max-width: none;
+    white-space: nowrap;
+  }
+
   .flashcard-back .sense-note {
     flex-direction: column;
     gap: var(--space-2);
