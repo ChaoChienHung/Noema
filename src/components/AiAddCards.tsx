@@ -1,11 +1,11 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { showToast } from '../toast.ts'
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, matchForm, parseCardReply, type AiCard } from '../../shared/cardBridge.ts'
 import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { LANGUAGES, languageName } from '../../shared/languages.ts'
 import { api, ApiError } from '../api.ts'
-import { batchIndexOf, buildBatchDraft, defaultChoice, planBatch, type BatchItem, type BatchLink, type LinkChoice } from '../cardBatch.ts'
+import { batchIndexOf, buildBatchDraft, defaultChoice, planBatch, previewBatch, type BatchItem, type BatchLink, type LinkChoice } from '../cardBatch.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { toExchangeFile } from '../wordDraft.ts'
@@ -48,7 +48,7 @@ const M = defineMessages({
     linkLang: (form: string) => `「${form}」的語言`,
     linkTarget: (form: string) => `「${form}」要連到哪裡`,
     startNow: '今天開始複習',
-    discard: '放棄',
+    discard: '取消',
     save: (n: number) => `寫入 ${n} 張`,
     footer: (system: string) => `翻譯存成所選語言的卡，卡片上只顯示${system}的翻譯。`,
   },
@@ -79,7 +79,7 @@ const M = defineMessages({
     linkLang: (form: string) => `Language of “${form}”`,
     linkTarget: (form: string) => `Where “${form}” links to`,
     startNow: 'Start reviewing today',
-    discard: 'Discard',
+    discard: 'Cancel',
     save: (n: number) => `Save ${n} card${n === 1 ? '' : 's'}`,
     footer: (system: string) => `Translations are saved as cards in the chosen language; cards show only ${system} translations.`,
   },
@@ -192,6 +192,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     updateLink(i, li, { lang, choice: defaultChoice(matchForm(graph, lang, link.form), batchIndexOf(cards, lang, cardLang, link.form, i)) })
   }
 
+  const batch = useMemo(() => (items.length ? previewBatch(graph, items, cardLang, systemLang) : undefined), [graph, items, cardLang, systemLang])
   const accepted = items.filter((item) => item.accepted).length
 
   async function saveItems(list: BatchItem[]) {
@@ -250,73 +251,37 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     return match.similar.length ? m.similar(match.similar.map((l) => l.form)) : undefined
   }
 
-  /** 點開一張卡：完整內容與每條關係的連法 */
-  const renderDetail = (i: number) => {
-    const item = items[i]
-    const c = item.card
-    const note = noteOf(i)
-    return (
-      <div className={item.accepted ? 'batch-card' : 'batch-card skipped'}>
-        <p className="batch-definition">{c.definition}</p>
-        {note && <p className="muted small batch-card-note">{note}</p>}
-        {c.note && (
-          <p className="sense-note">
-            <span className="sense-note-label">{m.usage}</span>
-            {c.note}
-          </p>
-        )}
-        {c.collocations.length > 0 && (
-          <ul className="collocations">
-            {c.collocations.map((col) => (
-              <li key={col} className="collocation-chip">
-                <span lang={cardLang}>{col}</span>
-              </li>
-            ))}
-          </ul>
-        )}
-        {c.examples.length > 0 && (
-          <ul className="examples">
-            {c.examples.map((e) => (
-              <li key={e.text}>
-                <span lang={cardLang}>{e.text}</span>
-                {e.translation && <span className="muted small">{e.translation}</span>}
-              </li>
-            ))}
-          </ul>
-        )}
-        {item.links.length > 0 && (
-          <ul className="batch-links">
-            {item.links.map((link, li) => (
-              <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'unsure' ? 'batch-link needs-pick' : 'batch-link'}>
-                <span className="batch-link-kind">{rel[link.kind]}</span>
-                <span className="batch-link-form" lang={link.lang}>
-                  {link.form}
-                </span>
-                {link.kind === 'translation' ? (
-                  <Select
-                    className="batch-link-lang"
-                    ariaLabel={m.linkLang(link.form)}
-                    value={link.lang}
-                    options={langOptions}
-                    onChange={(lang) => changeLang(i, li, lang)}
-                  />
-                ) : (
-                  <span />
-                )}
-                <Select
-                  className="batch-link-choice"
-                  ariaLabel={m.linkTarget(link.form)}
-                  value={encode(link.choice)}
-                  options={choiceOptions(i, link)}
-                  onChange={(value) => updateLink(i, li, { choice: decode(value) })}
-                />
-              </li>
-            ))}
-          </ul>
-        )}
-      </div>
-    )
-  }
+  /** 一張卡的每條關係要連到哪裡 */
+  const renderLinks = (i: number) => (
+    <ul className="batch-links">
+      {items[i].links.map((link, li) => (
+        <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'unsure' ? 'batch-link needs-pick' : 'batch-link'}>
+          <span className="batch-link-kind">{rel[link.kind]}</span>
+          <span className="batch-link-form" lang={link.lang}>
+            {link.form}
+          </span>
+          {link.kind === 'translation' ? (
+            <Select
+              className="batch-link-lang"
+              ariaLabel={m.linkLang(link.form)}
+              value={link.lang}
+              options={langOptions}
+              onChange={(lang) => changeLang(i, li, lang)}
+            />
+          ) : (
+            <span />
+          )}
+          <Select
+            className="batch-link-choice"
+            ariaLabel={m.linkTarget(link.form)}
+            value={encode(link.choice)}
+            options={choiceOptions(i, link)}
+            onChange={(value) => updateLink(i, li, { choice: decode(value) })}
+          />
+        </li>
+      ))}
+    </ul>
+  )
 
   return (
     <div className="ai-batch-body">
@@ -398,9 +363,9 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
       )}
       <IssueList issues={issues} />
 
-      {items.length > 0 && (
+      {batch && (
         <div className="ai-batch-preview">
-          <BatchCards items={items} cardLang={cardLang} onToggle={(i) => updateItem(i, { accepted: !items[i].accepted })} noteOf={noteOf} renderDetail={renderDetail} />
+          <BatchCards items={items} preview={batch} settings={settings} cardLang={cardLang} onToggle={(i) => updateItem(i, { accepted: !items[i].accepted })} noteOf={noteOf} renderLinks={renderLinks} />
           <div className="form-actions">
             <label className="mastered-toggle">
               <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} />

@@ -5446,6 +5446,7 @@ button.danger {
 .batch-index {
   display: flex;
   flex-direction: column;
+  gap: 2px;
   max-height: 420px;
   margin: 0;
   padding: 0;
@@ -5477,6 +5478,19 @@ button.danger {
   text-align: left;
   text-overflow: ellipsis;
   white-space: nowrap;
+}
+
+/* 整列一起亮，詞本身不另外出現膠囊 */
+.batch-index-item:hover {
+  background: var(--bg-hover);
+}
+
+.batch-index-item.active:hover {
+  background: var(--bg-active);
+}
+
+.batch-index-item button:hover:not(:disabled) {
+  background: none;
 }
 
 .batch-index-item button:focus-visible {
@@ -5511,19 +5525,8 @@ button.danger {
   margin: 0;
 }
 
-.batch-stage-head {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.batch-previous svg {
-  transform: scaleX(-1);
-}
-
 .batch-pages {
   display: flex;
-  align-items: flex-start;
   margin: 0;
   padding: 0;
   overflow: auto hidden;
@@ -5541,71 +5544,72 @@ button.danger {
   flex: 0 0 100%;
   box-sizing: border-box;
   min-width: 0;
-  scroll-snap-align: start;
+  scroll-snap-align: center;
   scroll-snap-stop: always;
 }
 
-.batch-keep {
+.batch-page > .batch-card {
+  transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
+}
+
+/* 不只一張時，左右各露出下一張的一角：縮小、變暗，點了就換過去。縮放放在卡片上，不放在對齊用的那一層，不然會對不準 */
+.batch-pages.many {
+  gap: var(--space-3);
+  padding-inline: 52px;
+  cursor: pointer;
+}
+
+.batch-page.before > .batch-card,
+.batch-page.after > .batch-card {
+  opacity: 0.55;
+  transform: scale(0.92);
+}
+
+.batch-page.before > .batch-card {
+  transform-origin: right center;
+}
+
+.batch-page.after > .batch-card {
+  transform-origin: left center;
+}
+
+.batch-page:not([inert]) {
+  cursor: auto;
+}
+
+.batch-dots {
   display: flex;
-  align-items: center;
-  gap: var(--space-2);
-  font-size: 0.85rem;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 6px;
 }
 
-button.batch-open {
-  display: flex;
-  flex-direction: column;
-  align-items: stretch;
-  gap: var(--space-2);
-  padding: 0;
-  border: none;
-  border-radius: 0;
-  background: none;
-  font-weight: 400;
-  text-align: left;
-  white-space: normal;
+.batch-dots i {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--border-strong);
 }
 
-.batch-open strong {
-  font-family: var(--font-word);
-  font-size: 1.7rem;
-  line-height: 1.25;
-  overflow-wrap: anywhere;
+.batch-dots .now {
+  background: var(--accent);
 }
 
-.batch-open-meta {
+@media (prefers-reduced-motion: reduce) {
+  .batch-page > .batch-card {
+    transition: none;
+  }
+}
+
+.batch-card-actions {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
+  justify-content: space-between;
   gap: var(--space-2);
 }
 
-.batch-open-definition {
-  font-size: 1.05rem;
-}
-
-.batch-open-example {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--border-subtle);
-}
-
-/* 每一類關係固定一行，放不下就截短；點開看全部 */
-.batch-open-relation {
-  display: grid;
-  grid-template-columns: 5.5em minmax(0, 1fr);
-  align-items: baseline;
-}
-
-.batch-open-relation > :last-child {
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-}
-
-.batch-open-unsure {
+.batch-unsure {
   color: var(--accent);
 }
 
@@ -5613,23 +5617,10 @@ button.batch-open {
   width: min(680px, calc(100vw - 2 * var(--space-4)));
 }
 
-.batch-detail .batch-card {
-  padding: 0;
-  border: none;
-  gap: var(--space-4);
-  opacity: 1;
-}
-
-.batch-definition {
-  margin: 0;
-  font-size: 1.1rem;
-}
-
 .batch-card {
-  display: flex;
-  flex-direction: column;
-  gap: var(--space-2);
-  padding: var(--space-3) var(--space-4);
+  box-sizing: border-box;
+  height: 100%;
+  padding: var(--space-4) var(--space-5);
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
 }
@@ -5638,37 +5629,18 @@ button.batch-open {
   opacity: 0.5;
 }
 
-.batch-card-note {
-  margin: 0;
-}
-
-.batch-card .examples {
-  margin: 0;
-  padding: 0;
-  list-style: none;
-}
-
-.batch-card .examples li {
-  display: flex;
-  flex-direction: column;
-  gap: 2px;
-  padding-left: var(--space-3);
-  border-left: 2px solid var(--border-subtle);
-}
-
 .batch-links {
   display: flex;
   flex-direction: column;
   gap: var(--space-2);
   margin: 0;
-  padding: var(--space-2) 0 0;
-  border-top: 1px dashed var(--border-subtle);
+  padding: 0;
   list-style: none;
 }
 
 .batch-link {
   display: grid;
-  grid-template-columns: 5.5em minmax(5em, 1fr) 9.5em minmax(0, 2fr);
+  grid-template-columns: 5.5em minmax(5em, 1fr) minmax(0, 11em) minmax(0, 2fr);
   gap: var(--space-2);
   align-items: center;
 }
@@ -5710,6 +5682,28 @@ button.batch-open {
 
   .batch-cards {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  .batch-pages.many {
+    gap: var(--space-2);
+    padding-inline: 22px;
+  }
+
+  .batch-card {
+    padding: var(--space-4);
+  }
+
+  /* 和卡片詳情一樣：類別在上、詞在下，虛線框就代表還沒新增 */
+  .batch-card .neighbors,
+  .batch-card .neighbor-row {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+    gap: var(--space-2);
+  }
+
+  .batch-card .chip.unregistered:not(.unsure) .chip-pending {
+    display: none;
   }
 
   .batch-index {

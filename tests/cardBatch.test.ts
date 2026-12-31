@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import type { AiCard } from '../shared/cardBridge.ts'
 import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { buildBatchDraft, planBatch } from '../src/cardBatch.ts'
+import { buildBatchDraft, planBatch, previewBatch } from '../src/cardBatch.ts'
 import { toExchangeFile } from '../src/wordDraft.ts'
 
 const parsed = parseExchangeFile(JSON.parse(await readFile('tests/fixtures/sample-food.json', 'utf8')))
@@ -44,6 +44,15 @@ describe('AI 批次新增卡片：預覽與寫入', () => {
     expect(choice(0, 'big')).toEqual({ kind: 'existing', senseId: 'sense.en.big' })
     expect(choice(0, '飯')).toEqual({ kind: 'unsure' })
     expect(choice(0, 'tiny')).toEqual({ kind: 'new' })
+  })
+
+  it('預覽圖：每張卡（含沒收下的）看得到內容與關係，不動到卡庫', () => {
+    const before = graph.content.senses.length
+    const some = items.map((item, i) => ({ ...item, accepted: i !== 1 }))
+    const { graph: preview, senseIds } = previewBatch(graph, some, 'en', 'zh-Hant')
+    expect(senseIds.map((id) => preview.word(id!)?.lexeme.form)).toEqual(['huge', 'enormous', 'rice'])
+    expect(preview.neighbors(senseIds[0]!).map((n) => n.lexeme.form).sort()).toEqual(['big', 'enormous', 'tiny', '飯'])
+    expect(graph.content.senses).toHaveLength(before)
   })
 
   it('組成能匯入的 Draft：例句、翻譯、同一批互連、新詞只建一次、沒選的先連成待確認', () => {

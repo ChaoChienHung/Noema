@@ -6,10 +6,11 @@
  * - 卡庫完全同字、只有一個意思 → 預設連過去；多個意思 → 使用者可以選，沒選就先連上、標「待確認」；
  * - 寫法相近或沒有 → 預設新增（新增的另一端是沒有定義、已鎖定的卡）。
  */
+import { parseExchangeFile } from '../shared/exchange.ts'
 import { matchForm, type AiCard, type FormMatch } from '../shared/cardBridge.ts'
-import type { ContentGraph, RelationKind } from '../shared/graph.ts'
+import { ContentGraph, type RelationKind } from '../shared/graph.ts'
 import { normalizeForm } from '../shared/similarForms.ts'
-import { addSense, emptyDraft, exampleOf, relate, resolveTarget, type Draft } from './wordDraft.ts'
+import { addSense, emptyDraft, exampleOf, relate, resolveTarget, toExchangeFile, type Draft } from './wordDraft.ts'
 
 /** 一條關係的另一端要接到哪裡 */
 export type LinkChoice =
@@ -138,4 +139,27 @@ export function buildBatchDraft(graph: ContentGraph, items: BatchItem[], cardLan
     }
   })
   return { draft, senseIds, placeholders, unsure, skipped }
+}
+
+export interface BatchPreview {
+  graph: ContentGraph
+  /** 每張卡（依 items 的順序，沒收下的也有）在 graph 裡的詞義 ID */
+  senseIds: (string | undefined)[]
+}
+
+/** 寫入後會長的樣子：把整批草稿接在卡庫後面組成圖，只用來顯示，不寫入。 */
+export function previewBatch(graph: ContentGraph, items: BatchItem[], cardLang: string, systemLang: string): BatchPreview {
+  const { draft, senseIds } = buildBatchDraft(graph, items.map((item) => ({ ...item, accepted: true })), cardLang, systemLang)
+  const parsed = parseExchangeFile(toExchangeFile(draft))
+  if (!parsed.ok) return { graph, senseIds: [] }
+  const { content } = graph
+  return {
+    graph: new ContentGraph({
+      ...content,
+      lexemes: [...content.lexemes, ...parsed.value.lexemes],
+      senses: [...content.senses, ...parsed.value.senses],
+      relations: [...content.relations, ...parsed.value.relations],
+    }),
+    senseIds,
+  }
 }

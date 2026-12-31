@@ -1,76 +1,74 @@
 import { useEffect, useRef, useState, type KeyboardEvent, type ReactNode } from 'react'
 import { defineMessages } from '../../shared/i18n.ts'
-import type { BatchItem } from '../cardBatch.ts'
+import type { BatchItem, BatchPreview } from '../cardBatch.ts'
 import { useMessages } from '../i18n.ts'
-import { PART_OF_SPEECH_LABELS } from '../partOfSpeech.ts'
-import { RELATION_LABELS } from '../senseLabel.ts'
+import type { Settings } from '../settings.ts'
 import { useSensePager } from '../sensePager.ts'
 import { Icon } from './Icon.tsx'
 import { Modal } from './Modal.tsx'
+import { SenseGroup } from './WordDetail.tsx'
 
 const M = defineMessages({
   'zh-Hant': {
     list: '這批的詞',
     cards: '這批的卡片',
-    keep: '收下這張',
+    leaveOut: '不要這張',
+    addBack: '加回來',
+    adjust: '調整關係',
     keepForm: (form: string) => `收下「${form}」`,
-    previous: '上一張',
-    next: '下一張',
-    open: (form: string) => `看「${form}」的完整內容`,
-    more: '點卡片看完整內容、調整關係',
     unsure: (n: number) => `${n} 條關係待確認`,
-    sep: '、',
   },
   en: {
     list: 'Words in this batch',
     cards: 'Cards in this batch',
-    keep: 'Keep this card',
+    leaveOut: 'Leave out',
+    addBack: 'Add back',
+    adjust: 'Adjust relations',
     keepForm: (form: string) => `Keep “${form}”`,
-    previous: 'Previous card',
-    next: 'Next card',
-    open: (form: string) => `See everything on “${form}”`,
-    more: 'Tap the card to see everything and adjust links',
     unsure: (n: number) => `${n} relation${n === 1 ? '' : 's'} to confirm`,
-    sep: ', ',
   },
   id: {
     list: 'Kata dalam kelompok ini',
     cards: 'Kartu dalam kelompok ini',
-    keep: 'Simpan kartu ini',
+    leaveOut: 'Jangan tambahkan',
+    addBack: 'Tambahkan lagi',
+    adjust: 'Atur hubungan',
     keepForm: (form: string) => `Simpan “${form}”`,
-    previous: 'Kartu sebelumnya',
-    next: 'Kartu berikutnya',
-    open: (form: string) => `Lihat isi lengkap “${form}”`,
-    more: 'Ketuk kartu untuk melihat isi lengkap dan mengatur hubungan',
     unsure: (n: number) => `${n} hubungan perlu dikonfirmasi`,
-    sep: ', ',
   },
   ko: {
     list: '이번 단어 목록',
     cards: '이번 카드',
-    keep: '이 카드 추가',
+    leaveOut: '이 카드 빼기',
+    addBack: '다시 추가',
+    adjust: '관계 조정',
     keepForm: (form: string) => `“${form}” 추가`,
-    previous: '이전 카드',
-    next: '다음 카드',
-    open: (form: string) => `“${form}” 전체 내용 보기`,
-    more: '카드를 누르면 전체 내용을 보고 관계를 조정할 수 있습니다',
     unsure: (n: number) => `확인할 관계 ${n}개`,
-    sep: ', ',
   },
 })
 
 /**
- * AI 新增單字的預覽：一次看一張（左右滑、箭頭按鈕或方向鍵），旁邊的清單只寫詞，用來一眼看完、勾掉不要的、跳到那一張。
- * 卡片只放重點；點開才看完整內容與每條關係的連法（renderDetail）。
+ * AI 新增單字的預覽：一次看一張（左右滑、點旁邊露出來的卡或方向鍵），旁邊的清單只寫詞，用來一眼看完、勾掉不要的、跳到那一張。
+ * 卡片就是寫入後的樣子：和複習卡背同一個元件，資料來自還沒寫入的圖（previewBatch）；每條關係連到哪裡另開視窗調整（renderLinks）。
  */
-export function BatchCards({ items, cardLang, onToggle, noteOf, renderDetail }: { items: BatchItem[]; cardLang: string; onToggle: (index: number) => void; noteOf: (index: number) => string | undefined; renderDetail: (index: number) => ReactNode }) {
+interface Props {
+  items: BatchItem[]
+  /** 卡庫加上這批卡的圖，以及每張卡在裡面的詞義 ID（cardBatch.ts 的 previewBatch） */
+  preview: BatchPreview
+  settings: Settings
+  cardLang: string
+  onToggle: (index: number) => void
+  noteOf: (index: number) => string | undefined
+  renderLinks: (index: number) => ReactNode
+}
+
+export function BatchCards({ items, preview, settings, cardLang, onToggle, noteOf, renderLinks }: Props) {
   const m = useMessages(M)
-  const rel = useMessages(RELATION_LABELS)
-  const pos = useMessages(PART_OF_SPEECH_LABELS)
   const [page, setPage] = useState(0)
   const [opened, setOpened] = useState(false)
   const at = Math.min(page, items.length - 1)
-  const pager = useSensePager(items.map((_, i) => String(i)), String(at), true, (id) => setPage(Number(id)))
+  const current = items[at]
+  const pager = useSensePager(items.map((_, i) => String(i)), String(at), true, (id) => setPage(Number(id)), true)
   const go = (i: number) => {
     if (i >= 0 && i < items.length) pager.go(String(i))
   }
@@ -111,61 +109,53 @@ export function BatchCards({ items, cardLang, onToggle, noteOf, renderDetail }: 
         ))}
       </ul>
       <div className="batch-stage">
-        <div className="batch-stage-head">
-          <button type="button" className="icon-button batch-previous" aria-label={m.previous} title={m.previous} disabled={at === 0} onClick={() => go(at - 1)}>
-            <Icon name="arrowRight" size={16} />
-          </button>
-          <span className="muted small" role="status">
-            {at + 1} / {items.length}
-          </span>
-          <button type="button" className="icon-button" aria-label={m.next} title={m.next} disabled={at === items.length - 1} onClick={() => go(at + 1)}>
-            <Icon name="arrowRight" size={16} />
-          </button>
-        </div>
-        <ol className="batch-pages" aria-label={m.cards} ref={pager.ref}>
+        {/* 旁邊露出來的卡是 inert，點它會落在這一層：左邊換上一張、右邊換下一張（鍵盤用方向鍵或清單） */}
+        <ol
+          className={items.length > 1 ? 'batch-pages many' : 'batch-pages'}
+          aria-label={m.cards}
+          ref={pager.ref}
+          onClick={(e) => {
+            if (e.target !== e.currentTarget) return
+            const box = e.currentTarget.getBoundingClientRect()
+            go(at + (e.clientX < box.left + box.width / 2 ? -1 : 1))
+          }}
+        >
           {items.map((item, i) => {
-            const c = item.card
-            const kinds = [...new Set(item.links.map((l) => l.kind))]
-            const unsure = unsureOf(item)
-            const note = noteOf(i)
+            const word = preview.graph.word(preview.senseIds[i] ?? '')
             return (
-              <li key={i} className="batch-page" inert={i !== at}>
+              <li key={i} className={i === at ? 'batch-page' : i < at ? 'batch-page before' : 'batch-page after'} inert={i !== at}>
                 <div className={item.accepted ? 'batch-card' : 'batch-card skipped'}>
-                  <label className="batch-keep">
-                    <input type="checkbox" checked={item.accepted} onChange={() => onToggle(i)} />
-                    {m.keep}
-                  </label>
-                  <button type="button" className="batch-open" aria-label={m.open(c.form)} aria-haspopup="dialog" onClick={() => setOpened(true)}>
-                    <strong lang={cardLang}>{c.form}</strong>
-                    <span className="batch-open-meta">
-                      {c.partOfSpeech && <span className="badge pos">{pos[c.partOfSpeech]}</span>}
-                      {c.pronunciation && <span className="muted small">{c.pronunciation}</span>}
-                    </span>
-                    <span className="batch-open-definition">{c.definition}</span>
-                    {c.examples[0] && (
-                      <span className="batch-open-example">
-                        <span lang={cardLang}>{c.examples[0].text}</span>
-                        {c.examples[0].translation && <span className="muted small">{c.examples[0].translation}</span>}
-                      </span>
-                    )}
-                    {kinds.map((kind) => (
-                      <span key={kind} className="batch-open-relation">
-                        <span className="batch-link-kind">{rel[kind]}</span>
-                        <span>{item.links.filter((l) => l.kind === kind).map((l) => l.form).join(m.sep)}</span>
-                      </span>
-                    ))}
-                    {note && <span className="muted small">{note}</span>}
-                    {unsure > 0 && <span className="batch-open-unsure small">{m.unsure(unsure)}</span>}
-                  </button>
+                  {word && (
+                    <ol className="sense-groups compact">
+                      <SenseGroup graph={preview.graph} word={word} settings={settings} compact />
+                    </ol>
+                  )}
                 </div>
               </li>
             )
           })}
         </ol>
-        <p className="muted small">{m.more}</p>
+        {items.length > 1 && (
+          <p className="batch-dots">
+            {items.map((_, i) => <i key={i} className={i === at ? 'now' : undefined} aria-hidden="true" />)}
+            <span className="visually-hidden" role="status">{at + 1} / {items.length}</span>
+          </p>
+        )}
+        {noteOf(at) && <p className="muted small">{noteOf(at)}</p>}
+        <div className="batch-card-actions">
+          {current.links.length > 0 && (
+            <button type="button" aria-haspopup="dialog" onClick={() => setOpened(true)}>
+              <Icon name="graph" size={16} /> {m.adjust}
+              {unsureOf(current) > 0 && <span className="batch-unsure small">{m.unsure(unsureOf(current))}</span>}
+            </button>
+          )}
+          <button type="button" className="ghost-button" onClick={() => onToggle(at)}>
+            {current.accepted ? m.leaveOut : m.addBack}
+          </button>
+        </div>
       </div>
-      <Modal open={opened} onClose={() => setOpened(false)} title={items[at].card.form} subtitle={items[at].card.pronunciation} className="batch-detail">
-        {opened && renderDetail(at)}
+      <Modal open={opened} onClose={() => setOpened(false)} title={current.card.form} subtitle={m.adjust} className="batch-detail">
+        {opened && renderLinks(at)}
       </Modal>
     </div>
   )
