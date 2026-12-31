@@ -41,6 +41,7 @@ export interface ExistingIds {
   symbols: ReadonlySet<string>
   questions: ReadonlySet<string>
   passages: ReadonlySet<string>
+  grammar: ReadonlySet<string>
 }
 
 /** 內容包裡還沒進 Vault 的卡、字母與題目 */
@@ -67,6 +68,7 @@ function linkedIds(q: Item, type: string): string[] {
  * 依挑選的 id 做出要匯入的交換檔內容：
  * - 卡帶上它的詞（Vault 已有的詞不帶，免得覆蓋使用者改過的詞）；
  * - 題目用到、Vault 又沒有的詞義一起帶上（連同詞），題目的文章也帶上；
+ * - 題目連到、Vault 又沒有的文法點一起帶上；
  * - 關係只帶兩端都在（Vault 或這次匯入）、且至少一端是這次新加的；
  * - 挑到的卡連到包外的詞時，連同那個未註冊的詞一起帶上（存檔時同拼法的詞已經在卡庫就自動接上）；
  * - 挑到的字母或題目屬於某一集時，帶上內容包的故事。
@@ -101,6 +103,9 @@ export function pickFromPack(data: PackData, picked: Record<PackPickKind, Readon
   const passageIds = new Set(questions.flatMap((q) => [q.passageId, ...linkedIds(q, 'passage')]).filter((id): id is string => typeof id === 'string' && !existing.passages.has(id)))
   const passages = list(data, 'passages').filter((p) => p.id && passageIds.has(p.id))
 
+  const grammarIds = new Set(questions.flatMap((q) => linkedIds(q, 'grammar')))
+  const grammar = list(data, 'grammar').filter((g) => g.id && grammarIds.has(g.id) && !existing.grammar.has(g.id))
+
   const needsStory = [...questions, ...symbols].some((item) => typeof item.episodeId === 'string')
   return {
     format: data.format ?? 'noema',
@@ -109,6 +114,7 @@ export function pickFromPack(data: PackData, picked: Record<PackPickKind, Readon
     senses,
     relations,
     symbols,
+    grammar,
     passages,
     questions,
     stories: needsStory ? list(data, 'stories') : [],
@@ -131,6 +137,7 @@ export function existingIdsOf(content: Record<keyof ExistingIds, readonly { id: 
     symbols: ids(content.symbols),
     questions: ids(content.questions),
     passages: ids(content.passages),
+    grammar: ids(content.grammar),
   }
 }
 

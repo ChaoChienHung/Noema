@@ -92,6 +92,7 @@ export function applyBatch(
   const exists = new Set([
     ...content.senses.map((s) => reviewKey({ itemType: 'sense', itemId: s.id })),
     ...content.symbols.map((s) => reviewKey({ itemType: 'symbol', itemId: s.id })),
+    ...content.grammar.map((g) => reviewKey({ itemType: 'grammar', itemId: g.id })),
     ...content.questions.map((q) => reviewKey({ itemType: 'question', itemId: q.id })),
   ])
   const progress = new Map(vault.progress.map((s) => [reviewKey(s), s]))

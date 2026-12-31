@@ -13,7 +13,7 @@ const content: ContentData = {
     { id: 's.en', lexemeId: 'l.en', tags: [], definitionTranslations: { 'zh-Hant': '已經在學' }, examples: [], source: 'manual' },
   ],
   relations: [],
-  symbols: [],
+  symbols: [], grammar: [],
   stories: [],
   passages: [],
   questions: [],

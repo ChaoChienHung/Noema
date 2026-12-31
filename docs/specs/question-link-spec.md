@@ -1,21 +1,22 @@
 # 題目連結規格（Question Link Spec）
 
-> 狀態：**第一步已實作**（2026-12-29：`links` 格式、交換格式版本 3、Vault 升級；`shared/questionLinks.ts`）。文章連結的畫面與 AI、文章的新增與刪除、統計尚未實作。為什麼這樣設計見 [question-link-design.md](../design/question-link-design.md)〈題目可以連到意思以外的東西〉。
+> 狀態：**格式與文法點已實作**（2026-12-29：`links`；2026-12-31：`grammar`，含表單、題庫與統計；`shared/questionLinks.ts`）。文章連結的畫面與 AI、文章的新增與刪除、文章統計尚未實作。為什麼這樣設計見 [question-link-design.md](../design/question-link-design.md)〈題目可以連到意思以外的東西〉。
 
 題目用 `links` 記錄「這一題在考什麼」。可以連的東西有好幾種，連結的格式相同，各自的資料仍分開存。
 
 ## 格式
 
 ```ts
-links: { type: 'sense' | 'passage', id: string }[]   // 預設 []
+links: { type: 'sense' | 'passage' | 'grammar', id: string }[]   // 預設 []
 ```
 
 | `type` | 連到 | 作答會更新熟練度 |
 | --- | --- | --- |
 | `sense` | 詞義（Sense） | 會，規則同現在的〈題目更新單字〉 |
 | `passage` | 文章（Passage） | 不會，文章沒有熟練度也不進複習 |
+| `grammar` | 文法點（GrammarPoint），要和題目同一個語言 | 會，但只更新複習中的文法點；規則見 [sense-review-spec.md](sense-review-spec.md)〈文法點〉 |
 
-- `grammar`（文法點）之後再加；現在讀到不認得的 `type` 就是驗證錯誤，不默默丟掉。
+- 讀到不認得的 `type` 就是驗證錯誤，不默默丟掉。
 - 同一個 `type` 加 `id` 在一題裡只出現一次。
 - `id` 必須存在，在 `shared/exchange.ts` 檢查。
 - `links` 取代 Question 的 `senseIds`，兩者不同時存。Passage 自己的 `senseIds`（文章裡的詞）不變。
@@ -35,7 +36,7 @@ links: { type: 'sense' | 'passage', id: string }[]   // 預設 []
 
 ## 相容與遷移
 
-- **交換格式**：版本 2 → 3。匯入接受 2 和 3，匯出一律寫 3；舊版 Noema 會拒絕版本 3，不會在讀取時漏掉連結。進度檔的格式沒變，仍是版本 2。
+- **交換格式**：2 → 3 加了 `links`，3 → 4 加了文法點。匯入接受 2–4，匯出一律寫 4；舊版 Noema 會拒絕新版本，不會在讀取時漏掉連結。進度檔的格式沒變，仍是版本 2。
 - **舊的 `senseIds`**：讀取題目時轉成 `sense` 連結；兩個欄位都有就合併去重。既有的內容包與 AI 回覆因此不必改。
 - **Vault**：`schema_version` 1 → 2。`question_senses` 換成 `question_links(question_id, type, target_id)`，以三欄為主鍵，並對 `(type, target_id)` 建索引。啟動時在同一個交易裡轉換，失敗就整批還原。
 - **備份**：轉換前先把 `noema.db` 複製一份到 Vault 資料夾，因為升級後舊版程式打不開；升級失敗就拿掉這份複本。
@@ -58,10 +59,10 @@ links: { type: 'sense' | 'passage', id: string }[]   // 預設 []
 
 ## 畫面
 
-- **題目表單**：「在考什麼」可以加、刪意思和文章。
+- **題目表單**：「在考什麼」可以加、刪意思、文法點和文章（文章未做）。這個語言還沒有文法點時不顯示那一欄。
 - **文章**：可以單獨新增一篇（現在只能跟題目一起建立），看得到連到它的題目，點了跳到題庫。
-- **題庫**：每題列出連到的意思和文章，點了跳過去。沒有任何連結、也沒有 `testedWords` 的題目才算「未連結」。
-- **統計的「題目重點」**：切換變成「單字／意思／文章」。
+- **題庫**：每題列出連到的意思、文法點和文章，搜尋也找得到；點了跳過去（未做）。沒有任何連結、也沒有 `testedWords` 的題目才算「未連結」。
+- **統計的「題目重點」**：切換變成「單字／意思／文法／文章」（文章未做；有文法點才出現「文法」）。
 
 ## 待確認
 

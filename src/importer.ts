@@ -6,10 +6,10 @@ import { defineMessages, messagesFor, type UiLang } from '../shared/i18n.ts'
 import { useUiLang } from './i18n.ts'
 
 export const KIND_LABELS = defineMessages<Record<(typeof ENTITY_KINDS)[number], string>>({
-  'zh-Hant': { lexemes: '詞', senses: '詞義', relations: '詞義關係', symbols: '字母／音標', stories: '故事', passages: '文章', questions: '題目' },
-  en: { lexemes: 'words', senses: 'meanings', relations: 'relations', symbols: 'letters/sounds', stories: 'stories', passages: 'passages', questions: 'questions' },
-  id: { lexemes: 'kata', senses: 'makna', relations: 'hubungan', symbols: 'huruf/bunyi', stories: 'cerita', passages: 'bacaan', questions: 'soal' },
-  ko: { lexemes: '단어', senses: '뜻', relations: '관계', symbols: '문자/발음', stories: '이야기', passages: '지문', questions: '문제' },
+  'zh-Hant': { lexemes: '詞', senses: '詞義', relations: '詞義關係', symbols: '字母／音標', grammar: '文法', stories: '故事', passages: '文章', questions: '題目' },
+  en: { lexemes: 'words', senses: 'meanings', relations: 'relations', symbols: 'letters/sounds', grammar: 'grammar', stories: 'stories', passages: 'passages', questions: 'questions' },
+  id: { lexemes: 'kata', senses: 'makna', relations: 'hubungan', symbols: 'huruf/bunyi', grammar: 'tata bahasa', stories: 'cerita', passages: 'bacaan', questions: 'soal' },
+  ko: { lexemes: '단어', senses: '뜻', relations: '관계', symbols: '문자/발음', grammar: '문법', stories: '이야기', passages: '지문', questions: '문제' },
 })
 
 const M = defineMessages({

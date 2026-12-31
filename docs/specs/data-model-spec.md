@@ -31,7 +31,16 @@ Sense ──SenseRelation（synonym、antonym、contrast、family）── Sense
 - 畫面只顯示局部圖：以某個詞義為中心、往外一層，不建整體圖。
 - **細微差異的處理**：只是語感、正式程度不同 → 寫在 Sense 的 `note`、`register`，照樣連 synonym；意思範圍不同（把 A 換成 B 放進例句會錯）→ 不連 synonym，改連 `contrast`。
 
-## 學習路線（故事）
+## 文法點
+
+一個文法點（GrammarPoint）屬於一個語言，有名稱、說明和學習順序，不進詞義圖譜，放在「篇章」。
+
+- **說明寫給外語學習者看，用系統語言**（作者 2026-12-31）：`lessons` 以系統語言為鍵；沒有目前系統語言的版本時顯示英文的，再沒有就顯示有的那一份，並註明（`shared/grammar.ts`）。
+- 練習題是一般題目，用 `links` 連到文法點；文法點有自己的複習進度，規則見 [sense-review-spec.md](sense-review-spec.md)〈文法點〉。
+- 故事的集目前仍有自己的 `lessons`；故事重寫時改成引用文法點，不再各存一份。
+- 目前只有英文（9 個文法點，說明只有中文版），在 `content/languages/en/course.json`。
+
+## 篇章（故事）
 
 每個語言從零開始的學習流程，用**故事**串起來，不進詞義圖譜：
 
@@ -64,10 +73,11 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 | Lexeme | `id`、`lang`、`form`、`etymology?`、`langData?`、`tags`、時間戳 | `id` | 某語言的一個詞或詞組。`etymology` 是詞根／詞源（選填）。語言特有欄位放 `langData`（例：中文量詞 `{ "measureWord": "碗" }`、韓文漢字詞 `{ "hanja": "食事" }`）。`shared/languages.ts` 的 `LANG_DATA_LABELS` 列出的欄位會顯示在詞旁邊。至少要有一個詞義。舊檔若在詞條上留有 `pronunciation`，讀入時自動下放到該詞未標讀音的詞義。 |
 | Sense | `id`、`lexemeId`、`definition?`、`definitionTranslations?`、`note?`、`noteTranslations?`、`partOfSpeech?`、`pronunciation?`、`register?`、`collocations?`、`examples[]`、`source` | `id` | 詞義：字典裡的一個義項，也是一張單字卡。`definition` 是這個詞在這個意思下的定義，用詞本身的語言寫（所以不用另外標語言）；`definitionTranslations` 是同一條定義用其他語言寫的版本，以語言代碼為鍵（例：`{ "zh-Hant": "燉肉或骨頭熬的湯" }`），選填，可以只有它、沒有 `definition`；語感、用法差異寫在用法說明：`note` 是原文（詞本身的語言），`noteTranslations` 是其他語言的版本（和 `definitionTranslations` 同形），畫面只顯示系統語言那一份（`noteIn`）；`partOfSpeech` 是這個意思的詞性（`PARTS_OF_SPEECH`：`noun`、`verb`、`adjective`、`adverb`… `classifier` 量詞、`idiom` 成語），記在詞義上，因為同一個詞的不同意思可以是不同詞性，不寫進定義文字（作者決定，2026-12-17）；`pronunciation` 是這個意思的讀音（作者決定收斂至詞義，2026-12-17，讓破音字與多讀法詞自然對應到義項，列表於各意思同音時由 `sharedPronunciation` 精簡顯示）；`collocations` 是選填的常見搭配詞陣列（純短片語 `string[]`，不另建字卡也不帶翻譯，會帶入 AI 填寫、AI 新增與 AI 出題 Prompt）；詞性、讀音、`register` 都是選填；`register`（語體）為 `formal` / `neutral` / `informal`；`source` 是這個詞義怎麼來的（`manual` 自己加、`ai` AI 產生、`import` 內容包或匯入），卡庫的「已鎖定」可以依它篩出 AI 推薦的。 |
 | SenseRelation | `from`、`type`、`to` | `from:type:to`（兩端排序） | 詞義之間的關係，見下表。不能指向自己。 |
-| Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 學習路線的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
-| Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向學習路線的集。 |
+| Story | `id`、`title`、`summary?`、`characters[]`、`chapters[]`、`tags` | `id` | 篇章的故事。`title`、`summary` 與章、集的文字都是**多語言文字**（語言代碼 → 文字）。`characters` 是 `{ id, name }`；章是 `{ id, title, summary?, episodes[] }`；集是 `{ id, title, setting?, script[], lessons }`。`script` 的每一段是旁白 `{ type: "narration", text }` 或台詞 `{ type: "line", speaker, text }`，台詞裡要強調的文法用 `[[ ]]` 標起來。`lessons` 是「語言代碼 → `{ topic, summary?, blocks[] }`」，說明段落有 `text`、`tip`、`table`、`examples`。故事裡章與集的 ID 不能重複，台詞的 `speaker` 必須是角色之一。 |
+| Symbol | `id`、`lang`、`symbol`、`group`、`readings`、`note?`、`examples[]`、`order`、`episodeId?`、`tags` | `id` | 發音單位。`group` 依語言自訂（基本子音、聲調…）；`readings` 是「標音方式 → 值」（例：`{ "rr": "g / k", "ipa": "/k/" }`，標籤見 `shared/languages.ts` 的 `READING_LABELS`）；`order` 是學習順序；例詞 `{ text, reading?, translations? }` 只是文字。同一個語言的 `symbol` 不能重複。`episodeId` 指向篇章的集。 |
 | Passage | `id`、`lang`、`title`、`body`（Markdown）、`senseIds[]`、`tags` | `id` | 閱讀測驗文章。 |
-| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`hint?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`links[]`（在考什麼，見 [question-link-spec.md](question-link-spec.md)）、`testedWords[]?`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction`（作答說明，例：「改成過去式」）、`hint`、`explanation` 是**系統語言的說明文字**，以語言代碼為鍵（`{ "zh-Hant": "…" }`），和詞義的 `definitionTranslations` 一樣；`episodeId` 指向學習路線的集。`testedWords` 是重點單字，見〈題目更新單字〉。 | |
+| GrammarPoint | `id`、`lang`、`name`、`summary?`、`lessons`、`order`、`tags` | `id` | 文法點。`name`、`summary` 是多語言文字；`lessons` 是系統語言 → 說明段落（文字、表格、例句、提醒，格式和集的說明相同），至少一種語言。 | |
+| Question | `id`、`type`、`lang`、`systemLang?`、`instruction?`、`hint?`、`prompt`、`options?`、`answer?`、`explanation?`、`passageId?`、`episodeId?`、`links[]`（在考什麼，見 [question-link-spec.md](question-link-spec.md)）、`testedWords[]?`、`difficulty?`（1–5）、`source`、`tags` | `id` | 見下方題型規則。`instruction`（作答說明，例：「改成過去式」）、`hint`、`explanation` 是**系統語言的說明文字**，以語言代碼為鍵（`{ "zh-Hant": "…" }`），和詞義的 `definitionTranslations` 一樣；`episodeId` 指向篇章的集。`testedWords` 是重點單字，見〈題目更新單字〉。 | |
 | ReviewState | `itemType`（`sense` / `symbol` / `question`）、`itemId`、`stability?`、`difficulty?`（FSRS 記憶狀態，第一次評分後才有）、`intervalDays`、`reps`、`dueDate`、`lastReviewedAt?`、`archived?` | `itemType:itemId` | 個人複習進度（FSRS），和內容分開存放。`archived` 為手動封存：不進複習，排程保留。舊格式（SM-2 的 `easeFactor`、`repetitions`、`mastered`、`locked`）讀進來時自動換算。 |
 
 詞義關係（全部對稱，存一次、兩邊都看得到）：
@@ -112,7 +122,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - SenseRelation 的兩端必須存在；`antonym`、`contrast`、`family` 的兩端必須是同一個語言（`SAME_LANG_RELATIONS`）。
 - Sense 的 `lexemeId` 必須存在。
 - 每個 Lexeme 至少要有一個 Sense。
-- Passage 的 `senseIds` 與 Question 的 `links` 指到的意思、文章必須存在；Question 的 `passageId` 必須存在。
+- Passage 的 `senseIds` 與 Question 的 `links` 指到的意思、文章、文法點必須存在，文法點還要和題目同一個語言；Question 的 `passageId` 必須存在。
 - Symbol 與 Question 的 `episodeId` 必須指到存在的集，而且那一集要有該項目語言的 `lessons`。集 ID 在所有故事之間也不能重複。
 
 ## 合併同一個詞的兩個意思
@@ -134,8 +144,8 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
     - **克漏字**：標了 `cloze` 的 `Passage`（內文把空格顯示成＿＿）＋一題 `fill_in_blank`（題幹是含 `{{答案}}` 的全文）。這題的 `options` 是詞庫：每格的標準答案加上選填的誘餌詞（`clozePool`），作答時顯示在文章上方，點詞就填進空格。
     - **句子重組**：標了 `sentence-building` 的 `transform` 題，不掛文章；`prompt` 是情境，`answer` 是用 `/` 切好詞塊的句子，其他排法用 `|`（`buildingChunks`）。作答是點詞塊排順序，複習頁也一樣。`cloze`、`sentence-building` 是系統標籤，不顯示成標籤。
   - **實戰練習（`PracticeView`）**：對話（`dialogue`，多輪）與翻譯（`translation`）練習，用外部 LLM 練完後貼回回饋，更新讀、說的熟練度並存成 `PracticeSession`（[ai-provider-spec.md](ai-provider-spec.md)〈實戰練習〉）。
-  - **練習題規則**：字母是另一種單字卡，用同一套狀態（`symbolCardState`，沒有缺資料）：只有複習中的字母進複習，沒有進度的字母是封存，在「內容」的字母與題目卡加入複習（在學習路線的集裡練過也會有進度）。屬於某一集的題目要先在集練過才會進複習；題目沒有進度也會出（還沒學），手動封存的不出；填空題若有連到意思，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 3」、答錯記「忘了 1」。
-  - **題目更新單字**（作者 2026-12-27，2026-12-29 改）：連到意思的題目沒有自己的排程與熟練度，作答只更新 `links` 連到的詞義；沒連到意思的題目照自己的進度。抽題、封存與舊進度的轉換見 [sense-review-spec.md](sense-review-spec.md)。單題複習、學習路線、卡片上的相關題目與閱讀共用 `shared/practiceFeedback.ts` 的 `questionChanges`：
+  - **練習題規則**：字母是另一種單字卡，用同一套狀態（`symbolCardState`，沒有缺資料）：只有複習中的字母進複習，沒有進度的字母是封存，在「內容」的字母與題目卡加入複習（在篇章的集裡練過也會有進度）。屬於某一集的題目要先在集練過才會進複習；題目沒有進度也會出（還沒學），手動封存的不出；填空題若有連到意思，會自動從圖譜補上該詞義在目前系統語言下的定義（雙語模式另補翻譯詞）作為提示。若題目指定了 `systemLang`，只有目前系統語言一致時才會納入複習與練習。答對記「記得 3」、答錯記「忘了 1」。
+  - **題目更新單字**（作者 2026-12-27，2026-12-29 改）：連到意思的題目沒有自己的排程與熟練度，作答只更新 `links` 連到的詞義；沒連到意思的題目照自己的進度。抽題、封存與舊進度的轉換見 [sense-review-spec.md](sense-review-spec.md)。單題複習、篇章、卡片上的相關題目與閱讀共用 `shared/practiceFeedback.ts` 的 `questionChanges`：
     - **評分**：自己寫出來的（填空、改寫、簡答）答對＝記得；從選項、詞庫或詞塊挑的（選擇、多選、克漏字、句子重組）答對＝困難，因為可能是猜對；答錯＝忘了。
     - **一題一個詞義**：出題時只連答案在考的那個詞。舊題目連到好幾個時一起更新。克漏字例外：一題有很多格，每個詞只看答案是它的格子（`blankSenseResults`，用詞形比對），對不到格子的詞整題全對才算答對，否則不算。
     - **重點單字 `testedWords`**（作者 2026-12-27）：答案在考的字，寫原形（答案 `went` 寫 `go`），不必在卡庫裡，也不會自動建卡。AI 只標字、不標意思；解析題目時由 `shared/testedWords.ts` 比對語言與拼法，卡庫裡**剛好一個意思**才加進 `links`，好幾個意思或不在卡庫就只用在統計、不更新熟練度。題目已指定詞義時可省略，統計會從詞義取得字。欄位選填，舊題目與舊匯出檔照常可用；考過的字之後才第一次加入卡庫時，`/api/import` 用同一條規則把既有題目連過去；原本就在卡庫的字不會重連，使用者拿掉的連結不會被加回來。
@@ -175,7 +185,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 - 沒有全域的「學習語言」：可以同時學好幾個語言（見 [card-library-design.md](../design/card-library-design.md)〈同時學多個語言〉）。單語或雙語看每張卡的語言（見〈字卡與複習排程〉）。
 - `langs`：語言篩選（多選），複習、閱讀、實戰、卡庫、內容共用。沒存是「全部有內容的語言」（之後新加的語言也算在內），空陣列是一個都沒選；只有一個語言有內容時不顯示篩選。
 - `reviewTypes`：複習的題型篩選（多選），沒存是全部題型。
-- `lastLang`：只能選一個語言的工作（新增單字、補充用法與例句、出題、新增閱讀文章、實戰練習、學習路線）預設的語言：語言篩選只選一個語言時用它，否則用上次選的。舊設定的 `learnLang`、`cardLang` 讀進來時當成上次選的語言。
+- `lastLang`：只能選一個語言的工作（新增單字、補充用法與例句、出題、新增閱讀文章、實戰練習、篇章）預設的語言：語言篩選只選一個語言時用它，否則用上次選的。舊設定的 `learnLang`、`cardLang` 讀進來時當成上次選的語言。
 - `reviewAnchor`：下次複習的基準日，`scheduled`（原訂排程日，預設）或 `actual`（實際複習日）。
 - `libraryView`：卡庫清單的樣子，`grid`（卡片格，預設）或 `list`（列表）。
 - 規則在 `src/settings.ts` 與 `src/langs.ts`，測試在 `tests/langs.test.ts`。
@@ -187,9 +197,9 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 ```json
 {
   "format": "noema",
-  "version": 3,
+  "version": 4,
   "exportedAt": "2026-12-15T00:00:00.000Z",
-  "lexemes": [], "senses": [], "relations": [], "symbols": [],
+  "lexemes": [], "senses": [], "relations": [], "symbols": [], "grammar": [],
   "stories": [], "passages": [], "questions": []
 }
 ```
@@ -201,7 +211,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
 規則：
 
 - 內容檔不得含 ReviewState、設定或 API Key。
-- 各陣列都可省略。Lexeme 省略的時間戳，Lexeme、Sense、Symbol、Story、Passage、Question 省略的 `id`，Sense 與 Question 省略的 `source`，會在匯入時補上。關係會排序成固定方向，所以 a↔b 與 b↔a 是同一條。
+- 各陣列都可省略。Lexeme 省略的時間戳，Lexeme、Sense、Symbol、GrammarPoint、Story、Passage、Question 省略的 `id`，Sense 與 Question 省略的 `source`，會在匯入時補上。關係會排序成固定方向，所以 a↔b 與 b↔a 是同一條。
 - 匯入流程（`shared/exchange.ts`），任何一步失敗都不寫入：
   1. 驗證整份檔案；錯誤以「`senses[3].lexemeId` + 訊息」回報。
   2. 檢查同一份檔案內識別鍵沒有重複。
@@ -209,7 +219,7 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   4. 對合併結果做參照完整性檢查。
   5. 寫入 Vault。
 
-- 附帶的內容包：`content/library/` 與 `content/packs/` 是內建擴充包（下一條）；`content/stories/<storyId>.json` 是故事；`content/languages/<lang>/course.json` 是該語言的字母與題目（指向故事的集）。「內容」分頁列出主題內容包與各語言的學習路線，加入學習路線時連同所有故事一起匯入；使用者按下才匯入，不自動寫進 Vault。
+- 附帶的內容包：`content/library/` 與 `content/packs/` 是內建擴充包（下一條）；`content/stories/<storyId>.json` 是故事；`content/languages/<lang>/course.json` 是該語言的字母、文法點與題目（字母和部分題目指向故事的集）。「篇章」頁可以只加入文法點和它的題目。「內容」分頁列出主題內容包與各語言的篇章，加入篇章時連同所有故事一起匯入；使用者按下才匯入，不自動寫進 Vault。
 - **內建擴充包：字庫加名單**（作者決定，2026-12-24；`shared/packLibrary.ts`，由來見 [content-pack-library-design.md](../design/content-pack-library-design.md)）：
   - `content/library/<lang>/<首字母>.json` 存卡片，`relations.json`、`questions.json` 存關係與題目，都是拆檔的交換格式；同語言同拼法只有一個詞。`content/packs/<id>.json` 是名單（`packListSchema`）：名稱、語言、標籤、詞義 ID。一張卡可以在很多包裡。
   - 標籤不寫在字庫的卡上，加入時才帶上這張卡所屬全部包的標籤；題目要用到的詞義都在名單裡才算這一包的。
@@ -219,9 +229,9 @@ Symbol / Question ──episodeId──▶ Episode（只屬於一個語言）
   - 從內建包加入的卡刪除後，包裡回到字庫原版，個人改過的內容不另存；刪除的 `dryRun` 影響多一個 `packChanged`（和原版不同的卡數），確認框據此提醒。
   - 自訂的擴充包不用這套，是一般的交換檔，照上面的匯入流程：同拼法併進原有的詞，定義不同就多一個意思。
 - **內容包連到包外的詞**（作者決定，2026-12-24）：關係的另一端不在包裡時，只帶那個詞的拼法（未註冊的詞，格式不變）。它不是卡：挑選頁不列、不計數，跟著連到它的卡一起匯入；同一個未註冊的詞來源或大小寫不同不算衝突，也不蓋掉已補的內容。
-- 匯出可依標籤與語言篩選（詞依它的詞義的 `tags`（或詞自己的）與 `lang`，Symbol 依自己的 `lang` 與 `tags`）：選中的詞帶上它所有的詞義；被選中的題目與文章參照到的詞義連同它的詞一併帶上；關係只帶兩端都在匯出檔裡的（所以依語言匯出時不含翻譯）；被選中的字母與題目所屬的故事也帶上，讓匯出檔自足。
+- 匯出可依標籤與語言篩選（詞依它的詞義的 `tags`（或詞自己的）與 `lang`，Symbol 依自己的 `lang` 與 `tags`）：選中的詞帶上它所有的詞義；被選中的題目與文章參照到的詞義連同它的詞一併帶上；關係只帶兩端都在匯出檔裡的（所以依語言匯出時不含翻譯）；被選中的題目連到的文法點、被選中的字母與題目所屬的故事也帶上，讓匯出檔自足。
 - `version` 改變時，匯入器要能讀舊版本，或明確拒絕並說明原因（目前明確拒絕，見下方〈舊版本〉）。
 
 ### 舊版本
 
-匯入接受 `version` 2 和 3，匯出一律寫 3（2 的題目用 `senseIds`，讀取時轉成 `links`）；進度檔仍是 2。version 1（以 Concept 為核心）的內容檔、進度檔與 Vault 已不再自動轉換：匯入時回「version 1 的舊格式已不支援」，Vault 拒絕啟動、不動任何檔案。轉換規則留在 [design/sense-centric-model-design.md](../design/sense-centric-model-design.md) 當作歷史紀錄。
+匯入接受 `version` 2–4，匯出一律寫 4（2 的題目用 `senseIds`，讀取時轉成 `links`；4 多了 `grammar`）；進度檔仍是 2。version 1（以 Concept 為核心）的內容檔、進度檔與 Vault 已不再自動轉換：匯入時回「version 1 的舊格式已不支援」，Vault 拒絕啟動、不動任何檔案。轉換規則留在 [design/sense-centric-model-design.md](../design/sense-centric-model-design.md) 當作歷史紀錄。

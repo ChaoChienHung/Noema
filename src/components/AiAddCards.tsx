@@ -9,6 +9,7 @@ import { batchIndexOf, buildBatchDraft, defaultChoice, planBatch, type BatchItem
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { toExchangeFile } from '../wordDraft.ts'
+import { BatchCards } from './BatchCards.tsx'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 import { LangPicker } from './LangPicker.tsx'
@@ -242,6 +243,81 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
     ]
   }
 
+  /** 卡庫已有同一個詞或寫法相近的詞時的說明 */
+  const noteOf = (i: number) => {
+    const match = matchForm(graph, cardLang, items[i].card.form)
+    if (match.exact.length) return m.inLibrary(match.exact[0].lexeme.form, match.exact.length)
+    return match.similar.length ? m.similar(match.similar.map((l) => l.form)) : undefined
+  }
+
+  /** 點開一張卡：完整內容與每條關係的連法 */
+  const renderDetail = (i: number) => {
+    const item = items[i]
+    const c = item.card
+    const note = noteOf(i)
+    return (
+      <div className={item.accepted ? 'batch-card' : 'batch-card skipped'}>
+        <p className="batch-definition">{c.definition}</p>
+        {note && <p className="muted small batch-card-note">{note}</p>}
+        {c.note && (
+          <p className="sense-note">
+            <span className="sense-note-label">{m.usage}</span>
+            {c.note}
+          </p>
+        )}
+        {c.collocations.length > 0 && (
+          <ul className="collocations">
+            {c.collocations.map((col) => (
+              <li key={col} className="collocation-chip">
+                <span lang={cardLang}>{col}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+        {c.examples.length > 0 && (
+          <ul className="examples">
+            {c.examples.map((e) => (
+              <li key={e.text}>
+                <span lang={cardLang}>{e.text}</span>
+                {e.translation && <span className="muted small">{e.translation}</span>}
+              </li>
+            ))}
+          </ul>
+        )}
+        {item.links.length > 0 && (
+          <ul className="batch-links">
+            {item.links.map((link, li) => (
+              <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'unsure' ? 'batch-link needs-pick' : 'batch-link'}>
+                <span className="batch-link-kind">{rel[link.kind]}</span>
+                <span className="batch-link-form" lang={link.lang}>
+                  {link.form}
+                </span>
+                {link.kind === 'translation' ? (
+                  <Select
+                    className="batch-link-lang"
+                    ariaLabel={m.linkLang(link.form)}
+                    value={link.lang}
+                    options={langOptions}
+                    onChange={(lang) => changeLang(i, li, lang)}
+                  />
+                ) : (
+                  <span />
+                )}
+                <Select
+                  className="batch-link-choice"
+                  ariaLabel={m.linkTarget(link.form)}
+                  value={encode(link.choice)}
+                  options={choiceOptions(i, link)}
+                  onChange={(value) => updateLink(i, li, { choice: decode(value) })}
+                />
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+    )
+  }
+
   return (
     <div className="ai-batch-body">
       <div className="ai-batch-row">
@@ -323,85 +399,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
 
       {items.length > 0 && (
         <div className="ai-batch-preview">
-          <ul>
-            {items.map((item, i) => {
-              const c = item.card
-              const match = matchForm(graph, cardLang, c.form)
-              return (
-                <li key={i} className={item.accepted ? 'batch-card' : 'batch-card skipped'}>
-                  <label className="batch-card-head">
-                    <input type="checkbox" checked={item.accepted} onChange={() => updateItem(i, { accepted: !item.accepted })} />
-                    <strong lang={cardLang}>{c.form}</strong>
-                    {c.pronunciation && <span className="muted small">{c.pronunciation}</span>}
-                    <span>{c.definition}</span>
-                  </label>
-                  {match.exact.length > 0 && (
-                    <p className="muted small batch-card-note">
-                      {m.inLibrary(match.exact[0].lexeme.form, match.exact.length)}
-                    </p>
-                  )}
-                  {!match.exact.length && match.similar.length > 0 && (
-                    <p className="muted small batch-card-note">{m.similar(match.similar.map((l) => l.form))}</p>
-                  )}
-                  {c.note && (
-                    <p className="sense-note">
-                      <span className="sense-note-label">{m.usage}</span>
-                      {c.note}
-                    </p>
-                  )}
-                  {c.collocations.length > 0 && (
-                    <ul className="collocations">
-                      {c.collocations.map((col) => (
-                        <li key={col} className="collocation-chip">
-                          <span lang={cardLang}>{col}</span>
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {c.examples.length > 0 && (
-                    <ul className="examples">
-                      {c.examples.map((e) => (
-                        <li key={e.text}>
-                          <span lang={cardLang}>{e.text}</span>
-                          {e.translation && <span className="muted small">{e.translation}</span>}
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                  {item.links.length > 0 && (
-                    <ul className="batch-links">
-                      {item.links.map((link, li) => (
-                        <li key={`${link.kind}:${link.form}:${li}`} className={link.choice.kind === 'unsure' ? 'batch-link needs-pick' : 'batch-link'}>
-                          <span className="batch-link-kind">{rel[link.kind]}</span>
-                          <span className="batch-link-form" lang={link.lang}>
-                            {link.form}
-                          </span>
-                          {link.kind === 'translation' ? (
-                            <Select
-                              className="batch-link-lang"
-                              ariaLabel={m.linkLang(link.form)}
-                              value={link.lang}
-                              options={langOptions}
-                              onChange={(lang) => changeLang(i, li, lang)}
-                            />
-                          ) : (
-                            <span />
-                          )}
-                          <Select
-                            className="batch-link-choice"
-                            ariaLabel={m.linkTarget(link.form)}
-                            value={encode(link.choice)}
-                            options={choiceOptions(i, link)}
-                            onChange={(value) => updateLink(i, li, { choice: decode(value) })}
-                          />
-                        </li>
-                      ))}
-                    </ul>
-                  )}
-                </li>
-              )
-            })}
-          </ul>
+          <BatchCards items={items} cardLang={cardLang} onToggle={(i) => updateItem(i, { accepted: !items[i].accepted })} noteOf={noteOf} renderDetail={renderDetail} />
           <div className="form-actions">
             <label className="mastered-toggle">
               <input type="checkbox" checked={startNow} onChange={(e) => setStartNow(e.target.checked)} />

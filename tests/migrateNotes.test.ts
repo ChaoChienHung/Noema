@@ -14,7 +14,7 @@ const content = (): ContentData => ({
     sense('s.done', 'l.en', { note: '舊的', noteTranslations: { 'zh-Hant': '新的' } }),
   ],
   relations: [],
-  symbols: [],
+  symbols: [], grammar: [],
   stories: [],
   passages: [],
   questions: [],

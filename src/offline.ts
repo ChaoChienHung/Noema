@@ -6,7 +6,7 @@ import type { ValidationIssue } from '../shared/exchange.ts'
 import { reviewKey } from '../shared/exchange.ts'
 import { isDeepStrictEqual } from '../shared/equal.ts'
 import { ContentGraph } from '../shared/graph.ts'
-import { SYNC_VERSION, VAULT_VERSION, type ContentData, type ReviewLogEntry, type ReviewState } from '../shared/model.ts'
+import { emptyContent, SYNC_VERSION, VAULT_VERSION, type ContentData, type ReviewLogEntry, type ReviewState } from '../shared/model.ts'
 import { buildBatch, mergeWords, remapOp, selfContained, withPendingReviews, type OfflineOp } from '../shared/offlineSync.ts'
 import { startState, toDateString, type Grade } from '../shared/srs.ts'
 import { syncApi, type OfflineClient, type VaultSnapshot } from './api.ts'
@@ -114,9 +114,9 @@ class Offline implements OfflineClient {
       result(store.getAll() as IDBRequest<OfflineOp[]>),
       navigator.storage?.persisted?.().catch(() => false),
     ])
-    // 內容格式換版後，舊快照可能少欄位：不用它，等下次同步；待同步的紀錄照樣保留
+    // 內容格式換版後不用舊快照，等下次同步；待同步的紀錄照樣保留。只是多了一種內容（例：文法點）時補空的就好
     const usable = stored?.format === VAULT_VERSION
-    if (!usable || stored.hash !== this.stored?.hash) this.stored = usable ? stored : undefined
+    if (!usable || stored.hash !== this.stored?.hash) this.stored = usable ? { ...stored, content: { ...emptyContent(), ...stored.content } } : undefined
     this.rest = rest
     this.ops = ops.map((op, i) => ({ seq: Number(seqs[i]), op }))
     this.set({ pending: this.pendingCount(), syncedAt: rest?.syncedAt, persisted })

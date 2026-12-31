@@ -9,6 +9,7 @@ import { emptyQuestionDraft, type QuestionEditDraft, type QuestionEditResult } f
 import { ApiError } from '../api.ts'
 import { useMessages } from '../i18n.ts'
 import type { Settings } from '../settings.ts'
+import { GrammarPicker } from './GrammarPicker.tsx'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 import { QuestionPreview } from './QuestionPreview.tsx'
@@ -347,6 +348,8 @@ export function QuestionForm({
         selected={draft.senseIds}
         onChange={(senseIds) => patch({ senseIds })}
       />
+
+      <GrammarPicker graph={graph} lang={lang} systemLang={settings.systemLang} selected={draft.grammarIds} onChange={(grammarIds) => patch({ grammarIds })} />
 
       {error && <p className="error-text">{error}</p>}
       {message && (

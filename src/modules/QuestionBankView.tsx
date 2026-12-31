@@ -9,8 +9,9 @@ import { EXCHANGE_VERSION, QUESTION_TYPES, type Question, type ReviewState } fro
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
 import { masteryOf } from '../../shared/srs.ts'
-import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, senseKey, type CardStatus } from '../cardStatus.ts'
-import { followsSense, type AnswerSummary } from '../../shared/senseReview.ts'
+import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, type CardStatus } from '../cardStatus.ts'
+import { grammarName } from '../../shared/grammar.ts'
+import { followsLinked, type AnswerSummary } from '../../shared/senseReview.ts'
 import { reviewKey } from '../../shared/exchange.ts'
 import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
@@ -20,6 +21,7 @@ import { api, ApiError } from '../api.ts'
 import { matchesTags, tagCounts, userTags } from '../../shared/tags.ts'
 import { CopyId } from '../components/CopyId.tsx'
 import { Icon } from '../components/Icon.tsx'
+import { LibraryFilters } from '../components/LibraryFilters.tsx'
 import { Pager } from '../components/Pager.tsx'
 import { QuestionEditor } from '../components/QuestionEditor.tsx'
 import { QuestionPreview } from '../components/QuestionPreview.tsx'
@@ -28,7 +30,7 @@ import { useMessages } from '../i18n.ts'
 import { contentLangs } from '../langs.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { QuestionsView } from './QuestionsView.tsx'
-import { senseIdsOf } from '../../shared/questionLinks.ts'
+import { grammarIdsOf, reviewTargets, senseIdsOf } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -149,7 +151,9 @@ interface QuestionRow {
   answerText: string
   explanationText: string
   linkedForms: string[]
-  /** 連結到有效詞義與文章的數量 */
+  /** 考的文法點名稱 */
+  grammarNames: string[]
+  /** 連結到有效詞義、文章與文法點的數量 */
   links: number
 }
 
@@ -203,14 +207,25 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
 
   const allRows = useMemo(() => {
     const states = progressMap(progress)
+    const grammar = new Map(graph.content.grammar.map((g) => [g.id, g]))
     const answered = new Map(answers.map((a) => [reviewKey(a), a]))
     return graph.content.questions.map((q): QuestionRow => {
       const state = states.get(`question:${q.id}`)
       const missing = !questionSupportsSystemLang(q, systemLang)
       const status = questionStatus(state, missing)
-      const linked = followsSense(q)
-      // 連到意思的題目跟著意思到期；還沒有進度的意思今天就可以考
-      const nextDue = linked ? senseIdsOf(q).map((id) => states.get(senseKey(id))?.dueDate ?? today).sort()[0] : state?.dueDate
+      const linked = followsLinked(q)
+      // 連到意思或文法點的題目跟著它們到期；還沒有進度的意思今天就可以考，還沒開始學或封存的文法點不出
+      const nextDue = linked
+        ? reviewTargets(q).flatMap((t) => {
+            const s = states.get(reviewKey(t))
+            if (t.itemType === 'grammar') return s && !s.archived ? [s.dueDate] : []
+            return [s?.dueDate ?? today]
+          }).sort()[0]
+        : state?.dueDate
+      const grammarNames = grammarIdsOf(q).flatMap((id) => {
+        const point = grammar.get(id)
+        return point ? [grammarName(point, systemLang)] : []
+      })
       const linkedForms = senseIdsOf(q).flatMap((sid) => {
         const w = graph.word(sid)
         return w ? [w.lexeme.form] : []
@@ -223,7 +238,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
         status,
         level: linked ? undefined : masteryOf(state),
         answers: linked ? (answered.get(`question:${q.id}`) ?? { attempts: 0, wrong: 0 }) : undefined,
-        due: linked ? status !== 'locked' && status !== 'archived' && nextDue! <= today : status !== 'locked' && dueOf(state, today),
+        due: linked ? status !== 'locked' && status !== 'archived' && !!nextDue && nextDue <= today : status !== 'locked' && dueOf(state, today),
         dueDate: status === 'reviewing' ? nextDue : undefined,
         missing,
         promptText: q.prompt.replace(/\{\{([^{}|]+)[^{}]*\}\}/g, '＿＿'),
@@ -233,7 +248,8 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
         answerText: answerSummary(q),
         explanationText: questionTextIn(q, 'explanation', systemLang) ?? '',
         linkedForms: [...new Set(linkedForms)],
-        links: linkedForms.length + (q.passageId ? 1 : 0),
+        grammarNames,
+        links: linkedForms.length + grammarNames.length + (q.passageId ? 1 : 0),
       }
     })
   }, [graph, progress, answers, systemLang, today, m])
@@ -300,7 +316,8 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
         r.answerText.toLowerCase().includes(q) ||
         r.explanationText.toLowerCase().includes(q) ||
         r.question.tags.some((t) => t.toLowerCase().includes(q)) ||
-        r.linkedForms.some((f) => f.toLowerCase().includes(q))
+        r.linkedForms.some((f) => f.toLowerCase().includes(q)) ||
+        r.grammarNames.some((f) => f.toLowerCase().includes(q))
       )
     })
     if (sort === 'due') return [...list].sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'))
@@ -384,6 +401,13 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
   )
 
   const showLang = langs.length > 1
+  const clearFilters = () => {
+    setQuery('')
+    setTypeFilter('all')
+    setStateFilter('all')
+    setMasteryFilter('all')
+  }
+  const applied = [typeFilter !== 'all', stateFilter !== 'all', masteryFilter !== 'all', !!tagFilter, langs.length < available.length].filter(Boolean).length
 
   return (
     <div className="words-page library">
@@ -400,11 +424,33 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
         </div>
       ) : (
         <>
-          <section className="panel library-filters" ref={listTop}>
-            <label className="search">
-              <Icon name="search" size={16} />
-              <input type="search" placeholder={m.search} value={query} onChange={(e) => setQuery(e.target.value)} />
-            </label>
+          <LibraryFilters
+            sectionRef={listTop}
+            query={query}
+            onQuery={setQuery}
+            placeholder={m.search}
+            applied={applied}
+            results={rows.length}
+            onClear={() => {
+              clearFilters()
+              setTagFilter(undefined)
+              updateSettings({ langs: undefined })
+            }}
+            meta={
+              <div className="library-meta">
+                <span>{m.total(rows.length)}</span>
+                {(query || typeFilter !== 'all' || stateFilter !== 'all' || masteryFilter !== 'all') && (
+                  <button
+                    type="button"
+                    className="link small"
+                    onClick={clearFilters}
+                  >
+                    {m.clearFilters}
+                  </button>
+                )}
+              </div>
+            }
+          >
             <div className="library-filter-row">
               {available.length > 1 && (
                 <FilterPicker
@@ -461,24 +507,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
                 />
               </div>
             </div>
-            <div className="library-meta">
-              <span>{m.total(rows.length)}</span>
-              {(query || typeFilter !== 'all' || stateFilter !== 'all' || masteryFilter !== 'all') && (
-                <button
-                  type="button"
-                  className="link small"
-                  onClick={() => {
-                    setQuery('')
-                    setTypeFilter('all')
-                    setStateFilter('all')
-                    setMasteryFilter('all')
-                  }}
-                >
-                  {m.clearFilters}
-                </button>
-              )}
-            </div>
-          </section>
+          </LibraryFilters>
 
           <ul className="qbank-list">
             {pageRows.map((row) => {
@@ -494,6 +523,11 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
                         {row.linkedForms.map((form) => (
                           <span key={form} className="tag" lang={q.lang}>
                             {form}
+                          </span>
+                        ))}
+                        {row.grammarNames.map((name) => (
+                          <span key={name} className="tag">
+                            {name}
                           </span>
                         ))}
                         {userTags(q.tags).map((tag) => (

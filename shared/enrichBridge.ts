@@ -360,7 +360,7 @@ function rewrittenSense(word: WordSense, item: SenseEnrichment, systemLang: stri
 /** 要寫入的交換格式檔案與覆蓋設定（以這份為準覆蓋原本的詞義）。關係用的新詞與新關係由前端另外併進 file。 */
 export function enrichmentFile(senses: Sense[]): { file: ExchangeFile; resolutions: Record<string, 'incoming'> } {
   return {
-    file: { format: 'noema', version: EXCHANGE_VERSION, lexemes: [], senses, relations: [], symbols: [], stories: [], passages: [], questions: [] },
+    file: { format: 'noema', version: EXCHANGE_VERSION, lexemes: [], senses, relations: [], symbols: [], grammar: [], stories: [], passages: [], questions: [] },
     resolutions: Object.fromEntries(senses.map((s) => [`senses:${s.id}`, 'incoming' as const])),
   }
 }

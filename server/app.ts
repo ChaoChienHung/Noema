@@ -44,7 +44,7 @@ import { differsFromPack, packBuilder, packSummary } from '../shared/packLibrary
 import { contentLibrary } from './contentLibrary.ts'
 import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
 import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
-import { senseIdsOf } from '../shared/questionLinks.ts'
+import { reviewTargets } from '../shared/questionLinks.ts'
 import { adoptQuestionProgress, answerQuestion } from '../shared/senseReview.ts'
 
 const importBodySchema = z.object({
@@ -241,6 +241,7 @@ async function itemExists(vault: Vault, itemType: ItemType, itemId: string) {
   const content = await vault.loadContent()
   if (itemType === 'sense') return content.senses.some((x) => x.id === itemId)
   if (itemType === 'symbol') return content.symbols.some((x) => x.id === itemId)
+  if (itemType === 'grammar') return content.grammar.some((x) => x.id === itemId)
   return content.questions.some((x) => x.id === itemId)
 }
 
@@ -853,7 +854,7 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
       const question = itemType === 'question' ? (await vault.loadContent()).questions.find((q) => q.id === itemId) : undefined
       // 同一筆已寫入但回應遺失時，重送只回傳已存結果。
       if (guard && previous?.lastReviewedAt === guard.at) {
-        const linked = progress.filter((s) => s.itemType === 'sense' && s.lastReviewedAt === guard.at && !!question && senseIdsOf(question).includes(s.itemId))
+        const linked = progress.filter((s) => s.lastReviewedAt === guard.at && !!question && reviewTargets(question).some((r) => reviewKey(r) === reviewKey(s)))
         return c.json({ ...previous, ...(linked.length ? { linked } : {}) })
       }
       if (guard && (previous?.lastReviewedAt ?? null) !== guard.previous) {

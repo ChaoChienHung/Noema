@@ -5,13 +5,14 @@ import { LANGUAGES } from '../shared/languages.ts'
 import type { ContentData } from '../shared/model.ts'
 import type { StoredSettings } from './settings.ts'
 
-/** 有內容（詞、字母、題目、文章、故事）的語言，依語言註冊表的順序。 */
+/** 有內容（詞、字母、題目、文章、文法）的語言，依語言註冊表的順序。 */
 export function contentLangs(content: ContentData): string[] {
   const used = new Set<string>([
     ...content.lexemes.map((l) => l.lang),
     ...content.symbols.map((s) => s.lang),
     ...content.questions.map((q) => q.lang),
     ...content.passages.map((p) => p.lang),
+    ...content.grammar.map((g) => g.lang),
   ])
   return LANGUAGES.map((l) => l.code).filter((c) => used.has(c))
 }

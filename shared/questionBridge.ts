@@ -308,5 +308,5 @@ export function parseQuestionReply(input: string | unknown, opts: ReplyOptions):
 
 /** 把多批題目合成一份交換格式檔案（手動輸入與貼回的題目一起匯入）。 */
 export function questionsFile(questions: Question[]): ExchangeFile {
-  return { format: 'noema', version: EXCHANGE_VERSION, lexemes: [], senses: [], relations: [], symbols: [], stories: [], passages: [], questions }
+  return { format: 'noema', version: EXCHANGE_VERSION, lexemes: [], senses: [], relations: [], symbols: [], grammar: [], stories: [], passages: [], questions }
 }

@@ -8,7 +8,7 @@
  * 一詞多義是同一個詞底下的多個詞義；同義、反義、容易混淆都連在詞義上，雙向、不遞移。
  * 兩端語言不同的 synonym 就是翻譯。
  *
- * 學習路線：故事（Story）分成章（Chapter）與集（Episode），一個故事可以用在多個語言。
+ * 篇章：故事（Story）分成章（Chapter）與集（Episode），一個故事可以用在多個語言。
  * 集帶進該語言的字母／音標（Symbol）與題目（Question），學完後進 SRS 用不同題型複習。
  */
 import { z } from 'zod'
@@ -176,6 +176,25 @@ export const lessonBlockSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('examples'), items: z.array(example).min(1) }),
 ])
 
+/**
+ * 文法點（作者 2026-12-31）：一個語言的一個文法，可以讀說明、用題目練習，也有自己的熟練度。
+ * 名稱與說明寫給外語學習者看，以系統語言為鍵；沒有目前系統語言的版本時顯示有的那一份。
+ * 題目用 links（type: grammar）連過來；規則見 docs/specs/question-link-spec.md。
+ */
+export const grammarPointSchema = z.object({
+  id,
+  lang,
+  name: localized,
+  summary: localized.optional(),
+  /** 系統語言 → 說明 */
+  lessons: z
+    .record(lang, z.array(lessonBlockSchema).min(1))
+    .refine((r) => Object.keys(r).length > 0, { message: '至少要有一種語言的說明' }),
+  /** 在這個語言裡的學習順序 */
+  order: z.number().int().default(0),
+  tags,
+})
+
 /** 劇本的一段：旁白（系統語言）或某個角色的台詞（學習語言，系統語言的版本當翻譯）。 */
 export const scriptLineSchema = z.discriminatedUnion('type', [
   z.object({ type: z.literal('narration'), text: localized }),
@@ -216,7 +235,7 @@ export const characterSchema = z.object({
 })
 
 /**
- * 故事：整套學習路線的劇本，分成多個章（Chapter），每章有多個集（Episode）。
+ * 故事：整套篇章的劇本，分成多個章（Chapter），每章有多個集（Episode）。
  * 從零開始：第一章先學發音，台詞從最短的句子開始。可以有多個故事，讓路線不無聊。
  */
 export const storySchema = z
@@ -285,7 +304,7 @@ export type QuestionText = z.infer<typeof questionTextSchema>
 const optionalQuestionText = z.preprocess((v) => (v === '' ? undefined : v), questionTextSchema.optional())
 
 /** 題目可以連到的東西；規則見 docs/specs/question-link-spec.md */
-export const QUESTION_LINK_TYPES = ['sense', 'passage'] as const
+export const QUESTION_LINK_TYPES = ['sense', 'passage', 'grammar'] as const
 export const questionLinkSchema = z.object({ type: z.enum(QUESTION_LINK_TYPES), id })
 export type QuestionLink = z.infer<typeof questionLinkSchema>
 
@@ -329,7 +348,7 @@ export const questionSchema = z.preprocess(migrateQuestionLinks, z
     passageId: id.optional(),
     /** 屬於哪一集；屬於某一集的題目要在那一集練習過才會進複習 */
     episodeId: id.optional(),
-    /** 這一題在考什麼（意思、文章）；讀寫用 shared/questionLinks.ts */
+    /** 這一題在考什麼（意思、文章、文法點）；讀寫用 shared/questionLinks.ts */
     links: z.array(questionLinkSchema).default([]),
     /** 重點單字：答案在考的字，寫原形（答案 went → go）。不必在卡庫裡；和 links 的關係見 shared/testedWords.ts */
     testedWords: z.preprocess(
@@ -375,7 +394,7 @@ export const questionSchema = z.preprocess(migrateQuestionLinks, z
  * 複習進度。字卡不另外存：每個詞義就是一張單字卡（itemType: sense）。
  * 詞義、字母、題目本身都屬於某個語言，所以進度不用另外記語言。
  */
-export const REVIEW_ITEM_TYPES = ['sense', 'symbol', 'question'] as const
+export const REVIEW_ITEM_TYPES = ['sense', 'symbol', 'question', 'grammar'] as const
 export type ReviewItemType = (typeof REVIEW_ITEM_TYPES)[number]
 
 /**
@@ -499,8 +518,8 @@ export const practiceSessionSchema = z.object({
   createdAt: timestamp,
 })
 
-/** 2：移除 Concept，改以詞義為核心。3：題目的 `senseIds` 換成 `links`。匯入接受 2 和 3，匯出寫 3；版本 1 不再支援。 */
-export const EXCHANGE_VERSION = 3
+/** 2：移除 Concept，改以詞義為核心。3：題目的 `senseIds` 換成 `links`。4：多了文法點（`grammar`）。匯入接受 2–4，匯出寫 4；版本 1 不再支援。 */
+export const EXCHANGE_VERSION = 4
 export const OLDEST_EXCHANGE_VERSION = 2
 /** 進度檔的格式沒有跟著內容檔改 */
 export const PROGRESS_VERSION = 2
@@ -606,12 +625,13 @@ export const exchangeFileSchema = z.preprocess(
   (raw) => migrateExchangeLexemeTags(migrateExchangeLexemePronunciation(raw)),
   z.object({
     format: z.literal('noema'),
-    version: z.literal([OLDEST_EXCHANGE_VERSION, EXCHANGE_VERSION]).transform(() => EXCHANGE_VERSION),
+    version: z.literal([OLDEST_EXCHANGE_VERSION, 3, EXCHANGE_VERSION]).transform(() => EXCHANGE_VERSION),
     exportedAt: timestamp.optional(),
     lexemes: z.array(lexemeSchema).default([]),
     senses: z.array(senseSchema).default([]),
     relations: z.array(senseRelationSchema).default([]),
     symbols: z.array(symbolSchema).default([]),
+    grammar: z.array(grammarPointSchema).default([]),
     stories: z.array(storySchema).default([]),
     passages: z.array(passageSchema).default([]),
     questions: z.array(questionSchema).default([]),
@@ -630,6 +650,7 @@ export type SenseRelation = z.infer<typeof senseRelationSchema>
 export type Lexeme = z.infer<typeof lexemeSchema>
 export type Sense = z.infer<typeof senseSchema>
 export type LangSymbol = z.infer<typeof symbolSchema>
+export type GrammarPoint = z.infer<typeof grammarPointSchema>
 export type LessonBlock = z.infer<typeof lessonBlockSchema>
 export type ScriptLine = z.infer<typeof scriptLineSchema>
 export type EpisodeLesson = z.infer<typeof episodeLessonSchema>
@@ -664,11 +685,11 @@ export const packListSchema = z.strictObject({
 })
 export type PackList = z.infer<typeof packListSchema>
 
-export const ENTITY_KINDS = ['lexemes', 'senses', 'relations', 'symbols', 'stories', 'passages', 'questions'] as const
+export const ENTITY_KINDS = ['lexemes', 'senses', 'relations', 'symbols', 'grammar', 'stories', 'passages', 'questions'] as const
 export type EntityKind = (typeof ENTITY_KINDS)[number]
 
 export function emptyContent(): ContentData {
-  return { lexemes: [], senses: [], relations: [], symbols: [], stories: [], passages: [], questions: [] }
+  return { lexemes: [], senses: [], relations: [], symbols: [], grammar: [], stories: [], passages: [], questions: [] }
 }
 
 /**

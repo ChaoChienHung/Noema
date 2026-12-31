@@ -1,6 +1,6 @@
 {
   "format": "noema",
-  "version": 2,
+  "version": 4,
   "symbols": [
     {
       "id": "sym.en.i",
@@ -1028,6 +1028,784 @@
       ]
     }
   ],
+  "grammar": [
+    {
+      "id": "g.en.be",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "be 動詞：am / is / are",
+        "en": "The verb be: am / is / are"
+      },
+      "summary": {
+        "zh-Hant": "「是」「在」：依主詞選 am、is、are。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "be 動詞表示「是」或「在」。現在式有三種形式，依主詞決定。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "主詞",
+              "be 動詞",
+              "縮寫"
+            ],
+            "rows": [
+              [
+                "I",
+                "am",
+                "I'm"
+              ],
+              [
+                "he / she / it、單數名詞",
+                "is",
+                "he's / she's / it's"
+              ],
+              [
+                "you / we / they、複數名詞",
+                "are",
+                "you're / we're / they're"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "否定句：在 be 動詞後面加 not。疑問句：把 be 動詞移到主詞前面。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "I am a student.",
+                "translations": {
+                  "zh-Hant": "我是學生。"
+                }
+              },
+              {
+                "text": "She isn't at home.",
+                "translations": {
+                  "zh-Hant": "她不在家。"
+                }
+              },
+              {
+                "text": "Are they your friends?",
+                "translations": {
+                  "zh-Hant": "他們是你的朋友嗎？"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "is not 可以縮寫成 isn't，are not 縮寫成 aren't；am not 沒有常用的縮寫，用 I'm not。"
+          }
+        ]
+      },
+      "order": 1,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.present-simple",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "現在簡單式",
+        "en": "Present simple"
+      },
+      "summary": {
+        "zh-Hant": "習慣與事實；第三人稱單數加 -s。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "現在簡單式用在習慣、反覆發生的事，以及不會變的事實。"
+          },
+          {
+            "type": "text",
+            "text": "主詞是第三人稱單數（he、she、it、單數名詞）時，動詞要加 -s。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "規則",
+              "原形",
+              "第三人稱單數"
+            ],
+            "rows": [
+              [
+                "一般加 -s",
+                "work",
+                "works"
+              ],
+              [
+                "s、sh、ch、x、o 結尾加 -es",
+                "watch / go",
+                "watches / goes"
+              ],
+              [
+                "子音 + y 結尾，y 改 i 加 -es",
+                "study",
+                "studies"
+              ],
+              [
+                "不規則",
+                "have",
+                "has"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "否定與疑問用 do／does，後面的動詞回到原形。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "He walks to school every day.",
+                "translations": {
+                  "zh-Hant": "他每天走路上學。"
+                }
+              },
+              {
+                "text": "Water boils at 100°C.",
+                "translations": {
+                  "zh-Hant": "水在攝氏一百度沸騰。"
+                }
+              },
+              {
+                "text": "She doesn't eat meat.",
+                "translations": {
+                  "zh-Hant": "她不吃肉。"
+                }
+              },
+              {
+                "text": "Do you like music?",
+                "translations": {
+                  "zh-Hant": "你喜歡音樂嗎？"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "does 已經帶了 -s，後面的動詞就不再加：Does he work? 不是 Does he works?"
+          }
+        ]
+      },
+      "order": 2,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.present-continuous",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "現在進行式",
+        "en": "Present continuous"
+      },
+      "summary": {
+        "zh-Hant": "正在發生的事：be + V-ing。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "現在進行式表示「現在正在做」，或這段期間暫時在做的事。形式是 am／is／are + 動詞-ing。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "規則",
+              "原形",
+              "-ing"
+            ],
+            "rows": [
+              [
+                "一般直接加",
+                "read",
+                "reading"
+              ],
+              [
+                "不發音的 e 結尾，去 e 加 -ing",
+                "make",
+                "making"
+              ],
+              [
+                "短母音 + 單一子音結尾，重複子音",
+                "run / swim",
+                "running / swimming"
+              ],
+              [
+                "ie 結尾，改 y 加 -ing",
+                "lie",
+                "lying"
+              ]
+            ]
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "I am reading a book now.",
+                "translations": {
+                  "zh-Hant": "我現在正在看書。"
+                }
+              },
+              {
+                "text": "They are playing outside.",
+                "translations": {
+                  "zh-Hant": "他們正在外面玩。"
+                }
+              },
+              {
+                "text": "Is it raining?",
+                "translations": {
+                  "zh-Hant": "在下雨嗎？"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "表示狀態的動詞（know、like、want、believe）通常不用進行式：I know him，不說 I am knowing him。"
+          }
+        ]
+      },
+      "order": 3,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.past-simple",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "過去簡單式",
+        "en": "Past simple"
+      },
+      "summary": {
+        "zh-Hant": "過去發生、已經結束的事：-ed 與不規則動詞。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "過去簡單式用在過去某個時間發生、而且已經結束的事，常和 yesterday、last week、ago 一起出現。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "規則",
+              "原形",
+              "過去式"
+            ],
+            "rows": [
+              [
+                "一般加 -ed",
+                "work",
+                "worked"
+              ],
+              [
+                "e 結尾加 -d",
+                "live",
+                "lived"
+              ],
+              [
+                "短母音 + 單一子音，重複子音",
+                "stop",
+                "stopped"
+              ],
+              [
+                "子音 + y，y 改 i 加 -ed",
+                "study",
+                "studied"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "-ed 有三種念法：無聲子音後念 [t]（worked），有聲音後念 [d]（played），t、d 結尾念 [ɪd]（wanted）。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "原形",
+              "過去式"
+            ],
+            "rows": [
+              [
+                "go",
+                "went"
+              ],
+              [
+                "eat",
+                "ate"
+              ],
+              [
+                "see",
+                "saw"
+              ],
+              [
+                "have",
+                "had"
+              ],
+              [
+                "buy",
+                "bought"
+              ],
+              [
+                "take",
+                "took"
+              ],
+              [
+                "be",
+                "was / were"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "否定與疑問用 did，後面的動詞回到原形。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "We visited Tainan last summer.",
+                "translations": {
+                  "zh-Hant": "我們去年夏天去了台南。"
+                }
+              },
+              {
+                "text": "I didn't see him yesterday.",
+                "translations": {
+                  "zh-Hant": "我昨天沒看到他。"
+                }
+              },
+              {
+                "text": "Did you finish your homework?",
+                "translations": {
+                  "zh-Hant": "你寫完作業了嗎？"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "order": 4,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.present-perfect",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "過去分詞與現在完成式",
+        "en": "Past participles and the present perfect"
+      },
+      "summary": {
+        "zh-Hant": "have / has + 過去分詞：經驗、持續到現在。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "過去分詞是動詞的第三種形式。規則動詞和過去式一樣加 -ed；不規則動詞要個別記。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "原形",
+              "過去式",
+              "過去分詞"
+            ],
+            "rows": [
+              [
+                "go",
+                "went",
+                "gone"
+              ],
+              [
+                "eat",
+                "ate",
+                "eaten"
+              ],
+              [
+                "see",
+                "saw",
+                "seen"
+              ],
+              [
+                "write",
+                "wrote",
+                "written"
+              ],
+              [
+                "take",
+                "took",
+                "taken"
+              ],
+              [
+                "do",
+                "did",
+                "done"
+              ],
+              [
+                "be",
+                "was / were",
+                "been"
+              ],
+              [
+                "have",
+                "had",
+                "had"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "現在完成式是 have／has + 過去分詞，用在三種情況：到現在為止的經驗、從過去持續到現在、剛剛完成而且和現在有關。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "I have been to Japan twice.",
+                "translations": {
+                  "zh-Hant": "我去過日本兩次。"
+                }
+              },
+              {
+                "text": "She has lived here since 2015.",
+                "translations": {
+                  "zh-Hant": "她從 2015 年就住在這裡。"
+                }
+              },
+              {
+                "text": "We have already eaten.",
+                "translations": {
+                  "zh-Hant": "我們已經吃過了。"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "有明確的過去時間（yesterday、in 2019）就用過去式：I saw him yesterday，不說 I have seen him yesterday。"
+          }
+        ]
+      },
+      "order": 5,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.future",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "未來式：will 與 be going to",
+        "en": "The future: will and be going to"
+      },
+      "summary": {
+        "zh-Hant": "當下決定用 will，事先計畫用 be going to。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "will + 原形：說話當下才決定的事、承諾、對未來的猜測。"
+          },
+          {
+            "type": "text",
+            "text": "be going to + 原形：事先已經計畫好的事，或眼前有跡象、快要發生的事。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "I'll help you.",
+                "translations": {
+                  "zh-Hant": "我來幫你。"
+                }
+              },
+              {
+                "text": "We're going to visit Kyoto next month.",
+                "translations": {
+                  "zh-Hant": "我們下個月要去京都。"
+                }
+              },
+              {
+                "text": "Look at the clouds. It's going to rain.",
+                "translations": {
+                  "zh-Hant": "看那些雲，要下雨了。"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "will not 縮寫成 won't。"
+          }
+        ]
+      },
+      "order": 6,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.passive",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "被動語態",
+        "en": "The passive"
+      },
+      "summary": {
+        "zh-Hant": "be + 過去分詞：重點在承受動作的人或物。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "主動句說「誰做了什麼」，被動句說「什麼被做了」。重點在承受動作的人或物，或是不知道、不必說是誰做的時候，就用被動語態。"
+          },
+          {
+            "type": "text",
+            "text": "形式是 be + 過去分詞。時態看 be 怎麼變，過去分詞不變。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "時態",
+              "形式",
+              "例句"
+            ],
+            "rows": [
+              [
+                "現在簡單式",
+                "am / is / are + 過去分詞",
+                "It is made here."
+              ],
+              [
+                "過去簡單式",
+                "was / were + 過去分詞",
+                "It was made here."
+              ],
+              [
+                "現在完成式",
+                "have / has been + 過去分詞",
+                "It has been made."
+              ],
+              [
+                "助動詞（will、can、must）",
+                "助動詞 + be + 過去分詞",
+                "It will be made."
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "要說出是誰做的，在後面加 by。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "English is spoken in many countries.",
+                "translations": {
+                  "zh-Hant": "很多國家都說英語。"
+                }
+              },
+              {
+                "text": "This bridge was built in 1932.",
+                "translations": {
+                  "zh-Hant": "這座橋是 1932 年蓋的。"
+                }
+              },
+              {
+                "text": "The cake was made by my sister.",
+                "translations": {
+                  "zh-Hant": "這個蛋糕是我姊姊做的。"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "沒有受詞的動詞（happen、arrive、sleep）不能改成被動：The accident happened last night，不說 The accident was happened last night。"
+          }
+        ]
+      },
+      "order": 7,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.conditional-real",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "條件句（一）：可能發生的事",
+        "en": "Conditionals 1: real situations"
+      },
+      "summary": {
+        "zh-Hant": "if + 現在簡單式：事實，或以後可能發生的事。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "條件句用 if 說「如果……就……」。這一課的條件是真的會發生，或很可能發生的。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "用在哪裡",
+              "if 子句",
+              "主要子句"
+            ],
+            "rows": [
+              [
+                "事實、每次都這樣",
+                "現在簡單式",
+                "現在簡單式"
+              ],
+              [
+                "以後可能發生",
+                "現在簡單式",
+                "will + 原形"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "if 子句說的雖然是未來的事，動詞還是用現在簡單式，不加 will。"
+          },
+          {
+            "type": "text",
+            "text": "if 子句放前面時，中間加逗號；放後面就不用。unless 的意思是「除非」，等於 if ... not。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "If you mix blue and yellow, you get green.",
+                "translations": {
+                  "zh-Hant": "藍色和黃色混在一起會變成綠色。"
+                }
+              },
+              {
+                "text": "If it snows tonight, the school will close.",
+                "translations": {
+                  "zh-Hant": "如果今晚下雪，學校會停課。"
+                }
+              },
+              {
+                "text": "We'll be late unless we leave now.",
+                "translations": {
+                  "zh-Hant": "除非現在出發，不然我們會遲到。"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "說 If it rains, we will stay home，不說 If it will rain, we will stay home。"
+          }
+        ]
+      },
+      "order": 8,
+      "tags": [
+        "course"
+      ]
+    },
+    {
+      "id": "g.en.conditional-unreal",
+      "lang": "en",
+      "name": {
+        "zh-Hant": "條件句（二）：和事實相反",
+        "en": "Conditionals 2: unreal situations"
+      },
+      "summary": {
+        "zh-Hant": "if + 過去式：假設現在或過去不是這樣。"
+      },
+      "lessons": {
+        "zh-Hant": [
+          {
+            "type": "text",
+            "text": "這一課的條件和事實相反，或幾乎不可能發生。動詞往過去退一步，表示「這不是真的」。"
+          },
+          {
+            "type": "table",
+            "headers": [
+              "和什麼相反",
+              "if 子句",
+              "主要子句"
+            ],
+            "rows": [
+              [
+                "現在的事實",
+                "過去簡單式",
+                "would + 原形"
+              ],
+              [
+                "過去的事實",
+                "had + 過去分詞",
+                "would have + 過去分詞"
+              ]
+            ]
+          },
+          {
+            "type": "text",
+            "text": "第一種用的是過去式，說的卻是現在。be 動詞不論主詞是誰，都可以用 were。"
+          },
+          {
+            "type": "text",
+            "text": "would 可以換成 could（就能）或 might（也許就會）。"
+          },
+          {
+            "type": "examples",
+            "items": [
+              {
+                "text": "If I were you, I would tell her the truth.",
+                "translations": {
+                  "zh-Hant": "如果我是你，我會告訴她實話。"
+                }
+              },
+              {
+                "text": "If we had a garden, we could grow tomatoes.",
+                "translations": {
+                  "zh-Hant": "如果我們有院子，就能種番茄。"
+                }
+              },
+              {
+                "text": "If I had set an alarm, I wouldn't have overslept.",
+                "translations": {
+                  "zh-Hant": "如果我當時設了鬧鐘，就不會睡過頭。"
+                }
+              }
+            ]
+          },
+          {
+            "type": "tip",
+            "text": "if 子句裡不放 would：說 If I had time，不說 If I would have time。"
+          }
+        ]
+      },
+      "order": 9,
+      "tags": [
+        "course"
+      ]
+    }
+  ],
   "questions": [
     {
       "id": "q.en.be.01",
@@ -1042,10 +1820,15 @@
       ],
       "answer": "am",
       "explanation": "主詞是 I，用 am。",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1061,10 +1844,15 @@
       ],
       "answer": "are",
       "explanation": "they 是複數，用 are。",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1074,10 +1862,15 @@
       "instruction": "填入 am、is 或 are",
       "prompt": "My sister {{is}} twelve years old.",
       "explanation": "my sister 是第三人稱單數，用 is。",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1086,10 +1879,15 @@
       "lang": "en",
       "instruction": "填入 am、is 或 are",
       "prompt": "We {{are}} not tired.",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1099,10 +1897,15 @@
       "instruction": "填入 am、is 或 are",
       "prompt": "{{Is}} he your teacher?",
       "explanation": "疑問句把 be 動詞移到主詞前面。",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1118,10 +1921,15 @@
       ],
       "answer": "are",
       "explanation": "the books 是複數名詞，用 are。",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1131,10 +1939,15 @@
       "instruction": "改成否定句",
       "prompt": "She is busy.",
       "answer": "She is not busy.|She isn't busy.|She's not busy.",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1144,10 +1957,15 @@
       "instruction": "改成疑問句",
       "prompt": "You are from Taiwan.",
       "answer": "Are you from Taiwan?",
-      "episodeId": "semester.c2-roommate",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.be"
+        }
       ]
     },
     {
@@ -1163,10 +1981,15 @@
       ],
       "answer": "goes",
       "explanation": "主詞 he 是第三人稱單數，go 加 -es。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1176,10 +1999,15 @@
       "instruction": "用 watch 的正確形式填空",
       "prompt": "My mother {{watches}} TV every evening.",
       "explanation": "ch 結尾加 -es。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1189,10 +2017,15 @@
       "instruction": "用 study 的正確形式填空",
       "prompt": "Tom {{studies}} English on Mondays.",
       "explanation": "子音 + y 結尾，y 改 i 加 -es。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1202,10 +2035,15 @@
       "instruction": "用 play 的正確形式填空",
       "prompt": "They {{play}} basketball after school.",
       "explanation": "主詞是 they，動詞用原形。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1221,10 +2059,15 @@
       ],
       "answer": "Does",
       "explanation": "主詞 she 是第三人稱單數，疑問句用 does。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1240,10 +2083,15 @@
       ],
       "answer": "boils",
       "explanation": "不會變的事實用現在簡單式。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1254,10 +2102,15 @@
       "prompt": "He likes fish.",
       "answer": "He does not like fish.|He doesn't like fish.",
       "explanation": "does not 後面的動詞回到原形 like。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1268,10 +2121,15 @@
       "prompt": "Your father works in a bank.",
       "answer": "Does your father work in a bank?",
       "explanation": "does 移到前面，動詞回到原形 work。",
-      "episodeId": "semester.c2-routine",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-simple"
+        }
       ]
     },
     {
@@ -1287,10 +2145,15 @@
       ],
       "answer": "is crying",
       "explanation": "Listen! 表示現在正在發生，用進行式。",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1299,10 +2162,15 @@
       "lang": "en",
       "instruction": "用 read 的現在進行式填空",
       "prompt": "I {{am reading}} a book now.",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1312,10 +2180,15 @@
       "instruction": "用 swim 的現在進行式填空",
       "prompt": "They {{are swimming}} in the pool.",
       "explanation": "swim 是短母音 + 單一子音，重複 m 再加 -ing。",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1325,10 +2198,15 @@
       "instruction": "用 make 的現在進行式填空",
       "prompt": "She {{is making}} dinner right now.",
       "explanation": "make 去 e 加 -ing。",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1343,10 +2221,15 @@
         "do"
       ],
       "answer": "are",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1362,10 +2245,15 @@
       ],
       "answer": "know",
       "explanation": "know 是表示狀態的動詞，不用進行式。",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1376,10 +2264,15 @@
       "prompt": "He writes a letter.",
       "answer": "He is writing a letter.|He's writing a letter.",
       "explanation": "write 去 e 加 -ing。",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1389,10 +2282,15 @@
       "instruction": "改成疑問句",
       "prompt": "The children are sleeping.",
       "answer": "Are the children sleeping?",
-      "episodeId": "semester.c2-call",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-continuous"
+        }
       ]
     },
     {
@@ -1401,10 +2299,15 @@
       "lang": "en",
       "instruction": "用 visit 的過去式填空",
       "prompt": "We {{visited}} our grandparents last weekend.",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1414,10 +2317,15 @@
       "instruction": "用 stop 的過去式填空",
       "prompt": "She {{stopped}} the car.",
       "explanation": "stop 是短母音 + 單一子音，重複 p 再加 -ed。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1433,10 +2341,15 @@
       ],
       "answer": "went",
       "explanation": "go 的過去式是不規則的 went；gone 是過去分詞。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1446,10 +2359,15 @@
       "instruction": "用 be 的過去式填空",
       "prompt": "They {{were}} at home last night.",
       "explanation": "they 用 were。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1465,10 +2383,15 @@
       ],
       "answer": "Did",
       "explanation": "過去式的疑問句用 did，後面動詞用原形 see。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1478,10 +2401,15 @@
       "instruction": "用 study 的過去式填空",
       "prompt": "My brother {{studied}} hard for the test.",
       "explanation": "子音 + y，y 改 i 加 -ed。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1492,10 +2420,15 @@
       "prompt": "I eat breakfast at seven.",
       "answer": "I ate breakfast at seven.",
       "explanation": "eat 的過去式是 ate。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1506,10 +2439,15 @@
       "prompt": "He bought a new phone.",
       "answer": "He did not buy a new phone.|He didn't buy a new phone.",
       "explanation": "did not 後面的動詞回到原形 buy。",
-      "episodeId": "semester.c3-market",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.past-simple"
+        }
       ]
     },
     {
@@ -1525,10 +2463,15 @@
       ],
       "answer": "eaten",
       "explanation": "have 後面接過去分詞 eaten。",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1537,10 +2480,15 @@
       "lang": "en",
       "instruction": "用 finish 的現在完成式填空",
       "prompt": "She {{has finished}} her homework already.",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1550,10 +2498,15 @@
       "instruction": "用 live 的現在完成式填空",
       "prompt": "We {{have lived}} here since 2015.",
       "explanation": "since 2015 表示從過去持續到現在。",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1569,10 +2522,15 @@
       ],
       "answer": "Have",
       "explanation": "問經驗用現在完成式；主詞 you 用 have。",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1588,10 +2546,15 @@
       ],
       "answer": "saw",
       "explanation": "yesterday 是明確的過去時間，用過去式。",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1600,10 +2563,15 @@
       "lang": "en",
       "instruction": "用 write 的過去分詞填空",
       "prompt": "He has {{written}} three books.",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1613,10 +2581,15 @@
       "instruction": "改成現在完成式",
       "prompt": "They finish the project.",
       "answer": "They have finished the project.|They've finished the project.",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1627,10 +2600,15 @@
       "prompt": "She has eaten lunch.",
       "answer": "Has she eaten lunch?",
       "explanation": "把 has 移到主詞前面。",
-      "episodeId": "semester.c3-interview",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.present-perfect"
+        }
       ]
     },
     {
@@ -1646,10 +2624,15 @@
       ],
       "answer": "is going to",
       "explanation": "眼前有跡象、快要發生的事用 be going to。",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1659,10 +2642,15 @@
       "instruction": "填入 will 或 be going to 的正確形式",
       "prompt": "Don't worry, I {{will}} call you tonight.",
       "explanation": "承諾用 will。",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1672,10 +2660,15 @@
       "instruction": "填入 will 或 be going to 的正確形式",
       "prompt": "We {{are going to}} visit Kyoto next month. We already booked the hotel.",
       "explanation": "已經訂好飯店，是事先計畫，用 be going to。",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1690,10 +2683,15 @@
         "isn't"
       ],
       "answer": "won't",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1709,10 +2707,15 @@
       ],
       "answer": "are",
       "explanation": "be going to 的 be 依主詞變化，you 用 are。",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1722,10 +2725,15 @@
       "instruction": "改成未來式（用 will）",
       "prompt": "I help you.",
       "answer": "I will help you.|I'll help you.",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1735,10 +2743,15 @@
       "instruction": "改成否定句",
       "prompt": "They will be late.",
       "answer": "They will not be late.|They won't be late.",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1747,10 +2760,15 @@
       "lang": "en",
       "instruction": "填入 will 或 be going to 的正確形式",
       "prompt": "He {{is going to}} study abroad next year. He has already got his visa.",
-      "episodeId": "semester.c3-snow",
       "source": "manual",
       "tags": [
         "course"
+      ],
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.future"
+        }
       ]
     },
     {
@@ -1846,6 +2864,424 @@
       "tags": [
         "course"
       ]
+    },
+    {
+      "id": "q.en.passive.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "This house ___ in 1950.",
+      "options": [
+        "built",
+        "was built",
+        "is built"
+      ],
+      "answer": "was built",
+      "explanation": "房子是被蓋的，in 1950 是過去的時間，用 was + 過去分詞。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.02",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "English ___ in many countries.",
+      "options": [
+        "speaks",
+        "is speaking",
+        "is spoken"
+      ],
+      "answer": "is spoken",
+      "explanation": "英語是被人說的，用 is + 過去分詞 spoken。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.03",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 write 的過去式被動語態填空",
+      "prompt": "This book {{was written}} by a doctor last year.",
+      "explanation": "過去式的被動是 was / were + 過去分詞；write 的過去分詞是 written。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.04",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 make 的現在式被動語態填空",
+      "prompt": "These cars {{are made}} in Germany.",
+      "explanation": "主詞 these cars 是複數，用 are + 過去分詞 made。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.05",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 steal 的現在完成式被動語態填空",
+      "prompt": "My bike {{has been stolen}}!",
+      "explanation": "現在完成式的被動是 have / has been + 過去分詞。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.06",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "The room must ___ every day.",
+      "options": [
+        "be cleaned",
+        "clean",
+        "is cleaned"
+      ],
+      "answer": "be cleaned",
+      "explanation": "助動詞 must 後面用原形 be，再加過去分詞。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.07",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成被動語態（不用說是誰做的）",
+      "prompt": "Someone stole my phone.",
+      "answer": "My phone was stolen.",
+      "explanation": "受詞 my phone 移到前面當主詞；stole 是過去式，用 was + stolen。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.passive.08",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成被動語態，用 by 說出是誰做的",
+      "prompt": "Tom painted the wall.",
+      "answer": "The wall was painted by Tom.",
+      "explanation": "受詞 the wall 移到前面當主詞，做動作的人放在 by 後面。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.passive"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-real.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "If you heat ice, it ___.",
+      "options": [
+        "melts",
+        "would melt",
+        "melted"
+      ],
+      "answer": "melts",
+      "explanation": "每次都會這樣的事實，兩邊都用現在簡單式。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-real"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-real.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 rain 的正確形式填空",
+      "prompt": "If it {{rains}} tomorrow, we will stay home.",
+      "explanation": "if 子句說未來的事時用現在簡單式；it 是第三人稱單數，加 -s。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-real"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-real.03",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "If she ___ late, we will start without her.",
+      "options": [
+        "will be",
+        "is",
+        "were"
+      ],
+      "answer": "is",
+      "explanation": "主要子句用 will，表示以後可能發生；if 子句用現在簡單式，不加 will。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-real"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-real.04",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 will 和 call 填空",
+      "prompt": "If I need help, I {{will call}} you.",
+      "explanation": "以後可能發生的事，主要子句用 will + 原形。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-real"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-real.05",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的連接詞",
+      "prompt": "You will miss the bus ___ you hurry.",
+      "options": [
+        "if",
+        "unless",
+        "when"
+      ],
+      "answer": "unless",
+      "explanation": "意思是「除非你快一點，不然會錯過公車」，用 unless。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-real"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-real.06",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "把 if 子句移到後面，意思不變",
+      "prompt": "If I have time, I will help you.",
+      "answer": "I will help you if I have time.|I'll help you if I have time.",
+      "explanation": "if 子句放後面時不加逗號。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-real"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-unreal.01",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "If I ___ rich, I would travel the world.",
+      "options": [
+        "am",
+        "were",
+        "will be"
+      ],
+      "answer": "were",
+      "explanation": "事實上我並不富有，是和現在相反的假設，be 動詞用 were。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-unreal"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-unreal.02",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 know 的正確形式填空",
+      "prompt": "If I {{knew}} the answer, I would tell you.",
+      "explanation": "事實上我不知道答案；和現在事實相反，if 子句用過去簡單式。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-unreal"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-unreal.03",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "If I had more time, I ___ more books.",
+      "options": [
+        "will read",
+        "read",
+        "would read"
+      ],
+      "answer": "would read",
+      "explanation": "if 子句用過去式 had，表示和現在事實相反，主要子句用 would + 原形。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-unreal"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-unreal.04",
+      "type": "mcq",
+      "lang": "en",
+      "instruction": "選出正確的形式",
+      "prompt": "If you had left earlier yesterday, you ___ the train.",
+      "options": [
+        "would have caught",
+        "would catch",
+        "will catch"
+      ],
+      "answer": "would have caught",
+      "explanation": "昨天的事已經發生了，和過去事實相反，主要子句用 would have + 過去分詞。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-unreal"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-unreal.05",
+      "type": "fill_in_blank",
+      "lang": "en",
+      "instruction": "用 study 的正確形式填空",
+      "prompt": "If he {{had studied}} harder last year, he would have passed the exam.",
+      "explanation": "他去年沒有用功；和過去事實相反，if 子句用 had + 過去分詞。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-unreal"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
+    },
+    {
+      "id": "q.en.conditional-unreal.06",
+      "type": "transform",
+      "lang": "en",
+      "instruction": "改成和現在事實相反的句子，用 If 開頭、用 could",
+      "prompt": "I don't have a car, so I can't drive you home.",
+      "answer": "If I had a car, I could drive you home.",
+      "explanation": "don't have 換成過去式 had，can't 換成 could。",
+      "links": [
+        {
+          "type": "grammar",
+          "id": "g.en.conditional-unreal"
+        }
+      ],
+      "tags": [
+        "course"
+      ],
+      "source": "manual"
     }
   ]
 }

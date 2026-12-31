@@ -36,15 +36,15 @@ describe('題目連結的格式', () => {
     const plain = questionSchema.parse(raw('q'))
     expect(plain.links).toEqual([])
     expect(plain).not.toHaveProperty('senseIds')
-    expect(questionSchema.safeParse(raw('q', { links: [{ type: 'grammar', id: 'g' }] })).success).toBe(false)
+    expect(questionSchema.safeParse(raw('q', { links: [{ type: 'concept', id: 'g' }] })).success).toBe(false)
     expect(questionSchema.safeParse(raw('q', { senseIds: 'a' })).success).toBe(false)
     expect(questionSchema.safeParse(raw('q', { senseIds: [1] })).success).toBe(false)
   })
 
-  it('匯入接受 version 2 和 3，匯出寫 3', () => {
+  it('匯入接受 version 2–4，匯出寫 4', () => {
     const old = parseExchangeFile({ format: 'noema', version: 2, questions: [raw('q', { senseIds: ['a'] })] })
-    expect(old.ok && [old.value.version, old.value.questions[0].links]).toEqual([3, [sense('a')]])
-    expect(toExchangeFile(emptyContent()).version).toBe(3)
+    expect(old.ok && [old.value.version, old.value.questions[0].links]).toEqual([4, [sense('a')]])
+    expect(toExchangeFile(emptyContent()).version).toBe(4)
   })
 })
 
@@ -61,7 +61,7 @@ describe('文章連結不會在處理意思時弄丟', () => {
   it('依標籤匯出與從內容包挑題目時，帶上連到的文章', () => {
     expect(filterContent(content(), { tag: 'poem' }).passages.map((p) => p.id)).toEqual(['pas.poem'])
     const none = new Set<string>()
-    const picked = pickFromPack(file as never, { senses: none, symbols: none, questions: new Set(['q.poem', 'q.word']) }, { lexemes: none, senses: none, symbols: none, questions: none, passages: none })
+    const picked = pickFromPack(file as never, { senses: none, symbols: none, questions: new Set(['q.poem', 'q.word']) }, { lexemes: none, senses: none, symbols: none, questions: none, passages: none, grammar: none })
     expect((picked.passages as { id: string }[]).map((p) => p.id)).toEqual(['pas.poem'])
     expect((picked.senses as { id: string }[]).map((s) => s.id)).toEqual(['s.big', 's.dog'])
   })

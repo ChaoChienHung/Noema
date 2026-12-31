@@ -50,8 +50,9 @@ export const VAULT_DB_FILE = 'noema.db'
 /**
  * 2：`question_senses` 換成 `question_links`（題目可以連到意思以外的東西）
  * 3：複習以意思為單位，只有題目有進度的意思補上進度（adoptQuestionProgress）
+ * 4：多了文法點（grammar_points），題目與複習進度可以連到它；資料不用轉換，舊版程式讀不懂所以拒絕開啟
  */
-export const SQLITE_SCHEMA_VERSION = 3
+export const SQLITE_SCHEMA_VERSION = 4
 
 export class VaultError extends Error {
   readonly issues: { path: string; message: string }[]
@@ -130,6 +131,14 @@ CREATE TABLE IF NOT EXISTS symbols (
   data_json TEXT NOT NULL
 );
 CREATE INDEX IF NOT EXISTS idx_symbols_lang_order ON symbols(lang, sort_order, id);
+
+CREATE TABLE IF NOT EXISTS grammar_points (
+  id TEXT PRIMARY KEY,
+  lang TEXT NOT NULL,
+  sort_order INTEGER NOT NULL DEFAULT 0,
+  data_json TEXT NOT NULL
+);
+CREATE INDEX IF NOT EXISTS idx_grammar_points_lang_order ON grammar_points(lang, sort_order, id);
 
 CREATE TABLE IF NOT EXISTS stories (
   id TEXT PRIMARY KEY,
@@ -322,10 +331,12 @@ export class Vault {
         if (this.validateMeta(tx) !== from) return false
         tx.exec(SCHEMA_SQL)
         if (from < 2) this.linksFromSenses(tx)
-        const questions = (tx.prepare('SELECT data_json FROM questions').all() as { data_json: string }[]).map((r) => questionSchema.parse(JSON.parse(r.data_json)))
-        const progress = this.readProgress(tx)
-        const adopted = adoptQuestionProgress(questions, progress)
-        if (adopted.length) this.writeProgressInTx(tx, [...progress, ...adopted])
+        if (from < 3) {
+          const questions = (tx.prepare('SELECT data_json FROM questions').all() as { data_json: string }[]).map((r) => questionSchema.parse(JSON.parse(r.data_json)))
+          const progress = this.readProgress(tx)
+          const adopted = adoptQuestionProgress(questions, progress)
+          if (adopted.length) this.writeProgressInTx(tx, [...progress, ...adopted])
+        }
         tx.prepare("UPDATE meta SET value = ? WHERE key = 'schema_version'").run(String(SQLITE_SCHEMA_VERSION))
         return true
       })
@@ -464,6 +475,7 @@ export class Vault {
     for (const l of content.lexemes) checkId(l.id)
     for (const s of content.senses) checkId(s.id)
     for (const sym of content.symbols) checkId(sym.id)
+    for (const g of content.grammar) checkId(g.id)
     for (const st of content.stories) checkId(st.id)
     for (const p of content.passages) checkId(p.id)
     for (const q of content.questions) checkId(q.id)
@@ -547,6 +559,13 @@ export class Vault {
         ['id', 'lang', 'symbol', 'sort_order', 'episode_id', 'data_json'],
         1,
         content.symbols.map((sym) => [sym.id, sym.lang, sym.symbol, sym.order, sym.episodeId ?? null, JSON.stringify(sym)]),
+      ),
+      syncRows(
+        db,
+        'grammar_points',
+        ['id', 'lang', 'sort_order', 'data_json'],
+        1,
+        content.grammar.map((g) => [g.id, g.lang, g.order, JSON.stringify(g)]),
       ),
       syncRows(db, 'stories', ['id', 'data_json'], 1, content.stories.map((st) => [st.id, JSON.stringify(st)])),
       syncRows(db, 'passages', ['id', 'lang', 'title', 'data_json'], 1, content.passages.map((p) => [p.id, p.lang, p.title, JSON.stringify(p)])),
@@ -744,6 +763,10 @@ export class Vault {
       db.prepare('SELECT data_json FROM symbols ORDER BY lang, sort_order, id').all() as { data_json: string }[]
     ).map((r) => JSON.parse(r.data_json) as ContentData['symbols'][number])
 
+    const grammar = (
+      db.prepare('SELECT data_json FROM grammar_points ORDER BY lang, sort_order, id').all() as { data_json: string }[]
+    ).map((r) => JSON.parse(r.data_json) as ContentData['grammar'][number])
+
     const stories = (db.prepare('SELECT data_json FROM stories ORDER BY id').all() as { data_json: string }[]).map(
       (r) => JSON.parse(r.data_json) as Story,
     )
@@ -756,7 +779,7 @@ export class Vault {
       (r) => JSON.parse(r.data_json) as Question,
     )
 
-    return { lexemes, senses, relations, symbols, stories, passages, questions }
+    return { lexemes, senses, relations, symbols, grammar, stories, passages, questions }
   }
 
   async saveContent(input: ContentData, _options: { release?: string[]; legacyEmpty?: boolean } = {}): Promise<void> {

@@ -12,7 +12,9 @@ import { api, ApiError, type PackChanged } from '../api.ts'
 import { AddWord } from '../components/AddWord.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
+import { usePhone } from '../phone.ts'
 import { Icon } from '../components/Icon.tsx'
+import { LibraryFilters, SelectBar } from '../components/LibraryFilters.tsx'
 import { Pager } from '../components/Pager.tsx'
 import { LibraryWordCard } from '../components/LibraryWordCard.tsx'
 import { Select } from '../components/Select.tsx'
@@ -240,7 +242,10 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
   const [masteryFilter, setMasteryFilter] = useState<MasteryFilter>('all')
   const [speakingFilter, setSpeakingFilter] = useState<MasteryFilter>('all')
   const [sort, setSort] = useState<Sort>('recent')
-  const view: LibraryView = settings.libraryView ?? 'grid'
+  // 手機固定用列表：兩欄的直式卡片放不下定義；勾選框平常收起來，按「選取」才出現
+  const phone = usePhone()
+  const [selecting, setSelecting] = useState(false)
+  const view: LibraryView = phone ? 'list' : (settings.libraryView ?? 'grid')
   // 頁碼跟著篩選：篩選一變就回到第一頁
   const [page, setPageState] = useState({ key: '', n: 0 })
   const [selected, setSelected] = useState<Set<string>>(new Set())
@@ -478,15 +483,62 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
   }
 
   const showLang = langs.length > 1
+  const clearFilters = () => {
+    setQuery('')
+    setStateFilter('all')
+    setMasteryFilter('all')
+    setSpeakingFilter('all')
+  }
+  const applied = [stateFilter !== 'all', masteryFilter !== 'all', speakingFilter !== 'all', !!tagFilter, langs.length < available.length].filter(Boolean).length
+  const selectAll = (
+      <label className="mastered-toggle">
+        <input type="checkbox" checked={allSelected} disabled={!resultIds.length} onChange={() => toggle(resultIds, !allSelected)} />
+        {m.selectAll(resultIds.length, rows.length)}
+      </label>
+  )
 
   return (
     <div className="words-page library">
       {headerActions}
-      <section className="panel library-filters" ref={listTop}>
-        <label className="search">
-          <Icon name="search" size={16} />
-          <input type="search" placeholder={m.search} value={query} onChange={(e) => setQuery(e.target.value)} />
-        </label>
+      <LibraryFilters
+        sectionRef={listTop}
+        query={query}
+        onQuery={setQuery}
+        placeholder={m.search}
+        applied={applied}
+        results={rows.length}
+        onClear={() => {
+          clearFilters()
+          setTagFilter(undefined)
+          updateSettings({ langs: undefined })
+        }}
+        meta={phone ? (
+          <SelectBar
+            cards={resultIds.length}
+            words={rows.length}
+            selecting={selecting}
+            onSelecting={(on) => {
+              setSelecting(on)
+              if (!on) setSelected(new Set())
+            }}
+          >
+            {selectAll}
+          </SelectBar>
+        ) : (
+        <div className="library-meta">
+          {selectAll}
+          {(query || stateFilter !== 'all' || masteryFilter !== 'all' || speakingFilter !== 'all') && (
+            <button
+              type="button"
+              className="link small"
+              onClick={clearFilters}
+            >
+              {m.clearFilters}
+            </button>
+          )}
+        </div>
+        )}
+      >
         <div className="library-filter-row">
           {available.length > 1 && (
             <FilterPicker
@@ -518,7 +570,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
               onChange={(v) => setSort(v as Sort)}
             />
           </div>
-          <div className="segmented small library-view" role="radiogroup" aria-label={m.viewLabel}>
+          {!phone && <div className="segmented small library-view" role="radiogroup" aria-label={m.viewLabel}>
             {LIBRARY_VIEWS.map((v) => (
               <button
                 key={v}
@@ -533,7 +585,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
                 <Icon name={v} size={16} />
               </button>
             ))}
-          </div>
+          </div>}
         </div>
         <div className="library-filter-row">
           <div className="filter-picker">
@@ -557,27 +609,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
             />
           </div>
         </div>
-        <div className="library-meta">
-          <label className="mastered-toggle">
-            <input type="checkbox" checked={allSelected} disabled={!resultIds.length} onChange={() => toggle(resultIds, !allSelected)} />
-            {m.selectAll(resultIds.length, rows.length)}
-          </label>
-          {(query || stateFilter !== 'all' || masteryFilter !== 'all' || speakingFilter !== 'all') && (
-            <button
-              type="button"
-              className="link small"
-              onClick={() => {
-                setQuery('')
-                setStateFilter('all')
-                setMasteryFilter('all')
-                setSpeakingFilter('all')
-              }}
-            >
-              {m.clearFilters}
-            </button>
-          )}
-        </div>
-      </section>
+      </LibraryFilters>
 
       {message && (
         <p className="muted small" role="status">
@@ -585,7 +617,7 @@ export function WordsView({ graph, progress, settings, updateSettings, focus, in
         </p>
       )}
 
-      <ul className={`library-list ${view}`}>
+      <ul className={`library-list ${view}${selecting ? ' selecting' : ''}`}>
         {pageRows.map((row) => {
           const byId = new Map(row.cards.map((card) => [card.sense.id, card]))
           return <LibraryWordCard key={row.lexeme.id} graph={graph} lexeme={row.lexeme} senses={row.cards.map((card) => card.sense)}

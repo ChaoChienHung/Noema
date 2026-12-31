@@ -23,6 +23,7 @@ import { Modal } from './Modal.tsx'
 import { NotesToggle } from '../notesToggle.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { usePhone } from '../phone.ts'
+import { useSensePager } from '../sensePager.ts'
 import { SenseEditor } from './SenseEditor.tsx'
 import { IssueList } from './IssueList.tsx'
 import { LocalGraph } from './LocalGraph.tsx'
@@ -256,23 +257,25 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
   const [editingLexeme, setEditingLexeme] = useState(false)
   const [tab, setTab] = useState(() => (allSenses.some((s) => s.id === focusSenseId) ? focusSenseId! : allSenses[0]?.id))
   // 只看一個意思，但那個意思已經不在（例：剛併進另一個意思）時，改回整個詞
-  const only = onlySense && allSenses.some((s) => s.id === focusSenseId)
+  // 手機可以左右滑到其他意思，所以整個詞都放進來，從指定的意思開始
+  const phone = usePhone()
+  const only = onlySense && !phone && allSenses.some((s) => s.id === focusSenseId)
   const tabbed = !only && allSenses.length > 1
   const active = allSenses.find((s) => s.id === tab) ?? allSenses[0]
-  // 手機一頁只講一個意思，其他意思排在最下面；不常用的收進「⋯」
-  const phone = usePhone()
+  // 手機一頁只講一個意思，左右滑換意思，最下面也列出其他意思；不常用的收進「⋯」
+  const paged = phone && tabbed
+  const pager = useSensePager(allSenses.map((s) => s.id), active?.id, paged, setTab)
   const sheet = phone ? menu : undefined
   const root = useRef<HTMLDivElement>(null)
-  const others = phone && (!only || onNavigate) ? allSenses.filter((s) => s.id !== (only ? focusSenseId : active?.id)) : []
+  const others = paged ? allSenses.filter((s) => s.id !== active?.id) : []
   const openOther = (id: string) => {
-    if (only) return onNavigate?.(id)
-    setTab(id)
+    pager.go(id, false)
     for (let box = root.current?.parentElement; box; box = box.parentElement) {
       box.scrollTop = 0
       if (box.tagName === 'DIALOG') break
     }
   }
-  const senses = only ? allSenses.filter((s) => s.id === focusSenseId) : tabbed && active ? [active] : allSenses
+  const senses = only ? allSenses.filter((s) => s.id === focusSenseId) : tabbed && !paged && active ? [active] : allSenses
   const states = useMemo(() => progressMap(progress ?? []), [progress])
   // 卡庫裡每個詞義都是一張卡（翻譯詞、AI 推薦的詞也是，沒有定義就是已鎖定）
   const isCard = !!progress && !!today
@@ -391,7 +394,26 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
             })}
           </nav>
         )}
-        <ol className="sense-groups">
+        {paged && (
+          <nav className="sense-dots" aria-label={m.meanings}>
+            <span className="sense-dots-row">
+              {allSenses.map((sense, i) => (
+                <button
+                  key={sense.id}
+                  type="button"
+                  className="sense-dot"
+                  aria-label={m.nth(i + 1, allSenses.length)}
+                  aria-current={sense.id === active?.id ? 'true' : undefined}
+                  onClick={() => pager.go(sense.id)}
+                />
+              ))}
+            </span>
+            <span className="muted small" aria-hidden="true">
+              {allSenses.findIndex((s) => s.id === active?.id) + 1} / {allSenses.length}
+            </span>
+          </nav>
+        )}
+        <ol className={paged ? 'sense-groups paged' : 'sense-groups'} ref={pager.ref}>
           {senses.map((sense) => (
             <SenseGroup
               key={sense.id}
@@ -402,7 +424,8 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
               onNavigate={onNavigate}
               onChange={onChange}
               onDeleted={onDeleted}
-              menu={sheet && { ...sheet, wordActions }}
+              menu={sheet && { ...sheet, open: sheet.open && (!paged || sense.id === active?.id), wordActions }}
+              inert={paged && sense.id !== active?.id}
               showPreviewLock={showPreviewLock}
               card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
               onSenseMerged={(id) => {
@@ -823,6 +846,8 @@ function useSenseMerge(
 }
 
 interface GroupProps {
+  /** 手機左右滑動時，畫面外的意思：不能操作，也不會被讀出來 */
+  inert?: boolean
   graph: ContentGraph
   word: WordSense
   settings: Settings
@@ -842,7 +867,7 @@ interface GroupProps {
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
-export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged, onDeleted, menu }: GroupProps) {
+export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged, onDeleted, menu, inert }: GroupProps) {
   const m = useMessages(M)
   const pos = useMessages(PART_OF_SPEECH_LABELS)
   const reg = useMessages(REGISTER_LABELS)
@@ -928,6 +953,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
     <li
       className={['sense-group', focused ? 'focused' : '', locked ? 'is-locked' : ''].filter(Boolean).join(' ')}
       id={`sense-${sense.id}`}
+      inert={inert || undefined}
       ref={focused ? (el) => el?.scrollIntoView({ block: 'nearest' }) : undefined}
     >
       {(mark || compact || sense.partOfSpeech || sense.pronunciation || sense.register || tagEditor || card) && (

@@ -1,11 +1,13 @@
 import { languageName } from '../shared/languages.ts'
 import type { UiLang } from '../shared/i18n.ts'
+import { missingGrammar } from '../shared/grammar.ts'
+import type { ContentData } from '../shared/model.ts'
 import type { PackSummary } from '../shared/packLibrary.ts'
 
 /**
  * content/ 裡的語言課程，建置時一起打包，在「內容包」分頁列出。使用者按下才匯入，不自動寫進 Vault。
- *   content/stories/<storyId>.json        學習路線的故事（多語言，章、集、劇本與各語言的課）
- *   content/languages/<lang>/course.json  語言課程：該語言的字母與音標、題目，指向故事的集
+ *   content/stories/<storyId>.json        篇章的故事（多語言，章、集、劇本與各語言的課）
+ *   content/languages/<lang>/course.json  語言課程：該語言的字母與音標、文法點、題目；有些指向故事的集
  * 語言課程不單獨列出故事：加入語言課程時連同所有故事一起匯入，參照才完整。
  * 主題的內建擴充包（content/library/、content/packs/）很大，不打包：打開時才向本機伺服器取（api.pack）。
  */
@@ -38,3 +40,10 @@ export const CONTENT_PACKS: ContentPack[] = entries
     return { path, label: languageName(lang), lang, data: { ...data, stories: [...((data.stories as unknown[]) ?? []), ...stories] } }
   })
   .sort((a, b) => a.label.localeCompare(b.label))
+
+/** 哪些語言包有文法點 */
+export const grammarPackLangs: readonly string[] = CONTENT_PACKS.filter((p) => (p.data.grammar as unknown[] | undefined)?.length).map((p) => p.lang!)
+
+/** 語言包裡還沒加入的文法點（shared/grammar.ts） */
+export const grammarPack = (lang: string, content: Pick<ContentData, 'grammar'>) =>
+  missingGrammar(CONTENT_PACKS.find((p) => p.lang === lang)?.data ?? {}, content)

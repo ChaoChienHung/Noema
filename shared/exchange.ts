@@ -25,7 +25,7 @@ import {
   type Story,
   type StoryEpisode,
 } from './model.ts'
-import { senseIdsOf, withSenseIds } from './questionLinks.ts'
+import { grammarIdsOf, senseIdsOf, withSenseIds } from './questionLinks.ts'
 
 /** 故事裡依順序排好的所有集 */
 export function storyEpisodes(story: Story): StoryEpisode[] {
@@ -50,7 +50,7 @@ function formatPath(path: readonly PropertyKey[]): string {
 }
 
 const TIMESTAMPED: readonly EntityKind[] = ['lexemes']
-const NEEDS_ID: readonly EntityKind[] = ['lexemes', 'senses', 'symbols', 'stories', 'passages', 'questions']
+const NEEDS_ID: readonly EntityKind[] = ['lexemes', 'senses', 'symbols', 'grammar', 'stories', 'passages', 'questions']
 
 /**
  * AI 或外部工具產生的內容常省略 id、時間戳與 source；在驗證前補上。
@@ -144,6 +144,7 @@ export function checkReferences(content: ContentData): ValidationIssue[] {
   const lexemeById = new Map(content.lexemes.map((l) => [l.id, l]))
   const senseLang = new Map(content.senses.map((s) => [s.id, lexemeById.get(s.lexemeId)?.lang]))
   const passageIds = new Set(content.passages.map((p) => p.id))
+  const grammarLang = new Map(content.grammar.map((g) => [g.id, g.lang]))
   const missingSense = (path: string, sid: string) => {
     if (!senseLang.has(sid)) issues.push({ path, message: `找不到詞義 ${sid}` })
   }
@@ -199,7 +200,10 @@ export function checkReferences(content: ContentData): ValidationIssue[] {
     q.links.forEach((link, j) => {
       const path = `questions[${i}].links[${j}]`
       if (link.type === 'sense') missingSense(path, link.id)
-      else if (!passageIds.has(link.id)) issues.push({ path, message: `找不到文章 ${link.id}` })
+      else if (link.type === 'passage') {
+        if (!passageIds.has(link.id)) issues.push({ path, message: `找不到文章 ${link.id}` })
+      } else if (!grammarLang.has(link.id)) issues.push({ path, message: `找不到文法點 ${link.id}` })
+      else if (grammarLang.get(link.id) !== q.lang) issues.push({ path, message: `題目只能連同一個語言的文法點（${q.lang} ↔ ${grammarLang.get(link.id)}）` })
     })
     checkEpisode(`questions[${i}].episodeId`, q.episodeId, q.lang)
     if (q.passageId && !passageIds.has(q.passageId)) {
@@ -464,6 +468,10 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
     if (sense) lexemeIds.add(sense.lexemeId)
   }
 
+  // 文法點：符合條件的，加上被選中的題目連到的
+  const linkedGrammar = new Set(questions.flatMap(grammarIdsOf))
+  const grammar = content.grammar.filter((g) => linkedGrammar.has(g.id) || ((!lang || g.lang === lang) && (!tag || g.tags.includes(tag))))
+
   // 故事：符合標籤的、有這個語言課程的，加上被選中的字母與題目所屬的故事
   const symbols = content.symbols.filter((s) => (!lang || s.lang === lang) && (!tag || s.tags.includes(tag)))
   const usedEpisodes = new Set([...symbols, ...questions].flatMap((item) => (item.episodeId ? [item.episodeId] : [])))
@@ -480,6 +488,7 @@ export function filterContent(content: ContentData, filter: ExportFilter = {}): 
     senses,
     relations: content.relations.filter((r) => senseIds.has(r.from) && senseIds.has(r.to)),
     symbols,
+    grammar,
     stories,
     passages,
     questions,

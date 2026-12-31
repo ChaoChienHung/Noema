@@ -11,6 +11,7 @@ import type { SubmitReview } from '../reviewWrites.ts'
 import { SenseGroup } from '../components/WordDetail.tsx'
 import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
+import { usePhone } from '../phone.ts'
 import { startTrail } from '../bookmarks.ts'
 import { Icon } from '../components/Icon.tsx'
 import { CopyId } from '../components/CopyId.tsx'
@@ -23,7 +24,8 @@ import type { Settings, UpdateSettings } from '../settings.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
-import { senseIdsOf } from '../../shared/questionLinks.ts'
+import { grammarName } from '../../shared/grammar.ts'
+import { reviewTargets } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -34,8 +36,8 @@ const M = defineMessages({
     graduate: (label: ReactNode) => <>{label} 已熟練了！</>,
     graduateHint: '已熟練的卡照樣留在複習裡，大約每半年出現一次。不想再複習可以在「卡庫」封存（字母與題目在「擴充」）。',
     gotIt: '知道了',
-    linkedUpdated: (forms: string) => `已一起更新單字卡：${forms}`,
-    linkedWaiting: '連到的單字還沒到期，答對不更新。',
+    linkedUpdated: (forms: string) => `已一起更新：${forms}`,
+    linkedWaiting: '考的單字或文法還沒到期，答對不更新。',
     types: '題型',
     today: '今天',
     progress: (done: number, left: number) => `今天已複習 ${done} 題，還有 ${left} 題`,
@@ -74,8 +76,8 @@ const M = defineMessages({
     graduate: (label: ReactNode) => <>{label} is mastered!</>,
     graduateHint: 'Mastered cards stay in review and come back about every six months. To stop reviewing one, archive it in Library (letters and questions in Explore).',
     gotIt: 'Got it',
-    linkedUpdated: (forms: string) => `Word cards updated too: ${forms}`,
-    linkedWaiting: 'The linked words are not due yet, so a correct answer leaves them unchanged.',
+    linkedUpdated: (forms: string) => `Also updated: ${forms}`,
+    linkedWaiting: 'The linked words or grammar are not due yet, so a correct answer leaves them unchanged.',
     types: 'Types',
     today: 'Today',
     progress: (done: number, left: number) => `${done} reviewed today, ${left} to go`,
@@ -109,7 +111,7 @@ const M = defineMessages({
   id: {
     filters: { all: 'Semua', sense: 'Kartu kata', mcq: 'Pilihan ganda', multi_select: 'Pilih semua jawaban', fill_in_blank: 'Isi bagian kosong', transform: 'Tulis ulang', symbol: 'Huruf' },
     days: (n: number) => `${n} hari`, months: (n: number) => `${n} bulan`, years: (n: string) => `${n} tahun`,
-    graduate: (label: ReactNode) => <>{label} sudah dikuasai!</>, linkedUpdated: (forms: string) => `Kartu kata ikut diperbarui: ${forms}`, linkedWaiting: 'Kata terkait belum jatuh tempo, jadi jawaban benar tidak mengubahnya.', graduateHint: 'Kartu yang dikuasai tetap muncul dalam ulasan sekitar setiap enam bulan. Arsipkan kartu jika tidak ingin mengulasnya lagi.', gotIt: 'Mengerti', types: 'Jenis', today: 'Hari ini',
+    graduate: (label: ReactNode) => <>{label} sudah dikuasai!</>, linkedUpdated: (forms: string) => `Ikut diperbarui: ${forms}`, linkedWaiting: 'Kata atau tata bahasa terkait belum jatuh tempo, jadi jawaban benar tidak mengubahnya.', graduateHint: 'Kartu yang dikuasai tetap muncul dalam ulasan sekitar setiap enam bulan. Arsipkan kartu jika tidak ingin mengulasnya lagi.', gotIt: 'Mengerti', types: 'Jenis', today: 'Hari ini',
     progress: (done: number, left: number) => `${done} diulas hari ini, ${left} tersisa`, due: 'Jatuh tempo', reviewing: 'Sedang diulas', mastered: 'Dikuasai', buried: (n: number) => `Satu kartu per kata per hari; ${n} ditunda hingga besok.`,
     allDone: (what: string | undefined) => `${what ?? 'Ulasan'} hari ini selesai`, total: (n: number, cards: boolean) => `${n} ${cards ? 'kartu' : 'item'}. Sampai besok.`, showAllDue: (n: number) => `Tampilkan semua jenis (${n} lagi jatuh tempo)`,
     allLocked: (n: number) => `${n} kartu ulasan terkunci`, allLockedHint: (lang: string) => `Belum ada definisi dalam ${lang}. Tambahkan definisi, atau kembalikan bahasa sistem, untuk melanjutkan progres sebelumnya.`,
@@ -121,7 +123,7 @@ const M = defineMessages({
   ko: {
     filters: { all: '전체', sense: '단어 카드', mcq: '객관식', multi_select: '복수 선택', fill_in_blank: '빈칸 채우기', transform: '문장 바꾸기', symbol: '문자' },
     days: (n: number) => `${n}일`, months: (n: number) => `${n}개월`, years: (n: string) => `${n}년`,
-    graduate: (label: ReactNode) => <>{label} 숙달 완료!</>, linkedUpdated: (forms: string) => `단어 카드도 갱신됨: ${forms}`, linkedWaiting: '연결된 단어의 복습일이 아직 되지 않아 정답이어도 바뀌지 않습니다.', graduateHint: '숙달된 카드도 약 6개월마다 복습에 나타납니다. 더 이상 복습하지 않으려면 카드를 보관하세요.', gotIt: '확인', types: '유형', today: '오늘',
+    graduate: (label: ReactNode) => <>{label} 숙달 완료!</>, linkedUpdated: (forms: string) => `함께 갱신됨: ${forms}`, linkedWaiting: '연결된 단어나 문법의 복습일이 아직 되지 않아 정답이어도 바뀌지 않습니다.', graduateHint: '숙달된 카드도 약 6개월마다 복습에 나타납니다. 더 이상 복습하지 않으려면 카드를 보관하세요.', gotIt: '확인', types: '유형', today: '오늘',
     progress: (done: number, left: number) => `오늘 ${done}개 복습, ${left}개 남음`, due: '복습 예정', reviewing: '복습 중', mastered: '숙달', buried: (n: number) => `단어당 하루 한 카드만 표시합니다. ${n}개는 내일로 미뤘습니다.`,
     allDone: (what: string | undefined) => `오늘의 ${what ?? '복습'} 완료`, total: (n: number, cards: boolean) => `${cards ? '카드' : '항목'} ${n}개. 내일 다시 만나요.`, showAllDue: (n: number) => `모든 유형 보기 (복습 예정 ${n}개)`,
     allLocked: (n: number) => `복습 중인 카드 ${n}장이 잠겨 있습니다`, allLockedHint: (lang: string) => `아직 ${lang} 정의가 없습니다. 정의를 추가하거나 시스템 언어를 되돌리면 이전 진도부터 이어집니다.`,
@@ -176,6 +178,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
   const [revealed, setRevealed] = useState(false)
   /** 從卡背點開的別張卡（書籤棧）；空的＝沒開 */
   const { trail: peek, setTrail: setPeek, addRequest } = usePeek(graph)
+  const phone = usePhone()
   const today = useToday()
   /** 評分後這張卡正在滑出去（動畫播完才換下一張） */
   const [leaving, setLeaving] = useState(false)
@@ -233,16 +236,26 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           : current.word.lexeme.form
   const previous = item ? progress.find((s) => reviewKey(s) === reviewKey(item)) : undefined
 
+  /** 一起更新的項目叫什麼：意思寫詞，文法點寫名稱 */
+  const targetName = useCallback(
+    (s: ReviewState): string[] => {
+      const point = s.itemType === 'grammar' && graph.content.grammar.find((g) => g.id === s.itemId)
+      const name = point ? grammarName(point, settings.systemLang) : graph.word(s.itemId)?.lexeme.form
+      return name ? [name] : []
+    },
+    [graph, settings.systemLang],
+  )
+
   /** 這次評分讓卡片升到已熟練時提示 */
   const noteMastered = useCallback(
     (next: ReviewState, linked: readonly ReviewState[] = []) => {
       const mastered = (before: ReviewState | undefined, after: ReviewState) => masteryOf(before) < MAX_MASTERY_LEVEL && masteryOf(after) >= MAX_MASTERY_LEVEL
-      // 連到意思的題目升級的是意思，提示裡寫詞
-      const words = linked.filter((s) => mastered(progress.find((p) => reviewKey(p) === reviewKey(s)), s)).flatMap((s) => graph.word(s.itemId)?.lexeme.form ?? [])
+      // 連到意思或文法點的題目，升級的是它們，提示裡寫詞或文法名稱
+      const words = linked.filter((s) => mastered(progress.find((p) => reviewKey(p) === reviewKey(s)), s)).flatMap(targetName)
       if (words.length) setAsk({ label: words.join('、') })
       else if (mastered(previous, next)) setAsk({ label: currentLabel })
     },
-    [previous, currentLabel, progress, graph],
+    [previous, currentLabel, progress, targetName],
   )
 
   const rate = useCallback(
@@ -435,12 +448,12 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
               const grade = correct ? CORRECT_GRADE : WRONG_GRADE
               const question = current.kind === 'question' ? current.question : undefined
               const saved = submitReview(item, previous, grade, settings.reviewAnchor, question && ((now) => answerQuestion(question, item, grade, progress, now, settings.reviewAnchor)))
-              const forms = (saved.linked ?? []).flatMap((s) => graph.word(s.itemId)?.lexeme.form ?? [])
+              const forms = (saved.linked ?? []).flatMap(targetName)
               setLinkedNote(forms.length ? m.linkedUpdated(forms.join('、')) : m.linkedWaiting)
               noteMastered(saved, saved.linked)
             }}
             onNext={() => setPinned(undefined)}
-            note={current.kind === 'question' && senseIdsOf(current.question).length ? linkedNote : undefined}
+            note={current.kind === 'question' && reviewTargets(current.question).length ? linkedNote : undefined}
             coach={
               current.kind === 'question'
                 ? ({ correct, userAnswer }) => (
@@ -523,7 +536,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
             )}
           </div>
           <div className="flashcard-face flashcard-back" aria-hidden={!revealed}>
-            <div className="flashcard-back-head">
+            {!phone && <div className="flashcard-back-head">
               <p className="card-kicker">{languageName(word.lexeme.lang)} · {m.card}</p>
               <CopyId id={word.sense.id} tabIndex={revealed ? 0 : -1} />
               {/* 詳細單字卡：彈出視窗裡看整個詞（所有意思、局部圖），和卡庫一樣 */}
@@ -535,8 +548,30 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
               >
                 <Icon name="expand" size={14} /> {m.details}
               </button>
-            </div>
-            {back}
+            </div>}
+            {phone ? (
+              // 手機：和詳細頁同一套排法（app.css 的 .word-detail.with-menu）
+              <div className="word-detail with-menu">
+                <header className="word-header">
+                  <div className="word-header-main">
+                    <h2 lang={word.lexeme.lang} className={spoken.length > 16 ? 'is-long' : undefined}>{spoken}</h2>
+                    <div className="flashcard-back-actions">
+                      {canSpeak() && (
+                        <button type="button" className="icon-button word-speak" aria-label={m.play(spoken)} title={m.playTitle} tabIndex={revealed ? 0 : -1} onClick={() => speak(spoken, word.lexeme.lang)}>
+                          <Icon name="volume" size={18} />
+                        </button>
+                      )}
+                      <button type="button" className="icon-button word-speak" aria-label={m.details} title={m.details} tabIndex={revealed ? 0 : -1} onClick={() => setPeek(startTrail({ lexemeId: word.lexeme.id, senseId: word.sense.id }))}>
+                        <Icon name="expand" size={18} />
+                      </button>
+                    </div>
+                  </div>
+                </header>
+                {back}
+              </div>
+            ) : (
+              back
+            )}
           </div>
         </div>
       </article>

@@ -15,6 +15,7 @@ import { useMessages, useUiLang } from '../i18n.ts'
 const M = defineMessages({
   'zh-Hant': {
     episodes: (n: number) => `${n} 集`,
+    grammar: (n: number) => `文法 ${n}`,
     status: { added: '已加入', partial: '部分加入', new: '' },
     topic: '主題',
     loading: '載入中…',
@@ -32,6 +33,7 @@ const M = defineMessages({
   },
   en: {
     episodes: (n: number) => `${n} episode${n === 1 ? '' : 's'}`,
+    grammar: (n: number) => `${n} grammar point${n === 1 ? '' : 's'}`,
     status: { added: 'Added', partial: 'Partly added', new: '' },
     topic: 'Topic',
     loading: 'Loading…',
@@ -47,8 +49,8 @@ const M = defineMessages({
     topicPacks: 'Topic content',
     topicPacksHint: 'Expand your vocabulary and practice by topic.',
   },
-  id: { episodes: (n: number) => `${n} episode`, status: { added: 'Ditambahkan', partial: 'Sebagian ditambahkan', new: '' }, topic: 'Topik', loading: 'Memuat…', learning: 'Sedang dipelajari', importing: 'Mengimpor…', recheck: 'Periksa lagi', add: 'Tambahkan semua', open: 'Jelajahi dan pilih', left: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · '), langPacks: 'Paket bahasa', langPacksHint: 'Belajar melalui cerita dengan pelafalan, tata bahasa, dan latihan untuk setiap bahasa.', topicPacks: 'Konten topik', topicPacksHint: 'Perluas kosakata dan latihan berdasarkan topik.' },
-  ko: { episodes: (n: number) => `${n}회`, status: { added: '추가됨', partial: '일부 추가됨', new: '' }, topic: '주제', loading: '불러오는 중…', learning: '학습 중', importing: '가져오는 중…', recheck: '다시 확인', add: '모두 추가', open: '살펴보고 선택', left: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · '), langPacks: '언어 팩', langPacksHint: '이야기를 따라 각 언어의 발음, 문법과 연습을 배웁니다.', topicPacks: '주제별 콘텐츠', topicPacksHint: '주제별 단어와 연습 문제를 추가합니다.' },
+  id: { episodes: (n: number) => `${n} episode`, grammar: (n: number) => `${n} tata bahasa`, status: { added: 'Ditambahkan', partial: 'Sebagian ditambahkan', new: '' }, topic: 'Topik', loading: 'Memuat…', learning: 'Sedang dipelajari', importing: 'Mengimpor…', recheck: 'Periksa lagi', add: 'Tambahkan semua', open: 'Jelajahi dan pilih', left: (words: number, senses: number, symbols: number, questions: number): string => [words && `${words} kata`, senses && `${senses} makna`, symbols && `${symbols} huruf / bunyi`, questions && `${questions} soal`].filter(Boolean).join(' · '), langPacks: 'Paket bahasa', langPacksHint: 'Belajar melalui cerita dengan pelafalan, tata bahasa, dan latihan untuk setiap bahasa.', topicPacks: 'Konten topik', topicPacksHint: 'Perluas kosakata dan latihan berdasarkan topik.' },
+  ko: { episodes: (n: number) => `${n}회`, grammar: (n: number) => `문법 ${n}개`, status: { added: '추가됨', partial: '일부 추가됨', new: '' }, topic: '주제', loading: '불러오는 중…', learning: '학습 중', importing: '가져오는 중…', recheck: '다시 확인', add: '모두 추가', open: '살펴보고 선택', left: (words: number, senses: number, symbols: number, questions: number): string => [words && `단어 ${words}개`, senses && `뜻 ${senses}개`, symbols && `문자 / 발음 ${symbols}개`, questions && `문제 ${questions}개`].filter(Boolean).join(' · '), langPacks: '언어 팩', langPacksHint: '이야기를 따라 각 언어의 발음, 문법과 연습을 배웁니다.', topicPacks: '주제별 콘텐츠', topicPacksHint: '주제별 단어와 연습 문제를 추가합니다.' },
 })
 
 type PackFile = Partial<Record<(typeof ENTITY_KINDS)[number], { id?: string }[]>>
@@ -65,6 +67,8 @@ function packSummary(data: unknown, uiLang: UiLang, existing: ExistingIds, lang?
     .flatMap((c) => c.episodes ?? [])
     .filter((u) => lang && u.lessons?.[lang]).length
   if (lessons) parts.unshift(m.episodes(lessons))
+  const grammar = (file.grammar ?? []).filter((g) => g.id && !existing.grammar.has(g.id)).length
+  if (grammar) parts.unshift(m.grammar(grammar))
   return parts.join(' · ') || '—'
 }
 
@@ -91,7 +95,7 @@ function packStatus(pack: ContentPack, snapshot: VaultSnapshot): 'added' | 'part
 
 /**
  * 內容包：Noema 隨附的靜態內容（content/），按下才匯入 Vault。
- * 語言包（學習路線）依語言列出，學習語言排第一；主題內容包放在下面。
+ * 語言包（篇章）依語言列出，學習語言排第一；主題內容包放在下面。
  */
 export function PacksView({
   snapshot,

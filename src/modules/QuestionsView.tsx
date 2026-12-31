@@ -23,6 +23,7 @@ import { IssueList } from '../components/IssueList.tsx'
 import { QuestionForm } from '../components/QuestionForm.tsx'
 import { QuestionPreview } from '../components/QuestionPreview.tsx'
 import { WordSensePicker } from '../components/WordSensePicker.tsx'
+import { withGrammarIds } from '../../shared/questionLinks.ts'
 import { draftToNewQuestionInput, emptyQuestionDraft, type QuestionEditDraft, type QuestionEditResult } from '../../shared/questionEdit.ts'
 import { senseGloss, senseTitle } from '../senseLabel.ts'
 import { useImporter } from '../importer.ts'
@@ -512,7 +513,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
         issues: result.issues.map((i) => ({ ...i, path: i.path.replace(/^第 1 題 · /, '') })),
       }
     }
-    return { ok: true, question: result.questions[0] }
+    return { ok: true, question: withGrammarIds(result.questions[0], draft.grammarIds) }
   }
 
   return (

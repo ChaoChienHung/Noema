@@ -2,11 +2,11 @@ import { reviewKey } from '../shared/exchange.ts'
 import { questionSupportsSystemLang } from '../shared/exercise.ts'
 import type { ContentGraph, WordSense } from '../shared/graph.ts'
 import type { LangSymbol, Question, ReviewState } from '../shared/model.ts'
-import { followsSense, type AnswerSummary } from '../shared/senseReview.ts'
+import { followsLinked, type AnswerSummary } from '../shared/senseReview.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
 import { senseCardState, symbolCardState } from '../shared/cardState.ts'
 import { isDue, masteryOf, MAX_MASTERY_LEVEL } from '../shared/srs.ts'
-import { senseIdsOf } from '../shared/questionLinks.ts'
+import { grammarIdsOf, reviewTargets } from '../shared/questionLinks.ts'
 
 export type ReviewFilter = 'all' | 'sense' | 'mcq' | 'multi_select' | 'fill_in_blank' | 'transform' | 'symbol'
 /** 複習的題型（不含「全部」），右邊篩選欄的多選 */
@@ -68,8 +68,9 @@ function shuffleKey(text: string): number {
  * 語言篩選選到的語言（可以好幾個）今天要複習的項目。規則見 docs/specs/sense-review-spec.md。
  * - 單位是意思：到期時從單字卡和連到它的題目裡抽最久沒做的一個，一天只考一次。
  *   題目連到的意思只要有一個今天考過就不抽，所以出過的不必收回。
- * - 沒連到意思的題目與字母照自己的排程。
- * - 屬於某一集的字母與題目，要先在學習路線上練習過才會進複習；掛在 Passage 底下的題目留在「閱讀測驗」。
+ * - 文法點也是單位，但沒有字卡，只從連到它的題目抽；讀過說明、加入複習後才會出（docs/specs/sense-review-spec.md〈文法點〉）。
+ * - 沒連到意思或文法點的題目與字母照自己的排程。
+ * - 屬於某一集的字母與題目，要先在篇章上練習過才會進複習；掛在 Passage 底下的題目留在「閱讀測驗」。
  * - 封存、沒加入複習或缺系統語言定義的單字卡不出，連到那個意思的題目照出。
  * - 同詞錯開：同一個詞今天考過另一個意思，就不出這個意思的單字卡（題目可以）。
  */
@@ -89,6 +90,9 @@ export function buildQueue(
   const symbolState = (id: string) => states.get(reviewKey({ itemType: 'symbol', itemId: id }))
   const isToday = (s: ReviewState | undefined) => !!s?.lastReviewedAt && localDate(s.lastReviewedAt) === today
 
+  /** 可以考的對象：意思都算；文法點要讀過說明、加入複習，而且沒有封存 */
+  const isActive = (t: ReturnType<typeof reviewTargets>[number]) => t.itemType === 'sense' || symbolCardState(states.get(reviewKey(t))) === 'reviewing'
+
   const symbols = graph.content.symbols
     // 字母卡和單字卡一樣：只有複習中的卡進複習（封存的要先加入複習）
     .filter((s) => langs.includes(s.lang) && symbolCardState(symbolState(s.id)) === 'reviewing')
@@ -98,45 +102,48 @@ export function buildQueue(
       !q.passageId &&
       langs.includes(q.lang) &&
       questionSupportsSystemLang(q, systemLang) &&
-      isIntroduced(q, 'question', q.id, seen),
+      // 連到文法點的題目看文法點有沒有加入複習，不看集；都沒有、也沒連到意思的還不能出
+      (grammarIdsOf(q).length ? reviewTargets(q).some(isActive) : isIntroduced(q, 'question', q.id, seen)),
   )
-  const freeQuestions = questions.filter((q) => !followsSense(q))
+  const freeQuestions = questions.filter((q) => !followsLinked(q))
   // 已鎖定與封存（還沒加入複習或手動封存）的單字卡不出
   const started = langs.flatMap((lang) => graph.words(lang)).filter((w) => senseCardState(senseState(w.sense.id)) === 'reviewing')
   const words = started.filter((w) => !graph.missing(w.sense.id, systemLang).length)
 
-  /** 每個意思可以怎麼考 */
-  const units = new Map<string, { word?: WordSense; questions: { question: Question; senses: string[] }[] }>(
-    words.map((word) => [word.sense.id, { word, questions: [] }]),
+  /** 每個意思與文法點可以怎麼考；鍵是 reviewKey */
+  const senseKey = (itemId: string) => reviewKey({ itemType: 'sense', itemId })
+  const units = new Map<string, { word?: WordSense; questions: { question: Question; targets: string[] }[] }>(
+    words.map((word) => [senseKey(word.sense.id), { word, questions: [] }]),
   )
   for (const question of questions) {
     if (questionState(question.id)?.archived) continue
-    const senses = senseIdsOf(question)
-    for (const id of senses) {
-      const unit = units.get(id) ?? { questions: [] }
-      unit.questions.push({ question, senses })
-      units.set(id, unit)
+    // 沒加入複習或封存的文法點不算考點，題目仍可以用來考它連到的意思
+    const targets = reviewTargets(question).filter(isActive).map(reviewKey)
+    for (const key of targets) {
+      const unit = units.get(key) ?? { questions: [] }
+      unit.questions.push({ question, targets })
+      units.set(key, unit)
     }
   }
 
-  const testedToday = new Set(progress.filter((s) => s.itemType === 'sense' && isToday(s)).map((s) => s.itemId))
+  const testedToday = new Set(progress.filter((s) => (s.itemType === 'sense' || s.itemType === 'grammar') && isToday(s)).map(reviewKey))
   const coveredByQuestion = new Set<string>()
   let doneQuestions = 0
   for (const q of questions) {
     if (!isToday(questionState(q.id))) continue
     doneQuestions++
-    for (const id of senseIdsOf(q)) coveredByQuestion.add(id)
+    for (const t of reviewTargets(q)) coveredByQuestion.add(reviewKey(t))
   }
   const doneTodayTotal =
     doneQuestions +
     symbols.filter((s) => isToday(symbolState(s.id))).length +
-    words.filter((w) => testedToday.has(w.sense.id) && !coveredByQuestion.has(w.sense.id)).length
-  for (const id of coveredByQuestion) testedToday.add(id)
+    words.filter((w) => testedToday.has(senseKey(w.sense.id)) && !coveredByQuestion.has(senseKey(w.sense.id))).length
+  for (const key of coveredByQuestion) testedToday.add(key)
 
   // 還沒有進度的意思（剛出好題目）今天就可以考；封存只管單字卡，不影響意思到期
-  const dueDate = (id: string) => senseState(id)?.dueDate ?? today
+  const dueDate = (key: string) => states.get(key)?.dueDate ?? today
   const dueUnits = [...units].filter(([id]) => !testedToday.has(id) && dueDate(id) <= today).sort(([a], [b]) => dueDate(a).localeCompare(dueDate(b)))
-  const lexemeOf = (id: string) => graph.sense(id)?.lexemeId ?? id
+  const lexemeOf = (key: string) => (key.startsWith('sense:') && graph.sense(key.slice('sense:'.length))?.lexemeId) || key
   const lastOf = (item: ReviewItem) => lastAnswered.get(reviewKey({ itemType: item.kind, itemId: reviewItemId(item) })) ?? ''
   const freeItems: ReviewItem[] = [
     ...symbols.filter((s) => isDue(symbolState(s.id), today)).map((symbol): ReviewItem => ({ kind: 'symbol', symbol })),
@@ -153,11 +160,11 @@ export function buildQueue(
     for (const [id, unit] of dueUnits) {
       if (tested.has(id)) continue
       const options = unit.questions
-        .filter((q) => q.senses.every((s) => !tested.has(s)))
-        .map((q) => ({ item: { kind: 'question', question: q.question } as ReviewItem, senses: q.senses }))
+        .filter((q) => q.targets.every((t) => !tested.has(t)))
+        .map((q) => ({ item: { kind: 'question', question: q.question } as ReviewItem, targets: q.targets }))
       const card: ReviewItem | undefined = unit.word && { kind: 'sense', word: unit.word }
       const sameWord = lexemes.has(lexemeOf(id))
-      if (card && !sameWord) options.push({ item: card, senses: [id] })
+      if (card && !sameWord) options.push({ item: card, targets: [id] })
       const pick = options
         .filter((o) => allowed(o.item))
         .map((o) => ({ ...o, last: lastOf(o.item), key: shuffleKey(`${today}${o.item.kind}${reviewItemId(o.item)}`) }))
@@ -167,7 +174,7 @@ export function buildQueue(
         continue
       }
       drawn.push(pick.item)
-      for (const s of pick.senses) {
+      for (const s of pick.targets) {
         tested.add(s)
         lexemes.add(lexemeOf(s))
       }
@@ -186,7 +193,7 @@ export function buildQueue(
     ({ all, ...Object.fromEntries(REVIEW_TYPES.map((t) => [t, one(t)])) }) as Record<ReviewFilter, T>
 
   const scheduled = [
-    ...[...units.keys()].map(senseState),
+    ...[...units.keys()].map((key) => states.get(key)),
     ...symbols.map((s) => symbolState(s.id)),
     ...freeQuestions.map((q) => questionState(q.id)).filter((s) => !s?.archived),
   ].filter((s) => s !== undefined)

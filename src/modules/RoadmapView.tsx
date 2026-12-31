@@ -2,16 +2,17 @@ import { useMemo, useState } from 'react'
 import { questionExercise, questionSupportsSystemLang, splitHighlights, stripHighlights, symbolExercise, type Exercise } from '../../shared/exercise.ts'
 import { ContentGraph } from '../../shared/graph.ts'
 import { READING_LABELS, languageName } from '../../shared/languages.ts'
-import type { LangSymbol, LessonBlock, Story } from '../../shared/model.ts'
+import type { LangSymbol, Story } from '../../shared/model.ts'
 import { buildRoadmap, localize, storiesFor, type RoadmapEpisode } from '../../shared/roadmap.ts'
 import type { VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
+import { LessonBlockView } from '../components/LessonBlockView.tsx'
 import { PracticeSession } from '../components/PracticeSession.tsx'
 import { QuestionCoach } from '../components/QuestionCoach.tsx'
 import { Select } from '../components/Select.tsx'
 import type { Settings } from '../settings.ts'
 
-/** 學習路線（先鎖住）用上次選的語言；和系統語言相同時是單語，不顯示翻譯。 */
+/** 篇章（先鎖住）用上次選的語言；和系統語言相同時是單語，不顯示翻譯。 */
 const routeLang = (s: Settings) => s.lastLang
 const isMonolingual = (s: Settings) => s.systemLang === routeLang(s)
 import { canSpeak, speak } from '../speech.ts'
@@ -20,8 +21,8 @@ import { useMessages } from '../i18n.ts'
 
 const M = defineMessages({
   'zh-Hant': {
-    empty: (lang: string) => `還沒有 ${lang} 的學習路線`,
-    emptyHint: (lang: string) => `加入 ${lang} 的學習路線，就能從故事的第一集開始。`,
+    empty: (lang: string) => `還沒有 ${lang} 的篇章`,
+    emptyHint: (lang: string) => `加入 ${lang} 的篇章，就能從故事的第一集開始。`,
     pickPack: '挑選內容包',
     contents: '目錄',
     story: '故事',
@@ -51,8 +52,8 @@ const M = defineMessages({
     episodeSounds: '這一集的音',
   },
   en: {
-    empty: (lang: string) => `No ${lang} learning route yet`,
-    emptyHint: (lang: string) => `Add the learning route for ${lang} to start from the story's first episode.`,
+    empty: (lang: string) => `No ${lang} chapters yet`,
+    emptyHint: (lang: string) => `Add the ${lang} chapters to start from the story's first episode.`,
     pickPack: 'Choose a content pack',
     contents: 'Contents',
     story: 'Story',
@@ -92,7 +93,7 @@ interface Props {
 }
 
 /**
- * 學習路線：左邊是故事的目錄（章 → 集），右邊像讀小說一樣讀選中的那一集：
+ * 篇章：左邊是故事的目錄（章 → 集），右邊像讀小說一樣讀選中的那一集：
  * 旁白用系統語言、台詞用學習語言，讀完看這一集的文法說明，最後做練習。
  * 練過的內容進 SRS，到「複習」用不同題型複習。
  */
@@ -389,7 +390,7 @@ function SceneDetail({
             {u.lesson.summary && <p className="muted">{u.lesson.summary}</p>}
           </header>
           {u.lesson.blocks.map((block, i) => (
-            <LessonBlockView key={i} block={block} lang={learnLang} settings={settings} />
+            <LessonBlockView key={i} block={block} lang={learnLang} systemLang={systemLang} />
           ))}
           {u.symbols.length > 0 && <SymbolGrid symbols={u.symbols} />}
         </section>
@@ -435,53 +436,6 @@ function Highlighted({ text }: { text: string }) {
       {splitHighlights(text).map((part, i) => (part.mark ? <mark key={i}>{part.text}</mark> : <span key={i}>{part.text}</span>))}
     </>
   )
-}
-
-function LessonBlockView({ block, lang, settings }: { block: LessonBlock; lang: string; settings: Settings }) {
-  const translate = (t?: Record<string, string>) => (isMonolingual(settings) ? undefined : t?.[settings.systemLang])
-  switch (block.type) {
-    case 'text':
-      return <p className="lesson-text">{block.text}</p>
-    case 'tip':
-      return <p className="sense-note">{block.text}</p>
-    case 'table':
-      return (
-        <div className="table-wrap">
-          <table className="split-table">
-            <thead>
-              <tr>
-                {block.headers.map((h) => (
-                  <th key={h}>{h}</th>
-                ))}
-              </tr>
-            </thead>
-            <tbody>
-              {block.rows.map((row, i) => (
-                <tr key={i}>
-                  {row.map((cell, j) => (
-                    <td key={j}>{cell}</td>
-                  ))}
-                </tr>
-              ))}
-            </tbody>
-          </table>
-        </div>
-      )
-    case 'examples':
-      return (
-        <ul className="lesson-examples">
-          {block.items.map((ex, i) => {
-            const translation = translate(ex.translations)
-            return (
-              <li key={i} className="example">
-                <span lang={lang}>{ex.text}</span>
-                {translation && <span className="example-translation">{translation}</span>}
-              </li>
-            )
-          })}
-        </ul>
-      )
-  }
 }
 
 function SymbolGrid({ symbols }: { symbols: LangSymbol[] }) {

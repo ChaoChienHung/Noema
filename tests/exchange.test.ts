@@ -93,9 +93,9 @@ describe('parseExchangeFile', () => {
   })
 
   it('拒絕不支援的版本；version 1 給看得懂的錯誤', () => {
-    expect(parseExchangeFile({ format: 'noema', version: 4 }).ok).toBe(false)
+    expect(parseExchangeFile({ format: 'noema', version: 5 }).ok).toBe(false)
     const v1 = parseExchangeFile({ format: 'noema', version: 1, concepts: [{ id: 'c1' }] })
-    expect(!v1.ok && v1.issues[0]).toEqual({ path: 'version', message: 'version 1 的舊格式已不支援，只接受 version 2–3' })
+    expect(!v1.ok && v1.issues[0]).toEqual({ path: 'version', message: 'version 1 的舊格式已不支援，只接受 version 2–4' })
   })
 
   it('不接受舊的概念關係類型與指向自己的關係', () => {
