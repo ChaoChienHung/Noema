@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react'
+import { useMemo, useState, type ReactNode } from 'react'
 import { toExchangeFile } from '../../shared/exchange.ts'
 import { questionSupportsSystemLang, SENTENCE_BUILDING_TAG } from '../../shared/exercise.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
@@ -137,6 +137,11 @@ interface Props {
   updateSettings: UpdateSettings
   onChange: () => Promise<void>
   onOpenPacks: () => void
+  /** 選了哪個模式；沒選時只顯示模式卡 */
+  mode: ReadingKind | undefined
+  onMode: (mode: ReadingKind | undefined) => void
+  /** 語言篩選：只在挑題庫裡的題目時出現 */
+  langFilter: ReactNode
 }
 
 
@@ -151,10 +156,9 @@ const isBuilding = (q: Question) => q.tags.includes(SENTENCE_BUILDING_TAG)
  * 一組題目一起作答與計分，紀錄存在 practiceSessions（不進複習排程）。
  * 系統語言：只顯示這個系統語言看得到的題目；文章有看得到的題目才顯示（passageVisibleIn）。
  */
-export function ReadingView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenPacks }: Props) {
+export function ReadingView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenPacks, mode, onMode, langFilter }: Props) {
   const m = useMessages(M)
   const { langs, systemLang } = settings
-  const [mode, setMode] = useState<ReadingKind>()
   const [tab, setTab] = useState<Tab>('bank')
   const [run, setRun] = useState<{ set: ReadingSet; ephemeral: boolean }>()
 
@@ -218,7 +222,7 @@ export function ReadingView({ graph, progress, practiceSessions, settings, updat
         label={m.chooseMode}
         cards={(['reading', 'cloze', 'building'] as const).map((k) => ({ id: k, title: m.modes[k], hint: m.modeHints[k], icon: MODE_ICONS[k], tone: MODE_TONES[k] }))}
         onPick={(k) => {
-          setMode(k)
+          onMode(k)
           setTab('bank')
         }}
       />
@@ -232,7 +236,7 @@ export function ReadingView({ graph, progress, practiceSessions, settings, updat
     <section className="reading">
       <div className="practice-intro panel">
         <div className="row spread wrap">
-          <button type="button" className="link" onClick={() => setMode(undefined)}>
+          <button type="button" className="link" onClick={() => onMode(undefined)}>
             <Icon name="back" size={15} /> {m.allModes}
           </button>
           <span className="practice-mode-name">
@@ -247,6 +251,7 @@ export function ReadingView({ graph, progress, practiceSessions, settings, updat
           ))}
         </div>
         <p className="muted small">{m.tabHints[tab]}</p>
+        {tab === 'bank' && langFilter}
       </div>
 
       {tab === 'instant' && (

@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react'
+import { usePhone } from '../phone.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { LANGUAGES, languageName } from '../../shared/languages.ts'
@@ -20,7 +21,7 @@ import { useMessages, useUiLang } from '../i18n.ts'
 import { senseGloss } from '../senseLabel.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 
-type StudioMode = 'dialogue' | 'translation'
+export type StudioMode = 'dialogue' | 'translation'
 type Track = 'bridge' | 'api' | 'local'
 
 const M = defineMessages({
@@ -166,19 +167,22 @@ interface Props {
   updateSettings: UpdateSettings
   onChange: () => Promise<void>
   onOpenWord: (lexemeId: string) => void
+  /** 選了哪個模式；沒選時只顯示模式卡 */
+  mode: StudioMode | undefined
+  onMode: (mode: StudioMode | undefined) => void
 }
 
 /**
  * 實戰練習：先選練習方式（三軌，目前只開複製 Prompt），再選對話或翻譯。
  * Prompt 一開始就講好設定與結束時的回饋格式；貼回的回饋更新讀、說的熟練度（shared/practiceFeedback.ts）。
  */
-export function PracticeView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenWord }: Props) {
+export function PracticeView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenWord, mode, onMode }: Props) {
   const m = useMessages(M)
-  const [mode, setMode] = useState<StudioMode>()
+  const phone = usePhone()
 
   const sessions = useMemo(
-    () => practiceSessions.filter((s) => settings.langs.includes(s.lang) && (s.mode === 'dialogue' || s.mode === 'translation')),
-    [practiceSessions, settings.langs],
+    () => practiceSessions.filter((s) => s.mode === 'dialogue' || s.mode === 'translation'),
+    [practiceSessions],
   )
 
   const removeSession = async (id: string) => {
@@ -191,7 +195,7 @@ export function PracticeView({ graph, progress, practiceSessions, settings, upda
       <ModeCards
         label={m.chooseMode}
         cards={(['dialogue', 'translation'] as const).map((k) => ({ id: k, title: m.modes[k], hint: m.modeHints[k], icon: MODE_ICONS[k], tone: k === 'translation' ? 'blue' : 'accent' }))}
-        onPick={setMode}
+        onPick={onMode}
       />
     )
 
@@ -199,16 +203,19 @@ export function PracticeView({ graph, progress, practiceSessions, settings, upda
   return (
     <section className="practice-studio">
       <div className="panel practice-intro">
-        <div className="practice-tracks" role="radiogroup" aria-label={m.track}>
-          <span className="field-label">{m.track}</span>
-          <div className="segmented">
-            {(['bridge', 'api', 'local'] as const).map((t) => (
-              <button key={t} type="button" role="radio" aria-checked={t === 'bridge'} className={t === 'bridge' ? 'active' : ''} disabled={t !== 'bridge'} title={t === 'bridge' ? undefined : m.later}>
-                {t !== 'bridge' && <Icon name="lock" size={12} />} {m.tracks[t]}
-              </button>
-            ))}
+        {/* 還不能用的方式只在桌面列出，手機省下這一塊 */}
+        {!phone && (
+          <div className="practice-tracks" role="radiogroup" aria-label={m.track}>
+            <span className="field-label">{m.track}</span>
+            <div className="segmented">
+              {(['bridge', 'api', 'local'] as const).map((t) => (
+                <button key={t} type="button" role="radio" aria-checked={t === 'bridge'} className={t === 'bridge' ? 'active' : ''} disabled={t !== 'bridge'} title={t === 'bridge' ? undefined : m.later}>
+                  {t !== 'bridge' && <Icon name="lock" size={12} />} {m.tracks[t]}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
         <details className="practice-howto">
           <summary>{m.howTo}</summary>
           <ol>
@@ -228,7 +235,7 @@ export function PracticeView({ graph, progress, practiceSessions, settings, upda
         updateSettings={updateSettings}
         onChange={onChange}
         onOpenWord={onOpenWord}
-        onBack={() => setMode(undefined)}
+        onBack={() => onMode(undefined)}
       />
 
       <div className="panel">

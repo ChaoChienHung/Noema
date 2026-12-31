@@ -21,7 +21,8 @@ import { WordsView } from './modules/WordsView.tsx'
 import { QuestionBankView } from './modules/QuestionBankView.tsx'
 import { ReviewView } from './modules/ReviewView.tsx'
 import { ReadingView } from './modules/ReadingView.tsx'
-import { PracticeView } from './modules/PracticeView.tsx'
+import type { ReadingKind } from '../shared/readingBridge.ts'
+import { PracticeView, type StudioMode } from './modules/PracticeView.tsx'
 import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
 import { ChaptersView } from './modules/ChaptersView.tsx'
@@ -54,8 +55,10 @@ const TAB_ICONS: Record<TabId, IconName> = {
   content: 'package',
 }
 const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'stats', 'content']
-/** 手機底部分頁列只放 4 個核心分頁，其餘列在「更多」頁，避免底部過擠 */
-const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'roadmap', 'reading', 'practice']
+/** 手機底部分頁列只放核心分頁，其餘列在「更多」頁，避免底部過擠；閱讀與實戰在手機上合成「練習」一格 */
+const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'roadmap', 'reading']
+const STUDIO_TABS: readonly PageId[] = ['reading', 'practice']
+const isStudioMode = (mode?: ReadingKind | StudioMode): mode is StudioMode => mode === 'dialogue' || mode === 'translation'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -78,7 +81,7 @@ const M = defineMessages({
     mobileNav: '主選單（行動版）',
     needsFixing: '待修正',
     quickNotes: '隨手筆記',
-    notesTab: '筆記',
+    notesTab: '筆記', studio: '練習',
     more: '更多',
     guide: '說明手冊',
     close: '關閉',
@@ -130,7 +133,7 @@ const M = defineMessages({
     mobileNav: 'Main menu (mobile)',
     needsFixing: 'Needs fixing',
     quickNotes: 'Quick notes',
-    notesTab: 'Notes',
+    notesTab: 'Notes', studio: 'Practice',
     more: 'More',
     guide: 'User guide',
     close: 'Close',
@@ -177,7 +180,7 @@ const M = defineMessages({
     anchors: { scheduled: 'Tanggal terjadwal', actual: 'Tanggal ulasan' }, themes: { system: 'Sistem', light: 'Terang', dark: 'Gelap' },
     due: (n: number) => `${n} jatuh tempo`,
     home: (label: string) => `Noema, kembali ke ${label}`, mainNav: 'Menu utama', mobileNav: 'Menu utama (ponsel)',
-    needsFixing: 'Perlu diperbaiki', quickNotes: 'Catatan cepat', notesTab: 'Catatan', more: 'Lainnya', guide: 'Panduan pengguna', close: 'Tutup', cause: 'Kemungkinan penyebab: ', fix: 'Cara memperbaiki: ',
+    needsFixing: 'Perlu diperbaiki', quickNotes: 'Catatan cepat', notesTab: 'Catatan', studio: 'Latihan', more: 'Lainnya', guide: 'Panduan pengguna', close: 'Tutup', cause: 'Kemungkinan penyebab: ', fix: 'Cara memperbaiki: ',
     savingReviews: 'Perubahan ulasan belum disinkronkan', retryReview: 'Coba lagi', skipReview: 'Buang penilaian ini dan sinkronkan ulang',
     reload: 'Muat ulang', loading: 'Memuat…', unreadable: (n: number) => <><strong>{n}</strong> berkas tidak terbaca. Konten lain tetap tersedia.</>,
     suggestions: (n: number) => <>Ada <strong>{n}</strong> saran pemeriksaan kartu.</>, goFix: 'Perbaiki',
@@ -200,7 +203,7 @@ const M = defineMessages({
     anchors: { scheduled: '예정된 날짜', actual: '실제 복습일' }, themes: { system: '시스템', light: '라이트', dark: '다크' },
     due: (n: number) => `복습 예정 ${n}개`,
     home: (label: string) => `Noema, ${label}(으)로 돌아가기`, mainNav: '주 메뉴', mobileNav: '주 메뉴 (모바일)',
-    needsFixing: '수정 필요', quickNotes: '빠른 메모', notesTab: '메모', more: '더 보기', guide: '사용 설명서', close: '닫기', cause: '가능한 원인: ', fix: '해결 방법: ',
+    needsFixing: '수정 필요', quickNotes: '빠른 메모', notesTab: '메모', studio: '연습', more: '더 보기', guide: '사용 설명서', close: '닫기', cause: '가능한 원인: ', fix: '해결 방법: ',
     savingReviews: '복습 변경 사항이 동기화되지 않음', retryReview: '다시 시도', skipReview: '이 평가를 버리고 다시 동기화',
     reload: '새로고침', loading: '불러오는 중…', unreadable: (n: number) => <><strong>{n}</strong>개 파일을 읽을 수 없습니다. 다른 콘텐츠는 사용할 수 있습니다.</>,
     suggestions: (n: number) => <>카드 검토 제안이 <strong>{n}</strong>개 있습니다.</>, goFix: '수정하기',
@@ -363,16 +366,20 @@ export function App() {
     }
   }, [writes])
 
-  const current = tab === 'more' ? { title: m.more, subtitle: '' } : (TABS.find((t) => t.id === tab) ?? m.quarantine)
+  /** 閱讀與實戰選了哪個模式；沒選時是模式卡 */
+  const [drill, setDrill] = useState<ReadingKind | StudioMode>()
+  const studio = phone && STUDIO_TABS.includes(tab)
+  const current = studio ? { title: m.studio, subtitle: '' } : tab === 'more' ? { title: m.more, subtitle: '' } : (TABS.find((t) => t.id === tab) ?? m.quarantine)
   /** 有右邊篩選欄的頁（卡庫自己有兩欄，語言篩選放在詞清單上面） */
   // 內容包打開成整頁時，只留內容包頁（它有自己的側欄）
   const [openPack, setOpenPack] = useState<string>()
-  const hasRail = tab === 'review' || tab === 'reading' || tab === 'practice' || (tab === 'content' && !openPack)
+  const hasRail = tab === 'review' || (tab === 'content' && !openPack)
   const quarantined = (snapshot?.quarantine.length ?? 0) + (snapshot?.reviews.reduce((n, r) => n + r.findings.length, 0) ?? 0)
   /** 從別頁帶著狀態篩選打開卡庫；一般切換分頁時清掉 */
   const [wordsState, setWordsState] = useState<'locked'>()
   const openTab = useCallback((id: PageId) => {
     setTab(id)
+    setDrill(undefined)
     setWordsState(undefined)
     setOpenPack(undefined)
     window.scrollTo({ top: 0 })
@@ -399,7 +406,21 @@ export function App() {
 
   const navItems = (className: string, iconSize: number) => TABS.map((t) => renderNavButton(t, className, iconSize))
   const mobilePrimary = MOBILE_PRIMARY_TABS.flatMap((id) => TABS.filter((t) => t.id === id))
-  const mobileMore = TABS.filter((t) => !MOBILE_PRIMARY_TABS.includes(t.id))
+  const langFilter = available.length > 1 && (
+    <FilterPicker
+      label={m.language}
+      options={available.map((l) => ({ value: l, label: languageName(l) }))}
+      selected={settings.langs}
+      onChange={(langs) => updateSettings({ langs })}
+      onSelectAll={() => updateSettings({ langs: undefined })}
+    />
+  )
+  const pickDrill = (id: PageId, mode: ReadingKind | StudioMode | undefined) => {
+    setTab(id)
+    setDrill(mode)
+    window.scrollTo({ top: 0 })
+  }
+  const mobileMore = TABS.filter((t) => !MOBILE_PRIMARY_TABS.includes(t.id) && t.id !== 'practice')
   const moreActive = tab === 'more' || mobileMore.some((t) => t.id === tab) || tab === 'quarantine'
 
   return (
@@ -587,8 +608,11 @@ export function App() {
                 }}
               />
             )}
-            {snapshot && graph && tab === 'reading' && (
+            {snapshot && graph && (studio ? !isStudioMode(drill) : tab === 'reading') && (
               <ReadingView
+                mode={isStudioMode(drill) ? undefined : drill}
+                onMode={(mode) => pickDrill('reading', mode)}
+                langFilter={langFilter}
                 graph={graph}
                 progress={snapshot.progress}
                 practiceSessions={snapshot.practiceSessions}
@@ -598,8 +622,10 @@ export function App() {
                 onOpenPacks={() => openTab('content')}
               />
             )}
-            {snapshot && graph && tab === 'practice' && (
+            {snapshot && graph && (studio ? !drill || isStudioMode(drill) : tab === 'practice') && (
               <PracticeView
+                mode={isStudioMode(drill) ? drill : undefined}
+                onMode={(mode) => pickDrill('practice', mode)}
                 graph={graph}
                 progress={snapshot.progress}
                 onOpenWord={() => openTab('words')}
@@ -650,15 +676,7 @@ export function App() {
           </div>
           {hasRail && snapshot && (
             <aside className="filter-rail" aria-label={m.filters}>
-              {available.length > 1 && (
-                <FilterPicker
-                  label={m.language}
-                  options={available.map((l) => ({ value: l, label: languageName(l) }))}
-                  selected={settings.langs}
-                  onChange={(langs) => updateSettings({ langs })}
-                  onSelectAll={() => updateSettings({ langs: undefined })}
-                />
-              )}
+              {langFilter}
               <div className="rail-slot" ref={setRailSlot} />
             </aside>
           )}
@@ -667,7 +685,7 @@ export function App() {
       <ToastHost />
 
       <nav className="tabbar" aria-label={m.mobileNav}>
-        {mobilePrimary.map((t) => renderNavButton(t, 'tabbar-item', 20))}
+        {mobilePrimary.map((t) => renderNavButton(t.id === 'reading' ? { ...t, id: tab === 'practice' ? tab : t.id, icon: 'edit', label: m.studio } : t, 'tabbar-item', 20))}
         {/* 不是換頁：在目前這一頁上面彈出筆記 */}
         <button
           type="button"
