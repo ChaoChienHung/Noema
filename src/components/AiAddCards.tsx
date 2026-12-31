@@ -356,7 +356,8 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
           {busy ? b.busy : m.useApi}
         </button>
-        <button disabled={!ready} onClick={() => void copyPrompt(buildCardPrompt(request, uiLang))}>
+        {/* 沒填主題也能複製：Prompt 會請 AI 先問；張數超出範圍時收到範圍內 */}
+        <button onClick={() => void copyPrompt(buildCardPrompt({ ...request, count: Math.min(Math.max(Math.round(count) || 10, 1), CARD_BATCH_LIMIT) }, uiLang))}>
           <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
         {ai && !ai.available && <p className="muted small">{b.noApi}</p>}

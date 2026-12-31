@@ -233,7 +233,7 @@ export function HelpModal({ open, onClose }: Props) {
                 <Icon name={ai?.available ? 'sparkle' : 'lock'} size={15} />
                 {asking ? m.asking : m.askApi}
               </button>
-              <button type="button" disabled={!trimmed || !doc} onClick={() => void copyHelpPrompt()}>
+              <button type="button" disabled={!doc} onClick={() => void copyHelpPrompt()}>
                 <Icon name="copy" size={15} /> {m.copyPrompt}
               </button>
             </div>

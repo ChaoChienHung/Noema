@@ -130,6 +130,7 @@ const P = defineMessages({
     intro: (card: string, system: string, n: number) =>
       `你是${card}老師。請替母語是${system}的學習者做${card}單字卡（一個意思一張），最多 ${n} 張：素材只值得做幾張就做幾張，不要為了湊數加不相關、太冷僻或重複的詞。`,
     material: '## 素材',
+    noTopic: '（還沒有主題。先只用一句話問我想學什麼主題或哪些詞，等我回答後再照下面的規則產生；我說「隨便」時，由你挑日常實用的主題。）',
     rulesHead: '## 規則',
     rules: (card: string, system: string, mono: boolean, original: string, pos: string, regs: string, sys: string, style?: string) => [
       '1. 素材是詞清單時，只做清單上的詞（一個詞有幾個常用意思就做幾張，總數不超過上限）；是主題或文章時，挑最值得學的詞。',
@@ -150,6 +151,7 @@ const P = defineMessages({
     intro: (card: string, system: string, n: number) =>
       `You teach ${card}. Make ${card} flashcards (one per meaning) for a learner whose native language is ${system}, at most ${n}: make only as many as the material is worth, and never pad with unrelated, obscure or repeated words.`,
     material: '## Material',
+    noTopic: '(No topic yet. First ask me, in one sentence only, what topic or which words I want to learn, and follow the rules below once I answer. If I say “anything”, pick a practical everyday topic yourself.)',
     rulesHead: '## Rules',
     rules: (card: string, system: string, mono: boolean, original: string, pos: string, regs: string, sys: string, style?: string) => [
       '1. If the material is a word list, make cards only for the words on it (one card per common meaning, within the limit); if it is a topic or passage, pick the words most worth learning.',
@@ -193,7 +195,7 @@ export function buildCardPrompt(req: CardBatchRequest, uiLang: UiLang = 'zh-Hant
     t.intro(card, system, req.count),
     '',
     t.material,
-    req.topic.trim().slice(0, CARD_TOPIC_LIMIT),
+    req.topic.trim().slice(0, CARD_TOPIC_LIMIT) || t.noTopic,
     '',
     t.rulesHead,
     ...t.rules(card, system, mono, mono ? '' : originalDefinitionRule(req.cardLang, uiLang), PARTS_OF_SPEECH.join(t.posSep), REGISTERS.join(t.posSep), req.systemLang, style),

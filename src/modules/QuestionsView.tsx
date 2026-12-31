@@ -447,7 +447,8 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
           <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
           {busy ? m.generating : m.useApi}
         </button>
-        <button disabled={!ready} onClick={() => void copyPrompt(buildQuestionPrompt(graph, request, uiLang))}>
+        {/* 沒選詞、沒填素材也能複製：Prompt 會請 AI 先問 */}
+        <button onClick={() => void copyPrompt(buildQuestionPrompt(graph, { ...request, count: Math.max(Math.round(count) || 5, 1) }, uiLang))}>
           <Icon name="copy" size={15} /> {b.copyPrompt}
         </button>
         {ai && !ai.available && (

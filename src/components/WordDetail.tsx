@@ -22,6 +22,7 @@ import { Icon } from './Icon.tsx'
 import { Modal } from './Modal.tsx'
 import { NotesToggle } from '../notesToggle.ts'
 import { canSpeak, speak } from '../speech.ts'
+import { useChipLines } from '../useChipLines.ts'
 import { usePhone } from '../phone.ts'
 import { useSensePager } from '../sensePager.ts'
 import { SenseEditor } from './SenseEditor.tsx'
@@ -106,6 +107,10 @@ const M = defineMessages({
     locked: CARD_STATE_LABELS['zh-Hant'].locked,
     missingDefinition: (lang: string) => `尚缺${lang}定義`,
     none: '尚未新增',
+    mergeSenses: '合併意思', mergeSensesHint: '同一個詞裡，兩個意思其實一樣',
+    mergeWords: '合併詞彙', mergeWordsHint: '兩個詞其實是同一個詞',
+    back: '返回',
+    moreChips: (n: number) => `顯示另外 ${n} 個`, lessChips: '收起',
     remove: (kind: string, form: string) => `移除${kind}：${form}`,
     recommended: '推薦單字：點了才會連上',
     suggest: '推薦',
@@ -192,6 +197,10 @@ const M = defineMessages({
     locked: CARD_STATE_LABELS.en.locked,
     missingDefinition: (lang: string) => `Missing ${lang} definition`,
     none: 'None yet',
+    mergeSenses: 'Merge meanings', mergeSensesHint: 'Two meanings of this word are really the same',
+    mergeWords: 'Merge words', mergeWordsHint: 'Two words are really the same word',
+    back: 'Back',
+    moreChips: (n: number) => `Show ${n} more`, lessChips: 'Show less',
     remove: (kind: string, form: string) => `Remove ${kind.toLowerCase()}: ${form}`,
     recommended: 'Suggested word: tap to link it',
     suggest: 'Suggested',
@@ -207,8 +216,8 @@ const M = defineMessages({
     addTranslation: (lang: string) => `Add a translation in ${lang}`,
     translationLang: 'Translation language',
   },
-  id: { otherMeanings: 'Makna lain', play: 'Putar pelafalan', editRelations: 'Edit hubungan dan saran', doneRelations: 'Selesai mengedit hubungan', relationGraph: 'Grafik hubungan', notes: 'Catatan cepat', addSense: 'Tambah makna', aiFill: 'Isi dengan AI', pendingLinks: (form: string, n: number) => `${n} hubungan perlu dikonfirmasi: mengarah ke “${form}”, tetapi maknanya belum pasti. Ketuk nomor untuk menghubungkan.`, pickFor: (form: string) => `Makna tujuan untuk “${form}”`, unsureHint: 'Perlu dikonfirmasi: kata ini punya beberapa makna; ketuk untuk memilih', nth: (n: number, total: number) => `Makna ${n} dari ${total}`, senses: (n: number) => `${n} makna`, meanings: 'Makna', noDefinition: '(belum ada definisi)', deleteSense: (form: string) => `Hapus makna “${form}” ini`, mergeSense: (form: string) => `Gabungkan makna “${form}” ini ke makna lain`, mergeTitle: 'Gabungkan ke…', mergeInto: (target: ReactNode) => <>Gabungkan “{target}” ke…</>, mergeCancel: 'Batalkan penggabungan', mergeConfirm: 'Konfirmasi penggabungan', mergeBody: (source: ReactNode, target: ReactNode) => <>Gabungkan “{source}” ke “{target}”: ID, progres, dan bidang tujuan dipertahankan; sumber dihapus.</>, mergeFilled: (n: number) => `isi ${n} bidang kosong`, mergeAdds: (parts: string[]) => `bawa ${parts.join(', ')} (tanpa duplikat)`, mergeRefs: (refs: string[]) => `${refs.join(', ')} akan menunjuk ke makna yang dipertahankan`, mergeDrops: (drops: string[]) => `hapus ${drops.join(', ')}`, collocationsN: (n: number) => `${n} kolokasi`, examplesN: (n: number) => `${n} contoh`, tagsN: (n: number) => `${n} tag`, findingsN: (n: number) => `${n} saran`, merging: 'Menggabungkan…', merge: 'Gabungkan', deleteTitle: 'Hapus makna ini', relations: (n: number) => `${n} hubungan`, states: (n: number) => `${n} catatan ulasan`, questions: (n: number) => `${n} soal`, passages: (n: number) => `${n} bacaan`, sessions: (n: number) => `${n} sesi latihan`, confirmDelete: 'Konfirmasi hapus', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>Hapus “{form}” beserta katanya</> : <>Hapus makna “{form}” ini</>}{effects.length > 0 && `, beserta ${effects.join(', ')}`}.</>, packChanged: 'Kartu ini berbeda dari versi asli di paket (misalnya suntingan atau tag Anda). Perbedaannya tidak disimpan; jika ditambahkan lagi, yang muncul adalah versi paket.', keptRelations: (n: number) => `${n} hubungan tetap disimpan: kartu lain masih menampilkan kata ini sebagai belum ditambahkan, dan akan terhubung lagi bila ditambahkan ulang.`, refs: (refs: string[]) => `Rujukan dalam ${refs.join(', ')} dihapus; kontennya tetap ada.`, cancel: 'Batal', deleting: 'Menghapus…', delete: 'Hapus', notNow: 'Nanti', fill: 'Lengkapi', edit: 'Edit makna ini', editTitle: 'Edit', editWord: 'Edit kata (ejaan, etimologi)', wordForm: 'Kata', etymologyHint: 'Opsional: akar, imbuhan, atau asal karakter', save: 'Simpan', sameFormHint: (form: string) => `“${form}” sudah ada; gunakan Gabungkan untuk menyatukannya`, definition: 'Definisi', etymology: 'Akar / etimologi', usage: 'Penggunaan', collocations: 'Kolokasi', examples: 'Contoh', noDef: 'Belum ada definisi', noUsage: 'Belum ada catatan penggunaan', noExamples: 'Belum ada contoh', completeCard: 'Lengkapi kartu', locked: CARD_STATE_LABELS.id.locked, missingDefinition: (lang: string) => `Definisi ${lang} belum ada`, none: 'Belum ada', remove: (kind: string, form: string) => `Hapus ${kind}: ${form}`, recommended: 'Kata saran: ketuk untuk menghubungkan', suggest: 'Saran', notAddedHint: 'Belum ada di koleksi: ketuk untuk menambahkan', dottedLegend: 'Kata bergaris titik belum ada di koleksi', add: (kind: string) => `Tambah ${kind}`, addTranslation: (lang: string) => `Tambah terjemahan ${lang}`, translationLang: 'Bahasa terjemahan' },
-  ko: { otherMeanings: '다른 뜻', play: '발음 듣기', editRelations: '관계와 추천 편집', doneRelations: '관계 편집 완료', relationGraph: '관계 그래프', notes: '빠른 메모', addSense: '뜻 추가', aiFill: 'AI로 채우기', pendingLinks: (form: string, n: number) => `확인할 관계 ${n}개: “${form}”에 연결되어 있지만 어느 뜻인지 확실하지 않습니다. 번호를 누르면 연결됩니다.`, pickFor: (form: string) => `“${form}”을(를) 연결할 뜻`, unsureHint: '확인 필요: 뜻이 여러 개입니다. 눌러서 고르세요', nth: (n: number, total: number) => `${total}개 중 ${n}번째 뜻`, senses: (n: number) => `뜻 ${n}개`, meanings: '뜻', noDefinition: '(정의 없음)', deleteSense: (form: string) => `“${form}”의 이 뜻 삭제`, mergeSense: (form: string) => `“${form}”의 이 뜻을 다른 뜻에 병합`, mergeTitle: '병합 대상…', mergeInto: (target: ReactNode) => <>“{target}”의 병합 대상…</>, mergeCancel: '병합 취소', mergeConfirm: '병합 확인', mergeBody: (source: ReactNode, target: ReactNode) => <>“{source}”을(를) “{target}”에 병합합니다. 대상의 ID, 진도와 채워진 필드는 유지되고 원본은 제거됩니다.</>, mergeFilled: (n: number) => `빈 필드 ${n}개 채우기`, mergeAdds: (parts: string[]) => `${parts.join(', ')} 가져오기 (중복 제외)`, mergeRefs: (refs: string[]) => `${refs.join(', ')}이(가) 남길 뜻을 가리킵니다`, mergeDrops: (drops: string[]) => `${drops.join(', ')} 삭제`, collocationsN: (n: number) => `연어 ${n}개`, examplesN: (n: number) => `예문 ${n}개`, tagsN: (n: number) => `태그 ${n}개`, findingsN: (n: number) => `검토 제안 ${n}개`, merging: '병합 중…', merge: '병합', deleteTitle: '이 뜻 삭제', relations: (n: number) => `관계 ${n}개`, states: (n: number) => `복습 기록 ${n}개`, questions: (n: number) => `문제 ${n}개`, passages: (n: number) => `지문 ${n}개`, sessions: (n: number) => `연습 기록 ${n}개`, confirmDelete: '삭제 확인', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>“{form}”과 단어를 함께 삭제합니다</> : <>“{form}”의 이 뜻을 삭제합니다</>}{effects.length > 0 && ` (함께 삭제: ${effects.join(', ')})`}.</>, packChanged: '이 카드는 콘텐츠 팩의 원본과 다릅니다(예: 수정한 내용이나 추가한 태그). 달라진 내용은 보관되지 않으며, 다시 추가하면 팩의 버전이 들어옵니다.', keptRelations: (n: number) => `관계 ${n}개는 유지됩니다. 다른 카드에 이 단어가 추가되지 않은 단어로 표시되며, 다시 추가하면 자동으로 연결됩니다.`, refs: (refs: string[]) => `${refs.join(', ')}에서 참조를 제거하며 콘텐츠는 유지됩니다.`, cancel: '취소', deleting: '삭제 중…', delete: '삭제', notNow: '나중에', fill: '입력', edit: '이 뜻 편집', editTitle: '편집', editWord: '단어 편집 (표기, 어원)', wordForm: '단어', etymologyHint: '선택: 어근, 접사 또는 한자 어원', save: '저장', sameFormHint: (form: string) => `“${form}”이(가) 이미 있습니다. 병합을 사용하세요.`, definition: '정의', etymology: '어근 / 어원', usage: '사용 설명', collocations: '연어', examples: '예문', noDef: '정의 없음', noUsage: '사용 설명 없음', noExamples: '예문 없음', completeCard: '카드 정보 채우기', locked: CARD_STATE_LABELS.ko.locked, missingDefinition: (lang: string) => `${lang} 정의 없음`, none: '없음', remove: (kind: string, form: string) => `${kind} 제거: ${form}`, recommended: '추천 단어: 눌러서 연결', suggest: '추천', notAddedHint: '아직 보관함에 없음: 눌러서 추가', dottedLegend: '점선 단어는 아직 보관함에 없습니다', add: (kind: string) => `${kind} 추가`, addTranslation: (lang: string) => `${lang} 번역 추가`, translationLang: '번역 언어' },
+  id: { mergeSenses: 'Gabungkan makna', mergeSensesHint: 'Dua makna kata ini sebenarnya sama', mergeWords: 'Gabungkan kata', mergeWordsHint: 'Dua kata ini sebenarnya kata yang sama', back: 'Kembali', moreChips: (n: number) => `Tampilkan ${n} lagi`, lessChips: 'Ciutkan', otherMeanings: 'Makna lain', play: 'Putar pelafalan', editRelations: 'Edit hubungan dan saran', doneRelations: 'Selesai mengedit hubungan', relationGraph: 'Grafik hubungan', notes: 'Catatan cepat', addSense: 'Tambah makna', aiFill: 'Isi dengan AI', pendingLinks: (form: string, n: number) => `${n} hubungan perlu dikonfirmasi: mengarah ke “${form}”, tetapi maknanya belum pasti. Ketuk nomor untuk menghubungkan.`, pickFor: (form: string) => `Makna tujuan untuk “${form}”`, unsureHint: 'Perlu dikonfirmasi: kata ini punya beberapa makna; ketuk untuk memilih', nth: (n: number, total: number) => `Makna ${n} dari ${total}`, senses: (n: number) => `${n} makna`, meanings: 'Makna', noDefinition: '(belum ada definisi)', deleteSense: (form: string) => `Hapus makna “${form}” ini`, mergeSense: (form: string) => `Gabungkan makna “${form}” ini ke makna lain`, mergeTitle: 'Gabungkan ke…', mergeInto: (target: ReactNode) => <>Gabungkan “{target}” ke…</>, mergeCancel: 'Batalkan penggabungan', mergeConfirm: 'Konfirmasi penggabungan', mergeBody: (source: ReactNode, target: ReactNode) => <>Gabungkan “{source}” ke “{target}”: ID, progres, dan bidang tujuan dipertahankan; sumber dihapus.</>, mergeFilled: (n: number) => `isi ${n} bidang kosong`, mergeAdds: (parts: string[]) => `bawa ${parts.join(', ')} (tanpa duplikat)`, mergeRefs: (refs: string[]) => `${refs.join(', ')} akan menunjuk ke makna yang dipertahankan`, mergeDrops: (drops: string[]) => `hapus ${drops.join(', ')}`, collocationsN: (n: number) => `${n} kolokasi`, examplesN: (n: number) => `${n} contoh`, tagsN: (n: number) => `${n} tag`, findingsN: (n: number) => `${n} saran`, merging: 'Menggabungkan…', merge: 'Gabungkan', deleteTitle: 'Hapus makna ini', relations: (n: number) => `${n} hubungan`, states: (n: number) => `${n} catatan ulasan`, questions: (n: number) => `${n} soal`, passages: (n: number) => `${n} bacaan`, sessions: (n: number) => `${n} sesi latihan`, confirmDelete: 'Konfirmasi hapus', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>Hapus “{form}” beserta katanya</> : <>Hapus makna “{form}” ini</>}{effects.length > 0 && `, beserta ${effects.join(', ')}`}.</>, packChanged: 'Kartu ini berbeda dari versi asli di paket (misalnya suntingan atau tag Anda). Perbedaannya tidak disimpan; jika ditambahkan lagi, yang muncul adalah versi paket.', keptRelations: (n: number) => `${n} hubungan tetap disimpan: kartu lain masih menampilkan kata ini sebagai belum ditambahkan, dan akan terhubung lagi bila ditambahkan ulang.`, refs: (refs: string[]) => `Rujukan dalam ${refs.join(', ')} dihapus; kontennya tetap ada.`, cancel: 'Batal', deleting: 'Menghapus…', delete: 'Hapus', notNow: 'Nanti', fill: 'Lengkapi', edit: 'Edit makna ini', editTitle: 'Edit', editWord: 'Edit kata (ejaan, etimologi)', wordForm: 'Kata', etymologyHint: 'Opsional: akar, imbuhan, atau asal karakter', save: 'Simpan', sameFormHint: (form: string) => `“${form}” sudah ada; gunakan Gabungkan untuk menyatukannya`, definition: 'Definisi', etymology: 'Akar / etimologi', usage: 'Penggunaan', collocations: 'Kolokasi', examples: 'Contoh', noDef: 'Belum ada definisi', noUsage: 'Belum ada catatan penggunaan', noExamples: 'Belum ada contoh', completeCard: 'Lengkapi kartu', locked: CARD_STATE_LABELS.id.locked, missingDefinition: (lang: string) => `Definisi ${lang} belum ada`, none: 'Belum ada', remove: (kind: string, form: string) => `Hapus ${kind}: ${form}`, recommended: 'Kata saran: ketuk untuk menghubungkan', suggest: 'Saran', notAddedHint: 'Belum ada di koleksi: ketuk untuk menambahkan', dottedLegend: 'Kata bergaris titik belum ada di koleksi', add: (kind: string) => `Tambah ${kind}`, addTranslation: (lang: string) => `Tambah terjemahan ${lang}`, translationLang: 'Bahasa terjemahan' },
+  ko: { mergeSenses: '뜻 합치기', mergeSensesHint: '이 단어의 두 뜻이 사실 같을 때', mergeWords: '단어 합치기', mergeWordsHint: '두 단어가 사실 같은 단어일 때', back: '뒤로', moreChips: (n: number) => `${n}개 더 보기`, lessChips: '접기', otherMeanings: '다른 뜻', play: '발음 듣기', editRelations: '관계와 추천 편집', doneRelations: '관계 편집 완료', relationGraph: '관계 그래프', notes: '빠른 메모', addSense: '뜻 추가', aiFill: 'AI로 채우기', pendingLinks: (form: string, n: number) => `확인할 관계 ${n}개: “${form}”에 연결되어 있지만 어느 뜻인지 확실하지 않습니다. 번호를 누르면 연결됩니다.`, pickFor: (form: string) => `“${form}”을(를) 연결할 뜻`, unsureHint: '확인 필요: 뜻이 여러 개입니다. 눌러서 고르세요', nth: (n: number, total: number) => `${total}개 중 ${n}번째 뜻`, senses: (n: number) => `뜻 ${n}개`, meanings: '뜻', noDefinition: '(정의 없음)', deleteSense: (form: string) => `“${form}”의 이 뜻 삭제`, mergeSense: (form: string) => `“${form}”의 이 뜻을 다른 뜻에 병합`, mergeTitle: '병합 대상…', mergeInto: (target: ReactNode) => <>“{target}”의 병합 대상…</>, mergeCancel: '병합 취소', mergeConfirm: '병합 확인', mergeBody: (source: ReactNode, target: ReactNode) => <>“{source}”을(를) “{target}”에 병합합니다. 대상의 ID, 진도와 채워진 필드는 유지되고 원본은 제거됩니다.</>, mergeFilled: (n: number) => `빈 필드 ${n}개 채우기`, mergeAdds: (parts: string[]) => `${parts.join(', ')} 가져오기 (중복 제외)`, mergeRefs: (refs: string[]) => `${refs.join(', ')}이(가) 남길 뜻을 가리킵니다`, mergeDrops: (drops: string[]) => `${drops.join(', ')} 삭제`, collocationsN: (n: number) => `연어 ${n}개`, examplesN: (n: number) => `예문 ${n}개`, tagsN: (n: number) => `태그 ${n}개`, findingsN: (n: number) => `검토 제안 ${n}개`, merging: '병합 중…', merge: '병합', deleteTitle: '이 뜻 삭제', relations: (n: number) => `관계 ${n}개`, states: (n: number) => `복습 기록 ${n}개`, questions: (n: number) => `문제 ${n}개`, passages: (n: number) => `지문 ${n}개`, sessions: (n: number) => `연습 기록 ${n}개`, confirmDelete: '삭제 확인', deleteBody: (form: ReactNode, wholeWord: boolean, effects: string[]) => <>{wholeWord ? <>“{form}”과 단어를 함께 삭제합니다</> : <>“{form}”의 이 뜻을 삭제합니다</>}{effects.length > 0 && ` (함께 삭제: ${effects.join(', ')})`}.</>, packChanged: '이 카드는 콘텐츠 팩의 원본과 다릅니다(예: 수정한 내용이나 추가한 태그). 달라진 내용은 보관되지 않으며, 다시 추가하면 팩의 버전이 들어옵니다.', keptRelations: (n: number) => `관계 ${n}개는 유지됩니다. 다른 카드에 이 단어가 추가되지 않은 단어로 표시되며, 다시 추가하면 자동으로 연결됩니다.`, refs: (refs: string[]) => `${refs.join(', ')}에서 참조를 제거하며 콘텐츠는 유지됩니다.`, cancel: '취소', deleting: '삭제 중…', delete: '삭제', notNow: '나중에', fill: '입력', edit: '이 뜻 편집', editTitle: '편집', editWord: '단어 편집 (표기, 어원)', wordForm: '단어', etymologyHint: '선택: 어근, 접사 또는 한자 어원', save: '저장', sameFormHint: (form: string) => `“${form}”이(가) 이미 있습니다. 병합을 사용하세요.`, definition: '정의', etymology: '어근 / 어원', usage: '사용 설명', collocations: '연어', examples: '예문', noDef: '정의 없음', noUsage: '사용 설명 없음', noExamples: '예문 없음', completeCard: '카드 정보 채우기', locked: CARD_STATE_LABELS.ko.locked, missingDefinition: (lang: string) => `${lang} 정의 없음`, none: '없음', remove: (kind: string, form: string) => `${kind} 제거: ${form}`, recommended: '추천 단어: 눌러서 연결', suggest: '추천', notAddedHint: '아직 보관함에 없음: 눌러서 추가', dottedLegend: '점선 단어는 아직 보관함에 없습니다', add: (kind: string) => `${kind} 추가`, addTranslation: (lang: string) => `${lang} 번역 추가`, translationLang: '번역 언어' },
 })
 
 
@@ -317,7 +326,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
           <Icon name="plus" size={16} />
         </button>
       )}
-      {onChange && <MergeWord key={`m:${lexeme.id}`} graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} onMerged={onMerged} />}
+      {onChange && !sheet && <MergeWord key={`m:${lexeme.id}`} graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} onMerged={onMerged} />}
     </>
   )
   return (
@@ -424,7 +433,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
               onNavigate={onNavigate}
               onChange={onChange}
               onDeleted={onDeleted}
-              menu={sheet && { ...sheet, open: sheet.open && (!paged || sense.id === active?.id), wordActions }}
+              menu={sheet && { ...sheet, open: sheet.open && (!paged || sense.id === active?.id), wordActions, onWordMerged: onMerged }}
               inert={paged && sense.id !== active?.id}
               showPreviewLock={showPreviewLock}
               card={isCard ? { state: states.get(senseKey(sense.id)), today: today! } : undefined}
@@ -721,7 +730,7 @@ function useSenseMerge(
   settings: Settings,
   onChange?: () => Promise<void>,
   onMerged?: (senseId: string) => void,
-): { button?: ReactNode; panel?: ReactNode } {
+): { button?: ReactNode; panel?: ReactNode; start?: () => void; close?: () => void } {
   const m = useMessages(M)
   const [open, setOpen] = useState(false)
   const [impact, setImpact] = useState<SenseMerge>()
@@ -772,7 +781,8 @@ function useSenseMerge(
       <Icon name="merge" size={15} />
     </button>
   )
-  if (!open) return { button }
+  const start = () => setOpen(true)
+  if (!open) return { button, start }
   if (impact) {
     const adds = [
       impact.relations > 0 && m.relations(impact.relations),
@@ -816,7 +826,7 @@ function useSenseMerge(
         </div>
       </div>
     )
-    return { button, panel }
+    return { button, panel, close }
   }
   const panel = (
     <div className="word-merge-panel">
@@ -842,7 +852,7 @@ function useSenseMerge(
       {error && <p className="error-text small">{error}</p>}
     </div>
   )
-  return { button, panel }
+  return { button, panel, close }
 }
 
 interface GroupProps {
@@ -863,7 +873,7 @@ interface GroupProps {
   onSenseMerged?: (senseId: string) => void
   onDeleted?: (senseId: string) => void
   /** 手機的「⋯」選單（WordDetail） */
-  menu?: DetailMenu & { wordActions: ReactNode }
+  menu?: DetailMenu & { wordActions: ReactNode; onWordMerged?: (targetId: string) => void }
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
@@ -874,6 +884,9 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   const { lexeme, sense } = word
   const [editing, setEditing] = useState(false)
   const [editingRelations, setEditingRelations] = useState(false)
+  const [graphOpen, setGraphOpen] = useState(false)
+  // 手機的「⋯」：先按「合併」，再選合併意思或合併詞彙；選的時候只顯示這一步
+  const [merging, setMerging] = useState<'choose' | 'word'>()
   const notes = useContext(NotesToggle)
   // 單語看每張卡：詞和系統語言同語言時不顯示翻譯
   const mono = lexeme.lang === settings.systemLang
@@ -909,10 +922,15 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
         <Icon name="edit" size={15} />
       </button>
     ) : undefined
+  const closeMenu = () => {
+    setMerging(undefined)
+    merge.close?.()
+    menu?.close()
+  }
   const actions = (
     <>
       {editButton}
-      {merge.button}
+      {!menu && merge.button}
       {del.button}
     </>
   )
@@ -931,7 +949,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           extra={actions}
           below={
             <>
-              {merge.panel}
+              {!menu && merge.panel}
               {del.panel}
             </>
           }
@@ -942,7 +960,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           <div className="card-status-row">
             <div className="card-status-actions">{actions}</div>
           </div>
-          {merge.panel}
+          {!menu && merge.panel}
           {del.panel}
         </div>
       )}
@@ -979,7 +997,28 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {card && onChange && (
             <CardStatusControl item={{ itemType: 'sense', itemId: sense.id }} state={card.state} today={card.today} locked={missing.length > 0} onChange={onChange} brief />
           )}
-          <Modal open={menu.open} onClose={menu.close} title={lexeme.form} subtitle={menu.note} className="card-sheet">
+          <Modal open={menu.open} onClose={closeMenu} title={lexeme.form} subtitle={menu.note} className="card-sheet">
+            {merge.panel ?? (merging === 'word' && onChange ? (
+              <MergeWord graph={graph} lexeme={lexeme} settings={settings} onChange={onChange} onMerged={(id) => {
+                closeMenu()
+                menu.onWordMerged?.(id)
+              }} onClose={() => setMerging(merge.start && 'choose')} />
+            ) : merging === 'choose' ? (
+              <div className="merge-choices">
+                <button type="button" className="link" onClick={() => setMerging(undefined)}>
+                  <Icon name="back" size={15} /> {m.back}
+                </button>
+                {([['sense', m.mergeSenses, m.mergeSensesHint], ['word', m.mergeWords, m.mergeWordsHint]] as const).map(([kind, title, hint]) => (
+                  <button key={kind} type="button" className="more-item" onClick={() => (kind === 'word' ? setMerging('word') : merge.start?.())}>
+                    <span className="more-item-text">
+                      <strong>{title}</strong>
+                      <span className="muted small">{hint}</span>
+                    </span>
+                    <Icon name="chevronDown" size={16} className="more-item-go" />
+                  </button>
+                ))}
+              </div>
+            ) : (<>
             {manage}
             <div className="sheet-actions">
               {editable && !locked && (
@@ -996,6 +1035,11 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
                 </button>
               )}
               {menu.wordActions}
+              {editable && (
+                <button type="button" className="icon-button" title={m.merge} onClick={() => setMerging(merge.start ? 'choose' : 'word')}>
+                  <Icon name="merge" size={16} />
+                </button>
+              )}
               {notes && (
                 <button
                   type="button"
@@ -1010,12 +1054,8 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
                 </button>
               )}
             </div>
-            {tagEditor && <div className="sense-tags">{tagEditor}</div>}
-            <details className="sheet-graph">
-              <summary>{m.relationGraph}</summary>
-              <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />
-            </details>
             <CopyId id={sense.id} />
+            </>))}
           </Modal>
         </>
       ) : (
@@ -1106,6 +1146,16 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       )}
       {/* 局部圖只在卡庫看；複習卡（compact）不放，卡片才不會太長 */}
       {!compact && !menu && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
+      {menu && !editingRelations && graph.neighbors(sense.id).length > 0 && (
+        <details className="relation-graph" open={graphOpen} onToggle={(e) => setGraphOpen(e.currentTarget.open)}>
+          <summary>
+            <Icon name="graph" size={18} /> {m.relationGraph}
+            <Icon name="chevronDown" size={16} />
+          </summary>
+          {graphOpen && <LocalGraph graph={graph} senseId={sense.id} settings={settings} onNavigate={onNavigate} />}
+        </details>
+      )}
+      {menu && tagEditor && <div className="sense-tags">{tagEditor}</div>}
       </div>
       {locked && !opened && (
         <button type="button" className="locked-cover" onClick={() => setOpened(true)}>
@@ -1119,6 +1169,24 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
       )}
       </div>
     </li>
+  )
+}
+
+/** 一類關係的標籤。手機上最多兩行，放不下的收成「+N」，點了展開；桌面與編輯時全部列出。 */
+function RelationChips({ count, fold, children }: { count: number; fold: boolean; children: (hidden: (i: number) => string) => ReactNode }) {
+  const m = useMessages(M)
+  const [open, setOpen] = useState(false)
+  const { ref, shown } = useChipLines(count, fold)
+  const rest = count - shown
+  return (
+    <dd ref={ref}>
+      {children((i) => (!open && i >= shown ? ' folded' : ''))}
+      {rest > 0 && (
+        <button type="button" className="chip-more" aria-expanded={open} aria-label={open ? undefined : m.moreChips(rest)} onClick={() => setOpen((v) => !v)}>
+          {open ? m.lessChips : `+${rest}`}
+        </button>
+      )}
+    </dd>
   )
 }
 
@@ -1142,6 +1210,7 @@ interface RelationProps {
 function RelationList({ graph, word, settings, onNavigate, onChange, fixed, preview }: RelationProps) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
+  const phone = usePhone()
   const [adding, setAdding] = useState<RelationKind>()
   const [message, setMessage] = useState<string>()
   const [issues, setIssues] = useState<{ path: string; message: string }[]>([])
@@ -1244,10 +1313,11 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
           {groups.map(({ kind, items, saving, recommended }) => (
             <div key={kind} className={`neighbor-row relation-${kind}`}>
               <dt>{rel[kind]}</dt>
-              <dd>
+              <RelationChips count={items.length} fold={phone && !onChange}>
+                {(folded) => (<>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
-                {items.map((n) => (
-                  <span key={n.sense.id} className={`chip has-card relation-${kind}${graph.unsureWord(n.lexeme.id) ? ' unsure' : graph.isUnregistered(n.lexeme.id) ? ' unregistered' : ''}`}>
+                {items.map((n, i) => (
+                  <span key={n.sense.id} className={`chip has-card relation-${kind}${folded(i)}${graph.unsureWord(n.lexeme.id) ? ' unsure' : graph.isUnregistered(n.lexeme.id) ? ' unregistered' : ''}`}>
                     {link(n)}
                     {card(n, graph.unsureWord(n.lexeme.id) ? m.unsureHint : graph.isUnregistered(n.lexeme.id) && !preview ? m.notAddedHint : undefined)}
                     {onChange && (
@@ -1318,7 +1388,8 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, prev
                     onCancel={() => setAdding(undefined)}
                   />
                 )}
-              </dd>
+                </>)}
+              </RelationChips>
             </div>
           ))}
         </dl>

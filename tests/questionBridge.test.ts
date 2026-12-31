@@ -26,6 +26,13 @@ function graph(): ContentGraph {
 const opts = { learnLang: 'id', knownSenseIds: new Set(['s1']) }
 
 describe('buildQuestionPrompt', () => {
+  it('asks what to practise when nothing is given', () => {
+    const base = { senseIds: [], types: ['mcq' as const], count: 3, learnLang: 'id', systemLang: 'zh-Hant' }
+    expect(buildQuestionPrompt(graph(), base)).toContain('還沒有指定要考什麼')
+    expect(buildQuestionPrompt(graph(), { ...base, notes: '時態' })).not.toContain('還沒有指定要考什麼')
+    expect(buildQuestionPrompt(graph(), { ...base, senseIds: ['s1'] })).not.toContain('還沒有指定要考什麼')
+  })
+
   it('列出詞義、詞、系統語言的翻譯與定義，並要求交換格式', () => {
     const prompt = buildQuestionPrompt(graph(), { senseIds: ['s1'], types: ['mcq', 'fill_in_blank'], count: 5, learnLang: 'id', systemLang: 'zh-Hant', notes: '難度 2' })
     expect(prompt).toContain('最多 5 題')

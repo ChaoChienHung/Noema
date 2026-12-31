@@ -59,6 +59,7 @@ const P = defineMessages({
     intro: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的詞語，出最多 ${n} 題練習題給學${learn}的人（題目品質優先，不夠好的不要湊數）。`,
     introFree: (learn: string, n: number) => `你是${learn}的語言測驗出題者。請根據下面的規則與素材，出最多 ${n} 題練習題給學${learn}的人（素材不夠時少出，不要湊數）。`,
     materialHead: '## 素材',
+    noTopic: '還沒有指定要考什麼。先只用一句話問我想練什麼主題、文法或詞，等我回答後再照上面的規則出題；我說「隨便」時，由你挑日常實用的主題。',
     materialRule: '9. 題目只考「素材」裡出現的內容（詞、片語、句型、事實），不要另外加素材沒有的東西；素材裡有拼字或文法錯誤時不要照抄，在 explanation 指出正確寫法。',
     typesHead: '## 題型',
     type: (t: string, label: string) => `- ${t}（${label}）`,
@@ -103,6 +104,7 @@ const P = defineMessages({
     intro: (learn: string, n: number) => `You write ${learn} language tests. Using the words below, write at most ${n} practice questions for ${learn} learners (quality first; don't pad with weak questions).`,
     introFree: (learn: string, n: number) => `You write ${learn} language tests. Using the rules and material below, write at most ${n} practice questions for ${learn} learners (write fewer if the material runs out; don't pad).`,
     materialHead: '## Material',
+    noTopic: 'Nothing to test has been specified yet. First ask me, in one sentence only, which topic, grammar or words I want to practise, and write the questions by the rules above once I answer. If I say “anything”, pick a practical everyday topic yourself.',
     materialRule: "9. Only test what appears in the Material (words, phrases, patterns, facts); don't add anything it doesn't contain. If the material has spelling or grammar mistakes, don't copy them: point out the correct form in explanation.",
     typesHead: '## Question types',
     type: (t: string, label: string) => `- ${t} (${label})`,
@@ -207,6 +209,7 @@ export function buildQuestionPrompt(graph: ContentGraph, opts: QuestionPromptOpt
     ...(hasWords ? ['', t.wordsHead, ...words] : []),
     ...(material ? ['', t.materialHead, material] : []),
     ...(opts.focus?.sections ?? []).flatMap((section) => ['', section]),
+    ...(!hasWords && !material && !opts.notes?.trim() && !opts.focus ? ['', t.noTopic] : []),
   ].join('\n')
 }
 

@@ -75,15 +75,18 @@ export function MergeWord({
   settings,
   onChange,
   onMerged,
+  onClose,
 }: {
   graph: ContentGraph
   lexeme: Lexeme
   settings: Settings
   onChange: () => Promise<void>
   onMerged?: (targetId: string) => void
+  /** 提供時直接打開、不顯示按鈕；取消時呼叫（手機的「⋯」） */
+  onClose?: () => void
 }) {
   const m = useMessages(M)
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(!!onClose)
   const [query, setQuery] = useState('')
   const [impact, setImpact] = useState<LexemeMerge>()
   const [busy, setBusy] = useState(false)
@@ -124,6 +127,7 @@ export function MergeWord({
   }
 
   const close = () => {
+    if (onClose) return onClose()
     setOpen(false)
     setImpact(undefined)
     setQuery('')

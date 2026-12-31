@@ -28,6 +28,7 @@ interface LearningTaskRequest {
 ## Mode A — Prompt Bridge
 
 - 把 Prompt 範本與 `LearningTaskRequest` 編成一段可貼上的文字。
+- **不用先輸入也能複製**（作者決定，2026-12-31）：沒給主題、詞或問題時，Prompt 請 LLM 先問一句再照規則回答；「補充」沒勾任何意思時自動選前面幾個。直接呼叫 API 的按鈕沒辦法來回問，仍要先填。
 - 一鍵複製（作者決定，2026-12-17）：「複製 Prompt」一按就組好 Prompt、複製到剪貼簿，並打開貼回回答的欄位；Prompt 原文也顯示出來，旁邊有「再複製一次」。瀏覽器不給剪貼簿權限時提示手動選取複製。各面板共用 `src/clipboard.ts`。
 - 「複製並開啟」按鈕：複製到剪貼簿，再開新分頁到使用者選的 Web App（Gemini、ChatGPT、Claude）。按鈕是單色圖示（名字在提示與 `aria-label`），接在步驟標題「再複製一次」後面；放不下時整組換行（`OpenLlmButtons`）。
 - Prompt 的說明文字跟著介面語言（系統語言是中文時用中文，其他用英文；`shared/i18n.ts`）：每個 Prompt 產生器多一個 `uiLang` 參數，規則、題型與回傳格式兩種語言一樣；Mode B/C 的路由用請求的 `X-Noema-Lang` 決定。

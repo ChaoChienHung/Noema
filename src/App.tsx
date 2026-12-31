@@ -54,7 +54,7 @@ const TAB_ICONS: Record<TabId, IconName> = {
 }
 const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'stats', 'content']
 /** 手機底部分頁列只放 4 個核心分頁，其餘列在「更多」頁，避免底部過擠 */
-const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'reading', 'words', 'questions']
+const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'roadmap', 'reading', 'practice']
 
 const M = defineMessages({
   'zh-Hant': {
@@ -395,7 +395,7 @@ export function App() {
   )
 
   const navItems = (className: string, iconSize: number) => TABS.map((t) => renderNavButton(t, className, iconSize))
-  const mobilePrimary = TABS.filter((t) => MOBILE_PRIMARY_TABS.includes(t.id))
+  const mobilePrimary = MOBILE_PRIMARY_TABS.flatMap((id) => TABS.filter((t) => t.id === id))
   const mobileMore = TABS.filter((t) => !MOBILE_PRIMARY_TABS.includes(t.id))
   const moreActive = tab === 'more' || mobileMore.some((t) => t.id === tab) || tab === 'quarantine'
 

@@ -3,6 +3,12 @@ import { buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { parseSenseFillReply } from '../shared/senseFillBridge.ts'
 
 describe('AI 批次新增卡片', () => {
+  it('asks for a topic when none is given', () => {
+    const req = { cardLang: 'en', systemLang: 'zh-Hant', count: 5 }
+    expect(buildCardPrompt({ ...req, topic: '  ' })).toContain('還沒有主題')
+    expect(buildCardPrompt({ ...req, topic: 'cooking' })).not.toContain('還沒有主題')
+  })
+
   it('Prompt 不含卡庫，長度只看素材', () => {
     const p = buildCardPrompt({ cardLang: 'id', systemLang: 'zh-Hant', topic: 'makan\nminum', count: 2 })
     expect(p).toContain('makan')

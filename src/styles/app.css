@@ -4923,6 +4923,44 @@ button.bookmark:hover {
   color: var(--tone);
 }
 
+/* 手機：圖示、名稱、「開始」同一行，說明在下面 */
+@media (max-width: 760px) {
+  .mode-cards {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-3);
+  }
+
+  .mode-card {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    align-items: center;
+    gap: var(--space-3);
+    min-height: 0;
+    padding: var(--space-4);
+    white-space: normal;
+  }
+
+  .mode-card-icon {
+    width: 44px;
+    height: 44px;
+    margin: 0;
+  }
+
+  .mode-card-title {
+    font-size: 1.2rem;
+  }
+
+  .mode-card-hint {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+
+  .mode-card-go {
+    margin: 0;
+    padding: 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .mode-card,
   .mode-card-go {
@@ -8777,7 +8815,7 @@ body {
 
 /*
  * 手機的卡片詳情：整頁一張卡，不套框、靠留白分段；一頁只講一個意思。
- * 關係與搭配詞每一類固定一行，放不下就左右滑；不常用的收進「⋯」（.card-sheet）。
+ * 關係每一類最多兩行，搭配詞固定一行、放不下就左右滑；不常用的收進「⋯」（.card-sheet）。
  */
 @media (max-width: 760px) {
   .modal.card-peek {
@@ -8963,6 +9001,11 @@ body {
     order: 3;
   }
 
+  /* 標籤是這張卡的資料，放在內容最後 */
+  .word-detail.with-menu .sense-body > .sense-tags {
+    order: 4;
+  }
+
   .word-detail.with-menu .relations-block,
   .word-detail.with-menu .relations-done {
     order: 1;
@@ -9000,8 +9043,31 @@ body {
     align-items: center;
   }
 
-  /* 每一類固定一行；左右貼到畫面邊緣，被切到的詞就是「還可以滑」的提示 */
-  .word-detail .relations-block:not(.editing) .neighbor-row dd,
+  /* 關係最多兩行，其餘收成「+N」（chipLines.ts）；收起來的移出版面但保留寬度，才量得到 */
+  .neighbor-row dd {
+    position: relative;
+  }
+
+  .neighbor-row .chip.folded {
+    position: absolute;
+    top: 0;
+    left: 0;
+    visibility: hidden;
+  }
+
+  button.chip-more {
+    min-width: 64px;
+    min-height: 40px;
+    padding: 0 var(--space-3);
+    border: none;
+    border-radius: var(--radius-pill);
+    background: none;
+    color: var(--relation);
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  /* 搭配詞固定一行；左右貼到畫面邊緣，被切到的就是「還可以滑」的提示 */
   .word-detail.with-menu .collocations {
     flex-wrap: nowrap;
     overflow: auto hidden;
@@ -9011,12 +9077,10 @@ body {
     overscroll-behavior-x: contain;
   }
 
-  .word-detail .relations-block:not(.editing) .neighbor-row dd::-webkit-scrollbar,
   .word-detail.with-menu .collocations::-webkit-scrollbar {
     display: none;
   }
 
-  .word-detail .relations-block:not(.editing) .chip,
   .word-detail.with-menu .collocation-chip {
     flex: none;
     max-width: none;
@@ -9174,6 +9238,61 @@ body {
 
   .card-sheet .modal-body {
     padding-bottom: calc(var(--space-5) + env(safe-area-inset-bottom));
+  }
+
+  .card-sheet .word-merge-panel {
+    padding: 0;
+    border: none;
+    background: none;
+  }
+
+  .card-sheet .merge-results {
+    max-height: none;
+  }
+
+  .card-sheet .merge-results button {
+    min-height: 48px;
+    padding-inline: 0;
+  }
+
+  .merge-choices {
+    display: flex;
+    flex-direction: column;
+    align-items: stretch;
+  }
+
+  .merge-choices .link {
+    align-self: flex-start;
+    min-height: 40px;
+  }
+
+  /* 關係圖：關係下面一列，點了在原地展開 */
+  .word-detail .relation-graph {
+    order: 1;
+  }
+
+  .relation-graph summary {
+    display: flex;
+    align-items: center;
+    gap: var(--space-2);
+    min-height: 44px;
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    list-style: none;
+    cursor: pointer;
+  }
+
+  .relation-graph summary::-webkit-details-marker {
+    display: none;
+  }
+
+  .relation-graph summary > svg:last-child {
+    margin-left: auto;
+    transition: transform 0.18s var(--ease);
+  }
+
+  .relation-graph[open] summary > svg:last-child {
+    transform: rotate(180deg);
   }
 
   .card-sheet .modal-notes {

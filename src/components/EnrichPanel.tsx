@@ -503,7 +503,12 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
               <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
               {busy ? b.busy : overwrite ? m.rewriteApi : m.useApi}
             </button>
-            <button disabled={!ready} onClick={() => void copyPrompt(buildEnrichPrompt(graph, request, uiLang))}>
+            {/* 都沒勾時自動選前面幾個；貼回時要對得上，所以勾選也跟著更新 */}
+            <button disabled={tooMany || !candidates.length} onClick={() => {
+              const senseIds = selected.length ? selected : candidates.slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id)
+              setSelected(senseIds)
+              void copyPrompt(buildEnrichPrompt(graph, { ...request, senseIds }, uiLang))
+            }}>
               <Icon name="copy" size={15} /> {b.copyPrompt}
             </button>
             {tooMany && <p className="muted small">{m.tooMany(ENRICH_BATCH_LIMIT)}</p>}
