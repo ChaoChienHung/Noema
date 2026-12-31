@@ -4541,7 +4541,12 @@ button.bookmark:hover {
     padding: 0;
   }
 
-  /* 筆記、說明、設定：手機上排成一列、只留圖示（文字給螢幕閱讀器） */
+  /* 筆記在底部分頁列，這裡不重複 */
+  .sidebar-footer .side-notes {
+    display: none;
+  }
+
+  /* 說明、設定：手機上排成一列、只留圖示（文字給螢幕閱讀器） */
   .sidebar-footer .side-item {
     justify-content: center;
     width: 44px;
@@ -5525,6 +5530,16 @@ button.danger {
   margin: 0;
 }
 
+.batch-stage-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.batch-previous svg {
+  transform: scaleX(-1);
+}
+
 .batch-pages {
   display: flex;
   margin: 0;
@@ -5552,24 +5567,24 @@ button.danger {
   transition: transform 0.25s var(--ease), opacity 0.25s var(--ease);
 }
 
-/* 不只一張時，左右各露出下一張的一角：縮小、變暗，點了就換過去。縮放放在卡片上，不放在對齊用的那一層，不然會對不準 */
+/* 手機不只一張時，左右各露出下一張的一角：縮小、變暗，點了就換過去。縮放放在卡片上，不放在對齊用的那一層，不然會對不準 */
 .batch-pages.many {
-  gap: var(--space-3);
-  padding-inline: 52px;
+  gap: var(--space-2);
+  padding-inline: 22px;
   cursor: pointer;
 }
 
-.batch-page.before > .batch-card,
-.batch-page.after > .batch-card {
+.many > .before > .batch-card,
+.many > .after > .batch-card {
   opacity: 0.55;
   transform: scale(0.92);
 }
 
-.batch-page.before > .batch-card {
+.many > .before > .batch-card {
   transform-origin: right center;
 }
 
-.batch-page.after > .batch-card {
+.many > .after > .batch-card {
   transform-origin: left center;
 }
 
@@ -5617,12 +5632,26 @@ button.danger {
   width: min(680px, calc(100vw - 2 * var(--space-4)));
 }
 
-.batch-card {
+.batch-card.framed {
   box-sizing: border-box;
-  height: 100%;
-  padding: var(--space-4) var(--space-5);
+  height: min(460px, 52dvh);
+  overflow: hidden;
   border: 1px solid var(--border-subtle);
   border-radius: var(--radius-md);
+}
+
+/* 卡片高度固定，內容在卡片裡往下滑；下緣淡出，表示還有 */
+.batch-card-scroll {
+  box-sizing: border-box;
+  height: 100%;
+  margin: 0;
+  padding: var(--space-4) var(--space-5) var(--space-6);
+  overflow: hidden auto;
+  mask-image: linear-gradient(to bottom, #000 calc(100% - var(--space-6)), transparent);
+}
+
+.batch-card-scroll:focus-visible {
+  outline-offset: -2px;
 }
 
 .batch-card.skipped {
@@ -5684,25 +5713,32 @@ button.danger {
     grid-template-columns: minmax(0, 1fr);
   }
 
-  .batch-pages.many {
-    gap: var(--space-2);
-    padding-inline: 22px;
+  /* 手機用卡庫的詞卡，一頁一張 */
+  .library-list.grid.batch-card {
+    grid-template-columns: minmax(0, 1fr);
+    margin: 0;
   }
 
-  .batch-card {
-    padding: var(--space-4);
+  /* 要不要這張：上面的清單和下面的按鈕就能選 */
+  .batch-card .library-row > input {
+    display: none;
+  }
+
+  /* 完整內容：詞已經在標題 */
+  .batch-full .word-head .form {
+    display: none;
   }
 
   /* 和卡片詳情一樣：類別在上、詞在下，虛線框就代表還沒新增 */
-  .batch-card .neighbors,
-  .batch-card .neighbor-row {
+  .batch-full .neighbors,
+  .batch-full .neighbor-row {
     display: flex;
     flex-direction: column;
     align-items: stretch;
     gap: var(--space-2);
   }
 
-  .batch-card .chip.unregistered:not(.unsure) .chip-pending {
+  .batch-full .chip.unregistered:not(.unsure) .chip-pending {
     display: none;
   }
 
@@ -8491,6 +8527,10 @@ button.danger-solid:hover:not(:disabled) {
   border-radius: var(--radius-lg);
 }
 
+.notes-drawer[hidden] {
+  display: none;
+}
+
 .notes-backdrop {
   position: fixed;
   inset: 0;
@@ -8592,8 +8632,52 @@ button.danger-solid:hover:not(:disabled) {
   padding: var(--space-4);
 }
 
+@keyframes notes-rise {
+  from {
+    transform: translateY(100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .notes-drawer {
+    animation: none !important;
+  }
+}
+
 @media (max-width: 760px) {
-  .notes-drawer:not(.is-expanded) .notes-drawer-expand,
+  /* 手機：從下面彈出，上面還看得到原本的頁面；打字時用滿鍵盤上方的空間 */
+  .notes-drawer,
+  .notes-drawer.is-expanded {
+    inset: auto 0 var(--notes-bottom, 0px);
+    width: auto;
+    height: 75dvh;
+    margin: 0;
+    overflow: hidden;
+    border: none;
+    border-top: 1px solid var(--border-subtle);
+    border-radius: var(--radius-lg) var(--radius-lg) 0 0;
+    animation: notes-rise 0.22s var(--ease);
+  }
+
+  .is-typing > .notes-drawer {
+    height: calc(var(--notes-room) - var(--space-2) - env(safe-area-inset-top));
+  }
+
+  .notes-drawer-body {
+    padding-bottom: calc(var(--space-3) + env(safe-area-inset-bottom));
+    overscroll-behavior: contain;
+  }
+
+  .is-typing .notes-drawer-body {
+    padding-bottom: var(--space-3);
+  }
+
+  .notes-drawer-controls .icon-button {
+    width: 44px;
+    height: 44px;
+  }
+
+  .notes-drawer .notes-drawer-expand,
   .notes-drawer-kbd {
     display: none;
   }
@@ -8857,7 +8941,7 @@ body {
   /* 左邊關閉、中間詞或書籤、右邊「⋯」；筆記收在「⋯」裡 */
   .modal.card-peek > .modal-body > .modal-head {
     display: grid;
-    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    grid-template-columns: 44px minmax(0, 1fr) 44px 44px;
     padding: calc(var(--space-2) + env(safe-area-inset-top)) var(--space-3) var(--space-2);
     border-bottom: none;
     background: var(--bg-page);
@@ -8865,10 +8949,6 @@ body {
 
   .modal.card-peek > .modal-body > .modal-head .modal-head-actions {
     display: contents;
-  }
-
-  .modal.card-peek > .modal-body > .modal-head .modal-notes {
-    display: none;
   }
 
   .modal.card-peek > .modal-body > .modal-head .modal-close {
@@ -8999,7 +9079,6 @@ body {
     line-height: 1.35;
   }
 
-  .word-detail .word-notes,
   .word-detail .word-speak {
     flex: none;
     width: 44px;

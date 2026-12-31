@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { createPortal } from 'react-dom'
 import { defineMessages } from '../../shared/i18n.ts'
 import type { Note } from '../../shared/model.ts'
@@ -109,10 +109,12 @@ interface Props {
   actionsSlot?: HTMLDivElement | null
   /** 窄版抽屜模式：強制單欄切換（清單 ↔ 筆記），並在標題旁顯示新增按鈕 */
   compact?: boolean
+  /** 抽屜關掉時是 false：內容留著，但不接快捷鍵；再打開且不在編輯時重新載入 */
+  active?: boolean
 }
 
 /** 個人學習筆記（對標 PiggyNest FinanceNotes，存於 SQLite notes 表）。 */
-export function NotesView({ actionsSlot = null, compact = false }: Props) {
+export function NotesView({ actionsSlot = null, compact = false, active: shown = true }: Props) {
   const m = useMessages(M)
   const [notes, setNotes] = useState<Note[]>([])
   const [loading, setLoading] = useState(true)
@@ -155,14 +157,24 @@ export function NotesView({ actionsSlot = null, compact = false }: Props) {
     setMobileDetail(true)
   }, [])
 
+  const editingNow = useRef(false)
   useEffect(() => {
+    editingNow.current = editing
+  }, [editing])
+
+  useEffect(() => {
+    if (!shown || editingNow.current) return
     let active = true
     api
       .listNotes()
       .then((loaded) => {
         if (!active) return
+        // 載入期間已經開始寫新的：只更新清單，不換掉正在寫的
         const ordered = sortNotes(loaded)
+        setLoadError('')
         setNotes(ordered)
+        if (editingNow.current) return
+        setMobileDetail(false)
         if (ordered.length > 0) openNote(ordered[0], false)
         else setSelectedId(null)
       })
@@ -175,7 +187,7 @@ export function NotesView({ actionsSlot = null, compact = false }: Props) {
     return () => {
       active = false
     }
-  }, [openNote, m.loadError])
+  }, [shown, openNote, m.loadError])
 
   const selectedNote = useMemo(
     () => (selectedId && selectedId !== 'new' ? notes.find((n) => n.id === selectedId) ?? null : null),
@@ -239,7 +251,7 @@ export function NotesView({ actionsSlot = null, compact = false }: Props) {
   }, [draftTitle, draftContent, draftPinned, selectedId, openNote, m])
 
   useEffect(() => {
-    if (!editing || selectedId === null) return
+    if (!shown || !editing || selectedId === null) return
     const onKeyDown = (event: KeyboardEvent) => {
       if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 's') {
         event.preventDefault()
@@ -248,7 +260,7 @@ export function NotesView({ actionsSlot = null, compact = false }: Props) {
     }
     window.addEventListener('keydown', onKeyDown)
     return () => window.removeEventListener('keydown', onKeyDown)
-  }, [editing, selectedId, saving, handleSave])
+  }, [shown, editing, selectedId, saving, handleSave])
 
   const togglePin = async () => {
     const nextPinned = !draftPinned

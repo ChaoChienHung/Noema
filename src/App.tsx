@@ -78,6 +78,7 @@ const M = defineMessages({
     mobileNav: '主選單（行動版）',
     needsFixing: '待修正',
     quickNotes: '隨手筆記',
+    notesTab: '筆記',
     more: '更多',
     guide: '說明手冊',
     close: '關閉',
@@ -129,6 +130,7 @@ const M = defineMessages({
     mobileNav: 'Main menu (mobile)',
     needsFixing: 'Needs fixing',
     quickNotes: 'Quick notes',
+    notesTab: 'Notes',
     more: 'More',
     guide: 'User guide',
     close: 'Close',
@@ -175,7 +177,7 @@ const M = defineMessages({
     anchors: { scheduled: 'Tanggal terjadwal', actual: 'Tanggal ulasan' }, themes: { system: 'Sistem', light: 'Terang', dark: 'Gelap' },
     due: (n: number) => `${n} jatuh tempo`,
     home: (label: string) => `Noema, kembali ke ${label}`, mainNav: 'Menu utama', mobileNav: 'Menu utama (ponsel)',
-    needsFixing: 'Perlu diperbaiki', quickNotes: 'Catatan cepat', more: 'Lainnya', guide: 'Panduan pengguna', close: 'Tutup', cause: 'Kemungkinan penyebab: ', fix: 'Cara memperbaiki: ',
+    needsFixing: 'Perlu diperbaiki', quickNotes: 'Catatan cepat', notesTab: 'Catatan', more: 'Lainnya', guide: 'Panduan pengguna', close: 'Tutup', cause: 'Kemungkinan penyebab: ', fix: 'Cara memperbaiki: ',
     savingReviews: 'Perubahan ulasan belum disinkronkan', retryReview: 'Coba lagi', skipReview: 'Buang penilaian ini dan sinkronkan ulang',
     reload: 'Muat ulang', loading: 'Memuat…', unreadable: (n: number) => <><strong>{n}</strong> berkas tidak terbaca. Konten lain tetap tersedia.</>,
     suggestions: (n: number) => <>Ada <strong>{n}</strong> saran pemeriksaan kartu.</>, goFix: 'Perbaiki',
@@ -198,7 +200,7 @@ const M = defineMessages({
     anchors: { scheduled: '예정된 날짜', actual: '실제 복습일' }, themes: { system: '시스템', light: '라이트', dark: '다크' },
     due: (n: number) => `복습 예정 ${n}개`,
     home: (label: string) => `Noema, ${label}(으)로 돌아가기`, mainNav: '주 메뉴', mobileNav: '주 메뉴 (모바일)',
-    needsFixing: '수정 필요', quickNotes: '빠른 메모', more: '더 보기', guide: '사용 설명서', close: '닫기', cause: '가능한 원인: ', fix: '해결 방법: ',
+    needsFixing: '수정 필요', quickNotes: '빠른 메모', notesTab: '메모', more: '더 보기', guide: '사용 설명서', close: '닫기', cause: '가능한 원인: ', fix: '해결 방법: ',
     savingReviews: '복습 변경 사항이 동기화되지 않음', retryReview: '다시 시도', skipReview: '이 평가를 버리고 다시 동기화',
     reload: '새로고침', loading: '불러오는 중…', unreadable: (n: number) => <><strong>{n}</strong>개 파일을 읽을 수 없습니다. 다른 콘텐츠는 사용할 수 있습니다.</>,
     suggestions: (n: number) => <>카드 검토 제안이 <strong>{n}</strong>개 있습니다.</>, goFix: '수정하기',
@@ -433,7 +435,7 @@ export function App() {
         <div className="sidebar-footer">
           <button
             type="button"
-            className={notesOpen ? 'side-item active' : 'side-item'}
+            className={notesOpen ? 'side-item side-notes active' : 'side-item side-notes'}
             aria-expanded={notesOpen}
             onClick={() => setNotesOpen((v) => !v)}
           >
@@ -525,10 +527,6 @@ export function App() {
                   )}
                 </section>
                 <section>
-                  <button type="button" className="more-item" onClick={() => setNotesOpen(true)}>
-                    <Icon name="note" size={20} />
-                    <strong>{m.quickNotes}</strong>
-                  </button>
                   <button type="button" className="more-item" onClick={() => setHelpOpen(true)}>
                     <Icon name="info" size={20} />
                     <strong>{m.guide}</strong>
@@ -670,6 +668,19 @@ export function App() {
 
       <nav className="tabbar" aria-label={m.mobileNav}>
         {mobilePrimary.map((t) => renderNavButton(t, 'tabbar-item', 20))}
+        {/* 不是換頁：在目前這一頁上面彈出筆記 */}
+        <button
+          type="button"
+          className={notesOpen ? 'tabbar-item active' : 'tabbar-item'}
+          aria-label={m.quickNotes}
+          aria-expanded={notesOpen}
+          onClick={() => setNotesOpen((v) => !v)}
+        >
+          <span className="nav-icon">
+            <Icon name="note" size={20} />
+          </span>
+          <span className="nav-label">{m.notesTab}</span>
+        </button>
         <button
           type="button"
           className={moreActive ? 'tabbar-item active' : 'tabbar-item'}
