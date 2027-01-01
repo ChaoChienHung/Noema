@@ -39,8 +39,8 @@ const M = defineMessages({
   },
 })
 
-/** 篇章的入口：先選文法或故事。沒有給 story 時，故事鎖住、標「之後開放」。 */
-export function ChaptersView({ grammar, story }: { grammar: ReactNode; story?: ReactNode }) {
+/** 篇章的入口：先選文法或故事。沒有給的那一種鎖住、標「之後開放」。 */
+export function ChaptersView({ grammar, story }: { grammar?: ReactNode; story?: ReactNode }) {
   const m = useMessages(M)
   const [part, setPart] = useState<'grammar' | 'story'>()
   if (!part)
@@ -48,7 +48,7 @@ export function ChaptersView({ grammar, story }: { grammar: ReactNode; story?: R
       <ModeCards
         label={m.choose}
         cards={[
-          { id: 'grammar', title: m.grammar, hint: m.grammarHint, icon: 'book' },
+          { id: 'grammar', title: m.grammar, hint: m.grammarHint, icon: 'book', locked: !grammar },
           { id: 'story', title: m.story, hint: m.storyHint, icon: 'route', tone: 'violet', locked: !story },
         ]}
         onPick={setPart}

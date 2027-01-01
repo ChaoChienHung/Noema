@@ -8,6 +8,7 @@ import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBr
 import { emptyQuestionDraft, type QuestionEditDraft, type QuestionEditResult } from '../../shared/questionEdit.ts'
 import { ApiError } from '../api.ts'
 import { useMessages } from '../i18n.ts'
+import { GRAMMAR_ENABLED } from '../features.ts'
 import type { Settings } from '../settings.ts'
 import { GrammarPicker } from './GrammarPicker.tsx'
 import { PassagePicker } from './PassagePicker.tsx'
@@ -353,7 +354,7 @@ export function QuestionForm({
         onChange={(senseIds) => patch({ senseIds })}
       />
 
-      <GrammarPicker graph={graph} lang={lang} systemLang={settings.systemLang} selected={draft.grammarIds} onChange={(grammarIds) => patch({ grammarIds })} />
+      {GRAMMAR_ENABLED && <GrammarPicker graph={graph} lang={lang} systemLang={settings.systemLang} selected={draft.grammarIds} onChange={(grammarIds) => patch({ grammarIds })} />}
 
       <PassagePicker graph={graph} lang={lang} selected={draft.passageIds} onChange={(passageIds) => patch({ passageIds })} onContentChange={onContentChange} />
 

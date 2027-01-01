@@ -1,3 +1,4 @@
+import { GRAMMAR_ENABLED } from '../features.ts'
 import { useEffect, useMemo, useState } from 'react'
 import { definitionIn, type ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
@@ -231,7 +232,7 @@ function TestedSection({ graph, progress, settings, updateSettings, today, onCha
       <div className="stats-chart-head">
         <h2>{m.testedTitle}</h2>
         <div className="segmented small" role="group" aria-label={m.unit}>
-          {(['word', 'sense', ...(graph.content.grammar.length ? (['grammar'] as const) : [])] as const).map((u) => (
+          {(['word', 'sense', ...(GRAMMAR_ENABLED && graph.content.grammar.length ? (['grammar'] as const) : [])] as const).map((u) => (
             <button key={u} type="button" aria-pressed={unit === u} className={unit === u ? 'active' : ''} onClick={() => setUnit(u)}>
               {u === 'word' ? m.byWord : u === 'sense' ? m.bySense : m.byGrammar}
             </button>

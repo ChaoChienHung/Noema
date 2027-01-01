@@ -26,6 +26,7 @@ import { PracticeView } from './modules/PracticeView.tsx'
 import { isStudioPage, type StudioPage } from './studioPages.ts'
 import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
+import { CHAPTERS_ENABLED, GRAMMAR_ENABLED, STORY_ENABLED } from './features.ts'
 import { ChaptersView } from './modules/ChaptersView.tsx'
 import { GrammarView } from './modules/GrammarView.tsx'
 import { RoadmapView } from './modules/RoadmapView.tsx'
@@ -41,8 +42,6 @@ import { Select } from './components/Select.tsx'
 import { ToastHost } from './components/ToastHost.tsx'
 import { usePhone } from './phone.ts'
 
-/** 故事重寫好之前，篇章裡的「故事」鎖住（作者決定）；舊的故事畫面留在 RoadmapView。 */
-const STORY_ENABLED = false
 
 type TabMeta = { label: string; title: string; subtitle: string }
 const TAB_ICONS: Record<TabId, IconName> = {
@@ -288,7 +287,7 @@ export function App() {
   useEffect(() => {
     document.documentElement.lang = uiLangOf(settings.systemLang)
   }, [settings.systemLang])
-  const TABS = TAB_ORDER.map((id) => ({ id, icon: TAB_ICONS[id], ...m.tabs[id] }))
+  const TABS = TAB_ORDER.filter((id) => id !== 'roadmap' || CHAPTERS_ENABLED).map((id) => ({ id, icon: TAB_ICONS[id], ...m.tabs[id] }))
 
   useEffect(() => {
     if (settings.theme === 'system') document.documentElement.removeAttribute('data-theme')
@@ -568,14 +567,16 @@ export function App() {
             {snapshot && graph && tab === 'roadmap' && (
               <ChaptersView
                 grammar={
-                  <GrammarView
-                    snapshot={snapshot}
-                    graph={graph}
-                    settings={settings}
-                    updateSettings={updateSettings}
-                    onChange={reload}
-                    onOpenReview={() => openTab('review')}
-                  />
+                  GRAMMAR_ENABLED && (
+                    <GrammarView
+                      snapshot={snapshot}
+                      graph={graph}
+                      settings={settings}
+                      updateSettings={updateSettings}
+                      onChange={reload}
+                      onOpenReview={() => openTab('review')}
+                    />
+                  )
                 }
                 story={
                   STORY_ENABLED && (
