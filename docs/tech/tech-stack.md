@@ -6,6 +6,7 @@
 | --- | --- |
 | 執行環境 | Node.js 22.12+（Vite、Vitest、Hono 的最低需求） |
 | 前端 | React 19 + TypeScript，Vite 建置與開發伺服器 |
+| 手機 App | Capacitor 8（`android/`），包裝同一份前端；見 [device-sync-spec.md](../specs/device-sync-spec.md) |
 | 本機伺服器 | Hono + `@hono/node-server`，用 `tsx` 直接執行 TypeScript |
 | Schema 與驗證 | zod（`shared/model.ts`，前後端共用） |
 | 資料儲存 | Vault 資料夾內的 JSON 檔（Node `fs`） |

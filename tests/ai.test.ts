@@ -5,6 +5,8 @@ import { afterEach, beforeEach, describe, expect, it } from 'vitest'
 import { aiConfigFromEnv, type FetchLike } from '../server/ai.ts'
 import { createApp } from '../server/app.ts'
 import { Vault } from '../server/vault.ts'
+import { ContentGraph } from '../shared/graph.ts'
+import { buildQuestionPrompt } from '../shared/questionBridge.ts'
 
 let dir: string
 let vault: Vault
@@ -62,7 +64,7 @@ describe('/api/ai', () => {
     const reply = '```json\n{"format":"noema","version":2,"questions":[{"type":"fill_in_blank","prompt":"Saya beli {{beras}}.","senseIds":["sense.id.beras"]},{"type":"mcq","prompt":"?","options":["beras","air"],"answer":"beras"}]}\n```'
     const llm = fakeLlm(reply)
     const app = createApp(vault, { ai: { baseUrl: 'http://llm/v1', model: 'test-model', apiKey: 'k' }, fetch: llm.fetch })
-    expect(await (await app.request('/api/ai/status')).json()).toEqual({ available: true, model: 'test-model' })
+    expect(await (await app.request('/api/ai/status')).json()).toEqual({ available: true, model: 'test-model', track: 'api' })
 
     const before = (await vault.loadContent()).questions.length
     const res = await post(app, '/api/ai/questions', { ...body, tags: ['ai-batch'] })
@@ -75,6 +77,18 @@ describe('/api/ai', () => {
     expect(sent.model).toBe('test-model')
     expect(sent.messages[0].content).toContain('senseId: sense.id.beras')
     expect((await vault.loadContent()).questions).toHaveLength(before)
+  })
+
+  it('「多個答案」也傳到 API，Prompt 和複製的那份完全一樣', async () => {
+    const llm = fakeLlm('[]')
+    const app = createApp(vault, { ai: { baseUrl: 'http://localhost:11434/v1', model: 'm' }, fetch: llm.fetch })
+    const request = { ...body, types: ['fill_in_blank' as const], multipleAnswers: true }
+    await post(app, '/api/ai/questions', request)
+    const sent = JSON.parse(llm.calls[0].init.body as string).messages[0].content
+    expect(sent).toBe(buildQuestionPrompt(new ContentGraph(await vault.loadContent()), request, 'zh-Hant'))
+    // 本機端點，而且不用金鑰
+    expect(((await (await app.request('/api/ai/status')).json()) as { track: string }).track).toBe('local')
+    expect((llm.calls[0].init.headers as Record<string, string>).Authorization).toBeUndefined()
   })
 
   it('模型回答無法解析時回 422，附上錯誤與原文', async () => {

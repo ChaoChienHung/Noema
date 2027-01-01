@@ -1,10 +1,7 @@
 import { CARD_STATE_LABELS } from '../cardStatus.ts'
 import { QUESTION_TEXT_LABELS, questionMissing, questionTextIn } from '../../shared/questionText.ts'
 import { BRIDGE } from '../bridgeMessages.ts'
-import { copyText } from '../clipboard.ts'
-import { useEffect, useMemo, useState, type ReactNode } from 'react'
-import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
-import type { ValidationIssue } from '../../shared/exchange.ts'
+import { useMemo, useState } from 'react'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import { BLANK_PATTERN, QUESTION_TYPES, type Question } from '../../shared/model.ts'
@@ -16,10 +13,12 @@ import {
   questionsFile,
   type QuestionType,
 } from '../../shared/questionBridge.ts'
-import { api, ApiError } from '../api.ts'
+import { parsedAs } from '../aiTracks.ts'
+import { api } from '../api.ts'
+import { useAiTask } from '../useAiTask.ts'
+import { AiTaskPanel } from '../components/AiTaskPanel.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { ImportResult } from '../components/ImportResult.tsx'
-import { IssueList } from '../components/IssueList.tsx'
 import { QuestionForm } from '../components/QuestionForm.tsx'
 import { QuestionPreview } from '../components/QuestionPreview.tsx'
 import { WordSensePicker } from '../components/WordSensePicker.tsx'
@@ -51,7 +50,6 @@ const M = defineMessages({
     hint: (text: string) => `提示：${text}`,
     answer: (text: string) => `答案：${text}`,
     explanation: (text: string) => `解析：${text}`,
-    generated: (n: number) => `已產生 ${n} 題，加入待匯入清單`,
     parsed: (n: number) => `已解析 ${n} 題，加入待匯入清單`,
     noWords: (lang: string) => `${lang}還沒有任何詞，先到「卡庫」新增單字或加入內容包。`,
     types: '題型',
@@ -60,18 +58,9 @@ const M = defineMessages({
     materialHint: (n: number) => `貼上文章、對話、筆記…，題目只考素材裡有的內容（最多 ${n} 字）`,
     multipleAnswers: '允許多個答案（填空、改寫題列出所有自然的寫法）',
     notesHint: '例：偏向日常對話、難度 2',
-    withModel: (model?: string) => `用 ${model} 產生`,
-    generating: '產生中…',
     useApi: '用 LLM API 產生',
-    noApi: (file: ReactNode, url: ReactNode, model: ReactNode, key: ReactNode) => (
-      <>
-        LLM API 未設定：在 {file} 設定 {url}、{model}（雲端再加 {key}）後重新啟動。沒有 API 時用「複製 Prompt」。
-      </>
-    ),
-    api: (model?: string) => `LLM API：${model}`,
     promptLabel: '出題 Prompt',
     parse: '解析成題目',
-    raw: 'LLM 的原始回答',
     added: '已加入待匯入清單',
     addToBatch: '加入待匯入清單',
     preview: '預覽',
@@ -93,7 +82,6 @@ const M = defineMessages({
     hint: (text: string) => `Hint: ${text}`,
     answer: (text: string) => `Answer: ${text}`,
     explanation: (text: string) => `Explanation: ${text}`,
-    generated: (n: number) => `Generated ${n} question${n === 1 ? '' : 's'}, added to the import list`,
     parsed: (n: number) => `Parsed ${n} question${n === 1 ? '' : 's'}, added to the import list`,
     noWords: (lang: string) => `No ${lang} words yet. Add words in Library or add a content pack first.`,
     types: 'Question types',
@@ -102,18 +90,9 @@ const M = defineMessages({
     materialHint: (n: number) => `Paste an article, dialogue or notes; questions only test what it contains (up to ${n} characters)`,
     multipleAnswers: 'Allow multiple answers (fill-in and rewrite list every natural form)',
     notesHint: 'e.g. everyday conversation, difficulty 2',
-    withModel: (model?: string) => `Generate with ${model}`,
-    generating: 'Generating…',
     useApi: 'Generate with LLM API',
-    noApi: (file: ReactNode, url: ReactNode, model: ReactNode, key: ReactNode) => (
-      <>
-        No LLM API is set up: set {url} and {model} in {file} (plus {key} for cloud APIs) and restart. Without an API, use “Copy prompt”.
-      </>
-    ),
-    api: (model?: string) => `LLM API: ${model}`,
     promptLabel: 'Question prompt',
     parse: 'Parse into questions',
-    raw: "LLM's raw reply",
     added: 'Added to the import list',
     addToBatch: 'Add to import list',
     preview: 'Preview',
@@ -329,62 +308,26 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
   const [notes, setNotes] = useState(() => initialNotes ?? '')
   const [material, setMaterial] = useState('')
   const [multipleAnswers, setMultipleAnswers] = useState(false)
-  const [ai, setAi] = useState<{ available: boolean; model?: string }>()
-  const [prompt, setPrompt] = useState<string>()
-  const [reply, setReply] = useState('')
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string>()
-  const [issues, setIssues] = useState<ValidationIssue[]>([])
-  const [rawReply, setRawReply] = useState<string>()
-
-  useEffect(() => {
-    api.aiStatus().then(setAi, () => setAi({ available: false }))
-  }, [])
 
   const ready = (selected.length > 0 || !!notes.trim() || !!material.trim()) && types.length > 0 && count >= 1
   // 標籤先不在出題時給（作者 2026-12-19）；之後在題庫加
   const tags: string[] = []
   const request = { senseIds: selected, types, count, learnLang: lang, systemLang: settings.systemLang, notes, material, multipleAnswers }
 
-  const report = (text: string | undefined, list: ValidationIssue[] = [], raw?: string) => {
-    setMessage(text)
-    setIssues(list)
-    setRawReply(raw)
-  }
-
-  async function generateWithApi() {
-    setBusy(true)
-    report(b.working)
-    try {
-      const { file } = await api.aiQuestions({ ...request, tags })
-      onAdd(file.questions)
-      report(m.generated(file.questions.length))
-    } catch (err) {
-      report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [], err instanceof ApiError ? err.reply : undefined)
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function parseReply() {
-    const result = parseQuestionReply(reply, { learnLang: lang, systemLang: settings.systemLang, knownSenseIds, graph, tags })
-    if (!result.ok) {
-      report(b.parseFailed, result.issues)
-      return
-    }
-    onAdd(result.questions)
-    setReply('')
-    report(m.parsed(result.questions.length))
-  }
-
-  /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
-  async function copyPrompt(text = prompt): Promise<boolean> {
-    if (!text) return false
-    setPrompt(text)
-    const ok = await copyText(text)
-    report(ok ? b.copied : b.noClipboard)
-    return ok
-  }
+  const state = useAiTask(
+    {
+      // 沒選詞、沒填素材也能複製：Prompt 會請 AI 先問
+      prompt: () => buildQuestionPrompt(graph, { ...request, count: Math.max(Math.round(count) || 5, 1) }, uiLang),
+      parse: (reply) => parsedAs(parseQuestionReply(reply, { learnLang: lang, systemLang: settings.systemLang, knownSenseIds, graph, tags }), (x) => x.questions),
+      ask: async () => (await api.aiQuestions({ ...request, tags })).file.questions,
+    },
+    {
+      onResult: (questions) => {
+        onAdd(questions)
+        state.report(m.parsed(questions.length))
+      },
+    },
+  )
 
   return (
     <div className="ai-composer">
@@ -437,62 +380,14 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
         )}
       </div>
 
-      <div className="ai-actions">
-        <button
-          className="primary llm-direct"
-          disabled={!ready || busy || !ai?.available}
-          onClick={() => void generateWithApi()}
-          title={ai?.available ? m.withModel(ai.model) : undefined}
-        >
-          <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
-          {busy ? m.generating : m.useApi}
-        </button>
-        {/* 沒選詞、沒填素材也能複製：Prompt 會請 AI 先問 */}
-        <button onClick={() => void copyPrompt(buildQuestionPrompt(graph, { ...request, count: Math.max(Math.round(count) || 5, 1) }, uiLang))}>
-          <Icon name="copy" size={15} /> {b.copyPrompt}
-        </button>
-        {ai && !ai.available && (
-          <p className="muted small llm-direct">
-            {m.noApi(<code>.env.local</code>, <code>NOEMA_AI_BASE_URL</code>, <code>NOEMA_AI_MODEL</code>, <code>NOEMA_AI_API_KEY</code>)}
-          </p>
-        )}
-        {ai?.available && <p className="muted small llm-direct">{m.api(ai.model)}</p>}
-      </div>
-
-      {prompt && (
-        <div className="bridge">
-          <div className="field">
-            <span className="field-label">
-              {b.step1}
-              <button className="link small" onClick={() => void copyPrompt()}>
-                {b.copyAgain}
-              </button>
-              <OpenLlmButtons onCopy={() => copyPrompt()} />
-            </span>
-            <textarea readOnly rows={8} value={prompt} aria-label={m.promptLabel} onFocus={(e) => e.currentTarget.select()} />
-          </div>
-          <div className="field">
-            <span className="field-label">{b.step2}</span>
-            <textarea rows={8} value={reply} aria-label={b.reply} placeholder={'```json\n{"format": "noema", "version": 1, "questions": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
-          </div>
-          <button className="primary" disabled={!reply.trim()} onClick={parseReply}>
-            {m.parse}
-          </button>
-        </div>
-      )}
-
-      {message && (
-        <p className="message" role="status">
-          {message}
-        </p>
-      )}
-      <IssueList issues={issues} />
-      {rawReply && (
-        <details className="paste">
-          <summary>{m.raw}</summary>
-          <textarea readOnly rows={8} value={rawReply} />
-        </details>
-      )}
+      <AiTaskPanel
+        state={state}
+        modelLabel={m.useApi}
+        modelDisabled={!ready}
+        promptLabel={m.promptLabel}
+        replySample={'```json\n{"format": "noema", "version": 1, "questions": [...]}\n```'}
+        actions={[{ label: m.parse, onClick: () => state.parse(), primary: true }]}
+      />
     </div>
   )
 }

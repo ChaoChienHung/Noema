@@ -165,6 +165,14 @@ export function fillBlanks(segments: Segment[], blanks: string[][]): string {
   return segments.map((s) => (typeof s === 'string' ? s : blanks[s.blank][0])).join('')
 }
 
+/** 正確答案寫成一行（對答案、交卷後的回饋共用） */
+export function solutionText(exercise: Exercise): string {
+  if (exercise.kind === 'choice') return exercise.answer
+  if (exercise.kind === 'multi') return exercise.answers.join('、')
+  if (exercise.kind === 'blank') return fillBlanks(exercise.segments, exercise.blanks)
+  return exercise.accepted[0] ?? ''
+}
+
 /** 題目的說明文字（作答說明、提示、解析）都有目前系統語言的版本才考（規則在 shared/questionText.ts） */
 export { questionSupportsSystemLang } from './questionText.ts'
 

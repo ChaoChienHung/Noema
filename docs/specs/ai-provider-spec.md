@@ -4,6 +4,17 @@
 
 動態模組只送出 `LearningTaskRequest`，並以 **Strategy Pattern（三軌並存：Mode A Prompt Bridge ／ Mode B Cloud API ／ Mode C Local LLM）** 統一執行介面：三條策略共用同一套 `shared/` 的 Prompt 範本、規則與 zod 驗證器 SSOT，僅依執行通道微調輸出格式指令（例如原生 JSON／tool calling vs. 貼回網頁版回覆），不得分叉業務邏輯。Mode B 與 Mode C 共用本機伺服器 client（切換只改 `baseUrl` 與 `model`，本地 LLM 可省略 API Key），金鑰僅存在伺服器讀取的 `.env.local`，前端拿不到。
 
+## 三軌的共同介面
+
+每個「問一次、檢查一次」的 AI 功能寫成一個 `AiTask`（`src/aiTracks.ts`）：`prompt()` 組 Prompt、`parse()` 檢查回答、`ask()` 呼叫本機伺服器。怎麼送出去由 `AI_TRACKS` 的三軌決定，畫面共用 `src/useAiTask.ts` 與 `AiTaskPanel`，功能裡不判斷是哪一軌。
+
+- 伺服器的 AI 路由共用 `server/aiRoutes.ts` 的同一段流程：驗證請求 → 組 Prompt → 呼叫模型 → 檢查。每個功能只提供 Prompt 與檢查方式。
+- `GET /api/ai/status` 的 `track` 是 `api` 或 `local`（看 `NOEMA_AI_BASE_URL` 是不是本機），只影響畫面上的名稱。
+- 新增功能時兩邊用 `shared/` 的同一個 Prompt 函式；同樣的選項，複製的 Prompt 與送給模型的要一樣（`tests/ai.test.ts`）。
+- 只有複製 Prompt 的多步驟流程（閱讀、實戰的造句與翻譯）還沒有改用這個介面。
+
+為什麼這樣設計見 [design-patterns.md](../tech/design-patterns.md)。
+
 ## LearningTaskRequest
 
 ```ts
@@ -108,6 +119,10 @@ interface LearningTaskRequest {
 - **結束時的回饋**：使用者說「結束」時，LLM 只輸出 JSON：`summary`、`level?`（`cefr`：A1–C2，可加 +／-；`why`：一句理由。依這次表現粗估的 CEFR 程度，只在預覽顯示、不寫進進度，格式不對就略過）、`corrections[]`（`original`、`better`、`why`）、`words[]`（`form`、`lang`、`senseId?`、`skill`：`reading`／`speaking`、`verdict`：`mastered`／`shaky`／`misused`／`unknown`、`note`、`better`）。對話裡自己說出來的是說、看懂對方的是讀；翻譯時目標語言的詞是說、來源語言的是讀。
 - **貼回與套用**：解析（格式不對的詞略過並回報）→ 對到卡庫（照抄的 senseId 優先，否則同語言同拼法的所有意思，可選）→ 預覽、勾選 → `POST /api/practice/apply`。讀＝一次複習評分（熟練＝記得、不穩＝困難、用錯／不知道＝忘了），說＝說的熟練度（+1／不變／−1／歸 0）；同一張卡取最差的判斷；讀的部分還沒到下次複習日時只有忘了會更新；封存或沒開始的卡照樣更新但維持封存。卡庫沒有的詞可以一鍵送進「AI 新增卡片」（預先填好這些詞）。回饋原文存成 `PracticeSession`。
 - `POST /api/ai/practice-review`（舊的單次審核）保留給之後的 LLM API 軌，畫面目前不用。
+
+## 和人練的情境（已實作）
+
+「和人練」請 AI 出五個情境（`shared/scenes.ts`：`buildScenePrompt`、`parseSceneReply`、`sceneSchema`）。Prompt 帶練習的語言、選填的主題與這次分到的詞。複製 Prompt 再貼回，或走 `POST /api/ai/scenes`（Mode B／C）；兩邊都不寫入 Vault。畫面與規則見 [word-games-spec.md](word-games-spec.md)。
 
 ## 閱讀出題（閱讀測驗／克漏字／句子重組，已實作）
 

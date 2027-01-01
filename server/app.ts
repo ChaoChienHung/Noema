@@ -3,12 +3,7 @@
  */
 import { adoptPlaceholder, unregisteredIds } from '../shared/placeholders.ts'
 import { createHash } from 'node:crypto'
-import { readFile } from 'node:fs/promises'
-import { defineMessages, messagesFor, uiLangOf } from '../shared/i18n.ts'
-import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../shared/helpBridge.ts'
 import { linkNewlyAdded } from '../shared/testedWords.ts'
-import { buildWordFillPrompt, parseWordFillReply, wordFillRequestSchema } from '../shared/wordFillBridge.ts'
-import { buildSenseFillPrompt, parseSenseFillReply, senseFillCurrentSchema } from '../shared/senseFillBridge.ts'
 import { Hono, type Context } from 'hono'
 import { z } from 'zod'
 import { Vault, VaultError } from './vault.ts'
@@ -26,23 +21,20 @@ import {
 import { MAX_MASTERY_LEVEL, REVIEW_ANCHORS, reviewIfDue, setArchived, setMasteryLevel, toDateString } from '../shared/srs.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { applyBatch } from '../shared/offlineSync.ts'
-import { PRACTICE_MODES, QUESTION_TYPES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema, SYNC_VERSION, syncRequestSchema, type ContentData } from '../shared/model.ts'
-import { isKnownLanguage } from '../shared/languages.ts'
-import { QUESTION_MATERIAL_LIMIT, buildQuestionPrompt, parseQuestionReply } from '../shared/questionBridge.ts'
-import { buildPracticeReviewPrompt } from '../shared/practiceBridge.ts'
-import { buildExplainPrompt, buildSimilarPrompt, explainRequestSchema, parseExplainReply, parseSimilarReply, similarRequestSchema } from '../shared/questionCoach.ts'
+import { PRACTICE_MODES, REVIEW_ITEM_TYPES, normalizeRelation, noteCreateSchema, noteUpdateSchema, practiceSessionSchema, senseRelationSchema, SYNC_VERSION, syncRequestSchema, type ContentData } from '../shared/model.ts'
 import { PRACTICE_SKILLS, VERDICTS, applyPracticeChanges, setSpeakingLevel } from '../shared/practiceFeedback.ts'
 import { deleteSense, deleteSenses } from '../shared/deleteSense.ts'
 import { deleteQuestions } from '../shared/deleteQuestion.ts'
 import { mergeLexemes } from '../shared/mergeLexemes.ts'
 import { mergeSenses } from '../shared/mergeSenses.ts'
-import { ENRICH_BATCH_LIMIT, buildEnrichPrompt, lockedSenseIds, parseEnrichReply } from '../shared/enrichBridge.ts'
-import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, parseCardReply } from '../shared/cardBridge.ts'
 import { validateVaultFile } from '../shared/vaultFiles.ts'
 import { applyFinding } from '../shared/applyFinding.ts'
 import { differsFromPack, packBuilder, packSummary } from '../shared/packLibrary.ts'
 import { contentLibrary } from './contentLibrary.ts'
-import { AiError, chatComplete, type AiConfig, type FetchLike } from './ai.ts'
+import type { AiConfig, FetchLike } from './ai.ts'
+import { registerAiRoutes } from './aiRoutes.ts'
+import { knownLang, messagesOf as t } from './messages.ts'
+import { loadUserGuide } from './userGuide.ts'
 import { allowedHostsFromEnv, localGuard } from './localGuard.ts'
 import { reviewTargets } from '../shared/questionLinks.ts'
 import { adoptQuestionProgress, answerQuestion } from '../shared/senseReview.ts'
@@ -72,46 +64,6 @@ const practiceApplyBodySchema = z.object({
   changes: z.array(z.object({ senseId: z.string().min(1), skill: z.enum(PRACTICE_SKILLS), verdict: z.enum(VERDICTS) })).min(1).max(200),
 })
 
-const knownLang = z.string().refine(isKnownLanguage)
-
-const aiQuestionsBodySchema = z
-  .object({
-    senseIds: z.array(z.string()).default([]),
-    types: z.array(z.enum(QUESTION_TYPES)).min(1),
-    count: z.number().int().min(1).max(50),
-    learnLang: knownLang,
-    systemLang: knownLang,
-    notes: z.string().optional(),
-    material: z.string().max(QUESTION_MATERIAL_LIMIT).optional(),
-    tags: z.array(z.string().min(1)).default([]),
-  })
-  .refine((d) => d.senseIds.length > 0 || !!d.notes?.trim() || !!d.material?.trim(), { message: '需要至少選一個詞義，或提供出題素材' })
-
-const aiEnrichBodySchema = z.object({
-  senseIds: z.array(z.string()).min(1).max(ENRICH_BATCH_LIMIT),
-  learnLang: knownLang,
-  systemLang: knownLang,
-  notes: z.string().optional(),
-  overwrite: z.boolean().optional(),
-})
-
-const aiCardsBodySchema = z.object({
-  cardLang: knownLang,
-  systemLang: knownLang,
-  topic: z.string().trim().min(1).max(CARD_TOPIC_LIMIT),
-  count: z.number().int().min(1).max(CARD_BATCH_LIMIT),
-  notes: z.string().optional(),
-})
-
-const aiFillBodySchema = z.object({
-  senseId: z.string(),
-  systemLang: knownLang,
-  current: senseFillCurrentSchema.optional(),
-  notes: z.string().max(1000).optional(),
-})
-
-const aiFillWordBodySchema = wordFillRequestSchema.extend({ systemLang: knownLang })
-
 const itemsBodySchema = z.object({ items: z.array(itemRefSchema).min(1).max(5000) })
 
 const quarantineFixBodySchema = z.object({ path: z.string().min(1), text: z.string(), dryRun: z.boolean().default(false) })
@@ -129,81 +81,7 @@ const placeholderAdoptBodySchema = z.object({
   /** 只接這一條關係；省略時全部接過去 */
   relation: senseRelationSchema.optional(),
 })
-const helpAskBodySchema = z.object({ question: z.string().trim().min(1).max(2000) })
 
-async function loadUserGuide(language?: string): Promise<{ title: string; path: string; content: string }> {
-  const uiLang = uiLangOf(language)
-  const path = uiLang === 'id' || uiLang === 'ko' ? `docs/guide/user-guide.${uiLang}.md` : USER_GUIDE_REL_PATH
-  const content = await readFile(new URL(`../${path}`, import.meta.url), 'utf8')
-  const firstHeading = content
-    .split(/\r?\n/)
-    .map((l) => l.trim())
-    .find((l) => l.startsWith('# '))
-  return { title: firstHeading ? firstHeading.slice(2).trim() : 'Noema User Guide', path, content }
-}
-/** 伺服器回給使用者的訊息：跟著請求的 X-Noema-Lang（系統語言，見 shared/i18n.ts） */
-const SM = defineMessages({
-  'zh-Hant': {
-    noAi: '還沒有設定 LLM API（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL）',
-    badRequest: '請求格式錯誤',
-    noPack: '找不到這個內容包',
-    noSenses: (ids: string) => `找不到詞義 ${ids}`,
-    badQuestions: 'AI 回答的題目驗證失敗',
-    badReply: 'AI 回答的格式驗證失敗',
-    badCards: 'AI 回答的卡片驗證失敗',
-    notQuarantined: (path: string) => `待修正區沒有這個檔：${path}`,
-    stillBroken: '這個檔還有問題',
-    duplicateOf: (kind: string, key: string) => `和其他檔重複：${kind} ${key}`,
-    duplicates: '這個檔的內容和其他檔重複',
-    refCheck: '參照檢查失敗',
-    noFinding: '找不到這筆建議',
-    invalidFile: '檔案驗證失敗',
-    noRelation: '找不到這條關係',
-    badPractice: '練習紀錄格式錯誤',
-    noPractice: (id: string) => `找不到練習紀錄 ${id}`,
-    staleReview: '此項目的進度已變更，請重新同步。',
-    syncVersion: '這台裝置的 Noema 版本和電腦不同，請重新整理。',
-    noItem: (type: string, id: string) => `找不到 ${type} ${id}`,
-    mergeMissing: '找不到要合併的詞',
-    mergeSame: '不能和自己合併',
-    mergeLang: '只能合併同語言的詞',
-    mergeSenseMissing: '找不到要合併的意思',
-    mergeSenseSame: '不能和自己合併',
-    mergeSenseLexeme: '只能合併同一個詞的意思',
-    listSep: '、',
-  },
-  en: {
-    noAi: 'No LLM API is set up (NOEMA_AI_BASE_URL and NOEMA_AI_MODEL in .env.local)',
-    badRequest: 'Malformed request',
-    noPack: 'Content pack not found',
-    noSenses: (ids: string) => `Meaning not found: ${ids}`,
-    badQuestions: "The AI's questions failed validation",
-    badReply: "The AI's reply failed validation",
-    badCards: "The AI's cards failed validation",
-    notQuarantined: (path: string) => `This file is not in Needs fixing: ${path}`,
-    stillBroken: 'This file still has problems',
-    duplicateOf: (kind: string, key: string) => `Duplicates another file: ${kind} ${key}`,
-    duplicates: "This file's content duplicates other files",
-    refCheck: 'Reference check failed',
-    noFinding: 'Suggestion not found',
-    invalidFile: 'File failed validation',
-    noRelation: 'Relation not found',
-    badPractice: 'Malformed practice session',
-    noPractice: (id: string) => `Practice session not found: ${id}`,
-    staleReview: 'This review has changed. Please resync.',
-    syncVersion: 'This device runs a different Noema version from the computer. Please reload.',
-    noItem: (type: string, id: string) => `Not found: ${type} ${id}`,
-    mergeMissing: 'Word to merge not found',
-    mergeSame: "A word can't be merged with itself",
-    mergeLang: 'Only words in the same language can be merged',
-    mergeSenseMissing: 'Meaning to merge not found',
-    mergeSenseSame: "A meaning can't be merged with itself",
-    mergeSenseLexeme: 'Only meanings of the same word can be merged',
-    listSep: ', ',
-  },
-  id: { noAi: 'API LLM belum dikonfigurasi (NOEMA_AI_BASE_URL dan NOEMA_AI_MODEL di .env.local)', badRequest: 'Format permintaan salah', noPack: 'Paket konten tidak ditemukan', noSenses: (ids: string) => `Makna tidak ditemukan: ${ids}`, badQuestions: 'Validasi soal AI gagal', badReply: 'Validasi jawaban AI gagal', badCards: 'Validasi kartu AI gagal', notQuarantined: (path: string) => `Berkas tidak ada di Perlu diperbaiki: ${path}`, stillBroken: 'Berkas ini masih bermasalah', duplicateOf: (kind: string, key: string) => `Duplikat berkas lain: ${kind} ${key}`, duplicates: 'Isi berkas ini menduplikasi berkas lain', refCheck: 'Pemeriksaan rujukan gagal', noFinding: 'Saran tidak ditemukan', invalidFile: 'Validasi berkas gagal', noRelation: 'Hubungan tidak ditemukan', badPractice: 'Format sesi latihan salah', noPractice: (id: string) => `Sesi latihan tidak ditemukan: ${id}`, staleReview: 'Progres ulasan telah berubah. Sinkronkan ulang.', syncVersion: 'Versi Noema di perangkat ini berbeda dari komputer. Muat ulang.', noItem: (type: string, id: string) => `Tidak ditemukan: ${type} ${id}`, mergeMissing: 'Kata yang akan digabung tidak ditemukan', mergeSame: 'Kata tidak dapat digabung dengan dirinya sendiri', mergeLang: 'Hanya kata dalam bahasa yang sama dapat digabung', mergeSenseMissing: 'Makna yang akan digabung tidak ditemukan', mergeSenseSame: 'Makna tidak dapat digabung dengan dirinya sendiri', mergeSenseLexeme: 'Hanya makna dari kata yang sama dapat digabung', listSep: ', ' },
-  ko: { noAi: 'LLM API가 설정되지 않았습니다 (.env.local의 NOEMA_AI_BASE_URL과 NOEMA_AI_MODEL)', badRequest: '잘못된 요청 형식', noPack: '콘텐츠 팩을 찾을 수 없습니다', noSenses: (ids: string) => `뜻을 찾을 수 없습니다: ${ids}`, badQuestions: 'AI 문제 검증에 실패했습니다', badReply: 'AI 응답 검증에 실패했습니다', badCards: 'AI 카드 검증에 실패했습니다', notQuarantined: (path: string) => `수정 필요 목록에서 파일을 찾을 수 없습니다: ${path}`, stillBroken: '이 파일에 아직 문제가 있습니다', duplicateOf: (kind: string, key: string) => `다른 파일과 중복: ${kind} ${key}`, duplicates: '이 파일의 내용이 다른 파일과 중복됩니다', refCheck: '참조 검사에 실패했습니다', noFinding: '제안을 찾을 수 없습니다', invalidFile: '파일 검증에 실패했습니다', noRelation: '관계를 찾을 수 없습니다', badPractice: '잘못된 연습 기록 형식', noPractice: (id: string) => `연습 기록을 찾을 수 없습니다: ${id}`, staleReview: '복습 진도가 변경되었습니다. 다시 동기화하세요.', syncVersion: '이 기기의 Noema 버전이 컴퓨터와 다릅니다. 새로고침하세요.', noItem: (type: string, id: string) => `찾을 수 없음: ${type} ${id}`, mergeMissing: '병합할 단어를 찾을 수 없습니다', mergeSame: '단어를 자기 자신과 병합할 수 없습니다', mergeLang: '같은 언어의 단어만 병합할 수 있습니다', mergeSenseMissing: '병합할 뜻을 찾을 수 없습니다', mergeSenseSame: '뜻을 자기 자신과 병합할 수 없습니다', mergeSenseLexeme: '같은 단어의 뜻만 병합할 수 있습니다', listSep: ', ' },
-})
 
 const practiceSessionCreateSchema = z.object({
   id: z.string().optional(),
@@ -226,15 +104,6 @@ const practiceSessionCreateSchema = z.object({
   createdAt: z.string().optional(),
 })
 
-const aiPracticeReviewBodySchema = z.object({
-  mode: z.enum(PRACTICE_MODES),
-  learnLang: knownLang,
-  systemLang: knownLang,
-  title: z.string().min(1),
-  prompt: z.string().optional(),
-  input: z.string().min(1),
-})
-
 type ItemType = z.infer<typeof reviewBodySchema>['itemType']
 
 async function itemExists(vault: Vault, itemType: ItemType, itemId: string) {
@@ -255,11 +124,6 @@ export interface AppOptions {
   /** 內建擴充包的資料夾（字庫與名單） */
   contentDir?: string
 }
-
-/** 這個請求的介面語言的訊息 */
-const t = (c: Context) => messagesFor(SM, c.req.header('x-noema-lang'))
-/** 這個請求的介面語言（AI Prompt 用） */
-const lang = (c: Context) => uiLangOf(c.req.header('x-noema-lang'))
 
 export function createApp(vault: Vault, options: AppOptions = {}) {
   /** 提前答對只寫紀錄、進度不變，看不出重送；記住每題最後一次的作答時間來擋 */
@@ -301,163 +165,6 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     const only = c.req.query('only')
     if (!pack || (only && !pack.senses.includes(only))) return c.json({ error: t(c).noPack }, 404)
     return c.json(only ? view({ ...pack, senses: [only] }, new Set([only])) : view(pack))
-  })
-
-  /** AI（Mode B / C）是否設定好；只回傳模型名稱，不回傳端點與 API Key。 */
-  app.get('/api/ai/status', (c) => c.json({ available: Boolean(options.ai), model: options.ai?.model }))
-
-  /**
-   * 用 LLM API 出題：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
-   * 只回傳解析好的交換格式檔案，不寫入；寫入一律由前端再送 /api/import。
-   */
-  app.post('/api/ai/questions', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = aiQuestionsBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    const graph = new ContentGraph(await vault.loadContent())
-    const missing = body.data.senseIds.filter((id) => !graph.sense(id))
-    if (missing.length) return c.json({ error: t(c).noSenses(missing.join(t(c).listSep)) }, 400)
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, buildQuestionPrompt(graph, body.data, lang(c)), options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseQuestionReply(reply, {
-      learnLang: body.data.learnLang,
-      systemLang: body.data.systemLang,
-      knownSenseIds: new Set(graph.content.senses.map((x) => x.id)),
-      graph,
-      tags: body.data.tags,
-    })
-    if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, file: parsed.file, reply })
-  })
-
-  /**
-   * 作答後的 AI 解析：和 Prompt Bridge 同一份 Prompt（shared/questionCoach.ts）。回傳 Markdown，不寫入。
-   * 題目可能還沒存（即時練習），所以請求帶整題內容。
-   */
-  app.post('/api/ai/explain', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = explainRequestSchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, buildExplainPrompt(new ContentGraph(await vault.loadContent()), body.data, lang(c)), options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseExplainReply(reply)
-    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, explanation: parsed.text, reply })
-  })
-
-  /**
-   * 出類似題鞏固：沿用出題的規則與解析（shared/questionCoach.ts）。只回傳題目，不寫入；
-   * 使用者作答後勾選要存的題目，再由前端送 /api/import。
-   */
-  app.post('/api/ai/similar', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = similarRequestSchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    const graph = new ContentGraph(await vault.loadContent())
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, buildSimilarPrompt(graph, body.data, lang(c)), options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseSimilarReply(reply, body.data, new Set(graph.content.senses.map((x) => x.id)), graph)
-    if (!parsed.ok) return c.json({ error: t(c).badQuestions, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, file: parsed.file, reply })
-  })
-
-  /**
-   * 用 LLM API 補充定義、用法與例句：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
-   * 只回傳解析好的補充，不寫入；前端預覽後再送 /api/import。
-   */
-  app.post('/api/ai/enrich', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = aiEnrichBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    const graph = new ContentGraph(await vault.loadContent())
-    const missing = body.data.senseIds.filter((id) => !graph.sense(id))
-    if (missing.length) return c.json({ error: t(c).noSenses(missing.join(t(c).listSep)) }, 400)
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, buildEnrichPrompt(graph, body.data, lang(c)), options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseEnrichReply(reply, new Set(body.data.senseIds), lockedSenseIds(graph, body.data.senseIds, body.data.systemLang, body.data.overwrite))
-    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, items: parsed.items, reply })
-  })
-
-  /**
-   * 用 LLM API 批次產生單字卡：組出和 Prompt Bridge 相同的 Prompt、呼叫模型、解析回答。
-   * 不送卡庫、不寫入；前端在本機比對卡庫、預覽後再送 /api/import。
-   */
-  app.post('/api/ai/cards', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = aiCardsBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, buildCardPrompt(body.data, lang(c)), options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseCardReply(reply, { cardLang: body.data.cardLang })
-    if (!parsed.ok) return c.json({ error: t(c).badCards, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, cards: parsed.cards, reply })
-  })
-
-  /**
-   * 編輯單字卡的「AI 填寫」：用 LLM API（雲端或本機）替一個詞義填詞性、定義、用法與例句。
-   * 和 Prompt Bridge 同一份 Prompt 與解析（shared/senseFillBridge.ts）；不寫入，前端填進表單後由使用者儲存。
-   */
-  app.post('/api/ai/fill', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = aiFillBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    const prompt = buildSenseFillPrompt(new ContentGraph(await vault.loadContent()), body.data, lang(c))
-    if (!prompt) return c.json({ error: t(c).noSenses(body.data.senseId) }, 404)
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, prompt, options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseSenseFillReply(reply)
-    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, fill: parsed.fill, reply })
-  })
-
-  /** 編輯詞條的「AI 填寫」（拼寫、詞根／詞源）：和 Prompt Bridge 同一份 Prompt 與解析（shared/wordFillBridge.ts）；不寫入。 */
-  app.post('/api/ai/fill-word', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = aiFillWordBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    const prompt = buildWordFillPrompt(new ContentGraph(await vault.loadContent()), body.data, lang(c))
-    if (!prompt) return c.json({ error: t(c).noItem('lexeme', body.data.lexemeId) }, 404)
-    let reply: string
-    try {
-      reply = await chatComplete(options.ai, prompt, options.fetch)
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-    const parsed = parseWordFillReply(reply)
-    if (!parsed.ok) return c.json({ error: t(c).badReply, issues: parsed.issues, reply }, 422)
-    return c.json({ ok: true, fill: parsed.fill, reply })
   })
 
   const loadSnapshot = async () => {
@@ -825,20 +532,6 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     })
   })
 
-  /** 用 LLM API 審核對話／翻譯／閱讀理解作答；不寫入，由使用者決定是否儲存。 */
-  app.post('/api/ai/practice-review', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = aiPracticeReviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    try {
-      const feedback = await chatComplete(options.ai, buildPracticeReviewPrompt(body.data, lang(c)), options.fetch)
-      return c.json({ ok: true, feedback })
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      throw err
-    }
-  })
-
   /** 評分一次。連到意思的題目只更新意思（同一次寫入），改到的放在 linked；還沒到期又答對的不更新。 */
   app.post('/api/review', async (c) => {
     const body = reviewBodySchema.safeParse(await c.req.json().catch(() => undefined))
@@ -1059,21 +752,6 @@ export function createApp(vault: Vault, options: AppOptions = {}) {
     }
   })
 
-  /** 依使用手冊回答使用者問題（Mode B / C：Cloud API 或 Local LLM）；沒設 LLM 時回 409 請改用 Prompt Bridge。 */
-  app.post('/api/help/ask', async (c) => {
-    if (!options.ai) return c.json({ error: t(c).noAi }, 409)
-    const body = helpAskBodySchema.safeParse(await c.req.json().catch(() => undefined))
-    if (!body.success) return c.json({ error: t(c).badRequest }, 400)
-    try {
-      const guide = await loadUserGuide(c.req.header('x-noema-lang'))
-      const prompt = buildHelpPrompt(guide.content, body.data.question, lang(c))
-      const answer = await chatComplete(options.ai, prompt, options.fetch)
-      return c.json({ answer: answer.trim(), model: options.ai.model })
-    } catch (err) {
-      if (err instanceof AiError) return c.json({ error: err.message }, 502)
-      return c.json({ error: (err as Error).message }, 500)
-    }
-  })
-
+  registerAiRoutes(app, vault, options)
   return app
 }

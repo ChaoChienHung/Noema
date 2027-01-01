@@ -1,6 +1,6 @@
 import { readFile } from 'node:fs/promises'
 import { describe, expect, it } from 'vitest'
-import { blankSpellingHint, checkExercise, DEFAULT_INSTRUCTION, isAccepted, isSentencePrompt, maskAnswers, questionHint, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, symbolExercise } from '../shared/exercise.ts'
+import { blankSpellingHint, checkExercise, DEFAULT_INSTRUCTION, isAccepted, isSentencePrompt, maskAnswers, questionHint, parseBlanks, questionExercise, questionSupportsSystemLang, seededShuffle, solutionText, symbolExercise, type Exercise } from '../shared/exercise.ts'
 import { parseExchangeFile } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, questionSchema, type ContentData, type LangSymbol } from '../shared/model.ts'
@@ -25,6 +25,17 @@ describe('答案比對', () => {
     expect(isAccepted("  she ISN’T   busy ", ["She is not busy.", "She isn't busy."])).toBe(true)
     expect(isAccepted('She is busy', ['She is not busy.'])).toBe(false)
     expect(isAccepted('', [''])).toBe(false)
+  })
+
+  it('正確答案寫成一行：每種題型只有這一份寫法', () => {
+    const base = { itemType: 'question' as const, itemId: 'q', lang: 'en', instruction: '', prompt: '' }
+    const cases: [Exercise, string][] = [
+      [{ ...base, kind: 'choice', options: ['a', 'b'], optionsInLang: true, answer: 'b' }, 'b'],
+      [{ ...base, kind: 'multi', options: ['a', 'b', 'c'], optionsInLang: true, answers: ['a', 'c'] }, 'a、c'],
+      [{ ...base, kind: 'blank', ...parseBlanks('I {{went|walked}} to {{school}}.') }, 'I went to school.'],
+      [{ ...base, kind: 'write', accepted: ['She is not busy.', "She isn't busy."] }, 'She is not busy.'],
+    ]
+    for (const [exercise, answer] of cases) expect(solutionText(exercise)).toBe(answer)
   })
 
   it('解析多個空格', () => {

@@ -30,6 +30,9 @@
 | 新增語言、語言特有的處理 | `shared/languages.ts` | [specs/data-model-spec.md](specs/data-model-spec.md) 的共通規則 |
 | 畫面與樣式、介面語言（中文／英文） | `src/modules/`、`src/components/`、`src/styles/`、`shared/i18n.ts`、`src/i18n.ts`、`shared/issueText.ts` | [specs/ui-design-spec.md](specs/ui-design-spec.md)（tokens、版面、介面語言、複習互動）；驗收見 [rules/verification-rules.md](rules/verification-rules.md) 的 UI 項目 |
 | 手機離線使用與同步（下載、合併規則、重送） | `src/offline.ts`、`shared/offlineSync.ts`、`src/sw.js`、`src/components/OfflineSettings.tsx` | [specs/offline-sync-spec.md](specs/offline-sync-spec.md)（規則）、[tech/offline-sync.md](tech/offline-sync.md)（怎麼實作） |
+| 手機 App 與裝置同步（第 1 階段的程式完成；其他是提案） | `src/appClient.ts`、`src/offline.ts`、`android/`、`shared/offlineSync.ts` | [specs/device-sync-spec.md](specs/device-sync-spec.md)（規則與待決定）、[tech/device-sync.md](tech/device-sync.md)（技術原理） |
+| 程式裡用到的設計模式、新增 AI 功能或重構前 | `src/aiTracks.ts`、`server/aiRoutes.ts` | [tech/design-patterns.md](tech/design-patterns.md) |
+| 和人練的情境卡、你演我猜、填字遊戲 | `shared/wordGames.ts`、`shared/crossword.ts`、`shared/scenes.ts`、`src/components/CharadesGame.tsx`、`src/components/ScenePractice.tsx`、`src/components/CrosswordGame.tsx` | [specs/word-games-spec.md](specs/word-games-spec.md) |
 | 本機 API 安全（擋跨站寫入、DNS rebinding） | `server/localGuard.ts` | [tech/local-api-security.md](tech/local-api-security.md) |
 | 建置、測試與交付 | `tests/`、`package.json` | [tech/tech-stack.md](tech/tech-stack.md)、[rules/verification-rules.md](rules/verification-rules.md) |
 | 設計理由與決策紀錄 | — | [design/design-journal.md](design/design-journal.md) |

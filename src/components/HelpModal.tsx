@@ -1,9 +1,9 @@
 import { useEffect, useState } from 'react'
 import { buildHelpPrompt, USER_GUIDE_REL_PATH } from '../../shared/helpBridge.ts'
 import { defineMessages } from '../../shared/i18n.ts'
-import { api, ApiError } from '../api.ts'
-import { copyText } from '../clipboard.ts'
+import { api } from '../api.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
+import { useAiTask } from '../useAiTask.ts'
 import { Icon } from './Icon.tsx'
 import { MarkdownView } from './MarkdownView.tsx'
 import { OpenLlmButtons } from './OpenLlmButtons.tsx'
@@ -29,7 +29,6 @@ const M = defineMessages({
     copyAgain: '再複製一次',
     noApi: 'LLM API 未設定，可用「複製 Prompt」貼到任意 LLM。',
     copied: '已複製完整手冊＋問題 Prompt，直接貼到任何 LLM 即可。',
-    noClipboard: '無法存取剪貼簿，請手動選取下方 Prompt 複製。',
     promptTitle: '完整手冊＋問題 Prompt',
     answerTitle: 'AI 回答',
   },
@@ -53,12 +52,11 @@ const M = defineMessages({
     copyAgain: 'Copy again',
     noApi: 'No LLM API configured; use “Copy prompt” with any external LLM.',
     copied: 'Copied full guide + question prompt. Paste it into any LLM.',
-    noClipboard: 'Clipboard unavailable; select and copy the prompt below.',
     promptTitle: 'Full guide + question prompt',
     answerTitle: 'AI Answer',
   },
-  id: { title: 'Panduan Pengguna & Bantuan AI', close: 'Tutup', tabDoc: 'Panduan', tabAi: 'Bantuan AI', loading: 'Memuat panduan pengguna…', aiTitle: 'Asisten Panduan AI', aiIntro: 'Memberikan seluruh panduan dan pertanyaan Anda kepada AI.', quickQuestions: ['Apa perbedaan antara Terkunci, Diarsipkan, dan Sedang diulas?', 'Bagaimana tingkat penguasaan Lv.0–Lv.6 menentukan tanggal ulasan?', 'Mengapa terjemahan kata sifat Mandarin tidak memakai 「的」?'], placeholder: 'Tanyakan aturan atau cara menggunakan Noema (⌘ / Ctrl + Enter)…', askApi: 'Tanya melalui API LLM', asking: 'Memproses…', copyPrompt: 'Salin prompt', copyAgain: 'Salin lagi', noApi: 'API LLM belum dikonfigurasi; gunakan “Salin prompt”.', copied: 'Prompt panduan dan pertanyaan telah disalin.', noClipboard: 'Papan klip tidak tersedia; pilih dan salin prompt di bawah.', promptTitle: 'Panduan lengkap + prompt pertanyaan', answerTitle: 'Jawaban AI' },
-  ko: { title: '사용 설명서 및 AI 도움말', close: '닫기', tabDoc: '설명서', tabAi: 'AI 도움말', loading: '사용 설명서를 불러오는 중…', aiTitle: 'AI 설명서 도우미', aiIntro: '전체 설명서와 질문을 AI에게 전달합니다.', quickQuestions: ['잠김, 보관됨, 복습 중의 차이는 무엇인가요?', '숙련도 Lv.0–Lv.6을 수동으로 바꾸면 복습일이 어떻게 바뀌나요?', '중국어 형용사 번역에 「的」을 쓰지 않는 이유는 무엇인가요?'], placeholder: 'Noema 사용법이나 규칙을 질문하세요 (⌘ / Ctrl + Enter)…', askApi: 'LLM API에 질문', asking: '생각 중…', copyPrompt: '프롬프트 복사', copyAgain: '다시 복사', noApi: 'LLM API가 설정되지 않았습니다. 프롬프트 복사를 사용하세요.', copied: '전체 설명서와 질문 프롬프트를 복사했습니다.', noClipboard: '클립보드에 접근할 수 없습니다. 아래 프롬프트를 선택해 복사하세요.', promptTitle: '전체 설명서와 질문 프롬프트', answerTitle: 'AI 답변' },
+  id: { title: 'Panduan Pengguna & Bantuan AI', close: 'Tutup', tabDoc: 'Panduan', tabAi: 'Bantuan AI', loading: 'Memuat panduan pengguna…', aiTitle: 'Asisten Panduan AI', aiIntro: 'Memberikan seluruh panduan dan pertanyaan Anda kepada AI.', quickQuestions: ['Apa perbedaan antara Terkunci, Diarsipkan, dan Sedang diulas?', 'Bagaimana tingkat penguasaan Lv.0–Lv.6 menentukan tanggal ulasan?', 'Mengapa terjemahan kata sifat Mandarin tidak memakai 「的」?'], placeholder: 'Tanyakan aturan atau cara menggunakan Noema (⌘ / Ctrl + Enter)…', askApi: 'Tanya melalui API LLM', asking: 'Memproses…', copyPrompt: 'Salin prompt', copyAgain: 'Salin lagi', noApi: 'API LLM belum dikonfigurasi; gunakan “Salin prompt”.', copied: 'Prompt panduan dan pertanyaan telah disalin.', promptTitle: 'Panduan lengkap + prompt pertanyaan', answerTitle: 'Jawaban AI' },
+  ko: { title: '사용 설명서 및 AI 도움말', close: '닫기', tabDoc: '설명서', tabAi: 'AI 도움말', loading: '사용 설명서를 불러오는 중…', aiTitle: 'AI 설명서 도우미', aiIntro: '전체 설명서와 질문을 AI에게 전달합니다.', quickQuestions: ['잠김, 보관됨, 복습 중의 차이는 무엇인가요?', '숙련도 Lv.0–Lv.6을 수동으로 바꾸면 복습일이 어떻게 바뀌나요?', '중국어 형용사 번역에 「的」을 쓰지 않는 이유는 무엇인가요?'], placeholder: 'Noema 사용법이나 규칙을 질문하세요 (⌘ / Ctrl + Enter)…', askApi: 'LLM API에 질문', asking: '생각 중…', copyPrompt: '프롬프트 복사', copyAgain: '다시 복사', noApi: 'LLM API가 설정되지 않았습니다. 프롬프트 복사를 사용하세요.', copied: '전체 설명서와 질문 프롬프트를 복사했습니다.', promptTitle: '전체 설명서와 질문 프롬프트', answerTitle: 'AI 답변' },
 })
 
 interface Props {
@@ -76,13 +74,29 @@ export function HelpModal({ open, onClose }: Props) {
   const [mobileTab, setMobileTab] = useState<'doc' | 'ai'>('doc')
   const [doc, setDoc] = useState<{ title: string; path: string; content: string }>()
   const [docError, setDocError] = useState<string>()
-  const [ai, setAi] = useState<{ available: boolean; model?: string }>()
   const [question, setQuestion] = useState('')
-  const [asking, setAsking] = useState(false)
   const [answer, setAnswer] = useState<{ text: string; model: string }>()
-  const [prompt, setPrompt] = useState<string>()
-  const [status, setStatus] = useState<string>()
-  const [askError, setAskError] = useState<string>()
+
+  const trimmed = question.trim()
+  const state = useAiTask<{ text: string; model: string }>(
+    {
+      prompt: () => doc && buildHelpPrompt(doc.content, trimmed, uiLang),
+      // 回答直接在外面看，不用貼回來
+      parse: (text) => ({ ok: true, value: { text, model: '' } }),
+      ask: async () => {
+        const { answer: text, model } = await api.helpAsk(trimmed)
+        return { text, model }
+      },
+    },
+    {
+      active: open,
+      copied: m.copied,
+      onResult: (value) => {
+        setAnswer(value)
+        state.clear()
+      },
+    },
+  )
 
   useEffect(() => {
     if (!open) return
@@ -98,14 +112,6 @@ export function HelpModal({ open, onClose }: Props) {
         if (!cancelled) setDocError(err instanceof Error ? err.message : String(err))
       },
     )
-    api.aiStatus().then(
-      (s) => {
-        if (!cancelled) setAi(s)
-      },
-      () => {
-        if (!cancelled) setAi({ available: false })
-      },
-    )
     const onKey = (e: KeyboardEvent) => {
       if (e.key === 'Escape') onClose()
     }
@@ -118,32 +124,12 @@ export function HelpModal({ open, onClose }: Props) {
 
   if (!open) return null
 
-  const trimmed = question.trim()
-
-  async function askWithApi() {
-    if (!trimmed || asking) return
-    setAsking(true)
-    setAskError(undefined)
-    setStatus(undefined)
-    try {
-      const res = await api.helpAsk(trimmed)
-      setAnswer({ text: res.answer, model: res.model })
-      setPrompt(undefined)
-    } catch (err) {
-      setAskError(err instanceof ApiError ? err.message : String(err))
-    } finally {
-      setAsking(false)
-    }
+  const askModel = () => {
+    if (trimmed && !state.busy) void state.runModel()
   }
-
-  async function copyHelpPrompt(text = doc ? buildHelpPrompt(doc.content, trimmed, uiLang) : undefined): Promise<boolean> {
-    if (!text) return false
-    setPrompt(text)
+  const copyHelpPrompt = () => {
     setAnswer(undefined)
-    setAskError(undefined)
-    const ok = await copyText(text)
-    setStatus(ok ? m.copied : m.noClipboard)
-    return ok
+    void state.run('prompt')
   }
 
   return (
@@ -216,8 +202,8 @@ export function HelpModal({ open, onClose }: Props) {
               onKeyDown={(e) => {
                 if ((e.metaKey || e.ctrlKey) && e.key === 'Enter') {
                   e.preventDefault()
-                  if (ai?.available) void askWithApi()
-                  else if (trimmed && doc) void copyHelpPrompt()
+                  if (state.ai?.available) askModel()
+                  else if (trimmed && doc) copyHelpPrompt()
                 }
               }}
             />
@@ -226,36 +212,35 @@ export function HelpModal({ open, onClose }: Props) {
               <button
                 type="button"
                 className="primary llm-direct"
-                disabled={!trimmed || asking || !ai?.available}
-                title={ai?.model}
-                onClick={() => void askWithApi()}
+                disabled={!trimmed || state.busy || !state.ai?.available}
+                title={state.ai?.model}
+                onClick={askModel}
               >
-                <Icon name={ai?.available ? 'sparkle' : 'lock'} size={15} />
-                {asking ? m.asking : m.askApi}
+                <Icon name={state.ai?.available ? 'sparkle' : 'lock'} size={15} />
+                {state.busy ? m.asking : m.askApi}
               </button>
-              <button type="button" disabled={!doc} onClick={() => void copyHelpPrompt()}>
+              <button type="button" disabled={!doc} onClick={copyHelpPrompt}>
                 <Icon name="copy" size={15} /> {m.copyPrompt}
               </button>
             </div>
-            {ai && !ai.available && <p className="muted small llm-direct">{m.noApi}</p>}
+            {state.ai && !state.ai.available && <p className="muted small llm-direct">{m.noApi}</p>}
 
-            {status && (
+            {state.message && (
               <p className="muted small" role="status">
-                {status}
+                {state.message}
               </p>
             )}
-            {askError && <p className="error-text small">{askError}</p>}
 
-            {prompt && (
+            {state.prompt && (
               <div className="help-prompt-box">
                 <div className="field-label">
                   <span>{m.promptTitle}</span>
-                  <button type="button" className="link small" onClick={() => void copyHelpPrompt(prompt)}>
+                  <button type="button" className="link small" onClick={() => void state.copyAgain()}>
                     {m.copyAgain}
                   </button>
-                  <OpenLlmButtons onCopy={() => copyHelpPrompt(prompt)} />
+                  <OpenLlmButtons onCopy={state.copyAgain} />
                 </div>
-                <textarea readOnly rows={6} value={prompt} onFocus={(e) => e.currentTarget.select()} />
+                <textarea readOnly rows={6} value={state.prompt} onFocus={(e) => e.currentTarget.select()} />
               </div>
             )}
 

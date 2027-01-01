@@ -8,7 +8,7 @@ import { Vault } from '../server/vault.ts'
 import { parseExchangeFile, type MergeRemap } from '../shared/exchange.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { SYNC_VERSION, type ReviewLogEntry, type ReviewState, type SyncBatch } from '../shared/model.ts'
-import { buildBatch, mergeState, mergeWords, remapOp, selfContained, withPendingReviews, type OfflineOp } from '../shared/offlineSync.ts'
+import { applyBatch, buildBatch, localOnly, mergeState, mergeWords, remapOp, selfContained, withPendingReviews, type OfflineOp } from '../shared/offlineSync.ts'
 import { placeholderIds } from '../shared/placeholders.ts'
 
 const parse = (raw: object) => {
@@ -177,5 +177,30 @@ describe('POST /api/sync', () => {
     expect(await vault.loadSyncBatch(bad.id)).toBeUndefined()
     expect((await vault.loadContent()).senses).toHaveLength(1)
     expect((await post({ version: SYNC_VERSION + 1, batch: { future: true } })).status).toBe(409)
+  })
+})
+
+describe('手機第一次和電腦同步', () => {
+  const content = (...parts: ReturnType<typeof word>[]) => ({ ...parts[0], lexemes: parts.flatMap((p) => p.lexemes), senses: parts.flatMap((p) => p.senses), relations: parts.flatMap((p) => p.relations) })
+
+  it('只送電腦沒有的單字與進度，電腦較新的內容不會被舊檔案蓋掉', () => {
+    const mine = { content: content(word('a', 'apple', '舊的定義'), word('b', 'bear', '熊')), progress: [state('s.a', 1, '2026-12-10'), state('s.b', 2, '2026-12-11')] }
+    const theirs = { content: word('a', 'apple', '新的定義'), progress: [state('s.a', 20, '2027-01-10')] }
+    const { ops, blocked } = localOnly(mine, theirs)
+    expect(blocked).toBe(0)
+    const batch = buildBatch('x', ops)
+    const result = applyBatch({ ...theirs, log: [] }, batch)
+    if (!result.ok) throw new Error(JSON.stringify(result.issues))
+    expect(result.content!.senses.map((s) => s.definition).sort()).toEqual(['新的定義', '熊'].sort())
+    expect(result.progress.find((s) => s.itemId === 's.a')).toEqual(theirs.progress[0])
+    expect(result.progress.find((s) => s.itemId === 's.b')).toEqual(mine.progress[1])
+    // 已經送過就沒有東西要再送
+    expect(localOnly(mine, { content: result.content!, progress: result.progress }).ops).toEqual([])
+  })
+
+  it('題目等送不過去的內容只在手機時，回報有幾筆', () => {
+    const questions = parse({ questions: [{ id: 'q.1', lang: 'en', type: 'mcq', prompt: 'x', options: ['a', 'b'], answer: 'a' }] })
+    expect(localOnly({ content: questions, progress: [] }, { content: word('a', 'apple'), progress: [] }).blocked).toBe(1)
+    expect(localOnly({ content: questions, progress: [] }, { content: questions, progress: [] }).blocked).toBe(0)
   })
 })

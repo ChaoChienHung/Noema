@@ -1,11 +1,18 @@
 import { useState, useSyncExternalStore } from 'react'
 import { defineMessages } from '../../shared/i18n.ts'
+import { IN_APP } from '../appMode.ts'
+import { loadComputer, parseComputer, saveComputer } from '../computer.ts'
 import { useMessages } from '../i18n.ts'
 import { offline, offlineSupported, SYNC_STAGES } from '../offline.ts'
+import { saveJson } from '../saveFile.ts'
 import { IssueList } from './IssueList.tsx'
 
 const M = defineMessages({
   'zh-Hant': {
+    appTitle: '同步到電腦', appHint: '單字和複習都存在這支手機，不連電腦也能用。要和電腦同步時，填入電腦的 Tailscale 網址，兩邊都要連上 Tailscale。',
+    address: '電腦的網址', connect: '儲存並同步', badAddress: '這不是能用的網址。要用 https 開頭的 Tailscale 網址。',
+    never: '還沒有和電腦同步過。', sameComputer: '之後只能換成同一台電腦的新網址，不能換成另一個卡庫。',
+    blocked: (n: number) => `有 ${n} 筆題目或文法等內容只在這支手機上，同步送不過去。為了不弄丟，這次沒有同步。請在電腦匯入同一個檔案，再同步一次。`,
     title: '離線使用',
     off: '把卡庫存到這台裝置。電腦關著也能複習和新增單字，連得到電腦時自動同步。iPhone 請先加入主畫面，再從主畫面打開 Noema 來設定。',
     unsupported: '這個網址不能離線使用：要用 HTTPS（Tailscale 的網址）打開建置好的版本。',
@@ -21,6 +28,10 @@ const M = defineMessages({
     version: '這台裝置的 Noema 和電腦版本不同，請更新後再同步。', update: '更新並重新載入',
   },
   en: {
+    appTitle: 'Sync with computer', appHint: "Words and reviews are stored on this phone and work without a computer. To sync, enter your computer's Tailscale address; both devices must be on Tailscale.",
+    address: 'Computer address', connect: 'Save and sync', badAddress: 'That address will not work. Use the Tailscale address that starts with https.',
+    never: 'Not synced with a computer yet.', sameComputer: 'Later, only change this to a new address of the same computer, not to a different library.',
+    blocked: (n: number) => `${n} item${n === 1 ? '' : 's'} such as questions or grammar exist only on this phone and cannot be sent. Nothing was synced, so nothing is lost. Import the same file on the computer, then sync again.`,
     title: 'Offline use',
     off: 'Keep your library on this device. Review and add words while the computer is off; changes sync when it is reachable. On iPhone, add Noema to the Home Screen first and set this up from there.',
     unsupported: 'This address cannot work offline: open the built version over HTTPS (your Tailscale address).',
@@ -36,6 +47,10 @@ const M = defineMessages({
     version: 'This device and the computer run different Noema versions. Update before syncing.', update: 'Update and reload',
   },
   id: {
+    appTitle: 'Sinkronkan dengan komputer', appHint: 'Kata dan ulasan tersimpan di ponsel ini dan bisa dipakai tanpa komputer. Untuk menyinkronkan, masukkan alamat Tailscale komputer; kedua perangkat harus terhubung ke Tailscale.',
+    address: 'Alamat komputer', connect: 'Simpan dan sinkronkan', badAddress: 'Alamat itu tidak bisa dipakai. Gunakan alamat Tailscale yang diawali https.',
+    never: 'Belum pernah disinkronkan dengan komputer.', sameComputer: 'Nanti, ganti hanya dengan alamat baru komputer yang sama, bukan koleksi lain.',
+    blocked: (n: number) => `${n} item seperti soal atau tata bahasa hanya ada di ponsel ini dan tidak bisa dikirim. Agar tidak hilang, sinkronisasi dibatalkan. Impor berkas yang sama di komputer, lalu sinkronkan lagi.`,
     title: 'Penggunaan luring',
     off: 'Simpan koleksi di perangkat ini. Ulas dan tambah kata saat komputer mati; perubahan disinkronkan saat terhubung. Di iPhone, tambahkan Noema ke Layar Utama dahulu, lalu atur dari sana.',
     unsupported: 'Alamat ini tidak dapat dipakai luring: buka versi build lewat HTTPS (alamat Tailscale).',
@@ -51,6 +66,10 @@ const M = defineMessages({
     version: 'Versi Noema di perangkat ini berbeda dari komputer. Perbarui sebelum menyinkronkan.', update: 'Perbarui dan muat ulang',
   },
   ko: {
+    appTitle: '컴퓨터와 동기화', appHint: '단어와 복습은 이 휴대폰에 저장되어 컴퓨터 없이도 쓸 수 있습니다. 동기화하려면 컴퓨터의 Tailscale 주소를 입력하세요. 두 기기 모두 Tailscale에 연결되어 있어야 합니다.',
+    address: '컴퓨터 주소', connect: '저장하고 동기화', badAddress: '사용할 수 없는 주소입니다. https로 시작하는 Tailscale 주소를 입력하세요.',
+    never: '아직 컴퓨터와 동기화한 적이 없습니다.', sameComputer: '나중에는 같은 컴퓨터의 새 주소로만 바꾸세요. 다른 보관함으로 바꾸면 안 됩니다.',
+    blocked: (n: number) => `문제나 문법 등 ${n}개는 이 휴대폰에만 있어 보낼 수 없습니다. 잃어버리지 않도록 동기화하지 않았습니다. 컴퓨터에서 같은 파일을 가져온 뒤 다시 동기화하세요.`,
     title: '오프라인 사용',
     off: '카드 보관함을 이 기기에 저장합니다. 컴퓨터가 꺼져 있어도 복습하고 단어를 추가할 수 있으며, 연결되면 자동으로 동기화됩니다. iPhone에서는 먼저 홈 화면에 추가한 뒤 거기서 설정하세요.',
     unsupported: '이 주소에서는 오프라인으로 쓸 수 없습니다. HTTPS(Tailscale 주소)로 빌드된 버전을 여세요.',
@@ -85,8 +104,46 @@ function SyncProgress() {
   )
 }
 
+/** 手機 App 的設定：填電腦的網址、同步。資料本來就在手機上，沒有打開或移除 */
+function AppSyncSettings() {
+  const m = useMessages(M)
+  const status = useOffline()
+  const [address, setAddress] = useState(loadComputer)
+  const [bad, setBad] = useState(false)
+  const connect = () => {
+    const origin = parseComputer(address)
+    setBad(!origin)
+    if (!origin) return
+    saveComputer(origin)
+    setAddress(origin)
+    void offline.sync()
+  }
+  return (
+    <div className="field">
+      <span className="field-label">{m.appTitle}</span>
+      <span className="field-hint">{m.appHint}</span>
+      <input type="url" inputMode="url" autoCapitalize="off" autoCorrect="off" spellCheck={false} aria-label={m.address}
+        placeholder="https://laptop.example.ts.net" value={address} onChange={(e) => setAddress(e.target.value)} />
+      <div className="offline-actions">
+        <button type="button" disabled={status.syncing || !address.trim()} onClick={connect}>{status.syncing ? m.syncing : m.connect}</button>
+      </div>
+      {bad && <p className="error-text" role="alert">{m.badAddress}</p>}
+      <span role="status">
+        {status.syncedAt ? `${status.pending ? m.pending(status.pending) : m.clean} · ${m.synced(new Date(status.syncedAt).toLocaleString())}` : m.never}
+        {status.problem === 'unreachable' && loadComputer() && ` · ${m.offline}`}
+      </span>
+      {status.syncedAt && <span className="field-hint">{m.sameComputer}</span>}
+      <SyncProgress />
+    </div>
+  )
+}
+
 /** 設定視窗裡的「離線使用」：打開、同步、下載沒同步的紀錄、移除 */
 export function OfflineSettings() {
+  return IN_APP ? <AppSyncSettings /> : <WebOfflineSettings />
+}
+
+function WebOfflineSettings() {
   const m = useMessages(M)
   const status = useOffline()
   const [busy, setBusy] = useState(false)
@@ -120,15 +177,7 @@ export function OfflineSettings() {
     )
   }
 
-  const download = () => {
-    const url = URL.createObjectURL(new Blob([JSON.stringify(offline.pendingFile(), null, 2)], { type: 'application/json' }))
-    const a = document.createElement('a')
-    a.href = url
-    a.download = 'noema-unsynced.json'
-    a.click()
-    setTimeout(() => URL.revokeObjectURL(url), 10_000)
-    setSaved(true)
-  }
+  const download = () => void saveJson(offline.pendingFile(), 'noema-unsynced.json').then(() => setSaved(true), () => undefined)
   const blocked = status.pending > 0 && !saved
   return (
     <div className="field">
@@ -155,7 +204,8 @@ export function OfflineSettings() {
 export function OfflineBadge() {
   const m = useMessages(M)
   const status = useOffline()
-  if (!status.enabled) return null
+  // App 沒設定電腦時不用提醒：本來就是獨立使用
+  if (!status.enabled || (IN_APP && !loadComputer())) return null
   const { stage } = status
   if (status.slow && stage) return <span className="offline-badge muted" role="status">{m.stages[stage](status.pending)}…</span>
   if (!status.pending && status.problem !== 'unreachable') return null
@@ -171,14 +221,14 @@ export function OfflineBadge() {
 export function OfflineAlert() {
   const m = useMessages(M)
   const status = useOffline()
-  if (!status.enabled || (status.problem !== 'rejected' && status.problem !== 'version')) return null
+  if (!status.enabled || !status.problem || status.problem === 'unreachable') return null
   const version = status.problem === 'version'
   return (
     <section role="alert" className="panel error">
-      <p>{version ? m.version : m.rejected}</p>
+      <p>{version ? m.version : status.problem === 'blocked' ? m.blocked(status.blocked ?? 0) : m.rejected}</p>
       {status.message && !version && <p>{status.message}</p>}
       <IssueList issues={status.issues ?? []} />
-      {version
+      {version && !IN_APP
         ? <button onClick={() => void offline.update()}>{m.update}</button>
         : <button disabled={status.syncing} onClick={() => void offline.sync()}>{m.sync}</button>}
     </section>

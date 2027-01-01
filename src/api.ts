@@ -14,6 +14,7 @@ import type { ContentData, ExchangeFile, Note, NoteCreate, NoteUpdate, PracticeM
 import type { Grade, ReviewAnchor } from '../shared/srs.ts'
 import type { PracticeChange } from '../shared/practiceFeedback.ts'
 import type { ExplainRequest, SimilarRequest } from '../shared/questionCoach.ts'
+import type { Scene, SceneRequest } from '../shared/scenes.ts'
 import { defineMessages, messagesFor } from '../shared/i18n.ts'
 import { localizeIssues, localizeText } from '../shared/issueText.ts'
 import type { AnswerSummary } from '../shared/senseReview.ts'
@@ -22,6 +23,13 @@ import { parseExchangeFile, type MergeRemap } from '../shared/exchange.ts'
 /** 只有 dryRun 有：和內建包原版不同的卡數（shared/packLibrary.ts 的 differsFromPack） */
 export interface PackChanged {
   packChanged?: number
+}
+
+/** 伺服器有沒有設定模型，是雲端 API 還是本機 LLM */
+export interface AiStatus {
+  available: boolean
+  model?: string
+  track?: 'api' | 'local'
 }
 
 export class ApiError extends Error {
@@ -54,6 +62,24 @@ export interface OfflineClient {
   review(item: Pick<ReviewState, 'itemType' | 'itemId'>, grade: Grade, at: string, after: ReviewState[]): Promise<void>
   addWord(file: ContentData, startSenseId?: string): Promise<void>
 }
+/** 手機 App 自己處理的部分（src/appClient.ts）；網頁版沒有，照舊走本機伺服器 */
+export interface AppClient {
+  /** 連電腦；還沒設定電腦的網址時是 undefined */
+  syncFetch(path: string, init: { method?: string; headers?: Record<string, string>; body?: string; timeout: number }): Promise<SyncResponse> | undefined
+  importContent(file: unknown, dryRun: boolean, replaces: boolean): Promise<{ ok: true; dryRun: boolean; report: MergeReport }>
+  importProgress(file: unknown): Promise<{ ok: true; updated: number }>
+  /** 開始複習還沒有進度的項目；有進度的（封存過的）要在電腦上做 */
+  startReview(items: { itemType: ReviewState['itemType']; itemId: string }[]): Promise<ReviewState[]>
+  exportContent(filter: { tag?: string; lang?: string }): Promise<ExchangeFile>
+  exportProgress(): Promise<ProgressFile>
+  helpDoc(lang: string): Promise<{ title: string; path: string; content: string }>
+}
+type SyncResponse = Pick<Response, 'ok' | 'status' | 'json'>
+let app: AppClient | undefined
+export function connectApp(client: AppClient): void {
+  app = client
+}
+
 let offline: OfflineClient | undefined
 export function connectOffline(client: OfflineClient): void {
   offline = client
@@ -64,20 +90,28 @@ export type SyncReply = Omit<VaultSnapshot, 'content'> & { log: ReviewLogEntry[]
 const PING_MS = 6_000
 const SYNC_MS = 120_000
 
+function syncRequest(init: { method?: string; headers?: Record<string, string>; body?: string; timeout: number }): Promise<SyncResponse> {
+  if (!app) {
+    const { timeout, ...rest } = init
+    return fetch('/api/sync', { ...rest, signal: AbortSignal.timeout(timeout) })
+  }
+  return app.syncFetch('/api/sync', init) ?? Promise.reject(new Error('No computer'))
+}
+
 /** 給離線模組用：不丟錯誤，連不到時回傳 undefined */
 export const syncApi = {
   hello: (): Promise<{ version: number } | undefined> =>
-    fetch('/api/sync', { signal: AbortSignal.timeout(PING_MS) })
+    syncRequest({ timeout: PING_MS })
       .then((r) => (r.ok ? (r.json() as Promise<{ version: number }>) : undefined))
       .catch(() => undefined),
   /** onReply：電腦已經處理完、開始下載回應時呼叫 */
   push: async (contentHash: string | undefined, batch: SyncBatch | undefined, onReply?: () => void): Promise<{ status: number; reply: SyncReply; error?: string; issues?: ValidationIssue[] } | undefined> => {
     try {
-      const res = await fetch('/api/sync', {
+      const res = await syncRequest({
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'X-Noema-Lang': apiLang },
         body: JSON.stringify({ version: SYNC_VERSION, contentHash, batch }),
-        signal: AbortSignal.timeout(SYNC_MS),
+        timeout: SYNC_MS,
       })
       if (res.ok) onReply?.()
       // 電腦的 Noema 沒開時，回應會是 Tailscale 的錯誤頁，不是 JSON
@@ -90,13 +124,18 @@ export const syncApi = {
 }
 
 const M = defineMessages({
-  'zh-Hant': { offline: '連不到本機伺服器，請確認 npm run dev 正在執行', needsComputer: '這個功能要連到電腦才能用。複習和新增單字不受影響。' },
-  en: { offline: 'Cannot reach the local server. Make sure npm run dev is running.', needsComputer: 'This needs a connection to the computer. Reviewing and adding words still work.' },
-  id: { offline: 'Tidak dapat terhubung ke server lokal. Pastikan npm run dev berjalan.', needsComputer: 'Fitur ini memerlukan koneksi ke komputer. Ulasan dan penambahan kata tetap bisa digunakan.' },
-  ko: { offline: '로컬 서버에 연결할 수 없습니다. npm run dev가 실행 중인지 확인하세요.', needsComputer: '이 기능은 컴퓨터에 연결해야 합니다. 복습과 단어 추가는 계속 사용할 수 있습니다.' },
+  'zh-Hant': { offline: '連不到本機伺服器，請確認 npm run dev 正在執行', needsComputer: '這個功能要連到電腦才能用。複習和新增單字不受影響。', notInApp: '手機 App 還不能做這件事，請在電腦上做，再同步過來。', badFile: '檔案驗證失敗' },
+  en: { offline: 'Cannot reach the local server. Make sure npm run dev is running.', needsComputer: 'This needs a connection to the computer. Reviewing and adding words still work.', notInApp: 'The phone app cannot do this yet. Do it on the computer, then sync.', badFile: 'File failed validation' },
+  id: { offline: 'Tidak dapat terhubung ke server lokal. Pastikan npm run dev berjalan.', needsComputer: 'Fitur ini memerlukan koneksi ke komputer. Ulasan dan penambahan kata tetap bisa digunakan.', notInApp: 'Aplikasi ponsel belum bisa melakukan ini. Lakukan di komputer, lalu sinkronkan.', badFile: 'Validasi berkas gagal' },
+  ko: { offline: '로컬 서버에 연결할 수 없습니다. npm run dev가 실행 중인지 확인하세요.', needsComputer: '이 기능은 컴퓨터에 연결해야 합니다. 복습과 단어 추가는 계속 사용할 수 있습니다.', notInApp: '휴대폰 앱에서는 아직 할 수 없습니다. 컴퓨터에서 한 뒤 동기화하세요.', badFile: '파일 검증 실패' },
 })
 
+export const apiLanguage = () => apiLang
+export const apiMessage = (key: 'notInApp' | 'badFile') => messagesFor(M, apiLang)[key]
+
 async function request<T>(url: string, init?: RequestInit): Promise<T> {
+  // App 裡沒有伺服器；不擋的話會拿到 App 自己的 index.html
+  if (app) throw new ApiError(messagesFor(M, apiLang).notInApp)
   // 直接改電腦的動作要接在離線紀錄之後，否則會改到還沒送過去的卡
   if (offline?.enabled && init?.method && offline.getStatus().pending && !(await offline.flush())) {
     throw new ApiError(messagesFor(M, apiLang).needsComputer)
@@ -149,7 +188,7 @@ export const api = {
 
 
   /** 內建擴充包的清單與數量（對照目前的卡庫） */
-  packs: () => request<PackSummary[]>('/api/packs'),
+  packs: () => (app ? Promise.resolve<PackSummary[]>([]) : request<PackSummary[]>('/api/packs')),
   /** 一個內建包的卡片；only 只取字庫的那一張，照原樣（「仍要加入」） */
   pack: (id: string, only?: string) =>
     request<PackView>(`/api/packs/${encodeURIComponent(id)}${only ? `?only=${encodeURIComponent(only)}` : ''}`),
@@ -157,10 +196,14 @@ export const api = {
   importContent: (
     file: unknown,
     options: { dryRun?: boolean; resolutions?: Record<string, Resolution>; defaultResolution?: Resolution } = {},
-  ) => postJson<{ ok: true; dryRun: boolean; report: MergeReport }>('/api/import', { file, ...options }),
+  ): Promise<{ ok: true; dryRun: boolean; report: MergeReport }> => {
+    if (!app) return postJson('/api/import', { file, ...options })
+    const replaces = options.defaultResolution === 'incoming' || Object.values(options.resolutions ?? {}).includes('incoming')
+    return app.importContent(file, options.dryRun ?? false, replaces)
+  },
 
   importProgress: (file: unknown) =>
-    postJson<{ ok: true; updated: number }>('/api/import/progress', file),
+    app ? app.importProgress(file) : postJson<{ ok: true; updated: number }>('/api/import/progress', file),
 
   /** 刪除一個意思（連同關係與進度；最後一個意思時詞也刪）；dryRun 只回傳影響 */
   deleteSense: (senseId: string, dryRun = false) =>
@@ -197,17 +240,22 @@ export const api = {
   deleteRelation: (relation: SenseRelation) => postJson<{ ok: true }>('/api/relations/delete', relation),
 
   exportContent: (filter: { tag?: string; lang?: string } = {}) => {
+    if (app) return app.exportContent(filter)
     const params = new URLSearchParams()
     if (filter.tag) params.set('tag', filter.tag)
     if (filter.lang) params.set('lang', filter.lang)
     return request<ExchangeFile>(`/api/export?${params}`)
   },
 
-  exportProgress: () => request<ProgressFile>('/api/export/progress'),
+  exportProgress: () => (app ? app.exportProgress() : request<ProgressFile>('/api/export/progress')),
 
   /** 封存（排程保留）或取消封存（接著原本的進度；沒有進度的從今天開始）。 */
-  setArchived: (item: { itemType: ReviewState['itemType']; itemId: string }, archived: boolean) =>
-    postJson<ReviewState>('/api/progress/archived', { ...item, archived }),
+  setArchived: async (item: { itemType: ReviewState['itemType']; itemId: string }, archived: boolean): Promise<ReviewState> => {
+    if (!app || archived) return postJson<ReviewState>('/api/progress/archived', { ...item, archived })
+    const [started] = await app.startReview([item])
+    if (!started) throw new ApiError(messagesFor(M, apiLang).notInApp)
+    return started
+  },
 
   /** 手動設定熟練度（0–6）：設定該階預設穩定度與下次到期日，並進入複習中。 */
   setMastery: (item: { itemType: ReviewState['itemType']; itemId: string }, level: number) =>
@@ -216,18 +264,22 @@ export const api = {
   setSpeaking: (senseId: string, level: number) => postJson<ReviewState>('/api/progress/speaking', { senseId, level }),
 
   /** 把封存的卡加入複習（一次很多張；沒有進度的從今天開始，手動封存的接著原本的進度） */
-  startReview: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
-    postJson<{ started: number }>('/api/progress/start', { items }),
+  startReview: async (items: { itemType: ReviewState['itemType']; itemId: string }[]): Promise<{ started: number }> => {
+    if (!app) return postJson<{ started: number }>('/api/progress/start', { items })
+    const started = (await app.startReview(items)).length
+    if (!started && items.length) throw new ApiError(messagesFor(M, apiLang).notInApp)
+    return { started }
+  },
 
   /** 卡庫多選：一次封存（只動複習中的卡，排程保留） */
   archiveMany: (items: { itemType: ReviewState['itemType']; itemId: string }[]) =>
     postJson<{ changed: number }>('/api/progress/archive', { items }),
 
   applyPractice: (changes: PracticeChange[]) => postJson<{ updated: number }>('/api/practice/apply', { changes }),
-  aiStatus: () => request<{ available: boolean; model?: string }>('/api/ai/status'),
+  aiStatus: () => (app ? Promise.resolve<AiStatus>({ available: false }) : request<AiStatus>('/api/ai/status')),
 
   /** 讀取使用手冊（docs/guide/user-guide.md） */
-  helpDoc: () => request<{ title: string; path: string; content: string }>('/api/help/doc'),
+  helpDoc: () => (app ? app.helpDoc(apiLang) : request<{ title: string; path: string; content: string }>('/api/help/doc')),
 
   /** 用 LLM API 依使用手冊回答問題 */
   helpAsk: (question: string) => postJson<{ answer: string; model: string }>('/api/help/ask', { question }),
@@ -251,11 +303,16 @@ export const api = {
     learnLang: string
     systemLang: string
     notes?: string
+    material?: string
+    multipleAnswers?: boolean
     tags?: string[]
   }) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/questions', body),
 
   /** 作答後的 AI 解析（Mode B／C）：回傳 Markdown，不寫入 */
   aiExplain: (body: ExplainRequest) => postJson<{ ok: true; explanation: string; reply: string }>('/api/ai/explain', body),
+
+  /** 和人練的情境（Mode B／C）：只回傳情境，不寫入 */
+  aiScenes: (body: SceneRequest) => postJson<{ ok: true; scenes: Scene[]; reply: string }>('/api/ai/scenes', body),
 
   /** 延伸練習（Mode B／C）：只回傳題目，作答後勾選要存的再走 importContent */
   aiSimilar: (body: SimilarRequest) => postJson<{ ok: true; file: ExchangeFile; reply: string }>('/api/ai/similar', body),

@@ -10,12 +10,12 @@ Noema 是在本機執行的 TypeScript 全端 App：React 前端 + Hono 本機�
      │  只透過 src/api.ts
      ▼
 本機伺服器（server/，預設 127.0.0.1:5174）
-  路由（server/app.ts）
+  路由（server/app.ts；AI 的在 server/aiRoutes.ts）
      ├── shared/exchange.ts   驗證、合併、參照檢查、篩選（唯一的批次寫入流程）
      ├── shared/graph.ts      從知識圖譜推導局部視圖（同義、反義、多義、細分）
      ├── shared/srs.ts        FSRS 排程（純函式；公式在 shared/fsrs.ts）
      ├── server/vault.ts      讀寫 Vault 檔案（唯一碰檔案的地方）
-     └── AI Provider（待實作） Mode B / C 經由伺服器呼叫，API Key 留在 .env.local
+     └── server/ai.ts         Mode B / C 呼叫模型，API Key 留在 .env.local
      ▼
 Vault 資料夾（預設 ./vault，可指向獨立 Git repo）
 ```

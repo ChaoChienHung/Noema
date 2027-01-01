@@ -1,5 +1,5 @@
 import { useEffect, useId, useRef, useState } from 'react'
-import { blankSpellingHint, checkExercise, fillBlanks, isSentencePrompt, responseText, type Exercise, type Response } from '../../shared/exercise.ts'
+import { blankSpellingHint, checkExercise, isSentencePrompt, responseText, solutionText, type Exercise, type Response } from '../../shared/exercise.ts'
 import { canSpeak, speak } from '../speech.ts'
 import { ChoiceOptions } from './ChoiceOptions.tsx'
 import { ChunkBuilder } from './ChunkBuilder.tsx'
@@ -125,10 +125,9 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note, 
 
   const audio = exercise.kind === 'choice' ? exercise.audio : undefined
   let body: React.ReactNode
-  let correctAnswer: string
+  const correctAnswer = solutionText(exercise)
   if (exercise.kind === 'choice' || exercise.kind === 'multi') {
     const isMulti = exercise.kind === 'multi'
-    correctAnswer = isMulti ? exercise.answers.join('、') : exercise.answer
     needsCheck = isMulti
     const content = (
       <>
@@ -170,7 +169,6 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note, 
       content
     )
   } else if (exercise.kind === 'blank') {
-    correctAnswer = fillBlanks(exercise.segments, exercise.blanks)
     needsCheck = true
     body = (
       <form
@@ -211,7 +209,6 @@ export function ExerciseCard({ exercise, onAnswered, onNext, busy, coach, note, 
       </form>
     )
   } else {
-    correctAnswer = exercise.accepted[0]
     needsCheck = true
     body = (
       <form

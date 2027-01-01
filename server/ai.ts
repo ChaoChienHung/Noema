@@ -9,6 +9,12 @@ export interface AiConfig {
   apiKey?: string
 }
 
+/** 端點在這台電腦上就是本機 LLM，不是就是雲端 API；兩者用同一個 client，只差 baseUrl */
+export function aiTrack(config: AiConfig): 'local' | 'api' {
+  const host = URL.canParse(config.baseUrl) ? new URL(config.baseUrl).hostname : ''
+  return host === 'localhost' || host === '[::1]' || host.startsWith('127.') ? 'local' : 'api'
+}
+
 export type FetchLike = (url: string, init: RequestInit) => Promise<Response>
 
 /** NOEMA_AI_BASE_URL 與 NOEMA_AI_MODEL 都有才算設定好；本地 LLM 可以不給 API Key。 */

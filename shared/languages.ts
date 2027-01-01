@@ -7,14 +7,18 @@ export interface LanguageDef {
   name: string
   /** 瀏覽器語音合成（Web Speech API）用的語言代碼 */
   speech: string
+  /** 詞由一個個字母組成、夠長，可以出填字遊戲（中文與韓文的詞大多只有兩三個字，格子太少） */
+  crossword?: boolean
 }
 
 export const LANGUAGES: readonly LanguageDef[] = [
   { code: 'zh-Hant', name: '中文（繁體）', speech: 'zh-TW' },
-  { code: 'en', name: 'English', speech: 'en-US' },
-  { code: 'id', name: 'Bahasa Indonesia', speech: 'id-ID' },
+  { code: 'en', name: 'English', speech: 'en-US', crossword: true },
+  { code: 'id', name: 'Bahasa Indonesia', speech: 'id-ID', crossword: true },
   { code: 'ko', name: '한국어', speech: 'ko-KR' },
 ]
+
+export const CROSSWORD_LANGUAGES: readonly string[] = LANGUAGES.filter((l) => l.crossword).map((l) => l.code)
 
 export const LANGUAGE_CODES: readonly string[] = LANGUAGES.map((l) => l.code)
 

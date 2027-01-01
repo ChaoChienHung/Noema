@@ -50,6 +50,7 @@ noema/
 │   ├── modules/               # 各學習模組的畫面（篇章、複習、字卡、卡庫、內容包、匯入/匯出…）
 │   ├── components/            # 共用元件
 │   └── styles/                # design tokens 與樣式
+├── android/                   # 手機 App 的外殼（Capacitor）；畫面由 `npm run build:app` 產生
 ├── server/                    # 本機 API 伺服器（Hono）與 Vault 檔案存取
 ├── shared/                    # 前後端共用：schema、交換格式、SRS、語言註冊表
 ├── content/                   # 內容包：library/ 是字庫，packs/ 是內建包名單，stories/ 是故事，languages/<lang>/ 是各語言的課程
@@ -84,6 +85,7 @@ npm run dev:lan   # 同上，但 Vite 對區網開放，手機用印出的 Netwo
 npm test          # 完整測試
 npm run lint      # oxlint + 型別檢查
 npm run build     # 產生 dist/
+npm run build:app # 建置手機 App 的畫面並放進 android/（做成安裝檔另外需要 JDK 21 與 Android SDK）
 npm start         # 用本機伺服器提供 dist/ 與 API（:5174）
 ```
 

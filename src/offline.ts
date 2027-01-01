@@ -7,26 +7,30 @@ import { reviewKey } from '../shared/exchange.ts'
 import { isDeepStrictEqual } from '../shared/equal.ts'
 import { ContentGraph } from '../shared/graph.ts'
 import { emptyContent, SYNC_VERSION, VAULT_VERSION, type ContentData, type ReviewLogEntry, type ReviewState } from '../shared/model.ts'
-import { buildBatch, mergeWords, remapOp, selfContained, withPendingReviews, type OfflineOp } from '../shared/offlineSync.ts'
+import { buildBatch, localOnly, mergeWords, remapOp, selfContained, withPendingReviews, type OfflineOp } from '../shared/offlineSync.ts'
 import { startState, toDateString, type Grade } from '../shared/srs.ts'
+import { IN_APP } from './appMode.ts'
 import { syncApi, type OfflineClient, type VaultSnapshot } from './api.ts'
 
 const FLAG = 'noema.offline'
 const DB_NAME = 'noema-offline'
 const CACHE_PREFIX = 'noema-'
+/** 手機 App 還沒和電腦同步過：內容是自己匯入的 */
+const LOCAL = 'local'
 /** 連續複習時先累積，停下來才送 */
 const IDLE_MS = 8_000
 /** 超過這麼久還沒同步完才顯示進度；平常一兩秒就好，不用每次閃一下 */
 const SLOW_MS = 1_500
 
-type Rest = Omit<VaultSnapshot, 'content'> & { log: ReviewLogEntry[]; syncedAt: string }
+/** syncedAt：App 還沒和電腦同步過時沒有 */
+type Rest = Omit<VaultSnapshot, 'content'> & { log: ReviewLogEntry[]; syncedAt?: string }
 type StoredContent = { hash: string; format: number; content: ContentData }
 type StoredOp = { seq: number; op: OfflineOp }
 
 export const SYNC_STAGES = ['send', 'download', 'save'] as const
 export type SyncStage = (typeof SYNC_STAGES)[number]
 
-export type OfflineProblem = 'unreachable' | 'rejected' | 'version'
+export type OfflineProblem = 'unreachable' | 'rejected' | 'version' | 'blocked'
 export interface OfflineStatus {
   enabled: boolean
   syncing: boolean
@@ -40,6 +44,8 @@ export interface OfflineStatus {
   /** 電腦拒絕這一批的原因 */
   message?: string
   issues?: ValidationIssue[]
+  /** 第一次同步時，只在手機、送不過去的內容有幾筆（problem 是 blocked 時） */
+  blocked?: number
   /** 瀏覽器答應不自動清掉資料 */
   persisted?: boolean
 }
@@ -75,9 +81,9 @@ class Offline implements OfflineClient {
   onFresh?: () => void
 
   constructor() {
-    let enabled = false
+    let enabled = IN_APP
     try {
-      enabled = offlineSupported() && localStorage.getItem(FLAG) === '1'
+      enabled ||= offlineSupported() && localStorage.getItem(FLAG) === '1'
     } catch {
       // 沒有 localStorage：當成沒打開
     }
@@ -125,9 +131,15 @@ class Offline implements OfflineClient {
       navigator.storage?.persisted?.().catch(() => false),
     ])
     // 內容格式換版後不用舊快照，等下次同步；待同步的紀錄照樣保留。只是多了一種內容（例：文法點）時補空的就好
-    const usable = stored?.format === VAULT_VERSION
+    // App 自己匯入、還沒同步過的內容沒有別處可以下載，一律留著
+    const usable = !!stored && (stored.format === VAULT_VERSION || stored.hash === LOCAL)
     if (!usable || stored.hash !== this.stored?.hash) this.stored = usable ? { ...stored, content: { ...emptyContent(), ...stored.content } } : undefined
     this.rest = rest
+    if (IN_APP && !rest && !this.stored) {
+      // 新安裝的 App：從空的卡庫開始，不需要電腦
+      this.stored = { hash: LOCAL, format: VAULT_VERSION, content: emptyContent() }
+      this.rest = { vaultPath: '', quarantine: [], reviews: [], progress: [], practiceSessions: [], answers: [], log: [] }
+    }
     this.ops = ops.map((op, i) => ({ seq: Number(seqs[i]), op }))
     this.set({ pending: this.pendingCount(), syncedAt: rest?.syncedAt, persisted })
   }
@@ -191,6 +203,14 @@ class Offline implements OfflineClient {
     await this.append([{ kind: 'review', states, log: { date: toDateString(new Date(at)), ...item, grade, firstReview } }])
   }
 
+  /** 開始複習還沒有進度的項目；回傳實際開始的 */
+  async start(items: readonly Pick<ReviewState, 'itemType' | 'itemId'>[]): Promise<ReviewState[]> {
+    const known = new Set((await this.snapshot())?.progress.map(reviewKey))
+    const started = items.filter((i) => !known.has(reviewKey(i))).map(({ itemType, itemId }) => startState({ itemType, itemId }))
+    if (started.length) await this.append([{ kind: 'review', states: started.map((after) => ({ before: null, after })) }])
+    return started
+  }
+
   /** 離線新增單字；startSenseId 是要直接開始複習的意思 */
   async addWord(file: ContentData, startSenseId?: string): Promise<void> {
     const snapshot = await this.snapshot()
@@ -243,13 +263,14 @@ class Offline implements OfflineClient {
       return false
     }
     // 連得到電腦時順便看有沒有新版程式
-    void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined)
+    if (!IN_APP) void navigator.serviceWorker.getRegistration().then((r) => r?.update()).catch(() => undefined)
     if (hello.version !== SYNC_VERSION) {
       this.set({ problem: 'version' })
       return false
     }
     // 別的分頁可能也加了紀錄或剛同步完，以存下來的為準
     await this.read(db)
+    if (this.stored?.hash === LOCAL && !(await this.join(db))) return false
     let batch = await result(db.transaction('kv').objectStore('kv').get('batch') as IDBRequest<{ id: string; last: number } | undefined>)
     if (!batch && this.ops.length) {
       batch = { id: crypto.randomUUID(), last: this.ops.at(-1)!.seq }
@@ -298,6 +319,47 @@ class Offline implements OfflineClient {
     this.onFresh?.()
     if (this.ops.length) this.later()
     return true
+  }
+
+  /** 還沒和電腦同步過（只有 App 會這樣） */
+  get local() {
+    return IN_APP && !this.rest?.syncedAt
+  }
+
+  /** 第一次和電腦同步：把只有手機才有的單字與進度排進待同步的紀錄，之後才換成電腦的快照 */
+  private async join(db: IDBDatabase): Promise<boolean> {
+    const answer = await syncApi.push(undefined, undefined)
+    if (answer?.status !== 200 || !answer.reply.content) {
+      this.set(answer ? { problem: answer.status === 409 ? 'version' : 'rejected', message: answer.error } : { problem: 'unreachable' })
+      return false
+    }
+    // 匯入之後又複習過的，待同步的紀錄裡已經有比較新的進度
+    const queued = new Set(this.ops.flatMap(({ op }) => (op.kind === 'review' ? op.states.map((s) => reviewKey(s.after)) : [])))
+    const progress = (this.rest?.progress ?? []).filter((s) => !queued.has(reviewKey(s)))
+    const { ops, blocked } = localOnly({ content: this.stored!.content, progress }, { ...answer.reply, content: answer.reply.content })
+    if (blocked) {
+      this.set({ problem: 'blocked', blocked })
+      return false
+    }
+    const tx = db.transaction(['kv', 'ops'], 'readwrite')
+    for (const op of ops) tx.objectStore('ops').add(op)
+    tx.objectStore('kv').put({ ...this.stored!, hash: '' } satisfies StoredContent, 'content')
+    await done(tx)
+    await this.read(db)
+    return true
+  }
+
+  /** App 還沒和電腦同步過時，直接換成匯入後的內容或進度 */
+  async saveLocal(patch: { content?: ContentData; progress?: ReviewState[] }): Promise<void> {
+    const db = await this.open()
+    const stored: StoredContent = { hash: LOCAL, format: VAULT_VERSION, content: patch.content ?? this.stored!.content }
+    const rest: Rest = { ...this.rest!, ...(patch.progress ? { progress: patch.progress } : {}) }
+    const tx = db.transaction('kv', 'readwrite')
+    tx.objectStore('kv').put(stored, 'content')
+    tx.objectStore('kv').put(rest, 'rest')
+    await done(tx)
+    this.merged = undefined
+    await this.read(db)
   }
 
   /** 打開離線：先存好程式與快照，兩個都成功才算打開 */

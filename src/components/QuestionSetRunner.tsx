@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { checkBlanks, checkExercise, fillBlanks, questionExercise, responseText, seededShuffle, type Exercise, type Response } from '../../shared/exercise.ts'
+import { checkBlanks, checkExercise, questionExercise, responseText, seededShuffle, solutionText, type Exercise, type Response } from '../../shared/exercise.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
@@ -176,19 +176,14 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
     if (busy || exercises.length === 0) return
     const results: GradedQuestion[] = exercises.map(({ question, exercise }) => {
       let response: Response
-      let correctAnswer: string
       if (exercise.kind === 'choice') {
         response = { kind: 'choice', value: choices[question.id] ?? '' }
-        correctAnswer = exercise.answer
       } else if (exercise.kind === 'multi') {
         response = { kind: 'multi', values: multis[question.id] ?? [] }
-        correctAnswer = exercise.answers.join('、')
       } else if (exercise.kind === 'blank') {
         response = { kind: 'blank', values: blanks[question.id] ?? [] }
-        correctAnswer = fillBlanks(exercise.segments, exercise.blanks)
       } else {
         response = { kind: 'write', value: writes[question.id] ?? '' }
-        correctAnswer = exercise.accepted[0] ?? ''
       }
       const linked = senseIdsOf(question).flatMap((senseId) => {
         const word = graph.word(senseId)
@@ -199,7 +194,7 @@ export function QuestionSetRunner({ set, graph, settings, title, ephemeral = fal
         exercise.kind === 'blank' && response.kind === 'blank' && exercise.blanks.length > 1
           ? blankSenseResults(linked, exercise.blanks, checkBlanks(exercise.blanks, response.values))
           : linked.map(({ senseId }) => ({ senseId, correct }))
-      return { question, exercise, correct, correctAnswer, userAnswer: responseText(exercise, response), senses }
+      return { question, exercise, correct, correctAnswer: solutionText(exercise), userAnswer: responseText(exercise, response), senses }
     })
     setGraded(results)
     setRecorded(false)

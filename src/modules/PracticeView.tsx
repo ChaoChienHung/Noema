@@ -11,17 +11,22 @@ import { api, ApiError } from '../api.ts'
 import { progressMap, senseKey } from '../cardStatus.ts'
 import { copyText } from '../clipboard.ts'
 import { AddWord } from '../components/AddWord.tsx'
+import { CharadesGame } from '../components/CharadesGame.tsx'
+import { CrosswordGame } from '../components/CrosswordGame.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
 import { Icon, type IconName } from '../components/Icon.tsx'
 import { LangPicker } from '../components/LangPicker.tsx'
 import { ModeCards } from '../components/ModeCards.tsx'
 import { OpenLlmButtons } from '../components/OpenLlmButtons.tsx'
+import { ScenePractice } from '../components/ScenePractice.tsx'
 import { Select } from '../components/Select.tsx'
 import { useMessages, useUiLang } from '../i18n.ts'
+import { contentLangs } from '../langs.ts'
+import type { SubmitReview } from '../reviewWrites.ts'
+import { isGame, STUDIO_PAGES, type GameMode, type StudioMode, type StudioPage } from '../studioPages.ts'
 import { senseGloss } from '../senseLabel.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 
-export type StudioMode = 'dialogue' | 'translation'
 type Track = 'bridge' | 'api' | 'local'
 
 const M = defineMessages({
@@ -30,6 +35,8 @@ const M = defineMessages({
     tracks: { bridge: '複製 Prompt', api: 'LLM API', local: 'Local LLM' } as Record<Track, string>,
     later: '之後開放',
     chooseMode: '選一種練習',
+    games: { people: '和人練', charades: '你演我猜', crossword: '填字遊戲' } as Record<GameMode, string>,
+    gameHints: { people: '兩個人、一個情境、各自的目標，面對面說。', charades: '隨機抽單字，一個人演、其他人猜，不影響複習。', crossword: '用例句和定義填出單字，先出到期的卡，可以當複習。' } as Record<GameMode, string>,
     howTo: '使用說明',
     steps: [
       '選一種練習，視需要填寫設定（皆為選填），按「複製 Prompt」。',
@@ -94,6 +101,8 @@ const M = defineMessages({
     tracks: { bridge: 'Copy prompt', api: 'LLM API', local: 'Local LLM' } as Record<Track, string>,
     later: 'Coming later',
     chooseMode: 'Choose a practice',
+    games: { people: 'With a partner', charades: 'Charades', crossword: 'Crossword' } as Record<GameMode, string>,
+    gameHints: { people: 'Two people, one situation, different goals. Talk it out face to face.', charades: 'Draw random words: one person acts, the others guess. Does not affect reviews.', crossword: 'Fill in words from example sentences and definitions. Due cards come first and count as reviews.' } as Record<GameMode, string>,
     howTo: 'Instructions',
     steps: [
       'Pick a practice, fill in any setup you need — every field is optional — and press "Copy prompt".',
@@ -153,11 +162,12 @@ const M = defineMessages({
     setup: 'Setup',
     feedback: 'Feedback',
   },
-  id: { track: 'Cara berlatih', tracks: { bridge: 'Salin prompt', api: 'API LLM', local: 'LLM lokal' }, later: 'Segera hadir', chooseMode: 'Pilih latihan', howTo: 'Petunjuk', steps: ['Pilih latihan, isi pengaturan opsional, lalu salin prompt.', 'Tempel ke LLM seperti ChatGPT, Claude, atau Gemini untuk bercakap atau menerjemahkan.', 'Ketik “end” setelah selesai, tempel JSON, lalu tinjau dan terapkan untuk memperbarui penguasaan.'], modes: { dialogue: 'Percakapan', translation: 'Terjemahan' }, modeHints: { dialogue: 'Pilih topik, situasi, dan kata untuk percakapan beberapa putaran.', translation: 'Pilih bahasa sumber dan tujuan, lalu terjemahkan satu kalimat setiap kali.' }, back: 'Pilih latihan lain', lang: 'Bahasa latihan', topic: 'Topik (opsional)', topicHint: 'Kosongkan untuk percakapan bebas', scenario: 'Situasi (opsional)', scenarioHint: 'Misalnya memesan di kafe yang sibuk', from: 'Dari', to: 'Ke', swap: 'Tukar bahasa', source: 'Teks sumber (opsional)', sourceHint: 'Tempel teks atau kosongkan agar LLM membuatnya', transTopic: 'Topik kalimat (opsional)', transTopicHint: 'Misalnya berita, perjalanan, email kerja', targets: 'Kata untuk latihan (penguasaan bicara terendah dahulu)', targetLabel: (form: string, speaking: number, reading: number) => `${form}  bicara ${speaking} · baca ${reading}`, extra: 'Kata lain untuk latihan (pisahkan dengan koma atau baris baru)', copy: 'Salin prompt', copied: 'Disalin', noClipboard: 'Papan klip tidak tersedia. Coba lagi nanti.', paste: 'Tempel JSON terakhir dari LLM', pasteHint: '```json\n{ "summary": …, "corrections": […], "words": […] }\n```', parse: 'Baca dan tinjau', parseError: (msg: string) => `Tidak dapat membaca jawaban: ${msg}`, skipped: (n: number) => `${n} kata berformat salah dilewati.`, summary: 'Ringkasan', level: 'Perkiraan tingkat (CEFR)', corrections: 'Koreksi', words: 'Perubahan penguasaan', skills: { reading: 'Membaca', speaking: 'Berbicara' }, verdicts: { mastered: 'Dikuasai', shaky: 'Belum mantap', misused: 'Salah digunakan', unknown: 'Tidak tahu' }, effect: (skill: PracticeSkill, verdict: Verdict) => skill === 'reading' ? { mastered: 'Baca: ingat', shaky: 'Baca: sulit', misused: 'Baca: ulangi', unknown: 'Baca: ulangi' }[verdict] : { mastered: 'Bicara +1', shaky: 'Bicara tetap', misused: 'Bicara −1', unknown: 'Bicara ke 0' }[verdict], notInLibrary: 'Tidak ada di koleksi', sense: 'Makna yang cocok', newWords: 'Kata yang belum ada di koleksi', addCards: (n: number) => `Tambah ${n} kata dengan AI`, apply: 'Terapkan dan simpan sesi', applying: 'Menerapkan…', applied: (n: number) => `Penguasaan ${n} kartu diperbarui dan sesi disimpan.`, nothing: 'Tidak ada perubahan yang dipilih.', history: (n: number) => `Riwayat latihan (${n})`, none: 'Belum ada sesi latihan.', delete: 'Hapus', setup: 'Pengaturan', feedback: 'Umpan balik' },
-  ko: { track: '연습 방식', tracks: { bridge: '프롬프트 복사', api: 'LLM API', local: '로컬 LLM' }, later: '준비 중', chooseMode: '연습 선택', howTo: '사용 방법', steps: ['연습을 선택하고 필요한 설정을 입력한 뒤 프롬프트를 복사하세요.', 'ChatGPT, Claude, Gemini 등의 LLM에 붙여 넣고 대화하거나 번역하세요.', '끝나면 “end”를 입력하고 받은 JSON을 붙여 넣어 확인 및 적용하세요.'], modes: { dialogue: '대화 연습', translation: '번역 연습' }, modeHints: { dialogue: '주제, 상황과 연습할 단어를 정해 여러 차례 대화합니다.', translation: '원문과 번역 언어를 선택해 한 문장씩 번역합니다.' }, back: '다른 연습 선택', lang: '연습 언어', topic: '주제 (선택)', topicHint: '비워 두면 자유 대화', scenario: '상황 (선택)', scenarioHint: '예: 바쁜 카페에서 주문하기', from: '원문 언어', to: '번역 언어', swap: '언어 바꾸기', source: '원문 (선택)', sourceHint: '원문을 붙여 넣거나 비워 두어 LLM이 생성하게 하세요', transTopic: '문장 주제 (선택)', transTopicHint: '예: 뉴스, 여행, 업무 이메일', targets: '연습할 단어 (말하기 숙련도가 낮은 순)', targetLabel: (form: string, speaking: number, reading: number) => `${form}  말하기 ${speaking} · 읽기 ${reading}`, extra: '추가 단어 (쉼표 또는 줄바꿈으로 구분)', copy: '프롬프트 복사', copied: '복사됨', noClipboard: '클립보드에 접근할 수 없습니다. 나중에 다시 시도하세요.', paste: 'LLM의 마지막 JSON 붙여넣기', pasteHint: '```json\n{ "summary": …, "corrections": […], "words": […] }\n```', parse: '분석 및 미리보기', parseError: (msg: string) => `응답을 읽을 수 없습니다: ${msg}`, skipped: (n: number) => `형식이 잘못된 단어 ${n}개를 건너뛰었습니다.`, summary: '전체 평가', level: '예상 수준 (CEFR)', corrections: '수정 사항', words: '숙련도 변화', skills: { reading: '읽기', speaking: '말하기' }, verdicts: { mastered: '숙달', shaky: '불안정', misused: '잘못 사용', unknown: '모름' }, effect: (skill: PracticeSkill, verdict: Verdict) => skill === 'reading' ? { mastered: '읽기: 기억', shaky: '읽기: 어려움', misused: '읽기: 다시', unknown: '읽기: 다시' }[verdict] : { mastered: '말하기 +1', shaky: '말하기 유지', misused: '말하기 −1', unknown: '말하기 0' }[verdict], notInLibrary: '보관함에 없음', sense: '일치하는 뜻', newWords: '보관함에 없는 단어', addCards: (n: number) => `AI로 단어 ${n}개 추가`, apply: '적용하고 기록 저장', applying: '적용 중…', applied: (n: number) => `카드 ${n}장의 숙련도를 갱신하고 기록을 저장했습니다.`, nothing: '선택한 변경 사항이 없습니다.', history: (n: number) => `연습 기록 (${n})`, none: '아직 연습 기록이 없습니다.', delete: '삭제', setup: '설정', feedback: '피드백' },
+  id: { track: 'Cara berlatih', tracks: { bridge: 'Salin prompt', api: 'API LLM', local: 'LLM lokal' }, later: 'Segera hadir', chooseMode: 'Pilih latihan', games: { people: 'Bersama teman', charades: 'Tebak gaya', crossword: 'Teka-teki silang' }, gameHints: { people: 'Dua orang, satu situasi, tujuan berbeda. Berbicara langsung.', charades: 'Kata acak: satu orang memperagakan, yang lain menebak. Tidak memengaruhi ulasan.', crossword: 'Isi kata dari contoh kalimat dan definisi. Kartu jatuh tempo lebih dulu dan dihitung sebagai ulasan.' }, howTo: 'Petunjuk', steps: ['Pilih latihan, isi pengaturan opsional, lalu salin prompt.', 'Tempel ke LLM seperti ChatGPT, Claude, atau Gemini untuk bercakap atau menerjemahkan.', 'Ketik “end” setelah selesai, tempel JSON, lalu tinjau dan terapkan untuk memperbarui penguasaan.'], modes: { dialogue: 'Percakapan', translation: 'Terjemahan' }, modeHints: { dialogue: 'Pilih topik, situasi, dan kata untuk percakapan beberapa putaran.', translation: 'Pilih bahasa sumber dan tujuan, lalu terjemahkan satu kalimat setiap kali.' }, back: 'Pilih latihan lain', lang: 'Bahasa latihan', topic: 'Topik (opsional)', topicHint: 'Kosongkan untuk percakapan bebas', scenario: 'Situasi (opsional)', scenarioHint: 'Misalnya memesan di kafe yang sibuk', from: 'Dari', to: 'Ke', swap: 'Tukar bahasa', source: 'Teks sumber (opsional)', sourceHint: 'Tempel teks atau kosongkan agar LLM membuatnya', transTopic: 'Topik kalimat (opsional)', transTopicHint: 'Misalnya berita, perjalanan, email kerja', targets: 'Kata untuk latihan (penguasaan bicara terendah dahulu)', targetLabel: (form: string, speaking: number, reading: number) => `${form}  bicara ${speaking} · baca ${reading}`, extra: 'Kata lain untuk latihan (pisahkan dengan koma atau baris baru)', copy: 'Salin prompt', copied: 'Disalin', noClipboard: 'Papan klip tidak tersedia. Coba lagi nanti.', paste: 'Tempel JSON terakhir dari LLM', pasteHint: '```json\n{ "summary": …, "corrections": […], "words": […] }\n```', parse: 'Baca dan tinjau', parseError: (msg: string) => `Tidak dapat membaca jawaban: ${msg}`, skipped: (n: number) => `${n} kata berformat salah dilewati.`, summary: 'Ringkasan', level: 'Perkiraan tingkat (CEFR)', corrections: 'Koreksi', words: 'Perubahan penguasaan', skills: { reading: 'Membaca', speaking: 'Berbicara' }, verdicts: { mastered: 'Dikuasai', shaky: 'Belum mantap', misused: 'Salah digunakan', unknown: 'Tidak tahu' }, effect: (skill: PracticeSkill, verdict: Verdict) => skill === 'reading' ? { mastered: 'Baca: ingat', shaky: 'Baca: sulit', misused: 'Baca: ulangi', unknown: 'Baca: ulangi' }[verdict] : { mastered: 'Bicara +1', shaky: 'Bicara tetap', misused: 'Bicara −1', unknown: 'Bicara ke 0' }[verdict], notInLibrary: 'Tidak ada di koleksi', sense: 'Makna yang cocok', newWords: 'Kata yang belum ada di koleksi', addCards: (n: number) => `Tambah ${n} kata dengan AI`, apply: 'Terapkan dan simpan sesi', applying: 'Menerapkan…', applied: (n: number) => `Penguasaan ${n} kartu diperbarui dan sesi disimpan.`, nothing: 'Tidak ada perubahan yang dipilih.', history: (n: number) => `Riwayat latihan (${n})`, none: 'Belum ada sesi latihan.', delete: 'Hapus', setup: 'Pengaturan', feedback: 'Umpan balik' },
+  ko: { track: '연습 방식', tracks: { bridge: '프롬프트 복사', api: 'LLM API', local: '로컬 LLM' }, later: '준비 중', chooseMode: '연습 선택', games: { people: '함께 연습', charades: '몸으로 말해요', crossword: '십자말풀이' }, gameHints: { people: '두 사람이 한 상황에서 서로 다른 목표로 대화합니다.', charades: '무작위 단어를 한 사람이 표현하고 다른 사람이 맞힙니다. 복습에 영향을 주지 않습니다.', crossword: '예문과 정의를 보고 단어를 채웁니다. 복습할 카드가 먼저 나오고 복습으로 기록됩니다.' }, howTo: '사용 방법', steps: ['연습을 선택하고 필요한 설정을 입력한 뒤 프롬프트를 복사하세요.', 'ChatGPT, Claude, Gemini 등의 LLM에 붙여 넣고 대화하거나 번역하세요.', '끝나면 “end”를 입력하고 받은 JSON을 붙여 넣어 확인 및 적용하세요.'], modes: { dialogue: '대화 연습', translation: '번역 연습' }, modeHints: { dialogue: '주제, 상황과 연습할 단어를 정해 여러 차례 대화합니다.', translation: '원문과 번역 언어를 선택해 한 문장씩 번역합니다.' }, back: '다른 연습 선택', lang: '연습 언어', topic: '주제 (선택)', topicHint: '비워 두면 자유 대화', scenario: '상황 (선택)', scenarioHint: '예: 바쁜 카페에서 주문하기', from: '원문 언어', to: '번역 언어', swap: '언어 바꾸기', source: '원문 (선택)', sourceHint: '원문을 붙여 넣거나 비워 두어 LLM이 생성하게 하세요', transTopic: '문장 주제 (선택)', transTopicHint: '예: 뉴스, 여행, 업무 이메일', targets: '연습할 단어 (말하기 숙련도가 낮은 순)', targetLabel: (form: string, speaking: number, reading: number) => `${form}  말하기 ${speaking} · 읽기 ${reading}`, extra: '추가 단어 (쉼표 또는 줄바꿈으로 구분)', copy: '프롬프트 복사', copied: '복사됨', noClipboard: '클립보드에 접근할 수 없습니다. 나중에 다시 시도하세요.', paste: 'LLM의 마지막 JSON 붙여넣기', pasteHint: '```json\n{ "summary": …, "corrections": […], "words": […] }\n```', parse: '분석 및 미리보기', parseError: (msg: string) => `응답을 읽을 수 없습니다: ${msg}`, skipped: (n: number) => `형식이 잘못된 단어 ${n}개를 건너뛰었습니다.`, summary: '전체 평가', level: '예상 수준 (CEFR)', corrections: '수정 사항', words: '숙련도 변화', skills: { reading: '읽기', speaking: '말하기' }, verdicts: { mastered: '숙달', shaky: '불안정', misused: '잘못 사용', unknown: '모름' }, effect: (skill: PracticeSkill, verdict: Verdict) => skill === 'reading' ? { mastered: '읽기: 기억', shaky: '읽기: 어려움', misused: '읽기: 다시', unknown: '읽기: 다시' }[verdict] : { mastered: '말하기 +1', shaky: '말하기 유지', misused: '말하기 −1', unknown: '말하기 0' }[verdict], notInLibrary: '보관함에 없음', sense: '일치하는 뜻', newWords: '보관함에 없는 단어', addCards: (n: number) => `AI로 단어 ${n}개 추가`, apply: '적용하고 기록 저장', applying: '적용 중…', applied: (n: number) => `카드 ${n}장의 숙련도를 갱신하고 기록을 저장했습니다.`, nothing: '선택한 변경 사항이 없습니다.', history: (n: number) => `연습 기록 (${n})`, none: '아직 연습 기록이 없습니다.', delete: '삭제', setup: '설정', feedback: '피드백' },
 })
 
-const MODE_ICONS: Record<StudioMode, IconName> = { dialogue: 'chat', translation: 'exchange' }
+const MODE_ICONS: Record<StudioPage, IconName> = { dialogue: 'chat', translation: 'exchange', people: 'people', charades: 'mask', crossword: 'crossword' }
+const MODE_TONES = { dialogue: 'accent', translation: 'blue', people: 'green', charades: 'gold', crossword: 'violet' } as const
 
 interface Props {
   graph: ContentGraph
@@ -168,15 +178,17 @@ interface Props {
   onChange: () => Promise<void>
   onOpenWord: (lexemeId: string) => void
   /** 選了哪個模式；沒選時只顯示模式卡 */
-  mode: StudioMode | undefined
-  onMode: (mode: StudioMode | undefined) => void
+  mode: StudioPage | undefined
+  onMode: (mode: StudioPage | undefined) => void
+  /** 填字遊戲答完到期的卡時記一次複習 */
+  submitReview: SubmitReview
 }
 
 /**
- * 實戰練習：先選練習方式（三軌，目前只開複製 Prompt），再選對話或翻譯。
+ * 實戰練習：和 AI 練對話、翻譯（三軌，目前只開複製 Prompt），或和人練、你演我猜、填字（不用 AI）。
  * Prompt 一開始就講好設定與結束時的回饋格式；貼回的回饋更新讀、說的熟練度（shared/practiceFeedback.ts）。
  */
-export function PracticeView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenWord, mode, onMode }: Props) {
+export function PracticeView({ graph, progress, practiceSessions, settings, updateSettings, onChange, onOpenWord, mode, onMode, submitReview }: Props) {
   const m = useMessages(M)
   const phone = usePhone()
 
@@ -194,10 +206,29 @@ export function PracticeView({ graph, progress, practiceSessions, settings, upda
     return (
       <ModeCards
         label={m.chooseMode}
-        cards={(['dialogue', 'translation'] as const).map((k) => ({ id: k, title: m.modes[k], hint: m.modeHints[k], icon: MODE_ICONS[k], tone: k === 'translation' ? 'blue' : 'accent' }))}
+        cards={STUDIO_PAGES.map((k) => ({ id: k, title: isGame(k) ? m.games[k] : m.modes[k], hint: isGame(k) ? m.gameHints[k] : m.modeHints[k], icon: MODE_ICONS[k], tone: MODE_TONES[k] }))}
         onPick={onMode}
       />
     )
+
+  if (isGame(mode)) {
+    const game = { graph, progress, settings, updateSettings, langs: contentLangs(graph.content) }
+    return (
+      <section className="practice-studio">
+        <div className="row spread">
+          <h2>
+            <Icon name={MODE_ICONS[mode]} size={18} /> {m.games[mode]}
+          </h2>
+          <button type="button" className="link small" onClick={() => onMode(undefined)}>
+            <Icon name="back" size={14} /> {m.back}
+          </button>
+        </div>
+        {mode === 'people' && <ScenePractice {...game} />}
+        {mode === 'charades' && <CharadesGame {...game} />}
+        {mode === 'crossword' && <CrosswordGame {...game} submitReview={submitReview} />}
+      </section>
+    )
+  }
 
   const history = sessions.filter((s) => s.mode === mode)
   return (

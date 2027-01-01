@@ -24,11 +24,20 @@ function serviceWorker(): Plugin {
   }
 }
 
+/** 手機 App 的頁面只能載入自己的檔案、不能連到外面；同步走原生 HTTP，不受影響。Capacitor 在舊的 WebView 會用行內程式啟動，所以保留 unsafe-inline */
+const APP_CSP = "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'"
+const appCsp: Plugin = {
+  name: 'noema-app-csp',
+  transformIndexHtml: () => [{ tag: 'meta', attrs: { 'http-equiv': 'Content-Security-Policy', content: APP_CSP }, injectTo: 'head-prepend' }],
+}
+
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), 'NOEMA_')
   const serverPort = Number(env.NOEMA_PORT ?? 5174)
   return {
-    plugins: [react(), serviceWorker()],
+    // 手機 App 的檔案包在安裝檔裡，不需要 service worker
+    plugins: [react(), ...(mode === 'app' ? [appCsp] : [serviceWorker()])],
+    build: { outDir: mode === 'app' ? 'dist-app' : 'dist' },
     server: {
       // 只多放行 NOEMA_ALLOWED_HOSTS 明確列出的主機，和 API 守門同一份
       allowedHosts: allowedHostsFromEnv(env),

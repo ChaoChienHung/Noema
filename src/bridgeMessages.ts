@@ -1,6 +1,6 @@
 import { defineMessages } from '../shared/i18n.ts'
 
-/** Prompt Bridge 面板共用的文字（AI 新增單字、AI 填寫、用法補充、出題）：步驟、複製、解析的提示 */
+/** AI 三軌面板（AiTaskPanel）共用的文字：軌道、步驟、複製、解析的提示 */
 export const BRIDGE = defineMessages({
   'zh-Hant': {
     working: '正在請 LLM 產生…',
@@ -9,7 +9,9 @@ export const BRIDGE = defineMessages({
     copied: '已複製 Prompt，貼到任何 LLM，再把回答貼到下面',
     noClipboard: '無法存取剪貼簿，請手動選取上面的文字複製',
     copyPrompt: '複製 Prompt',
-    noApi: 'LLM API 未設定，用「複製 Prompt」貼到任何 LLM。',
+    noApi: '還沒設定模型（.env.local 的 NOEMA_AI_BASE_URL、NOEMA_AI_MODEL），用「複製 Prompt」貼到任何 LLM。',
+    tracks: { api: '雲端 API', local: '本機 LLM' },
+    raw: 'LLM 的原始回答',
     step1: '1. 把 Prompt 貼到任何 LLM',
     copyAgain: '再複製一次',
     step2: '2. 把 LLM 的回答整段貼回來',
@@ -26,7 +28,9 @@ export const BRIDGE = defineMessages({
     copied: 'Prompt copied. Paste it into any LLM, then paste the reply below.',
     noClipboard: "Can't access the clipboard. Select the text above and copy it yourself.",
     copyPrompt: 'Copy prompt',
-    noApi: 'No LLM API is set up. Use “Copy prompt” with any LLM.',
+    noApi: 'No model is set up (NOEMA_AI_BASE_URL and NOEMA_AI_MODEL in .env.local). Use “Copy prompt” with any LLM.',
+    tracks: { api: 'Cloud API', local: 'Local LLM' },
+    raw: "LLM's raw reply",
     step1: '1. Paste the prompt into any LLM',
     copyAgain: 'Copy again',
     step2: "2. Paste the LLM's whole reply here",

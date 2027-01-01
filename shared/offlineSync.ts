@@ -2,9 +2,9 @@
  * 離線同步的合併規則（docs/specs/offline-sync-spec.md）。電腦套用一批紀錄與手機試算畫面共用同一套。
  */
 import { isDeepStrictEqual } from './equal.ts'
-import { checkReferences, mergeContent, parseExchangeFile, reviewKey, type MergeRemap, type ValidationIssue } from './exchange.ts'
+import { checkReferences, mergeContent, parseExchangeFile, reviewKey, toExchangeFile, type MergeRemap, type ValidationIssue } from './exchange.ts'
 import { ContentGraph } from './graph.ts'
-import { emptyContent, type ContentData, type ReviewLogEntry, type ReviewState, type SyncBatch } from './model.ts'
+import { emptyContent, ENTITY_KINDS, entityKey, type ContentData, type ReviewLogEntry, type ReviewState, type SyncBatch } from './model.ts'
 import { adoptPlaceholders } from './placeholders.ts'
 import { withAnswer, type AnswerSummary } from './senseReview.ts'
 import type { Grade } from './srs.ts'
@@ -189,4 +189,36 @@ export function selfContained(graph: ContentGraph, file: ContentData): ContentDa
     if (lexeme) lexemes.set(lexeme.id, lexeme)
   }
   return { ...file, lexemes: [...lexemes.values()], senses: [...senses.values()] }
+}
+
+/** 手機第一次和電腦同步時，只有手機才有的資料 */
+export interface LocalOnly {
+  /** 要先送過去的紀錄：單字與它們的進度 */
+  ops: OfflineOp[]
+  /** 不能用同步送過去的內容（題目、文法等）有幾筆 */
+  blocked: number
+}
+
+/** 手機還沒和電腦同步過時，可以自己匯入檔案；第一次同步前找出電腦沒有的，才不會被電腦的快照蓋掉 */
+export function localOnly(
+  mine: { content: ContentData; progress: readonly ReviewState[] },
+  theirs: { content: ContentData; progress: readonly ReviewState[] },
+): LocalOnly {
+  let blocked = 0
+  for (const kind of ENTITY_KINDS) {
+    if (kind === 'lexemes' || kind === 'senses' || kind === 'relations') continue
+    const known = new Set(theirs.content[kind].map((item) => entityKey(kind, item)))
+    blocked += mine.content[kind].filter((item) => !known.has(entityKey(kind, item))).length
+  }
+  const known = new Set(theirs.content.senses.map((s) => s.id))
+  const senses = mine.content.senses.filter((s) => !known.has(s.id))
+  const ids = new Set(senses.map((s) => s.id))
+  const relations = mine.content.relations.filter((r) => ids.has(r.from) || ids.has(r.to))
+  const ops: OfflineOp[] = senses.length
+    ? [{ kind: 'word', file: toExchangeFile(selfContained(new ContentGraph(mine.content), { ...emptyContent(), senses, relations })) }]
+    : []
+  const reviewedThere = new Set(theirs.progress.map(reviewKey))
+  const states = mine.progress.filter((s) => !reviewedThere.has(reviewKey(s))).map((after) => ({ before: null, after }))
+  if (states.length) ops.push({ kind: 'review', states })
+  return { ops, blocked }
 }

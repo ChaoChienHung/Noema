@@ -1,21 +1,19 @@
-import { useEffect, useMemo, useState } from 'react'
+import { useMemo, useState } from 'react'
 import { showToast } from '../toast.ts'
 import { CARD_BATCH_LIMIT, CARD_TOPIC_LIMIT, buildCardPrompt, matchForm, parseCardReply, type AiCard } from '../../shared/cardBridge.ts'
-import type { ValidationIssue } from '../../shared/exchange.ts'
 import type { ContentGraph } from '../../shared/graph.ts'
 import { LANGUAGES, languageName } from '../../shared/languages.ts'
-import { api, ApiError } from '../api.ts'
+import { parsedAs } from '../aiTracks.ts'
+import { api } from '../api.ts'
 import { batchIndexOf, buildBatchDraft, defaultChoice, planBatch, previewBatch, type BatchItem, type BatchLink, type LinkChoice } from '../cardBatch.ts'
 import { RELATION_LABELS, senseGloss, senseTitle } from '../senseLabel.ts'
 import type { Settings } from '../settings.ts'
 import { toExchangeFile } from '../wordDraft.ts'
+import { useAiTask } from '../useAiTask.ts'
+import { AiTaskPanel } from './AiTaskPanel.tsx'
 import { BatchCards } from './BatchCards.tsx'
-import { Icon } from './Icon.tsx'
-import { IssueList } from './IssueList.tsx'
 import { LangPicker } from './LangPicker.tsx'
-import { OpenLlmButtons } from './OpenLlmButtons.tsx'
 import { BRIDGE } from '../bridgeMessages.ts'
-import { copyText } from '../clipboard.ts'
 import { Select } from './Select.tsx'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
@@ -115,67 +113,26 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
   const [topic, setTopic] = useState(() => initialTopic ?? '')
   const [count, setCount] = useState(10)
   const [notes, setNotes] = useState('')
-  const [ai, setAi] = useState<{ available: boolean; model?: string }>()
-  const [prompt, setPrompt] = useState<string>()
-  const [reply, setReply] = useState('')
   const [items, setItems] = useState<BatchItem[]>([])
   const [startNow, setStartNow] = useState(false)
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string>()
-  const [issues, setIssues] = useState<ValidationIssue[]>([])
 
-  useEffect(() => {
-    if (!ai) api.aiStatus().then(setAi, () => setAi({ available: false }))
-  }, [ai])
-
-  const report = (text?: string, list: ValidationIssue[] = []) => {
-    setMessage(text)
-    setIssues(list)
-  }
   const ready = topic.trim().length > 0 && count >= 1 && count <= CARD_BATCH_LIMIT
   const request = { cardLang, systemLang, topic, count, notes }
 
-  const preview = (cards: AiCard[]) => {
+  function preview(cards: AiCard[]) {
     setItems(planBatch(graph, cards, cardLang))
-    report(m.preview(cards.length))
+    state.report(m.preview(cards.length))
   }
 
-  async function generateWithApi() {
-    setBusy(true)
-    report(b.working)
-    try {
-      const { cards } = await api.aiCards(request)
-      preview(cards)
-    } catch (err) {
-      report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function parseReply() {
-    const result = parseCardReply(reply, { cardLang })
-    if (!result.ok) return report(b.parseFailed, result.issues)
-    setReply('')
-    preview(result.cards)
-  }
-
-  async function parseAndAdd() {
-    const result = parseCardReply(reply, { cardLang })
-    if (!result.ok) return report(b.parseFailed, result.issues)
-    const built = planBatch(graph, result.cards, cardLang)
-    setReply('')
-    await saveItems(built)
-  }
-
-  /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
-  async function copyPrompt(text = prompt): Promise<boolean> {
-    if (!text) return false
-    setPrompt(text)
-    const ok = await copyText(text)
-    report(ok ? b.copied : b.noClipboard)
-    return ok
-  }
+  const state = useAiTask(
+    {
+      // 沒填主題也能複製：Prompt 會請 AI 先問；張數超出範圍時收到範圍內
+      prompt: () => buildCardPrompt({ ...request, count: Math.min(Math.max(Math.round(count) || 10, 1), CARD_BATCH_LIMIT) }, uiLang),
+      parse: (reply) => parsedAs(parseCardReply(reply, { cardLang }), (x) => x.cards),
+      ask: async () => (await api.aiCards(request)).cards,
+    },
+    { onResult: preview },
+  )
 
   const updateItem = (i: number, patch: Partial<BatchItem>) => setItems((list) => list.map((item, j) => (j === i ? { ...item, ...patch } : item)))
   const updateLink = (i: number, li: number, patch: Partial<BatchLink>) =>
@@ -198,24 +155,23 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
   async function saveItems(list: BatchItem[]) {
     const count = list.filter((item) => item.accepted).length
     if (!count) return
-    setBusy(true)
+    state.setBusy(true)
     try {
       const { draft, senseIds, placeholders, unsure, skipped } = buildBatchDraft(graph, list, cardLang, systemLang)
       await api.importContent(toExchangeFile(draft))
       if (startNow) for (const id of senseIds) if (id) await api.setArchived({ itemType: 'sense', itemId: id }, false)
       // 新增完清空主題、補充要求與貼回的回覆，結果用固定在畫面底部的通知告知（不在面板底下一行，容易漏看）
       setItems([])
-      setPrompt(undefined)
+      state.clear()
       setTopic('')
       setNotes('')
-      setReply('')
-      report(undefined)
+      state.report()
       showToast(m.added(count, startNow, placeholders, unsure, skipped))
       await onChange()
     } catch (err) {
-      report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
+      state.fail(err)
     } finally {
-      setBusy(false)
+      state.setBusy(false)
     }
   }
 
@@ -291,7 +247,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
           value={cardLang}
           onChange={(lang) => {
             setItems([])
-            setPrompt(undefined)
+            state.clear()
             onCardLang(lang)
           }}
         />
@@ -316,52 +272,19 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
         <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
       </label>
 
-      <div className="ai-actions">
-        <button className="primary llm-direct" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
-          <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
-          {busy ? b.busy : m.useApi}
-        </button>
-        {/* 沒填主題也能複製：Prompt 會請 AI 先問；張數超出範圍時收到範圍內 */}
-        <button onClick={() => void copyPrompt(buildCardPrompt({ ...request, count: Math.min(Math.max(Math.round(count) || 10, 1), CARD_BATCH_LIMIT) }, uiLang))}>
-          <Icon name="copy" size={15} /> {b.copyPrompt}
-        </button>
-        {ai && !ai.available && <p className="muted small llm-direct">{b.noApi}</p>}
+      <AiTaskPanel
+        state={state}
+        modelLabel={m.useApi}
+        modelDisabled={!ready}
+        promptLabel={m.promptLabel}
+        replySample={'```json\n{"cards": [...]}\n```'}
+        actions={[
+          { label: b.parse, onClick: () => state.parse() },
+          { label: b.parseAndAdd, onClick: () => state.parse((cards) => void saveItems(planBatch(graph, cards, cardLang))), primary: true },
+        ]}
+      >
         <p className="muted small">{m.private}</p>
-      </div>
-
-      {prompt && (
-        <div className="bridge">
-          <div className="field">
-            <span className="field-label">
-              {b.step1}
-              <button className="link small" onClick={() => void copyPrompt()}>
-                {b.copyAgain}
-              </button>
-              <OpenLlmButtons onCopy={() => copyPrompt()} />
-            </span>
-            <textarea readOnly rows={6} value={prompt} aria-label={m.promptLabel} onFocus={(e) => e.currentTarget.select()} />
-          </div>
-          <div className="field">
-            <span className="field-label">{b.step2}</span>
-            <textarea rows={6} value={reply} aria-label={b.reply} placeholder={'```json\n{"cards": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
-          </div>
-          <div className="bridge-actions">
-            <button type="button" className="ghost-button" disabled={busy || !reply.trim()} onClick={parseReply}>
-              {b.parse}
-            </button>
-            <button type="button" className="primary" disabled={busy || !reply.trim()} onClick={() => void parseAndAdd()}>
-              {b.parseAndAdd}
-            </button>
-          </div>
-        </div>
-      )}
-
-      {message && (
-        <p className="muted small" role="status">
-          {message}
-        </p>
-      )}
-      <IssueList issues={issues} />
+      </AiTaskPanel>
 
       {batch && (
         <div className="ai-batch-preview">
@@ -374,7 +297,7 @@ export function AiAddCards({ graph, settings, onCardLang, onChange, initialTopic
             <button type="button" className="ghost-button" onClick={() => setItems([])}>
               {m.discard}
             </button>
-            <button className="primary" disabled={busy || !accepted} onClick={() => void save()}>
+            <button className="primary" disabled={state.busy || !accepted} onClick={() => void save()}>
               {m.save(accepted)}
             </button>
           </div>

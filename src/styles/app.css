@@ -170,6 +170,7 @@ button.link:hover:not(:disabled) {
   background: var(--accent-soft);
 }
 
+input[type='url'],
 input[type='search'],
 textarea {
   padding: var(--space-2) var(--space-3);
@@ -4851,6 +4852,311 @@ button.bookmark:hover {
   color: var(--text-secondary);
   font-size: 0.85rem;
   line-height: 1.6;
+}
+
+/* ───── 實戰的遊戲：和人練、你演我猜、填字 ───── */
+.game-setup,
+.game-result,
+.scene-practice,
+.scene-card,
+.charades {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.game-setup > .primary,
+.game-result > .row {
+  align-self: flex-start;
+}
+
+.game-setup p,
+.game-result p,
+.game-result h2,
+.scene-card p,
+.scene-card h3,
+.scene-practice .practice-form p {
+  margin: 0;
+}
+
+.game-words {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.game-words li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  overflow-wrap: anywhere;
+}
+
+.game-mark {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 5.5rem;
+  color: var(--text-muted);
+  font-size: 0.8rem;
+}
+
+.game-mark.is-right {
+  color: var(--rate-good);
+}
+
+.game-clock {
+  font-size: 1.5rem;
+  font-weight: 650;
+  font-variant-numeric: tabular-nums;
+}
+
+.game-clock.is-short {
+  color: var(--danger);
+}
+
+.charades-card {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: var(--space-4);
+  min-height: min(50vh, 26rem);
+  text-align: center;
+}
+
+.charades-card p {
+  max-width: 34em;
+  margin: 0;
+  color: var(--text-secondary);
+}
+
+.charades-word {
+  max-width: 100%;
+  font-family: var(--font-display);
+  font-size: clamp(2.2rem, 10vw, 4.5rem);
+  font-weight: 650;
+  line-height: 1.15;
+  overflow-wrap: anywhere;
+}
+
+.charades-actions {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: var(--space-3);
+}
+
+.charades-actions button {
+  justify-content: center;
+  min-height: 60px;
+  font-size: 1.1rem;
+}
+
+.scene-situation {
+  font-size: 1.25rem;
+  font-weight: 600;
+  line-height: 1.5;
+}
+
+.scene-roles {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(18rem, 100%), 1fr));
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.scene-role {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-top: 3px solid var(--accent);
+  border-radius: var(--radius-lg);
+}
+
+.scene-role.is-b {
+  border-top-color: var(--translation);
+}
+
+.scene-cover {
+  justify-content: center;
+  min-height: 88px;
+  border-style: dashed;
+  border-radius: var(--radius-md);
+  color: var(--text-secondary);
+}
+
+.scene-maker summary {
+  cursor: pointer;
+  font-weight: 600;
+}
+
+.scene-maker[open] summary {
+  margin-bottom: var(--space-4);
+}
+
+.crossword {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  align-items: start;
+  gap: var(--space-4);
+}
+
+.crossword-main {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.crossword-clue p {
+  margin: var(--space-2) 0 var(--space-3);
+}
+
+.crossword-clue p > span,
+.crossword-clues button > span > span {
+  display: block;
+}
+
+.crossword-sentence {
+  line-height: 1.5;
+}
+
+.crossword-grid {
+  display: grid;
+  grid-template-columns: repeat(var(--cols), minmax(0, 1fr));
+  grid-template-rows: repeat(var(--rows), auto);
+  gap: 2px;
+  width: 100%;
+  max-width: calc(var(--cols) * 46px);
+  margin: 0 auto;
+}
+
+.crossword-cell {
+  position: relative;
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1;
+  min-width: 0;
+  min-height: 0;
+  padding: 0;
+  border: 1px solid var(--border-strong);
+  border-radius: 4px;
+  background: var(--bg-surface);
+  color: var(--text-primary);
+  font-size: clamp(0.95rem, 4.4vw, 1.25rem);
+  font-weight: 600;
+  line-height: 1;
+}
+
+.crossword-cell.in-word {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.crossword-cell.is-given {
+  color: var(--text-muted);
+}
+
+.crossword-cell.is-done {
+  color: var(--rate-good);
+}
+
+.crossword-cell.is-wrong {
+  color: var(--danger);
+}
+
+.crossword-cell.is-here {
+  outline: 2px solid var(--accent);
+  outline-offset: -1px;
+}
+
+.crossword-number {
+  position: absolute;
+  top: 2px;
+  left: 3px;
+  color: var(--text-muted);
+  font-size: 0.55rem;
+  font-weight: 500;
+}
+
+/* 看不到的輸入框疊在目前的格子上；字級 16px 以上 iPhone 才不會放大整頁 */
+.crossword-grid .crossword-input {
+  width: 100%;
+  min-width: 0;
+  height: 100%;
+  min-height: 0;
+  padding: 0;
+  border: 0;
+  opacity: 0;
+  font-size: 16px;
+  pointer-events: none;
+}
+
+.crossword-clues {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-4);
+}
+
+.crossword-clues h3 {
+  margin: 0 0 var(--space-2);
+}
+
+.crossword-clues ol {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.crossword-clues button {
+  display: grid;
+  grid-template-columns: 1.6em minmax(0, 1fr);
+  align-items: baseline;
+  width: 100%;
+  border-color: transparent;
+  border-radius: var(--radius-md);
+  background: transparent;
+  text-align: left;
+  white-space: normal;
+}
+
+.crossword-clues button.active {
+  border-color: var(--accent-border);
+  background: var(--accent-soft);
+}
+
+.crossword-clues button.is-done {
+  color: var(--text-muted);
+  text-decoration: line-through;
+}
+
+@media (max-width: 760px) {
+  .crossword {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* 整段要能往下捲，題目才能停在上方列下面 */
+  .crossword-main {
+    display: contents;
+  }
+
+  .crossword-clue {
+    position: sticky;
+    top: calc(56px + env(safe-area-inset-top));
+    z-index: 2;
+    padding: var(--space-3) var(--space-4);
+  }
+
+  .crossword-clue p {
+    margin: var(--space-1) 0 var(--space-2);
+  }
 }
 
 .chapters-back {

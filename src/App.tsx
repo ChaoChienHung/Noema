@@ -22,7 +22,8 @@ import { QuestionBankView } from './modules/QuestionBankView.tsx'
 import { ReviewView } from './modules/ReviewView.tsx'
 import { ReadingView } from './modules/ReadingView.tsx'
 import type { ReadingKind } from '../shared/readingBridge.ts'
-import { PracticeView, type StudioMode } from './modules/PracticeView.tsx'
+import { PracticeView } from './modules/PracticeView.tsx'
+import { isStudioPage, type StudioPage } from './studioPages.ts'
 import { ExchangeView } from './modules/ExchangeView.tsx'
 import { PacksView } from './modules/PacksView.tsx'
 import { ChaptersView } from './modules/ChaptersView.tsx'
@@ -58,7 +59,6 @@ const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words',
 /** 手機底部分頁列只放核心分頁，其餘列在「更多」頁，避免底部過擠；閱讀與實戰在手機上合成「練習」一格 */
 const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'roadmap', 'reading']
 const STUDIO_TABS: readonly PageId[] = ['reading', 'practice']
-const isStudioMode = (mode?: ReadingKind | StudioMode): mode is StudioMode => mode === 'dialogue' || mode === 'translation'
 
 const M = defineMessages({
   'zh-Hant': {
@@ -66,7 +66,7 @@ const M = defineMessages({
       roadmap: { label: '篇章', title: '篇章', subtitle: '學文法、讀故事，練過的會照熟練度複習。' },
       review: { label: '複習', title: '複習', subtitle: '複習中的卡依記憶排程（FSRS）回來，一題一題再練一次。' },
       reading: { label: '閱讀', title: '閱讀', subtitle: '閱讀測驗、克漏字與句子重組：一組題目一起作答與記分，答對答錯會更新題目連到的卡的熟練度（閱讀）。' },
-      practice: { label: '實戰', title: '實戰練習', subtitle: '用外部 LLM 練對話與翻譯，練完貼回回饋，更新閱讀與口說的熟練度。' },
+      practice: { label: '實戰', title: '實戰練習', subtitle: '和 AI 練對話與翻譯，和朋友用情境卡或你演我猜練習，或玩填字遊戲複習。' },
       words: { label: '卡庫', title: '卡庫', subtitle: '一個意思就是一張單字卡，管理詞條、關係與局部圖。' },
       questions: { label: '題庫', title: '題庫', subtitle: '你的練習題目：支援搜尋、依語言／題型／狀態／熟練度篩選，與手動或 AI 新增題目。' },
       stats: { label: '統計', title: '學習統計', subtitle: '看看你的複習節奏與學習進展。' },
@@ -118,7 +118,7 @@ const M = defineMessages({
       roadmap: { label: 'Chapters', title: 'Chapters', subtitle: 'Learn grammar and follow stories; what you practise comes back by mastery.' },
       review: { label: 'Review', title: 'Review', subtitle: 'Cards you are reviewing come back on a memory schedule (FSRS), one at a time.' },
       reading: { label: 'Reading', title: 'Reading', subtitle: 'Reading comprehension, cloze and sentence building: answer and score a set at a time; your answers update the reading mastery of the cards each question links to.' },
-      practice: { label: 'Practice', title: 'Practice', subtitle: 'Practise conversation and translation with an outside LLM, then paste back its feedback to update reading and speaking mastery.' },
+      practice: { label: 'Practice', title: 'Practice', subtitle: 'Talk and translate with an AI, practise with a friend using scene cards or charades, or review with a crossword.' },
       words: { label: 'Cards', title: 'Card library', subtitle: 'One card per meaning — manage words, relations and local graphs.' },
       questions: { label: 'Questions', title: 'Question bank', subtitle: 'Your practice questions: search, filter by language, type, status and mastery, and add questions manually or with AI.' },
       stats: { label: 'Stats', title: 'Stats', subtitle: 'Your review rhythm and progress.' },
@@ -170,7 +170,7 @@ const M = defineMessages({
       roadmap: { label: 'Bab', title: 'Bab', subtitle: 'Pelajari tata bahasa dan ikuti cerita; yang sudah dilatih diulas sesuai penguasaan.' },
       review: { label: 'Ulasan', title: 'Ulasan', subtitle: 'Tinjau kartu satu per satu sesuai jadwal ingatan (FSRS).' },
       reading: { label: 'Bacaan', title: 'Bacaan', subtitle: 'Kerjakan pemahaman bacaan, teks rumpang, dan susun kalimat.' },
-      practice: { label: 'Latihan', title: 'Latihan', subtitle: 'Latih percakapan dan terjemahan dengan LLM, lalu masukkan umpan balik.' },
+      practice: { label: 'Latihan', title: 'Latihan', subtitle: 'Berlatih dengan AI, bersama teman lewat kartu situasi atau tebak gaya, atau mengulas dengan teka-teki silang.' },
       words: { label: 'Kartu', title: 'Koleksi kartu', subtitle: 'Satu kartu untuk setiap makna; kelola kata dan hubungannya.' },
       questions: { label: 'Soal', title: 'Bank soal', subtitle: 'Cari, saring, dan tambahkan soal latihan.' },
       stats: { label: 'Statistik', title: 'Statistik belajar', subtitle: 'Lihat ritme dan kemajuan belajar Anda.' },
@@ -193,7 +193,7 @@ const M = defineMessages({
       roadmap: { label: '챕터', title: '챕터', subtitle: '문법을 배우고 이야기를 읽으며, 연습한 내용은 숙련도에 따라 복습합니다.' },
       review: { label: '복습', title: '복습', subtitle: '기억 일정(FSRS)에 따라 카드를 하나씩 복습합니다.' },
       reading: { label: '읽기', title: '읽기', subtitle: '독해, 빈칸 채우기와 문장 배열을 연습합니다.' },
-      practice: { label: '실전', title: '실전 연습', subtitle: 'LLM으로 회화와 번역을 연습하고 피드백을 입력합니다.' },
+      practice: { label: '실전', title: '실전 연습', subtitle: 'AI와 회화·번역을 연습하고, 친구와 상황 카드나 몸으로 말해요를 하거나, 십자말풀이로 복습합니다.' },
       words: { label: '카드', title: '카드 보관함', subtitle: '뜻마다 카드 한 장으로 단어와 관계를 관리합니다.' },
       questions: { label: '문제', title: '문제 보관함', subtitle: '연습 문제를 검색하고 분류하거나 추가합니다.' },
       stats: { label: '통계', title: '학습 통계', subtitle: '복습 현황과 학습 진도를 확인하세요.' },
@@ -367,7 +367,7 @@ export function App() {
   }, [writes])
 
   /** 閱讀與實戰選了哪個模式；沒選時是模式卡 */
-  const [drill, setDrill] = useState<ReadingKind | StudioMode>()
+  const [drill, setDrill] = useState<ReadingKind | StudioPage>()
   const studio = phone && STUDIO_TABS.includes(tab)
   const current = studio ? { title: m.studio, subtitle: '' } : tab === 'more' ? { title: m.more, subtitle: '' } : (TABS.find((t) => t.id === tab) ?? m.quarantine)
   /** 有右邊篩選欄的頁（卡庫自己有兩欄，語言篩選放在詞清單上面） */
@@ -415,7 +415,7 @@ export function App() {
       onSelectAll={() => updateSettings({ langs: undefined })}
     />
   )
-  const pickDrill = (id: PageId, mode: ReadingKind | StudioMode | undefined) => {
+  const pickDrill = (id: PageId, mode: ReadingKind | StudioPage | undefined) => {
     setTab(id)
     setDrill(mode)
     window.scrollTo({ top: 0 })
@@ -608,9 +608,9 @@ export function App() {
                 }}
               />
             )}
-            {snapshot && graph && (studio ? !isStudioMode(drill) : tab === 'reading') && (
+            {snapshot && graph && (studio ? !isStudioPage(drill) : tab === 'reading') && (
               <ReadingView
-                mode={isStudioMode(drill) ? undefined : drill}
+                mode={isStudioPage(drill) ? undefined : drill}
                 onMode={(mode) => pickDrill('reading', mode)}
                 langFilter={langFilter}
                 graph={graph}
@@ -622,9 +622,9 @@ export function App() {
                 onOpenPacks={() => openTab('content')}
               />
             )}
-            {snapshot && graph && (studio ? !drill || isStudioMode(drill) : tab === 'practice') && (
+            {snapshot && graph && (studio ? !drill || isStudioPage(drill) : tab === 'practice') && (
               <PracticeView
-                mode={isStudioMode(drill) ? drill : undefined}
+                mode={isStudioPage(drill) ? drill : undefined}
                 onMode={(mode) => pickDrill('practice', mode)}
                 graph={graph}
                 progress={snapshot.progress}
@@ -633,6 +633,7 @@ export function App() {
                 settings={settings}
                 updateSettings={updateSettings}
                 onChange={reload}
+                submitReview={submitReview}
               />
             )}
             {snapshot && graph && tab === 'words' && (

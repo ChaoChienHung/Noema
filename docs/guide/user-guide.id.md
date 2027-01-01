@@ -50,6 +50,8 @@ Di pengaturan, tanggal dasar ulasan berikutnya dapat memakai **tanggal terjadwal
 
 Soal yang jatuh tempo muncul sebelum kartu kata. Jawaban soal juga memperbarui kata yang ditautkan: jawaban yang ditulis sendiri dihitung “Ingat”, pilihan dihitung “Sulit”, dan jawaban salah dihitung “Lupa”. Sebelum jatuh tempo, jawaban benar tidak mengubah penguasaan; jawaban salah memajukan ulasan berikutnya. Penguasaan berbicara tidak terikat aturan ini. Di kartu, gunakan “Latih soal terkait”. Latihan membaca instan dapat dijawab di Noema atau di obrolan AI; hanya kata yang dipilih yang diperbarui.
 
+**Bersama teman, tebak gaya, dan teka-teki silang** ada di **Latihan** dan tidak memerlukan AI atau internet. Pada **Bersama teman**, dua orang membaca satu situasi lalu melihat peran masing-masing; pada **Tebak gaya**, satu orang memperagakan kata dan yang lain menebak. Keduanya tidak memengaruhi ulasan. **Teka-teki silang** (Inggris dan Indonesia) mendahulukan kartu yang jatuh tempo: dijawab sendiri dihitung **Good**, setelah salah atau memakai petunjuk **Hard**, dan melihat jawaban selalu **Again**.
+
 ## 4. Koleksi kartu dan pengeditan
 
 Cari kata, definisi, dan tag; saring bahasa, status, penguasaan, dan urutan. Beralih antara kisi kartu dan daftar. Pilih satu kata untuk memilih semua makna yang ditampilkan, atau pilih makna dengan nomor ①②③; gunakan bilah tindakan untuk memulai ulasan atau mengarsipkan sekaligus.

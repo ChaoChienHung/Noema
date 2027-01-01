@@ -5,6 +5,7 @@ import { api, type VaultSnapshot } from '../api.ts'
 import { Icon } from '../components/Icon.tsx'
 import { Select } from '../components/Select.tsx'
 import { ImportResult } from '../components/ImportResult.tsx'
+import { saveJson } from '../saveFile.ts'
 import { useImporter } from '../importer.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages } from '../i18n.ts'
@@ -50,15 +51,6 @@ const M = defineMessages({
   ko: { badJson: (msg: string) => `올바른 JSON이 아닙니다: ${msg}`, progressImported: (n: number) => `진도를 가져와 ${n}개 기록을 업데이트했습니다`, import: '가져오기', importHint: 'Noema 콘텐츠 또는 진도 파일과 AI 생성 콘텐츠를 가져옵니다. 충돌이 있으면 처리 방법을 선택합니다.', drop: 'JSON 파일을 여기에 놓거나', choose: '파일 선택', paste: 'JSON 붙여넣기', importPasted: '붙여넣은 내용 가져오기', export: '내보내기', exportHint: '콘텐츠와 진도는 별도로 내보내므로 콘텐츠 팩에 복습 기록이 포함되지 않습니다.', tag: '태그', allTags: '모든 태그', lang: '언어', allLangs: '모든 언어', exportContent: '콘텐츠 내보내기', exportProgress: '진도 내보내기' },
 })
 
-function download(data: unknown, filename: string) {
-  const url = URL.createObjectURL(new Blob([JSON.stringify(data, null, 2) + '\n'], { type: 'application/json' }))
-  const a = document.createElement('a')
-  a.href = url
-  a.download = filename
-  a.click()
-  URL.revokeObjectURL(url)
-}
-
 export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; onChange: () => Promise<void> }) {
   const importer = useImporter(onChange)
   const { fail, setMessage } = importer
@@ -102,7 +94,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
 
   async function exportContent() {
     const file = await api.exportContent({ tag: tag || undefined, lang: lang || undefined })
-    download(file, `noema-content${tag ? `-${tag}` : ''}${lang ? `-${lang}` : ''}.json`)
+    await saveJson(file, `noema-content${tag ? `-${tag}` : ''}${lang ? `-${lang}` : ''}.json`)
   }
 
   return (
@@ -190,7 +182,7 @@ export function ExchangeView({ snapshot, onChange }: { snapshot: VaultSnapshot; 
           <button className="primary" onClick={() => void exportContent().catch(fail)}>
             {m.exportContent}
           </button>
-          <button onClick={() => void api.exportProgress().then((f) => download(f, 'noema-progress.json'), fail)}>
+          <button onClick={() => void api.exportProgress().then((f) => saveJson(f, 'noema-progress.json')).catch(fail)}>
             {m.exportProgress}
           </button>
         </div>

@@ -248,6 +248,6 @@ describe('Vault 與 API：practiceSessions 儲存、匯出匯入與 AI 審核', 
       body,
     })
     expect(okRes.status).toBe(200)
-    expect(await okRes.json()).toEqual({ ok: true, feedback: '語氣自然，文法正確。' })
+    expect(await okRes.json()).toMatchObject({ ok: true, feedback: '語氣自然，文法正確。' })
   })
 })

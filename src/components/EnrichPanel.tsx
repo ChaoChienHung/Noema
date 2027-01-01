@@ -1,4 +1,4 @@
-import { Fragment, useEffect, useMemo, useState } from 'react'
+import { Fragment, useMemo, useState } from 'react'
 import { createPortal } from 'react-dom'
 import {
   ENRICH_BATCH_LIMIT,
@@ -14,25 +14,24 @@ import {
   parseEnrichReply,
   type SenseEnrichment,
 } from '../../shared/enrichBridge.ts'
-import type { ValidationIssue } from '../../shared/exchange.ts'
 import { definitionIn, noteIn, type ContentGraph, type WordSense } from '../../shared/graph.ts'
 import { languageName } from '../../shared/languages.ts'
 import type { ReviewState, Sense } from '../../shared/model.ts'
-import { api, ApiError } from '../api.ts'
+import { parsedAs } from '../aiTracks.ts'
+import { api } from '../api.ts'
+import { useAiTask } from '../useAiTask.ts'
 import { enrichLinks, enrichRelationsDraft, type EnrichLink } from '../enrichDraft.ts'
 import { RELATION_LABELS, senseTitle, UNSURE_LABEL } from '../senseLabel.ts'
 import { loadRewritten, saveRewritten } from '../rewrittenSenses.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
+import { AiTaskPanel } from './AiTaskPanel.tsx'
 import { LangPicker } from './LangPicker.tsx'
 import { Icon } from './Icon.tsx'
-import { IssueList } from './IssueList.tsx'
 import { Modal } from './Modal.tsx'
-import { OpenLlmButtons } from './OpenLlmButtons.tsx'
 import { BRIDGE } from '../bridgeMessages.ts'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { progressMap, senseKey } from '../cardStatus.ts'
 import { normalizeForm } from '../../shared/similarForms.ts'
-import { copyText } from '../clipboard.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { useMessages, useUiLang } from '../i18n.ts'
 
@@ -209,18 +208,8 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
   const [handled, setHandled] = useState<ReadonlySet<string>>(new Set())
   const [shown, setShown] = useState(PAGE)
   const [notes, setNotes] = useState('')
-  const [ai, setAi] = useState<{ available: boolean; model?: string }>()
-  const [prompt, setPrompt] = useState<string>()
-  const [reply, setReply] = useState('')
   const [previews, setPreviews] = useState<Preview[]>([])
   const [accepted, setAccepted] = useState<Set<string>>(new Set())
-  const [busy, setBusy] = useState(false)
-  const [message, setMessage] = useState<string>()
-  const [issues, setIssues] = useState<ValidationIssue[]>([])
-
-  useEffect(() => {
-    if (open && !ai) api.aiStatus().then(setAi, () => setAi({ available: false }))
-  }, [open, ai])
 
   const query = overwrite ? normalizeForm(search) : ''
   const listed = query ? candidates.filter((w) => normalizeForm(w.lexeme.form).includes(query)) : candidates
@@ -232,13 +221,22 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
     setPicked(candidates.filter((w) => !skip.has(w.sense.id)).slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id))
   const firstBatch = () => nextBatch(candidates.every((w) => handled.has(w.sense.id)) ? new Set() : handled)
 
-  const report = (text?: string, list: ValidationIssue[] = []) => {
-    setMessage(text)
-    setIssues(list)
-  }
   const request = { senseIds: selected, learnLang, systemLang, notes, overwrite }
 
-  const parse = () => parseEnrichReply(reply, new Set(selected), lockedSenseIds(graph, selected, systemLang, overwrite))
+  // 都沒勾時自動選前面幾個；貼回時要對得上，所以複製時勾選也跟著更新（pickForPrompt）
+  const promptIds = selected.length ? selected : candidates.slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id)
+  const state = useAiTask(
+    {
+      prompt: () => buildEnrichPrompt(graph, { ...request, senseIds: promptIds }, uiLang),
+      parse: (reply) => parsedAs(parseEnrichReply(reply, new Set(selected), lockedSenseIds(graph, selected, systemLang, overwrite)), (x) => x.items),
+      ask: async () => (await api.aiEnrich(request)).items,
+    },
+    { active: open, onResult: preview },
+  )
+  const pickForPrompt = () => {
+    setSelected(promptIds)
+    void state.run('prompt')
+  }
   const switchLang = (lastLang: string) => {
     const list = overwrite ? rewriteList(lastLang) : (byLang.get(lastLang) ?? enrichCandidates(graph, lastLang, systemLang))
     setPicked(list.slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id))
@@ -253,10 +251,9 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
     setHandled(new Set())
     setSearch('')
     setShown(PAGE)
-    setPrompt(undefined)
-    setReply('')
+    state.clear()
     setPreviews([])
-    report()
+    state.report()
   }
 
   const metaText = (meta: Preview['meta']) =>
@@ -314,54 +311,22 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
       ]
     })
 
-  const preview = (items: SenseEnrichment[]) => {
+  function preview(items: SenseEnrichment[]) {
     const list = toPreviews(items)
     setPreviews(list)
     setAccepted(new Set(list.map((p) => p.senseId)))
-    report(list.length ? m.preview(list.length) : m.nothing)
+    state.report(list.length ? m.preview(list.length) : m.nothing)
   }
 
-  async function generateWithApi() {
-    setBusy(true)
-    report(b.working)
-    try {
-      const { items } = await api.aiEnrich(request)
-      preview(items)
-    } catch (err) {
-      report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
-    } finally {
-      setBusy(false)
-    }
-  }
-
-  function parseReply() {
-    const result = parse()
-    if (!result.ok) return report(b.parseFailed, result.issues)
-    setReply('')
-    preview(result.items)
-  }
-
-  async function parseAndSave() {
-    const result = parse()
-    if (!result.ok) return report(b.parseFailed, result.issues)
-    const list = toPreviews(result.items)
-    if (!list.length) return report(m.nothing)
-    setReply('')
+  async function saveNow(items: SenseEnrichment[]) {
+    const list = toPreviews(items)
+    if (!list.length) return state.report(m.nothing)
     await savePreviews(list)
-  }
-
-  /** 一鍵：組 Prompt、複製、打開貼回的欄位 */
-  async function copyPrompt(text = prompt): Promise<boolean> {
-    if (!text) return false
-    setPrompt(text)
-    const ok = await copyText(text)
-    report(ok ? b.copied : b.noClipboard)
-    return ok
   }
 
   async function savePreviews(list: Preview[]) {
     if (!list.length) return
-    setBusy(true)
+    state.setBusy(true)
     try {
       const senses = list.flatMap((p) => (p.next ? [p.next] : []))
       const draft = enrichRelationsDraft(graph, list.flatMap((p) => p.links))
@@ -369,8 +334,8 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
       // 關係用的新詞（未註冊）、它們的意思與新關係一起寫入；新的詞義不用覆蓋設定
       await api.importContent({ ...file, lexemes: draft.lexemes, senses: [...file.senses, ...draft.senses], relations: draft.relations }, { resolutions })
       setPreviews([])
-      setPrompt(undefined)
-      report((overwrite ? m.doneRewrite : m.done)(list.length))
+      state.clear()
+      state.report((overwrite ? m.doneRewrite : m.done)(list.length))
       // 接著選下一批；還鎖著、這次沒寫入的留著再補一次
       const saved = new Set(list.map((p) => p.senseId))
       const locked = lockedSenseIds(graph, selected, systemLang)
@@ -384,9 +349,9 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
       nextBatch(skip)
       await onChange()
     } catch (err) {
-      report(err instanceof Error ? err.message : String(err), err instanceof ApiError ? err.issues : [])
+      state.fail(err)
     } finally {
-      setBusy(false)
+      state.setBusy(false)
     }
   }
 
@@ -431,7 +396,7 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
             onChange={switchLang}
           />
           <label className="mastered-toggle">
-            <input type="checkbox" checked={overwrite} disabled={busy} onChange={(e) => switchMode(e.target.checked)} />
+            <input type="checkbox" checked={overwrite} disabled={state.busy} onChange={(e) => switchMode(e.target.checked)} />
             {m.overwrite}
           </label>
           {overwrite && <p className="muted small">{m.overwriteHint}</p>}
@@ -498,54 +463,21 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
             <input value={notes} placeholder={m.notesHint} onChange={(e) => setNotes(e.target.value)} />
           </label>
 
-          <div className="ai-actions">
-            <button className="primary llm-direct" disabled={!ready || busy || !ai?.available} onClick={() => void generateWithApi()} title={ai?.model}>
-              <Icon name={ai?.available ? 'sparkle' : 'lock'} size={16} />
-              {busy ? b.busy : overwrite ? m.rewriteApi : m.useApi}
-            </button>
-            {/* 都沒勾時自動選前面幾個；貼回時要對得上，所以勾選也跟著更新 */}
-            <button disabled={tooMany || !candidates.length} onClick={() => {
-              const senseIds = selected.length ? selected : candidates.slice(0, ENRICH_BATCH_LIMIT).map((w) => w.sense.id)
-              setSelected(senseIds)
-              void copyPrompt(buildEnrichPrompt(graph, { ...request, senseIds }, uiLang))
-            }}>
-              <Icon name="copy" size={15} /> {b.copyPrompt}
-            </button>
+          <AiTaskPanel
+            state={state}
+            modelLabel={overwrite ? m.rewriteApi : m.useApi}
+            modelDisabled={!ready}
+            copyDisabled={tooMany || !candidates.length}
+            onCopy={pickForPrompt}
+            promptLabel={m.promptLabel}
+            replySample={'```json\n{"senses": [...]}\n```'}
+            actions={[
+              { label: b.parse, onClick: () => state.parse() },
+              ...(overwrite ? [] : [{ label: b.parseAndSave, onClick: () => state.parse((items) => void saveNow(items)), primary: true }]),
+            ]}
+          >
             {tooMany && <p className="muted small">{m.tooMany(ENRICH_BATCH_LIMIT)}</p>}
-            {ai && !ai.available && <p className="muted small llm-direct">{b.noApi}</p>}
-          </div>
-
-          {prompt && (
-            <div className="bridge">
-              <div className="field">
-                <span className="field-label">
-                  {b.step1}
-                  <button className="link small" onClick={() => void copyPrompt()}>
-                    {b.copyAgain}
-                  </button>
-                  <OpenLlmButtons onCopy={() => copyPrompt()} />
-                </span>
-                <textarea readOnly rows={6} value={prompt} aria-label={m.promptLabel} onFocus={(e) => e.currentTarget.select()} />
-              </div>
-              <div className="field">
-                <span className="field-label">{b.step2}</span>
-                <textarea rows={6} value={reply} aria-label={b.reply} placeholder={'```json\n{"senses": [...]}\n```'} onChange={(e) => setReply(e.target.value)} />
-              </div>
-              <div className="bridge-actions">
-                <button type="button" className="ghost-button" disabled={busy || !reply.trim()} onClick={parseReply}>
-                  {b.parse}
-                </button>
-                {!overwrite && (
-                  <button type="button" className="primary" disabled={busy || !reply.trim()} onClick={() => void parseAndSave()}>
-                    {b.parseAndSave}
-                  </button>
-                )}
-              </div>
-            </div>
-          )}
-
-          {message && <p className="muted small" role="status">{message}</p>}
-          <IssueList issues={issues} />
+          </AiTaskPanel>
 
           {previews.length > 0 && (
             <div className="enrich-preview">
@@ -632,7 +564,7 @@ export function EnrichPanel({ graph, progress, settings, updateSettings, onChang
                 <button type="button" className="ghost-button" onClick={() => setPreviews([])}>
                   {m.discard}
                 </button>
-                <button className="primary" disabled={busy || !accepted.size} onClick={() => void save()}>
+                <button className="primary" disabled={state.busy || !accepted.size} onClick={() => void save()}>
                   {m.save(accepted.size)}
                 </button>
               </div>

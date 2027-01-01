@@ -11,9 +11,14 @@
     "build": "tsc -b && vite build",
     "start": "NODE_OPTIONS=--no-warnings=ExperimentalWarning tsx server/main.ts",
     "test": "vitest run",
-    "lint": "oxlint && tsc -b"
+    "lint": "oxlint && tsc -b",
+    "build:app": "tsc -b && vite build --mode app && cap sync android"
   },
   "dependencies": {
+    "@capacitor/android": "^8.7.2",
+    "@capacitor/core": "^8.7.2",
+    "@capacitor/filesystem": "^8.1.7",
+    "@capacitor/share": "^8.0.4",
     "@hono/node-server": "^2.1.11",
     "hono": "^5.0.1",
     "react": "^19.3.1",
@@ -21,6 +26,7 @@
     "zod": "^4.6.7"
   },
   "devDependencies": {
+    "@capacitor/cli": "^8.7.2",
     "@types/node": "^26.6.12",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
