@@ -5266,6 +5266,118 @@ button.bookmark:hover {
   color: var(--tone);
 }
 
+/* 文法：一課一張小卡；點進去是說明與練習 */
+.chapters-back:has(~ .grammar-lesson) {
+  display: none;
+}
+
+.grammar-head,
+.grammar-update,
+.grammar-card-top {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3);
+}
+
+.grammar-head,
+.grammar-update {
+  margin-bottom: var(--space-4);
+}
+
+.grammar-cards {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(13.5rem, 1fr));
+  gap: var(--space-4);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.grammar-card {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+  justify-content: flex-start;
+  gap: var(--space-2);
+  width: 100%;
+  height: 100%;
+  min-height: 9rem;
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-lg);
+  background: var(--bg-surface);
+  box-shadow: var(--shadow-sm);
+  text-align: start;
+  white-space: normal;
+}
+
+.grammar-card:hover {
+  border-color: var(--accent-border);
+  box-shadow: var(--shadow-card);
+}
+
+.grammar-card-no,
+.grammar-card-level {
+  color: var(--text-muted);
+  font-size: 0.78rem;
+  font-weight: 700;
+  font-variant-numeric: tabular-nums;
+}
+
+.grammar-card.started .grammar-card-level {
+  color: var(--accent);
+}
+
+.grammar-card-title {
+  font-weight: 650;
+  line-height: 1.4;
+}
+
+.grammar-card-hint {
+  color: var(--text-secondary);
+  font-size: 0.84rem;
+  font-weight: 400;
+  line-height: 1.55;
+}
+
+.grammar-lesson .scene-body {
+  width: 100%;
+  max-width: 46rem;
+  margin: 0 auto;
+}
+
+.grammar-lesson .back-button {
+  display: inline-flex;
+  align-self: flex-start;
+}
+
+.lesson-text,
+.lesson-tip {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-2);
+  line-height: 1.7;
+}
+
+.lesson-text :is(p, ul, ol, h3),
+.lesson-tip :is(p, ul, ol, h3) {
+  margin: 0;
+}
+
+.lesson-text h3,
+.lesson-tip h3 {
+  font-size: 1.05rem;
+  font-weight: 700;
+}
+
+.lesson-tip {
+  padding: var(--space-3) var(--space-4);
+  border-radius: var(--radius-md);
+  background: var(--accent-soft);
+}
+
 /* 手機：圖示、名稱、「開始」同一行，說明在下面 */
 @media (max-width: 760px) {
   .mode-cards {
@@ -9486,11 +9598,6 @@ body {
 
   .word-detail.with-menu .field-usage {
     order: 3;
-  }
-
-  /* 手機讀文法說明時只留「目錄」一個返回 */
-  .chapters-back:has(~ .roadmap.has-selection) {
-    display: none;
   }
 
   /* 標籤是這張卡的資料，放在內容最後 */

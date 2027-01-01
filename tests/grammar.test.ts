@@ -177,6 +177,14 @@ describe('英文課程的文法', async () => {
     const parsed = load(pack.file)
     expect(checkReferences(parsed)).toEqual([])
     expect([pack.points, pack.questions]).toEqual([parsed.grammar.length, parsed.questions.length])
-    expect(missingGrammar(raw, { grammar: course.grammar })).toMatchObject({ points: 0, questions: 0 })
+    expect(missingGrammar(raw, { grammar: course.grammar })).toMatchObject({ points: 0, updated: 0, questions: 0 })
+    // 只換順序：要更新，但不算改寫
+    const moved = missingGrammar(raw, { grammar: course.grammar.map((p, i) => (i ? p : { ...p, order: 99 })) })
+    expect([moved.points, moved.updated, (moved.file.grammar as unknown[]).length]).toEqual([0, 0, 1])
+    // 內建改寫過的課：算更新，連同題目換成新版
+    const old = course.grammar.map((p, i) => (i ? p : { ...p, summary: { 'zh-Hant': '舊的' } }))
+    const changed = missingGrammar(raw, { grammar: old })
+    expect([changed.points, changed.updated]).toEqual([0, 1])
+    expect(changed.resolutions[`grammar:${old[0].id}`]).toBe('incoming')
   })
 })

@@ -1,13 +1,14 @@
 import type { LessonBlock } from '../../shared/model.ts'
+import { MarkdownView } from './MarkdownView.tsx'
 
-/** 課程說明的一段：文字、表格、例句或提醒。學習語言就是系統語言時不顯示翻譯。 */
+/** 課程說明的一段：文字、表格、例句或提醒。文字與提醒可以用 Markdown 的小標題、粗體與清單。學習語言就是系統語言時不顯示翻譯。 */
 export function LessonBlockView({ block, lang, systemLang }: { block: LessonBlock; lang: string; systemLang: string }) {
   const translate = (t?: Record<string, string>) => (lang === systemLang ? undefined : t?.[systemLang])
   switch (block.type) {
     case 'text':
-      return <p className="lesson-text">{block.text}</p>
+      return <MarkdownView className="lesson-text" content={block.text} />
     case 'tip':
-      return <p className="sense-note">{block.text}</p>
+      return <MarkdownView className="lesson-tip" content={block.text} />
     case 'table':
       return (
         <div className="table-wrap">

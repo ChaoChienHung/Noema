@@ -16,19 +16,19 @@ const M = defineMessages({
   'zh-Hant': {
     sep: '、',
     none: '無',
-    summary: (added: string, unchanged: string, conflicts: number) => `新增：${added}；未變更：${unchanged}；衝突：${conflicts}`,
+    summary: (added: string, unchanged: string, replaced: string, conflicts: number) => `新增：${added}；未變更：${unchanged}${replaced ? `；更新：${replaced}` : ''}；衝突：${conflicts}`,
     imported: (s: string) => `已匯入 — ${s}`,
     preview: (s: string) => `預覽 — ${s}`,
   },
   en: {
     sep: ', ',
     none: 'none',
-    summary: (added: string, unchanged: string, conflicts: number) => `Added: ${added}; unchanged: ${unchanged}; conflicts: ${conflicts}`,
+    summary: (added: string, unchanged: string, replaced: string, conflicts: number) => `Added: ${added}; unchanged: ${unchanged}${replaced ? `; updated: ${replaced}` : ''}; conflicts: ${conflicts}`,
     imported: (s: string) => `Imported — ${s}`,
     preview: (s: string) => `Preview — ${s}`,
   },
-  id: { sep: ', ', none: 'tidak ada', summary: (added: string, unchanged: string, conflicts: number) => `Ditambahkan: ${added}; tidak berubah: ${unchanged}; konflik: ${conflicts}`, imported: (s: string) => `Diimpor — ${s}`, preview: (s: string) => `Pratinjau — ${s}` },
-  ko: { sep: ', ', none: '없음', summary: (added: string, unchanged: string, conflicts: number) => `추가: ${added}; 변경 없음: ${unchanged}; 충돌: ${conflicts}`, imported: (s: string) => `가져옴 — ${s}`, preview: (s: string) => `미리보기 — ${s}` },
+  id: { sep: ', ', none: 'tidak ada', summary: (added: string, unchanged: string, replaced: string, conflicts: number) => `Ditambahkan: ${added}; tidak berubah: ${unchanged}${replaced ? `; diperbarui: ${replaced}` : ''}; konflik: ${conflicts}`, imported: (s: string) => `Diimpor — ${s}`, preview: (s: string) => `Pratinjau — ${s}` },
+  ko: { sep: ', ', none: '없음', summary: (added: string, unchanged: string, replaced: string, conflicts: number) => `추가: ${added}; 변경 없음: ${unchanged}${replaced ? `; 업데이트: ${replaced}` : ''}; 충돌: ${conflicts}`, imported: (s: string) => `가져옴 — ${s}`, preview: (s: string) => `미리보기 — ${s}` },
 })
 
 function summarize(report: MergeReport, lang: UiLang): string {
@@ -37,8 +37,10 @@ function summarize(report: MergeReport, lang: UiLang): string {
   const part = (counts: Record<string, number>) =>
     ENTITY_KINDS.filter((k) => counts[k])
       .map((k) => `${kinds[k]} ${counts[k]}`)
-      .join(m.sep) || m.none
-  return m.summary(part(report.added), part(report.unchanged), report.conflicts.length)
+      .join(m.sep)
+  // 已經選用新內容的算更新，不算還沒處理的衝突
+  const replaced = ENTITY_KINDS.reduce((n, k) => n + report.replaced[k], 0)
+  return m.summary(part(report.added) || m.none, part(report.unchanged) || m.none, part(report.replaced), report.conflicts.length - replaced)
 }
 
 /**

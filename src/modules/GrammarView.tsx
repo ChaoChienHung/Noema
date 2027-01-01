@@ -26,7 +26,9 @@ const M = defineMessages({
   'zh-Hant': {
     grammar: '文法',
     language: '語言',
-    contents: '目錄',
+    contents: '所有文法',
+    updated: (n: number, added: number) => `內建文法改寫了 ${n} 課${added ? `，新增 ${added} 課` : ''}。更新會換成新的說明和題目，熟練度會留著。`,
+    update: '更新文法',
     empty: (lang: string) => `還沒有 ${lang} 的文法`,
     emptyHint: (n: number, questions: number) => `內建 ${n} 個文法點和 ${questions} 題練習，加入後就能開始。`,
     noPack: '這個語言的文法還沒寫好。',
@@ -51,7 +53,9 @@ const M = defineMessages({
   en: {
     grammar: 'Grammar',
     language: 'Language',
-    contents: 'Contents',
+    contents: 'All grammar',
+    updated: (n: number, added: number) => `Built-in grammar: ${n} rewritten${added ? `, ${added} new` : ''}. Updating replaces the explanations and questions and keeps your mastery.`,
+    update: 'Update grammar',
     empty: (lang: string) => `No ${lang} grammar yet`,
     emptyHint: (n: number, questions: number) => `Add the ${n} built-in grammar points and ${questions} practice questions to begin.`,
     noPack: 'Grammar for this language has not been written yet.',
@@ -76,7 +80,9 @@ const M = defineMessages({
   id: {
     grammar: 'Tata bahasa',
     language: 'Bahasa',
-    contents: 'Daftar isi',
+    contents: 'Semua tata bahasa',
+    updated: (n: number, added: number) => `Tata bahasa bawaan: ${n} ditulis ulang${added ? `, ${added} baru` : ''}. Pembaruan mengganti penjelasan dan soal; penguasaan tetap tersimpan.`,
+    update: 'Perbarui tata bahasa',
     empty: (lang: string) => `Belum ada tata bahasa ${lang}`,
     emptyHint: (n: number, questions: number) => `Tambahkan ${n} pokok tata bahasa dan ${questions} soal latihan bawaan untuk memulai.`,
     noPack: 'Tata bahasa untuk bahasa ini belum ditulis.',
@@ -101,7 +107,9 @@ const M = defineMessages({
   ko: {
     grammar: '문법',
     language: '언어',
-    contents: '목차',
+    contents: '전체 문법',
+    updated: (n: number, added: number) => `기본 제공 문법: ${n}개 다시 작성${added ? `, ${added}개 추가` : ''}. 업데이트하면 설명과 문제가 바뀌고 숙련도는 유지됩니다.`,
+    update: '문법 업데이트',
     empty: (lang: string) => `아직 ${lang} 문법이 없습니다`,
     emptyHint: (n: number, questions: number) => `기본 제공 문법 ${n}개와 연습 문제 ${questions}개를 추가하면 시작할 수 있습니다.`,
     noPack: '이 언어의 문법은 아직 준비되지 않았습니다.',
@@ -135,7 +143,7 @@ interface Props {
 }
 
 /**
- * 篇章裡的文法：左邊依學習順序列出文法點，右邊讀說明、做練習。
+ * 篇章裡的文法：依學習順序一課一張卡，點進去讀說明、做那一課的練習。
  * 第一次開始練習時加入複習，之後由「複習」從連到它的題目抽題（docs/specs/sense-review-spec.md〈文法點〉）。
  */
 export function GrammarView({ snapshot, graph, settings, updateSettings, onChange, onOpenReview }: Props) {
@@ -148,7 +156,6 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
   const [error, setError] = useState<string>()
   const [chosenId, setChosenId] = useState<string>()
   const [practicing, setPracticing] = useState(false)
-  const [mobileOpen, setMobileOpen] = useState(false)
 
   const langs = useMemo(() => [...new Set([...content.grammar.map((g) => g.lang), ...grammarPackLangs])], [content])
   const lang = langs.includes(settings.lastLang) ? settings.lastLang : (langs[0] ?? settings.lastLang)
@@ -160,12 +167,12 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
 
   async function addPack() {
     setBusy(true)
-    await importer.preview(pack.file)
+    await importer.preview(pack.file, pack.resolutions)
     setBusy(false)
   }
   const addButton = (
     <button type="button" className={points.length ? 'small' : 'primary'} disabled={busy} onClick={() => void addPack()}>
-      {busy ? m.adding : m.add(languageName(lang))}
+      {busy ? m.adding : pack.updated ? m.update : m.add(languageName(lang))}
     </button>
   )
   const langSelect = langs.length > 1 && (
@@ -198,7 +205,43 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
     )
   }
 
-  const selected = points.find((g) => g.id === chosenId) ?? points.find((g) => !stateOf(g)) ?? points[0]
+  const chosen = points.find((g) => g.id === chosenId)
+  if (!chosen) {
+    return (
+      <>
+        <ImportResult importer={importer} />
+        <div className="grammar-head">
+          {langSelect || <p className="route-title">{languageName(lang)} · {m.grammar}</p>}
+          <p className="muted small">{m.progress(points.filter(stateOf).length, points.length)}</p>
+        </div>
+        {pack.points + pack.updated > 0 && (
+          <div className="notice grammar-update">
+            <span>{pack.updated ? m.updated(pack.updated, pack.points) : m.more(pack.points)}</span>
+            {addButton}
+          </div>
+        )}
+        <ol className="grammar-cards" aria-label={m.contents}>
+          {points.map((g, i) => {
+            const s = stateOf(g)
+            return (
+              <li key={g.id}>
+                <button type="button" className={s ? 'grammar-card started' : 'grammar-card'} onClick={() => open(g)}>
+                  <span className="grammar-card-top">
+                    <span className="grammar-card-no">{i + 1}</span>
+                    {s && <span className="grammar-card-level">Lv.{masteryOf(s)}</span>}
+                  </span>
+                  <span className="grammar-card-title">{grammarName(g, systemLang)}</span>
+                  {g.summary && <span className="grammar-card-hint">{localize(g.summary, systemLang, 'en')}</span>}
+                </button>
+              </li>
+            )
+          })}
+        </ol>
+      </>
+    )
+  }
+
+  const selected = chosen
   const following = points[points.indexOf(selected) + 1]
   const name = (g: GrammarPoint) => grammarName(g, systemLang)
   const state = stateOf(selected)
@@ -209,7 +252,6 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
     setChosenId(g.id)
     setPracticing(false)
     setError(undefined)
-    setMobileOpen(true)
     window.scrollTo({ top: 0 })
   }
 
@@ -221,8 +263,7 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
       if (!state) await api.setArchived({ itemType: 'grammar', itemId: selected.id }, false)
       // 固定在這個文法：重新載入後預設會換成下一個還沒學的
       setChosenId(selected.id)
-      setMobileOpen(true)
-      setPracticing(true)
+        setPracticing(true)
       window.scrollTo({ top: 0 })
     } catch (err) {
       setError(err instanceof ApiError ? err.message : String(err))
@@ -234,40 +275,10 @@ export function GrammarView({ snapshot, graph, settings, updateSettings, onChang
   return (
     <>
       <ImportResult importer={importer} />
-      <div className={mobileOpen ? 'roadmap has-selection' : 'roadmap'}>
-        <aside className="route" aria-label={m.contents}>
-          <div className="route-head">
-            {langSelect || <p className="route-title">{languageName(lang)} · {m.grammar}</p>}
-            <p className="muted small">{m.progress(points.filter(stateOf).length, points.length)}</p>
-          </div>
-          <ol className="route-list">
-            {points.map((g, i) => {
-              const s = stateOf(g)
-              return (
-                <li key={g.id}>
-                  <button className={`route-item ${s ? 'done' : 'available'}${g === selected ? ' active' : ''}`} aria-current={g === selected ? 'step' : undefined} onClick={() => open(g)}>
-                    <span className="route-marker" aria-hidden="true">{s ? <Icon name="check" size={14} /> : i + 1}</span>
-                    <span className="route-text">
-                      <span className="route-scene">{name(g)}</span>
-                      {g.summary && <span className="route-topic">{localize(g.summary, systemLang, 'en')}</span>}
-                    </span>
-                    {s && <span className="route-count">Lv.{masteryOf(s)}</span>}
-                  </button>
-                </li>
-              )
-            })}
-          </ol>
-          {pack.points > 0 && (
-            <div className="route-head">
-              <p className="muted small">{m.more(pack.points)}</p>
-              {addButton}
-            </div>
-          )}
-        </aside>
-
+      <div className="grammar-lesson">
         <section className="scene">
           {!practicing && (
-            <button className="back-button" onClick={() => setMobileOpen(false)}>
+            <button className="back-button" onClick={() => setChosenId(undefined)}>
               <Icon name="back" size={16} />
               {m.contents}
             </button>
