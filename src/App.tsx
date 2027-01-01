@@ -55,8 +55,8 @@ const TAB_ICONS: Record<TabId, IconName> = {
   content: 'package',
 }
 const TAB_ORDER: TabId[] = ['roadmap', 'review', 'reading', 'practice', 'words', 'questions', 'stats', 'content']
-/** 手機底部分頁列只放核心分頁，其餘列在「更多」頁，避免底部過擠；閱讀與實戰在手機上合成「練習」一格 */
-const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', 'roadmap', 'reading']
+/** 手機底部分頁列只放核心分頁，其餘列在「更多」頁，避免底部過擠；閱讀與實戰在手機上合成「練習」一格。「篇章」沒開放時，位置給卡庫 */
+const MOBILE_PRIMARY_TABS: readonly TabId[] = ['review', CHAPTERS_ENABLED ? 'roadmap' : 'words', 'reading']
 const STUDIO_TABS: readonly PageId[] = ['reading', 'practice']
 
 const M = defineMessages({
