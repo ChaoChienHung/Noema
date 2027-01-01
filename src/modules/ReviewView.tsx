@@ -13,6 +13,7 @@ import { CardPeek } from '../components/CardPeek.tsx'
 import { usePeek } from '../peek.ts'
 import { usePhone } from '../phone.ts'
 import { startTrail } from '../bookmarks.ts'
+import { FitText, FitTitle } from '../components/FitText.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { CopyId } from '../components/CopyId.tsx'
 import { ExerciseCard } from '../components/ExerciseCard.tsx'
@@ -486,9 +487,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
     <>
       <p className="card-kicker">{languageName(word.lexeme.lang)} · {m.card}</p>
       {/* 單字卡只寫詞，不加 ①②：要分辨是哪個意思時看下面的例句 */}
-      <div className="card-front" lang={word.lexeme.lang}>
-        {word.lexeme.form}
-      </div>
+      <FitText className="card-front" text={word.lexeme.form} lang={word.lexeme.lang} box=".flashcard-front" minPx={12} />
       {context && (
         <p className="card-context" lang={word.lexeme.lang}>
           {context}
@@ -555,7 +554,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
               <div className="word-detail with-menu">
                 <header className="word-header">
                   <div className="word-header-main">
-                    <h2 lang={word.lexeme.lang} className={spoken.length > 16 ? 'is-long' : undefined}>{spoken}</h2>
+                    <FitTitle form={spoken} lang={word.lexeme.lang} />
                     <div className="flashcard-back-actions">
                       {canSpeak() && (
                         <button type="button" className="icon-button word-speak" aria-label={m.play(spoken)} title={m.playTitle} tabIndex={revealed ? 0 : -1} onClick={() => speak(spoken, word.lexeme.lang)}>

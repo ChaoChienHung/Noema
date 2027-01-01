@@ -18,6 +18,7 @@ import type { Settings } from '../settings.ts'
 import { emptyDraft, relate, resolveTarget, toExchangeFile, type Target } from '../wordDraft.ts'
 import { FillMissing, MissingBadge } from './FillMissing.tsx'
 import { CopyId } from './CopyId.tsx'
+import { FitTitle } from './FitText.tsx'
 import { Icon } from './Icon.tsx'
 import { Modal } from './Modal.tsx'
 import { canSpeak, speak } from '../speech.ts'
@@ -330,7 +331,7 @@ export function WordDetail({ graph, lexeme, settings, focusSenseId, onlySense, s
     <div className={sheet ? 'word-detail with-menu' : 'word-detail'} ref={root}>
       <header className="word-header">
         <div className="word-header-main">
-          <h2 lang={lexeme.lang} className={lexeme.form.length > 16 ? 'is-long' : undefined}>{lexeme.form}</h2>
+          <FitTitle form={lexeme.form} lang={lexeme.lang} />
           {phone && canSpeak() && (
             <button type="button" className="icon-button word-speak" aria-label={m.play} title={m.play} onClick={() => speak(lexeme.form, lexeme.lang)}>
               <Icon name="volume" size={18} />

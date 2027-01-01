@@ -44,7 +44,7 @@ export function FilterPicker<T extends string>({ label, options, selected, onCha
   useDismiss(rootRef, open, close)
 
   const chosen = options.filter((o) => selected.includes(o.value))
-  const all = options.length > 0 && chosen.length === options.length
+  const all = options.length > 1 && chosen.length === options.length
   const summary = all
     ? m.all(options.length)
     : chosen.length === 0

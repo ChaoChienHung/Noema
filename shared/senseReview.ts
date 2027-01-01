@@ -9,6 +9,13 @@ import { reviewIfDue, startState, type Grade, type ReviewAnchor } from './srs.ts
 
 export const followsLinked = (question: Pick<Question, 'links'>): boolean => reviewTargets(question).length > 0
 
+/** 文法點正在複習：讀過說明、加入複習，而且沒有封存。意思不同：封存的只是單字卡，題目照樣考它。 */
+export const isReviewingGrammar = (state: ReviewState | undefined): state is ReviewState => !!state && !state.archived
+
+/** 題目現在真的會考、也會更新的對象；抽題、到期日與作答都用這一條規則 */
+export const activeTargets = (question: Pick<Question, 'links'>, stateOf: (key: string) => ReviewState | undefined) =>
+  reviewTargets(question).filter((t) => t.itemType === 'sense' || isReviewingGrammar(stateOf(reviewKey(t))))
+
 /** 一個項目的作答統計（從複習紀錄算出）：次數、答錯次數、最後一次的日期 */
 export interface AnswerSummary {
   itemType: ReviewState['itemType']
@@ -51,7 +58,7 @@ export function answerQuestion(
 function grammarReviews(question: Pick<Question, 'links'>, grade: Grade, progress: readonly ReviewState[], now: Date, anchor: ReviewAnchor): ReviewState[] {
   const ids = new Set(grammarIdsOf(question))
   return progress.flatMap((s) => {
-    if (s.itemType !== 'grammar' || s.archived || !ids.has(s.itemId)) return []
+    if (s.itemType !== 'grammar' || !isReviewingGrammar(s) || !ids.has(s.itemId)) return []
     return reviewIfDue(s, { itemType: 'grammar', itemId: s.itemId }, grade, now, anchor) ?? []
   })
 }

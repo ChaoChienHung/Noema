@@ -10,6 +10,7 @@ import { ApiError } from '../api.ts'
 import { useMessages } from '../i18n.ts'
 import type { Settings } from '../settings.ts'
 import { GrammarPicker } from './GrammarPicker.tsx'
+import { PassagePicker } from './PassagePicker.tsx'
 import { Icon } from './Icon.tsx'
 import { IssueList } from './IssueList.tsx'
 import { QuestionPreview } from './QuestionPreview.tsx'
@@ -93,6 +94,8 @@ interface Props {
   submittedMessage?: string
   /** 讓外層視窗知道預覽開關或忙碌狀態（避免按 Escape 誤關外層） */
   onStateChange?: (state: { busy: boolean; previewOpen: boolean }) => void
+  /** 在表單裡新增文章後重新讀取內容 */
+  onContentChange: () => Promise<void>
 }
 
 /** 單題表單（手動新增與題庫編輯共用）：含四種題型、挖空、多選目標詞彙與完整卡片預覽。 */
@@ -109,6 +112,7 @@ export function QuestionForm({
   resetOnSubmit = false,
   submittedMessage,
   onStateChange,
+  onContentChange,
 }: Props) {
   const m = useMessages(M)
   const typeLabels = useMessages(QUESTION_TYPE_LABELS)
@@ -350,6 +354,8 @@ export function QuestionForm({
       />
 
       <GrammarPicker graph={graph} lang={lang} systemLang={settings.systemLang} selected={draft.grammarIds} onChange={(grammarIds) => patch({ grammarIds })} />
+
+      <PassagePicker graph={graph} lang={lang} selected={draft.passageIds} onChange={(passageIds) => patch({ passageIds })} onContentChange={onContentChange} />
 
       {error && <p className="error-text">{error}</p>}
       {message && (

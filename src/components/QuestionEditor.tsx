@@ -84,6 +84,7 @@ export function QuestionEditor({ question, graph, settings, onClose, onSaved }: 
             submittingLabel={m.saving}
             onCancel={onClose}
             onStateChange={setFormState}
+            onContentChange={onSaved}
           />
         </div>
       </div>

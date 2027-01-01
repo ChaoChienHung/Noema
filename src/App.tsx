@@ -64,7 +64,7 @@ const M = defineMessages({
   'zh-Hant': {
     tabs: {
       roadmap: { label: '篇章', title: '篇章', subtitle: '學文法、讀故事，練過的會照熟練度複習。' },
-      review: { label: '複習', title: '複習', subtitle: '複習中的卡依記憶排程（FSRS）回來，一題一題再練一次。' },
+      review: { label: '複習', title: '複習', subtitle: '' },
       reading: { label: '閱讀', title: '閱讀', subtitle: '閱讀測驗、克漏字與句子重組：一組題目一起作答與記分，答對答錯會更新題目連到的卡的熟練度（閱讀）。' },
       practice: { label: '實戰', title: '實戰練習', subtitle: '和 AI 練對話與翻譯，和朋友用情境卡或你演我猜練習，或玩填字遊戲複習。' },
       words: { label: '卡庫', title: '卡庫', subtitle: '一個意思就是一張單字卡，管理詞條、關係與局部圖。' },
@@ -116,7 +116,7 @@ const M = defineMessages({
   en: {
     tabs: {
       roadmap: { label: 'Chapters', title: 'Chapters', subtitle: 'Learn grammar and follow stories; what you practise comes back by mastery.' },
-      review: { label: 'Review', title: 'Review', subtitle: 'Cards you are reviewing come back on a memory schedule (FSRS), one at a time.' },
+      review: { label: 'Review', title: 'Review', subtitle: '' },
       reading: { label: 'Reading', title: 'Reading', subtitle: 'Reading comprehension, cloze and sentence building: answer and score a set at a time; your answers update the reading mastery of the cards each question links to.' },
       practice: { label: 'Practice', title: 'Practice', subtitle: 'Talk and translate with an AI, practise with a friend using scene cards or charades, or review with a crossword.' },
       words: { label: 'Cards', title: 'Card library', subtitle: 'One card per meaning — manage words, relations and local graphs.' },
@@ -168,7 +168,7 @@ const M = defineMessages({
   id: {
     tabs: {
       roadmap: { label: 'Bab', title: 'Bab', subtitle: 'Pelajari tata bahasa dan ikuti cerita; yang sudah dilatih diulas sesuai penguasaan.' },
-      review: { label: 'Ulasan', title: 'Ulasan', subtitle: 'Tinjau kartu satu per satu sesuai jadwal ingatan (FSRS).' },
+      review: { label: 'Ulasan', title: 'Ulasan', subtitle: '' },
       reading: { label: 'Bacaan', title: 'Bacaan', subtitle: 'Kerjakan pemahaman bacaan, teks rumpang, dan susun kalimat.' },
       practice: { label: 'Latihan', title: 'Latihan', subtitle: 'Berlatih dengan AI, bersama teman lewat kartu situasi atau tebak gaya, atau mengulas dengan teka-teki silang.' },
       words: { label: 'Kartu', title: 'Koleksi kartu', subtitle: 'Satu kartu untuk setiap makna; kelola kata dan hubungannya.' },
@@ -191,7 +191,7 @@ const M = defineMessages({
   ko: {
     tabs: {
       roadmap: { label: '챕터', title: '챕터', subtitle: '문법을 배우고 이야기를 읽으며, 연습한 내용은 숙련도에 따라 복습합니다.' },
-      review: { label: '복습', title: '복습', subtitle: '기억 일정(FSRS)에 따라 카드를 하나씩 복습합니다.' },
+      review: { label: '복습', title: '복습', subtitle: '' },
       reading: { label: '읽기', title: '읽기', subtitle: '독해, 빈칸 채우기와 문장 배열을 연습합니다.' },
       practice: { label: '실전', title: '실전 연습', subtitle: 'AI와 회화·번역을 연습하고, 친구와 상황 카드나 몸으로 말해요를 하거나, 십자말풀이로 복습합니다.' },
       words: { label: '카드', title: '카드 보관함', subtitle: '뜻마다 카드 한 장으로 단어와 관계를 관리합니다.' },

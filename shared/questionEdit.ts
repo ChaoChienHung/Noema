@@ -8,7 +8,7 @@ import { questionSchema, type Question } from './model.ts'
 import type { QuestionType } from './questionBridge.ts'
 import { splitTestedWords } from './testedWords.ts'
 import { questionTextIn, withQuestionText } from './questionText.ts'
-import { grammarIdsOf, senseIdsOf, withGrammarIds, withSenseIds } from './questionLinks.ts'
+import { grammarIdsOf, passageIdsOf, senseIdsOf, withGrammarIds, withPassageIds, withSenseIds } from './questionLinks.ts'
 
 export interface QuestionEditDraft {
   type: QuestionType
@@ -27,6 +27,8 @@ export interface QuestionEditDraft {
   senseIds: string[]
   /** 這一題考的文法點 */
   grammarIds: string[]
+  /** 這一題考的文章（不是作答時顯示的 passageId） */
+  passageIds: string[]
   /** 重點單字，好幾個用逗號或頓號分隔 */
   testedWords: string
 }
@@ -44,6 +46,7 @@ export function emptyQuestionDraft(type: QuestionType = 'fill_in_blank'): Questi
     explanation: '',
     senseIds: [],
     grammarIds: [],
+    passageIds: [],
     testedWords: '',
   }
 }
@@ -88,6 +91,7 @@ export function draftFromQuestion(q: Question, systemLang: string): QuestionEdit
     explanation: questionTextIn(q, 'explanation', systemLang) ?? '',
     senseIds: senseIdsOf(q),
     grammarIds: grammarIdsOf(q),
+    passageIds: passageIdsOf(q),
     testedWords: (q.testedWords ?? []).join('、'),
   }
 }
@@ -100,7 +104,7 @@ export type QuestionEditResult =
 export function applyQuestionEdit(original: Question, draft: QuestionEditDraft, systemLang: string): QuestionEditResult {
   const { type } = draft
   let next: Question = {
-    ...withGrammarIds(withSenseIds(original, draft.senseIds.map((id) => id.trim()).filter(Boolean)), draft.grammarIds),
+    ...withPassageIds(withGrammarIds(withSenseIds(original, draft.senseIds.map((id) => id.trim()).filter(Boolean)), draft.grammarIds), draft.passageIds),
     type,
     prompt: draft.prompt.trim(),
     testedWords: splitTestedWords(draft.testedWords),

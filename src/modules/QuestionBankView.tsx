@@ -5,13 +5,13 @@ import { questionHint, questionSupportsSystemLang } from '../../shared/exercise.
 import type { ContentGraph } from '../../shared/graph.ts'
 import { defineMessages } from '../../shared/i18n.ts'
 import { languageName } from '../../shared/languages.ts'
-import { EXCHANGE_VERSION, QUESTION_TYPES, type Question, type ReviewState } from '../../shared/model.ts'
+import { EXCHANGE_VERSION, QUESTION_TYPES, type Passage, type Question, type ReviewState } from '../../shared/model.ts'
 import { QUESTION_TYPE_LABELS, type QuestionType } from '../../shared/questionBridge.ts'
 import { questionTextIn } from '../../shared/questionText.ts'
 import { masteryOf } from '../../shared/srs.ts'
 import { CARD_STATE_LABELS, dueOf, progressMap, questionStatus, type CardStatus } from '../cardStatus.ts'
 import { grammarName } from '../../shared/grammar.ts'
-import { followsLinked, type AnswerSummary } from '../../shared/senseReview.ts'
+import { activeTargets, followsLinked, type AnswerSummary } from '../../shared/senseReview.ts'
 import { reviewKey } from '../../shared/exchange.ts'
 import { CardStatusControl } from '../components/CardStatusControl.tsx'
 import { FilterPicker } from '../components/FilterPicker.tsx'
@@ -23,6 +23,7 @@ import { CopyId } from '../components/CopyId.tsx'
 import { Icon } from '../components/Icon.tsx'
 import { LibraryFilters } from '../components/LibraryFilters.tsx'
 import { Pager } from '../components/Pager.tsx'
+import { PassageDialog } from '../components/PassageDialog.tsx'
 import { QuestionEditor } from '../components/QuestionEditor.tsx'
 import { QuestionPreview } from '../components/QuestionPreview.tsx'
 import { Select } from '../components/Select.tsx'
@@ -30,14 +31,15 @@ import { useMessages } from '../i18n.ts'
 import { contentLangs } from '../langs.ts'
 import type { Settings, UpdateSettings } from '../settings.ts'
 import { QuestionsView } from './QuestionsView.tsx'
-import { grammarIdsOf, reviewTargets, senseIdsOf } from '../../shared/questionLinks.ts'
+import { grammarIdsOf, senseIdsOf, shownPassageIds } from '../../shared/questionLinks.ts'
 
 const M = defineMessages({
   'zh-Hant': {
     addQuestion: '新增題目',
     addTitle: '新增題目',
     close: '關閉',
-    search: '搜尋題目、提示、解析、標籤或考詞',
+    search: '搜尋題目、提示、解析、標籤、考詞或文章',
+    openPassage: (title: string) => `打開文章「${title}」`,
     lang: '語言',
     typeLabel: '題型',
     stateLabel: '狀態',
@@ -77,6 +79,7 @@ const M = defineMessages({
     explanation: '解析',
   },
   en: {
+    openPassage: (title: string) => `Open article “${title}”`,
     addQuestion: 'Add questions',
     addTitle: 'Add questions',
     close: 'Close',
@@ -119,8 +122,8 @@ const M = defineMessages({
     hint: 'Hint',
     explanation: 'Explanation',
   },
-  id: { addQuestion: 'Tambah soal', addTitle: 'Tambah soal', close: 'Tutup', search: 'Cari soal, petunjuk, penjelasan, tag, atau kata', lang: 'Bahasa', typeLabel: 'Jenis', stateLabel: 'Status', masteryLabel: 'Penguasaan', sortLabel: 'Urutkan', sorts: { default: 'Urutan standar', due: 'Jatuh tempo', linksAsc: 'Tautan paling sedikit', linksDesc: 'Tautan paling banyak' }, links: (n: number) => `${n} tautan`, all: 'Semua', states: { all: 'Semua', ...CARD_STATE_LABELS.id, new: 'Belum dimulai', due: 'Jatuh tempo hari ini' }, masteries: { all: 'Semua', '0': 'Lv.0 (Belum diulas)', '1': 'Lv.1', '2': 'Lv.2', '3': 'Lv.3', '4': 'Lv.4', '5': 'Lv.5', '6': 'Lv.6 (Dikuasai)' }, total: (n: number) => `${n} soal`, clearFilters: 'Hapus filter', empty: 'Belum ada soal', emptyHint: 'Pilih “Tambah soal” untuk menulis atau membuat soal dengan AI.', noMatch: 'Tidak ada soal yang cocok.', missing: (lang: string) => `Teks ${lang} belum ada`, edit: 'Edit soal', preview: 'Pratinjau', delete: 'Hapus', deleteConfirm: (n: number) => n ? 'Hapus soal ini beserta progres ulasannya? Tindakan ini tidak dapat dibatalkan.' : 'Hapus soal ini? Tindakan ini tidak dapat dibatalkan.', deleteYes: 'Hapus', deleting: 'Menghapus…', cancel: 'Batal', clue: 'Petunjuk penting', instruction: 'Instruksi', answer: 'Jawaban', hint: 'Petunjuk', explanation: 'Penjelasan' },
-  ko: { addQuestion: '문제 추가', addTitle: '문제 추가', close: '닫기', search: '문제, 힌트, 해설, 태그 또는 연결된 단어 검색', lang: '언어', typeLabel: '유형', stateLabel: '상태', masteryLabel: '숙련도', sortLabel: '정렬', sorts: { default: '기본 순서', due: '복습 예정일', linksAsc: '연결 적은 순', linksDesc: '연결 많은 순' }, links: (n: number) => `연결 ${n}개`, all: '전체', states: { all: '전체', ...CARD_STATE_LABELS.ko, new: '시작 전', due: '오늘 복습 예정' }, masteries: { all: '전체', '0': 'Lv.0 (복습 전)', '1': 'Lv.1', '2': 'Lv.2', '3': 'Lv.3', '4': 'Lv.4', '5': 'Lv.5', '6': 'Lv.6 (숙달)' }, total: (n: number) => `문제 ${n}개`, clearFilters: '필터 지우기', empty: '아직 문제가 없습니다', emptyHint: '문제 추가를 눌러 직접 작성하거나 AI로 생성하세요.', noMatch: '일치하는 문제가 없습니다.', missing: (lang: string) => `${lang} 설명 없음`, edit: '문제 편집', preview: '미리보기', delete: '삭제', deleteConfirm: (n: number) => n ? '이 문제와 복습 진도를 삭제하시겠습니까? 되돌릴 수 없습니다.' : '이 문제를 삭제하시겠습니까? 되돌릴 수 없습니다.', deleteYes: '삭제', deleting: '삭제 중…', cancel: '취소', clue: '필수 단서', instruction: '답변 안내', answer: '정답', hint: '힌트', explanation: '해설' },
+  id: { openPassage: (title: string) => `Buka artikel “${title}”`, addQuestion: 'Tambah soal', addTitle: 'Tambah soal', close: 'Tutup', search: 'Cari soal, petunjuk, penjelasan, tag, atau kata', lang: 'Bahasa', typeLabel: 'Jenis', stateLabel: 'Status', masteryLabel: 'Penguasaan', sortLabel: 'Urutkan', sorts: { default: 'Urutan standar', due: 'Jatuh tempo', linksAsc: 'Tautan paling sedikit', linksDesc: 'Tautan paling banyak' }, links: (n: number) => `${n} tautan`, all: 'Semua', states: { all: 'Semua', ...CARD_STATE_LABELS.id, new: 'Belum dimulai', due: 'Jatuh tempo hari ini' }, masteries: { all: 'Semua', '0': 'Lv.0 (Belum diulas)', '1': 'Lv.1', '2': 'Lv.2', '3': 'Lv.3', '4': 'Lv.4', '5': 'Lv.5', '6': 'Lv.6 (Dikuasai)' }, total: (n: number) => `${n} soal`, clearFilters: 'Hapus filter', empty: 'Belum ada soal', emptyHint: 'Pilih “Tambah soal” untuk menulis atau membuat soal dengan AI.', noMatch: 'Tidak ada soal yang cocok.', missing: (lang: string) => `Teks ${lang} belum ada`, edit: 'Edit soal', preview: 'Pratinjau', delete: 'Hapus', deleteConfirm: (n: number) => n ? 'Hapus soal ini beserta progres ulasannya? Tindakan ini tidak dapat dibatalkan.' : 'Hapus soal ini? Tindakan ini tidak dapat dibatalkan.', deleteYes: 'Hapus', deleting: 'Menghapus…', cancel: 'Batal', clue: 'Petunjuk penting', instruction: 'Instruksi', answer: 'Jawaban', hint: 'Petunjuk', explanation: 'Penjelasan' },
+  ko: { openPassage: (title: string) => `글 “${title}” 열기`, addQuestion: '문제 추가', addTitle: '문제 추가', close: '닫기', search: '문제, 힌트, 해설, 태그 또는 연결된 단어 검색', lang: '언어', typeLabel: '유형', stateLabel: '상태', masteryLabel: '숙련도', sortLabel: '정렬', sorts: { default: '기본 순서', due: '복습 예정일', linksAsc: '연결 적은 순', linksDesc: '연결 많은 순' }, links: (n: number) => `연결 ${n}개`, all: '전체', states: { all: '전체', ...CARD_STATE_LABELS.ko, new: '시작 전', due: '오늘 복습 예정' }, masteries: { all: '전체', '0': 'Lv.0 (복습 전)', '1': 'Lv.1', '2': 'Lv.2', '3': 'Lv.3', '4': 'Lv.4', '5': 'Lv.5', '6': 'Lv.6 (숙달)' }, total: (n: number) => `문제 ${n}개`, clearFilters: '필터 지우기', empty: '아직 문제가 없습니다', emptyHint: '문제 추가를 눌러 직접 작성하거나 AI로 생성하세요.', noMatch: '일치하는 문제가 없습니다.', missing: (lang: string) => `${lang} 설명 없음`, edit: '문제 편집', preview: '미리보기', delete: '삭제', deleteConfirm: (n: number) => n ? '이 문제와 복습 진도를 삭제하시겠습니까? 되돌릴 수 없습니다.' : '이 문제를 삭제하시겠습니까? 되돌릴 수 없습니다.', deleteYes: '삭제', deleting: '삭제 중…', cancel: '취소', clue: '필수 단서', instruction: '답변 안내', answer: '정답', hint: '힌트', explanation: '해설' },
 })
 
 const STATE_FILTERS = ['all', 'locked', 'new', 'archived', 'reviewing', 'due'] as const
@@ -153,6 +156,8 @@ interface QuestionRow {
   linkedForms: string[]
   /** 考的文法點名稱 */
   grammarNames: string[]
+  /** 作答時顯示或在考的文章 */
+  passages: Passage[]
   /** 連結到有效詞義、文章與文法點的數量 */
   links: number
 }
@@ -197,6 +202,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
   const [expanded, setExpanded] = useState<Set<string>>(new Set())
   const [addOpen, setAddOpen] = useState(false)
   const [editing, setEditing] = useState<Question | null>(null)
+  const [openPassage, setOpenPassage] = useState<string>()
   const [previewing, setPreviewing] = useState<Question | null>(null)
   /** 確認刪除中的題目（先 dryRun 取得影響） */
   const [deleting, setDeleting] = useState<{ id: string; reviewStates: number }>()
@@ -208,6 +214,7 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
   const allRows = useMemo(() => {
     const states = progressMap(progress)
     const grammar = new Map(graph.content.grammar.map((g) => [g.id, g]))
+    const passageById = new Map(graph.content.passages.map((p) => [p.id, p]))
     const answered = new Map(answers.map((a) => [reviewKey(a), a]))
     return graph.content.questions.map((q): QuestionRow => {
       const state = states.get(`question:${q.id}`)
@@ -216,16 +223,13 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
       const linked = followsLinked(q)
       // 連到意思或文法點的題目跟著它們到期；還沒有進度的意思今天就可以考，還沒開始學或封存的文法點不出
       const nextDue = linked
-        ? reviewTargets(q).flatMap((t) => {
-            const s = states.get(reviewKey(t))
-            if (t.itemType === 'grammar') return s && !s.archived ? [s.dueDate] : []
-            return [s?.dueDate ?? today]
-          }).sort()[0]
+        ? activeTargets(q, (key) => states.get(key)).map((t) => states.get(reviewKey(t))?.dueDate ?? today).sort()[0]
         : state?.dueDate
       const grammarNames = grammarIdsOf(q).flatMap((id) => {
         const point = grammar.get(id)
         return point ? [grammarName(point, systemLang)] : []
       })
+      const passages = shownPassageIds(q).flatMap((id) => passageById.get(id) ?? [])
       const linkedForms = senseIdsOf(q).flatMap((sid) => {
         const w = graph.word(sid)
         return w ? [w.lexeme.form] : []
@@ -249,7 +253,8 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
         explanationText: questionTextIn(q, 'explanation', systemLang) ?? '',
         linkedForms: [...new Set(linkedForms)],
         grammarNames,
-        links: linkedForms.length + grammarNames.length + (q.passageId ? 1 : 0),
+        passages,
+        links: linkedForms.length + grammarNames.length + passages.length,
       }
     })
   }, [graph, progress, answers, systemLang, today, m])
@@ -317,7 +322,8 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
         r.explanationText.toLowerCase().includes(q) ||
         r.question.tags.some((t) => t.toLowerCase().includes(q)) ||
         r.linkedForms.some((f) => f.toLowerCase().includes(q)) ||
-        r.grammarNames.some((f) => f.toLowerCase().includes(q))
+        r.grammarNames.some((f) => f.toLowerCase().includes(q)) ||
+        r.passages.some((p) => p.title.toLowerCase().includes(q))
       )
     })
     if (sort === 'due') return [...list].sort((a, b) => (a.dueDate ?? '9999').localeCompare(b.dueDate ?? '9999'))
@@ -530,6 +536,11 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
                             {name}
                           </span>
                         ))}
+                        {row.passages.map((p) => (
+                          <span key={p.id} className="tag" lang={p.lang}>
+                            {p.title}
+                          </span>
+                        ))}
                         {userTags(q.tags).map((tag) => (
                           <span key={tag} className="tag user-tag">
                             {tag}
@@ -588,6 +599,15 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
                         </div>
                       )}
                       {deleteError && (deleting?.id === q.id || !deleting) && <p className="error-text small">{deleteError}</p>}
+                      {row.passages.length > 0 && (
+                        <div className="qbank-passages">
+                          {row.passages.map((p) => (
+                            <button key={p.id} type="button" className="link small" onClick={() => setOpenPassage(p.id)}>
+                              <Icon name="book" size={14} /> {m.openPassage(p.title)}
+                            </button>
+                          ))}
+                        </div>
+                      )}
                       {row.instructionText && (
                         <p className="small muted">
                           <strong>{q.type === 'fill_in_blank' ? m.clue : m.instruction}：</strong>
@@ -644,6 +664,22 @@ export function QuestionBankView({ graph, progress, answers, settings, updateSet
           settings={settings}
           onClose={() => setEditing(null)}
           onSaved={onChange}
+        />
+      )}
+      {openPassage && (
+        <PassageDialog
+          key={openPassage}
+          graph={graph}
+          passageId={openPassage}
+          onClose={() => setOpenPassage(undefined)}
+          onChange={onChange}
+          onOpenQuestion={(q) => {
+            setOpenPassage(undefined)
+            clearFilters()
+            setTagFilter(undefined)
+            setQuery(q.id)
+            setExpanded((prev) => new Set(prev).add(q.id))
+          }}
         />
       )}
       {previewing && (

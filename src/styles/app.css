@@ -2462,7 +2462,23 @@ button.chip.recommend:hover:not(:disabled) {
   letter-spacing: 0.06em;
 }
 
+/* 標題佔滿同一列剩下的寬度，FitText 依這個寬度縮小 */
+.fit-title {
+  flex: 1;
+  min-width: 0;
+}
+
+.fit-title-text {
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+}
+
 .card-front {
+  /* 放不進一行時由 FitText 縮小，同一個字不拆到兩行 */
+  display: block;
+  max-width: 100%;
+  overflow-wrap: anywhere;
   font-family: var(--font-word);
   font-size: clamp(2.2rem, 6vw, 3.4rem);
   font-weight: 600;
@@ -5536,6 +5552,41 @@ button.bookmark:hover {
   gap: var(--space-3);
 }
 
+.passage-fields {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-3);
+  padding: var(--space-4);
+  border: 1px solid var(--border-subtle);
+  border-radius: var(--radius-md);
+}
+
+.passage-text {
+  line-height: 1.75;
+  white-space: pre-line;
+}
+
+.passage-add,
+.passage-edit {
+  align-self: flex-start;
+}
+
+.passage-links {
+  margin: 0;
+  padding-left: 1.2em;
+}
+
+.passage-links .link {
+  text-align: start;
+  white-space: normal;
+}
+
+.qbank-passages {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-3);
+}
+
 .passage-snippet {
   color: var(--text-secondary);
   font-size: 0.92rem;
@@ -6650,7 +6701,7 @@ button.danger {
 }
 
 .library-list.grid .library-form {
-  /* 一般都是同一個字級；塞不下卡片內寬 78% 時由 FitTitle（WordsView.tsx）量實際寬度縮小（2026-12-19） */
+  /* 一般都是同一個字級；塞不下卡片內寬 78% 時由 FitText 量實際寬度縮小（2026-12-19） */
   font-size: 1.5rem;
   line-height: 1.2;
   overflow-wrap: anywhere;
@@ -9530,12 +9581,6 @@ body {
     font-size: 2.4rem;
     line-height: 1.2;
     overflow-wrap: anywhere;
-  }
-
-  /* 長片語：字縮小，才不會佔掉整個畫面 */
-  .word-detail .word-header h2.is-long {
-    font-size: 1.5rem;
-    line-height: 1.35;
   }
 
   .word-detail .word-speak {

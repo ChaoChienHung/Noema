@@ -22,7 +22,7 @@ import { ImportResult } from '../components/ImportResult.tsx'
 import { QuestionForm } from '../components/QuestionForm.tsx'
 import { QuestionPreview } from '../components/QuestionPreview.tsx'
 import { WordSensePicker } from '../components/WordSensePicker.tsx'
-import { withGrammarIds } from '../../shared/questionLinks.ts'
+import { withGrammarIds, withPassageIds } from '../../shared/questionLinks.ts'
 import { draftToNewQuestionInput, emptyQuestionDraft, type QuestionEditDraft, type QuestionEditResult } from '../../shared/questionEdit.ts'
 import { senseGloss, senseTitle } from '../senseLabel.ts'
 import { useImporter } from '../importer.ts'
@@ -172,7 +172,7 @@ export function QuestionsView({ graph, settings, updateSettings, onChange, initi
           onAdd={add}
         />
       ) : (
-        <ManualComposer key={lang} lang={lang} graph={graph} settings={settings} knownSenseIds={knownSenseIds} onAdd={add} />
+        <ManualComposer key={lang} lang={lang} graph={graph} settings={settings} knownSenseIds={knownSenseIds} onAdd={add} onChange={onChange} />
       )}
 
       {batch.length > 0 && (
@@ -392,7 +392,7 @@ function AiComposer({ lang, graph, settings, knownSenseIds, initialNotes, initia
   )
 }
 
-function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: ComposerProps) {
+function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd, onChange }: ComposerProps & Pick<Props, 'onChange'>) {
   const m = useMessages(M)
 
   function build(draft: QuestionEditDraft): QuestionEditResult {
@@ -409,7 +409,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
         issues: result.issues.map((i) => ({ ...i, path: i.path.replace(/^第 1 題 · /, '') })),
       }
     }
-    return { ok: true, question: withGrammarIds(result.questions[0], draft.grammarIds) }
+    return { ok: true, question: withPassageIds(withGrammarIds(result.questions[0], draft.grammarIds), draft.passageIds) }
   }
 
   return (
@@ -423,6 +423,7 @@ function ManualComposer({ lang, graph, settings, knownSenseIds, onAdd }: Compose
       submitLabel={m.addToBatch}
       resetOnSubmit
       submittedMessage={m.added}
+      onContentChange={onChange}
     />
   )
 }

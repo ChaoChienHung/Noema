@@ -27,6 +27,18 @@ export const withGrammarIds = <T extends Linked>(q: T, ids: readonly string[]): 
   links: [...q.links.filter((l) => l.type !== 'grammar'), ...[...new Set(ids)].map((id): QuestionLink => ({ type: 'grammar', id }))],
 })
 
+/** 題目在考的文章 */
+export const passageIdsOf = (q: Linked): string[] => q.links.flatMap((l) => (l.type === 'passage' ? [l.id] : []))
+
+/** 換掉題目連到的文章，其他種連結不動 */
+export const withPassageIds = <T extends Linked>(q: T, ids: readonly string[]): T => ({
+  ...q,
+  links: [...q.links.filter((l) => l.type !== 'passage'), ...[...new Set(ids)].map((id): QuestionLink => ({ type: 'passage', id }))],
+})
+
+/** 題庫列出的文章：作答時顯示的那篇（passageId），加上考的文章 */
+export const shownPassageIds = (q: Pick<Question, 'links' | 'passageId'>): string[] => [...new Set([...(q.passageId ? [q.passageId] : []), ...passageIdsOf(q)])]
+
 /** 作答會更新熟練度的對象：意思與文法點。文章沒有熟練度。 */
 export const reviewTargets = (q: Linked): (Pick<ReviewState, 'itemId'> & { itemType: 'sense' | 'grammar' })[] =>
   q.links.flatMap((l) => (l.type === 'passage' ? [] : [{ itemType: l.type, itemId: l.id }]))

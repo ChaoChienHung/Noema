@@ -2,7 +2,7 @@ import { reviewKey } from '../shared/exchange.ts'
 import { questionSupportsSystemLang } from '../shared/exercise.ts'
 import type { ContentGraph, WordSense } from '../shared/graph.ts'
 import type { LangSymbol, Question, ReviewState } from '../shared/model.ts'
-import { followsLinked, type AnswerSummary } from '../shared/senseReview.ts'
+import { activeTargets, followsLinked, type AnswerSummary } from '../shared/senseReview.ts'
 import { isIntroduced } from '../shared/roadmap.ts'
 import { senseCardState, symbolCardState } from '../shared/cardState.ts'
 import { isDue, masteryOf, MAX_MASTERY_LEVEL } from '../shared/srs.ts'
@@ -90,8 +90,7 @@ export function buildQueue(
   const symbolState = (id: string) => states.get(reviewKey({ itemType: 'symbol', itemId: id }))
   const isToday = (s: ReviewState | undefined) => !!s?.lastReviewedAt && localDate(s.lastReviewedAt) === today
 
-  /** 可以考的對象：意思都算；文法點要讀過說明、加入複習，而且沒有封存 */
-  const isActive = (t: ReturnType<typeof reviewTargets>[number]) => t.itemType === 'sense' || symbolCardState(states.get(reviewKey(t))) === 'reviewing'
+  const targetsOf = (q: Question) => activeTargets(q, (key) => states.get(key))
 
   const symbols = graph.content.symbols
     // 字母卡和單字卡一樣：只有複習中的卡進複習（封存的要先加入複習）
@@ -103,7 +102,7 @@ export function buildQueue(
       langs.includes(q.lang) &&
       questionSupportsSystemLang(q, systemLang) &&
       // 連到文法點的題目看文法點有沒有加入複習，不看集；都沒有、也沒連到意思的還不能出
-      (grammarIdsOf(q).length ? reviewTargets(q).some(isActive) : isIntroduced(q, 'question', q.id, seen)),
+      (grammarIdsOf(q).length ? targetsOf(q).length > 0 : isIntroduced(q, 'question', q.id, seen)),
   )
   const freeQuestions = questions.filter((q) => !followsLinked(q))
   // 已鎖定與封存（還沒加入複習或手動封存）的單字卡不出
@@ -118,7 +117,7 @@ export function buildQueue(
   for (const question of questions) {
     if (questionState(question.id)?.archived) continue
     // 沒加入複習或封存的文法點不算考點，題目仍可以用來考它連到的意思
-    const targets = reviewTargets(question).filter(isActive).map(reviewKey)
+    const targets = targetsOf(question).map(reviewKey)
     for (const key of targets) {
       const unit = units.get(key) ?? { questions: [] }
       unit.questions.push({ question, targets })

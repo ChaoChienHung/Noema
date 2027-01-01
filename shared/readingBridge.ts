@@ -307,6 +307,9 @@ export function buildBuildingSet(input: { lang: string; systemLang: string; item
   return q.ok ? { ok: true, questions: q.questions } : q
 }
 
+/** 新文章：ID 由程式給 */
+export const newPassage = (lang: string, title: string, body: string): Passage => ({ id: `pas.${lang}.${shortId()}`, lang, title: title.trim(), body: body.trim(), senseIds: [], tags: [] })
+
 export type ReadingSetResult = { ok: true; passage: Passage; questions: Question[] } | { ok: false; issues: ValidationIssue[] }
 
 /**
@@ -378,7 +381,7 @@ export function buildReadingSet(input: {
 }): ReadingSetResult {
   const p = input.passage
   const passage: Passage =
-    'id' in p ? p : { id: `pas.${input.lang}.${shortId()}`, lang: input.lang, title: p.title.trim(), body: p.body.trim(), senseIds: [], tags: [] }
+    'id' in p ? p : newPassage(input.lang, p.title, p.body)
   if (!passage.title || !passage.body) return { ok: false, issues: [{ path: 'passage', message: '標題或內容是空的' }] }
   if (!input.questions.length) return { ok: false, issues: [{ path: 'questions', message: '沒有任何題目' }] }
   const q = parseQuestionReply(

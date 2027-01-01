@@ -10,6 +10,8 @@ import { filterContent, parseExchangeFile, toExchangeFile } from '../shared/exch
 import { emptyContent, questionSchema } from '../shared/model.ts'
 import { pickFromPack } from '../shared/packSelect.ts'
 import { applyQuestionEdit, draftFromQuestion } from '../shared/questionEdit.ts'
+import { shownPassageIds } from '../shared/questionLinks.ts'
+import { answerQuestion } from '../shared/senseReview.ts'
 import { parseReadingReply } from '../shared/readingBridge.ts'
 
 const raw = (id: string, extra: object = {}) => ({ id, type: 'fill_in_blank', lang: 'en', prompt: 'A {{big}} dog.', source: 'manual', ...extra })
@@ -171,5 +173,30 @@ describe('noema.db 從 version 1 升級', () => {
     expect(after.prepare("SELECT name FROM sqlite_master WHERE name = 'question_links'").get()).toBeUndefined()
     after.close()
     expect(await backups()).toEqual([])
+  })
+})
+
+describe('題目在考的文章', () => {
+  it('表單可以加、拿掉文章，意思與文法連結不動；作答時顯示的文章不算在考', () => {
+    const q = content().questions.find((x) => x.id === 'q.word')!
+    const draft = draftFromQuestion(q, 'zh-Hant')
+    const added = applyQuestionEdit(q, { ...draft, passageIds: ['pas.poem', 'pas.poem'] }, 'zh-Hant')
+    expect(added.ok && added.question.links).toEqual([sense('s.big'), sense('s.dog'), poem])
+    if (!added.ok) return
+    const removed = applyQuestionEdit(added.question, { ...draftFromQuestion(added.question, 'zh-Hant'), passageIds: [] }, 'zh-Hant')
+    expect(removed.ok && removed.question.links).toEqual([sense('s.big'), sense('s.dog')])
+    expect(draftFromQuestion({ ...q, passageId: 'pas.poem' }, 'zh-Hant').passageIds).toEqual([])
+    expect(shownPassageIds({ ...added.question, passageId: 'pas.poem' })).toEqual(['pas.poem'])
+  })
+
+  it('只連到文章的題目有自己的熟練度；連到意思後改更新意思，拿掉後接著用原本的', () => {
+    const q = content().questions.find((x) => x.id === 'q.poem')!
+    const item = { itemType: 'question' as const, itemId: q.id }
+    const first = answerQuestion(q, item, 3, [], new Date('2027-01-01T09:00:00Z'))
+    expect([first.next?.itemId, first.linked]).toEqual([q.id, []])
+    const own = first.next!
+    const linked = answerQuestion({ ...q, links: [poem, sense('s.big')] }, item, 3, [own], new Date('2027-01-02T09:00:00Z'))
+    expect(linked.linked.map((s) => s.itemId)).toEqual(['s.big'])
+    expect(linked.next).toEqual({ ...own, lastReviewedAt: '2027-01-02T09:00:00.000Z' })
   })
 })
