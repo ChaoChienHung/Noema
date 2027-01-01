@@ -1,5 +1,5 @@
 import { formKey, pendingPlaceholdersFor } from '../../shared/placeholders.ts'
-import { useMemo, useRef, useState, type CSSProperties, type ReactNode } from 'react'
+import { useMemo, useRef, useState, type CSSProperties, type ReactNode, type Ref } from 'react'
 import { PART_OF_SPEECH_LABELS, REGISTER_LABELS } from '../partOfSpeech.ts'
 import { definitionIn, noteIn, RELATION_KINDS, type ContentGraph, type Neighbor, type RelationKind, type WordSense } from '../../shared/graph.ts'
 import { LANGUAGES, languageName, LANG_DATA_LABELS } from '../../shared/languages.ts'
@@ -859,6 +859,8 @@ interface GroupProps {
   word: WordSense
   settings: Settings
   focused?: boolean
+  /** 手機的複習卡背：關係與搭配詞最多兩行，其餘收成「+N」 */
+  foldChips?: boolean
   onNavigate?: (senseId: string) => void
   onChange?: () => Promise<void>
   /** 複習卡背面：只看這一組，不能編輯 */
@@ -874,7 +876,8 @@ interface GroupProps {
 }
 
 /** 一個定義組：定義、例句、關係與局部圖。 */
-export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged, onDeleted, menu, inert }: GroupProps) {
+export function SenseGroup({ graph, word, settings, focused, onNavigate, onChange, compact, showPreviewLock, card, onSenseMerged, onDeleted, menu, inert, foldChips }: GroupProps) {
+  const phone = usePhone()
   const m = useMessages(M)
   const pos = useMessages(PART_OF_SPEECH_LABELS)
   const reg = useMessages(REGISTER_LABELS)
@@ -1092,13 +1095,15 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {(sense.collocations?.length ?? 0) > 0 && (
             <div className="sense-field field-collocations">
               <span className="sense-field-label">{m.collocations}</span>
-              <ul className="collocations">
-                {sense.collocations!.map((col, i) => (
-                  <li key={i} className="collocation-chip">
-                    <span lang={lexeme.lang}>{col}</span>
-                  </li>
-                ))}
-              </ul>
+              <FoldingChips key={sense.id} as="ul" className="collocations" count={sense.collocations!.length} fold={phone && !!foldChips}>
+                {(folded) =>
+                  sense.collocations!.map((col, i) => (
+                    <li key={i} className={`collocation-chip${folded(i)}`}>
+                      <span lang={lexeme.lang}>{col}</span>
+                    </li>
+                  ))
+                }
+              </FoldingChips>
             </div>
           )}
           {(sense.examples.length > 0 || !compact) && <div className="sense-field field-examples">
@@ -1121,7 +1126,7 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
           {onChange && missing.length > 0 && !locked && <FillMissing key={sense.id} graph={graph} word={word} settings={settings} onChange={onChange} />}
         </>
       )}
-      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact || (menu && !editingRelations) ? undefined : onChange} preview={showPreviewLock} fixed={!menu || editingRelations} oneLine={compact} />
+      <RelationList graph={graph} word={word} settings={settings} onNavigate={onNavigate} onChange={compact || (menu && !editingRelations) ? undefined : onChange} preview={showPreviewLock} fixed={!menu || editingRelations} foldChips={foldChips} />
       {menu && editingRelations && (
         <button type="button" className="primary relations-done" onClick={() => setEditingRelations(false)}>
           {m.doneRelations}
@@ -1155,21 +1160,22 @@ export function SenseGroup({ graph, word, settings, focused, onNavigate, onChang
   )
 }
 
-/** 一類關係的標籤。手機上最多兩行，放不下的收成「+N」，點了展開；桌面與編輯時全部列出。 */
-function RelationChips({ count, fold, children }: { count: number; fold: boolean; children: (hidden: (i: number) => string) => ReactNode }) {
+/** 一類關係或搭配詞的標籤。手機的複習卡背最多兩行，放不下的收成「+N」，點了展開；其他地方全部列出。 */
+function FoldingChips({ as: Tag, className, count, fold, children }: { as: 'dd' | 'ul'; className?: string; count: number; fold: boolean; children: (hidden: (i: number) => string) => ReactNode }) {
   const m = useMessages(M)
   const [open, setOpen] = useState(false)
   const { ref, shown } = useChipLines(count, fold)
   const rest = count - shown
+  const more = rest > 0 && (
+    <button type="button" className="chip-more" aria-expanded={open} aria-label={open ? undefined : m.moreChips(rest)} onClick={() => setOpen((v) => !v)}>
+      {open ? m.lessChips : `+${rest}`}
+    </button>
+  )
   return (
-    <dd ref={ref}>
+    <Tag ref={ref as Ref<HTMLElement & HTMLUListElement>} className={className}>
       {children((i) => (!open && i >= shown ? ' folded' : ''))}
-      {rest > 0 && (
-        <button type="button" className="chip-more" aria-expanded={open} aria-label={open ? undefined : m.moreChips(rest)} onClick={() => setOpen((v) => !v)}>
-          {open ? m.lessChips : `+${rest}`}
-        </button>
-      )}
-    </dd>
+      {more && (Tag === 'ul' ? <li>{more}</li> : more)}
+    </Tag>
   )
 }
 
@@ -1181,8 +1187,8 @@ interface RelationProps {
   /** 提供時可以新增、刪除關係，並顯示推薦單字 */
   onChange?: () => Promise<void>
   fixed?: boolean
-  /** 複習卡背：手機上每類一行、左右滑（app.css），不收成「+N」 */
-  oneLine?: boolean
+  /** 複習卡背：手機上每類最多兩行，其餘收成「+N」 */
+  foldChips?: boolean
   /** 內容包預覽：未註冊的詞沒有卡可看、也不能在這裡新增，只顯示拼法 */
   preview?: boolean
 }
@@ -1192,7 +1198,7 @@ interface RelationProps {
  * 增刪是樂觀更新：畫面先變、背景寫入，可以連續點；失敗就還原並顯示錯誤。
  * 可編輯時每組下面有「推薦單字」（只走一層的圖譜推薦，點了才連上）與新增按鈕；刪除時兩邊一起消失。
  */
-function RelationList({ graph, word, settings, onNavigate, onChange, fixed, oneLine, preview }: RelationProps) {
+function RelationList({ graph, word, settings, onNavigate, onChange, fixed, foldChips, preview }: RelationProps) {
   const m = useMessages(M)
   const rel = useMessages(RELATION_LABELS)
   const phone = usePhone()
@@ -1298,7 +1304,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, oneL
           {groups.map(({ kind, items, saving, recommended }) => (
             <div key={kind} className={`neighbor-row relation-${kind}`}>
               <dt>{rel[kind]}</dt>
-              <RelationChips count={items.length} fold={phone && !onChange && !oneLine}>
+              <FoldingChips key={senseId} as="dd" count={items.length} fold={phone && !onChange && !!foldChips}>
                 {(folded) => (<>
                 {fixed && !onChange && !items.length && <span className="sense-empty">{m.none}</span>}
                 {items.map((n, i) => (
@@ -1374,7 +1380,7 @@ function RelationList({ graph, word, settings, onNavigate, onChange, fixed, oneL
                   />
                 )}
                 </>)}
-              </RelationChips>
+              </FoldingChips>
             </div>
           ))}
         </dl>

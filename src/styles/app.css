@@ -8985,7 +8985,7 @@ body {
 
 /*
  * 手機的卡片詳情：整頁一張卡，不套框、靠留白分段；一頁只講一個意思。
- * 關係每一類最多兩行，搭配詞固定一行、放不下就左右滑；不常用的收進「⋯」（.card-sheet）。
+ * 關係與搭配詞全部列出（複習卡背才收成兩行加「+N」）；不常用的收進「⋯」（.card-sheet）。
  */
 @media (max-width: 760px) {
   .modal.card-peek {
@@ -9063,7 +9063,7 @@ body {
     display: none;
   }
 
-  /* 卡背只有一個意思，不用滑動換頁：關係每類一行、左右滑；貼到畫面邊緣，被切到的詞就是「還可以滑」的提示 */
+  /* 卡背的關係與搭配詞每類最多兩行，其餘收成「+N」（chipLines.ts）；「詳細」整頁全部列出 */
   .flashcard-back .neighbors,
   .flashcard-back .neighbor-row {
     display: flex;
@@ -9075,25 +9075,6 @@ body {
 
   .flashcard-back .neighbors {
     gap: var(--space-3);
-  }
-
-  .flashcard-back .neighbor-row dd {
-    flex-wrap: nowrap;
-    margin-inline: calc(-1 * var(--space-5));
-    padding-inline: var(--space-5);
-    overflow: auto hidden;
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-
-  .flashcard-back .neighbor-row dd::-webkit-scrollbar {
-    display: none;
-  }
-
-  .flashcard-back .neighbor-row .chip {
-    flex: none;
-    max-width: none;
-    white-space: nowrap;
   }
 
   .flashcard-back .sense-note {
@@ -9224,6 +9205,12 @@ body {
     display: none;
   }
 
+  /* 整頁只有這一個意思，不用外框標示 */
+  .word-detail.with-menu .sense-group.focused {
+    border-color: transparent;
+    box-shadow: none;
+  }
+
   .word-detail.with-menu .sense-note {
     padding: 0;
     border: none;
@@ -9248,12 +9235,14 @@ body {
     align-items: center;
   }
 
-  /* 關係最多兩行，其餘收成「+N」（chipLines.ts）；收起來的移出版面但保留寬度，才量得到 */
-  .neighbor-row dd {
+  /* 收成「+N」的標籤移出版面但保留寬度，才量得到 */
+  .neighbor-row dd,
+  .word-detail .collocations {
     position: relative;
   }
 
-  .neighbor-row .chip.folded {
+  .chip.folded,
+  .collocation-chip.folded {
     position: absolute;
     top: 0;
     left: 0;
@@ -9267,29 +9256,9 @@ body {
     border: none;
     border-radius: var(--radius-pill);
     background: none;
-    color: var(--relation);
+    color: var(--relation, var(--text-secondary));
     font-size: 0.9rem;
     font-weight: 600;
-  }
-
-  /* 搭配詞固定一行；左右貼到畫面邊緣，被切到的就是「還可以滑」的提示 */
-  .word-detail.with-menu .collocations {
-    flex-wrap: nowrap;
-    overflow: auto hidden;
-    margin-inline: calc(-1 * var(--space-5));
-    padding-inline: var(--space-5);
-    scrollbar-width: none;
-    overscroll-behavior-x: contain;
-  }
-
-  .word-detail.with-menu .collocations::-webkit-scrollbar {
-    display: none;
-  }
-
-  .word-detail.with-menu .collocation-chip {
-    flex: none;
-    max-width: none;
-    white-space: nowrap;
   }
 
   .word-detail .neighbor-row .chip,

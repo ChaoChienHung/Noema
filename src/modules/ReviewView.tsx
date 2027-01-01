@@ -504,6 +504,7 @@ export function ReviewView({ graph, queue, progress, settings, updateSettings, r
           word={word}
           settings={settings}
           compact
+          foldChips
           onNavigate={(senseId) => {
             const sense = graph.sense(senseId)
             if (sense) setPeek(startTrail({ lexemeId: sense.lexemeId, senseId }))
