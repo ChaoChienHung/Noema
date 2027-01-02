@@ -663,6 +663,11 @@ export class Vault {
 
   private writeReviewLogInTx(db: DatabaseSync, entries: readonly ReviewLogEntry[]): void {
     db.exec('DELETE FROM review_log;')
+    this.insertReviewLogEntries(db, entries)
+  }
+
+  private insertReviewLogEntries(db: DatabaseSync, entries: readonly ReviewLogEntry[]): void {
+    if (!entries.length) return
     const insert = db.prepare('INSERT INTO review_log (date, item_type, item_id, data_json) VALUES (?, ?, ?, ?)')
     for (const entry of entries) {
       const valid = reviewLogEntrySchema.parse(entry)
@@ -850,17 +855,7 @@ export class Vault {
   }
 
   async appendReviewLog(entry: ReviewLogEntry): Promise<void> {
-    this.runTransaction((db) => this.insertReviewLog(db, entry))
-  }
-
-  private insertReviewLog(db: DatabaseSync, entry: ReviewLogEntry): void {
-    const valid = reviewLogEntrySchema.parse(entry)
-    db.prepare('INSERT INTO review_log (date, item_type, item_id, data_json) VALUES (?, ?, ?, ?)').run(
-      valid.date,
-      valid.itemType,
-      valid.itemId,
-      JSON.stringify(valid),
-    )
+    this.runTransaction((db) => this.insertReviewLogEntries(db, [entry]))
   }
 
   /** 收過的同步批次當時的 id 對照；沒收過是 undefined */
@@ -874,7 +869,7 @@ export class Vault {
     this.runTransaction((db) => {
       if (change.content) this.writeContentInTx(db, change.content)
       this.writeProgressInTx(db, change.progress)
-      for (const entry of change.log) this.insertReviewLog(db, entry)
+      this.insertReviewLogEntries(db, change.log)
       db.prepare('INSERT INTO sync_batches (id, received_at, remap_json) VALUES (?, ?, ?)').run(id, new Date().toISOString(), JSON.stringify(change.remap))
     })
   }
